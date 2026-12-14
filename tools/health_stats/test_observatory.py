@@ -148,6 +148,51 @@ def validate_explorer(page, engine, folder):
     print(engine, "explorer passed", flush=True)
 
 
+def validate_access(page, engine, folder):
+    loc = page.locator
+    page.goto(URL + "?lang=fil&view=simple#explore-statistics")
+    assert loc("#about-data + #explore-statistics").count() == 1
+    assert loc(".ob-brief p[lang=fil]").count() == 17
+    assert loc(".ob-note p[lang=fil]").count() == 37
+    assert loc("#compare .ob-brief").is_visible()
+    assert "18.5%" in loc("#compare .ob-brief p").inner_text()
+    loc(".ob-start").click()
+    for width in WIDTHS:
+        page.set_viewport_size(dict(width=width,height=960))
+        assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
+    for i, target in enumerate(["questions","local","explore","learn","research"]):
+        assert loc("#ob-tour b").inner_text().startswith(f"{i+1} / 5")
+        loc("#ob-tour a").click()
+        assert loc(f"#ob-{target}[open]").count() == 1
+        loc(f"#ob-{target} .ob-return").click()
+        loc("#ob-tour button").nth(1).click()
+    assert loc("#ob-tour").is_hidden()
+    for phrase, key in [("altapresyon", "risk-chart-1"), ("gastos sa dialysis", "economics-chart-2"),
+                        ("sakit sa bato", "compare-chart-1")]:
+        loc("#explore-statistics input").first.fill(phrase)
+        assert loc(".ob-results a").first.get_attribute("href") == "#"+key, phrase
+    loc("#ob-clear").click()
+    loc(".ob-languages button").first.click()
+    assert "lang=fil" not in page.url
+    page.go_back()
+    assert loc(".ob-languages button").last.get_attribute("aria-pressed") == "true"
+    page.goto(URL + "?lang=fil&view=simple#compare-chart-1")
+    loc("#compare .ob-note summary").first.press("Enter")
+    assert "Indonesia" in loc("#compare .ob-note p").first.inner_text()
+    page.goto(URL + "#ob-listen")
+    loc(".rcm-tts-launch").wait_for()
+    assert loc("#ob-listen section").count() == 17
+    sentences = page.evaluate("rcmListenSentences()")
+    assert "How common is kidney disease?" in sentences and "Where are dialysis centers?" in sentences
+    page.once("dialog", lambda dialog: dialog.dismiss())
+    loc(".rcm-tts-launch").click()
+    page.wait_for_function("/paused/i.test(document.querySelector('.rcm-tts-status').textContent)")
+    assert loc(".rcm-tts-voice option").all_text_contents() == ["Eng · Lessac (female)", "Eng · Ryan (male)"]
+    loc(".ob-audio").click()
+    assert loc(".rcm-tts-bar").is_hidden()
+    print(engine, "access passed", flush=True)
+
+
 def validate_research(page, engine, folder):
     import csv
     import xml.etree.ElementTree as ET
@@ -219,6 +264,7 @@ def check(browser, engine, folder):
     page.goto(URL)
     loc = page.locator
     validate_data(page)
+    validate_access(page, engine, folder)
     validate_research(page, engine, folder)
     validate_explorer(page, engine, folder)
     page.goto(URL)

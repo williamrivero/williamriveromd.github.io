@@ -236,3 +236,29 @@
   #ob-print article:first-child { break-before:auto }
   #ob-print article p { margin:6pt 0 }
 }
+
+.ob-access { margin-top:10px; padding-top:8px; border-top:1px solid var(--border) }
+.ob-access>.ob-line { justify-content:flex-start; gap:4px 12px }
+.ob-languages { display:inline-flex; border-radius:10px; background:var(--soft); max-width:100% }
+.ob-panel :is(.ob-start,.ob-audio,.ob-return) { text-decoration:underline; text-decoration-color:var(--teal); text-underline-offset:4px }
+.ob-scope:not(:empty),#ob-tour,#ob-listen { margin-top:10px; padding:12px; background:var(--soft); border-radius:12px; font-size:15px }
+#ob-tour,#ob-listen,.ob-panel details { scroll-margin-top:88px }
+#ob-tour p { margin:5px 0 }
+#ob-tour button:disabled { opacity:.55; cursor:default }
+.ob-return { display:none }
+.ob-panel:has(#ob-tour:not([hidden])) .ob-return { display:block }
+#ob-listen .hero,#ob-listen .hero-meta,#ob-listen .section { display:block; padding:0; margin:0; background:transparent; color:inherit; font:inherit; text-align:left; min-height:0 }
+#ob-listen .hero::before,#ob-listen .hero::after { display:none }
+#ob-listen h2 { font:750 17px/1.45 Manrope,sans-serif; margin:20px 0 4px }
+#ob-listen p { margin:4px 0 }
+#ob-listen .rcm-tts-launch { background:#17646a; color:#fff; min-height:44px; white-space:normal }
+#ob-listen .rcm-tts-row button { max-width:100%; white-space:normal }
+.ob-fil .ob-brief { display:block }
+.ob-fil:not(.ob-simple) .ob-brief button { display:none }
+.ob-fil :is(.ob-brief,.ob-note[open]) p[lang="fil"]::after { content:"Paunang salin · Para sa pagsusuri ng doktor"; display:block; margin-top:8px; font-size:.86em; font-weight:600 }
+@media(max-width:520px) {
+  .ob-access>.ob-line { gap:4px }
+  .ob-panel .ob-access button { padding:8px }
+  .ob-panel .ob-switch button { overflow-wrap:anywhere }
+}
+@media print { .ob-access,.ob-return { display:none!important } }

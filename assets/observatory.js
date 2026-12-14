@@ -32,6 +32,67 @@
     'regional-infections': ['Why do infections matter?', `Kidney failure can weaken defenses against infection. The Philippine Statistics Authority recorded ${number(f.infections)} infection deaths across the whole population in 2023.`],
     provinces: ['Where are dialysis centers?', `The Kidney Care Finder listed about ${number(data.province[national].centers)} hemodialysis centers in December 2026. A listing cannot tell you whether a center has open slots. Confirm before visiting.`]
   };
+  // Parallel summaries use the same dated inputs as the English text.
+  const filipinoTopics={
+    compare:['Gaano kadalas ang sakit sa bato?',`Ayon sa pag-aaral na Global Burden of Disease, tinatayang ${presets[0][1]}% ng mga Pilipinong edad 20 pataas ang may pangmatagalang sakit sa bato (CKD) noong 2023. Sa buong mundo, ${f.world}% ang tantiya. Isinaalang-alang ang pagkakaiba ng edad sa paghahambing.`],
+    kidney:['Magkano ang ginagastos ng PhilHealth sa dialysis?',`Noong 2025, humigit-kumulang ₱${Math.round(presets[4][1])} sa bawat ₱100 na ibinayad ng PhilHealth para sa mga benepisyo ang napunta sa hemodialysis. Hiwalay ang bilang sa bawat sesyon.`],
+    diabetes:['Paano naaapektuhan ng diabetes ang mga bato?',`Maaaring masira ng diabetes ang maliliit na pansala sa mga bato. Ayon sa Philippine Renal Disease Registry (${f.pr.asof}), may kaugnayan sa diabetes ang humigit-kumulang ${Math.round(f.pr.dn/10)} sa bawat 10 naitalang kaso ng dialysis.`],
+    risk:['Ilan ang may mataas na presyon ng dugo?',`Ayon sa tantiya ng WHO noong ${f.bpYear}, ${presets[1][1]}% ng mga Pilipinong edad 30 hanggang 79 ang may mataas na presyon ng dugo. Sa mga may ganitong kondisyon, ${presets[2][1]}% ang kontrolado ang presyon.`],
+    causes:['Bakit humihina ang paggana ng mga bato?',`Ayon sa Philippine Renal Disease Registry (${f.pr.asof}), mga ${Math.round((f.pr.dn+f.pr.htn)/10)} sa bawat 10 kaso ng dialysis ang iniugnay sa altapresyon o diabetes. Maaaring magkasabay ang dalawang ito sa isang tao.`],
+    dialysis:['Gaano kabilis dumarami ang mga nagda-dialysis?',`Paunang bilang ng Philippine Renal Disease Registry ang ${number(f.pr.pts2023)} na nagda-dialysis noong 2023 at ${number(f.pr.pts2024)} noong 2024. Maaaring magbago pa ang mga bilang.`],
+    deaths:['Ilan ang namamatay dahil sa sakit sa bato?',`Tinataya ng WHO na mga ${number(f.who[1])} ang namatay dahil sa mga sakit sa bato sa Pilipinas noong ${f.who[0]}. Maaaring ibang sakit, gaya ng diabetes, ang nakatalang pangunahing sanhi sa sertipiko ng pagkamatay.`],
+    philhealth:['Ano ang binabayaran ng PhilHealth?',`Noong 2025, binayaran ng PhilHealth ang humigit-kumulang ${number(f.sessions)} sesyon ng hemodialysis. Maraming sesyon sa isang taon ang maaaring para sa iisang tao.`],
+    economics:['Magkano ang gastos ng mga pamilya?',`Ayon sa Philippine National Health Accounts, mga ₱${Math.round(presets[5][1])} sa bawat ₱100 na ginastos sa kalusugan noong 2025 ang direktang binayaran ng mga pamilya. Saklaw nito ang lahat ng uri ng pangangalaga. Iba-iba ang gastos sa dialysis.`],
+    children:['Paano naman ang mga bata?',`Noong 2025, anim na ospital na tumatanggap ng mga pasyenteng ipinapadala mula sa ibang pasilidad ang nag-ulat ng ${number(f.cases)} batang may sakit sa bato na nasa ika-5 yugto. Ang anim na ospital lamang ang saklaw ng bilang.`],
+    'new-hd-regions':['Saan naitala ang mga nagpa-hemodialysis?',`May ${number(ph.entries)} bagong tala ng hemodialysis sa mga talahanayan ng DOH ayon sa rehiyon noong ${f.year}. Maaaring mas maaga ang pagsisimula ng paggamot kaysa sa pagkakatala nito.`],
+    nephrologists:['Nasaan ang mga espesyalista sa bato?',`Noong ${f.workforceYear}, may ${data.region['National Capital Region'].doctors} espesyalista sa bato sa talaan ng Philippine Society of Nephrology bawat milyong residente ng Metro Manila. Sa buong bansa, ${ph.doctors} bawat milyon batay sa sensus noong 2024. Walang nakatalang rehiyon ang ilang doktor.`],
+    ages:['Nasaan ang mga espesyalista sa bato ng mga bata?',`Noong ${f.workforceYear}, may ${ph.children} nakalistang espesyalista sa bato ng mga bata sa bawat milyong batang edad 0 hanggang 14 sa bansa. May mga pamilyang pumupunta sa ibang rehiyon para magpagamot.`],
+    'regional-deaths':['Paano ihahambing ang pagkamatay sa mga rehiyon?',`Noong 2023, nagtala ang PSA ng mga ${ph.gu} pagkamatay sa bawat 100,000 katao dahil sa mga sakit sa bato, iba pang bahagi ng daanan ng ihi at mga organo ng reproduksiyon. Kulang ang ilang tala, lalo na sa BARMM.`],
+    'regional-heart':['Bakit mahalaga ang kalusugan ng puso?',`Maaaring mapinsala ng altapresyon ang puso at mga bato. Ayon sa PSA, mga ${Math.round(f.heartShare)} sa bawat 100 pagkamatay na naitala noong 2023 ang sanhi ng sakit sa puso at mga daluyan ng dugo.`],
+    'regional-infections':['Bakit mahalaga ang datos tungkol sa impeksiyon?',`Maaaring humina ang panlaban sa impeksiyon kapag hindi na gumagana nang sapat ang mga bato. Noong 2023, nagtala ang PSA ng ${number(f.infections)} pagkamatay dahil sa impeksiyon sa buong populasyon.`],
+    provinces:['Saan may sentro ng dialysis?',`Noong Disyembre 2026, may ${number(data.province[national].centers)} sentro ng hemodialysis sa Kidney Care Finder. Tawagan muna ang sentro para malaman kung may bakanteng iskedyul.`]
+  };
+  // Match stable source anchors even when the order of topics changes.
+  const filipinoNotes={
+    'compare-1':'Isinaalang-alang ang edad sa paghahambing ng mga bansa. Mas mataas ang tantiya ng CKD sa Pilipinas kaysa sa buong mundo at malapit ito sa tantiya sa Indonesia.',
+    'compare-2':'Kung magkapareho ang bilang at mga edad ng mga taong ihahambing, mahigit doble ang tinatayang dalas ng pagkamatay dahil sa CKD sa Pilipinas kumpara sa buong mundo.',
+    'compare-3':'Kasama rito ang mga nagda-dialysis at mga taong may gumaganang inilipat na bato. Maaaring mababa ang bilang kung mahirap makakuha ng paggamot o kulang ang mga tala.',
+    'diabetes-1':'Mas malaki ang bahagdan ng mga nasa hustong gulang na mataas ang asukal sa dugo matapos mag-ayuno noong 2023 kaysa noong 1998. Kailangan pang suriin ang isang mataas na resulta bago makumpirma ang diabetes.',
+    'diabetes-2':'Mas madalas ang mataas na resulta sa mas matatanda. Huwag pagsamahin ang mga pangkat ayon sa edad, tirahan at kabuhayan dahil maaaring maulit ang bilang ng isang tao.',
+    'diabetes-3':'Iba-iba ang edad at pinagmulan ng datos sa bawat hakbang. Hindi matutukoy sa pagbabawas ng mga porsiyento kung ilan ang tumigil sa pagpapagamot. Ang puwang ay nangangahulugang walang datos.',
+    'risk-1':'Lahat ng edad 30 hanggang 79 ang saklaw ng unang porsiyento. Ang tatlong kasunod ay para lamang sa may altapresyon. Sa kanila, mga isa sa anim ang kontrolado ang presyon.',
+    'risk-2':'Pinakakaraniwan ang mababang HDL. Maaaring higit sa isa ang resultang wala sa normal na antas sa isang tao, kaya puwedeng lumampas sa 100% ang kabuuan.',
+    'risk-3':'Mas madalas na mataas ang presyon ng mga nakatatanda nang sukatin sa sarbey. Maaaring normal ang sukat ng taong kontrolado ng gamot ang presyon.',
+    'risk-4':'Dalawang magkaibang pamantayan ang ginamit para sa labis na katabaan sa parehong grupo. Mas marami ang pasok sa mas mababang pamantayan ng Asia-Pacific.',
+    'causes-1':'Altapresyon at diabetes ang karamihan sa mga naitalang sanhi. Hindi kasama rito ang mga hindi nakapagsimula ng dialysis.',
+    'causes-2':'Diabetes ang nangungunang sanhi sa tantiyang ito ng mga pagkamatay dahil sa CKD. Ibang grupo ang binibilang sa tsart ng dialysis.',
+    'dialysis-1':`Ayon sa paunang ulat, nadagdagan ng ${number(f.pr.pts2024-f.pr.pts2023)} ang bilang ng mga nagda-dialysis mula 2023 hanggang 2024. Kasama sa kabuuan ang mga nagpapatuloy sa paggamot.`,
+    'dialysis-2':'Taon ng pagkakatala ang batayan ng unang tsart. Edad ng mga naitala noong 2025 ang batayan ng ikalawa. Posibleng mas huli ang tala kaysa sa simula ng paggamot.',
+    'dialysis-3':'Tanging mga nasuri noong ipasok sa talaan ang saklaw ng porsiyento. Hindi matutukoy sa positibong resulta kung saan o kailan nagsimula ang impeksiyon.',
+    'deaths-1':'Kasama sa ikasampung kategorya ang pagpalya ng bato at iba pang sakit. Maaaring magbago ang pagkakasunod para sa 2025 habang dumarating ang mga tala.',
+    'deaths-2':'Ayon sa WHO, halos doble ang tinatayang bilang ng namatay noong 2023 kumpara noong 2000. Nakaaapekto rin ang paglaki at pagtanda ng populasyon.',
+    'philhealth-1':'Maaaring maraming kahilingan sa bayad ang para sa isang pasyente. Makikita rito ang binayaran ng PhilHealth. Hindi nito sinusukat kung gaano kalaganap ang sakit.',
+    'philhealth-2':'Kung tatlong beses bawat linggo ang dialysis sa loob ng 52 linggo, maaaring umabot sa 156 ang mga sesyon ng isang tao. Hiwalay ang pagsingil sa bawat sesyon.',
+    'philhealth-3':'Inayos ayon sa halaga ang sampung pinakamaraming kahilingan para sa mga pamamaraan at pakete. Maaaring mataas ang kabuuan dahil sa dami ng mga kahilingan o sa laki ng bawat bayad.',
+    'economics-1':`Sa bawat ₱100 na ginastos sa kalusugan, mga ₱${Math.round(presets[5][1])} ang direktang binayaran ng pamilya. Ang natira ay mula sa pamahalaan, seguro at iba pang paraan ng pagpopondo.`,
+    'economics-2':'Benepisyo bawat sesyon ang nasa tsart. Maaaring iba ang aktuwal na singil. Magkahiwalay ang kabuuang singil at ang binayaran ng pasyente sa paunang pag-aaral.',
+    'economics-3':'Noong 2018, mas malaking bahagi ng gastos ang direktang binayaran ng pamilya para sa pangangalagang hindi kailangang maospital. Hindi pa saklaw ang mga sumunod na pagtaas ng benepisyo.',
+    'children-1':'Mga batang nakita sa mga kalahok na ospital ang binilang. Maaaring mas marami sa kanila ang may komplikadong sakit dahil dito sila ipinadala para gamutin.',
+    'children-2':'Kaunti ang naiulat na transplant bawat taon. Kahit ilang bata lamang ang madagdag o mabawas, kapansin-pansin na ang pagbabago sa tsart.',
+    'new-hd-regions-1':'Isinaalang-alang ang dami ng residente. Nakaaapekto rin ang paraan ng pag-uulat at pagpunta ng pasyente sa ibang rehiyon para magpagamot.',
+    'nephrologists-1':'Bilang ito ng nakalistang espesyalista sa bawat milyong residente. Walang rehiyon sa tala ng ilang doktor. Ang sero sa listahan ay hindi patunay na walang doktor sa lugar.',
+    'ages-1':'Mga batang edad 0 hanggang 14 ang batayan ng paghahambing. Maaari ring tumanggap ang doktor ng mga bata mula sa ibang rehiyon.',
+    'ages-2':'Mas mahaba ang guhit kung mas malaki ang bahagi ng mga residenteng edad 60 pataas. Maaaring mas malaki rin ang pangangailangan nila sa pangangalaga sa bato.',
+    'regional-deaths-1':'Kasama ang mga sakit sa bato, daanan ng ihi at mga organo ng reproduksiyon. Nakaaapekto sa paghahambing ang edad at kakulangan sa pagpaparehistro, lalo na sa BARMM.',
+    'regional-deaths-2':'Diabetes ang nakatalang sanhi ng mga pagkamatay na ito. Maaaring may komplikasyon din sa bato. Kung kulang ang rehistro, maaaring magmukhang mababa ang bilang.',
+    'regional-heart-1':'Kasama ang atake sa puso at stroke. Maaaring mas mataas ang bilang sa bawat 100,000 katao sa rehiyong mas maraming matatanda dahil may epekto ang edad sa panganib.',
+    'regional-heart-2':'Kasama na ang mga pagkamatay dahil sa altapresyon sa kabuuang bilang para sa puso at mga daluyan ng dugo. Madodoble ang bilang kung pagdaragdagin ang dalawa.',
+    'regional-infections-1':'Kasama ang pulmonya, tuberkulosis at COVID-19 sa buong populasyon. Maaaring mas mababa sa tunay na bilang ang mga naitala, lalo na sa BARMM.',
+    'regional-infections-2':'Bahagi na ng kabuuang bilang ng impeksiyon ang tuberkulosis. Lahat ng residente ang batayan, pati ang walang sakit sa bato.',
+    'provinces-1':'Sa maliit na populasyon, kahit isang sentro lang ay maaaring magbigay ng mataas na bilang bawat milyon. Pantay ang bilang ng maliit at malaking klinika. Hindi makikita sa mapa kung may bakanteng iskedyul.',
+    'provinces-2':'Maaaring magbigay ng iba’t ibang serbisyo ang iisang ospital. Mas madalang ang pagpunta sa klinika kapag sa bahay ang dialysis. Hindi sapat ang bilang ng mga pasilidad para malaman kung ilang tao ang kayang gamutin.'
+  };
+
   const sections = Object.keys(topics).map(id => document.getElementById(id)).filter(Boolean);
   const panel = node('div', '', 'ob-panel');
   panel.id = 'explore-statistics';
@@ -92,7 +153,7 @@
     section.classList.toggle('ob-open',on);
     const b = $('.ob-brief button',section);
     b.setAttribute('aria-expanded',String(on));
-    b.textContent = on ? 'Hide details' : 'See charts and sources';
+    translate(b,on?'Hide details':'See charts and sources',on?'Itago ang detalye':'Tingnan ang mga tsart at sanggunian');
   }
   const modes = all('.ob-switch button',panel);
   modes.forEach((b,i) => b.onclick = () => {
@@ -811,6 +872,7 @@
   function urlFor(id) {
     const url=new URL($('link[rel=canonical]').href);
     const q=url.searchParams;
+    if(fil)q.set('lang','fil');
     q.set('view',document.body.classList.contains('ob-simple')?'simple':'detailed');
     if(home.value) {
       q.set(kind.value,slug(home.value));
@@ -892,10 +954,10 @@
       '',{level,name});
   }
   const synonyms={
-    doctors:['kidney doctors','nephrologist','nephrologists','kidney specialists'],
+    doctors:['doktor sa bato','espesyalista sa bato','kidney doctors','nephrologist','nephrologists','kidney specialists'],
     children:['children s kidney doctors','pediatric nephrologists'],
     older:['older adults','seniors'],hd:['HD','hemodialysis','dialysis entries'],
-    gu:['genitourinary mortality'],centers:['dialysis centers','HD centers'],
+    gu:['genitourinary mortality'],centers:['sentro ng dialysis','dialysis centers','HD centers'],
     diabetes:['diabetes mortality'],hypertension:['hypertension deaths']
   };
   for (const m of data.measures) {
@@ -903,11 +965,11 @@
     entry('Statistics',m.title,targetFor(m,level),synonyms[m.id],`${format(m,data[level][national][m.id])} · Philippines · ${m.source} ${m.year}`);
   }
   const facts=[
-    ['Chronic kidney disease','compare-1',['CKD','chronic kidney disease prevalence'],presets[0][1]+'% · adults 20+, age-adjusted · GBD 2023'],
-    ['High blood pressure','risk-1',['hypertension','blood pressure'],presets[1][1]+'% · ages 30–79 · WHO '+f.bpYear],
-    ['High blood sugar','diabetes-1',['elevated fasting glucose','fasting blood sugar'],f.high.high+'% · ages 20+, survey reading · FNRI '+f.high.year],
+    ['Chronic kidney disease','compare-1',['CKD','chronic kidney disease prevalence','sakit sa bato'],presets[0][1]+'% · adults 20+, age-adjusted · GBD 2023'],
+    ['High blood pressure','risk-1',['hypertension','blood pressure','altapresyon','mataas na presyon ng dugo'],presets[1][1]+'% · ages 30–79 · WHO '+f.bpYear],
+    ['High blood sugar','diabetes-1',['elevated fasting glucose','fasting blood sugar','mataas na asukal sa dugo'],f.high.high+'% · ages 20+, survey reading · FNRI '+f.high.year],
     ['Diabetes','diabetes-3',['diabetes prevalence'],f.dm.prev18+'% · ages 18+, modeled · NCD-RisC '+f.dm.year],
-    ['Dialysis cost','economics-2',['dialysis expenses','patient payments','PhilHealth benefits','dialysis payment','dialysis fees'],`₱${number(f.cost)} average patient payment per session after the increase · PIDS preliminary analysis, Dec 2026`],
+    ['Dialysis cost','economics-2',['dialysis expenses','patient payments','PhilHealth benefits','dialysis payment','dialysis fees','gastos sa dialysis'],`₱${number(f.cost)} average patient payment per session after the increase · PIDS preliminary analysis, Dec 2026`],
     ['PhilHealth','philhealth-2',['HD','hemodialysis','dialysis claims'],number(f.sessions)+' paid HD sessions · PhilHealth 2025'],
     ['Peritoneal dialysis','dialysis-2',['PD'],number(f.age.pd_total)+' new entries · DOH age table '+f.year],
     ['Kidney transplant','provinces-2',['transplantation','transplant centers'],f.transplant+' contracted centers · PhilHealth 2026'],
@@ -919,6 +981,7 @@
     const chart=h.tagName==='H3';
     const cap=h.nextElementSibling;
     const aliases=chart?facts.filter(([,key])=>chartId(key)===id).map(([name])=>name):[];
+    if(!chart)aliases.push(filipinoTopics[id][0]);
     entry(chart?'Charts':'Topics',title,id,aliases,chart?(cap?.matches('.cap')?cap.textContent:''):topics[id][1],text);
   }
   entry('Related resources','Kidney Care Finder','/kidney-care/',['dialysis centers','kidney transplant','PD','HD'],'Find facilities and services near you.');
@@ -958,9 +1021,13 @@
     }
     for(const [group,items] of groups) {
       const title=node('h4',group);
+      const names={Locations:'Mga lugar',Statistics:'Mga estadistika',Charts:'Mga tsart',Topics:'Mga paksa','Related resources':'Iba pang sanggunian'};
+      translate(title,group,names[group]||group);
       results.append(title);
       for(const item of items) {
-        const a=link(item.target,item.title);
+        const translated=fil && item.group==='Topics' && filipinoTopics[item.target];
+        const a=link(item.target,translated?translated[0]:item.title);
+        if(translated)a.lang='fil';
         if(item.target.startsWith('/')) a.href=item.target;
         if(item.state) {
           const {level,name}=item.state;
@@ -978,12 +1045,14 @@
             $('summary',local).focus({preventScroll:true});
           };
         }
-        a.append(node('small',item.preview+(item.state?' · Open report →':'')));
+        a.append(node('small',translated?translated[1]:item.preview+(item.state?' · Open report →':'')));
         results.append(a);
       }
     }
     const count=all('a',results).length;
     status.textContent=count?`Showing ${count} result${count===1?'':'s'}. Use ↓ or Tab to explore.`:'No matches. Try a province, CKD, kidney doctors or dialysis cost.';
+    status.lang=fil?'fil':'en';
+    if(fil)status.textContent=count?`May ${count} resulta. Gamitin ang ↓ o Tab para pumili.`:'Walang nakita. Subukan ang pangalan ng lalawigan, sakit sa bato o gastos sa dialysis.';
     results.scrollTop=0;
   };
   function clearSearch() {search.value='';search.oninput();}
@@ -1282,6 +1351,7 @@
         const a=link(local.id,'Open location report');
         const u=new URL(location.href);
         u.search='';
+        if(fil)u.searchParams.set('lang','fil');
         u.searchParams.set(level.value,slug(place.value));
         u.searchParams.set('compare',peer.value && peer.value!==national?slug(peer.value):'national');
         u.searchParams.set('view',document.body.classList.contains('ob-simple')?'simple':'detailed');
@@ -1310,7 +1380,188 @@
   const explorer=createExplorer();
   entry('Related resources','Build your own report',research.id,['CSV','PNG','SVG','APA','Vancouver','citation','download','data update history']);
   entry('Related resources','Explore trends and maps','ob-explore',['historical trends','health equity map','trends','map','count versus rate']);
+  // The bilingual layer covers questions, summaries and explanations.
+  // Keep primary source titles, table headings and exported citations intact.
+  const access=node('div','','ob-access');
+  access.innerHTML=`
+    <div class="ob-line">
+      <div class="ob-languages" role="group" aria-label="Summary language">
+        <button lang="en">English</button><button lang="fil">Filipino</button>
+      </div>
+      <button class="ob-start" aria-expanded="false" aria-controls="ob-tour"></button>
+      <button class="ob-audio" aria-controls="ob-listen" aria-expanded="false">Listen in English</button>
+    </div>
+    <div class="ob-scope" role="status"></div>
+    <div id="ob-tour" hidden>
+      <div aria-live="polite" aria-atomic="true"><b></b><p></p></div>
+      <div class="ob-actions"><a></a><button></button><button></button><button></button></div>
+    </div>
+    <div id="ob-listen" hidden lang="en">
+      <div class="hero"><p class="hero-meta">Listen to the English summaries with Lessac or Ryan. The selected voice downloads once. Follow along below.</p></div>
+      <div role="status"></div>
+    </div>`;
+  $('.ob-line',panel).after(access);
+  const languages=all('.ob-languages button',access);
+  const tour=$('#ob-tour'), startTour=$('.ob-start',access);
+  const audioBox=$('#ob-listen'), listen=$('.ob-audio',access);
+  const [previous,next,finish]=all('button',tour);
+  let fil=false, step=0;
+  const steps=[
+    ['.ob-questions','Choose a question','Start in Simple view for short summaries. Pick a question, then open its charts for more detail.','Pumili ng tanong','Piliin ang Maikling buod para sa maikling buod. Pumili ng tanong at buksan ang mga tsart para sa detalye.'],
+    ['#ob-local','Compare your area','Choose a region or province and a comparison. Read the limitations below the figures.','Ihambing ang inyong lugar','Pumili ng rehiyon o lalawigan at lugar na paghahambingan. Basahin ang mga limitasyon sa ibaba ng mga bilang.'],
+    ['#ob-explore','Explore trends and maps','Select a measure and available years. Switch between counts and rates when population data are available.','Tingnan ang mga pagbabago at mapa','Pumili ng sukatan at taon. Kung may datos sa populasyon, ihambing ang kabuuang bilang at ang bilang batay sa dami ng residente.'],
+    ['#ob-learn','Understand the numbers','See why a patient, a registry entry and a dialysis session are counted differently.','Unawain ang mga bilang','Alamin kung bakit magkaiba ang bilang ng mga pasyente, mga tala sa rehistro at mga sesyon ng dialysis.'],
+    ['#ob-research','Build a report','Add charts and location comparisons before printing. Use Export and cite for downloads and references.','Bumuo ng ulat','Magdagdag ng mga tsart at paghahambing bago mag-print. Piliin ang Export and cite para sa mga file at sanggunian.']
+  ];
+  const choose=(en,tl)=>fil?tl:en;
+  function translate(el,en,tl){
+    el.textContent=choose(en,tl);
+    el.lang=fil?'fil':'en';
+  }
+  const questions=$('.ob-questions',panel);
+  entry('Related resources','Listen in English','ob-listen',['read aloud','voice','audio']);
+  entry('Related resources','Take a tour','ob-tour',['introduction','gabay']);
+  questions.id='ob-questions';
+  function tourStep(index){
+    step=index;
+    const [selector,en,help,tl,tip]=steps[step];
+    const target=$(selector,panel);
+    tour.lang=fil?'fil':'en';
+    $('b',tour).textContent=(step+1)+' / '+steps.length+' · '+choose(en,tl);
+    $('p',tour).textContent=choose(help,tip);
+    $('a',tour).href='#'+target.id;
+    $('a',tour).textContent=choose('Open this tool','Buksan');
+    previous.textContent=choose('Back','Bumalik');
+    previous.disabled=!step;
+    next.textContent=step===steps.length-1?choose('Finish','Tapusin'):choose('Next','Susunod');
+    finish.textContent=choose('Close','Isara');
+  }
+  function setTour(open){
+    tour.hidden=!open;
+    startTour.setAttribute('aria-expanded',String(open));
+    tourStep(0);
+    if(open)$('a',tour).focus();
+    else startTour.focus();
+  }
+  startTour.onclick=()=>setTour(tour.hidden);
+  previous.onclick=()=>{tourStep(step-1);if(!step)next.focus();};
+  next.onclick=()=>step===steps.length-1?setTour(false):tourStep(step+1);
+  finish.onclick=()=>setTour(false);
+  tour.onkeydown=e=>{if(e.key==='Escape')setTour(false);};
+  for(const [selector] of steps){
+    const tool=$(selector,panel);
+    const back=button('Return to tour',()=>{$('a',tour).focus();});
+    back.className='ob-return';
+    $('summary',tool).after(back);
+  }
+
+  const headings=[
+    [local,'Ulat sa kalusugan ng bato · Ihambing ang mga lugar'],
+    [$('#ob-explore'),'Mga pagbabago at mapa'],
+    [research,'Bumuo ng ulat · Mga file at sanggunian'],
+    [$('#ob-learn'),'Bakit magkaiba ang mga bilang?'],
+    [$('#ob-key'),'Pag-unawa sa datos'],
+    [$('#ob-visual'),'Larawan ng porsiyento']
+  ].map(([tool,tl])=>[$('summary',tool),$('summary',tool).textContent,tl]);
+  function language(on){
+    fil=on;
+    document.body.classList.toggle('ob-fil',fil);
+    languages.forEach((b,i)=>b.setAttribute('aria-pressed',String(i===Number(on))));
+    translate($('.ob-scope',access),'','Paunang salin ng mga buod at paliwanag. Hindi pa nasusuri ng doktor ang salin. Nasa Ingles ang mga talahanayan, sanggunian at iba pang kagamitan.');
+    translate(startTour,'Take a tour','Maikling gabay');
+    translate(modes[0],'Simple view','Maikling buod');
+    translate(modes[1],'Detailed view','Buong detalye');
+    translate($('.ob-line strong',panel),'Explore the numbers','Tuklasin ang mga bilang');
+    translate($('summary',questions),'What would you like to know?','Ano ang nais mong malaman?');
+    for(const args of headings)translate(...args);
+    translate($('#ob-copy'),'Copy view link','Kopyahin ang link');
+    translate($('#ob-reset'),'Reset selections','Ibalik sa simula');
+    const suggestions=$('.ob-suggest',panel);
+    suggestions.firstChild.textContent=choose('Try ','Subukan ');
+    suggestions.lang=fil?'fil':'en';
+    const [,doctors,cost]=all('button',suggestions);
+    translate(doctors,'Kidney doctors','Doktor sa bato');
+    translate(cost,'Dialysis cost','Gastos sa dialysis');
+    for(const b of all('.ob-return',panel))translate(b,'Return to tour','Bumalik sa gabay');
+    search.placeholder=choose('Search stats or places','Datos o lugar');
+    search.setAttribute('aria-label',choose('Find a statistic','Maghanap ng datos o lugar'));
+    search.lang=fil?'fil':'en';
+    translate($('#ob-clear'),'Clear','Burahin');
+    for(const section of sections){
+      const id=section.id, [question,answer]=topics[id], [q,a]=filipinoTopics[id];
+      translate($('a[href="#'+id+'"]',questions),question,q);
+      const brief=$('.ob-brief',section);
+      translate($('p',brief),answer,a);
+      translate($('a',brief),'All topics ↑','Lahat ng paksa ↑');
+      expand(section,section.classList.contains('ob-open'));
+    }
+    for(const h of all('.hs-sec h3')){
+      const detail=h.nextElementSibling?.matches('.cap')?h.nextElementSibling.nextElementSibling:h.nextElementSibling;
+      if(!detail?.matches('.ob-note'))continue;
+      const tl=filipinoNotes[h.id.replace('-chart-','-')];
+      if(!tl)continue;
+      translate($('summary',detail),'Explain this chart','Ipaliwanag ang tsart');
+      translate($('p',detail),notes.find(([pattern])=>pattern.test(h.textContent))[1],tl);
+    }
+    tourStep(step);
+    const reportLink=$('#ob-explore .ob-actions a[href*="#ob-local"]');
+    if(reportLink){
+      const url=new URL(reportLink.href);
+      if(fil)url.searchParams.set('lang','fil');else url.searchParams.delete('lang');
+      reportLink.href=url.href;
+    }
+    if(search.value)search.oninput();
+  }
+  languages.forEach((b,i)=>b.onclick=()=>{
+    if(fil===!!i)return;
+    language(!!i);
+    const u=new URL(location.href);
+    if(fil)u.searchParams.set('lang','fil');else u.searchParams.delete('lang');
+    history.pushState(null,'',u);
+  });
+
+  // Reuse the published Academy player and its fingerprinted Piper worker.
+  // Only the English reading transcript uses the player's section markup.
+  function setAudio(open){
+    audioBox.hidden=!open;
+    listen.setAttribute('aria-expanded',String(open));
+    if(!open){
+      $('.rcm-tts-bar:not([hidden]) .rcm-tts-x')?.click();
+      return;
+    }
+    if(audioBox.querySelector('section'))return;
+    const state=$('[role=status]',audioBox);
+    state.textContent='Loading the English player…';
+    for(const [key,[title,answer]] of Object.entries(topics)){
+      const part=node('section','','section');
+      part.id='listen-'+key;
+      part.append(node('h2',title),node('p',answer));
+      audioBox.append(part);
+    }
+    const script=document.createElement('script');
+    script.src='/assets/academy-listen.78aed93a14.js';
+    script.onload=()=>{
+      const launch=$('.rcm-tts-launch',audioBox);
+      if(!launch){state.textContent='The player is unavailable. Read the summaries below.';return;}
+      state.textContent='';
+      const label=$('span',launch);
+      const name=label.textContent.startsWith('Resume')?'Resume English summaries':'Play English summaries';
+      label.textContent=name;
+      launch.setAttribute('aria-label',name);
+      $('.rcm-tts-again',audioBox)?.setAttribute('aria-label','Restart English summaries');
+    };
+    script.onerror=()=>{
+      state.textContent='The player could not load. Close and reopen to retry. Your listening position is saved.';
+      all('section',audioBox).forEach(el=>el.remove());
+      script.remove();
+    };
+    document.head.append(script);
+  }
+  listen.onclick=()=>setAudio(audioBox.hidden);
+
   function showTarget(id,scroll) {
+    if(id==='ob-listen')setAudio(true);
+    if(id==='ob-tour' && tour.hidden)setTour(true);
     const target=document.getElementById(id);
     if(!target)return;
     for(let el=target;el;el=el.parentElement) if(el.tagName==='DETAILS')el.open=true;
@@ -1319,6 +1570,7 @@
   }
   function restore() {
     const q=new URLSearchParams(location.search);
+    language(q.get('lang')==='fil');
     const simple=q.get('view')==='simple';
     document.body.classList.toggle('ob-simple',simple);
     modes.forEach((b,i)=>b.setAttribute('aria-pressed',String(simple===(i===0))));
@@ -1350,6 +1602,9 @@
   window.addEventListener('popstate',restore);
   window.addEventListener('hashchange',()=>showTarget(location.hash.slice(1),true));
   $('#ob-reset').onclick=()=>{
+    setAudio(false);
+    tour.hidden=true;
+    startTour.setAttribute('aria-expanded','false');
     history.pushState(null,'',location.pathname+'#'+panel.id);
     restore();
     search.focus({preventScroll:true});
