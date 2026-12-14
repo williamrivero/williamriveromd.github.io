@@ -143,3 +143,16 @@ html:not([data-theme~=dark]) #rcm-dark-motion .dm-role-section .dm-scenario a{bo
 
 /* 15 service tiles: three even rows of five on wide screens (Dec 7 2026) */
 @media(min-width:1100px){#rcm-dark-motion .dm-chips{grid-template-columns:repeat(5,minmax(0,1fr))}}
+
+/* What's new + Observatory pointer (Dec 2026) */
+#rcm-dark-motion .dm-news-section{background:linear-gradient(125deg,#102133,#0c1a2a)}
+#rcm-dark-motion .dm-news-stats{margin:0 0 20px;display:grid;gap:12px}
+#rcm-dark-motion .dm-news-stats div{display:block;border-left:2px solid #edcb7966;padding-left:12px}
+#rcm-dark-motion .dm-news-stats dt{font-size:22px;font-weight:700;letter-spacing:-.5px;color:#edcb79;font-variant-numeric:tabular-nums;line-height:1.2}
+#rcm-dark-motion .dm-news-stats dd{margin:2px 0 0;font-size:13px;line-height:1.5;color:#d0dce5}
+html:not([data-theme~=dark]) #rcm-dark-motion .dm-news-section .dm-role-eyebrow{color:#0e5f58}
+html:not([data-theme~=dark]) #rcm-dark-motion .dm-news-section .dm-scenario-tag{color:#8a5a00}
+html:not([data-theme~=dark]) #rcm-dark-motion .dm-news-stats :is(dt,dd){color:var(--text)}
+html:not([data-theme~=dark]) #rcm-dark-motion .dm-news-stats dt{color:#0e5f58}
+html[data-shade=epaper] #rcm-dark-motion .dm-news-stats :is(dt,dd){color:#111!important}
+@media(max-width:700px){#rcm-dark-motion .dm-news-stats dt{font-size:20px}}
