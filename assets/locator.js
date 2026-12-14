@@ -2453,6 +2453,64 @@
       map.on("mouseenter", l, function () { map.getCanvas().style.cursor = "pointer"; });
       map.on("mouseleave", l, function () { map.getCanvas().style.cursor = ""; });
     });
+    // Hover name tag: mouse, trackpad and pen only (touch taps open the card, which shows the name).
+    (function () {
+      if (!document.getElementById("lc-pintip-css")) {
+        var st = document.createElement("style"); st.id = "lc-pintip-css";
+        st.textContent = ".lc-pintip{position:absolute;left:0;top:0;z-index:4;pointer-events:none;max-width:260px;padding:6px 10px;border-radius:10px;" +
+          "background:var(--card,#fff);color:var(--lc-ink,var(--text,#1e2a38));border:1px solid var(--lc-edge,var(--border,#d5dbe3));box-shadow:0 4px 14px rgba(15,21,32,.18);" +
+          "font:600 13px/1.35 Manrope,system-ui,sans-serif;opacity:0;transition:opacity .12s;white-space:normal}" +
+          ".lc-pintip.on{opacity:1}.lc-pintip small{display:block;font-weight:500;font-size:12px;opacity:.8;margin-top:2px}" +
+          "html[data-shade=epaper] .lc-pintip{transition:none;box-shadow:none;border-color:#111}" +
+          "@media (prefers-reduced-motion:reduce){.lc-pintip{transition:none}}";
+        document.head.appendChild(st);
+      }
+      var tip = document.createElement("div"), box = map.getContainer(), key = null, seq = 0;
+      tip.className = "lc-pintip"; tip.setAttribute("aria-hidden", "true"); box.appendChild(tip);
+      var hide = function () { key = null; seq++; tip.classList.remove("on"); };
+      var place = function (pt) {
+        var w = tip.offsetWidth, h = tip.offsetHeight, bw = box.clientWidth, x = pt.x + 14, y = pt.y - h - 14;
+        if (x + w > bw - 6) x = Math.max(6, pt.x - w - 14);
+        if (y < 6) y = pt.y + 18;
+        tip.style.transform = "translate(" + Math.round(x) + "px," + Math.round(y) + "px)";
+      };
+      var nameOf = function (id) { var c = BYID[id]; return c ? displayName(c) : ""; };
+      var lastType = "mouse";
+      box.addEventListener("pointermove", function (e) { lastType = e.pointerType || "mouse"; }, { passive: true });
+      box.addEventListener("pointerdown", function (e) { if (e.pointerType === "touch") hide(); }, { passive: true });
+      map.on("mousemove", function (e) {
+        if (lastType === "touch" || mapMoving) { hide(); return; }
+        var layers = ["pts", "clusters"].filter(function (id) { return !!map.getLayer(id); });
+        var f = layers.length ? map.queryRenderedFeatures(e.point, { layers: layers }) : [];
+        if (!f.length) { hide(); return; }
+        var p = f[0].properties, k = p.cluster_id != null ? "c" + p.cluster_id : "p" + p.id;
+        if (k !== key) {
+          key = k; var my = ++seq;
+          if (p.cluster_id != null) {
+            var n = p.point_count;
+            tip.innerHTML = esc(n.toLocaleString("en-US") + " places here") + "<small>Click to zoom in</small>";
+            Promise.resolve(map.getSource("clinics").getClusterLeaves(p.cluster_id, 12, 0)).then(function (leaves) {
+              if (my !== seq) return;
+              var names = [];
+              leaves.forEach(function (l) { var nm = nameOf(l.properties.id); if (nm && names.indexOf(nm) < 0 && names.length < 3) names.push(nm); });
+              if (names.length) tip.innerHTML = esc(n.toLocaleString("en-US") + " places here") + "<small>" + esc(names.join(" · ")) + (n > 3 ? " and more" : "") + "</small>";
+              place(e.point);
+            }).catch(function () {});
+          } else {
+            var ids = [];
+            f.forEach(function (x) { if (x.properties.id && ids.indexOf(x.properties.id) < 0 && x.layer.id === "pts") ids.push(x.properties.id); });
+            var nm = nameOf(ids[0]);
+            if (!nm) { hide(); return; }
+            tip.innerHTML = esc(nm) + (ids.length > 1 ? "<small>+" + (ids.length - 1) + " more at this spot</small>" : "");
+          }
+          tip.classList.add("on");
+        }
+        place(e.point);
+      });
+      map.getCanvas().addEventListener("mouseleave", hide);
+      map.on("movestart", hide);
+      map.on("click", hide);
+    })();
     map.on("movestart", function(e) { mapMoving = true; if (selectedElement) selectedElement.classList.add("lc-marker-paused"); if (e.originalEvent) { gestureMoving = true; panelBounds = null; } });
     var moveT = null;
     map.on("moveend", function () {
