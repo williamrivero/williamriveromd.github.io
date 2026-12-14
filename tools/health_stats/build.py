@@ -821,6 +821,26 @@ def build(d):
            ["Peritoneal dialysis"] + [n(ne["age"][y]["pd_total"]) for y in ne_years],
            ["<b>Total</b>"] + [f'<b>{n(ne["age"][y]["total"])}</b>' for y in ne_years],
            ["Hemodialysis, regional and hepatitis tables"] + [n(ne["hd_region"][y]["Total"][7]) for y in ne_years]])
+    def _rec(label, vals, use):
+        return [label] + [n(v) for v in vals] + [use]
+    ne_rec_rows = [
+        _rec("Age and mode of dialysis: all dialysis", [ne["age"][y]["total"] for y in ne_years], "<b>Used</b> for all new dialysis patients, by year and age"),
+        _rec("Age and mode of dialysis: hemodialysis only", [ne["age"][y]["hd_total"] for y in ne_years], "Shown in the age table only"),
+        _rec("Primary renal disease by region: hemodialysis", [ne["hd_region"][y]["Total"][7] for y in ne_years], "<b>Used</b> for hemodialysis by region and as the hemodialysis total"),
+        _rec("Hepatitis B status: hemodialysis", [ne["hbv"][y][1] for y in ne_years], "<b>Used</b> for the hepatitis B share"),
+        _rec("Hepatitis C status: hemodialysis", [ne["hcv"][y][1] for y in ne_years], "<b>Used</b> for the hepatitis C share"),
+        _rec("Primary renal disease and mode of dialysis", [ne["cause_mode_totals"][y] for y in ne_years], "Not used: lists no peritoneal dialysis, totals match no other table"),
+    ]
+    ne_rec = ('<details class="hs-table"><summary>How we handled disagreeing tables</summary><div class="hs-tw"><table>'
+              '<caption>Total new patients for the same year in each DOH table of this release, and which one this page uses</caption><thead><tr>'
+              + "".join(f'<th scope="col">{h}</th>' for h in ["DOH table"] + ne_years + ["On this page"]) + '</tr></thead><tbody>'
+              + "".join("<tr>" + "".join(f"<td>{c}</td>" for c in r) + "</tr>" for r in ne_rec_rows) + '</tbody></table></div>'
+              '<p class="hs-note">Our rule: when tables disagree, use the table that answers the question directly and agrees with the most other tables, and show the others here. '
+              'For all dialysis, only the age table counts both hemodialysis and peritoneal dialysis, and its rows add up to its totals. '
+              'For hemodialysis, the regional table and the two hepatitis tables agree (the same totals in 2024 and 2025, within 3 patients in 2022 and 2023), so they outvote the age table’s hemodialysis count, which is lower by 1% to 3%. '
+              'The primary renal disease and mode table is left out because it reports no peritoneal dialysis at all and its totals differ from the age table by 13% to 23%, sometimes higher and sometimes lower. '
+              'We did not adjust, average or correct any DOH number; every figure on the page is copied from one named table. '
+              'The causes of kidney failure in the card above come from the Philippine Renal Disease Registry as reported by NKTI, not from these tables.</p></details>')
     ne_51_70 = round(100 * (na_["hd"][5] + na_["pd"][5] + na_["hd"][6] + na_["pd"][6]) / na_["total"])
     ne_kids = na_["hd"][0] + na_["pd"][0]
     ne_1120 = na_["hd"][1] + na_["pd"][1]
@@ -1491,6 +1511,7 @@ TEMPLATE = r"""<!DOCTYPE html>
         <div><p class="cap"><b>By age, {ne_last}</b></p>{ne_age_chart}</div>
       </div>
       {ne_table}
+      {ne_rec}
       <p class="hs-srcrow">{src_doh_reg}</p>
       <p class="hs-note"><b>How to read these numbers.</b> A patient is counted in the year they were entered in the registry, which may be later than the year they started dialysis, so a catch-up of late entries can make one year look bigger than the next. That is the likely reason {ne_y22_total} entries in 2022 became {ne_y23_total} in 2023; the tables do not say. Keep them apart from the {prdr_pts} people on dialysis above: that is everyone in the registry at one time, while these are only the people added in each year. <b>Which table we use.</b> The tables in this release give slightly different totals for the same year. For all dialysis we use the age table, the only one that counts both hemodialysis and peritoneal dialysis and whose rows add up to its totals. For hemodialysis alone we use the regional table, because the hepatitis B and C tables agree with it (the same totals in 2024 and 2025, within 3 patients in 2022 and 2023; for 2024, {ne_y24_reg} in all three, against {ne_y24_hd} in the age table), so the hepatitis shares and <a href="#new-hd-regions">New hemodialysis patients by region</a> share one denominator. We left out the cause and mode table: it lists no peritoneal dialysis patients at all, and its totals ({ne_y24_cm} for 2024) match none of the others. The age group 11 to 20 mixes children and young adults, so these tables cannot give a count of children; only the {ne_kids} entries aged 1 to 10 in {ne_last} are certainly children. Peritoneal dialysis patients were younger: {ne_pd_1120}% were aged 11 to 20, against {ne_hd_1120}% of hemodialysis patients.</p>
     </div>
