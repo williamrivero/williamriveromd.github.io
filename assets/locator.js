@@ -905,6 +905,7 @@
   function suppliedRecord(c) { return [c].concat(c._optional || []).find(function(r) { return r.supplied_by; }); }
   function accText(c) {
     if (c.supplied_by) return "Accredited for hemodialysis, as reported to Renal Care Matters (" + fmtDate(c.supplied_date) + "). Hospital-based units are not in PhilHealth’s freestanding-clinic list; ask the unit about coverage";
+    if (c.doh_2025) return "Dialysis listed in the DOH 2025 hospital licenses; confirm with the hospital before visiting. PhilHealth dialysis accreditation not listed";
     if (c.philhealth_accredited === false) return "PhilHealth accreditation not listed";
     if (c._type) return TYPE_NAMES[c._type];
     if (c.z) return zLabel(c);
@@ -1075,6 +1076,7 @@
   }
   function hay(c) {
     var h = expand([c.n, displayName(c), c.s, c.m, c.p, c.r, c.barangay, c.zip, (c.old_names || []).join(" ")].join(" "));
+    if (c.doh_2025) h += " " + expand("hospital dialysis unit hospital based hemodialysis doh 2025 licensed hospital" + (c.doh_2025.level ? " " + c.doh_2025.level : ""));
     if (c.supplied_by) h += " " + expand("renal care unit hospital based dialysis unit " + (c.hep || []).map(function(v) { return "hepatitis " + v + " hep " + v + " hep" + v; }).join(" ") + (c.hep && c.hep.length ? " hepatitis positive hbsag hcv isolation" : ""));
     if (c.z) h += " " + expand("philhealth z benefits zbenefits " + c.lv + " " + zPackages(c) + (hasKT(c) ? " transplantation kt" : "") + (hasPD(c) ? " pd first capd" : ""));
     if (/baliwag/.test(h)) h += " baliuag";

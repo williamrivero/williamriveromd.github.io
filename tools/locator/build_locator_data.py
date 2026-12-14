@@ -376,6 +376,9 @@ def main():
             assert 4 < c["y"] < 22 and 116 < c["x"] < 127 and c["q"] in PRECISIONS, c["id"]
             assert set(c.get("hep", [])) <= {"B", "C"}, c["id"]
             clinics.append(dict(c, philhealth_accredited=bool(c.get("accredited_hd")), a=""))
+    # Hospital dialysis services from the DOH 2025 licensed-hospitals list (eFOI), not already in the layer.
+    from doh2025_hospitals import append as append_doh2025
+    append_doh2025(clinics)
     from phone_normalize import enrich
     for record in clinics + zfac: enrich(record)
     meta["count"] = len(clinics)
