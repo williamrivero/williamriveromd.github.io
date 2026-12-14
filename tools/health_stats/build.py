@@ -666,6 +666,12 @@ def build(d):
         + [["<b>Philippines</b>"] + [f'<b>{n(ner["hd_region"][y]["Total"][7])}</b>' for y in nyrs]
            + [f'<b>{ne_nat_pm:,}</b>', f'<b>{round(100 * ne_tot[0] / ne_tot[7])}%</b>', f'<b>{round(100 * ne_tot[1] / ne_tot[7])}%</b>']])
     ne_vi = [r for r in nerows if r["code"] == "VI"][0]
+    ne_vi_sh = [f'{100 * ne_vi["by"][y] / ner["hd_region"][y]["Total"][7]:.1f}%' for y in nyrs]
+    ne_vi_pop = f'{100 * ne_vi["pop"] / ne_pop:.1f}%'
+    ne_vi_txt = (f'<b>Western Visayas.</b> Its share of the country\'s new hemodialysis entries was '
+                 + ", ".join(f"{v} in {y}" for v, y in zip(ne_vi_sh, nyrs))
+                 + f', against {ne_vi_pop} of the population (2024 census, with Negros Occidental and Bacolod counted in Western Visayas as in these tables). '
+                 'So the region looks under-counted in 2022 and close to its population share from 2023 on. The DOH tables give no reason for the 2022 gap.')
     ne_ncr = nerows[0]
     ne_ncr_sh = round(100 * ne_ncr["e"] / ne_tot[7]); ne_ncr_pop = round(100 * ne_ncr["pop"] / ne_pop)
     ne_hi = ne_r_sorted[0]
@@ -964,7 +970,7 @@ def build(d):
         "ne_pd_last": ne_pd_sh[ne_last], "ne_pd_y24": ne_pd_sh["2024"],
         "ne_reg_total": n(ne_tot[7]), "ne_hi_name": esc(short(ne_hi["name"])), "ne_dn_hi_name": esc(short(ne_dn_hi["name"])),
         "ne_dn_nat": round(100 * ne_tot[0] / ne_tot[7]),
-        "ne_vi_22": n(ne_vi["by"]["2022"]), "ne_vi_23": n(ne_vi["by"]["2023"]),
+        "ne_vi_txt": ne_vi_txt, "ne_vi_22": n(ne_vi["by"]["2022"]), "ne_vi_23": n(ne_vi["by"]["2023"]),
         "ne_barmm_23": n(ne_barmm["by"]["2023"]), "ne_barmm_24": n(ne_barmm["by"]["2024"]),
         "wf_total_s": n(wf_total), "wf_in_ph_s": n(wf_in_ph), "wf_adult": n(wf["totals"]["adult"]), "wf_peds": wf["totals"]["peds"],
         "barmm_pop": f'{barmm["pop"] / 1e6:,.1f} million', "neg_vi": n(neg["to_vi"]), "neg_vii": n(neg["to_vii"]),
@@ -1775,6 +1781,7 @@ TEMPLATE = r"""<!DOCTYPE html>
     </div>
     <p class="hs-srcrow">{src_doh_reg} · {src_popcen}</p>
     <p class="hs-note"><b>These counts follow reporting, not only disease.</b> A region's count rises when more of its dialysis units enter their patients. Western Visayas went from {ne_vi_22} entries in 2022 to {ne_vi_23} in 2023, and BARMM from {ne_barmm_23} in 2023 to {ne_barmm_24} in 2024, changes far too large to be new disease. <b>Context:</b> under DOH Department Memorandum No. 2022-0326, the implementing guidelines of the Philippine Renal Disease Registry, the registry is an automated national system developed and maintained by the DOH Knowledge Management and Information Technology Service, and every dialysis facility is to register in it; DOH regional offices were still orienting dialysis units to the system in 2024 ({src_chd12}). Uneven start-up between regions would explain jumps like these, but the DOH tables do not confirm it for any region. The DOH tables do not say whether a patient is counted in the region where they live or where their dialysis unit is, so a region whose units also treat patients from neighboring regions may look higher for that reason. The tables list the older regions (no Negros Island Region), so the rates use the same 2024 census populations as the nephrologist chart, with Negros split back into Western and Central Visayas and Sulu counted in BARMM. The national rate in this chart uses the regional table's total ({ne_reg_total}), which differs from the age table above.</p>
+    <p class="hs-note">{ne_vi_txt}</p>
   </section>
 
   <section class="hs-sec" id="nephrologists" aria-labelledby="h-neph">
