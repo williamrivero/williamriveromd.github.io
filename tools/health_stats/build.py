@@ -725,9 +725,9 @@ def build(d):
     src_finder = src_link(d, "rcm_finder_hd").replace(">Source: Renal Care Matters<", ">Source: Kidney Care Finder, December 2026<")
     prov_html = f"""<p class="sub">How many dialysis centers each province has for its people. The {n(pv_centers)} centers are the hemodialysis list in our <a href="/kidney-care/">Kidney Care Finder</a>: {n(pv["philhealth"])} PhilHealth-accredited freestanding clinics, {n(pv["doh_only"])} other DOH-licensed dialysis facilities and {n(pv["doh2025"])} hospital dialysis units from the DOH 2025 licensed-hospitals list. The population is the 2024 census. Cities are counted in the province around them, and Metro Manila is shown as one area.</p>
     <div class="hs-kpis">
-      <div class="hs-kpi k"><b>{pv_nat:g}</b><span>dialysis centers per million Filipinos ({n(pv_centers)} centers)</span></div>
-      <div class="hs-kpi k"><b>{len(pv_none)}</b><span>provinces and areas with no center on the list, home to {pv_none_pop / 1e6:,.1f} million people</span></div>
-      <div class="hs-kpi k"><b>{round(100 * pv_mm["centers"] / pv_centers)}%</b><span>of all centers are in Metro Manila ({pv_mm["centers"]}), home to {round(100 * pv_mm["pop"] / pv["national_pop"])}% of Filipinos</span></div>
+      <div class="hs-kpi"><b>{pv_nat:g}</b><span>dialysis centers per million Filipinos ({n(pv_centers)} centers)</span></div>
+      <div class="hs-kpi"><b>{len(pv_none)}</b><span>provinces and areas with no center on the list, home to {pv_none_pop / 1e6:,.1f} million people</span></div>
+      <div class="hs-kpi"><b>{round(100 * pv_mm["centers"] / pv_centers)}%</b><span>of all centers are in Metro Manila ({pv_mm["centers"]}), home to {round(100 * pv_mm["pop"] / pv["national_pop"])}% of Filipinos</span></div>
       <div class="hs-kpi"><b>{pv_below_pop / 1e6:,.1f} million</b><span>people live in {len(pv_below)} provinces with fewer than half the national rate ({pv_nat / 2:g} per million)</span></div>
     </div>
     <div class="hs-card hs-mapcard">
@@ -752,8 +752,8 @@ def build(d):
       <p class="cap">Providers on the Kidney Care Finder, December 2026. Lists overlap: one hospital may appear in more than one row.</p>
       {ct_chart}
       <div class="hs-kpis" style="margin-top:12px">
-        <div class="hs-kpi k"><b>{ct_priv}%</b><span>of hemodialysis centers are privately owned ({n(ct['private'])} of {n(ct['hd_total'])}); {ct['government']} are government</span></div>
-        <div class="hs-kpi k"><b>{ct_hd_per_pd} to 1</b><span>hemodialysis centers for every PhilHealth-contracted peritoneal dialysis provider</span></div>
+        <div class="hs-kpi"><b>{ct_priv}%</b><span>of hemodialysis centers are privately owned ({n(ct['private'])} of {n(ct['hd_total'])}); {ct['government']} are government</span></div>
+        <div class="hs-kpi"><b>{ct_hd_per_pd} to 1</b><span>hemodialysis centers for every PhilHealth-contracted peritoneal dialysis provider</span></div>
       </div>
       <p class="hs-srcrow">{src_finder} · {src_dohhosp}</p>
       <p class="hs-note">PhilHealth's list covers freestanding clinics only. The {ct['doh2025_hospital']} hospital units come from the DOH list of licensed hospitals as of December 31, 2025 (public eFOI release): hospitals whose license shows a dialysis add-on service or a number of dialysis stations. They are not PhilHealth-accredited freestanding clinics, their licenses ran from January 1 to December 31, 2025, and {pv['doh2025_stations_only']} of them are included only because the list gives a station count without naming a dialysis service ({ct['doh2025_named']} name one), so confirm before visiting. Of the {ct['doh2025_hospital']}, {ct['doh2025_government']} are government hospitals, which is why the government share rose. Peritoneal dialysis is done at home, so its number of providers is small by design; the low count still reflects how few patients start on PD in the Philippines.</p>
@@ -1137,13 +1137,13 @@ TEMPLATE = r"""<!DOCTYPE html>
   .hs-lk-r a {{ color:var(--teal, #0f766e); font-weight:600; white-space:nowrap; }}
   @media (max-width:700px) {{ .hs-lk li {{ grid-template-columns:1fr; gap:6px; }} .hs-lk-a {{ transform:rotate(90deg); justify-self:start; margin-left:8px; }} }}
   .hs-grid2 {{ display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,440px),1fr)); gap:16px; }}
-  .hs-kpis {{ display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr)); gap:14px; margin:0 0 16px; }}
-  .hs-kpi {{ background:var(--card); border:1px solid var(--border); border-radius:14px; padding:16px 18px; }}
-  .hs-kpi b {{ display:block; font:800 30px/1.1 Inter, sans-serif; color:var(--text); font-variant-numeric:tabular-nums; margin-bottom:6px; }}
+  /* Stat tiles: one style everywhere; rows always fill (4 across on wide screens, 2 across below, an odd last tile spans the row). */
+  .hs-kpis {{ display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:14px; margin:0 0 16px; }}
+  .hs-kpis > .hs-kpi:last-child:nth-child(odd) {{ grid-column:1 / -1; }}
+  @media (min-width:1000px) {{ .hs-kpis:has(> .hs-kpi:nth-child(4)) {{ grid-template-columns:repeat(4,minmax(0,1fr)); }} .hs-kpis:has(> .hs-kpi:nth-child(3):last-child) {{ grid-template-columns:repeat(3,minmax(0,1fr)); }} .hs-kpis:has(> .hs-kpi:nth-child(3)) > .hs-kpi:last-child {{ grid-column:auto; }} }}
+  .hs-kpi {{ background:var(--card); border:1px solid var(--border); border-radius:14px; padding:16px 18px; container-type:inline-size; }}
+  .hs-kpi b {{ display:block; font:800 clamp(18px,12.5cqi,30px)/1.1 Inter, sans-serif; color:var(--text); font-variant-numeric:tabular-nums; margin-bottom:6px; }}
   .hs-kpi span {{ display:block; color:var(--text-mid); font-size:15px; line-height:1.5; }}
-  .hs-kpi.k {{ border-top:3px solid var(--bar-k); }}
-  .hs-kpi.d {{ border-top:3px solid var(--bar-d); }}
-  .hs-kpi.r {{ border-top:3px solid var(--bar-r); }}
   .hs-note {{ color:var(--muted); font-size:14px; line-height:1.6; margin:12px 0 0; }}
   .hs-src {{ display:inline-block; margin-top:10px; font-size:13.5px; font-weight:600; }}
 
@@ -1176,7 +1176,7 @@ TEMPLATE = r"""<!DOCTYPE html>
   .hs-legend li {{ display:flex; align-items:center; gap:7px; }}
   .hs-sw {{ display:inline-block; width:14px; height:14px; border-radius:4px; background:var(--bar); }}
   .hs-sw.k {{ background:var(--bar-k); }} .hs-sw.d {{ background:var(--bar-d); }}
-  @media (max-width:640px) {{ .hs-row {{ grid-template-columns:1fr; }} .hs-kpis {{ grid-template-columns:1fr 1fr; gap:10px; }} .hs-kpi {{ padding:13px 14px; }} .hs-kpi b {{ font-size:22px; }} .hs-kpi span {{ font-size:13.5px; }} }}
+  @media (max-width:640px) {{ .hs-row {{ grid-template-columns:1fr; }} .hs-kpis {{ gap:10px; }} .hs-kpi {{ padding:13px 14px; }} .hs-kpi span {{ font-size:13.5px; }} }}
   .hs-tip {{ position:fixed; z-index:9999; max-width:280px; padding:8px 11px; border-radius:10px; background:#0f1724; color:#fff; font:600 13px/1.45 Inter, sans-serif; pointer-events:none; box-shadow:0 6px 20px rgba(0,0,0,.25); opacity:0; transition:opacity .12s; }}
   .hs-tip.on {{ opacity:1; }}
   html[data-theme="dark"] .hs-tip {{ background:#e6ebf2; color:#0f1724; }}
@@ -1428,9 +1428,9 @@ TEMPLATE = r"""<!DOCTYPE html>
     <p class="sub">The Global Burden of Disease (GBD) study models chronic kidney disease (CKD) the same way in every country, so its figures can be set side by side. Filipino adults have CKD about as often as their neighbors in Southeast Asia, but die of it more often, and far fewer reach dialysis or a transplant.</p>
     <div class="hs-stories">{g_die}{g_treat}</div>
     <div class="hs-kpis">
-      <div class="hs-kpi k"><b>{ph_cases}</b><span>Filipino adults estimated to have CKD in 2023 ({ph_row[prev]}%, against {w_row[prev]}% worldwide)</span></div>
-      <div class="hs-kpi k"><b>{death_x}×</b><span>the world's CKD death rate: {ph_row[death]} per 100,000 adults in the Philippines, {w_row[death]} worldwide ({ph_ckd_deaths} deaths)</span></div>
-      <div class="hs-kpi k"><b>{ph_isn}</b><span>Filipinos per million treated for kidney failure, about {isn_frac}% of the world median of {w_isn}</span></div>
+      <div class="hs-kpi"><b>{ph_cases}</b><span>Filipino adults estimated to have CKD in 2023 ({ph_row[prev]}%, against {w_row[prev]}% worldwide)</span></div>
+      <div class="hs-kpi"><b>{death_x}×</b><span>the world's CKD death rate: {ph_row[death]} per 100,000 adults in the Philippines, {w_row[death]} worldwide ({ph_ckd_deaths} deaths)</span></div>
+      <div class="hs-kpi"><b>{ph_isn}</b><span>Filipinos per million treated for kidney failure, about {isn_frac}% of the world median of {w_isn}</span></div>
       <div class="hs-kpi"><b>{w_cases}</b><span>adults with CKD worldwide; {w_deaths} CKD deaths in 2023, the 9th leading cause of death; {w_kfrt} people on dialysis or with a transplant</span></div>
     </div>
     <ul class="hs-legend"><li><span class="hs-sw k"></span>Philippines</li><li><span class="hs-sw r"></span>World and regions</li><li><span class="hs-sw"></span>Other countries</li></ul>
@@ -1479,10 +1479,10 @@ TEMPLATE = r"""<!DOCTYPE html>
     <p class="sub">Dialysis is the single largest item PhilHealth pays for. Kidney failure sits in the top 10 causes of death, and the two conditions that cause most kidney failure, diabetes and high blood pressure, sit at numbers 5 and 6.</p>
     <div class="hs-stories">{g_money}{g_ckd}</div>
     <div class="hs-kpis">
-      <div class="hs-kpi k"><b>{hd_claims}</b><span>hemodialysis sessions paid by PhilHealth in 2025, worth {hd_amount}</span></div>
-      <div class="hs-kpi k"><b>{hd_ratio}×</b><span>more money than the next-largest procedure ({hd_next_name}, {hd_next_amount})</span></div>
-      <div class="hs-kpi k"><b>{kid_deaths}</b><span>deaths from kidney and other urinary diseases in 2025 ({kid_share}% of {total_deaths} deaths)</span></div>
-      <div class="hs-kpi d"><b>{dm_deaths}</b><span>deaths from diabetes, plus {htn_deaths} from hypertensive diseases, the main causes of kidney failure</span></div>
+      <div class="hs-kpi"><b>{hd_claims}</b><span>hemodialysis sessions paid by PhilHealth in 2025, worth {hd_amount}</span></div>
+      <div class="hs-kpi"><b>{hd_ratio}×</b><span>more money than the next-largest procedure ({hd_next_name}, {hd_next_amount})</span></div>
+      <div class="hs-kpi"><b>{kid_deaths}</b><span>deaths from kidney and other urinary diseases in 2025 ({kid_share}% of {total_deaths} deaths)</span></div>
+      <div class="hs-kpi"><b>{dm_deaths}</b><span>deaths from diabetes, plus {htn_deaths} from hypertensive diseases, the main causes of kidney failure</span></div>
     </div>
     <p class="hs-note">The kidney death count adds two Philippine Statistics Authority (PSA) groups: "other diseases of the genitourinary system" (ICD-10 N17–N98, rank 10, {gu_deaths} deaths), which holds acute and chronic kidney failure (N17–N19) along with other urinary and genital diseases, and "glomerular and renal tubulo-interstitial diseases" (N00–N15, rank 31, {glom_deaths} deaths). Many people with kidney failure are recorded under diabetes or hypertension instead, so the true kidney toll is larger. Chronic kidney disease stage 5 was also PhilHealth's 10th most common medical case ({ckd5_claims} claims, {ckd5_amount}).</p>
   </section>
@@ -1492,10 +1492,10 @@ TEMPLATE = r"""<!DOCTYPE html>
     <p class="sub">Diabetes is the cause of kidney failure in about 3 of every 10 Filipinos on dialysis. Blood sugar tests in national surveys have more than doubled the share of adults with high readings since 1998, and most adults with diabetes are not on treatment.</p>
     <div class="hs-stories">{g_dn}{g_untr}</div>
     <div class="hs-kpis">
-      <div class="hs-kpi d"><b>{dm[prev18]}%</b><span>of adults 18 and older have diabetes ({dm[year]}, age-standardized); {dm[prev30]}% of those 30 and older</span></div>
-      <div class="hs-kpi d"><b>{idf[undiagnosed]}%</b><span>of the {idf_people} adults aged 20–79 with diabetes do not know they have it ({idf[year]} estimate)</span></div>
-      <div class="hs-kpi d"><b>#{dm_rank}</b><span>cause of death in 2025: {dm_deaths} deaths from diabetes ({dm_pct}% of all deaths)</span></div>
-      <div class="hs-kpi k"><b>{prdr_pts}</b><span>Filipinos on dialysis in 2024, up {dm_pts_up}% from {prdr_pts23} in 2023; about {dm_pts_dn} of them have diabetic kidney disease</span></div>
+      <div class="hs-kpi"><b>{dm[prev18]}%</b><span>of adults 18 and older have diabetes ({dm[year]}, age-standardized); {dm[prev30]}% of those 30 and older</span></div>
+      <div class="hs-kpi"><b>{idf[undiagnosed]}%</b><span>of the {idf_people} adults aged 20–79 with diabetes do not know they have it ({idf[year]} estimate)</span></div>
+      <div class="hs-kpi"><b>#{dm_rank}</b><span>cause of death in 2025: {dm_deaths} deaths from diabetes ({dm_pct}% of all deaths)</span></div>
+      <div class="hs-kpi"><b>{prdr_pts}</b><span>Filipinos on dialysis in 2024, up {dm_pts_up}% from {prdr_pts23} in 2023; about {dm_pts_dn} of them have diabetic kidney disease</span></div>
     </div>
     <div class="hs-card">
       <h3>High blood sugar is rising</h3>
@@ -1602,7 +1602,7 @@ TEMPLATE = r"""<!DOCTYPE html>
     <h2 id="h-dialysis">Dialysis: how many, and how fast it grows</h2>
     <p class="sub">The number of Filipinos on dialysis grew by about a fifth in a single year. Two registry releases show it: the Philippine Renal Disease Registry total reported by the National Kidney and Transplant Institute in 2025, and the Department of Health tables of new patients entered each year from 2022 to 2025.</p>
     <div class="hs-kpis">
-      <div class="hs-kpi k"><b>+{gr_up}%</b><span>people on dialysis in one year: {prdr_pts23} in 2023 to {prdr_pts} in 2024</span></div>
+      <div class="hs-kpi"><b>+{gr_up}%</b><span>people on dialysis in one year: {prdr_pts23} in 2023 to {prdr_pts} in 2024</span></div>
     </div>
     <div class="hs-card hs-prelim-card" >
       <h3>Dialysis is growing fast <span class="hs-prelim">Preliminary</span></h3>
@@ -1615,9 +1615,9 @@ TEMPLATE = r"""<!DOCTYPE html>
       <h3>New patients entered in the registry <span class="hs-prelim">Entries, not totals</span></h3>
       <p class="cap">New dialysis patients counted by the date they were entered in the Department of Health (DOH) renal disease registry, {ne_years[0]} to {ne_last}. These are registry entries in a year. They are not the number of people on dialysis, and not a rate of new kidney failure.</p>
       <div class="hs-kpis">
-        <div class="hs-kpi k"><b>{ne_last_total}</b><span>new dialysis patients entered in {ne_last}; {ne_y24_total} in 2024 and {ne_y23_total} in 2023</span></div>
+        <div class="hs-kpi"><b>{ne_last_total}</b><span>new dialysis patients entered in {ne_last}; {ne_y24_total} in 2024 and {ne_y23_total} in 2023</span></div>
         <div class="hs-kpi"><b>{ne_51_70}%</b><span>were aged 51 to 70 at entry in {ne_last}</span></div>
-        <div class="hs-kpi k"><b>{ne_pd_last}%</b><span>started on peritoneal dialysis in {ne_last} ({ne_pd_y24}% in 2024); the rest on hemodialysis</span></div>
+        <div class="hs-kpi"><b>{ne_pd_last}%</b><span>started on peritoneal dialysis in {ne_last} ({ne_pd_y24}% in 2024); the rest on hemodialysis</span></div>
         <div class="hs-kpi"><b>{ne_hbv}%</b><span>of new hemodialysis patients tested in {ne_last} were positive for hepatitis B surface antigen; {ne_hcv}% for hepatitis C antibody</span></div>
       </div>
       <div class="hs-grid2">
@@ -1641,8 +1641,8 @@ TEMPLATE = r"""<!DOCTYPE html>
     <p class="sub">Registered deaths in the Philippines, January to December 2025, then WHO estimates of kidney deaths since 2000. Heart disease, cancer and stroke lead. Diabetes, hypertensive diseases and kidney failure, which feed into one another, together account for {kidney_cluster}% of deaths. Deaths from kidney disease have doubled since 2000.</p>
     <div class="hs-stories">{g_cluster}{kc_g_rank}</div>
     <div class="hs-kpis">
-      <div class="hs-kpi k"><b>#{kc[who_rank_2023]}</b><span>cause of death in 2023: {kc_who_23} deaths from kidney diseases, between hypertensive heart disease (#5) and diabetes (#7), WHO estimate</span></div>
-      <div class="hs-kpi d"><b>{kc_dm_x}×</b><span>more deaths from chronic kidney disease due to diabetes than in 2000 ({kc_dm00} to {kc_dm23})</span></div>
+      <div class="hs-kpi"><b>#{kc[who_rank_2023]}</b><span>cause of death in 2023: {kc_who_23} deaths from kidney diseases, between hypertensive heart disease (#5) and diabetes (#7), WHO estimate</span></div>
+      <div class="hs-kpi"><b>{kc_dm_x}×</b><span>more deaths from chronic kidney disease due to diabetes than in 2000 ({kc_dm00} to {kc_dm23})</span></div>
     </div>
     <div class="hs-card">
       <h3>Top 10 causes of death, 2025</h3>
@@ -1697,7 +1697,7 @@ TEMPLATE = r"""<!DOCTYPE html>
       <div class="hs-kpi"><b>₱{ec[the_trillion]} trillion</b><span>total health spending in {ec[year]}, up {ec[growth]}% from ₱{ec[the_2024_trillion]} trillion in 2024</span></div>
       <div class="hs-kpi"><b>{ec[gdp_share]}%</b><span>of gross domestic product (GDP) went to health</span></div>
       <div class="hs-kpi"><b>₱{pc}</b><span>spent on health per Filipino, up from ₱{pc24} in 2024</span></div>
-      <div class="hs-kpi k"><b>{paid}</b><span>paid by PhilHealth in benefit claims in 2025; {hd_amount_share}% of it for hemodialysis</span></div>
+      <div class="hs-kpi"><b>{paid}</b><span>paid by PhilHealth in benefit claims in 2025; {hd_amount_share}% of it for hemodialysis</span></div>
     </div>
     <div class="hs-stories">{g_waffle}</div>
     <div class="hs-card">
@@ -1712,9 +1712,9 @@ TEMPLATE = r"""<!DOCTYPE html>
       <p class="cap">PIDS Health Economics and Finance Program analysis of PhilHealth hemodialysis claims, draft discussion paper (as of {ph_hd[asof]}). Not yet peer-reviewed or published; figures may change.</p>
       {hd_rate_chart}
       <div class="hs-kpis" style="margin-top:12px">
-        <div class="hs-kpi k"><b>₱{ph_hd[charge_after]:,}</b><span>average provider charge per session after the increases, from ₱{ph_hd[charge_before]:,} before (2025 pesos)</span></div>
-        <div class="hs-kpi k"><b>₱{ph_hd[paid_after]:,}</b><span>average a patient still paid per session after the benefit, down {pids_paid_dn}% from ₱{ph_hd[paid_before]:,}</span></div>
-        <div class="hs-kpi k"><b>{ph_hd[zero_bal]} in 100</b><span>claims had no uncovered charges (October 2024 to December 2025)</span></div>
+        <div class="hs-kpi"><b>₱{ph_hd[charge_after]:,}</b><span>average provider charge per session after the increases, from ₱{ph_hd[charge_before]:,} before (2025 pesos)</span></div>
+        <div class="hs-kpi"><b>₱{ph_hd[paid_after]:,}</b><span>average a patient still paid per session after the benefit, down {pids_paid_dn}% from ₱{ph_hd[paid_before]:,}</span></div>
+        <div class="hs-kpi"><b>{ph_hd[zero_bal]} in 100</b><span>claims had no uncovered charges (October 2024 to December 2025)</span></div>
         <div class="hs-kpi"><b>{ph_hd[fdc_after]}</b><span>accredited freestanding dialysis centers, up from {ph_hd[fdc_before]}</span></div>
       </div>
       {src_pids_hd}
@@ -1735,9 +1735,9 @@ TEMPLATE = r"""<!DOCTYPE html>
     <h2 id="h-children">Children with kidney disease</h2>
     <p class="sub">About {ch_ip[pmarp]} in every million Filipino children and teenagers start dialysis or get a kidney transplant each year, the only national figure published. Most of what else is known comes from six referral hospitals that report to the Pediatric Nephrology Society of the Philippines (PNSP).</p>
     <div class="hs-kpis">
-      <div class="hs-kpi k"><b>{ch_ip[pmarp]}</b><span>per million people under 20 started kidney replacement therapy in {ch_ip[year]} ({ch_ip[incident]} children; median age {ch_ip[median_age]} years)</span></div>
-      <div class="hs-kpi k"><b>{ch25[ckd5]}</b><span>children with stage 5 chronic kidney disease at the six PNSP hospitals in 2025: {ch25[hd]} on hemodialysis, {ch25[pd]} on peritoneal dialysis, {ch25[supportive]} on supportive care</span></div>
-      <div class="hs-kpi k"><b>{ch25[tx]}</b><span>kidney transplants in children at those hospitals in 2025</span></div>
+      <div class="hs-kpi"><b>{ch_ip[pmarp]}</b><span>per million people under 20 started kidney replacement therapy in {ch_ip[year]} ({ch_ip[incident]} children; median age {ch_ip[median_age]} years)</span></div>
+      <div class="hs-kpi"><b>{ch25[ckd5]}</b><span>children with stage 5 chronic kidney disease at the six PNSP hospitals in 2025: {ch25[hd]} on hemodialysis, {ch25[pd]} on peritoneal dialysis, {ch25[supportive]} on supportive care</span></div>
+      <div class="hs-kpi"><b>{ch25[tx]}</b><span>kidney transplants in children at those hospitals in 2025</span></div>
       <div class="hs-kpi"><b>{ch24[aki_mort]}%</b><span>of {ch24_aki} children admitted with acute kidney injury in 2024 died ({ch24[aki_deaths]} deaths)</span></div>
     </div>
     <div class="hs-grid2">
@@ -1767,10 +1767,10 @@ TEMPLATE = r"""<!DOCTYPE html>
     <h2 id="h-newhd">New hemodialysis patients by region</h2>
     <p class="sub">New hemodialysis patients entered in the DOH renal disease registry in {nly}, by region. These are registry entries, not every person on dialysis, and they depend on how fully each region's units report to the registry.</p>
     <div class="hs-kpis">
-      <div class="hs-kpi k"><b>{ne_reg_total}</b><span>new hemodialysis patients entered in {nly} in the regional table, {ne_nat_pm} per million people</span></div>
-      <div class="hs-kpi k"><b>{ne_hi[e_pm]}</b><span>per million in {ne_hi_name}, the highest</span></div>
+      <div class="hs-kpi"><b>{ne_reg_total}</b><span>new hemodialysis patients entered in {nly} in the regional table, {ne_nat_pm} per million people</span></div>
+      <div class="hs-kpi"><b>{ne_hi[e_pm]}</b><span>per million in {ne_hi_name}, the highest</span></div>
       <div class="hs-kpi"><b>{ne_ncr_sh}%</b><span>of entries were in Metro Manila, home to {ne_ncr_pop}% of Filipinos</span></div>
-      <div class="hs-kpi d"><b>{ne_dn_hi[dn_sh]}%</b><span>of new patients in {ne_dn_hi_name} had diabetic kidney disease, the highest share ({ne_dn_nat}% nationally)</span></div>
+      <div class="hs-kpi"><b>{ne_dn_hi[dn_sh]}%</b><span>of new patients in {ne_dn_hi_name} had diabetic kidney disease, the highest share ({ne_dn_nat}% nationally)</span></div>
     </div>
     <div class="hs-card">
       <h3>New hemodialysis patients per million people, {nly}</h3>
@@ -1789,9 +1789,9 @@ TEMPLATE = r"""<!DOCTYPE html>
     <p class="sub">The Philippine Society of Nephrology (PSN) counts {wf_total_s} nephrologists in 2026: {wf_adult} adult and {wf_peds} pediatric. Set against each region's population, they are concentrated in Metro Manila, and some regions have very few or none.</p>
     <div class="hs-stories">{g_ncr}{g_share}</div>
     <div class="hs-kpis">
-      <div class="hs-kpi k"><b>{wf_nat_pm}</b><span>nephrologists per million Filipinos ({wf_in_ph_s} practicing in the country, for {nat_pop_m} people)</span></div>
-      <div class="hs-kpi k"><b>{ncr[pm]}</b><span>per million in Metro Manila, against {rest_pm} per million everywhere else</span></div>
-      <div class="hs-kpi k"><b>0</b><span>nephrologists listed in BARMM, home to {barmm_pop} people</span></div>
+      <div class="hs-kpi"><b>{wf_nat_pm}</b><span>nephrologists per million Filipinos ({wf_in_ph_s} practicing in the country, for {nat_pop_m} people)</span></div>
+      <div class="hs-kpi"><b>{ncr[pm]}</b><span>per million in Metro Manila, against {rest_pm} per million everywhere else</span></div>
+      <div class="hs-kpi"><b>0</b><span>nephrologists listed in BARMM, home to {barmm_pop} people</span></div>
       <div class="hs-kpi"><b>{wf_peds}</b><span>pediatric nephrologists for the whole country; none listed in {peds_none_s} or BARMM</span></div>
     </div>
     <div class="hs-card">
@@ -1810,8 +1810,8 @@ TEMPLATE = r"""<!DOCTYPE html>
     <div class="hs-stories">{g_peds}</div>
     <div class="hs-kpis">
       <div class="hs-kpi"><b>{nat_ppm}</b><span>pediatric nephrologists per million children aged 0–14 ({peds_in_ph} for {kids_m} children)</span></div>
-      <div class="hs-kpi k"><b>0</b><span>pediatric nephrologists listed in Caraga and BARMM, where {youngest_kid}% of BARMM's people are children</span></div>
-      <div class="hs-kpi d"><b>{oldest_sh}%</b><span>of people in {oldest_name} are 60 or older, the oldest region; the national share is {nat_old}%</span></div>
+      <div class="hs-kpi"><b>0</b><span>pediatric nephrologists listed in Caraga and BARMM, where {youngest_kid}% of BARMM's people are children</span></div>
+      <div class="hs-kpi"><b>{oldest_sh}%</b><span>of people in {oldest_name} are 60 or older, the oldest region; the national share is {nat_old}%</span></div>
       <div class="hs-kpi"><b>{old_m}</b><span>Filipinos aged 60 and older in 2024, the age group with the most chronic kidney disease</span></div>
     </div>
     <div class="hs-grid2">
@@ -1836,10 +1836,10 @@ TEMPLATE = r"""<!DOCTYPE html>
     <h2 id="h-rdeaths">Kidney deaths by region</h2>
     <p class="sub">Registered deaths by region of usual residence, from the Philippine Statistics Authority (PSA). The PSA's regional tables group kidney deaths with the rest of the genitourinary chapter (ICD-10 N00–N98): kidney failure and glomerular disease, but also urinary infections and prostate disease. Diabetes, the leading cause of kidney failure, is shown beside it.</p>
     <div class="hs-kpis">
-      <div class="hs-kpi k"><b>{rd_gu_s}</b><span>registered deaths from genitourinary diseases in 2023 ({rd_nat} per 100,000 people); {rd24_gu_s} in 2024</span></div>
-      <div class="hs-kpi k"><b>{rd_hi[gu_r]}</b><span>per 100,000 in {rd_hi_name}, the highest rate, {rd_ratio} times the national rate</span></div>
+      <div class="hs-kpi"><b>{rd_gu_s}</b><span>registered deaths from genitourinary diseases in 2023 ({rd_nat} per 100,000 people); {rd24_gu_s} in 2024</span></div>
+      <div class="hs-kpi"><b>{rd_hi[gu_r]}</b><span>per 100,000 in {rd_hi_name}, the highest rate, {rd_ratio} times the national rate</span></div>
       <div class="hs-kpi"><b>{rd_old_pct}%</b><span>of these deaths were in people aged 60 and older (2023)</span></div>
-      <div class="hs-kpi d"><b>{rd_nat_dm}</b><span>diabetes deaths per 100,000 people in 2023 ({rd_dm_s} registered)</span></div>
+      <div class="hs-kpi"><b>{rd_nat_dm}</b><span>diabetes deaths per 100,000 people in 2023 ({rd_dm_s} registered)</span></div>
     </div>
     <div class="hs-grid2">
       <div class="hs-card">
@@ -1864,10 +1864,10 @@ TEMPLATE = r"""<!DOCTYPE html>
     <h2 id="h-rheart">Heart, stroke and blood pressure deaths by region</h2>
     <p class="sub">The same PSA death records, for diseases of the heart and blood vessels (ICD-10 I00–I99). They kill about {cv_vs_gu} times as many Filipinos as the whole genitourinary chapter, and {cv_u60_nat}% of these deaths in 2023 were in people younger than 60.</p>
     <div class="hs-kpis">
-      <div class="hs-kpi r"><b>{cv_n}</b><span>registered deaths from heart and blood vessel diseases in 2023, {cv_sh_nat}% of all deaths ({cv24_n} in 2024)</span></div>
+      <div class="hs-kpi"><b>{cv_n}</b><span>registered deaths from heart and blood vessel diseases in 2023, {cv_sh_nat}% of all deaths ({cv24_n} in 2024)</span></div>
       <div class="hs-kpi"><b>{ihd_n}</b><span>from heart attack and other ischemic heart disease ({ihd_nat} per 100,000), the leading single cause of death</span></div>
       <div class="hs-kpi"><b>{str_n}</b><span>from stroke ({str_nat} per 100,000 people)</span></div>
-      <div class="hs-kpi d"><b>{htn_n}</b><span>from hypertensive diseases ({htn_nat} per 100,000); {htn24_n} in 2024</span></div>
+      <div class="hs-kpi"><b>{htn_n}</b><span>from hypertensive diseases ({htn_nat} per 100,000); {htn24_n} in 2024</span></div>
     </div>
     <div class="hs-grid2">
       <div class="hs-card">
@@ -1895,9 +1895,9 @@ TEMPLATE = r"""<!DOCTYPE html>
     <h2 id="h-rinf">Infection deaths by region</h2>
     <p class="sub">Registered deaths from infections: the PSA's infectious and parasitic diseases chapter (A00–B99, including tuberculosis, sepsis and HIV), pneumonia, influenza and other acute lower respiratory infections (J09–J22), and COVID-19. Infections that start in the kidneys or urinary tract are coded in the genitourinary chapter and are counted under <a href="#regional-deaths">Kidney deaths by region</a> instead.</p>
     <div class="hs-kpis">
-      <div class="hs-kpi r"><b>{inf_n}</b><span>registered deaths from infections in 2023, {inf_sh_nat}% of all deaths ({inf24_n} in 2024)</span></div>
+      <div class="hs-kpi"><b>{inf_n}</b><span>registered deaths from infections in 2023, {inf_sh_nat}% of all deaths ({inf24_n} in 2024)</span></div>
       <div class="hs-kpi"><b>{pn_n}</b><span>from pneumonia ({pn_nat} per 100,000 people)</span></div>
-      <div class="hs-kpi d"><b>{tb_n}</b><span>from tuberculosis ({tb_nat} per 100,000 people)</span></div>
+      <div class="hs-kpi"><b>{tb_n}</b><span>from tuberculosis ({tb_nat} per 100,000 people)</span></div>
       <div class="hs-kpi"><b>{inf_u60_nat}%</b><span>of infection deaths were in people younger than 60, against {cv_u60_nat}% of heart and blood vessel deaths</span></div>
     </div>
     <div class="hs-grid2">
