@@ -537,6 +537,45 @@ def build(d):
         '<div class="hs-duo" aria-hidden="true"><span class="w"><i style="height:%.0f%%"></i><em>Rest of PH</em></span>'
         '<span class="p"><i style="height:100%%"></i><em>NCR</em></span></div>' % (100 * rest_ppm / ncr_ppm))
 
+
+    # ---- kidney deaths by region (PSA registered deaths 2023, region of usual residence) ----
+    rd = d["regional_deaths"]
+    rdrows = []
+    for r, x in zip(wrows, rd["regions"]):
+        assert x["region"] == r["name"]
+        rdrows.append(dict(r, gu=x["genitourinary"], gl=x["glomerular"], dm=x["diabetes"], htn=x["hypertensive"], alld=x["all"],
+                           gu_r=round(1e5 * x["genitourinary"] / r["pop"], 1), dm_r=round(1e5 * x["diabetes"] / r["pop"], 1),
+                           htn_r=round(1e5 * x["hypertensive"] / r["pop"], 1), all_r=round(1e5 * x["all"] / r["pop"]),
+                           gu_sh=round(100 * x["genitourinary"] / x["all"], 1)))
+    rdn = rd["national"]; rd24 = rd["national_2024"]
+    rd_pop = sum(r["pop"] for r in rdrows)
+    rd_nat = round(1e5 * rdn["genitourinary"] / rd_pop, 1)
+    rd_nat_dm = round(1e5 * rdn["diabetes"] / rd_pop, 1)
+    rd_nat_all = round(1e5 * rdn["all"] / rd_pop)
+    rd_sorted = sorted(rdrows, key=lambda r: -r["gu_r"])
+    rd_hi = rd_sorted[0]
+    rd_barmm = rdrows[-1]
+    rd_old_pct = round(100 * rdn["gu_age60plus"] / rdn["genitourinary"])
+    rd_chart = bars(
+        [dict(r, tag=("low" if r is rd_barmm else ("region" if r["gu_r"] >= rd_nat * 1.2 else None))) for r in rd_sorted],
+        "gu_r", lambda v: f"{v:.1f}", lambda r: esc(short(r["name"])),
+        lambda r: f'{n(r["gu"])} deaths · {r["gl"]} from glomerular disease · {r["gu_sh"]:g}% of all registered deaths',
+        lambda r: f'{short(r["name"])}: {n(r["gu"])} registered deaths from genitourinary diseases in 2023, {r["gu_r"]:g} per 100,000 people; {r["gl"]} from glomerular and tubulo-interstitial disease',
+        "Registered deaths from genitourinary diseases (ICD-10 N00 to N98) per 100,000 people, by region, 2023")
+    rd_dm_chart = bars(
+        [dict(r, tag=("low" if r is rd_barmm else ("dm" if r["dm_r"] >= rd_nat_dm * 1.15 else None))) for r in sorted(rdrows, key=lambda r: -r["dm_r"])],
+        "dm_r", lambda v: f"{v:.1f}", lambda r: esc(short(r["name"])),
+        lambda r: f'{n(r["dm"])} diabetes deaths · hypertensive diseases {r["htn_r"]:g} per 100,000',
+        lambda r: f'{short(r["name"])}: {n(r["dm"])} registered diabetes deaths in 2023, {r["dm_r"]:g} per 100,000; hypertensive diseases {r["htn_r"]:g} per 100,000',
+        "Registered deaths from diabetes per 100,000 people, by region, 2023, with hypertensive diseases")
+    rd_table = table(
+        "Registered deaths by region of usual residence, 2023 (PSA OpenSTAT 0481A1ADEB2); rates per 100,000 against the 2024 census",
+        ["Region", "Genitourinary deaths (N00–N98)", "of which glomerular (N00–N15)", "Per 100,000", "Share of all deaths", "Diabetes per 100,000", "Hypertensive per 100,000", "All causes per 100,000"],
+        [[esc(r["name"]), n(r["gu"]), n(r["gl"]), f'{r["gu_r"]:g}', f'{r["gu_sh"]:g}%', f'{r["dm_r"]:g}', f'{r["htn_r"]:g}', n(r["all_r"])] for r in rdrows]
+        + [["<b>Philippines</b>", f'<b>{n(rdn["genitourinary"])}</b>', f'<b>{n(rdn["glomerular"])}</b>', f'<b>{rd_nat:g}</b>', f'<b>{round(100 * rdn["genitourinary"] / rdn["all"], 1):g}%</b>', f'<b>{rd_nat_dm:g}</b>', f'<b>{round(1e5 * rdn["hypertensive"] / rd_pop, 1):g}</b>', f'<b>{n(rd_nat_all)}</b>']])
+    rd_ratio = round(rd_hi["gu_r"] / rd_nat, 1)
+    rd_barmm_share = round(100 * rd_barmm["all_r"] / rd_nat_all)
+
     # ---- what kind of dialysis centers (Kidney Care Finder, Dec 7 2026) ----
     ct = d["center_types"]
     ct_rows = [{"name": "Hemodialysis centers", "v": ct["hd_total"], "s": f'{n(ct["philhealth_fdc"])} PhilHealth-accredited freestanding clinics + {ct["doh_only"]} more licensed by the DOH', "tag": "ph"},
@@ -731,6 +770,10 @@ def build(d):
         "kc_gdm": kc_gbd_rows[0], "kc_ghtn": kc_gbd_rows[1],
         "hd_pt_years": n(int(hd_pt_years)), "hd_claims_m": f'{hd["claims"] / 1e6:,.1f} million',
         "ch24_aki": n(ch24["aki"]), "ch24_ckd": n(ch24["ckd"]),
+        "src_rd23": src_named(d, "psa_deaths_region_2023", "PSA registered deaths by region and cause, 2023"),
+        "src_rd24": src_named(d, "psa_deaths_region_2024", "PSA registered deaths, 2024"),
+        "rd_gu_s": n(rdn["genitourinary"]), "rd24_gu_s": n(rd24["genitourinary"]), "rd_dm_s": n(rdn["diabetes"]),
+        "rd_hi_name": short(rd_hi["name"]), "rd_barmm_all": rd_barmm["all_r"], "rd_unk": rdn["not_stated_region"],
         "src_age": src_named(d, "psa_popcen_2024_age", "PSA 2024 Census, household population by age"),
         "ct": ct, "ct_priv": ct_priv, "ct_hd_per_pd": ct_hd_per_pd, "peds_unknown": peds_unknown, "kids_m": f'{agn["age0_14"] / 1e6:,.1f} million', "old_m": f'{agn["age60"] / 1e6:,.1f} million', "oldest_sh": oldest["old_sh"], "oldest_name": esc(short(oldest["name"])), "youngest_kid": [r for r in arows if r["name"].startswith("BARMM")][0]["kid_sh"],
         "gloss_html": glossary_html(), "refs_html": refs_html(d), "rail_js": rail_js(),
@@ -932,6 +975,8 @@ TEMPLATE = r"""<!DOCTYPE html>
   .hs-row.is-region .hs-bar, .hs-sw.r {{ background:var(--bar-r); }}
   .hs-row.is-ph .hs-name {{ font-weight:800; }}
   .hs-row.is-zero .hs-bar {{ opacity:0; }}
+  .hs-row.is-dm .hs-bar {{ background:var(--bar-d); }}
+  .hs-row.is-low .hs-bar {{ opacity:.35; }}
   .hs-row.is-zero .hs-val {{ font-weight:800; }}
   .hs-val {{ font:700 13.5px/1 Inter, sans-serif; color:var(--text); font-variant-numeric:tabular-nums; white-space:nowrap; }}
   .hs-tag {{ display:inline-block; margin-left:8px; padding:2px 7px; border-radius:999px; font:700 10.5px/1.3 Inter, sans-serif; letter-spacing:.04em; text-transform:uppercase; vertical-align:2px; }}
@@ -1488,7 +1533,7 @@ TEMPLATE = r"""<!DOCTYPE html>
     <p class="hs-note">The PNSP counts come from six referral hospitals (NKTI, PCMC, PGH and UST in Metro Manila, SPMC in Davao and VSMMC in Cebu), so they show who reaches these centers, not how common kidney disease is in children nationwide, and they are not turned into regional rates here. Some totals differ between tables in the 2025 report (acute kidney injury, all chronic kidney disease, hemodialysis starts and biopsies); those figures are left out. The children's data in the Philippine Renal Disease Registry have not been released.</p>
   </section>
 
-  <div class="hs-level" id="level-regions"><span class="hs-lnum" aria-hidden="true">3</span><div><p class="hs-lt">Philippine regions</p><p class="hs-ls">How kidney care is spread across the 17 regions, for children and older adults</p></div></div>
+  <div class="hs-level" id="level-regions"><span class="hs-lnum" aria-hidden="true">3</span><div><p class="hs-lt">Philippine regions</p><p class="hs-ls">Kidney specialists, ages and kidney deaths across the 17 regions</p></div></div>
 
   <section class="hs-sec" id="nephrologists" aria-labelledby="h-neph">
     <h2 id="h-neph">Nephrologists by region</h2>
@@ -1536,6 +1581,35 @@ TEMPLATE = r"""<!DOCTYPE html>
     {ages_table}
     <p class="hs-srcrow">{src_psn} · {src_age}</p>
     <p class="hs-note">The age shares are from the census household population, which leaves out people living in institutions such as barracks and prisons; that changes the shares by a fraction of a point. As in the chart above, the Negros Island Region is split back into Western and Central Visayas, and Sulu is counted in BARMM. {peds_unknown} pediatric nephrologists have no region on the PSN list, so the regional rates are a floor. Where there is no pediatric nephrologist, children with kidney disease are cared for by adult nephrologists or pediatricians, or their families travel to another region.</p>
+  </section>
+
+
+  <section class="hs-sec" id="regional-deaths" aria-labelledby="h-rdeaths">
+    <h2 id="h-rdeaths">Kidney deaths by region</h2>
+    <p class="sub">Registered deaths by region of usual residence, from the Philippine Statistics Authority (PSA). The PSA's regional tables group kidney deaths with the rest of the genitourinary chapter (ICD-10 N00–N98): kidney failure and glomerular disease, but also urinary infections and prostate disease. Diabetes, the leading cause of kidney failure, is shown beside it.</p>
+    <div class="hs-kpis">
+      <div class="hs-kpi k"><b>{rd_gu_s}</b><span>registered deaths from genitourinary diseases in 2023 ({rd_nat} per 100,000 people); {rd24_gu_s} in 2024</span></div>
+      <div class="hs-kpi k"><b>{rd_hi[gu_r]}</b><span>per 100,000 in {rd_hi_name}, the highest rate, {rd_ratio} times the national rate</span></div>
+      <div class="hs-kpi"><b>{rd_old_pct}%</b><span>of these deaths were in people aged 60 and older (2023)</span></div>
+      <div class="hs-kpi d"><b>{rd_nat_dm}</b><span>diabetes deaths per 100,000 people in 2023 ({rd_dm_s} registered)</span></div>
+    </div>
+    <div class="hs-grid2">
+      <div class="hs-card">
+        <h3>Genitourinary deaths per 100,000 people</h3>
+        <p class="cap">Registered deaths, ICD-10 N00–N98, by region of usual residence, 2023; rates against the 2024 census</p>
+        <ul class="hs-legend"><li><span class="hs-sw r"></span>At least 20% above the national {rd_nat}</li><li><span class="hs-sw"></span>Other regions</li><li><span class="hs-sw o"></span>BARMM: most deaths unregistered</li></ul>
+        {rd_chart}
+      </div>
+      <div class="hs-card">
+        <h3>Diabetes deaths per 100,000 people</h3>
+        <p class="cap">Registered deaths from diabetes (E10–E14), 2023; the line below each region gives hypertensive diseases (I10–I15)</p>
+        <ul class="hs-legend"><li><span class="hs-sw d"></span>At least 15% above the national {rd_nat_dm}</li><li><span class="hs-sw"></span>Other regions</li><li><span class="hs-sw o"></span>BARMM: most deaths unregistered</li></ul>
+        {rd_dm_chart}
+      </div>
+    </div>
+    {rd_table}
+    <p class="hs-srcrow">{src_rd23} · {src_rd24} · {src_popcen}</p>
+    <p class="hs-note"><b>Registration is not complete.</b> BARMM registered {rd_barmm_all} deaths per 100,000 people in 2023, about {rd_barmm_share}% of the national {rd_nat_all}, so most deaths there were never registered and its low rates mean missing records, not healthier kidneys. Other regions may miss some deaths too, and a death is coded to the underlying cause on the certificate, so kidney failure listed after diabetes or high blood pressure is counted under those causes. That is why these numbers sit below the estimates in <a href="#how-counted">How kidney deaths are counted</a>. These are crude rates, not adjusted for age, so a region with more older people, such as Ilocos (see <a href="#ages">Children, older adults and kidney specialists</a>), has a higher rate partly for that reason alone. The 2024 regional table lists the new Negros Island Region separately, which cannot be split back into Western and Central Visayas, so the regions use 2023, when Negros was still counted in Regions VI and VII and Sulu in BARMM; 2024 is shown for the national total only. Rates use the 2024 census as the denominator. {rd_unk} deaths in 2023 had no stated region. The tables carry no provisional label (updated July 20, 2026) and may still be revised.</p>
   </section>
 
   <div class="hs-level" id="level-provinces"><span class="hs-lnum" aria-hidden="true">4</span><div><p class="hs-lt">Provinces</p><p class="hs-ls">Dialysis access province by province</p></div></div>
