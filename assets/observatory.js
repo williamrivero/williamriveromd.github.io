@@ -8,24 +8,29 @@
     if (cls) el.className = cls;
     return el;
   };
+  const data = JSON.parse($('#ob-data').textContent);
+  const {facts:f,stats:presets} = data;
+  const national = 'Philippines';
+  const ph = data.region[national];
+  const number = v => v == null ? 'No data available' : v.toLocaleString('en-US');
   const topics = {
-    compare: ['How common is kidney disease?', 'In 2023, an estimated 19 in 100 Filipino adults aged 20 or older had chronic kidney disease (CKD), compared with 14 in 100 worldwide. The Global Burden of Disease study adjusts for age so countries can be compared.'],
-    kidney: ['What does kidney care cost PhilHealth?', 'In 2025, PhilHealth spent about ₱25 of every ₱100 in benefits on hemodialysis. Each session counts as a separate claim.'],
-    diabetes: ['How does diabetes affect the kidneys?', 'Diabetes can damage the tiny filters in the kidneys. The Philippine Renal Disease Registry linked about 3 in 10 dialysis cases to diabetes in March 2025.'],
-    risk: ['Who has high blood pressure?', 'WHO estimated that about 1 in 3 Filipino adults aged 30 to 79 had high blood pressure in 2019. Among those with high blood pressure, about 1 in 6 had it under control.'],
-    causes: ['Why do kidneys fail?', 'The Philippine Renal Disease Registry linked about 6 in 10 dialysis cases to high blood pressure or diabetes in March 2025. The causes can overlap.'],
-    dialysis: ['How fast is dialysis growing?', 'The Philippine Renal Disease Registry reported about 53,300 people on dialysis in 2023 and 64,800 in 2024. That is about 22% more in one year. These figures are preliminary.'],
-    deaths: ['How many people die of kidney disease?', 'WHO estimates that about 31,400 people died of kidney diseases in the Philippines in 2023. Death certificates can list another underlying cause, such as diabetes.'],
-    philhealth: ['What does PhilHealth pay for?', 'PhilHealth paid for about 7.2 million hemodialysis sessions in 2025. One person can have many sessions in a year.'],
-    economics: ['How much do families pay?', 'Households paid about ₱41 of every ₱100 spent on health care directly in 2025, according to the Philippine National Health Accounts. This covers all health care. An individual dialysis bill can vary.'],
-    children: ['What about children?', 'Six referral hospitals reported 90 children with advanced kidney disease (stage 5) in 2025. The Pediatric Nephrology Society figures cover only those hospitals.'],
-    'new-hd-regions': ['Where are dialysis patients registered?', 'The Department of Health regional tables recorded about 38,600 new hemodialysis entries in 2025. Some centers report late, so the year of entry can differ from the year treatment started.'],
-    nephrologists: ['Where are kidney specialists?', 'The Philippine Society of Nephrology listed about 32 kidney specialists per million people in Metro Manila and 8 per million elsewhere in 2026, using the 2024 census. Some specialists have no listed region.'],
-    ages: ['Where are children’s kidney doctors?', 'The 2026 specialist list shows no children’s kidney doctors in Caraga or BARMM. Some doctors have no region listed, and families may travel for care.'],
-    'regional-deaths': ['How do regional death rates compare?', 'The Philippine Statistics Authority recorded about 21 deaths per 100,000 people from kidney and other genitourinary conditions in 2023. This includes other urinary and reproductive conditions. Missing records affect regional comparisons, especially in BARMM.'],
-    'regional-heart': ['Why does heart health matter?', 'High blood pressure can damage both the heart and kidneys. The Philippine Statistics Authority attributed about 38 in 100 registered deaths in 2023 to heart and blood vessel diseases.'],
-    'regional-infections': ['Why do infections matter?', 'Kidney failure can weaken defenses against infection. The Philippine Statistics Authority recorded about 90,000 infection deaths across the whole population in 2023.'],
-    provinces: ['Where are dialysis centers?', 'The Kidney Care Finder listed about 1,860 hemodialysis centers in December 2026. A listing cannot tell you whether a center has open slots. Confirm before visiting.']
+    compare: ['How common is kidney disease?', `In 2023, an estimated ${presets[0][1]}% of Filipino adults aged 20 or older had chronic kidney disease (CKD), compared with ${f.world}% worldwide. The Global Burden of Disease study adjusts for age so countries can be compared.`],
+    kidney: ['What does kidney care cost PhilHealth?', `In 2025, PhilHealth spent about ₱${Math.round(presets[4][1])} of every ₱100 in benefits on hemodialysis. Each session counts as a separate claim.`],
+    diabetes: ['How does diabetes affect the kidneys?', `Diabetes can damage the tiny filters in the kidneys. The Philippine Renal Disease Registry linked about ${Math.round(f.pr.dn/10)} in 10 registered dialysis cases to diabetes in ${f.pr.asof}.`],
+    risk: ['Who has high blood pressure?', `WHO estimated that ${presets[1][1]}% of Filipino adults aged 30 to 79 had high blood pressure in ${f.bpYear}. Among those with high blood pressure, ${presets[2][1]}% had it under control.`],
+    causes: ['Why do kidneys fail?', `The Philippine Renal Disease Registry linked about ${Math.round((f.pr.dn+f.pr.htn)/10)} in 10 dialysis cases to high blood pressure or diabetes in ${f.pr.asof}. The causes can overlap.`],
+    dialysis: ['How fast is dialysis growing?', `The Philippine Renal Disease Registry reported about ${number(f.pr.pts2023)} people on dialysis in 2023 and ${number(f.pr.pts2024)} in 2024. That is about ${Math.round((f.pr.pts2024/f.pr.pts2023-1)*100)}% more in one year. These figures are preliminary.`],
+    deaths: ['How many people die of kidney disease?', `WHO estimates that about ${number(f.who[1])} people died of kidney diseases in the Philippines in ${f.who[0]}. Death certificates can list another underlying cause, such as diabetes.`],
+    philhealth: ['What does PhilHealth pay for?', `PhilHealth paid for about ${number(f.sessions)} hemodialysis sessions in 2025. One person can have many sessions in a year.`],
+    economics: ['How much do families pay?', `Households paid about ₱${Math.round(presets[5][1])} of every ₱100 spent on health care directly in 2025, according to the Philippine National Health Accounts. This covers all health care. An individual dialysis bill can vary.`],
+    children: ['What about children?', `Six referral hospitals reported ${f.cases} children with advanced kidney disease (stage 5) in 2025. The Pediatric Nephrology Society figures cover only those hospitals.`],
+    'new-hd-regions': ['Where are dialysis patients registered?', `The Department of Health regional tables recorded about ${number(ph.entries)} new hemodialysis entries in ${f.year}. Some centers report late, so the year of entry can differ from the year treatment started.`],
+    nephrologists: ['Where are kidney specialists?', `The Philippine Society of Nephrology listed ${data.region["National Capital Region"].doctors} kidney specialists per million people in Metro Manila. The national figure was ${ph.doctors} per million in ${f.workforceYear}, using the 2024 census. Some specialists have no listed region.`],
+    ages: ['Where are children’s kidney doctors?', `The ${f.workforceYear} list shows ${ph.children} pediatric kidney specialists per million children aged 0–14 nationally. Some doctors have no region listed, and families may travel for care.`],
+    'regional-deaths': ['How do regional death rates compare?', `The Philippine Statistics Authority recorded about ${ph.gu} deaths per 100,000 people from kidney and other genitourinary conditions in 2023. This includes other urinary and reproductive conditions. Missing records affect regional comparisons, especially in BARMM.`],
+    'regional-heart': ['Why does heart health matter?', `High blood pressure can damage both the heart and kidneys. The Philippine Statistics Authority attributed about ${Math.round(f.heartShare)} in 100 registered deaths in 2023 to heart and blood vessel diseases.`],
+    'regional-infections': ['Why do infections matter?', `Kidney failure can weaken defenses against infection. The Philippine Statistics Authority recorded ${number(f.infections)} infection deaths across the whole population in 2023.`],
+    provinces: ['Where are dialysis centers?', `The Kidney Care Finder listed about ${number(data.province[national].centers)} hemodialysis centers in December 2026. A listing cannot tell you whether a center has open slots. Confirm before visiting.`]
   };
   const sections = Object.keys(topics).map(id => document.getElementById(id)).filter(Boolean);
   const panel = node('div', '', 'ob-panel');
@@ -36,19 +41,24 @@
         <button aria-pressed="false">Simple view</button><button aria-pressed="true">Detailed view</button>
       </div>
     </div>
-    <input type="search" aria-label="Find a statistic" placeholder="Find a statistic, topic or place…" autocomplete="off">
-    <div class="ob-status" role="status"></div><div class="ob-results"></div>
+    <div class="ob-find"><input type="search" aria-label="Find a statistic" placeholder="Search stats or places" autocomplete="off" maxlength="100" aria-controls="ob-results"><button id="ob-clear">Clear</button></div>
+    <div class="ob-suggest">Try <button>Cebu</button><button>Kidney doctors</button><button>Dialysis cost</button></div>
+    <div class="ob-status" role="status"></div><div id="ob-results" class="ob-results"></div>
     <details class="ob-questions"><summary>What would you like to know?</summary><div></div></details>
-    <details id="ob-local"><summary>My region · Compare locations</summary>
-      <div class="ob-line"><label>Compare by<select><option>Region</option><option>Province or area</option></select></label>
-      <label>My location<select></select></label><label>Compare with<select></select></label></div>
-      <div class="ob-report" aria-live="polite"></div>
-      <a href="/kidney-care/">Open Kidney Care Finder ↗</a>
+    <details id="ob-local"><summary>Your Kidney Health Report Card · Compare locations</summary>
+      <div class="ob-line"><label>Compare by<select><option value="region">Region</option><option value="province">Province or area</option></select></label>
+      <label>My location<select></select></label><label>Compare with<select></select></label>
+      <label>Indicator<select></select></label></div>
+      <div class="ob-message" role="status"></div>
+      <div class="ob-report"></div>
+      <div class="ob-actions"></div>
     </details>
+    <details id="ob-learn"><summary>Why are these numbers different?</summary></details>
+    <details id="ob-key"><summary>Understanding the data</summary></details>
     <details id="ob-visual"><summary>Picture a percentage</summary>
       <label>Choose a statistic<select></select></label>
       <div class="ob-picture" aria-live="polite"></div>
-    </details>`;
+    </details><button id="ob-copy">Copy view link</button><button id="ob-reset">Reset selections</button>`;
   $('#about-data').before(panel);
   const link = (id, title) => {
     const a = node('a', title);
@@ -56,11 +66,11 @@
     return a;
   };
   const index = [];
-  const normalize = s => s.toLowerCase().replace(/[,]/g, '').replace(/\s+/g,' ');
+  const normalize = s => s.normalize('NFD').replace(/[\u0300-\u036f,]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,' ').trim();
   for (const section of sections) {
     const [question, answer] = topics[section.id];
     $('.ob-questions div',panel).append(link(section.id, question));
-    const title = $('h2',section).lastChild.textContent;
+    const title = $('h2',section).textContent;
     for (const [i,h] of all('h3',section).entries()) {
       if (!h.id) h.id = section.id + '-chart-' + (i+1);
       let body = h.textContent;
@@ -87,96 +97,21 @@
     document.body.classList.toggle('ob-simple', i===0);
     modes.forEach(m => m.setAttribute('aria-pressed',String(m===b)));
     sections.forEach(s => expand(s,false));
+    save(panel.id);
   });
   function reveal(hash) {
     const target = document.getElementById(hash.slice(1));
     const s = target?.closest('.hs-sec');
     if (s && (target !== s || search.value.trim()) && $('.ob-brief',s)) expand(s,true);
   }
-  document.addEventListener('click', e => {
-    const a = e.target.closest('a[href^="#"]');
-    if (a) reveal(a.hash);
-  },true);
-  window.addEventListener('hashchange', () => reveal(location.hash));
+
+
   const search = $('input',panel);
-  search.oninput = () => {
-    const q = normalize(search.value.trim());
-    const hits = q ? index.filter(row => q.split(' ').every(word => row[2].includes(word))) : [];
-    $('.ob-status',panel).textContent = !q ? '' : hits.length ? hits.length+' matching charts and topics' : 'No matches. Try dialysis, blood pressure or a province.';
-    $('.ob-results',panel).replaceChildren(...hits.map(([id,t])=>link(id,t)));
-  };
-
-  const [kind,home,other] = all('#ob-local select');
-  const report = $('.ob-report');
-  const regions = [
-    ['#nephrologists',0,'Kidney specialists per million people · PSN 2026','11.7'],
-    ['#ages',0,'Children’s kidney specialists per million children aged 0–14 · PSN 2026','5.6'],
-    ['#new-hd-regions',0,'New hemodialysis registry entries per million people · DOH 2025','342'],
-    ['#ages',1,'People aged 60 or older · Census 2024','10.2%'],
-    ['#regional-deaths',0,'Registered genitourinary deaths per 100,000 people · PSA 2023','21.0']
-  ].map(([id,i,label,national]) => {
-    const rows = all('.hs-row',all(id+' .hs-bars')[i]);
-    return {id,label,values:new Map([['Philippines',national],...rows.map(r=>[$('.hs-name',r).textContent,$('.hs-val',r).textContent])])};
-  });
-  const provinces = all('#provinces .hs-table tbody tr');
-  const supply = [
-    ['Listed hemodialysis centers · Finder, Dec 2026','1,856',1],
-    ['Centers per million people · 2024 census population','16.5',3]
-  ].map(([label,total,col])=>({label,id:'#provinces',values:new Map([['Philippines',total],...provinces.map(r=>[r.cells[0].textContent,r.cells[col].textContent])])}));
-  function compare() {
-    const local = kind.selectedIndex===1;
-    const places = [home.value,other.value];
-    all('.ob-mark,.ob-second').forEach(el=>el.classList.remove('ob-mark','ob-second'));
-    report.replaceChildren();
-    if (!home.value) return;
-    if (home.value===other.value) {
-      report.textContent='Pick a different place to compare.';
-      return;
-    }
-    const table = node('table','');
-    const head = table.createTHead().insertRow();
-    for (const name of ['Measure',...places]) head.append(node('th',name));
-    const body = table.createTBody();
-    for (const {label,id,values} of local?supply:regions) {
-      const row = body.insertRow();
-      const th = node('th','');
-      th.scope='row';
-      th.append(link(id.slice(1),label));
-      row.append(th);
-      places.forEach(place=>{
-        const value = values.get(place);
-        row.insertCell().textContent = value==='0' && (local || id==='#nephrologists'||id==='#ages') ? '0 listed' : value || 'Unavailable';
-      });
-    }
-    report.append(table,node('p',local ?
-      'Cities count toward their surrounding province. A high rate in a small province may reflect just one center. Check availability before traveling.' :
-      'Rates use 2024 census populations and older regional boundaries. Some doctors have no region listed. Reporting varies, especially in BARMM. Low counts may reflect missing records. Deaths include other urinary and reproductive conditions and are unadjusted for age.'));
-    const rows = local ? [...provinces,...all('#provinces .hs-row, .hs-map [data-tip]')] :
-      all('#new-hd-regions .hs-row,#nephrologists .hs-row,#ages .hs-row,#regional-deaths .hs-row,#regional-heart .hs-row,#regional-infections .hs-row');
-    rows.forEach(r=>{
-      const name = r.cells?.[0].textContent || $('.hs-name',r)?.textContent || r.dataset.tip.split(':')[0];
-      if (places.includes(name)) r.classList.add(name===home.value?'ob-mark':'ob-second');
-    });
+  function chartIdForVisual(section) {
+    return ({kidney:'philhealth-chart-2',economics:'economics-chart-1'})[section] || section+'-chart-1';
   }
-  function locations() {
-    const names = [...(kind.selectedIndex?supply:regions)[0].values.keys()].filter(n=>n!=='Philippines').sort();
-    home.replaceChildren(new Option('Choose a place',''),...names.map(n=>new Option(n,n)));
-    other.replaceChildren(new Option('Philippines','Philippines'),...names.map(n=>new Option(n,n)));
-    compare();
-  }
-  kind.onchange=locations;
-  home.onchange=other.onchange=compare;
-  locations();
-
   const visual = $('#ob-visual select');
-  const stats = [
-    ['Adults aged 20+ with CKD · GBD 2023, age-adjusted',18.5,'compare','adults'],
-    ['Adults aged 30–79 with high blood pressure · WHO 2019',33.8,'risk','adults'],
-    ['Adults aged 30–79 with high blood pressure who have it controlled · WHO 2019',17.1,'risk','adults with high blood pressure'],
-    ['Diabetes as the cause of kidney failure · Renal Registry, March 2025',30,'causes','registered dialysis patients'],
-    ['Hemodialysis share of PhilHealth benefits · 2025',24.8,'kidney','pesos paid'],
-    ['Household share of health spending · National Health Accounts 2025',41.2,'economics','pesos spent']
-  ];
+  const stats = data.stats;
   stats.forEach(([label])=>visual.add(new Option(label)));
   visual.onchange = () => {
     const [label,p,id,unit] = stats[visual.selectedIndex];
@@ -185,11 +120,11 @@
     const people = !unit.startsWith('pesos');
     for (let i=0;i<100;i++) grid.append(node('i','',(people?'person ':'')+(i<Math.round(p)?'filled':'')));
     const caption = node('div','');
-    const n = Math.round(100/p);
+    const n = p>0 ? Math.round(100/p) : 0;
     caption.append(node('strong',p+'%'),node('p',label),
-      node('p','About '+Math.round(p)+' in 100 '+unit+' ('+(Math.abs(100/n-p)<2?'roughly 1 in '+n:'roughly '+Math.round(p/10)+' in 10')+'). Each symbol represents 1%, rounded to the nearest whole symbol.'),
+      node('p','About '+Math.round(p)+' in 100 '+unit+' ('+(n && Math.abs(100/n-p)<2?'roughly 1 in '+n:'roughly '+Math.round(p/10)+' in 10')+'). Each symbol represents 1%, rounded to the nearest whole symbol.'),
       link(id,'See data and source →'));
-    caption.lastChild.onclick = () => expand(document.getElementById(id),true);
+    caption.lastChild.href='#'+chartIdForVisual(id);
     $('.ob-picture').replaceChildren(grid,caption);
   };
   visual.onchange();
@@ -208,7 +143,7 @@
     [/^Weight/, 'The two obesity bars use different weight thresholds for the same adults. The lower Asia-Pacific threshold includes more people.'],
     [/lost their kidneys/, 'High blood pressure and diabetes together account for most recorded causes among dialysis patients. People unable to start dialysis are missing from this group.'],
     [/causes kidney disease deaths/, 'Diabetes leads in this estimate of CKD deaths. The dialysis chart counts a different group, so the rankings can differ.'],
-    [/growing fast/, 'The registry reported 11,549 more people on dialysis in 2024 than in 2023. That difference includes changes in who remained on treatment. The totals are preliminary.'],
+    [/growing fast/, `The registry reported ${number(f.pr.pts2024-f.pr.pts2023)} more people on dialysis in 2024 than in 2023. That difference includes changes in who remained on treatment. The totals are preliminary.`],
     [/New patients entered/, 'The first chart groups records by year of entry. The second divides the 2025 entries by age. Late reporting can move a patient into a later year.'],
     [/Hepatitis/, 'The percentages cover people tested at entry. A positive result cannot tell us where or when an infection began.'],
     [/Top 10 causes/, 'The tenth category includes kidney failure alongside other conditions. Registrations are still coming in, so the 2025 ranking may change.'],
@@ -216,7 +151,7 @@
     [/Top 10 medical/, 'One person can have several claims. This shows what PhilHealth paid for and cannot tell us how common each illness is.'],
     [/Top 10 procedures/, 'A person having dialysis three times a week can account for 156 claims in a year. Frequent sessions help explain the large bar.'],
     [/Where the money/, 'These are the ten most frequently claimed procedures sorted by spending. A long bar can reflect many claims, a large payment per claim, or both.'],
-    [/Who pays for health/, 'Imagine ₱100 spent on health care. Households paid about ₱41 directly. The other ₱59 came through government, insurance and other schemes.'],
+    [/Who pays for health/, `Imagine ₱100 spent on health care. Households paid about ₱${Math.round(presets[5][1])} directly. The other ₱${100-Math.round(presets[5][1])} came through government, insurance and other schemes.`],
     [/Dialysis benefit/, 'The bars show the benefit per session. Actual bills vary. The preliminary study calculates average patient payments separately from average charges.'],
     [/Who pays for noncommunicable/, 'Households paid a larger share for outpatient visits than for hospital care. These 2018 figures predate the recent benefit increases.'],
     [/children.s kidneys/, 'The bars count children seen by participating hospitals. Referral hospitals often see complex cases, so the mix may differ elsewhere.'],
@@ -234,12 +169,559 @@
     [/centers per million/, 'A small province can rank high with one center. A large and a small clinic each count once. Shading cannot tell you about open appointments.'],
     [/What kind/, 'One hospital may offer several treatments. Home dialysis needs fewer clinic visits, so provider counts alone cannot show how many patients can receive care.']
   ];
+
+  function button(title, action) {
+    const b = node('button', title);
+    b.type = 'button';
+    b.onclick = action;
+    return b;
+  }
+  function disclosure(title, id) {
+    const box = node('details','');
+    if (id) box.id = id;
+    box.append(node('summary', title));
+    return box;
+  }
+  const slug = name => normalize(name).replaceAll(' ','-');
+  const chartId = key => key.replace(/-(\d+)$/, '-chart-$1');
+  const guide = {
+    units: ['People, entries or sessions?', [
+      [number(f.pr.pts2024),'people on dialysis · preliminary PRDR 2024'],
+      [number(f.age.total),`new HD and PD entries · DOH age table ${f.year}`],
+      [number(f.sessions),'paid hemodialysis sessions · PhilHealth 2025']],
+      `One fictional patient attending three times a week for 52 weeks accounts for 156 sessions. The age table includes ${number(f.age.hd_total)} hemodialysis (HD) and ${number(f.age.pd_total)} peritoneal dialysis (PD) entries. The separate regional table reports ${number(ph.entries)} HD entries. The tables disagree. Keep each total with its own table.`,'dialysis'],
+    deaths: ['Registered deaths or modeled estimates?', [
+      [number(f.guDeaths),'PSA registered genitourinary deaths · all ages, 2023'],
+      [number(f.who[1]),`WHO kidney disease deaths · all ages, ${f.who[0]}`],
+      [number(f.gbd),'GBD chronic kidney disease deaths · ages 20+, 2023']],
+      'PSA registration can miss deaths. Genitourinary diseases include conditions beyond kidney failure. WHO and the Global Burden of Disease study use models to estimate missing deaths and assign causes. Check age ranges and definitions. An age-standardized rate uses a common age distribution, unlike a crude rate.','deaths'],
+    sugar: ['High blood sugar or diabetes?', [
+      [f.high.high+'%',`high fasting glucose at one visit · ages 20+, FNRI ${f.high.year}`],
+      [f.dm.prev18+'%',`estimated diabetes · ages 18+, NCD-RisC ${f.dm.year}`],
+      [f.dm.prev30+'%',`estimated diabetes · ages 30+, NCD-RisC ${f.dm.year}`]],
+      'One survey reading alone cannot establish a clinical diagnosis. People treated for diabetes can have a lower reading. A model can include treated people. These figures cover different years and age groups.','diabetes'],
+    incidence: ['Prevalence or incidence?', [['20','people already living with a condition'],['3','new cases during the next year']],
+      'In this example, 20 existing cases contribute to prevalence at the start. The three new cases contribute to incidence during the year among those at risk. A registry can receive older cases late, so entry date alone cannot establish incidence.','dialysis'],
+    rates: ['Counts or rates?', ['Metro Manila','Batanes'].map(name => [number(data.province[name].centers)+' listed',name+' · '+data.province[name].density+' per million']),
+      'Divide listed centers by population and multiply by one million. A small population can give a high rate with just one facility. The rate tells us nothing about available slots.','provinces'],
+    missing: ['Zero or missing?', [['0 confirmed','The source checked and found none.'],['0 listed','No matching listing in this source.'],['Missing','No value was supplied.'],['Incomplete','Only some records arrived.'],['Not applicable','The measure does not apply.']],
+      'A blank cannot be treated as zero. For example, a provider may practice in an area without a region recorded on the list.','nephrologists'],
+    points: ['Percentage points or relative change?', [['10% → 15%','Example share'],['+5 points','15 minus 10'],['+50%','5 divided by 10']],
+      'Subtract shares to get the difference in percentage points. Divide the difference by the starting share for relative change. A zero starting share has no defined relative change.','ages']
+  };
+  for (const [id,[title,items,text,target]] of Object.entries(guide)) {
+    const item = disclosure(title,'why-'+id);
+    const dl = node('dl','','ob-pairs');
+    for (const [k,v] of items) dl.append(node('dt',k),node('dd',v));
+    item.append(dl,node('p',text),link(target,'See the figures →'));
+    if (id==='sugar') {
+      const a = node('a','Diabetes testing · NIDDK ↗');
+      a.href='https://www.niddk.nih.gov/health-information/diabetes/overview/tests-diagnosis';
+      item.append(' · ',a);
+    }
+    $('#ob-learn').append(item);
+  }
+
+  const labels = {
+    record:['Official administrative record','An agency counted registered events, services or claims. One person may appear many times.'],
+    registry:['Registry','Participating programs submit case records. Entry can follow the first treatment.'],
+    survey:['Population survey','A sample represents a defined population. Sampling and measurement affect the result.'],
+    census:['Population census','The census counts residents. Age tables here cover household residents only.'],
+    model:['Modeled estimate','A statistical model combines observations and assumptions. Estimates have uncertainty.'],
+    list:['Facility or provider listing','A listing cannot confirm staffing, operating status or appointments.'],
+    derived:['Derived calculation','A ratio or share calculated from source counts. Check its denominator.'],
+    final:['Final','The issuing organization describes this release as final.'],
+    prelim:['Preliminary','Early findings may change after review.'],
+    provisional:['Provisional','Further records or revisions may change the count.'],
+    incomplete:['Incomplete reporting','Missing records can lower observed counts.'],
+    limited:['Limited coverage','Only specified institutions, listings or populations are represented.'],
+    historical:['Historical data','Older periods or boundaries may differ from today’s.'],
+    missing:['No data available','No usable observation or denominator is available.'],
+    different:['Not directly comparable','Definitions, ages, periods or reporting methods differ.']
+  };
+  function badge(key) {
+    const [title,help] = labels[key];
+    const b = disclosure(title);
+    b.className='ob-badge';
+    b.append(node('p',help));
+    return b;
+  }
+  $('#ob-key').append(node('p','Select a label for its meaning. Source dates describe the data unless marked as a release or review date.'));
+  for (const k of Object.keys(labels)) $('#ob-key').append(badge(k));
+
+  // Chart metadata follows the existing section-chart-number anchors.
+  const metadata = {};
+  function describe(keys, tags, sources, warning, lesson) {
+    for (const key of keys.split(' ')) metadata[chartId(key)] = {
+      tags:tags.split(' '), sources:sources.split(' '), warning, lesson
+    };
+  }
+  describe('compare-1 compare-2','model different','gbd_ckd_2023','Age-standardized estimates for adults aged 20+.','deaths');
+  describe('compare-3','survey limited','isn_gkha_osea_2023','Kidney replacement therapy includes dialysis and transplantation. Access affects counts.','rates');
+  describe('diabetes-1 diabetes-2','survey','fnri_ar_2023 fnri_nns_2023','One survey reading cannot confirm diabetes.','sugar');
+  describe('diabetes-3','model different','ncdrisc_dm_2024 idf_atlas_2025','Age ranges and definitions differ across steps.','sugar');
+  describe('risk-1','model derived','who_gho','Control applies only to adults with hypertension.','points');
+  describe('risk-2','survey','fnri_nns_2023','A person may have several abnormal results.','points');
+  describe('risk-3 risk-4','survey','fnri_nns_2023_p1','Compare only matching age groups and thresholds.','points');
+  describe('causes-1','registry limited','prdr_2025','Only registered dialysis patients are included.','incidence');
+  describe('causes-2','model different','gbd_results_2023','All ages. Cause assignments can differ from death certificates.','deaths');
+  describe('dialysis-1','registry prelim','prdr_2025','People reported on treatment, including continuing patients.','units');
+  describe('dialysis-2 dialysis-3','registry incomplete different','doh_registry_tables','Entry can follow treatment. Totals differ across DOH tables.','units');
+  describe('deaths-1','record provisional','psa_cod_2025','The urinary disease category includes diagnoses beyond kidney failure.','deaths');
+  describe('deaths-2','model different','who_ghe_2023','WHO estimates include adjustments for missing records.','deaths');
+  describe('philhealth-1 philhealth-2 philhealth-3','record','philhealth_snc_2025','Claims can repeat per patient. Benefits paid differ from household expenses.','units');
+  describe('economics-1','derived','psa_pnha_2025','National spending includes all health conditions.','points');
+  describe('economics-2','record prelim','pids_hefp_hd_2026','The reimbursement rate differs from the amount a patient pays.','units');
+  describe('economics-3','survey historical','pids_dp_2023_01','The survey predates recent benefit increases.','points');
+  describe('children-1 children-2','registry limited historical','pnsp_registry_2022','Participating referral hospitals cannot represent all Filipino children.','missing');
+  describe('new-hd-regions-1','registry derived incomplete','doh_registry_tables psa_popcen_2024','Reporting varies, especially in BARMM. Entry date can differ from treatment start.','incidence');
+  describe('nephrologists-1 ages-1','list derived limited','psn_nephrologists_2026 psa_popcen_2024 psa_popcen_2024_age','Zero listed does not prove absence. Some specialists have no assigned region.','missing');
+  describe('ages-2','census derived','psa_popcen_2024_age','Age shares exclude institutional residents.','points');
+  describe('regional-deaths-1 regional-deaths-2 regional-heart-1 regional-heart-2 regional-infections-1 regional-infections-2','record derived incomplete historical','psa_deaths_region_2023 psa_popcen_2024','Crude rates. Registration gaps are especially large in BARMM. Low rates may reflect missing deaths.','deaths');
+  describe('provinces-1 provinces-2','list limited','rcm_finder_hd doh_licensed_hospitals_2025 psa_popcen_2024','Verify services before travel. Small populations can inflate rates. Listings do not measure capacity.','rates');
+
+  function reference(k) {
+    const {label,url} = data.sources[k];
+    const item = node(url?'a':'span',label);
+    if (url) item.href=url;
+    return item;
+  }
+  const pediatric=$('#children .hs-kpis');
+  const context=node('div','','ob-quality ob-census');
+  context.append(badge('final'),badge('limited'),node('span','The 2025 PNSP census covers six referral hospitals.'));
+  pediatric.before(context);
   for (const h of all('.hs-sec h3')) {
     const note = notes.find(([pattern])=>pattern.test(h.textContent));
-    if (!note) continue;
-    const detail = node('details','','ob-note');
-    detail.append(node('summary','Explain this chart'),node('p',note[1]));
+    const meta = metadata[h.id];
+    if (!note || !meta) continue;
+    const detail = disclosure('Explain this chart');
+    detail.className='ob-note';
+    detail.append(node('p',note[1]),link('why-'+meta.lesson,guide[meta.lesson][0]));
+    const line=node('div','','ob-quality');
+    line.setAttribute('role','group');
+    line.setAttribute('aria-labelledby',h.id);
+    line.append(...meta.tags.map(badge));
+    const src=disclosure('Sources');
+    src.className='ob-badge';
+    for (const k of meta.sources) {
+      const p=node('p','');
+      p.append(reference(k));
+      src.append(p);
+    }
+    src.append(node('p','Figures checked '+data.checked));
+    const shareButton=button('Share this chart',e=>share(h.id,true,e.currentTarget));
+    shareButton.setAttribute('aria-label','Share this chart · '+h.textContent);
+    line.append(src,shareButton);
     const cap = h.nextElementSibling;
-    (cap?.matches('.cap')?cap:h).after(detail);
+    (cap?.matches('.cap')?cap:h).after(detail,line,node('p',meta.warning,'ob-warning'));
   }
+
+
+  const local = $('#ob-local');
+  const [kind,home,other,indicator] = all('select',local);
+  const report = $('.ob-report',local);
+  const message = $('.ob-message',local);
+  const actions = $('.ob-actions',local);
+  const places = level => Object.keys(data[level]).filter(n=>n!==national).sort();
+  const measures = level => data.measures.filter(m=>m.level===level||m.level==='both');
+  const targetFor = (m,level) => chartId(m.id==='pop' && level==='province'?'provinces-1':m.chart);
+  function format(m,value) {
+    if (value==null) return labels.missing[0];
+    if (!value && ['doctors','children','adult','pediatric','centers','density'].includes(m.id)) return '0 listed';
+    return number(value)+m.unit;
+  }
+  function locations() {
+    const names = places(kind.value);
+    const options = () => names.map(n=>new Option(n,n));
+    home.replaceChildren(new Option('Choose a place',''),...options());
+    other.replaceChildren(new Option(national,national),...options());
+    indicator.replaceChildren(new Option('All indicators',''),...measures(kind.value).map(m=>new Option(m.title,m.id)));
+  }
+  function findings(row,base,area) {
+    // Use displayed precision so readers can reproduce differences from the table.
+    const lines=[];
+    for (const [key,title] of area ? [['density','The number of listed centers per million']] :
+      [['doctors','The number of listed specialists per million'],['children','The number of pediatric specialists per million children'],['older','The share aged 60+']]) {
+      if (indicator.value && indicator.value!==key) continue;
+      if (row[key]==null || base[key]==null) continue;
+      if (key!=='older' && row[key]===0) {
+        lines.push(title+' — none listed. Availability is unknown.');
+        continue;
+      }
+      if (!base[key]) continue;
+      const delta=row[key]-base[key];
+      const diff=key==='older'? Math.abs(delta) : Math.abs(delta)*100/base[key];
+      const amount=key==='older'?diff.toFixed(1)+' percentage points':(diff<0.5?'less than 1':'about '+Math.round(diff))+'%';
+      lines.push(title+(delta===0?' matches the national figure at displayed precision.':
+        ` is ${amount} ${delta>0?'above':'below'} the national figure.`));
+    }
+    return lines;
+  }
+  function compare() {
+    const level=kind.value;
+    const area=level==='province';
+    all('.ob-mark,.ob-second').forEach(el=>el.classList.remove('ob-mark','ob-second'));
+    report.replaceChildren();
+    actions.replaceChildren();
+    message.textContent='';
+    if (!home.value) {
+      message.textContent='Choose a location to see local figures beside the Philippines.';
+      return;
+    }
+    if (home.value===other.value) {
+      other.value=national;
+      message.textContent='Choose a different comparison location. Showing the Philippines for now.';
+    }
+    const names=[...new Set([home.value,other.value,national])];
+    const rows=data[level];
+    const base=rows[national];
+    const row=rows[home.value];
+    const img=node('img','','ob-logo');
+    img.src='/brand/care-loop-v2/master/rcm-horizontal-color.svg';
+    img.alt='Renal Care Matters';
+    const summary=node('div','','ob-summary');
+    summary.append(node('h4',area?'What stands out in this area?':'What stands out in your region?'));
+    const list=node('ul','');
+    for (const s of findings(row,base,area)) list.append(node('li',s));
+    summary.append(list,node('small','Differences use the rounded national rates below. Percent differences are relative to the Philippines. These figures describe populations and cannot predict personal risk.'));
+    const warning = area ?
+      'A listing cannot confirm operation, capacity or open slots. People may travel across provinces. One center can produce a high rate in a small population. Cities count with surrounding provinces, with Metro Manila grouped as one area.' :
+      'Historical regions apply. Western Visayas includes Negros Occidental and Bacolod. Central Visayas includes Negros Oriental and Siquijor. Sulu counts with BARMM. These figures cannot describe the separate Negros Island Region.';
+    report.append(img,node('h3',home.value+' · Kidney Health Report Card'));
+    if (list.children.length) report.append(summary);
+    report.append(node('p',warning,'ob-warning'));
+    if (!area && names.some(n=>data.codes[n]==='BARMM'))
+      report.append(node('p','BARMM has substantial gaps in death registration and uneven registry reporting. Zero listed specialists cannot establish that none practice here.','ob-warning'));
+    const table=node('table','');
+    table.createCaption().textContent=area?'Dialysis access by area':'Regional indicators and national benchmarks';
+    const head=table.createTHead().insertRow();
+    for (const name of ['Indicator',...names]) {
+      const th=node('th',name);
+      th.scope='col';
+      head.append(th);
+    }
+    let body;
+    const refs=new Set(['psa_popcen_2024']);
+    let group='';
+    for (const m of measures(level)) {
+      if (indicator.value && m.id!==indicator.value) continue;
+      const id=targetFor(m,level);
+      const meta=metadata[id];
+      const label=m.id==='pop'?'census':meta.tags[0];
+      if (label!==group) {
+        group=label;
+        body=table.createTBody();
+        const th=node('th','','ob-band');
+        th.colSpan=names.length+1;
+        th.scope='rowgroup';
+        th.append(badge(label));
+        if (label==='list') th.append(badge('limited'));
+        if (label==='registry'||label==='record') th.append(badge('incomplete'));
+        const help={
+          list:area?'Facility counts cannot establish capacity.':`${f.unknown} specialists have no listed region but count nationally. Zero means none listed.`,
+          registry:'Uneven reporting. Entries can be late. Neither incidence nor total patients can be inferred.',
+          record:'Registered deaths, unadjusted for age. Low counts may reflect missing records. Genitourinary deaths include non-kidney conditions.',
+          census:'Age shares use household residents. Total population includes institutional residents.'
+        };
+        th.append(node('span',help[label]));
+        body.insertRow().append(th);
+      }
+      if(m.id!=='pop') meta.sources.forEach(k=>refs.add(k));
+      const tr=body.insertRow();
+      tr.dataset.measure=m.id;
+      const th=node('th','');
+      th.scope='row';
+      th.append(link(id,m.title),node('small',m.source+' · '+m.year));
+      tr.append(th);
+      for (const name of names) {
+        const td=tr.insertCell();
+        td.dataset.place=name;
+        td.textContent=format(m,rows[name][m.id]);
+      }
+    }
+    // Explicit semantics retain row/column navigation when the narrow layout stacks cells.
+    table.setAttribute('role','table');
+    for (const el of all('thead,tbody,tr,th,td',table)) {
+      const roles={THEAD:'rowgroup',TBODY:'rowgroup',TR:'row',TD:'cell',TH:el.scope==='col'?'columnheader':'rowheader'};
+      el.setAttribute('role',roles[el.tagName]);
+    }
+    const sources=disclosure('Sources and limitations','ob-sources');
+    const sourceList=node('ol','');
+    for (const key of refs) {
+      const li=node('li','');
+      li.append(reference(key));
+      sourceList.append(li);
+    }
+    sources.append(node('p',area?'The Finder includes hospital units identified by station counts alone. Verify local services directly. Provincial clinical rates are unavailable.':
+      'The national workforce excludes specialists abroad. Pediatric rates use household children aged 0–14. DOH does not specify residence versus treatment site. The regional HD table differs from the age table. Deaths use usual residence and national totals can include residents abroad. Hypertensive deaths are included in cardiovascular deaths.'),
+      node('p',`Rates use 2024 census denominators. The sum of local populations differs from the national total by ${number(Math.abs(f.gap))} people. National rates use the published total. Figures checked ${data.checked}.`),sourceList);
+    const foot=node('p','','ob-foot');
+    report.append(table,sources,foot);
+    actions.append(button('Compare another location',()=>other.focus()),
+      link($('tbody a',table).hash.slice(1),'View underlying charts'),
+      link('ob-sources','See sources and limitations'),
+      Object.assign(node('a','Find kidney care nearby ↗'),{href:'/kidney-care/'}),
+      button('Copy report link',e=>share(local.id,false,e.currentTarget)),
+      button('Share this comparison',e=>share(local.id,true,e.currentTarget)),
+      button('Print or save as PDF',printReport));
+    const highlights=area ? all('#provinces .hs-table tbody tr,#provinces .hs-row,.hs-map [data-tip]') :
+      all('#new-hd-regions .hs-row,#nephrologists .hs-row,#ages .hs-row,#regional-deaths .hs-row,#regional-heart .hs-row,#regional-infections .hs-row');
+    for(const el of highlights) {
+      const raw=el.cells?.[0].textContent || $('.hs-name',el)?.firstChild?.textContent || el.dataset.tip?.split(':')[0];
+      const name=raw?.replace(/ \(BARMM\)| \(City of Isabela.*$/, '').trim();
+      if (names.includes(name) && name!==national) el.classList.add(name===home.value?'ob-mark':'ob-second');
+    }
+  }
+  function printReport() {
+    document.getElementById('ob-print')?.remove();
+    const copy=report.cloneNode(true);
+    copy.id='ob-print';
+    copy.removeAttribute('class');
+    all('details',copy).forEach(el=>{
+      el.removeAttribute('id');
+      el.open=!el.classList.contains('ob-badge');
+    });
+    $('.ob-foot',copy).textContent='Generated '+new Date().toLocaleDateString('en-PH',{dateStyle:'long'})+' · '+urlFor(local.id);
+    document.body.append(copy);
+    window.addEventListener('afterprint',()=>copy.remove(),{once:true});
+    window.print();
+  }
+  const bySlug=(level,value)=>places(level).find(n=>slug(n)===value ||
+    (level==='region' && slug(data.codes[n])===value));
+  function urlFor(id) {
+    const url=new URL($('link[rel=canonical]').href);
+    const q=url.searchParams;
+    q.set('view',document.body.classList.contains('ob-simple')?'simple':'detailed');
+    if(home.value) {
+      q.set(kind.value,slug(home.value));
+      q.set('compare',other.value===national?'national':slug(other.value));
+      if(indicator.value) q.set('indicator',indicator.value);
+    }
+    if(id==='ob-visual') q.set('picture',String(visual.selectedIndex));
+    url.hash=id;
+    return url.href;
+  }
+  function save(id) {
+    const url=new URL(location.href);
+    url.search=new URL(urlFor(id)).search;
+    url.hash=id;
+    if(location.protocol!=='file:' && url.href!==location.href) history.pushState(null,'',url);
+  }
+  async function share(id,native,b) {
+    const url=urlFor(id);
+    const status=node('span','','ob-feedback');
+    status.setAttribute('role','status');
+    all('.ob-feedback').forEach(el=>el.remove());
+    b.after(status);
+    if(native && navigator.share) {
+      try { await navigator.share({url,title:'Kidney Health Observatory'});return; }
+      catch(error) { if(error.name==='AbortError')return; }
+    }
+    try {await navigator.clipboard.writeText(url);status.textContent='Link copied.';}
+    catch {
+      const field=node('input','');
+      field.readOnly=true;
+      field.value=url;
+      field.setAttribute('aria-label','Select and copy this link');
+      status.append(field);
+      field.select();
+    }
+  }
+  kind.onchange=()=>{locations();compare();save(local.id);};
+  home.onchange=other.onchange=indicator.onchange=()=>{compare();save(local.id);};
+  visual.addEventListener('change',()=>save('ob-visual'));
+  $('#ob-copy').onclick=e=>share($('#ob-visual').open?'ob-visual':home.value?local.id:panel.id,false,e.currentTarget);
+
+
+  const results=$('.ob-results',panel);
+  const status=$('.ob-status',panel);
+  const catalog=[];
+  function entry(group,title,target,aliases=[],preview='',text='',state=null) {
+    catalog.push({group,title,target,preview,state,name:normalize(title),aliases:aliases.map(normalize),text:normalize(text+' '+preview)});
+  }
+  const alt={
+    NCR:['Metro Manila','National Capital Region','N.C.R.'],
+    BARMM:['Bangsamoro Autonomous Region in Muslim Mindanao'],
+    'IV-A':['Calabarzon','Southern Tagalog mainland'],
+    'IV-B':['Mimaropa'],
+    'Metro Manila':['NCR','National Capital Region'],
+    'Negros Occidental':['Bacolod','Negros Occ','Negros Island Region','NIR'],
+    'Negros Oriental':['Dumaguete','Negros Or','Negros Island Region','NIR'],
+    Siquijor:['Negros Island Region','NIR'],
+    'Davao de Oro':['Compostela Valley'],
+    'Western Samar':['Samar'], Samar:['Western Samar'], 'North Cotabato':['Cotabato'],
+    'Cotabato':['North Cotabato'], 'Maguindanao del Norte':['Cotabato City']
+  };
+  for (const level of ['region','province']) for (const name of places(level)) {
+    const code=level==='region'?data.codes[name]:null;
+    const aliases=[...(alt[code||name]||[])];
+    if(name==='Special Geographic Area') aliases.push('SGA','Special Geographic Area BARMM');
+    if(code) {
+      const i=Object.keys(data.codes).indexOf(name);
+      aliases.push(code,'Region '+code);
+      if(i>=2 && i<=15) {
+        const n=['1','2','3','4A','4B','5','6','7','8','9','10','11','12','13'][i-2];
+        aliases.push('Region '+n,'Region '+n.replace(/([AB])/,' $1'),'R'+n, 'Region '+code.replace('-',''));
+      }
+    }
+    const r=data[level][name];
+    entry('Locations',name,local.id,aliases,level==='region'?
+      `Region · ${code} · ${format(data.measures[0],r.doctors)} nephrologists per million · PSN ${data.measures[0].year}`:
+      `Province or area · ${r.centers} listed HD center${r.centers===1?'':'s'} · Finder ${data.measures.find(m=>m.id==='centers').year}`,
+      '',{level,name});
+  }
+  const synonyms={
+    doctors:['kidney doctors','nephrologist','nephrologists','kidney specialists'],
+    children:['children s kidney doctors','pediatric nephrologists'],
+    older:['older adults','seniors'],hd:['HD','hemodialysis','dialysis entries'],
+    gu:['genitourinary mortality'],centers:['dialysis centers','HD centers'],
+    diabetes:['diabetes mortality'],hypertension:['hypertension deaths']
+  };
+  for (const m of data.measures) {
+    const level=m.level==='province'?'province':'region';
+    entry('Statistics',m.title,targetFor(m,level),synonyms[m.id],`${format(m,data[level][national][m.id])} · Philippines · ${m.source} ${m.year}`);
+  }
+  const facts=[
+    ['Chronic kidney disease','compare-1',['CKD','chronic kidney disease prevalence'],presets[0][1]+'% · adults 20+, age-adjusted · GBD 2023'],
+    ['High blood pressure','risk-1',['hypertension','blood pressure'],presets[1][1]+'% · ages 30–79 · WHO '+f.bpYear],
+    ['High blood sugar','diabetes-1',['elevated fasting glucose','fasting blood sugar'],f.high.high+'% · ages 20+, survey reading · FNRI '+f.high.year],
+    ['Diabetes','diabetes-3',['diabetes prevalence'],f.dm.prev18+'% · ages 18+, modeled · NCD-RisC '+f.dm.year],
+    ['Dialysis cost','economics-2',['dialysis expenses','patient payments','PhilHealth benefits','dialysis payment','dialysis fees'],`₱${number(f.cost)} average patient payment per session after the increase · PIDS preliminary analysis, Dec 2026`],
+    ['PhilHealth','philhealth-2',['HD','hemodialysis','dialysis claims'],number(f.sessions)+' paid HD sessions · PhilHealth 2025'],
+    ['Peritoneal dialysis','dialysis-2',['PD'],number(f.age.pd_total)+' new entries · DOH age table '+f.year],
+    ['Kidney transplant','provinces-2',['transplantation','transplant centers'],f.transplant+' contracted centers · PhilHealth 2026'],
+    ['Kidney replacement therapy','compare-3',['KRT','renal replacement therapy'],'Dialysis or a functioning transplant · ISN 2023']
+  ];
+  for (const [title,key,aliases,preview] of facts) entry('Statistics',title,chartId(key),aliases,preview);
+  for(const [id,title,text] of index) {
+    const h=document.getElementById(id);
+    const chart=h.tagName==='H3';
+    const cap=h.nextElementSibling;
+    const aliases=chart?facts.filter(([,key])=>chartId(key)===id).map(([name])=>name):[];
+    entry(chart?'Charts':'Topics',title,id,aliases,chart?(cap?.matches('.cap')?cap.textContent:''):topics[id][1],text);
+  }
+  entry('Related resources','Kidney Care Finder','/kidney-care/',['dialysis centers','kidney transplant','PD','HD'],'Find facilities and services near you.');
+  entry('Related resources','Regional boundaries',local.id,['NIR','Negros Island Region','Sulu','BARMM'],'No separate NIR regional series. Choose a province or use historical regions.');
+  for (const [id,[title,,,target]] of Object.entries(guide)) entry('Related resources',title,'why-'+id,[target]);
+  const words=s=>s.split(' ');
+  function score(item,q) {
+    const exact=item.name===q;
+    const alias=item.aliases.includes(q);
+    if(item.group==='Related resources' && alias && ['nir','negros island region'].includes(q))return 120;
+    if(item.group==='Locations' && (exact||alias)) return (exact?110:105)+(item.state.level==='region'?1:0);
+    if(exact) return item.group==='Charts'||item.group==='Topics'?100:95;
+    if(alias) return item.group==='Related resources'?45:item.group==='Charts'?84:90;
+    const tokens=words(q);
+    const covers=s=>tokens.every(t=>words(s).some(w=>w.startsWith(t)));
+    if(covers(item.name)) return (item.group==='Statistics'?80:73)+(item.name.startsWith(q)?3:0);
+    if(item.aliases.some(covers))return 66;
+    if(item.group==='Statistics' && /[0-9]/.test(q) && tokens.every(t=>words(item.text).includes(t)))return 58;
+    if(q.length<3)return 0;
+    if(item.name.includes(q))return 50;
+    if(tokens.every(t=>(' '+item.text+' ').includes(' '+t+' ')))return 20;
+    return 0;
+  }
+  search.oninput=()=>{
+    const q=normalize(search.value);
+    results.replaceChildren();
+    status.textContent='';
+    $('.ob-suggest').hidden=!!q;
+    if(!q)return;
+    const hits=catalog.map(item=>[item,score(item,q)]).filter(([,n])=>n>0).sort((a,b)=>b[1]-a[1]);
+    const groups=new Map();
+    for(const [item,n] of hits) {
+      if(n===20 && hits[0][1]>=90 && !item.name.includes(q)) continue;
+      if(!groups.has(item.group))groups.set(item.group,[]);
+      const group=groups.get(item.group);
+      if(group.length<6)group.push(item);
+    }
+    for(const [group,items] of groups) {
+      const title=node('h4',group);
+      results.append(title);
+      for(const item of items) {
+        const a=link(item.target,item.title);
+        if(item.target.startsWith('/')) a.href=item.target;
+        if(item.state) {
+          const {level,name}=item.state;
+          const url=new URL(location.href);
+          url.search=new URL(urlFor(local.id)).search;
+          url.hash=local.id;
+          ['province','region','indicator','compare'].forEach(k=>url.searchParams.delete(k));
+          url.searchParams.set(level,slug(name));
+          a.href=url.href;
+          a.onclick=e=>{
+            if(e.metaKey||e.ctrlKey||e.shiftKey||e.altKey)return;
+            e.preventDefault();
+            history.pushState(null,'',a.href);
+            restore();
+            $('summary',local).focus({preventScroll:true});
+          };
+        }
+        a.append(node('small',item.preview+(item.state?' · Open report →':'')));
+        results.append(a);
+      }
+    }
+    const count=all('a',results).length;
+    status.textContent=count?`Showing ${count} result${count===1?'':'s'}. Use ↓ or Tab to explore.`:'No matches. Try a province, CKD, kidney doctors or dialysis cost.';
+    results.scrollTop=0;
+  };
+  function clearSearch() {search.value='';search.oninput();}
+  $('#ob-clear').onclick=()=>{clearSearch();search.focus();};
+  for(const b of all('.ob-suggest button')) b.onclick=()=>{search.value=b.textContent;search.oninput();search.focus();};
+  function navigate(e) {
+    const links=all('a',results);
+    if(e.key==='Escape'){e.preventDefault();$('#ob-clear').click();return;}
+    if(!links.length)return;
+    if(e.key==='Enter' && e.target===search) {e.preventDefault();links[0].click();return;}
+    if(!['ArrowDown','ArrowUp'].includes(e.key))return;
+    e.preventDefault();
+    const pos=links.indexOf(e.target)+(e.key==='ArrowDown'?1:-1);
+    (pos<0?search:links[Math.min(pos,links.length-1)]).focus();
+  }
+  search.onkeydown=results.onkeydown=navigate;
+
+  function showTarget(id,scroll) {
+    const target=document.getElementById(id);
+    if(!target)return;
+    for(let el=target;el;el=el.parentElement) if(el.tagName==='DETAILS')el.open=true;
+    reveal('#'+id);
+    if(scroll)requestAnimationFrame(()=>target.scrollIntoView({block:'start'}));
+  }
+  function restore() {
+    const q=new URLSearchParams(location.search);
+    const simple=q.get('view')==='simple';
+    document.body.classList.toggle('ob-simple',simple);
+    modes.forEach((b,i)=>b.setAttribute('aria-pressed',String(simple===(i===0))));
+    sections.forEach(s=>expand(s,false));
+    all('details',panel).forEach(d=>d.open=false);
+    kind.value=q.has('province')?'province':'region';
+    locations();
+    const level=kind.value;
+    home.value=bySlug(level,q.get(level))||'';
+    other.value=bySlug(level,q.get('compare'))||national;
+    indicator.value=measures(level).find(m=>m.id===q.get('indicator'))?.id||'';
+    compare();
+    if(q.has('compare') && q.get('compare')!=='national' && other.value===national && !message.textContent)
+      message.textContent='Comparison unavailable at this geographic level. Showing the Philippines.';
+    if(q.has('indicator')&&!indicator.value)message.textContent='Indicator unavailable for this location. Showing available measures.';
+    if(q.has(level)&&!home.value)message.textContent='Location unavailable for these boundaries. Choose a listed area.';
+    visual.selectedIndex=stats[q.get('picture')] && /^\d+$/.test(q.get('picture'))?Number(q.get('picture')):0;
+    visual.onchange();
+    clearSearch();
+    local.open=q.has(level);
+    const id=location.hash.slice(1)||(local.open?local.id:q.has('view')?panel.id:'');
+    if(id)showTarget(id,true);
+  }
+  document.addEventListener('click',e=>{
+    const a=e.target.closest('a[href^="#"]');
+    if(a && !e.defaultPrevented)showTarget(a.hash.slice(1),false);
+  });
+  window.addEventListener('popstate',restore);
+  window.addEventListener('hashchange',()=>showTarget(location.hash.slice(1),true));
+  $('#ob-reset').onclick=()=>{
+    history.pushState(null,'',location.pathname+'#'+panel.id);
+    restore();
+    search.focus({preventScroll:true});
+  };
+  restore();
 })();

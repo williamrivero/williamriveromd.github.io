@@ -20,6 +20,7 @@ import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+import observatory
 import provmap  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -549,7 +550,7 @@ def build(d):
                            htn_r=round(1e5 * x["hypertensive"] / r["pop"], 1), all_r=round(1e5 * x["all"] / r["pop"]),
                            gu_sh=round(100 * x["genitourinary"] / x["all"], 1)))
     rdn = rd["national"]; rd24 = rd["national_2024"]
-    rd_pop = sum(r["pop"] for r in rdrows)
+    rd_pop = wf["national_pop"]
     rd_nat = round(1e5 * rdn["genitourinary"] / rd_pop, 1)
     rd_nat_dm = round(1e5 * rdn["diabetes"] / rd_pop, 1)
     rd_nat_all = round(1e5 * rdn["all"] / rd_pop)
@@ -581,7 +582,7 @@ def build(d):
     ci = d["regional_cvd_inf"]
     cin = ci["national"]; ci24 = ci["national_2024"]
     def infx(x):
-        return x["infectious"] + x["influenza"] + x["pneumonia"] + x["other_alri"] + x["covid"]
+        return observatory.infections(x)
     cirows = []
     for r, x in zip(rdrows, ci["regions"]):
         assert x["region"] == r["name"]
@@ -650,7 +651,7 @@ def build(d):
         nerows.append(dict(r, code=code, by={y: ner["hd_region"][y][code][7] for y in nyrs}, e=cur[7],
                            e_pm=round(1e6 * cur[7] / r["pop"]), dn_sh=round(100 * cur[0] / cur[7]), htn_sh=round(100 * cur[1] / cur[7])))
     ne_tot = ner["hd_region"][nly]["Total"]
-    ne_pop = sum(r["pop"] for r in nerows)
+    ne_pop = wf["national_pop"]
     ne_nat_pm = round(1e6 * ne_tot[7] / ne_pop)
     ne_r_sorted = sorted(nerows, key=lambda r: -r["e_pm"])
     ne_barmm = nerows[-1]
@@ -994,7 +995,7 @@ def layers(hd_amt, hd_claims, gu_rank, ph_row, w_row, ncr, barmm, n_none, none_p
          f"of PhilHealth benefit payments went to hemodialysis, from {hd_claims:g}% of all claims",
          f"Kidney failure and other urinary diseases rank #{gu_rank} among causes of death"),
         ("level-regions", "Regions", f'{ncr["pm"]:g} <i>vs</i> {barmm["pm"]:g}',
-         "nephrologists per million people in Metro Manila, against none in BARMM", ""),
+         "nephrologists per million people in Metro Manila, against none listed in BARMM", ""),
         ("level-provinces", "Provinces", f"{n_none}",
          f"provinces and areas with no dialysis center listed, home to {none_pop / 1e6:,.1f} million people", ""),
     ]
@@ -1079,7 +1080,7 @@ TEMPLATE = r"""<!DOCTYPE html>
 <meta property="og:image" content="{OG}">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="Renal Care Matters Kidney Health Observatory, four levels at a glance: 18.5% of Filipino adults have kidney disease (14.2% worldwide); 24.8% of PhilHealth payments go to hemodialysis; 32.4 nephrologists per million in Metro Manila, none in BARMM; {og_none} provinces and areas with no dialysis center listed.">
+<meta property="og:image:alt" content="Renal Care Matters Kidney Health Observatory, four levels at a glance: 18.5% of Filipino adults have kidney disease (14.2% worldwide); 24.8% of PhilHealth payments go to hemodialysis; 32.4 nephrologists per million in Metro Manila, none listed in BARMM; {og_none} provinces and areas with no dialysis center listed.">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:image" content="{OG}">
 <link rel="icon" type="image/x-icon" href="/brand/care-loop-v2/master/favicon.ico">
@@ -1632,7 +1633,7 @@ TEMPLATE = r"""<!DOCTYPE html>
       {ne_table}
       {ne_rec}
       <p class="hs-srcrow">{src_doh_reg}</p>
-      <h3 style="margin-top:22px">Hepatitis B and C when starting hemodialysis</h3>
+      <h3 style="margin-top:22px">Hepatitis B and C at registry entry</h3>
       <p class="cap">Share testing positive among new hemodialysis patients who were tested, by year of entry. The bar is hepatitis B surface antigen (HBsAg); hepatitis C antibody (anti-HCV) is on the line below each year.</p>
       {hep_chart}
       {hep_table}
@@ -1772,15 +1773,15 @@ TEMPLATE = r"""<!DOCTYPE html>
     <h2 id="h-newhd">New hemodialysis patients by region</h2>
     <p class="sub">New hemodialysis patients entered in the DOH renal disease registry in {nly}, by region. These are registry entries, not every person on dialysis, and they depend on how fully each region's units report to the registry.</p>
     <div class="hs-kpis">
-      <div class="hs-kpi"><b>{ne_reg_total}</b><span>new hemodialysis patients entered in {nly} in the regional table, {ne_nat_pm} per million people</span></div>
+      <div class="hs-kpi"><b>{ne_reg_total}</b><span>new hemodialysis registry entries in the {nly} regional table, {ne_nat_pm} per million people</span></div>
       <div class="hs-kpi"><b>{ne_hi[e_pm]}</b><span>per million in {ne_hi_name}, the highest</span></div>
       <div class="hs-kpi"><b>{ne_ncr_sh}%</b><span>of entries were in Metro Manila, home to {ne_ncr_pop}% of Filipinos</span></div>
-      <div class="hs-kpi"><b>{ne_dn_hi[dn_sh]}%</b><span>of new patients in {ne_dn_hi_name} had diabetic kidney disease, the highest share ({ne_dn_nat}% nationally)</span></div>
+      <div class="hs-kpi"><b>{ne_dn_hi[dn_sh]}%</b><span>of new HD entries in {ne_dn_hi_name} recorded diabetic kidney disease, the highest reported share ({ne_dn_nat}% nationally)</span></div>
     </div>
     <div class="hs-card">
-      <h3>New hemodialysis patients per million people, {nly}</h3>
+      <h3>New hemodialysis registry entries per million people, {nly}</h3>
       <p class="cap">Registry entries by date of entry, against the 2024 census; the line under each region gives the count and the share with diabetic nephropathy</p>
-      <ul class="hs-legend"><li><span class="hs-sw r"></span>At least 20% above the national {ne_nat_pm}</li><li><span class="hs-sw"></span>Other regions</li><li><span class="hs-sw o"></span>BARMM: few units reporting in earlier years</li></ul>
+      <ul class="hs-legend"><li><span class="hs-sw r"></span>At least 20% above the national {ne_nat_pm}</li><li><span class="hs-sw"></span>Other regions</li><li><span class="hs-sw o"></span>BARMM: uneven reporting</li></ul>
       {ner_chart}
       {ner_table}
     </div>
@@ -1791,13 +1792,13 @@ TEMPLATE = r"""<!DOCTYPE html>
 
   <section class="hs-sec" id="nephrologists" aria-labelledby="h-neph">
     <h2 id="h-neph">Nephrologists by region</h2>
-    <p class="sub">The Philippine Society of Nephrology (PSN) counts {wf_total_s} nephrologists in 2026: {wf_adult} adult and {wf_peds} pediatric. Set against each region's population, they are concentrated in Metro Manila, and some regions have very few or none.</p>
+    <p class="sub">The Philippine Society of Nephrology (PSN) counts {wf_total_s} nephrologists in 2026: {wf_adult} adult and {wf_peds} pediatric. Set against each region's population, they are concentrated in Metro Manila, and some regions have very few or none listed.</p>
     <div class="hs-stories">{g_ncr}{g_share}</div>
     <div class="hs-kpis">
       <div class="hs-kpi"><b>{wf_nat_pm}</b><span>nephrologists per million Filipinos ({wf_in_ph_s} practicing in the country, for {nat_pop_m} people)</span></div>
       <div class="hs-kpi"><b>{ncr[pm]}</b><span>per million in Metro Manila, against {rest_pm} per million everywhere else</span></div>
       <div class="hs-kpi"><b>0</b><span>nephrologists listed in BARMM, home to {barmm_pop} people</span></div>
-      <div class="hs-kpi"><b>{wf_peds}</b><span>pediatric nephrologists for the whole country; none listed in {peds_none_s} or BARMM</span></div>
+      <div class="hs-kpi"><b>{wf_peds}</b><span>pediatric nephrologists on the full PSN list, including those abroad. None listed in {peds_none_s} or BARMM</span></div>
     </div>
     <div class="hs-card">
       <h3>Nephrologists per million people</h3>
@@ -1850,19 +1851,19 @@ TEMPLATE = r"""<!DOCTYPE html>
       <div class="hs-card">
         <h3>Genitourinary deaths per 100,000 people</h3>
         <p class="cap">Registered deaths, ICD-10 N00–N98, by region of usual residence, 2023; rates against the 2024 census</p>
-        <ul class="hs-legend"><li><span class="hs-sw r"></span>At least 20% above the national {rd_nat}</li><li><span class="hs-sw"></span>Other regions</li><li><span class="hs-sw o"></span>BARMM: most deaths unregistered</li></ul>
+        <ul class="hs-legend"><li><span class="hs-sw r"></span>At least 20% above the national {rd_nat}</li><li><span class="hs-sw"></span>Other regions</li><li><span class="hs-sw o"></span>BARMM: incomplete registration</li></ul>
         {rd_chart}
       </div>
       <div class="hs-card">
         <h3>Diabetes deaths per 100,000 people</h3>
         <p class="cap">Registered deaths from diabetes (E10–E14), 2023; the line below each region gives hypertensive diseases (I10–I13)</p>
-        <ul class="hs-legend"><li><span class="hs-sw d"></span>At least 15% above the national {rd_nat_dm}</li><li><span class="hs-sw"></span>Other regions</li><li><span class="hs-sw o"></span>BARMM: most deaths unregistered</li></ul>
+        <ul class="hs-legend"><li><span class="hs-sw d"></span>At least 15% above the national {rd_nat_dm}</li><li><span class="hs-sw"></span>Other regions</li><li><span class="hs-sw o"></span>BARMM: incomplete registration</li></ul>
         {rd_dm_chart}
       </div>
     </div>
     {rd_table}
     <p class="hs-srcrow">{src_rd23} · {src_rd24} · {src_popcen}</p>
-    <p class="hs-note"><b>Registration is not complete.</b> BARMM registered {rd_barmm_all} deaths per 100,000 people in 2023, about {rd_barmm_share}% of the national {rd_nat_all}, so most deaths there were never registered and its low rates mean missing records, not healthier kidneys. Other regions may miss some deaths too, and a death is coded to the underlying cause on the certificate, so kidney failure listed after diabetes or high blood pressure is counted under those causes. That is why these numbers sit below the estimates in <a href="#how-counted">How kidney deaths are counted</a>. These are crude rates, not adjusted for age, so a region with more older people, such as Ilocos (see <a href="#ages">Children, older adults and kidney specialists</a>), has a higher rate partly for that reason alone. The 2024 regional table lists the new Negros Island Region separately, which cannot be split back into Western and Central Visayas, so the regions use 2023, when Negros was still counted in Regions VI and VII and Sulu in BARMM; 2024 is shown for the national total only. Rates use the 2024 census as the denominator. {rd_unk} deaths in 2023 were of people whose usual residence was abroad and are in the national total only. The tables carry no provisional label (updated July 20, 2026) and may still be revised.</p>
+    <p class="hs-note"><b>Registration is not complete.</b> BARMM registered {rd_barmm_all} deaths per 100,000 people in 2023, about {rd_barmm_share}% of the national {rd_nat_all}. This gap raises concern about missing registrations. The crude rates alone cannot tell us how many deaths went unregistered or whether kidney health is better. Other regions may miss some deaths too, and a death is coded to the underlying cause on the certificate, so kidney failure listed after diabetes or high blood pressure is counted under those causes. That is why these numbers sit below the estimates in <a href="#how-counted">How kidney deaths are counted</a>. These are crude rates, not adjusted for age, so a region with more older people, such as Ilocos (see <a href="#ages">Children, older adults and kidney specialists</a>), has a higher rate partly for that reason alone. The 2024 regional table lists the new Negros Island Region separately, which cannot be split back into Western and Central Visayas, so the regions use 2023, when Negros was still counted in Regions VI and VII and Sulu in BARMM; 2024 is shown for the national total only. Rates use the 2024 census as the denominator. {rd_unk} deaths in 2023 were of people whose usual residence was abroad and are in the national total only. The tables carry no provisional label (updated July 20, 2026) and may still be revised.</p>
   </section>
 
   <section class="hs-sec" id="regional-heart" aria-labelledby="h-rheart">
@@ -1878,13 +1879,13 @@ TEMPLATE = r"""<!DOCTYPE html>
       <div class="hs-card">
         <h3>Heart and blood vessel deaths per 100,000 people</h3>
         <p class="cap">Registered deaths, ICD-10 I00–I99, by region of usual residence, 2023; the line below each region gives ischemic heart disease and stroke, per 100,000</p>
-        <ul class="hs-legend"><li><span class="hs-sw r"></span>At least 15% above the national {cv_nat}</li><li><span class="hs-sw"></span>Other regions</li><li><span class="hs-sw o"></span>BARMM: most deaths unregistered</li></ul>
+        <ul class="hs-legend"><li><span class="hs-sw r"></span>At least 15% above the national {cv_nat}</li><li><span class="hs-sw"></span>Other regions</li><li><span class="hs-sw o"></span>BARMM: incomplete registration</li></ul>
         {cv_chart}
       </div>
       <div class="hs-card">
         <h3>Hypertensive disease deaths per 100,000 people</h3>
         <p class="cap">Registered deaths from hypertensive diseases (I10–I13: high blood pressure and its damage to the heart and kidneys), 2023</p>
-        <ul class="hs-legend"><li><span class="hs-sw d"></span>At least 15% above the national {htn_nat}</li><li><span class="hs-sw"></span>Other regions</li><li><span class="hs-sw o"></span>BARMM: most deaths unregistered</li></ul>
+        <ul class="hs-legend"><li><span class="hs-sw d"></span>At least 15% above the national {htn_nat}</li><li><span class="hs-sw"></span>Other regions</li><li><span class="hs-sw o"></span>BARMM: incomplete registration</li></ul>
         {htn_chart}
       </div>
     </div>
@@ -1893,7 +1894,7 @@ TEMPLATE = r"""<!DOCTYPE html>
       <p>High blood pressure is both a cause and a result of kidney disease. It scars the small arteries of the kidneys, and failing kidneys raise blood pressure by holding on to salt and water and by switching on the renin–angiotensin system. Hypertensive disease codes I12 and I13 are, by definition, high blood pressure with kidney damage. Kidney disease in turn speeds up hardening of the arteries, heart muscle thickening and heart failure: in a cohort of more than one million adults in California, the lower the kidney function, the higher the risk of death and of heart attack, stroke and heart failure, independent of other risk factors (Go et al., 2004). A death certificate usually names the heart attack or stroke, not the kidney disease behind it, so many kidney-related deaths are counted in these charts rather than in <a href="#regional-deaths">Kidney deaths by region</a>.</p>
     </details>
     <p class="hs-srcrow">{src_rd23} · {src_rd24} · {src_popcen} · {src_go}</p>
-    <p class="hs-note">Crude rates, not adjusted for age: heart and stroke deaths rise steeply with age, so older regions such as Ilocos rank higher partly for that reason alone (see <a href="#ages">Children, older adults and kidney specialists</a>). BARMM's low rates reflect missing death registrations, as explained under <a href="#regional-deaths">Kidney deaths by region</a>. Regions use 2023 for the same reason given there (the 2024 table splits out the Negros Island Region); 2024 is shown for national totals only. {ci_abroad_cv} heart and blood vessel deaths in 2023 were of people whose usual residence was abroad and are in the national total only.</p>
+    <p class="hs-note">Crude rates, not adjusted for age: heart and stroke deaths rise steeply with age, so older regions such as Ilocos rank higher partly for that reason alone (see <a href="#ages">Children, older adults and kidney specialists</a>). Missing death registrations can lower BARMM's rates, as explained under <a href="#regional-deaths">Kidney deaths by region</a>. Regions use 2023 for the same reason given there (the 2024 table splits out the Negros Island Region); 2024 is shown for national totals only. {ci_abroad_cv} heart and blood vessel deaths in 2023 were of people whose usual residence was abroad and are in the national total only.</p>
   </section>
 
   <section class="hs-sec" id="regional-infections" aria-labelledby="h-rinf">
@@ -1909,13 +1910,13 @@ TEMPLATE = r"""<!DOCTYPE html>
       <div class="hs-card">
         <h3>Infection deaths per 100,000 people</h3>
         <p class="cap">Registered deaths from infections (A00–B99, J09–J22, COVID-19), by region of usual residence, 2023; the line below each region gives pneumonia per 100,000</p>
-        <ul class="hs-legend"><li><span class="hs-sw r"></span>At least 15% above the national {inf_nat}</li><li><span class="hs-sw"></span>Other regions</li><li><span class="hs-sw o"></span>BARMM: most deaths unregistered</li></ul>
+        <ul class="hs-legend"><li><span class="hs-sw r"></span>At least 15% above the national {inf_nat}</li><li><span class="hs-sw"></span>Other regions</li><li><span class="hs-sw o"></span>BARMM: incomplete registration</li></ul>
         {inf_chart}
       </div>
       <div class="hs-card">
         <h3>Tuberculosis deaths per 100,000 people</h3>
         <p class="cap">Registered deaths from tuberculosis of the lungs and other organs (A15–A19), 2023; the line below each region gives sepsis and COVID-19 deaths</p>
-        <ul class="hs-legend"><li><span class="hs-sw d"></span>At least 15% above the national {tb_nat}</li><li><span class="hs-sw"></span>Other regions</li><li><span class="hs-sw o"></span>BARMM: most deaths unregistered</li></ul>
+        <ul class="hs-legend"><li><span class="hs-sw d"></span>At least 15% above the national {tb_nat}</li><li><span class="hs-sw"></span>Other regions</li><li><span class="hs-sw o"></span>BARMM: incomplete registration</li></ul>
         {tb_chart}
       </div>
     </div>
@@ -1939,7 +1940,7 @@ TEMPLATE = r"""<!DOCTYPE html>
     {gloss_html}
     {refs_html}
     <p class="hs-fine">WHO data are used under the WHO terms for datasets: WHO, Global Health Observatory, accessed December 13, 2026, with acknowledgment of the Philippines as the country providing the underlying data. WHO does not endorse this page. Philippine government figures are reproduced from the agencies' own public releases. All figures were checked on {checked}; we update this page when a new release comes out.</p>
-    <p class="hs-fine">Not yet here: the number of Filipinos on dialysis or with a kidney transplant (the Philippine Renal Disease Registry publishes these), and the Department of Health's leading causes of illness, which are not released as open data. If you have a reliable public source for either, tell us through <a href="/review">Feedback</a>.</p>
+    <p class="hs-fine">The <a href="#dialysis">preliminary dialysis totals</a> cover people reported on treatment. New registry entries count records by entry date. Neither provides a complete, current count of people on dialysis or living with a kidney transplant. We also lack an open national series for leading causes of illness. If you know of a public source, tell us through <a href="/review">Feedback</a>.</p>
   </section>
 
 </main>
@@ -2034,7 +2035,7 @@ def main():
     ap.add_argument("--check", action="store_true")
     a = ap.parse_args()
     d = json.loads(DATA.read_text(encoding="utf-8"))
-    page = number_sections(build(d))
+    page = observatory.enhance(number_sections(build(d)), d)
     old = OUT.read_text(encoding="utf-8") if OUT.exists() else ""
     page = keep_generated(page, old)
     if a.check:
