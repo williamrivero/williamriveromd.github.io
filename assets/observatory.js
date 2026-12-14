@@ -61,7 +61,7 @@
       <label>Choose a statistic<select></select></label>
       <div class="ob-picture" aria-live="polite"></div>
     </details><button id="ob-copy">Copy view link</button><button id="ob-reset">Reset selections</button>`;
-  $('#about-data').before(panel);
+  $('#about-data').after(panel);
   const link = (id, title) => {
     const a = node('a', title);
     a.href = '#' + id;
