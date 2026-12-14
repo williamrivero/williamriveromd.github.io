@@ -118,7 +118,9 @@ def nephrologists_cfg():
     """Nephrologists by region (Dec 14 2026): PSN 2026 counts + PSA 2024 populations for assets/locator-nephrologists.js."""
     d = json.loads(NEPHRO_DATA.read_text(encoding="utf-8"))
     keep = ("key", "name", "psgc", "adult", "peds", "pop")
-    return {"regions": [{k: r[k] for k in keep} for r in d["regions"]], "abroad": d["abroad"], "unspecified": d["unspecified"]}
+    # "moved": provinces counted with another region (Negros, Sulu); "outline": shapes drawn as a border only.
+    keep += ("moved", "outline")
+    return {"regions": [{k: r[k] for k in keep if k in r} for r in d["regions"]], "abroad": d["abroad"], "unspecified": d["unspecified"]}
 
 
 def nephrologists_table():
@@ -168,7 +170,7 @@ def nephrologists_table():
             '<p class="lc-small"><b>Read with care.</b> These are people PSN lists in each region, not a count of nephrologists in full-time practice; '
             'some work in more than one region or part time, and the 118 with no region on record would raise some regional rates. '
             'Pediatric rates are per million people of all ages, not per million children. '
-            f'{html.escape(d["negros_note"])} '
+            f'{html.escape(d["negros_note"])} {html.escape(d["sulu_note"])} '
             'Source: Philippine Society of Nephrology, 2026. Population: PSA 2024 Census of Population (July 1, 2024). '
             'The same figures, with national and Asian comparisons, are in the <a href="/health-statistics#nephrologists">Kidney Health Observatory</a>.</p>'
             '</div></details>')

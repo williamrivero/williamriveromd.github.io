@@ -13,7 +13,12 @@
   var IDS = ["nf-fill", "nf-none", "nf-line", "nf-label"];
   var on = false, view = "all", shapes = null, labels = null, loading = null, map = null, popup = null, status = null, legendBox = null, mapKey = null;
   var byCode = {}, byKey = {};
-  D.regions.forEach(function (r) { byKey[r.key] = r; r.psgc.forEach(function (c) { byCode[c] = r; }); });
+  var byLine = {};
+  D.regions.forEach(function (r) {
+    byKey[r.key] = r;
+    r.psgc.forEach(function (c) { byCode[c] = r; });
+    (r.outline || []).forEach(function (c) { byLine[c] = r; });
+  });
   var VIEWS = {
     all: {label: "All", noun: "nephrologists", breaks: [5, 8, 11, 20]},
     adult: {label: "Adult", noun: "adult nephrologists", breaks: [5, 7, 9, 15]},
@@ -54,9 +59,12 @@
   function build(d) {
     var feats = [];
     d.shapes.features.forEach(function (f) {
-      var r = byCode[f.properties.c];
+      var c = f.properties.c, r = byCode[c];
+      // Outline-only shapes: a region drawn from its provinces keeps its own border (Region IX without Sulu).
+      if (!r && byLine[c]) { feats.push({type: "Feature", geometry: f.geometry, properties: {key: byLine[c].key, lineOnly: true}}); return; }
       if (!r) return;
-      feats.push({type: "Feature", geometry: f.geometry, properties: {key: r.key, area: f.properties.n, part: f.properties.k === "province"}});
+      feats.push({type: "Feature", geometry: f.geometry, properties: {key: r.key, area: f.properties.n,
+        part: f.properties.k === "province", moved: (r.moved || []).indexOf(c) >= 0}});
     });
     shapes = {type: "FeatureCollection", features: feats};
     var pts = [];
@@ -90,8 +98,8 @@
     map.addImage("nf-hatch", hatchImage());
     var p = pal(), b = before(), font = map.getStyle().layers.filter(function (l) { return l.layout && l.layout["text-font"]; })[0];
     font = font ? font.layout["text-font"] : ["Noto Sans Regular"];
-    map.addLayer({id: "nf-fill", type: "fill", source: "nf-shapes", paint: {"fill-color": fillExpr(p), "fill-opacity": 0.72}}, b);
-    map.addLayer({id: "nf-none", type: "fill", source: "nf-shapes", filter: ["in", ["get", "key"], ["literal", zeroKeys()]],
+    map.addLayer({id: "nf-fill", type: "fill", source: "nf-shapes", filter: ["!=", ["get", "lineOnly"], true], paint: {"fill-color": fillExpr(p), "fill-opacity": 0.72}}, b);
+    map.addLayer({id: "nf-none", type: "fill", source: "nf-shapes", filter: ["all", ["!=", ["get", "lineOnly"], true], ["in", ["get", "key"], ["literal", zeroKeys()]]],
       paint: {"fill-pattern": "nf-hatch", "fill-opacity": 0.75}}, b);
     map.addLayer({id: "nf-line", type: "line", source: "nf-shapes", filter: ["!", ["get", "part"]],
       paint: {"line-color": p.line, "line-width": ["interpolate", ["linear"], ["zoom"], 4, 0.8, 9, 1.8], "line-opacity": 0.8}}, b);
@@ -134,7 +142,7 @@
   function popupFor(f, lngLat) {
     var r = byKey[f.properties.key];
     if (!r) return;
-    var lines = [], title = f.properties.part ? f.properties.area + " (counted with " + r.name + ")" : r.name;
+    var lines = [], title = f.properties.moved ? f.properties.area + " (counted with " + r.name + ")" : r.name;
     var total = r.adult + r.peds;
     lines.push("Adult: " + num(r.adult) + " (" + fmtRate(rate(r, "adult"), "adult") + " per million)");
     lines.push("Pediatric: " + num(r.peds) + " (" + fmtRate(rate(r, "peds"), "peds") + " per million)");
@@ -204,7 +212,7 @@
     note.innerHTML = "Source: Philippine Society of Nephrology (PSN), 2026. Counts are nephrologists PSN lists in each region, not a count of full-time practice. "
       + "Not on the map: " + num(u.adult + u.peds) + " with no region on record (" + u.adult + " adult, " + u.peds + " pediatric) and "
       + num(a.adult + a.peds) + " abroad (" + a.adult + " adult, " + a.peds + " pediatric). Rates use the PSA 2024 census. "
-      + "Negros is counted with Western and Central Visayas, as in PSN's table. "
+      + "Negros is counted with Western and Central Visayas, as in PSN's table; Sulu with Bangsamoro, as in the PSA census. "
       + '<a href="#lc-nephrologists">See the table</a>.';
     status = el("p", "", "lc-small"); status.setAttribute("role", "status");
     opts.append(sw, legendBox, note);
