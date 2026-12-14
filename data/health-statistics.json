@@ -145,6 +145,10 @@
   "doh_chd12_prdr_2024": {
    "label": "DOH Center for Health Development SOCCSKSARGEN. DOH-CHD SOCCSKSARGEN strengthens the PRDR system (on Department Memorandum No. 2022-0326, Implementing Guidelines of the Philippine Renal Disease Registry), posted May 6, 2024.",
    "url": "https://ro12.doh.gov.ph/%F0%9D%97%97%F0%9D%97%A2%F0%9D%97%9B-%F0%9D%97%96%F0%9D%97%9B%F0%9D%97%97-%F0%9D%97%A6%F0%9D%97%A2%F0%9D%97%96%F0%9D%97%96%F0%9D%97%A6%F0%9D%97%9E%F0%9D%97%A6%F0%9D%97%94%F0%9D%97%A5%F0%9D%97%9A-23/"
+  },
+  "doh_licensed_hospitals_2025": {
+   "label": "Department of Health. Licensed hospitals as of December 31, 2025, with add-on services including dialysis clinics and number of dialysis stations; licenses valid January 1 to December 31, 2025 (public eFOI release).",
+   "url": "https://drive.google.com/drive/folders/1q4Vya9yJ8r5hoNqMDNQqTJKiQ0mS4Xgn"
   }
  },
  "deaths": {
@@ -828,7 +832,7 @@
   }
  },
  "provinces": {
-  "_note": "Geographic provinces; highly urbanized and independent cities are counted in the province around them (City of Isabela in Basilan, Cotabato City in Maguindanao del Norte, Metro Manila as one area). Centers = Kidney Care Finder hemodialysis records (1,302).",
+  "_note": "Geographic provinces; highly urbanized and independent cities are counted in the province around them (City of Isabela in Basilan, Cotabato City in Maguindanao del Norte, Metro Manila as one area). Centers = Kidney Care Finder hemodialysis records (1,854 = 1,013 PhilHealth FDC + 289 DOH-only + 552 hospital units from the DOH 2025 licensed-hospitals list, eFOI; 222 of the 552 name dialysis in add-on services, 330 give only a station count). Per-province adds from project files finder-doh2025-hospitals/observatory-province-changes.csv, verified against kidney-care/data/fdc.*.json (doh25-* ids) Dec 14 2026.",
   "year": 2024,
   "centers_as_of": "2026-12-07",
   "national_pop": 112729484,
@@ -836,426 +840,597 @@
    {
     "name": "Metro Manila",
     "pop": 14001751,
-    "centers": 267
+    "centers": 354,
+    "doh2025": 87,
+    "doh2025_named": 1
    },
    {
     "name": "Abra",
     "pop": 246948,
-    "centers": 3
+    "centers": 3,
+    "doh2025": 0,
+    "doh2025_named": 0
    },
    {
     "name": "Apayao",
     "pop": 126587,
-    "centers": 1
+    "centers": 2,
+    "doh2025": 1,
+    "doh2025_named": 1
    },
    {
     "name": "Benguet",
     "pop": 841616,
-    "centers": 16
+    "centers": 22,
+    "doh2025": 6,
+    "doh2025_named": 6
    },
    {
     "name": "Ifugao",
     "pop": 208668,
-    "centers": 3
+    "centers": 3,
+    "doh2025": 0,
+    "doh2025_named": 0
    },
    {
     "name": "Kalinga",
     "pop": 235391,
-    "centers": 3
+    "centers": 6,
+    "doh2025": 3,
+    "doh2025_named": 3
    },
    {
     "name": "Mountain Province",
     "pop": 149775,
-    "centers": 4
+    "centers": 6,
+    "doh2025": 2,
+    "doh2025_named": 2
    },
    {
     "name": "Ilocos Norte",
     "pop": 618850,
-    "centers": 7
+    "centers": 12,
+    "doh2025": 5,
+    "doh2025_named": 2
    },
    {
     "name": "Ilocos Sur",
     "pop": 709991,
-    "centers": 10
+    "centers": 18,
+    "doh2025": 8,
+    "doh2025_named": 3
    },
    {
     "name": "La Union",
     "pop": 825072,
-    "centers": 17
+    "centers": 20,
+    "doh2025": 3,
+    "doh2025_named": 2
    },
    {
     "name": "Pangasinan",
     "pop": 3188540,
-    "centers": 32
+    "centers": 48,
+    "doh2025": 16,
+    "doh2025_named": 13
    },
    {
     "name": "Batanes",
     "pop": 18937,
-    "centers": 0
+    "centers": 1,
+    "doh2025": 1,
+    "doh2025_named": 0
    },
    {
     "name": "Cagayan",
     "pop": 1284676,
-    "centers": 17
+    "centers": 19,
+    "doh2025": 2,
+    "doh2025_named": 1
    },
    {
     "name": "Isabela",
     "pop": 1733048,
-    "centers": 27
+    "centers": 39,
+    "doh2025": 12,
+    "doh2025_named": 1
    },
    {
     "name": "Nueva Vizcaya",
     "pop": 530106,
-    "centers": 10
+    "centers": 15,
+    "doh2025": 5,
+    "doh2025_named": 0
    },
    {
     "name": "Quirino",
     "pop": 210841,
-    "centers": 1
+    "centers": 3,
+    "doh2025": 2,
+    "doh2025_named": 0
    },
    {
     "name": "Aurora",
     "pop": 240824,
-    "centers": 3
+    "centers": 5,
+    "doh2025": 2,
+    "doh2025_named": 1
    },
    {
     "name": "Bataan",
     "pop": 891440,
-    "centers": 24
+    "centers": 33,
+    "doh2025": 9,
+    "doh2025_named": 8
    },
    {
     "name": "Bulacan",
     "pop": 3876806,
-    "centers": 71
+    "centers": 91,
+    "doh2025": 20,
+    "doh2025_named": 18
    },
    {
     "name": "Nueva Ecija",
     "pop": 2395816,
-    "centers": 27
+    "centers": 38,
+    "doh2025": 11,
+    "doh2025_named": 8
    },
    {
     "name": "Pampanga",
     "pop": 3069898,
-    "centers": 68
+    "centers": 94,
+    "doh2025": 26,
+    "doh2025_named": 23
    },
    {
     "name": "Tarlac",
     "pop": 1568162,
-    "centers": 22
+    "centers": 30,
+    "doh2025": 8,
+    "doh2025_named": 7
    },
    {
     "name": "Zambales",
     "pop": 946128,
-    "centers": 18
+    "centers": 22,
+    "doh2025": 4,
+    "doh2025_named": 4
    },
    {
     "name": "Batangas",
     "pop": 2994795,
-    "centers": 57
+    "centers": 84,
+    "doh2025": 27,
+    "doh2025_named": 2
    },
    {
     "name": "Cavite",
     "pop": 4573884,
-    "centers": 76
+    "centers": 108,
+    "doh2025": 32,
+    "doh2025_named": 3
    },
    {
     "name": "Laguna",
     "pop": 3687345,
-    "centers": 51
+    "centers": 83,
+    "doh2025": 32,
+    "doh2025_named": 1
    },
    {
     "name": "Quezon",
     "pop": 2260669,
-    "centers": 14
+    "centers": 24,
+    "doh2025": 10,
+    "doh2025_named": 0
    },
    {
     "name": "Rizal",
     "pop": 3416541,
-    "centers": 57
+    "centers": 74,
+    "doh2025": 17,
+    "doh2025_named": 4
    },
    {
     "name": "Marinduque",
     "pop": 226522,
-    "centers": 2
+    "centers": 2,
+    "doh2025": 0,
+    "doh2025_named": 0
    },
    {
     "name": "Occidental Mindoro",
     "pop": 511417,
-    "centers": 6
+    "centers": 6,
+    "doh2025": 0,
+    "doh2025_named": 0
    },
    {
     "name": "Oriental Mindoro",
     "pop": 919504,
-    "centers": 8
+    "centers": 8,
+    "doh2025": 0,
+    "doh2025_named": 0
    },
    {
     "name": "Palawan",
     "pop": 1285179,
-    "centers": 8
+    "centers": 9,
+    "doh2025": 1,
+    "doh2025_named": 1
    },
    {
     "name": "Romblon",
     "pop": 302824,
-    "centers": 1
+    "centers": 1,
+    "doh2025": 0,
+    "doh2025_named": 0
    },
    {
     "name": "Albay",
     "pop": 1379398,
-    "centers": 11
+    "centers": 19,
+    "doh2025": 8,
+    "doh2025_named": 8
    },
    {
     "name": "Camarines Norte",
     "pop": 604666,
-    "centers": 3
+    "centers": 5,
+    "doh2025": 2,
+    "doh2025_named": 2
    },
    {
     "name": "Camarines Sur",
     "pop": 2063314,
-    "centers": 22
+    "centers": 27,
+    "doh2025": 5,
+    "doh2025_named": 5
    },
    {
     "name": "Catanduanes",
     "pop": 261169,
-    "centers": 0
+    "centers": 3,
+    "doh2025": 3,
+    "doh2025_named": 3
    },
    {
     "name": "Masbate",
     "pop": 910813,
-    "centers": 2
+    "centers": 2,
+    "doh2025": 0,
+    "doh2025_named": 0
    },
    {
     "name": "Sorsogon",
     "pop": 845066,
-    "centers": 5
+    "centers": 7,
+    "doh2025": 2,
+    "doh2025_named": 2
    },
    {
     "name": "Aklan",
     "pop": 634422,
-    "centers": 1
+    "centers": 5,
+    "doh2025": 4,
+    "doh2025_named": 4
    },
    {
     "name": "Antique",
     "pop": 643173,
-    "centers": 2
+    "centers": 5,
+    "doh2025": 3,
+    "doh2025_named": 3
    },
    {
     "name": "Capiz",
     "pop": 835098,
-    "centers": 8
+    "centers": 13,
+    "doh2025": 5,
+    "doh2025_named": 2
    },
    {
     "name": "Guimaras",
     "pop": 192874,
-    "centers": 0
+    "centers": 1,
+    "doh2025": 1,
+    "doh2025_named": 1
    },
    {
     "name": "Iloilo",
     "pop": 2556344,
-    "centers": 25
+    "centers": 33,
+    "doh2025": 8,
+    "doh2025_named": 3
    },
    {
     "name": "Negros Occidental",
     "pop": 3305264,
-    "centers": 20
+    "centers": 32,
+    "doh2025": 12,
+    "doh2025_named": 9
    },
    {
     "name": "Negros Oriental",
     "pop": 1492038,
-    "centers": 6
+    "centers": 9,
+    "doh2025": 3,
+    "doh2025_named": 3
    },
    {
     "name": "Siquijor",
     "pop": 107642,
-    "centers": 1
+    "centers": 1,
+    "doh2025": 0,
+    "doh2025_named": 0
    },
    {
     "name": "Bohol",
     "pop": 1412726,
-    "centers": 12
+    "centers": 18,
+    "doh2025": 6,
+    "doh2025_named": 0
    },
    {
     "name": "Cebu",
     "pop": 5228149,
-    "centers": 51
+    "centers": 74,
+    "doh2025": 23,
+    "doh2025_named": 0
    },
    {
     "name": "Biliran",
     "pop": 184095,
-    "centers": 0
+    "centers": 1,
+    "doh2025": 1,
+    "doh2025_named": 1
    },
    {
     "name": "Eastern Samar",
     "pop": 472683,
-    "centers": 2
+    "centers": 4,
+    "doh2025": 2,
+    "doh2025_named": 2
    },
    {
     "name": "Leyte",
     "pop": 2082811,
-    "centers": 17
+    "centers": 24,
+    "doh2025": 7,
+    "doh2025_named": 5
    },
    {
     "name": "Northern Samar",
     "pop": 645789,
-    "centers": 4
+    "centers": 7,
+    "doh2025": 3,
+    "doh2025_named": 3
    },
    {
     "name": "Samar",
     "pop": 806179,
-    "centers": 6
+    "centers": 8,
+    "doh2025": 2,
+    "doh2025_named": 2
    },
    {
     "name": "Southern Leyte",
     "pop": 434372,
-    "centers": 3
+    "centers": 7,
+    "doh2025": 4,
+    "doh2025_named": 4
    },
    {
     "name": "Zamboanga del Norte",
     "pop": 1067067,
-    "centers": 8
+    "centers": 9,
+    "doh2025": 1,
+    "doh2025_named": 0
    },
    {
     "name": "Zamboanga del Sur",
     "pop": 2063975,
-    "centers": 11
+    "centers": 17,
+    "doh2025": 6,
+    "doh2025_named": 2
    },
    {
     "name": "Zamboanga Sibugay",
     "pop": 661498,
-    "centers": 6
+    "centers": 6,
+    "doh2025": 0,
+    "doh2025_named": 0
    },
    {
     "name": "Basilan",
     "pop": 693244,
-    "centers": 2
+    "centers": 2,
+    "doh2025": 0,
+    "doh2025_named": 0
    },
    {
     "name": "Bukidnon",
     "pop": 1601902,
-    "centers": 8
+    "centers": 17,
+    "doh2025": 9,
+    "doh2025_named": 9
    },
    {
     "name": "Camiguin",
     "pop": 94892,
-    "centers": 1
+    "centers": 1,
+    "doh2025": 0,
+    "doh2025_named": 0
    },
    {
     "name": "Lanao del Norte",
     "pop": 1129857,
-    "centers": 6
+    "centers": 10,
+    "doh2025": 4,
+    "doh2025_named": 4
    },
    {
     "name": "Misamis Occidental",
     "pop": 621993,
-    "centers": 8
+    "centers": 10,
+    "doh2025": 2,
+    "doh2025_named": 2
    },
    {
     "name": "Misamis Oriental",
     "pop": 1729682,
-    "centers": 22
+    "centers": 32,
+    "doh2025": 10,
+    "doh2025_named": 9
    },
    {
     "name": "Davao de Oro",
     "pop": 783775,
-    "centers": 5
+    "centers": 5,
+    "doh2025": 0,
+    "doh2025_named": 0
    },
    {
     "name": "Davao del Norte",
     "pop": 1143931,
-    "centers": 11
+    "centers": 17,
+    "doh2025": 6,
+    "doh2025_named": 2
    },
    {
     "name": "Davao del Sur",
     "pop": 2554076,
-    "centers": 26
+    "centers": 40,
+    "doh2025": 14,
+    "doh2025_named": 3
    },
    {
     "name": "Davao Occidental",
     "pop": 317598,
-    "centers": 0
+    "centers": 0,
+    "doh2025": 0,
+    "doh2025_named": 0
    },
    {
     "name": "Davao Oriental",
     "pop": 590042,
-    "centers": 2
+    "centers": 3,
+    "doh2025": 1,
+    "doh2025_named": 1
    },
    {
     "name": "Cotabato",
     "pop": 1286142,
-    "centers": 8
+    "centers": 17,
+    "doh2025": 9,
+    "doh2025_named": 0
    },
    {
     "name": "Sarangani",
     "pop": 580915,
-    "centers": 1
+    "centers": 1,
+    "doh2025": 0,
+    "doh2025_named": 0
    },
    {
     "name": "South Cotabato",
     "pop": 1732068,
-    "centers": 12
+    "centers": 29,
+    "doh2025": 17,
+    "doh2025_named": 4
    },
    {
     "name": "Sultan Kudarat",
     "pop": 863651,
-    "centers": 7
+    "centers": 12,
+    "doh2025": 5,
+    "doh2025_named": 0
    },
    {
     "name": "Agusan del Norte",
     "pop": 789630,
-    "centers": 7
+    "centers": 9,
+    "doh2025": 2,
+    "doh2025_named": 1
    },
    {
     "name": "Agusan del Sur",
     "pop": 740531,
-    "centers": 3
+    "centers": 5,
+    "doh2025": 2,
+    "doh2025_named": 2
    },
    {
     "name": "Dinagat Islands",
     "pop": 120533,
-    "centers": 0
+    "centers": 0,
+    "doh2025": 0,
+    "doh2025_named": 0
    },
    {
     "name": "Surigao del Norte",
     "pop": 565644,
-    "centers": 7
+    "centers": 9,
+    "doh2025": 2,
+    "doh2025_named": 2
    },
    {
     "name": "Surigao del Sur",
     "pop": 648858,
-    "centers": 3
+    "centers": 5,
+    "doh2025": 2,
+    "doh2025_named": 2
    },
    {
     "name": "Lanao del Sur",
     "pop": 1368137,
-    "centers": 2
+    "centers": 3,
+    "doh2025": 1,
+    "doh2025_named": 0
    },
    {
     "name": "Maguindanao del Norte",
     "pop": 1124811,
-    "centers": 4
+    "centers": 6,
+    "doh2025": 2,
+    "doh2025_named": 1
    },
    {
     "name": "Maguindanao del Sur",
     "pop": 813243,
-    "centers": 0
+    "centers": 1,
+    "doh2025": 1,
+    "doh2025_named": 1
    },
    {
     "name": "Sulu",
     "pop": 1146097,
-    "centers": 0
+    "centers": 0,
+    "doh2025": 0,
+    "doh2025_named": 0
    },
    {
     "name": "Tawi-Tawi",
     "pop": 482645,
-    "centers": 0
+    "centers": 0,
+    "doh2025": 0,
+    "doh2025_named": 0
    },
    {
     "name": "Special Geographic Area",
     "pop": 214703,
-    "centers": 0
+    "centers": 0,
+    "doh2025": 0,
+    "doh2025_named": 0
    }
   ],
   "philhealth": 1013,
-  "doh_only": 289
+  "doh_only": 289,
+  "doh2025": 552,
+  "doh2025_named": 222,
+  "doh2025_stations_only": 330
  },
  "nns_adults": {
   "year": 2023,
@@ -1603,17 +1778,21 @@
   ]
  },
  "center_types": {
-  "hd_total": 1302,
+  "hd_total": 1854,
   "philhealth_fdc": 1013,
   "doh_only": 289,
-  "private": 1246,
-  "government": 56,
+  "private": 1671,
+  "government": 183,
   "ph_private": 971,
   "ph_government": 42,
   "pd_contracted": 58,
   "kt_contracted": 30,
   "as_of": "September 30, 2026",
-  "built": "December 7, 2026"
+  "built": "December 7, 2026",
+  "doh2025_hospital": 552,
+  "doh2025_named": 222,
+  "doh2025_private": 425,
+  "doh2025_government": 127
  },
  "children": {
   "_note": "Only figures that agree across the source's own tables (William, Dec 14 2026: verifiable data only). Census = six PNSP referral hospitals, not national. Left out: 2025 AKI total (804/796/633), CKD total (157/159), HD starts (112/114), biopsy totals.",
@@ -3255,6 +3434,50 @@
    "2025": [
     318,
     38557
+   ]
+  },
+  "hbv_full": {
+   "2022": [
+    684,
+    20739,
+    192
+   ],
+   "2023": [
+    1589,
+    43995,
+    587
+   ],
+   "2024": [
+    1277,
+    36344,
+    519
+   ],
+   "2025": [
+    1298,
+    36447,
+    812
+   ]
+  },
+  "hcv_full": {
+   "2022": [
+    245,
+    20961,
+    410
+   ],
+   "2023": [
+    430,
+    43950,
+    1791
+   ],
+   "2024": [
+    320,
+    36478,
+    1342
+   ],
+   "2025": [
+    318,
+    36779,
+    1460
    ]
   }
  }

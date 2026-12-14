@@ -25,7 +25,7 @@ ROOT = Path(__file__).resolve().parents[2]
 DATA = ROOT / "data" / "health-statistics.json"
 OUT = ROOT / "health-statistics.html"
 URL = "https://renalcarematters.com/health-statistics"
-OG = "https://renalcarematters.com/images/og/health-statistics.jpg?v=20261214"
+OG = "https://renalcarematters.com/images/og/health-statistics.jpg?v=20261214b"
 
 esc = html.escape
 
@@ -673,7 +673,7 @@ def build(d):
 
     # ---- what kind of dialysis centers (Kidney Care Finder, Dec 7 2026) ----
     ct = d["center_types"]
-    ct_rows = [{"name": "Hemodialysis centers", "v": ct["hd_total"], "s": f'{n(ct["philhealth_fdc"])} PhilHealth-accredited freestanding clinics + {ct["doh_only"]} more licensed by the DOH', "tag": "ph"},
+    ct_rows = [{"name": "Hemodialysis centers", "v": ct["hd_total"], "s": f'{n(ct["philhealth_fdc"])} PhilHealth-accredited freestanding clinics + {ct["doh_only"]} more licensed by the DOH + {ct["doh2025_hospital"]} hospital units from the DOH 2025 licensed-hospitals list', "tag": "ph"},
                {"name": "Peritoneal dialysis (PD) providers", "v": ct["pd_contracted"], "s": "contracted for PhilHealth's PD benefit package (Z Benefit)", "tag": "kidney"},
                {"name": "Kidney transplant centers", "v": ct["kt_contracted"], "s": "contracted for PhilHealth's kidney transplant package", "tag": "kidney"}]
     ct_chart = bars(ct_rows, "v", n, lambda r: esc(r["name"]), lambda r: esc(r["s"]),
@@ -711,10 +711,13 @@ def build(d):
     pv_map = provmap.svg(prows, pv_nat)
     pv_key = provmap.legend_html()
     pv_none_list = ", ".join(pname(r) for r in pv_none)
+    pv_nat_old = round(1e6 * (pv_centers - pv["doh2025"]) / pv["national_pop"], 1)
+    pv_none_old = sum(1 for r in prows if r["centers"] - r["doh2025"] == 0)
     src_popcen_l = src_link(d, "psa_popcen_2024")
+    src_dohhosp = src_named(d, "doh_licensed_hospitals_2025", "DOH licensed hospitals, 2025 (eFOI)")
     mtp = [r for r in prows if r["name"] == "Mountain Province"][0]
     src_finder = src_link(d, "rcm_finder_hd").replace(">Source: Renal Care Matters<", ">Source: Kidney Care Finder, December 2026<")
-    prov_html = f"""<p class="sub">How many dialysis centers each province has for its people. The {n(pv_centers)} centers are the hemodialysis list in our <a href="/kidney-care/">Kidney Care Finder</a>; the population is the 2024 census. Cities are counted in the province around them, and Metro Manila is shown as one area.</p>
+    prov_html = f"""<p class="sub">How many dialysis centers each province has for its people. The {n(pv_centers)} centers are the hemodialysis list in our <a href="/kidney-care/">Kidney Care Finder</a>: {n(pv["philhealth"])} PhilHealth-accredited freestanding clinics, {n(pv["doh_only"])} other DOH-licensed dialysis facilities and {n(pv["doh2025"])} hospital dialysis units from the DOH 2025 licensed-hospitals list. The population is the 2024 census. Cities are counted in the province around them, and Metro Manila is shown as one area.</p>
     <div class="hs-kpis">
       <div class="hs-kpi k"><b>{pv_nat:g}</b><span>dialysis centers per million Filipinos ({n(pv_centers)} centers)</span></div>
       <div class="hs-kpi k"><b>{len(pv_none)}</b><span>provinces and areas with no center on the list, home to {pv_none_pop / 1e6:,.1f} million people</span></div>
@@ -736,7 +739,7 @@ def build(d):
         </div>
       </div>
       {pv_table}
-      <p class="hs-srcrow">{src_finder} · {src_popcen_l} · Map: faeldon/philippines-json-maps (PSGC, MIT license)</p>
+      <p class="hs-srcrow">{src_finder} · {src_dohhosp} · {src_popcen_l} · Map: faeldon/philippines-json-maps (PSGC, MIT license)</p>
     </div>
     <div class="hs-card" style="margin-top:16px">
       <h3>What kind of kidney care is on the map</h3>
@@ -746,10 +749,10 @@ def build(d):
         <div class="hs-kpi k"><b>{ct_priv}%</b><span>of hemodialysis centers are privately owned ({n(ct['private'])} of {n(ct['hd_total'])}); {ct['government']} are government</span></div>
         <div class="hs-kpi k"><b>{ct_hd_per_pd} to 1</b><span>hemodialysis centers for every PhilHealth-contracted peritoneal dialysis provider</span></div>
       </div>
-      <p class="hs-srcrow">{src_finder}</p>
-      <p class="hs-note">PhilHealth's list covers freestanding clinics only; hospital-based dialysis units appear here only when the DOH licenses them as separate dialysis facilities, so a split of hospital versus freestanding units cannot be made reliably from open data. Peritoneal dialysis is done at home, so its number of providers is small by design; the low count still reflects how few patients start on PD in the Philippines.</p>
+      <p class="hs-srcrow">{src_finder} · {src_dohhosp}</p>
+      <p class="hs-note">PhilHealth's list covers freestanding clinics only. The {ct['doh2025_hospital']} hospital units come from the DOH list of licensed hospitals as of December 31, 2025 (public eFOI release): hospitals whose license shows a dialysis add-on service or a number of dialysis stations. They are not PhilHealth-accredited freestanding clinics, their licenses ran from January 1 to December 31, 2025, and {pv['doh2025_stations_only']} of them are included only because the list gives a station count without naming a dialysis service ({ct['doh2025_named']} name one), so confirm before visiting. Of the {ct['doh2025_hospital']}, {ct['doh2025_government']} are government hospitals, which is why the government share rose. Peritoneal dialysis is done at home, so its number of providers is small by design; the low count still reflects how few patients start on PD in the Philippines.</p>
     </div>
-    <p class="hs-note">Read this as a map of supply, not of need. The list combines {n(pv["philhealth"])} PhilHealth-accredited freestanding dialysis clinics with {n(pv["doh_only"])} dialysis facilities licensed by the Department of Health (DOH) that are not on the PhilHealth list, some of them inside hospitals; a hospital unit that is not licensed separately may be missing. A center is counted once whatever its size, so a 40-machine unit and a 5-machine unit weigh the same: the number of machines and of patients per province is not published as open data. Patients also cross provincial lines, for example from Guimaras to Iloilo City or from Biliran to Leyte. In small provinces a single center moves the rate a lot (Mountain Province has {mtp["centers"]} centers for about {round(mtp["pop"], -4):,} people).</p>"""
+    <p class="hs-note">Read this as a map of supply, not of need. The list combines {n(pv["philhealth"])} PhilHealth-accredited freestanding dialysis clinics, {n(pv["doh_only"])} dialysis facilities licensed by the Department of Health (DOH) that are not on the PhilHealth list, and, since December 14, 2026, {n(pv["doh2025"])} hospital dialysis units from the DOH list of hospitals licensed for 2025 ({pv["doh2025_stations_only"]} of them listed by station count only, without a named dialysis service; see the card above). Before those hospital units were added the map had {n(pv_centers - pv["doh2025"])} centers, {pv_nat_old:g} per million, and {pv_none_old} provinces and areas with none. A center is counted once whatever its size, so a 40-machine unit and a 5-machine unit weigh the same: the number of machines and of patients per province is not published as open data. Patients also cross provincial lines, especially from island provinces to the nearest city with more units. In small provinces a single center moves the rate a lot (Mountain Province has {mtp["centers"]} centers for about {round(mtp["pop"], -4):,} people).</p>"""
 
     # ---- causes of kidney failure and kidney deaths (Dec 14 2026): PRDR, GBD Results 2023, WHO GHE 2023
     kc = d["kidney_causes"]
@@ -848,7 +851,18 @@ def build(d):
     ne_pd_1120 = round(100 * na_["pd"][1] / na_["pd_total"])
     ne_hd_1120 = round(100 * na_["hd"][1] / na_["hd_total"], 1)
     hbv = ne["hbv"][ne_last]; hcv = ne["hcv"][ne_last]
-    ne_hbv = round(100 * hbv[0] / hbv[1], 1); ne_hcv = round(100 * hcv[0] / hcv[1], 1)
+    def _hp(v):
+        pos, neg, nd = v; return round(100 * pos / (pos + neg), 1)
+    hep_rows = [{"name": y, "v": _hp(ne["hbv_full"][y]), "c": _hp(ne["hcv_full"][y]), "b": ne["hbv_full"][y], "h": ne["hcv_full"][y]} for y in ne_years]
+    hep_chart = bars(hep_rows, "v", lambda v: f"{v:.1f}%", lambda r: r["name"],
+        lambda r: f'hepatitis B {n(r["b"][0])} of {n(r["b"][0] + r["b"][1])} tested · hepatitis C {r["c"]:.1f}% ({n(r["h"][0])} of {n(r["h"][0] + r["h"][1])})',
+        lambda r: f'{r["name"]}: {r["v"]:g}% of new hemodialysis patients tested were hepatitis B surface antigen positive ({n(r["b"][0])} of {n(r["b"][0] + r["b"][1])}); {r["c"]:g}% anti-HCV positive ({n(r["h"][0])} of {n(r["h"][0] + r["h"][1])})',
+        "Hepatitis B surface antigen positive among new hemodialysis patients tested, by year of entry", top=5)
+    hep_table = table(
+        "Hepatitis B and C status of new hemodialysis patients by year of entry, DOH renal registry tables",
+        ["Year", "HBsAg positive", "HBsAg negative", "HBsAg not done or no data", "HBsAg positive, % of tested", "Anti-HCV positive", "Anti-HCV negative", "Anti-HCV not done or no data", "Anti-HCV positive, % of tested"],
+        [[y] + [n(v) for v in ne["hbv_full"][y]] + [f'{_hp(ne["hbv_full"][y]):g}%'] + [n(v) for v in ne["hcv_full"][y]] + [f'{_hp(ne["hcv_full"][y]):g}%'] for y in ne_years])
+    ne_hbv = _hp(ne["hbv_full"][ne_last]); ne_hcv = _hp(ne["hcv_full"][ne_last])
     y24 = "2024"
     oop = d["ncd_oop"]
     oop_rows = [{"name": "Outpatient care for NCDs", "v": oop["outpatient"], "s": "consultations, medicines, laboratory tests"},
@@ -942,6 +956,7 @@ def build(d):
         "src_psn": src_link(d, "psn_nephrologists_2026").replace(">Source: Philippine Society of Nephrology<", ">Source: Philippine Society of Nephrology, 2026<"),
         "src_popcen": src_link(d, "psa_popcen_2024"),
         "src_chd12": src_named(d, "doh_chd12_prdr_2024", "DOH-CHD SOCCSKSARGEN, May 6, 2024"),
+        "hbv_nd": n(ne["hbv_full"][ne_last][2]), "hcv_nd": n(ne["hcv_full"][ne_last][2]), "og_none": len(pv_none),
         "src_doh_reg": src_named(d, "doh_registry_tables", "DOH renal registry tables, eFOI release (2022 to 2025, by date of entry)"),
         "ne_last_total": n(ne["age"][ne_last]["total"]), "ne_y24_total": n(ne["age"]["2024"]["total"]), "ne_y23_total": n(ne["age"]["2023"]["total"]),
         "ne_y22_total": n(ne["age"]["2022"]["total"]), "ne_y24_hd": n(ne["age"]["2024"]["hd_total"]),
@@ -1055,7 +1070,7 @@ TEMPLATE = r"""<!DOCTYPE html>
 <meta property="og:image" content="{OG}">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="Renal Care Matters Kidney Health Observatory, four levels at a glance: 18.5% of Filipino adults have kidney disease (14.2% worldwide); 24.8% of PhilHealth payments go to hemodialysis; 32.4 nephrologists per million in Metro Manila, none in BARMM; 10 provinces and areas with no dialysis center listed.">
+<meta property="og:image:alt" content="Renal Care Matters Kidney Health Observatory, four levels at a glance: 18.5% of Filipino adults have kidney disease (14.2% worldwide); 24.8% of PhilHealth payments go to hemodialysis; 32.4 nephrologists per million in Metro Manila, none in BARMM; {og_none} provinces and areas with no dialysis center listed.">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:image" content="{OG}">
 <link rel="icon" type="image/x-icon" href="/brand/care-loop-v2/master/favicon.ico">
@@ -1505,7 +1520,7 @@ TEMPLATE = r"""<!DOCTYPE html>
         <div class="hs-kpi k"><b>{ne_last_total}</b><span>new dialysis patients entered in {ne_last}; {ne_y24_total} in 2024 and {ne_y23_total} in 2023</span></div>
         <div class="hs-kpi"><b>{ne_51_70}%</b><span>were aged 51 to 70 at entry in {ne_last}</span></div>
         <div class="hs-kpi k"><b>{ne_pd_last}%</b><span>started on peritoneal dialysis in {ne_last} ({ne_pd_y24}% in 2024); the rest on hemodialysis</span></div>
-        <div class="hs-kpi"><b>{ne_hbv}%</b><span>of new hemodialysis patients in {ne_last} tested positive for hepatitis B surface antigen; {ne_hcv}% for hepatitis C antibody</span></div>
+        <div class="hs-kpi"><b>{ne_hbv}%</b><span>of new hemodialysis patients tested in {ne_last} were positive for hepatitis B surface antigen; {ne_hcv}% for hepatitis C antibody</span></div>
       </div>
       <div class="hs-grid2">
         <div><p class="cap"><b>By year of entry</b></p>{ne_chart}</div>
@@ -1514,6 +1529,11 @@ TEMPLATE = r"""<!DOCTYPE html>
       {ne_table}
       {ne_rec}
       <p class="hs-srcrow">{src_doh_reg}</p>
+      <h3 style="margin-top:22px">Hepatitis B and C when starting hemodialysis</h3>
+      <p class="cap">Share testing positive among new hemodialysis patients who were tested, by year of entry. The bar is hepatitis B surface antigen (HBsAg); hepatitis C antibody (anti-HCV) is on the line below each year.</p>
+      {hep_chart}
+      {hep_table}
+      <p class="hs-note">Shares are of patients with a result; those marked "not done or data not available" (for {ne_last}: {hbv_nd} for hepatitis B, {hcv_nd} for hepatitis C) are left out of the denominator and listed in the table. The DOH tables give these results for the country only, not by region, and only for hemodialysis. A positive test at entry decides isolation and machine assignment in the unit; it does not show where or when the infection was acquired.</p>
       <p class="hs-note"><b>How to read these numbers.</b> A patient is counted in the year they were entered in the registry, which may be later than the year they started dialysis, so a catch-up of late entries can make one year look bigger than the next. That is the likely reason {ne_y22_total} entries in 2022 became {ne_y23_total} in 2023; the tables do not say. Keep them apart from the {prdr_pts} people on dialysis above: that is everyone in the registry at one time, while these are only the people added in each year. <b>Which table we use.</b> The tables in this release give slightly different totals for the same year. For all dialysis we use the age table, the only one that counts both hemodialysis and peritoneal dialysis and whose rows add up to its totals. For hemodialysis alone we use the regional table, because the hepatitis B and C tables agree with it (the same totals in 2024 and 2025, within 3 patients in 2022 and 2023; for 2024, {ne_y24_reg} in all three, against {ne_y24_hd} in the age table), so the hepatitis shares and <a href="#new-hd-regions">New hemodialysis patients by region</a> share one denominator. We left out the cause and mode table: it lists no peritoneal dialysis patients at all, and its totals ({ne_y24_cm} for 2024) match none of the others. The age group 11 to 20 mixes children and young adults, so these tables cannot give a count of children; only the {ne_kids} entries aged 1 to 10 in {ne_last} are certainly children. Peritoneal dialysis patients were younger: {ne_pd_1120}% were aged 11 to 20, against {ne_hd_1120}% of hemodialysis patients.</p>
     </div>
   </section>
