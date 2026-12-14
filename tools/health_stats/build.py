@@ -1133,6 +1133,19 @@ TEMPLATE = r"""<!DOCTYPE html>
         <li><span class="hs-lk-s"><i>GBD and ISN atlas</i></span><span class="hs-lk-a" aria-hidden="true">→</span><span class="hs-lk-r">The same yardstick for every country, so the Philippines can be <b>compared fairly with Asia and the world</b>. <a href="#compare">World and Asia</a></span></li>
       </ol>
     </div>
+    <details class="hs-how" id="how-interpreted">
+      <summary>How we interpret and present the numbers</summary>
+      <ul>
+        <li><b>Rates before counts.</b> A region with more people will have more of everything, so we divide by the 2024 census and show rates per million people, per million children or per 100,000. Counts appear beside them for scale.</li>
+        <li><b>Like with like.</b> Countries are compared only on age-standardized rates from one source (GBD or the ISN atlas), never by mixing a Philippine count with another country's estimate.</li>
+        <li><b>Estimates keep their uncertainty.</b> Modeled figures are best estimates within a range; we round them and avoid ranking places whose ranges overlap closely.</li>
+        <li><b>When two sources disagree, we show both</b> and explain the reason (who is counted, how the cause is coded, which year) instead of picking the one that tells a better story.</li>
+        <li><b>Supply is not need.</b> Centers and specialists per million show what exists, not how many people need care; a low rate may mean patients travel or go untreated.</li>
+        <li><b>Links, not proof.</b> Two numbers moving together (for example, diabetes and dialysis) suggest a link; we say "linked to" or "feeds into," not "caused," unless a study measured it.</li>
+        <li><b>Plain words and pictures.</b> Each section opens with the main finding in one sentence, then a picture (people or coins out of 10), then key figures, then the full chart with a table and source. Kidney items are teal and their main risks orange on every chart.</li>
+        <li><b>Status is labeled.</b> Provisional official figures, preliminary findings and our own derived numbers (such as sessions divided by 156) are named as such in the text.</li>
+      </ul>
+    </details>
     <details class="hs-how" id="how-gathered">
       <summary>How each data set is gathered</summary>
       <ul>
