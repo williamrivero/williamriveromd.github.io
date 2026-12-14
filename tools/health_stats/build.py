@@ -49,6 +49,12 @@ def src_link(d, key, text="Source"):
     return f'<a class="hs-src" href="{esc(s["url"])}" rel="noopener" target="_blank">{text}: {esc(s["label"].split(".")[0])}</a>'
 
 
+def src_named(d, key, shown):
+    """Source link with a short display name (the full citation stays in References)."""
+    s = d["sources"][key]
+    return f'<a class="hs-src" href="{esc(s["url"])}" rel="noopener" target="_blank">Source: {esc(shown)}</a>'
+
+
 TAGS = {
     "kidney": '<span class="hs-tag hs-tag-k">Kidney</span>',
     "driver": '<span class="hs-tag hs-tag-d">Kidney risk</span>',
@@ -107,16 +113,23 @@ def waffle(parts):
 GLOSSARY = {
     "Abbreviations": [
         ("CKD", "Chronic kidney disease: kidney damage or reduced kidney function lasting more than 3 months."),
+        ("FNRI", "Food and Nutrition Research Institute of the Department of Science and Technology, which runs the National Nutrition Survey."),
         ("GBD", "Global Burden of Disease study, run by the Institute for Health Metrics and Evaluation; it models deaths and illness the same way in every country."),
         ("GDP", "Gross domestic product, the value of everything the country produces in a year."),
+        ("HbA1c", "Glycated hemoglobin, a blood test that reflects average blood sugar over about 3 months."),
+        ("HDL", "High-density lipoprotein, the \"good\" cholesterol; low levels raise heart risk."),
         ("HMO", "Health maintenance organization, a private prepaid health plan."),
         ("ICD-10", "International Classification of Diseases, 10th revision; the codes used on death certificates and claims."),
         ("IMRT", "Intensity-modulated radiation therapy."),
+        ("IDF", "International Diabetes Federation, which publishes the IDF Diabetes Atlas."),
         ("ISN", "International Society of Nephrology, which publishes the Global Kidney Health Atlas."),
         ("BARMM", "Bangsamoro Autonomous Region in Muslim Mindanao."),
         ("NCR", "National Capital Region, or Metro Manila."),
+        ("LDL", "Low-density lipoprotein, the cholesterol that builds up in artery walls."),
         ("NCD", "Noncommunicable disease, such as heart disease, cancer, diabetes and chronic kidney disease."),
+        ("NCD-RisC", "NCD Risk Factor Collaboration, a worldwide network of health scientists that pools population surveys of blood pressure, diabetes and weight."),
         ("PNHA", "Philippine National Health Accounts, the yearly count of health spending."),
+        ("PRDR", "Philippine Renal Disease Registry, the Department of Health's registry of people on dialysis, kept by the National Kidney and Transplant Institute."),
         ("PSA", "Philippine Statistics Authority."),
         ("PSN", "Philippine Society of Nephrology, the professional society of kidney specialists."),
         ("RVS", "Relative value scale; the code PhilHealth uses for procedures."),
@@ -130,6 +143,7 @@ GLOSSARY = {
         ("Nephrologist", "A doctor who specializes in kidney disease, dialysis and kidney transplant care; pediatric nephrologists care for children."),
         ("Out-of-pocket spending", "Money families pay at the point of care, not covered by PhilHealth, the government or insurance."),
         ("Per million population (pmp)", "Number of people per 1,000,000 people in the country, used to compare countries of different sizes."),
+        ("Impaired fasting glucose", "A borderline fasting blood sugar, 100–125 mg/dL, above normal but below the diabetes range."),
         ("Prevalence", "Share of people who have a condition at one time."),
         ("Provisional", "Early figures that may change when late registrations are added."),
         ("Treated kidney failure", "Kidney failure managed with long-term dialysis or a kidney transplant."),
@@ -233,6 +247,87 @@ def build(d):
         f'<span class="hs-casc-l">{esc(l)}</span><span class="hs-casc-s">{esc(s)}</span>'
         f'<span class="hs-casc-bar"><i style="width:{v}%"></i></span></div>'
         for i, (l, v, s) in enumerate(cascade))
+
+    # ---- diabetes and the kidney (Dec 14 2026): FNRI surveys, NCD-RisC, IDF, PRDR; each figure keeps its own source
+    dmd, lp = d["diabetes"], d["lipids"]
+    dmr, nns, idf, prdr = rk["diabetes"], dmd["nns2023"], dmd["idf"], dmd["prdr"]
+    dm_row = de["rows"][4]
+    dm_trend_rows = [dict(r, tag="dm") for r in dmd["trend"]]
+    dm_trend_chart = bars(
+        dm_trend_rows, "high", lambda v: f"{v}%",
+        lambda r: esc(r["year"]),
+        lambda r: (f'Borderline (impaired fasting glucose): {r["ifg"]}%' if r["ifg"] is not None else "Borderline: not reported on the same cutoff"),
+        lambda r: f'{r["year"]}: {r["high"]}% of adults 20 and older had high fasting blood sugar'
+                  + (f', {r["ifg"]}% borderline' if r["ifg"] is not None else ""),
+        "Adults aged 20 and older with high fasting blood sugar, Philippines, 1998 to 2023", top=10)
+    dm_trend_table = table(
+        "Adults aged 20 and older with high fasting blood sugar (126 mg/dL or more) and borderline fasting blood sugar, National Nutrition Surveys",
+        ["Survey year", "High fasting blood sugar", "Borderline (100–125 mg/dL)"],
+        [[esc(r["year"]), f'{r["high"]}%', (f'{r["ifg"]}%' if r["ifg"] is not None else "not reported")] for r in dmd["trend"]])
+    a, o = nns["a2059"], nns["a60"]
+    who_rows = [
+        {"name": "Ages 20–59, all", "v": a["high"], "s": f'n = {n(a["n"])} · borderline {a["ifg"]}%'},
+        {"name": "Ages 20–59, urban", "v": a["urban"], "s": f'rural {a["rural"]}%'},
+        {"name": "Ages 20–59, richest fifth", "v": a["richest"], "s": f'poorest fifth {a["poorest"]}%'},
+        {"name": "Ages 60 and older, all", "v": o["high"], "s": f'n = {n(o["n"])} · borderline {o["ifg"]}%'},
+        {"name": "Ages 60 and older, urban", "v": o["urban"], "s": f'rural {o["rural"]}%'},
+        {"name": "Ages 60 and older, richest fifth", "v": o["richest"], "s": f'poorest fifth {o["poorest"]}%'},
+    ]
+    dm_who_chart = bars(
+        [dict(r, tag="dm") for r in who_rows], "v", lambda v: f"{v}%",
+        lambda r: esc(r["name"]), lambda r: esc(r["s"]),
+        lambda r: f'{r["name"]}: {r["v"]}% had high fasting blood sugar in 2023 ({r["s"]})',
+        "High fasting blood sugar by age, place and household wealth, 2023", top=25)
+    dm_who_table = table(
+        "High fasting blood sugar (126 mg/dL or more), 2023 National Nutrition Survey",
+        ["Group", "Ages 20–59", "Ages 60 and older"],
+        [["All", f'{a["high"]}% (95% CI {a["ci"]})', f'{o["high"]}% (95% CI {o["ci"]})'],
+         ["Men / women", f'{a["men"]}% / {a["women"]}%', "—"],
+         ["Urban / rural", f'{a["urban"]}% / {a["rural"]}%', f'{o["urban"]}% / {o["rural"]}%'],
+         ["Poorest / richest fifth", f'{a["poorest"]}% / {a["richest"]}%', f'{o["poorest"]}% / {o["richest"]}%'],
+         ["Borderline (100–125 mg/dL)", f'{a["ifg"]}%', f'{o["ifg"]}%']])
+    dx = round(100 - idf["undiagnosed"], 1)
+    dm_casc = [
+        (f'{dmr["prev18"]}%', "Have diabetes", f'of adults 18 and older, {dmr["year"]}', "NCD-RisC", dmr["prev18"]),
+        (f'{dx}%', "Know they have it", f'of adults 20–79 with diabetes, {idf["year"]}', "IDF Diabetes Atlas", dx),
+        (f'{dmr["treated30"]}%', "Take diabetes medicine", f'of adults 30 and older with diabetes, {dmr["year"]}', "NCD-RisC", dmr["treated30"]),
+        ("No data", "Have blood sugar under control", "no national survey has measured it", "Gap", 0)]
+    dm_casc_html = "".join(
+        f'<div class="hs-casc-step{" is-gap" if i == 3 else ""}"><span class="hs-casc-n">{v}</span>'
+        f'<span class="hs-casc-l">{esc(l)}</span><span class="hs-casc-s">{esc(s)}</span>'
+        f'<span class="hs-casc-who">{esc(w)}</span>'
+        f'<span class="hs-casc-bar"><i style="width:{b}%"></i></span></div>'
+        for i, (v, l, s, w, b) in enumerate(dm_casc))
+    dn10 = round(prdr["dn"] / 10)
+    g_dn = story(f"{dn10} in 10",
+        f'people in the Philippine Renal Disease Registry have kidney failure from diabetes ({prdr["dn"]}%, as of {prdr["asof"]})',
+        picto([(dn10, "on"), (10 - dn10, "")]))
+    untr = round(100 - dmr["treated30"], 1)
+    untr10 = round(untr / 10)
+    g_untr = story(f"About {untr10} in 10",
+        f'adults 30 and older with diabetes take no diabetes medicine ({untr}%, NCD-RisC {dmr["year"]})',
+        picto([(untr10, "on"), (10 - untr10, "")]))
+    dm_pts_up = round(100 * (prdr["pts2024"] - prdr["pts2023"]) / prdr["pts2023"])
+    dm_pts_dn = n(int(round(prdr["pts2024"] * prdr["dn"] / 100, -2)))
+    hot = dmd["enns2018"]
+    dm_hot = ", ".join(hot["highest"][:-1]) + " and " + hot["highest"][-1]
+
+    lp_rows = []
+    for key, name, cut in [("tc", "High total cholesterol", "240 mg/dL or more"), ("ldl", "High LDL (low-density lipoprotein) cholesterol", "160 mg/dL or more"),
+                           ("tg", "High triglycerides", "200 mg/dL or more"), ("hdl", "Low HDL (high-density lipoprotein) cholesterol", "below 40 mg/dL in men, 50 in women")]:
+        A = lp["a2059"]
+        sx = f'women {A[key + "_w"]}%, men {A[key + "_m"]}%'
+        lp_rows.append({"name": name, "v": A[key], "s": f'{cut} · {sx}', "older": lp["a60"].get(key)})
+    lp_chart = bars(
+        lp_rows, "v", lambda v: f"{v}%",
+        lambda r: esc(r["name"]), lambda r: esc(r["s"]),
+        lambda r: f'{r["name"]}: {r["v"]}% of adults 20–59 in 2023' + (f', {r["older"]}% of adults 60 and older' if r["older"] else ""),
+        "Abnormal blood fats among adults aged 20 to 59, 2023", top=100)
+    lp_table = table(
+        "Abnormal blood fats, 2023 National Nutrition Survey, with adults aged 20 and older in 2013 for comparison",
+        ["Measure", "Ages 20–59, 2023", "Ages 60+, 2023", "Ages 20+, 2023", "Ages 20+, 2013"],
+        [[esc(r["name"]), f'{r["v"]}%', (f'{r["older"]}%' if r["older"] else "—"),
+          f'{lp["a20_2023"][k]}%', f'{lp["a20_2013"][k]}%'] for r, k in zip(lp_rows, ["tc", "ldl", "tg", "hdl"])])
 
     fin = ec["financing"]
     fin_bar = "".join(f'<span class="hs-fin-seg hs-fin-{i}" style="width:{f["share"]}%" '
@@ -441,6 +536,14 @@ def build(d):
         "src_deaths": src_link(d, "psa_cod_2025"), "src_ph": src_link(d, "philhealth_snc_2025"),
         "src_who": src_link(d, "who_gho"), "src_pnha": src_link(d, "psa_pnha_2025"),
         "src_gbd": src_link(d, "gbd_ckd_2023"),
+        "src_ncdrisc": src_named(d, "ncdrisc_dm_2024", "NCD-RisC, The Lancet 2024"),
+        "src_idf": src_named(d, "idf_atlas_2025", "IDF Diabetes Atlas 2025"),
+        "src_fnri_ar": src_named(d, "fnri_ar_2023", "FNRI Annual Report 2023"),
+        "src_fnri_nns": src_named(d, "fnri_nns_2023", "FNRI 2023 National Nutrition Survey"),
+        "src_prdr": src_named(d, "prdr_2025", "Philippine Renal Disease Registry, March 2025"),
+        "dm_rank": dm_row["rank"], "dm_pct": dm_row["p2025"], "idf_people": f'{idf["people"] / 1e6:,.1f} million',
+        "lp_n": n(lp["a2059"]["n"]), "fnri23": dmd["trend"][-1]["high"],
+        "prdr_pts": n(prdr["pts2024"]), "prdr_pts23": n(prdr["pts2023"]),
         "gloss_html": glossary_html(), "refs_html": refs_html(d), "rail_js": rail_js(),
         "src_gbdres": src_link(d, "gbd_kidney_resource").replace(">Source: Duncan, B<", ">Source: Duncan, Thomé &amp; Vos, 2024<"), "src_crvs": src_link(d, "psa_cod_crvs_2025"),
         "src_isn": src_link(d, "isn_gkha_osea_2023").replace(">Source: Francis, A<", ">Source: ISN Global Kidney Health Atlas 2023 (Francis et al., 2024)<"),
@@ -679,6 +782,12 @@ TEMPLATE = r"""<!DOCTYPE html>
   .hs-how {{ margin:16px 0; background:var(--card); border:1px solid var(--border); border-left:4px solid var(--bar-k); border-radius:14px; padding:4px 20px; }}
   .hs-how summary {{ cursor:pointer; min-height:44px; display:flex; align-items:center; font:700 16px/1.35 Inter, sans-serif; color:var(--text); }}
   .hs-how[open] {{ padding-bottom:16px; }}
+  .hs-how-d {{ border-left-color:var(--bar-d); }}
+  .hs-row.is-dm .hs-bar {{ background:var(--bar-d); }}
+  .hs-casc-who {{ font:700 11px/1.3 Inter, sans-serif; letter-spacing:.04em; text-transform:uppercase; color:var(--muted); }}
+  .hs-casc-step.is-gap {{ background:transparent; border:2px dashed var(--border); }}
+  .hs-casc-step.is-gap .hs-casc-n {{ font-size:22px; color:var(--text-mid); }}
+  .hs-casc-step.is-gap .hs-casc-bar {{ visibility:hidden; }}
   .hs-how p, .hs-how li {{ color:var(--text-mid); font-size:15.5px; line-height:1.6; }}
   .hs-how ul {{ padding-left:20px; margin:8px 0; display:grid; gap:8px; }}
   .hs-srcrow {{ font-size:13.5px !important; }}
@@ -839,7 +948,7 @@ TEMPLATE = r"""<!DOCTYPE html>
     <p class="hs-note">GBD figures are modeled estimates with uncertainty ranges, age-standardized so that countries with older or younger populations can be compared; they will not match the Philippine Statistics Authority's registered death counts above. A low number treated for kidney failure means, in the main, that many Filipinos with kidney failure never start dialysis or are not counted, not that kidney failure is rare. The atlas figures come from national registries and surveys reported to the International Society of Nephrology (ISN), and the world value is the median across countries.</p>
   </section>
 
-  <div class="hs-level" id="level-ph"><span class="hs-lnum" aria-hidden="true">2</span><div><p class="hs-lt">Philippines</p><p class="hs-ls">The national picture: deaths, PhilHealth claims, risk factors and spending</p></div></div>
+  <div class="hs-level" id="level-ph"><span class="hs-lnum" aria-hidden="true">2</span><div><p class="hs-lt">Philippines</p><p class="hs-ls">The national picture: deaths, PhilHealth claims, diabetes, risk factors and spending</p></div></div>
 
   <section class="hs-sec" id="kidney" aria-labelledby="h-kidney">
     <h2 id="h-kidney">Kidney disease at a glance</h2>
@@ -896,9 +1005,53 @@ TEMPLATE = r"""<!DOCTYPE html>
     <p class="hs-note">PhilHealth ranks both lists by number of claims and does not publish a top 10 by amount; the money chart re-sorts the same 10 procedures. One hemodialysis claim is one session, so a patient on thrice-weekly dialysis files about 156 claims a year.</p>
   </section>
 
+  <section class="hs-sec" id="diabetes" aria-labelledby="h-dm">
+    <h2 id="h-dm">Diabetes and the kidney</h2>
+    <p class="sub">Diabetes is the cause of kidney failure in about 3 of every 10 Filipinos on dialysis. Blood sugar tests in national surveys have more than doubled the share of adults with high readings since 1998, and most adults with diabetes are not on treatment.</p>
+    <div class="hs-stories">{g_dn}{g_untr}</div>
+    <div class="hs-kpis">
+      <div class="hs-kpi d"><b>{dm[prev18]}%</b><span>of adults 18 and older have diabetes ({dm[year]}, age-standardized); {dm[prev30]}% of those 30 and older</span></div>
+      <div class="hs-kpi d"><b>{idf[undiagnosed]}%</b><span>of the {idf_people} adults aged 20–79 with diabetes do not know they have it ({idf[year]} estimate)</span></div>
+      <div class="hs-kpi d"><b>#{dm_rank}</b><span>cause of death in 2025: {dm_deaths} deaths from diabetes ({dm_pct}% of all deaths)</span></div>
+      <div class="hs-kpi k"><b>{prdr_pts}</b><span>Filipinos on dialysis in 2024, up {dm_pts_up}% from {prdr_pts23} in 2023; about {dm_pts_dn} of them have diabetic kidney disease</span></div>
+    </div>
+    <div class="hs-card">
+      <h3>High blood sugar is rising</h3>
+      <p class="cap">Adults aged 20 and older with a fasting blood sugar of 126 mg/dL or more on the survey day, National Nutrition Surveys, 1998 to 2023. Hover or tap a row for the borderline share.</p>
+      {dm_trend_chart}
+      {dm_trend_table}
+      <p class="hs-srcrow">{src_fnri_ar} · {src_fnri_nns}</p>
+    </div>
+    <div class="hs-card" style="margin-top:16px">
+      <h3>Who has high blood sugar, 2023</h3>
+      <p class="cap">Share with a fasting blood sugar of 126 mg/dL or more, by age, place and household wealth</p>
+      {dm_who_chart}
+      {dm_who_table}
+      {src_fnri_nns}
+      <p class="hs-note">High readings rise with age and with household wealth: 1 in 6 adults aged 60 and older, and more in cities. Another {nns[a2059][ifg]}% of adults aged 20–59 and {nns[a60][ifg]}% of those 60 and older had borderline readings (100–125 mg/dL), the group in which prevention works best.</p>
+    </div>
+    <div class="hs-card" style="margin-top:16px">
+      <h3>Diabetes: the care gap</h3>
+      <p class="cap">Each step comes from a different source and age group, so read it as a sketch, not one cohort followed through care</p>
+      <div class="hs-casc">{dm_casc_html}</div>
+      <p class="hs-note">The "know they have it" step is the share the International Diabetes Federation (IDF) does not count as undiagnosed. No Philippine survey has published how many people with diabetes reach their blood sugar target (glycated hemoglobin, HbA1c), so the last and most important step for the kidney is still unknown.</p>
+      <p class="hs-srcrow">{src_ncdrisc} · {src_idf}</p>
+    </div>
+    <details class="hs-how hs-how-d" id="dm-numbers">
+      <summary>Why the diabetes numbers differ: {dm[prev18]}%, {fnri23}% or {idf[agestd]}%?</summary>
+      <ul>
+        <li><b>{dm[prev18]}%, NCD Risk Factor Collaboration (NCD-RisC), {dm[year]}.</b> Adults 18 and older, age-standardized. Counts a fasting glucose of 7.0 mmol/L (126 mg/dL) or more, an HbA1c of 6.5% or more, or taking diabetes medicine, so people whose sugar is controlled on treatment are included.</li>
+        <li><b>{fnri23}%, Food and Nutrition Research Institute (FNRI), 2023.</b> Adults 20 and older with a single fasting blood sugar of 126 mg/dL or more on the survey day. One reading is not a diagnosis, and it is not age-standardized.</li>
+        <li><b>{idf[agestd]}%, IDF Diabetes Atlas, {idf[year]}.</b> Adults 20–79, age-standardized, modeled from older Philippine surveys, so it does not yet reflect the rise seen in 2018–19 and 2023.</li>
+      </ul>
+      <p><b>Bottom line.</b> All three agree on the direction: diabetes is common, growing and undertreated. Use NCD-RisC to compare countries, FNRI to follow the Philippine trend, and IDF for counts of people and costs.</p>
+    </details>
+    <p class="hs-note">Where it is highest: the 2018–19 Expanded National Nutrition Survey covered {dmd[enns2018][areas]} provinces and highly urbanized cities; {dmd[enns2018][areas_5to10]} of them had diabetes in 5.0–9.9% of adults, and the highest rates were in {dm_hot}. FNRI has not published the value for each province, so these are not mapped here. The registry shares (diabetic nephropathy {prdr[dn]}%, hypertensive nephrosclerosis {prdr[htn]}%, chronic glomerulonephritis {prdr[cgn]}%) describe patients reported to the Philippine Renal Disease Registry as of {prdr[asof]}. {src_prdr}</p>
+  </section>
+
   <section class="hs-sec" id="risk" aria-labelledby="h-risk">
     <h2 id="h-risk">Risk factors</h2>
-    <p class="sub">High blood pressure and diabetes are the two main roads to kidney failure. WHO estimates show how many Filipino adults have them, and how few are treated to target.</p>
+    <p class="sub">High blood pressure is the other main road to kidney failure, and weight, smoking and blood fats add to the damage. WHO estimates show how many Filipino adults have high blood pressure and how few have it under control; the 2023 National Nutrition Survey measured their blood fats.</p>
     <div class="hs-stories">{g_bp}</div>
     <div class="hs-card">
       <h3>High blood pressure: the care gap</h3>
@@ -906,16 +1059,22 @@ TEMPLATE = r"""<!DOCTYPE html>
       <div class="hs-casc">{casc_html}</div>
       <p class="hs-note">About 1 in 3 adults has high blood pressure, and only about 1 in 6 of them has it controlled. In the Healthy Hearts Philippines pilot in Iloilo, 80% of enrolled patients reached control, so the gap can close in primary care.</p>
     </div>
+    <div class="hs-card" style="margin-top:16px">
+      <h3>Blood fats, 2023</h3>
+      <p class="cap">Adults aged 20–59 with abnormal fasting blood fats, 2023 National Nutrition Survey (n = {lp_n}). Hover or tap a row for the share among adults 60 and older.</p>
+      {lp_chart}
+      {lp_table}
+      {src_fnri_nns}
+      <p class="hs-note">More than half of adults have low HDL ("good") cholesterol, and about 1 in 5 have high triglycerides, the pattern that travels with excess weight, diabetes and insulin resistance. Among adults 20 and older, high total cholesterol ({lp[a20_2023][tc]}%), high LDL ({lp[a20_2023][ldl]}%) and low HDL ({lp[a20_2023][hdl]}%) were all lower in 2023 than in 2013 ({lp[a20_2013][tc]}%, {lp[a20_2013][ldl]}% and {lp[a20_2013][hdl]}%), while high triglycerides were unchanged.</p>
+    </div>
     <div class="hs-kpis" style="margin-top:16px">
-      <div class="hs-kpi d"><b>{dm[prev18]}%</b><span>of adults 18 and older have diabetes ({dm[year]}); {dm[prev30]}% of those 30 and older</span></div>
-      <div class="hs-kpi d"><b>{dm[treated30]}%</b><span>of adults 30 and older with diabetes take diabetes medicine ({dm[year]})</span></div>
-      <div class="hs-kpi"><b>{ob[value]}%</b><span>of adults live with obesity, body mass index 30 or more ({ob[year]})</span></div>
+      <div class="hs-kpi"><b>{ob[value]}%</b><span>of adults live with obesity, body mass index 30 or more ({ob[year]}, WHO)</span></div>
       <div class="hs-kpi"><b>{tb[men]}%</b><span>of men smoke, against {tb[women]}% of women ({tb[year]} WHO projection)</span></div>
-      <div class="hs-kpi"><b>{ncd[value]}%</b><span>chance of dying between 30 and 70 from heart disease, cancer, diabetes or chronic lung disease ({ncd[year]})</span></div>
-      <div class="hs-kpi"><b>{doc[value]}</b><span>medical doctors per 10,000 people ({doc[year]})</span></div>
+      <div class="hs-kpi"><b>{ncd[value]}%</b><span>chance of dying between 30 and 70 from heart disease, cancer, diabetes or chronic lung disease ({ncd[year]}, WHO)</span></div>
+      <div class="hs-kpi"><b>{doc[value]}</b><span>medical doctors per 10,000 people ({doc[year]}, WHO)</span></div>
     </div>
     {src_who}
-    <p class="hs-note">WHO figures are modeled, age-standardized estimates with wide uncertainty ranges; they are made for comparing countries and trends, not for counting patients. The tobacco figure is a projection from the 2021 Global Adult Tobacco Survey.</p>
+    <p class="hs-note">WHO figures are modeled, age-standardized estimates with wide uncertainty ranges; they are made for comparing countries and trends, not for counting patients. The tobacco figure is a projection from the 2021 Global Adult Tobacco Survey. The 2023 National Nutrition Survey also measured blood pressure and weight; those results will be added here once FNRI's adult report is in hand.</p>
   </section>
 
   <section class="hs-sec" id="economics" aria-labelledby="h-econ">
