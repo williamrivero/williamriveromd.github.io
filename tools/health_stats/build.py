@@ -820,8 +820,7 @@ def build(d):
         + [["Hemodialysis"] + [n(ne["age"][y]["hd_total"]) for y in ne_years],
            ["Peritoneal dialysis"] + [n(ne["age"][y]["pd_total"]) for y in ne_years],
            ["<b>Total</b>"] + [f'<b>{n(ne["age"][y]["total"])}</b>' for y in ne_years],
-           ["Hemodialysis, regional table"] + [n(ne["hd_region"][y]["Total"][7]) for y in ne_years],
-           ["Cause and mode table"] + [n(ne["cause_mode_totals"][y]) for y in ne_years]])
+           ["Hemodialysis, regional and hepatitis tables"] + [n(ne["hd_region"][y]["Total"][7]) for y in ne_years]])
     ne_51_70 = round(100 * (na_["hd"][5] + na_["pd"][5] + na_["hd"][6] + na_["pd"][6]) / na_["total"])
     ne_kids = na_["hd"][0] + na_["pd"][0]
     ne_1120 = na_["hd"][1] + na_["pd"][1]
@@ -1493,7 +1492,7 @@ TEMPLATE = r"""<!DOCTYPE html>
       </div>
       {ne_table}
       <p class="hs-srcrow">{src_doh_reg}</p>
-      <p class="hs-note"><b>How to read these numbers.</b> A patient is counted in the year they were entered in the registry, which may be later than the year they started dialysis, so a catch-up of late entries can make one year look bigger than the next. That is the likely reason {ne_y22_total} entries in 2022 became {ne_y23_total} in 2023; the tables do not say. Keep them apart from the {prdr_pts} people on dialysis above: that is everyone in the registry at one time, while these are only the people added in each year. The tables in the same release also disagree with one another. For 2024, the age table gives {ne_y24_total} new patients ({ne_y24_hd} on hemodialysis), the regional hemodialysis table {ne_y24_reg}, and the cause and mode table {ne_y24_cm}, with no peritoneal dialysis at all. This card uses the age table; <a href="#new-hd-regions">New hemodialysis patients by region</a> uses the regional table. The age group 11 to 20 mixes children and young adults, so these tables cannot give a count of children; only the {ne_kids} entries aged 1 to 10 in {ne_last} are certainly children. Peritoneal dialysis patients were younger: {ne_pd_1120}% were aged 11 to 20, against {ne_hd_1120}% of hemodialysis patients.</p>
+      <p class="hs-note"><b>How to read these numbers.</b> A patient is counted in the year they were entered in the registry, which may be later than the year they started dialysis, so a catch-up of late entries can make one year look bigger than the next. That is the likely reason {ne_y22_total} entries in 2022 became {ne_y23_total} in 2023; the tables do not say. Keep them apart from the {prdr_pts} people on dialysis above: that is everyone in the registry at one time, while these are only the people added in each year. <b>Which table we use.</b> The tables in this release give slightly different totals for the same year. For all dialysis we use the age table, the only one that counts both hemodialysis and peritoneal dialysis and whose rows add up to its totals. For hemodialysis alone we use the regional table, because the hepatitis B and C tables agree with it (the same totals in 2024 and 2025, within 3 patients in 2022 and 2023; for 2024, {ne_y24_reg} in all three, against {ne_y24_hd} in the age table), so the hepatitis shares and <a href="#new-hd-regions">New hemodialysis patients by region</a> share one denominator. We left out the cause and mode table: it lists no peritoneal dialysis patients at all, and its totals ({ne_y24_cm} for 2024) match none of the others. The age group 11 to 20 mixes children and young adults, so these tables cannot give a count of children; only the {ne_kids} entries aged 1 to 10 in {ne_last} are certainly children. Peritoneal dialysis patients were younger: {ne_pd_1120}% were aged 11 to 20, against {ne_hd_1120}% of hemodialysis patients.</p>
     </div>
   </section>
 
