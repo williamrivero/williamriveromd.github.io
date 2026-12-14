@@ -27,6 +27,12 @@
         var x = interpKey(k), lab = D.labels[k] || [k, ''];
         rows.push({ k: k, n: lab[0], v: smp[k], u: lab[1], s: x.status, note: x.note || '' });
       });
+      if (p.id === 'ckdmbd' && typeof window.calcDerived === 'function') {
+        (calcDerived() || []).forEach(function (d) {
+          if (d.label !== 'Ca × P Product') return;
+          rows.push({ k: 'caxp', n: 'Ca × P (calc.)', v: d.value, u: (d.unit || '').split(' (')[0], s: d.status, note: d.note || '' });
+        });
+      }
       if (hd && typeof window.calcDerived === 'function') {
         (calcDerived() || []).forEach(function (d) {
           if (d.domain !== 'HD Adequacy') return;

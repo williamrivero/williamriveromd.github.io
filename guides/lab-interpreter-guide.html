@@ -2341,7 +2341,7 @@ html[data-theme="dark"] .upload-zone-text strong{color:#dde3eb;}
 <link rel="stylesheet" href="../assets/ckd-anemia-2026.css">
 <!-- LIL-COMPOSITION-ASSETS -->
 <link rel="stylesheet" href="/assets/lab-interpreter-landing.css?v=72b6c2b41a">
-<script defer src="/assets/lab-interpreter-landing.js?v=1efd46ff1e"></script>
+<script defer src="/assets/lab-interpreter-landing.js?v=993c85d5d5"></script>
 <script defer src="/assets/rcm-hero-effects.js?v=7-master"></script>
 <!-- /LIL-COMPOSITION-ASSETS -->
 <link rel="stylesheet" href="/assets/title-gradient.css?v=3">
@@ -2393,9 +2393,9 @@ html[data-theme~="dark"] .tab-panel div.sh-sub{color:#9aa5b7!important}
     <p class="lil-topic-desc" id="lil-topic-desc">Creatinine, eGFR, BUN, albuminuria and urinalysis, staged by the KDIGO 2024 G and A categories.</p>
     <a class="lil-topic-link" id="lil-topic-link" href="#interpreter" data-tab="kidney">Open this panel →</a>
    </div>
-   <p class="lil-desc"><span class="lang-en">Enter your actual laboratory values and get instant color-coded interpretation against <em>KDIGO 2024, ACC/AHA 2026, and ADA 2025</em> targets — with 19 derived calculations and a PDF report for your next consultation.</span>
-      <span class="lang-tl" style="display:none;">Ilagay ang inyong aktwal na mga resulta ng laboratoryo at makakuha ng instant na color-coded na interpretasyon — kasama ang 19 na derived na kalkulasyon at PDF report para sa inyong konsultasyon.</span>
-      <span class="lang-ceb" style="display:none;">Isulod ang imong aktwal nga mga resulta sa laboratoryo ug makakuha og instant color-coded nga interpretasyon — uban ang 19 derived nga kalkulasyon ug PDF report alang sa imong konsultasyon.</span><span class="lang-kap" style="display:none;">Isulud ing inyung aktwal nga mga resulta king laboratoryo at makakua kang instant color-coded interpretation — kasama ing 19 derived nga kalkulasyon at PDF report para king inyung konsultasyon.</span></p>
+   <p class="lil-desc"><span class="lang-en">Enter your actual laboratory values and get instant color-coded interpretation against <em>KDIGO 2024, ACC/AHA 2026, and ADA 2025</em> targets — with 31 derived calculations and a PDF report for your next consultation.</span>
+      <span class="lang-tl" style="display:none;">Ilagay ang inyong aktwal na mga resulta ng laboratoryo at makakuha ng instant na color-coded na interpretasyon — kasama ang 31 na derived na kalkulasyon at PDF report para sa inyong konsultasyon.</span>
+      <span class="lang-ceb" style="display:none;">Isulod ang imong aktwal nga mga resulta sa laboratoryo ug makakuha og instant color-coded nga interpretasyon — uban ang 31 derived nga kalkulasyon ug PDF report alang sa imong konsultasyon.</span><span class="lang-kap" style="display:none;">Isulud ing inyung aktwal nga mga resulta king laboratoryo at makakua kang instant color-coded interpretation — kasama ing 31 derived nga kalkulasyon at PDF report para king inyung konsultasyon.</span></p>
    <div class="lil-actions"><a class="lil-button lil-primary" href="#interpreter">Open the interpreter</a><a class="lil-button" href="#uploadCard">Upload a PDF or photo</a></div>
 <style id="xpl-css">
 .xpl{--xpl-bg:#fff;--xpl-bd:#d9e1ea;--xpl-tx:#475569;display:grid;grid-template-columns:auto minmax(0,1fr);column-gap:14px;align-items:center;margin:16px 0 0;max-width:540px;padding:10px;border:1px solid var(--xpl-bd);border-radius:14px;background:var(--xpl-bg);box-shadow:0 4px 14px rgba(15,30,51,.07);box-sizing:border-box;text-align:left;}
@@ -2509,7 +2509,7 @@ window.addEventListener('popstate',function(){if(lb&&lb.classList.contains('open
 <section class="lil-section" aria-label="What the interpreter covers">
  <div class="lil-counts">
   <a class="lil-count" href="#interpreter" aria-label="48 lab values interpreted"><strong aria-hidden="true">48</strong><span>Lab values</span><small>Each colored against its target →</small></a>
-  <a class="lil-count" href="#derived" aria-label="19 derived calculations"><strong aria-hidden="true">19</strong><span>Derived calculations</span><small>eGFR, anion gap, Kt/V and more →</small></a>
+  <a class="lil-count" href="#derived" aria-label="31 derived calculations"><strong aria-hidden="true">31</strong><span>Derived calculations</span><small>eGFR, anion gap, Kt/V and more →</small></a>
   <a class="lil-count" href="#how-to-use" aria-label="7 lab panels"><strong aria-hidden="true">7</strong><span>Lab panels</span><small>How to use the tool →</small></a>
  </div>
  <p class="lil-source">Counts are read from the interpreter below. Everything runs in your browser: no values or files leave this device.</p>
@@ -2695,7 +2695,7 @@ window.addEventListener('popstate',function(){if(lb&&lb.classList.contains('open
     <div id="inp-urine_ph"></div>
     <div id="inp-urine_rbc_hpf"></div>
     <div id="inp-urine_wbc_hpf"></div>
-    <div class="hint">💡 Creatinine + Age + Sex → <strong>CKD-EPI eGFR</strong> and <strong>BUN:Cr ratio</strong> in Derived tab. Urinalysis microscopy counts are per HPF (high-power field).</div>
+    <div class="hint">💡 Creatinine + Age + Sex → <strong>CKD-EPI eGFR</strong> and <strong>BUN:Cr ratio</strong>; add UACR → <strong>KDIGO risk category</strong> and <strong>kidney failure risk (KFRE)</strong> in Derived tab. Urinalysis microscopy counts are per HPF (high-power field).</div>
 <!-- LIR-SIGN: filled before the PDF; moved above the Download button of the open tab (or the Lab Flow Sheet buttons) -->
     <div class="lir-sign" id="lir-sign" role="group" aria-labelledby="lir-sign-h">
       <div class="lir-sign-h" id="lir-sign-h">Before you download the PDF <span>optional · prints in the report's signature block</span></div>
@@ -2741,7 +2741,7 @@ window.addEventListener('popstate',function(){if(lb&&lb.classList.contains('open
     <div id="inp-alt"></div>
     <div id="inp-ast"></div>
     <div id="inp-uricacid"></div>
-    <div class="hint">💡 Na + Cl + HCO₃ + Albumin → <strong>Anion Gap + Corrected AG</strong>; ALT + AST → <strong>AST:ALT (De Ritis)</strong> in Derived tab.</div>
+    <div class="hint">💡 Na + Cl + HCO₃ + Albumin → <strong>Anion Gap, Corrected AG, Delta ratio</strong>; Na + FBS + BUN → <strong>Osmolality</strong>; ALT + AST + Platelets + Age → <strong>AST:ALT, FIB-4</strong> in Derived tab.</div>
     <div class="pdf-bar"><span class="pdf-bar-label">Generates a full report from all panels with values entered.</span><button class="pdf-btn" onclick="exportPDF(this)"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>Download PDF Report</button></div>
   </div>
 
@@ -2765,7 +2765,7 @@ window.addEventListener('popstate',function(){if(lb&&lb.classList.contains('open
     <div id="inp-fbs"></div>
     <div id="inp-hba1c"></div>
     <div id="inp-fasting_insulin"></div>
-    <div class="hint">💡 FBS + Fasting Insulin → <strong>HOMA-IR</strong>; FBS + TG (from Lipids tab) → <strong>TyG Index</strong> in Derived tab.</div>
+    <div class="hint">💡 FBS + Fasting Insulin → <strong>HOMA-IR</strong>; HbA1c → <strong>Estimated average glucose</strong>; FBS + TG (from Lipids tab) → <strong>TyG Index</strong> in Derived tab.</div>
     <div class="pdf-bar"><span class="pdf-bar-label">Generates a full report from all panels with values entered.</span><button class="pdf-btn" onclick="exportPDF(this)"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>Download PDF Report</button></div>
   </div>
 
@@ -2778,7 +2778,7 @@ window.addEventListener('popstate',function(){if(lb&&lb.classList.contains('open
     <div id="inp-ipth"></div>
     <div id="inp-vitd"></div>
     <div id="inp-alp"></div>
-    <div class="hint">💡 Ca × P → <strong>Calcium-Phosphorus Product</strong> with vascular calcification risk flag in Derived tab.</div>
+    <div class="hint">💡 Calcium + Phosphorus → <strong>Ca × P product</strong>; add Albumin (Electrolytes tab) → <strong>albumin-corrected calcium</strong>, used in the product when albumin is low. Both in the Derived tab.</div>
     <div class="pdf-bar"><span class="pdf-bar-label">Generates a full report from all panels with values entered.</span><button class="pdf-btn" onclick="exportPDF(this)"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>Download PDF Report</button></div>
   </div>
 
@@ -3193,6 +3193,17 @@ function hasConv() {
   return true;
 }
 
+/* eGFR for derived risk tools: lab-reported value if entered, else CKD-EPI 2021 from creatinine, age, sex */
+function _egfrAny() {
+  if (hasConv('egfr')) return getConv('egfr');
+  if (hasConv('creatinine') && STATE.age) {
+    var scr=getConv('creatinine'), ag=parseFloat(STATE.age), fe=STATE.sex==='F', k=fe?0.7:0.9, al=fe?-0.241:-0.302, r=scr/k;
+    if (!isFinite(ag)) return NaN;
+    return 142*Math.pow(Math.min(r,1),al)*Math.pow(Math.max(r,1),-1.200)*Math.pow(0.9938,ag)*(fe?1.012:1);
+  }
+  return NaN;
+}
+
 function calcDerived() {
   var res = [];
   var hd = STATE.isHD, f = STATE.sex==='F', vhr = STATE.ckdVeryHigh || STATE.isHD;
@@ -3203,7 +3214,7 @@ function calcDerived() {
     var rStr = r.toFixed(1);
     res.push({domain:'Kidney', label:'BUN:Creatinine Ratio', value:rStr, unit:'',
       status: r>20||r<10?'WATCH':'NORMAL',
-      note: r>20?'Pre-renal / dehydration / high-protein state':r<10?'Low protein, liver disease, or over-hydration':'Consistent with intrinsic renal disease'});
+      note: (r>20?'Pre-renal / dehydration / high-protein state, GI bleeding, or steroids':r<10?'Low protein, liver disease, or over-hydration':'Consistent with intrinsic renal disease')+'. SI equivalent: urea (mmol/L) ÷ creatinine (µmol/L) × 1000 = '+(r*1000/(2.8*88.4)).toFixed(0)+' (10–20 by BUN:Cr ≈ 40–80 in SI).'});
   }
 
   // CKD-EPI eGFR (not applicable in HD — creatinine is a nutritional marker, not a GFR surrogate)
@@ -3282,12 +3293,31 @@ function calcDerived() {
       note:homa>=3.0?'Significant insulin resistance — metabolic syndrome likely; SGLT2i/GLP-1 RA (check eGFR threshold)':homa>=2.0?'Borderline insulin resistance':'Normal insulin sensitivity'});
   }
 
-  // CaxP
-  if (hasConv('calcium','phosphorus')) {
-    var caxp=getConv('calcium')*getConv('phosphorus');
-    res.push({domain:'CKD-MBD', label:'Ca × P Product', value:caxp.toFixed(1), unit:'mg²/dL²',
+  // Albumin-corrected calcium (Payne 1973) + Ca × P product
+  var _si = STATE.unitSys==='SI';
+  var _dual = function(conv, factor, cu, su, dc, ds){ // value in the unit system in use, other system in brackets
+    var a=_si?(conv*factor).toFixed(ds)+' '+su:conv.toFixed(dc)+' '+cu, b=_si?conv.toFixed(dc)+' '+cu:(conv*factor).toFixed(ds)+' '+su;
+    return {value:a.split(' ')[0], unit:a.split(' ').slice(1).join(' ')+' (= '+b+')'};
+  };
+  var caUsed=NaN, caWhich='';
+  if (hasConv('calcium')) {
+    caUsed=getConv('calcium'); caWhich='measured total calcium';
+    if (hasConv('albumin')) {
+      var alb=getConv('albumin');
+      var cca=getConv('calcium')+0.8*(4.0-alb);
+      var dCa=_dual(cca,0.2495,'mg/dL','mmol/L',1,2);
+      res.push({domain:'CKD-MBD', label:'Albumin-corrected Calcium (Payne)', value:dCa.value, unit:dCa.unit,
+        status:cca>10.2?(cca>10.5?'FLAG':'WATCH'):cca<8.4?(cca<7.5?'FLAG':'WATCH'):'NORMAL',
+        note:'Ca + 0.8 × (4.0 − albumin g/dL); SI: Ca + 0.02 × (40 − albumin g/L) (Payne 1973). '+(alb<4.0?'Albumin is low, so this estimates the calcium that is really available. ':'Albumin is 4.0 g/dL or more, so correction changes little. ')+'KDIGO 2017 notes the formula is less accurate in CKD: measure ionized calcium when the decision matters.'});
+      if (alb<4.0) { caUsed=cca; caWhich='albumin-corrected calcium (albumin '+alb.toFixed(1)+' g/dL)'; }
+    }
+  }
+  if (isFinite(caUsed) && hasConv('phosphorus')) {
+    var caxp=caUsed*getConv('phosphorus');
+    var dCp=_dual(caxp,0.0807,'mg²/dL²','mmol²/L²',1,2);
+    res.push({domain:'CKD-MBD', label:'Ca × P Product', value:dCp.value, unit:dCp.unit,
       status:caxp<55?'NORMAL':'FLAG',
-      note:caxp>=55?'Above the older KDOQI 2003 limit of 55 — vascular calcification risk; KDIGO 2017 advises judging calcium and phosphate separately; optimize phosphate control':'Below 55 (KDOQI 2003); KDIGO 2017 judges calcium and phosphate separately'});
+      note:'Calculated with '+caWhich+' × phosphorus. '+(caxp>=55?'At or above 55 mg²/dL² (4.4 mmol²/L²), the KDOQI 2003 limit: higher risk of vascular and soft-tissue calcification'+'. Lower phosphate first (diet, binder, dialysis dose) and avoid calcium-based binders and excess active vitamin D.':'Below 55 mg²/dL² (4.4 mmol²/L²), the KDOQI 2003 limit.')+' KDIGO 2017 judges calcium and phosphate separately rather than the product alone.'});
   }
 
   // Mentzer Index
@@ -3352,6 +3382,121 @@ function calcDerived() {
     res.push({domain:'HD Adequacy', label:'Estimated nPCR (Depner–Daugirdas)', value:npcr.toFixed(2), unit:'g/kg/day',
       status:npcr>=1.0&&npcr<=1.4?'NORMAL':npcr<1.0?'FLAG':'WATCH',
       note:(npcr<1.0?'Low — protein-energy wasting; nutritional consult + consider IDPN':npcr>1.4?'High protein intake — monitor phosphorus':'Adequate protein intake')+' (assumes a midweek pre-dialysis BUN, three sessions a week)'});
+    }
+  }
+
+  // ── Added Dec 2026: more derived values (standard formulas, cited in each note) ──
+  var age=parseFloat(STATE.age), male=STATE.sex!=='F';
+
+  // Delta gap / delta ratio (uses the albumin-corrected AG when albumin is entered)
+  if (hasConv('sodium','chloride','bicarb')) {
+    var agD=getConv('sodium')-(getConv('chloride')+getConv('bicarb'));
+    var agUsedLbl='anion gap';
+    if (hasConv('albumin')) { agD=agD+2.5*(4.0-getConv('albumin')); agUsedLbl='albumin-corrected anion gap'; }
+    var hco=getConv('bicarb');
+    if (agD>12 && hco<24) {
+      var dgap=agD-12, dratio=dgap/(24-hco);
+      res.push({domain:'Acid-Base', label:'Delta Gap and Delta Ratio', value:dratio.toFixed(2), unit:'ratio (Δgap '+dgap.toFixed(1)+' mEq/L)',
+        status:dratio<0.4||dratio>2?'FLAG':'WATCH',
+        note:'Δ ratio = (AG − 12) ÷ (24 − HCO₃), using the '+agUsedLbl+' (Rastegar, JASN 2007). '+
+          (dratio<0.4?'Below 0.4: a normal-anion-gap (hyperchloremic) acidosis is also present.':
+           dratio<0.8?'0.4–0.8: mixed high and normal anion-gap acidosis; common in CKD.':
+           dratio<=2?'0.8–2: a pure high anion-gap acidosis (lactic acidosis often 1.6, ketoacidosis near 1).':
+           'Above 2: a high anion-gap acidosis plus metabolic alkalosis (vomiting, diuretics) or a compensated chronic respiratory acidosis.')+
+          ' Needs a blood gas to confirm; a mixed disorder is a pattern, not a diagnosis.'});
+    }
+  }
+
+  // Calculated and effective serum osmolality; glucose-corrected sodium
+  if (hasConv('sodium','fbs')) {
+    var na=getConv('sodium'), glu=getConv('fbs');
+    var effOsm=2*na+glu/18;
+    if (hasConv('bun')) {
+      var calcOsm=2*na+glu/18+getConv('bun')/2.8;
+      res.push({domain:'Electrolytes and Osmolality', label:'Calculated Serum Osmolality', value:calcOsm.toFixed(0), unit:'mOsm/kg',
+        status:calcOsm<275||calcOsm>295?'WATCH':'NORMAL',
+        note:'2 × Na + glucose ÷ 18 + BUN ÷ 2.8 (SI: 2 × Na + glucose + urea, all mmol/L). Usual range 275–295. Uses the glucose entered in the FBS box. If a measured osmolality is available, a gap over 10 mOsm/kg suggests an unmeasured osmole (methanol, ethylene glycol, mannitol). Urea raises total but not effective osmolality.'});
+    }
+    res.push({domain:'Electrolytes and Osmolality', label:'Effective Osmolality (Tonicity)', value:effOsm.toFixed(0), unit:'mOsm/kg',
+      status:effOsm>300||effOsm<275?(effOsm>320||effOsm<265?'FLAG':'WATCH'):'NORMAL',
+      note:'2 × Na + glucose ÷ 18 (SI: 2 × Na + glucose). This is what moves water across cell membranes. '+(effOsm>300?'Above 300 with glucose 600 mg/dL (33.3 mmol/L) or more supports a hyperosmolar hyperglycemic state (ADA/EASD/JBDS/AACE consensus, Diabetes Care 2024).':effOsm<275?'Low tonicity: true hypotonic hyponatremia; brain cells swell.':'Normal tonicity.')});
+    if (glu>200) {
+      var naK=na+1.6*(glu-100)/100, naH=na+2.4*(glu-100)/100;
+      res.push({domain:'Electrolytes and Osmolality', label:'Sodium Corrected for Glucose', value:naK.toFixed(0)+'–'+naH.toFixed(0), unit:'mEq/L (Katz 1.6 – Hillier 2.4)',
+        status:naH<135||naK>145?'WATCH':'NORMAL',
+        note:'Na + 1.6 (Katz 1973) to 2.4 (Hillier 1999) mEq/L for every 100 mg/dL (5.6 mmol/L) of glucose above 100. Glucose pulls water out of cells and dilutes sodium; this is the sodium expected once glucose is normal. Rising corrected sodium during treatment means free-water loss.'});
+    }
+  }
+
+  // Estimated average glucose from HbA1c (ADAG)
+  if (hasConv('hba1c')) {
+    var a1=getConv('hba1c'), eag=28.7*a1-46.7;
+    res.push({domain:'Diabetes', label:'Estimated Average Glucose (from HbA1c)', value:_si?(eag/18.02).toFixed(1):eag.toFixed(0), unit:_si?'mmol/L (= '+eag.toFixed(0)+' mg/dL)':'mg/dL (= '+(eag/18.02).toFixed(1)+' mmol/L)',
+      status:'EMPTY',
+      note:'eAG = 28.7 × HbA1c − 46.7 mg/dL (ADAG study, Nathan, Diabetes Care 2008). '+((hd||STATE.ckdDiag==='eskd-pd'||(isFinite(_egfrAny())&&_egfrAny()<30))?'In advanced CKD, dialysis, anemia, ESA or recent transfusion, HbA1c reads falsely low: check against glucose meter or CGM readings (KDIGO 2022).':'Useful for comparing with home glucose readings.')});
+  }
+
+  // KDIGO 2024 CGA risk category (heat map) + KFRE 4-variable
+  var egA=_egfrAny();
+  if (!hd && STATE.ckdDiag!=='eskd-pd' && isFinite(egA) && hasConv('uacr')) {
+    var acr=getConv('uacr');
+    var gi=egA>=90?0:egA>=60?1:egA>=45?2:egA>=30?3:egA>=15?4:5, ai=acr<30?0:acr<=300?1:2;
+    var GN=['G1','G2','G3a','G3b','G4','G5'], AN=['A1','A2','A3'];
+    var HEAT=[[0,1,2],[0,1,2],[1,2,3],[2,3,3],[3,3,3],[3,3,3]];
+    var lvl=HEAT[gi][ai], LV=['Low risk','Moderately increased risk','High risk','Very high risk'];
+    res.push({domain:'Kidney', label:'KDIGO Risk Category (GFR × Albuminuria)', value:GN[gi]+' '+AN[ai], unit:LV[lvl],
+      status:lvl===0?'NORMAL':lvl===1?'WATCH':'FLAG',
+      note:'From eGFR '+egA.toFixed(0)+' and UACR '+acr.toFixed(0)+' mg/g (KDIGO 2024 heat map). '+['Monitor yearly if CKD is present.','Monitor at least yearly; treat blood pressure and albuminuria.','Monitor 2–3 times a year; ACE inhibitor or ARB, SGLT2 inhibitor, and finerenone if diabetic.','Monitor 3–4 times a year or more; refer to a nephrologist.'][lvl]+' A CKD diagnosis needs the abnormality to last more than 3 months.'});
+    if (egA<60 && egA>=10 && isFinite(age) && age>=18 && acr>0 && STATE.ckdDiag!=='transplant') {
+      var lp=-0.2201*(age/10-7.036)+0.2467*((male?1:0)-0.5642)-0.5567*(egA/5-7.222)+0.4510*(Math.log(acr)-5.137);
+      var r2=1-Math.pow(0.9832,Math.exp(lp)), r5=1-Math.pow(0.9365,Math.exp(lp));
+      res.push({domain:'Kidney', label:'Kidney Failure Risk (KFRE, 4-variable)', value:(r5*100).toFixed(1)+'%', unit:'5-year risk (2-year '+(r2*100).toFixed(1)+'%)',
+        status:r5<0.03?'NORMAL':r5<0.05?'WATCH':'FLAG',
+        note:'Tangri KFRE from age, sex, eGFR and UACR, non-North American calibration (Tangri, JAMA 2016). KDIGO 2024: 5-year risk of 3–5% or more favors nephrology referral; 2-year risk above 40% means planning dialysis access, transplant and conservative-care choices. Valid for eGFR under 60 with stable CKD, not AKI.'});
+    }
+  }
+
+  // FIB-4
+  if (hasConv('ast','alt','platelets') && isFinite(age) && age>=18) {
+    var fib4=(age*getConv('ast'))/(getConv('platelets')*Math.sqrt(getConv('alt')));
+    var lo=age>=65?2.0:1.3;
+    res.push({domain:'Liver', label:'FIB-4 Index (liver fibrosis)', value:fib4.toFixed(2), unit:'',
+      status:fib4<lo?'NORMAL':fib4<=2.67?'WATCH':'FLAG',
+      note:'Age × AST ÷ (platelets × √ALT) (Sterling 2006). '+(fib4<lo?'Below '+lo+(age>=65?' (cutoff for age 65+)':'')+': advanced fibrosis unlikely.':fib4<=2.67?'Indeterminate: confirm with elastography (FibroScan) or ELF (AASLD 2023).':'Above 2.67: advanced fibrosis likely; refer for elastography and hepatology review.')+(age<35?' Less reliable under age 35.':'')+' Uremic platelet changes and acute hepatitis can mislead it.'});
+  }
+
+  // Reticulocyte production index
+  if (hasConv('reticulocyte','hct')) {
+    var hctv=getConv('hct'), mf=hctv>=35?1.0:hctv>=25?1.5:hctv>=20?2.0:2.5;
+    var rpi=(getConv('reticulocyte')*hctv/45)/mf;
+    res.push({domain:'Anemia Differential', label:'Reticulocyte Production Index (RPI)', value:rpi.toFixed(2), unit:'',
+      status:rpi>=2?'NORMAL':'FLAG',
+      note:'Retic % × (Hct ÷ 45) ÷ maturation factor '+mf.toFixed(1)+' (Hct '+hctv.toFixed(0)+'%). '+(rpi>=2?'2 or more: marrow is responding (blood loss or hemolysis).':'Below 2: hypoproliferative anemia, as in CKD anemia, iron deficiency or marrow suppression.')});
+  }
+
+  // Sampson (NIH) LDL — valid up to TG 800 mg/dL
+  if (hasConv('totalchol','hdl','tg') && !hasConv('ldl')) {
+    var tc=getConv('totalchol'), hd_=getConv('hdl'), tgv=getConv('tg'), nh=tc-hd_;
+    if (tgv<=800) {
+      var lS=tc/0.948-hd_/0.971-(tgv/8.56+tgv*nh/2140-tgv*tgv/16100)-9.44;
+      var dL=_dual(lS,0.02586,'mg/dL','mmol/L',0,2);
+      res.push({domain:'Lipids', label:'LDL-C (Sampson/NIH equation, estimated)', value:dL.value, unit:dL.unit,
+        status:vhr?(lS<55?'NORMAL':lS<70?'WATCH':'FLAG'):(lS<100?'NORMAL':'WATCH'),
+        note:'Sampson, JAMA Cardiology 2020: more accurate than Friedewald when TG is high or LDL is low; valid up to TG 800 mg/dL (9.0 mmol/L).'+(tgv>=400?' Friedewald is not valid at this TG level.':'')});
+    } else {
+      res.push({domain:'Lipids', label:'LDL-C (estimate not valid)', value:'', unit:'',
+        status:'WATCH', note:'Triglycerides above 800 mg/dL (9.0 mmol/L): no LDL equation is reliable. Order a direct LDL and use non-HDL cholesterol for targets.'});
+    }
+  }
+
+  // Equilibrated Kt/V (rate equation) when a single-pool Kt/V and session length are known
+  if (hd && STATE.hdDuration) {
+    var spk=(typeof spktv==='number'&&isFinite(spktv))?spktv:(hasConv('spktv')?getConv('spktv'):NaN), th=parseFloat(STATE.hdDuration)/60;
+    if (isFinite(spk) && spk>0.5 && th>=2) {
+      var ektv=spk-0.6*spk/th+0.03;
+      res.push({domain:'HD Adequacy', label:'eKt/V (equilibrated, Daugirdas–Schneditz)', value:ektv.toFixed(2), unit:'',
+        status:ektv>=1.2?'NORMAL':ektv>=1.05?'WATCH':'FLAG',
+        note:'spKt/V − 0.6 × spKt/V ÷ hours + 0.03 for an arteriovenous access (Daugirdas, ASAIO J 1995). Corrects for urea rebound after the session; about 1.2 matches a spKt/V of 1.4 in a 4-hour run. Short, intense sessions lose more to rebound.'});
     }
   }
 
@@ -3441,7 +3586,7 @@ function renderDerived() {
       '<div class="de-title">No calculations yet</div>'+
       '<div class="de-sub">Enter values in the other tabs to populate derived results.</div>'+
       '<div class="derived-list"><strong>Available derivations:</strong><br/>'+
-      'BUN:Cr ratio · CKD-EPI eGFR · Anion Gap · Corrected AG · Non-HDL · Friedewald LDL · TC:HDL · TG:HDL · AIP · TyG Index · HOMA-IR · Ca×P product · Mentzer Index · Corrected Reticulocyte Count · Iron Status Pattern · AST:ALT (De Ritis) · URR · spKt/V (Daugirdas) · Estimated nPCR</div>'+
+      'BUN:Cr ratio · CKD-EPI eGFR · KDIGO risk category (G × A) · Kidney Failure Risk (KFRE) · Anion Gap · Corrected AG · Delta ratio · Calculated and effective osmolality · Glucose-corrected sodium · Non-HDL · Friedewald LDL · Sampson (NIH) LDL · TC:HDL · TG:HDL · AIP · TyG Index · HOMA-IR · Estimated average glucose · Albumin-corrected calcium · Ca×P product · Mentzer Index · Corrected Reticulocyte Count · Reticulocyte Production Index · Iron Status Pattern · AST:ALT (De Ritis) · FIB-4 · URR · spKt/V (Daugirdas) · eKt/V · Estimated nPCR</div>'+
       '</div>';
     countEl.style.display='none';
     return;
@@ -3940,7 +4085,7 @@ function _doExportFlowsheetPDF(logo) {
   });
   STATE.fields = saved; STATE.unitSys = savedU;
   if (order.length) {
-    var DORDER = ['Kidney','Acid-Base','Lipids','Lipids / Insulin Resistance','Insulin Resistance','CKD-MBD','Anemia Differential','Liver','HD Adequacy'];
+    var DORDER = ['Kidney','Acid-Base','Electrolytes and Osmolality','Diabetes','Lipids','Lipids / Insulin Resistance','Insulin Resistance','CKD-MBD','Anemia Differential','Liver','HD Adequacy'];
     var rk = function(x){ var i = DORDER.indexOf(map[x].domain); return i < 0 ? 99 : i; };
     order.sort(function(a, b){ return rk(a) - rk(b); });
     K.section('Calculated values by visit', ++sec, 30); head(); zebra = 0;
@@ -6391,7 +6536,7 @@ function handlePDFDrop(event) {
 <p><span class="lang-en">Derived values are calculated from two or more of your entered results. They do not appear on a standard lab printout — but they give important clinical information that your doctor uses when making decisions about your care. The tool computes them automatically as you type, grouping them by clinical domain.</span><span class="lang-tl" style="display:none;">Ang mga derived value ay kinakalkula mula sa dalawa o higit pang inyong mga inilagay na resulta. Hindi sila lilitaw sa isang karaniwang ulat ng laboratoryo — ngunit nagbibigay sila ng mahalagang impormasyong ginagamit ng inyong doktor.</span><span class="lang-ceb" style="display:none;">Ang mga derived value gikalkula gikan sa duha o labaw pa sa imong mga gisulod nga resulta. Dili sila makita sa standard lab report — apan naghatag sila og importante nga impormasyon nga gigamit sa imong doktor.</span><span class="lang-kap" style="display:none;">Ing mga derived value kinalkula gikan king adua o labwan pang inyung mga isinalud nga resulta. E la makita king standard lab report — pero nagbie la ng importante nga impormasyon a gagamiton ning inyung doktor.</span></p>
 
 <div class="derived-explainer">
-  <h4><span class="lang-en">19 values calculated automatically</span><span class="lang-tl" style="display:none;">19 na value na awtomatikong kinakalkula</span><span class="lang-ceb" style="display:none;">19 ka value nga awtomatikong gikalkula</span><span class="lang-kap" style="display:none;">19 nga value a awtomatikong kinalkula</span></h4>
+  <h4><span class="lang-en">31 values calculated automatically</span><span class="lang-tl" style="display:none;">31 na value na awtomatikong kinakalkula</span><span class="lang-ceb" style="display:none;">31 ka value nga awtomatikong gikalkula</span><span class="lang-kap" style="display:none;">31 nga value a awtomatikong kinalkula</span></h4>
   <div class="derived-grid">
     <div class="derived-item">BUN:Creatinine Ratio</div>
     <div class="derived-item">CKD-EPI eGFR (2021 equation)</div>
@@ -6412,6 +6557,18 @@ function handlePDFDrop(event) {
     <div class="derived-item">URR (from pre/post BUN)</div>
     <div class="derived-item">spKt/V (Daugirdas 2nd gen.)</div>
     <div class="derived-item">Estimated nPCR</div>
+    <div class="derived-item">Albumin-corrected Calcium (Payne)</div>
+    <div class="derived-item">Delta Gap and Delta Ratio</div>
+    <div class="derived-item">Calculated Serum Osmolality</div>
+    <div class="derived-item">Effective Osmolality (Tonicity)</div>
+    <div class="derived-item">Sodium Corrected for Glucose</div>
+    <div class="derived-item">Estimated Average Glucose (HbA1c)</div>
+    <div class="derived-item">KDIGO Risk Category (G × A)</div>
+    <div class="derived-item">Kidney Failure Risk (KFRE)</div>
+    <div class="derived-item">FIB-4 Index</div>
+    <div class="derived-item">Reticulocyte Production Index</div>
+    <div class="derived-item">Sampson (NIH) LDL (TG up to 800)</div>
+    <div class="derived-item">eKt/V (equilibrated)</div>
   </div>
 </div>
 
