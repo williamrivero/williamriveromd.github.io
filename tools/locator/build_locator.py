@@ -106,7 +106,71 @@ SOURCES_EXTRA = [
     {"name": "PSA 2024 Census of Population (POPCEN)", "url": "https://psa.gov.ph/content/2024-census-population-popcen-population-counts-declared-official-president", "as_of": "2024-07-01",
      "note": "Reference date July 1, 2024; official under Proclamation No. 973 (July 11, 2025)."},
     {"name": "Boundaries: NAMRIA, PSA via OCHA HDX", "url": "https://data.humdata.org/dataset/cod-ab-phl", "note": "CC BY-IGO"},
+    {"name": "Nephrologists by region: Philippine Society of Nephrology (PSN), 2026", "url": "#lc-nephrologists", "checked": "2026-12-14",
+     "note": "Adult and pediatric nephrologists PSN lists in each region; people, not a count of full-time practice. Rates per million use the PSA 2024 census."},
 ]
+
+
+NEPHRO_DATA = REPO / "data/locator/psn-nephrologists-2026.json"
+
+
+def nephrologists_cfg():
+    """Nephrologists by region (Dec 14 2026): PSN 2026 counts + PSA 2024 populations for assets/locator-nephrologists.js."""
+    d = json.loads(NEPHRO_DATA.read_text(encoding="utf-8"))
+    keep = ("key", "name", "psgc", "adult", "peds", "pop")
+    return {"regions": [{k: r[k] for k in keep} for r in d["regions"]], "abroad": d["abroad"], "unspecified": d["unspecified"]}
+
+
+def nephrologists_table():
+    """Readable table of the same numbers (no map needed), with the caveats; the layer's note links here."""
+    if not NEPHRO_DATA.exists():
+        return ""
+    d = json.loads(NEPHRO_DATA.read_text(encoding="utf-8"))
+    def r1(n, pop, places=1):
+        return "0" if n == 0 else f"{n / pop * 1e6:.{places}f}"
+    rows = sorted(d["regions"], key=lambda r: -(r["adult"] + r["peds"]) / r["pop"])
+    body = ""
+    for r in rows:
+        t = r["adult"] + r["peds"]
+        flag = ' class="lc-nf-row-zero"' if t == 0 else ""
+        body += (f'<tr{flag}><th scope="row">{html.escape(r["name"])}</th><td>{r["adult"]:,}</td><td>{r["peds"]:,}</td><td>{t:,}</td>'
+                 f'<td>{r1(r["adult"], r["pop"])}</td><td>{r1(r["peds"], r["pop"], 2)}</td><td>{r1(t, r["pop"])}</td><td>{r["pop"]:,}</td></tr>')
+    ta, tp = sum(r["adult"] for r in d["regions"]), sum(r["peds"] for r in d["regions"])
+    ua, up, aa, ap = d["unspecified"]["adult"], d["unspecified"]["peds"], d["abroad"]["adult"], d["abroad"]["peds"]
+    na, np_ = ta + ua, tp + up
+    pop = d["national_pop"]
+    body += (f'<tr><th scope="row">No region on record</th><td>{ua}</td><td>{up}</td><td>{ua + up}</td><td colspan="4">Not placed on the map</td></tr>'
+             f'<tr class="lc-nf-row-total"><th scope="row">Philippines (excluding abroad)</th><td>{na:,}</td><td>{np_:,}</td><td>{na + np_:,}</td>'
+             f'<td>{r1(na, pop)}</td><td>{r1(np_, pop, 2)}</td><td>{r1(na + np_, pop)}</td><td>{pop:,}</td></tr>'
+             f'<tr><th scope="row">Abroad</th><td>{aa}</td><td>{ap}</td><td>{aa + ap}</td><td colspan="4">Not counted in rates</td></tr>')
+    zero_all = [r["name"] for r in d["regions"] if r["adult"] + r["peds"] == 0]
+    zero_peds = [r["name"] for r in d["regions"] if r["peds"] == 0 and r["adult"] > 0]
+    gaps = ""
+    if zero_all:
+        gaps += f'<li><b>No nephrologist listed:</b> {html.escape(" and ".join(zero_all))} (2024 population {sum(r["pop"] for r in d["regions"] if r["name"] in zero_all):,}).</li>'
+    if zero_peds:
+        gaps += f'<li><b>No pediatric nephrologist listed:</b> {html.escape(" and ".join(zero_peds))}. The nearest listed pediatric nephrologist is in another region.</li>'
+    style = ('<style id="lc-nf-table-css">.lc-nf-table-wrap{overflow-x:auto;margin:10px 0}.lc-nf-table{border-collapse:collapse;width:100%;font-size:13.5px}'
+             '.lc-nf-table caption{text-align:left;font-weight:700;padding:0 0 6px}.lc-nf-table th,.lc-nf-table td{padding:6px 8px;border-bottom:1px solid var(--border);text-align:right;font-variant-numeric:tabular-nums}'
+             '.lc-nf-table th[scope=row],.lc-nf-table thead th:first-child{text-align:left}.lc-nf-table thead th{font-size:12px;vertical-align:bottom}'
+             '.lc-nf-row-zero th,.lc-nf-row-zero td{font-weight:700}.lc-nf-row-zero th{box-shadow:inset 3px 0 0 #b42318}'
+             'html[data-theme~=dark] .lc-nf-row-zero th{box-shadow:inset 3px 0 0 #f08c8c}.lc-nf-row-total th,.lc-nf-row-total td{font-weight:700;border-top:2px solid var(--border)}'
+             '.lc-nf-gaps{margin:8px 0;padding-left:20px}</style>')
+    return (style + f'<details class="lc-info-panel" id="lc-nephrologists" style="grid-column:1/-1;scroll-margin-top:80px"><summary>Nephrologists by region (PSN, 2026)</summary><div>'
+            f'<p>The Philippine Society of Nephrology (PSN) counts {d["totals"]["adult"]:,} adult and {d["totals"]["peds"]:,} pediatric nephrologists ({d["totals"]["adult"] + d["totals"]["peds"]:,} in all). '
+            'Turn on <b>Nephrologists by region</b> under Layers to see the same numbers on the map. Rates are nephrologists per million people (PSA 2024 census), highest first.</p>'
+            f'<ul class="lc-nf-gaps">{gaps}</ul>'
+            '<div class="lc-nf-table-wrap" tabindex="0" role="region" aria-label="Nephrologists by region table"><table class="lc-nf-table">'
+            '<caption>Nephrologists by region, PSN 2026, with rates per million people</caption>'
+            '<thead><tr><th scope="col">Region</th><th scope="col">Adult</th><th scope="col">Pediatric</th><th scope="col">All</th>'
+            '<th scope="col">Adult per million</th><th scope="col">Pediatric per million</th><th scope="col">All per million</th><th scope="col">2024 population</th></tr></thead>'
+            f'<tbody>{body}</tbody></table></div>'
+            '<p class="lc-small"><b>Read with care.</b> These are people PSN lists in each region, not a count of nephrologists in full-time practice; '
+            'some work in more than one region or part time, and the 118 with no region on record would raise some regional rates. '
+            'Pediatric rates are per million people of all ages, not per million children. '
+            f'{html.escape(d["negros_note"])} '
+            'Source: Philippine Society of Nephrology, 2026. Population: PSA 2024 Census of Population (July 1, 2024).</p>'
+            '</div></details>')
 
 
 def source_rows(sources):
@@ -172,7 +236,7 @@ def plan_trip_html(checklist_html=""):
         src = src[:i] + before + src[i:]
     return src.strip()
 
-def page(data_name, meta, js, css, transport_js, hospital_js, financial_js, atlas_js, optional=None, places_js=None, hazards_js=None, views_js=None, boundaries_js=None):
+def page(data_name, meta, js, css, transport_js, hospital_js, financial_js, atlas_js, optional=None, places_js=None, hazards_js=None, views_js=None, boundaries_js=None, nephro_js=None):
     from paper_flight import markup as flight_markup
     flight_js, _ = fingerprint(ASSETS / "locator-flight.js", "--check" in sys.argv)
     zm = meta.get("z")
@@ -212,6 +276,8 @@ def page(data_name, meta, js, css, transport_js, hospital_js, financial_js, atla
             if old.name != bname: old.unlink()
         (bdir / bname).write_bytes(braw)
         cfg["boundaries"] = {"data": f"/kidney-care/data/boundaries/2026-3q/{bname}"}
+    if nephro_js and "boundaries" in cfg:
+        cfg["nephrologists"] = nephrologists_cfg()
     if hazards_js:
         cfg["hazards"] = {"url": HAZARDS_URL, "preview": HAZARDS_PREVIEW}
     # Hospital context: immutable fingerprinted JSON, requested only on a hospital card.
@@ -394,7 +460,7 @@ var welcome=!location.search&&!location.hash;try{{welcome=welcome&&!localStorage
 <div class="lc-layers" id="lc-layers">
       <div id="lc-marker-layers"></div><div id="lc-kidney-layers"></div>
       <section id="lc-support" hidden><h3>Support near you</h3><div id="lc-support-layers"></div></section>
-      <div id="lc-view-layers"></div><div id="lc-transport-layers"></div><div id="lc-places-layers"></div><div id="lc-hazard-layers"></div><div id="lc-boundary-layers"></div><div id="lc-population-layers"></div></div>
+      <div id="lc-view-layers"></div><div id="lc-transport-layers"></div><div id="lc-places-layers"></div><div id="lc-hazard-layers"></div><div id="lc-boundary-layers"></div><div id="lc-population-layers"></div><div id="lc-workforce-layers"></div></div>
       <details class="lc-key-fold" id="lc-key-fold"><summary>Marker key</summary><div class="lc-legend" id="lc-key-content"><span><i class="k-p"></i>Private</span><span><i class="k-g"></i>Government</span><span><i class="k-r"></i>Approximate area</span><span class="k-c-item"><i class="k-c">3</i>Several clinics</span>{zlegend}</div></details>
     </div>
     <div class="lc-filter-actions"><button type="button" class="lc-btn" id="lc-clear">Reset</button><button type="button" class="lc-btn lc-primary" id="lc-apply">Show results</button></div>
@@ -419,7 +485,7 @@ var welcome=!location.search&&!location.hash;try{{welcome=welcome&&!localStorage
     <p>Missing a hospital-based service? Send the facility name, service, and an official source or unit contact to <a href="mailto:{REPORT_EMAIL}">{REPORT_EMAIL}</a>. Corrections are checked before publication. Source and hospital-level requirements reviewed December 6, 2026.</p>
   </div>
 </section>
-<details class="lc-info-panel"><summary>Counts and coverage</summary><div class="lc-source-totals">{hero_pills}<span class="lc-small">{regions} regions · PhilHealth list of {fmt_day(meta["as_of"])}</span></div><p id="lc-record-counts">PhilHealth totals count accreditation records per program. One facility may offer YAKAP, GAMOT and TB-DOTS: it has one pin with all program badges and appears when any of its programs is shown. Record totals can exceed unique facilities. Possible duplicates remain separate.</p><p>National totals count source service records; financial assistance is partial coverage. Show counts are unique loaded places in this view, after search and location filters. Unloaded types show labeled source-record totals; activation shows “Loading…” until filtered counts are ready. Service totals overlap and cannot be added: 106 Z Benefits package rows become 72 facilities, including 16 with both PD and transplant and 10 linked to HD clinics. GAMOT retains two identical source entries. Same-place services may share one card; ambiguous branches stay separate. HD covers listed freestanding clinics, not all hospital units. Assistance includes hospital badges and lookup-only offices, not just mapped offices.</p></details>
+{nephrologists_table() if nephro_js else ""}<details class="lc-info-panel"><summary>Counts and coverage</summary><div class="lc-source-totals">{hero_pills}<span class="lc-small">{regions} regions · PhilHealth list of {fmt_day(meta["as_of"])}</span></div><p id="lc-record-counts">PhilHealth totals count accreditation records per program. One facility may offer YAKAP, GAMOT and TB-DOTS: it has one pin with all program badges and appears when any of its programs is shown. Record totals can exceed unique facilities. Possible duplicates remain separate.</p><p>National totals count source service records; financial assistance is partial coverage. Show counts are unique loaded places in this view, after search and location filters. Unloaded types show labeled source-record totals; activation shows “Loading…” until filtered counts are ready. Service totals overlap and cannot be added: 106 Z Benefits package rows become 72 facilities, including 16 with both PD and transplant and 10 linked to HD clinics. GAMOT retains two identical source entries. Same-place services may share one card; ambiguous branches stay separate. HD covers listed freestanding clinics, not all hospital units. Assistance includes hospital badges and lookup-only offices, not just mapped offices.</p></details>
   <details class="lc-info-panel"><summary id="lc-h-data">Sources and location accuracy</summary><div>
     {source_rows(sources)}
     <p>Drive times (when enabled): openrouteservice 9.10 on OpenStreetMap (ODbL). Estimated 30, 60, and 90 minutes by car toward precisely located centers; no ferries.</p>
@@ -477,6 +543,7 @@ var welcome=!location.search&&!location.hash;try{{welcome=welcome&&!localStorage
             + (f'<script src="/assets/{places_js}" defer></script>\n' if places_js and "places" in cfg else '')
             + (f'<script src="/assets/{hazards_js}" defer></script>\n' if hazards_js else '')
             + (f'<script src="/assets/{boundaries_js}" defer></script>\n' if boundaries_js else '')
+            + (f'<script src="/assets/{nephro_js}" defer></script>\n' if nephro_js and "nephrologists" in cfg else '')
             + (f'<script src="/assets/{views_js}" defer></script>\n' if views_js else '') +
             f'<script src="/assets/{financial_js}" defer></script>\n'
             f'<script src="/assets/{hospital_js}" defer></script>' + xe.JS)
@@ -550,6 +617,7 @@ def main():
     places_js, places_stale = fingerprint(ASSETS / "locator-places.js", check)
     hazards_js, hazards_stale = fingerprint(ASSETS / "locator-hazards.js", check)
     boundaries_js, boundaries_stale = fingerprint(ASSETS / "locator-boundaries.js", check)
+    nephro_js, nephro_stale = fingerprint(ASSETS / "locator-nephrologists.js", check)
     views_js, views_stale = fingerprint(ASSETS / "locator-views.js", check)
     hospital_js, hospital_stale = fingerprint(ASSETS / "locator-hospital-context.js", check)
     financial_js, financial_stale = fingerprint(ASSETS / "locator-financial-assistance.js", check)
@@ -612,10 +680,10 @@ def main():
                     path.unlink()
         optional["assist-local"]["nationalIndex"] = "/kidney-care/data/financial-assistance/" + name
         optional["assist-local"]["count"] = optional["assist-local"].get("count", 0) + sum(manifest.get("counts", {}).values())
-    text = page(data[0].name, meta, js, css, transport_js, hospital_js, financial_js, atlas_js, optional, places_js, hazards_js, views_js, boundaries_js)
+    text = page(data[0].name, meta, js, css, transport_js, hospital_js, financial_js, atlas_js, optional, places_js, hazards_js, views_js, boundaries_js, nephro_js)
     from build_landing import build as build_landing
     landing_stale = build_landing(check)
-    stale = landing_stale or population_stale or drive_stale or card_stale or phone_stale or optional_stale or share_stale or atlas_stale or s1 or s2 or transport_stale or places_stale or hazards_stale or boundaries_stale or views_stale or hospital_stale or financial_stale or not OUT.exists() or OUT.read_text(encoding="utf-8") != text
+    stale = landing_stale or population_stale or drive_stale or card_stale or phone_stale or optional_stale or share_stale or atlas_stale or s1 or s2 or transport_stale or places_stale or hazards_stale or boundaries_stale or nephro_stale or views_stale or hospital_stale or financial_stale or not OUT.exists() or OUT.read_text(encoding="utf-8") != text
     if check:
         print("locator page:", "stale" if stale else "current")
         sys.exit(1 if stale else 0)
