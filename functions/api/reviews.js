@@ -1,4 +1,5 @@
-// GET  /api/reviews  -> public summary of APPROVED ratings: average, count, distribution, approved comments
+// GET  /api/reviews  -> public summary of APPROVED ratings: average, count, distribution, approved comments (shown on /visitor-reviews)
+// GET  /api/reviews?form=1 -> only the human-check key, for the rating form on /review
 // POST /api/reviews  -> submit a rating (1-5) with an optional comment, name and role; held for approval
 import { db, json, hashIp, clean, ROLES, humanCheck, reserveSubmission, COUNTED, ASPECTS, FEATURES, FEATURE_NAMES } from "../../functions-lib/reviews.js";
 import { sendAlert, ADMIN_URL } from "../../functions-lib/notify.js";
@@ -6,6 +7,9 @@ import { sendAlert, ADMIN_URL } from "../../functions-lib/notify.js";
 export async function onRequestGet({ env, request }) {
   const d = await db(env);
   if (!d) return json({ error: "not_configured" }, 503);
+  // ?form=1: the rating form needs only the human-check key. It never receives averages, counts or comments,
+  // so a new rating is not anchored by earlier ones (Dec 14 2026, Dr. Rivero). Results: /visitor-reviews.
+  if (new URL(request.url).searchParams.get('form') === '1') return json({ turnstile: env.TURNSTILE_SITE_KEY || null });
   if (new URL(request.url).searchParams.get('featured') === '1') {
     const quotes = await d.prepare("SELECT comment AS text, COALESCE(quote_name,'') AS quote_name, substr(created,1,10) AS date FROM reviews WHERE featured=1 AND quote_ok=1 AND status='approved' AND trim(COALESCE(comment,''))<>'' ORDER BY id DESC LIMIT 12").all();
     return json({ quotes: quotes.results || [] });

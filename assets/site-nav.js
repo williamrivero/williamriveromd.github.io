@@ -95,7 +95,7 @@
     if (/^\/renal-arcade$/.test(p)) return "arcade";
     if (/^\/kidney-care(\/|$)/.test(p)) return "locator";
     if (/^\/about$/.test(p)) return "about";
-    if (/^\/review(-admin)?$/.test(p)) return "review";
+    if (/^\/(review(-admin)?|visitor-reviews)$/.test(p)) return "review";   // What visitors say sits under Feedback (Dec 14 2026)
     if (/^\/help$/.test(p)) return "help";
     if (/^\/watch(\/|$)/.test(p)) return "videos";
     if (/^\/updates$/.test(p)) return "updates";
@@ -1026,7 +1026,8 @@
     ["/guides/nephrology-atlas-videos", "Video Lessons", "#7fd3c8"]];
   // a real mouse or trackpad only: on a touch tablet, sub-links that open on hover could not be reached by a tap
   var hoverable = !!(window.matchMedia && window.matchMedia("(hover: hover) and (pointer: fine)").matches);
-  var SUBS = { atlas: ATLAS_LINKS, physiology: PHYS_LINKS, academy: TRACKS, emergency: EMERGENCY_LINKS, guides: GUIDE_LINKS, journal: JOURNAL_LINKS, reasoning: [["/clinical-reasoning/#cases", "Choose a case", "#81d8c8"], ["/clinical-reasoning/#how", "How to use it", "#b9a3e3"], ["/clinical-reasoning/#method", "How cases are built", "#ecd08a"]], handouts: HANDOUT_LINKS, drugs: DRUG_LINKS, calculators: CALC_LINKS, nutrition: NUTRI_LINKS };
+  var SUBS = { atlas: ATLAS_LINKS, physiology: PHYS_LINKS, academy: TRACKS, emergency: EMERGENCY_LINKS, guides: GUIDE_LINKS, journal: JOURNAL_LINKS, reasoning: [["/clinical-reasoning/#cases", "Choose a case", "#81d8c8"], ["/clinical-reasoning/#how", "How to use it", "#b9a3e3"], ["/clinical-reasoning/#method", "How cases are built", "#ecd08a"]], handouts: HANDOUT_LINKS, drugs: DRUG_LINKS, calculators: CALC_LINKS, nutrition: NUTRI_LINKS,
+    review: [["/review", "Rate the site", "#ecd08a"], ["/visitor-reviews", "What visitors say", "#8fd19e"]] };   // results on their own page so they never anchor a rating (Dr. Rivero, Dec 14 2026)
   function subRow(list) {
     var tl = document.createElement("div");
     tl.className = "rsn-tracks";

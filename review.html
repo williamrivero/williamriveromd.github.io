@@ -188,8 +188,10 @@ if(t==='epaper'){d.setAttribute('data-shade','epaper');if(document.readyState===
 .rv-eyebrow{display:flex;width:fit-content;max-width:100%;margin:0 0 18px;padding:6px 14px;font:700 11.5px/1.35 Inter,system-ui,sans-serif;letter-spacing:.14em}
 .rv-hero h1{font-size:clamp(28.8px,3.24vw + 3.6px,39.6px);line-height:1.12;margin:0 0 10px;max-width:800px}
 .rv-hero p{margin:0;max-width:640px;font-size:clamp(17px,.4vw + 15.5px,19px);line-height:1.55}
-.rv-wrap,.rv-comments{margin-left:0;margin-right:0;padding-left:var(--rc-edge,20px);padding-right:var(--rc-edge,20px);max-width:calc(1040px + 2 * var(--rc-edge,20px))}
-.card h2,.rv-comments h2{font-size:clamp(26px,1.6vw + 14px,32px);line-height:1.2;letter-spacing:-.01em}
+.rv-wrap{margin-left:0;margin-right:0;padding-left:var(--rc-edge,20px);padding-right:var(--rc-edge,20px);max-width:calc(1040px + 2 * var(--rc-edge,20px))}
+.card h2{font-size:clamp(26px,1.6vw + 14px,32px);line-height:1.2;letter-spacing:-.01em}
+/* Feedback form only (Dec 14 2026, Dr. Rivero): visitor ratings and comments live on /visitor-reviews so they never anchor a new rating. */
+.thanks .links{display:flex;flex-wrap:wrap;gap:10px 18px;justify-content:center;margin-top:12px;font-size:15px}
 </style>
 <style id="rc-appear-css">
 /* Appearance button (same round 44 px control as every other page) */
@@ -200,7 +202,7 @@ html[data-theme="dark"] .rc-appear .float-btn{background:#1a2535;color:#e2b95f;b
 @media print{.rc-appear{display:none}}
 </style>
 <style id="review-quote-css">.quote-permission{display:flex;align-items:flex-start;gap:12px;min-height:44px;margin:14px 0;font-size:16px;line-height:1.7;cursor:pointer}.quote-permission input[type=checkbox]{appearance:auto;-webkit-appearance:checkbox;width:22px;height:22px;min-width:22px;margin-top:3px;accent-color:var(--teal)}#quote-name{min-height:44px;width:100%;font:inherit;color:inherit;background:transparent;border:1px solid var(--border);border-radius:10px;padding:12px}</style>
-<link rel="stylesheet" href="/assets/review-landing.css?v=3b1ca11326">
+<link rel="stylesheet" href="/assets/review-landing.css?v=cb92fadaf6">
 <script src="/assets/review-landing.js?v=91d3c78c7f" defer></script>
 <link rel="stylesheet" href="/assets/title-gradient.css?v=3">
 <script defer src="/assets/title-gradient.js?v=3"></script>
@@ -208,7 +210,7 @@ html[data-theme="dark"] .rc-appear .float-btn{background:#1a2535;color:#e2b95f;b
 <body>
 <header class="site-header">
   <a href="https://renalcarematters.com" class="brand">EXPLORE</a>
-  <nav class="header-nav"><a href="/academy/">ACADEMY</a><a href="/guides/kidney-physiology">PHYSIOLOGY</a><a href="/atlas/">ATLAS</a><a href="/guides/">GUIDES</a><a href="/drugs/">DRUGS</a><a href="/guides/calculators">CALCULATORS</a><a href="/about">ABOUT</a></nav><script src="/assets/site-nav.2c02cd8f4e.js"></script>
+  <nav class="header-nav"><a href="/academy/">ACADEMY</a><a href="/guides/kidney-physiology">PHYSIOLOGY</a><a href="/atlas/">ATLAS</a><a href="/guides/">GUIDES</a><a href="/drugs/">DRUGS</a><a href="/guides/calculators">CALCULATORS</a><a href="/about">ABOUT</a></nav><script src="/assets/site-nav.7a7cd433d4.js"></script>
 </header>
 
 <main id="main">
@@ -231,7 +233,7 @@ html[data-theme="dark"] .rc-appear .float-btn{background:#1a2535;color:#e2b95f;b
           <button type="button" id="rl-pause" aria-pressed="false">Pause motion</button>
         </div>
       </div>
-      <div class="rl-actions"><a class="rl-primary" id="rl-cta" href="#form-card">Rate the site</a><a href="#summary">See visitor ratings</a></div>
+      <div class="rl-actions"><a class="rl-primary" id="rl-cta" href="#form-card">Rate the site</a></div>
       <p class="rl-note">Every rating and public comment is reviewed before it appears.</p>
     </div>
     <div class="rl-visual" aria-label="How your feedback is handled">
@@ -258,11 +260,6 @@ html[data-theme="dark"] .rc-appear .float-btn{background:#1a2535;color:#e2b95f;b
   </section>
 
   <div class="rv-wrap">
-    <aside class="card" id="summary" aria-live="polite">
-      <h2>Visitor ratings</h2>
-      <p class="sub">From approved reviews</p>
-      <div id="sum-body"><div class="empty">Loading ratings…</div></div>
-    </aside>
 
     <section class="card" id="form-card">
       <h2>Rate the site</h2>
@@ -341,18 +338,14 @@ html[data-theme="dark"] .rc-appear .float-btn{background:#1a2535;color:#e2b95f;b
         <div id="ts"></div>
         <button class="btn" type="submit" id="submit">Submit rating</button>
         <div class="msg" id="msg" role="status"></div>
-        <p class="note">Your ratings, your picks for what you like most, and your comments are stored privately and reviewed before anything appears on this page. To limit spam we keep a scrambled code made from your connection, never your IP address itself. We don't ask for your email. Permission to quote your site comment on the About page is optional and unticked by default. Only comments you permit and I approve and select may appear there, with your optional name or role, or anonymously.</p>
+        <p class="note">Your ratings, your picks for what you like most, and your comments are stored privately and reviewed before anything appears on the site. To limit spam we keep a scrambled code made from your connection, never your IP address itself. We don't ask for your email. Permission to quote your site comment on the About page is optional and unticked by default. Only comments you permit and I approve and select may appear there, with your optional name or role, or anonymously.</p>
       </form>
     </section>
   </div>
 
-  <section class="rv-comments" id="comments" hidden>
-    <h2>What visitors say</h2>
-    <div class="cm-grid" id="cm-grid"></div>
-  </section>
 </main>
 
-<footer class="rv-foot guide-footer">© 2026 renalcarematters.com · <a href="/terms">Terms of use</a></footer>
+<footer class="rv-foot guide-footer">© 2026 renalcarematters.com · <a href="/visitor-reviews">What visitors say</a> · <a href="/terms">Terms of use</a></footer>
 
 <script src="/assets/human-check.d44d5f37ce.js" ></script>
 <script>
@@ -361,26 +354,10 @@ html[data-theme="dark"] .rc-appear .float-btn{background:#1a2535;color:#e2b95f;b
   var API = "/api/reviews";
   var STAR = '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill="currentColor" d="M12 2.6l2.84 6.06 6.66.73-4.96 4.5 1.37 6.56L12 17.18l-5.91 3.27 1.37-6.56-4.96-4.5 6.66-.73z"/></svg>';
   var WORDS = ["", "Poor", "Fair", "Good", "Very good", "Excellent"];
-  var ASPECT_NAMES = { a_ease: "Ease of use", a_design: "Design", a_read: "Readability", a_nav: "Navigation", a_content: "Content quality", a_useful: "Usefulness", a_learn: "Learning value" };
-  var FEATURE_NAMES = { guides: "Guides", calculators: "Calculators", drugs: "Drug Index", scheduler: "Med Scheduler", interactions: "Interaction checker", academy: "Academy", atlas: "Atlas", physiology: "Physiology", languages: "Tagalog, Cebuano, Kapampangan", offline: "Offline apps", newtools: "New sections and tools", free: "It's free", other: "Other" };
-  var ROLE_NAMES = { patient: "Patient", family: "Family member or caregiver", clinician: "Clinician", staff: "Dialysis staff or trainee", student: "Student", other: "" };
   var values = {};
   var started = Date.now();
   var configured = true;
 
-  function usDate(d) {   // "2026-11-26" -> "Nov 26, 2026" (American style)
-    var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(d || ""); if (!m) return d || "";
-    return ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"][+m[2] - 1] + " " + (+m[3]) + ", " + m[1];
-  }
-  function esc(s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
-  function staticStars(v) {
-    var h = '<span class="stars-static" aria-hidden="true">';
-    for (var i = 1; i <= 5; i++) {
-      var fill = Math.max(0, Math.min(1, v - (i - 1)));
-      h += '<svg viewBox="0 0 24 24"><defs><linearGradient id="g' + i + '_' + String(v).replace(".", "") + '"><stop offset="' + (fill * 100) + '%" stop-color="' + STARC + '"/><stop offset="' + (fill * 100) + '%" stop-color="#c4ccd8"/></linearGradient></defs><path fill="url(#g' + i + '_' + String(v).replace(".", "") + ')" d="M12 2.6l2.84 6.06 6.66.73-4.96 4.5 1.37 6.56L12 17.18l-5.91 3.27 1.37-6.56-4.96-4.5 6.66-.73z"/></svg>';
-    }
-    return h + "</span>";
-  }
 
   /* ---------- star pickers ---------- */
   Array.prototype.forEach.call(document.querySelectorAll(".stars-in"), function (box) {
@@ -439,64 +416,23 @@ html[data-theme="dark"] .rc-appear .float-btn{background:#1a2535;color:#e2b95f;b
     syncLearn();
   });
 
-  /* ---------- summary ---------- */
-  function renderSummary(d) {
-    var body = document.getElementById("sum-body");
-    if (!d || !d.count) {
-      body.innerHTML = '<div class="empty">' + (configured ? "No approved ratings yet. Yours could be the first." : "Ratings will appear here soon.") + "</div>";
-      return;
-    }
-    var h = '<div class="sum-top"><div class="sum-avg">' + d.average.toFixed(1) + '</div><div>' + staticStars(d.average) +
-      '<div class="sum-meta">' + d.count + (d.count === 1 ? " rating" : " ratings") + "</div></div></div>";
-    h += '<div class="dist">';
-    for (var s = 5; s >= 1; s--) {
-      var n = d.distribution[s - 1] || 0, pct = d.count ? Math.round(n / d.count * 100) : 0;
-      h += '<div class="dist-row"><span>' + s + ' ★</span><div class="bar"><i style="width:' + pct + '%"></i></div><span>' + n + "</span></div>";
-    }
-    h += "</div>";
-    var asp = d.aspects || {}, anyAsp = false, ah = "";
-    Object.keys(ASPECT_NAMES).forEach(function (k) {
-      var a = asp[k]; if (!a || !a.count) return; anyAsp = true;
-      ah += '<div class="asp-row"><span>' + ASPECT_NAMES[k] + '</span><div class="bar"><i style="width:' + (a.average / 5 * 100) + '%"></i></div><b>' + a.average.toFixed(1) + "</b></div>";
-    });
-    if (anyAsp) h += '<div class="sum-h">By aspect</div>' + ah;
-    var f = d.features || {}, keys = Object.keys(f).sort(function (a, b) { return f[b] - f[a]; }).slice(0, 6);
-    if (keys.length) {
-      h += '<div class="sum-h">What visitors like most</div><div class="feat-list">';
-      keys.forEach(function (k) { h += '<span class="feat-pill">' + esc(FEATURE_NAMES[k] || k) + " <b>" + f[k] + "</b></span>"; });
-      h += "</div>";
-    }
-    body.innerHTML = h;
-
-    var list = d.comments || [];
-    if (list.length) {
-      var g = "";
-      list.forEach(function (c) {
-        var who = [c.name, ROLE_NAMES[c.role]].filter(Boolean).join(" · ") || "Anonymous visitor";
-        g += '<article class="cm">' + staticStars(c.stars) + "<p>" + esc(c.text) + '</p><div class="who"><b>' + esc(who) + "</b> · " + esc(usDate(c.date)) + "</div></article>";
-      });
-      document.getElementById("cm-grid").innerHTML = g;
-      document.getElementById("comments").hidden = false;
-    }
-  }
-
-  var STARC = getComputedStyle(document.documentElement).getPropertyValue("--star").trim() || "#fbbf24";
   var human;
   function loadTurnstile(key) {
     human = window.rcmHumanCheck(document.getElementById('ts'), key, document.getElementById('msg'));
   }
 
-  fetch(API, { headers: { accept: "application/json" } }).then(function (r) {
+  /* The form asks only for the human-check key: no averages, counts or comments are loaded here,
+     so nothing anchors a new rating (Dec 14 2026). Results are on /visitor-reviews. */
+  fetch(API + "?form=1", { headers: { accept: "application/json" } }).then(function (r) {
     if (r.status === 503) { configured = false; return null; }
     return r.ok ? r.json() : null;
   }).then(function (d) {
-    renderSummary(d);
     if (!configured) {
       var m = document.getElementById("msg"); m.className = "msg info";
       m.textContent = "The review form opens soon. Thank you for your patience.";
       document.getElementById("submit").disabled = true;
     } else if (d && d.turnstile) loadTurnstile(d.turnstile);
-  }).catch(function () { renderSummary(null); });
+  }).catch(function () {});
 
   /* ---------- submit ---------- */
   var ERR = {
@@ -532,8 +468,8 @@ html[data-theme="dark"] .rc-appear .float-btn{background:#1a2535;color:#e2b95f;b
         if (res.ok && res.j.ok) {
           try { localStorage.setItem("rcm-review-sent", new Date().toISOString()); } catch (x) {}
           document.getElementById("form-card").innerHTML = '<div class="thanks">' + STAR +
-            '<div class="big">Thank you!</div><p>Your rating was received. It will appear here after review.</p>' +
-            '<p class="hint"><a href="/guides/">Back to the guides</a></p></div>';
+            '<div class="big">Thank you!</div><p>Your rating was received. Once it is reviewed, it counts toward the visitor ratings.</p>' +
+            '<p class="links"><a href="/visitor-reviews">See what visitors say</a><a href="/guides/">Back to the guides</a></p></div>';
           return;
         }
         msg.className = "msg err"; msg.textContent = ERR[res.j.error] || "Something went wrong. Please try again in a moment.";
