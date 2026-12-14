@@ -99,6 +99,68 @@ def waffle(parts):
     return f'<div class="hs-waffle" aria-hidden="true">{cells}</div>'
 
 
+GLOSSARY = {
+    "Abbreviations": [
+        ("CKD", "Chronic kidney disease: kidney damage or reduced kidney function lasting more than 3 months."),
+        ("GBD", "Global Burden of Disease study, run by the Institute for Health Metrics and Evaluation; it models deaths and illness the same way in every country."),
+        ("GDP", "Gross domestic product, the value of everything the country produces in a year."),
+        ("HMO", "Health maintenance organization, a private prepaid health plan."),
+        ("ICD-10", "International Classification of Diseases, 10th revision; the codes used on death certificates and claims."),
+        ("IMRT", "Intensity-modulated radiation therapy."),
+        ("ISN", "International Society of Nephrology, which publishes the Global Kidney Health Atlas."),
+        ("NCD", "Noncommunicable disease, such as heart disease, cancer, diabetes and chronic kidney disease."),
+        ("PNHA", "Philippine National Health Accounts, the yearly count of health spending."),
+        ("PSA", "Philippine Statistics Authority."),
+        ("RVS", "Relative value scale; the code PhilHealth uses for procedures."),
+        ("WHO", "World Health Organization."),
+    ],
+    "Terms": [
+        ("Age-standardized", "Adjusted to one standard age mix, so a country with more older people does not look sicker only because it is older."),
+        ("Contributing cause", "A condition listed on the death certificate that helped cause the death but was not the underlying cause."),
+        ("Hemodialysis", "Cleaning the blood with a machine, usually 3 times a week; each session is one PhilHealth claim."),
+        ("Ill-defined cause", "A death certified only by symptoms or signs (ICD-10 R00–R99), so the disease behind it is unknown."),
+        ("Out-of-pocket spending", "Money families pay at the point of care, not covered by PhilHealth, the government or insurance."),
+        ("Per million population (pmp)", "Number of people per 1,000,000 people in the country, used to compare countries of different sizes."),
+        ("Prevalence", "Share of people who have a condition at one time."),
+        ("Provisional", "Early figures that may change when late registrations are added."),
+        ("Treated kidney failure", "Kidney failure managed with long-term dialysis or a kidney transplant."),
+        ("Uncertainty interval", "The range within which a modeled estimate probably lies."),
+        ("Underlying cause of death", "The disease that started the chain of events leading to death; official statistics count each death once, under this cause."),
+    ],
+}
+
+BOOK = ('<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" '
+        'stroke-linejoin="round" style="flex:none;color:var(--teal);">')
+
+
+def glossary_html():
+    body = "".join(
+        f'<h4 class="hs-acc-h">{esc(h)}</h4><dl class="hs-dl">'
+        + "".join(f"<dt>{esc(t)}</dt><dd>{esc(dsc)}</dd>" for t, dsc in items) + "</dl>"
+        for h, items in GLOSSARY.items())
+    return ('<section class="glossary-section"><details class="glossary-acc hs-acc"><summary>'
+            + BOOK + '<path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>'
+            '<span>Glossary &amp; abbreviations</span><span class="hs-acc-n">terms used on this page</span></summary>'
+            f'<div class="hs-acc-b">{body}</div></details></section>')
+
+
+def refs_html(d):
+    items = "".join(f'<li>{esc(s["label"])} <a href="{esc(s["url"])}" rel="noopener" target="_blank">{esc(s["url"])}</a></li>'
+                    for s in d["sources"].values())
+    return ('<section class="ref-section"><details class="ref-acc hs-acc"><summary>'
+            + BOOK + '<path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>'
+            f'<span>References</span><span class="hs-acc-n">{len(d["sources"])} sources</span></summary>'
+            f'<ol class="hs-refs">{items}</ol></details></section>')
+
+
+def rail_js():
+    import glob
+    c = sorted(glob.glob(str(ROOT / "assets" / "guide-rail.*.js")))
+    if len(c) != 1:
+        raise SystemExit(f"expected one fingerprinted guide-rail script, found {c}")
+    return Path(c[0]).name
+
+
 def build(d):
     de, ph, rk, ec = d["deaths"], d["philhealth"], d["risk"], d["economics"]
     hd = ph["procedures"][0]
@@ -262,6 +324,7 @@ def build(d):
         "src_deaths": src_link(d, "psa_cod_2025"), "src_ph": src_link(d, "philhealth_snc_2025"),
         "src_who": src_link(d, "who_gho"), "src_pnha": src_link(d, "psa_pnha_2025"),
         "src_gbd": src_link(d, "gbd_ckd_2023"),
+        "gloss_html": glossary_html(), "refs_html": refs_html(d), "rail_js": rail_js(),
         "src_gbdres": src_link(d, "gbd_kidney_resource").replace(">Source: Duncan, B<", ">Source: Duncan, Thomé &amp; Vos, 2024<"), "src_crvs": src_link(d, "psa_cod_crvs_2025"),
         "src_isn": src_link(d, "isn_gkha_osea_2023").replace(">Source: Francis, A<", ">Source: ISN Global Kidney Health Atlas 2023 (Francis et al., 2024)<"),
         "ph_cases": f'{ph_g["cases"] / 1e6:,.1f} million', "ph_ckd_deaths": n(ph_g["deaths"]),
@@ -421,6 +484,17 @@ TEMPLATE = r"""<!DOCTYPE html>
   .hs-how ul {{ padding-left:20px; margin:8px 0; display:grid; gap:8px; }}
   .hs-srcrow {{ font-size:13.5px !important; }}
   @media print {{ .hs-how {{ display:block; }} }}
+  .hs-acc {{ border:1px solid var(--border); border-radius:12px; background:var(--card); overflow:hidden; margin:0 0 12px; }}
+  .hs-acc summary {{ cursor:pointer; list-style:none; padding:15px 20px; font:600 15px Inter, sans-serif; color:var(--text); display:flex; align-items:center; gap:10px; min-height:44px; }}
+  .hs-acc summary::-webkit-details-marker {{ display:none; }}
+  .hs-acc-n {{ margin-left:auto; font-weight:500; font-size:12.5px; color:var(--muted); }}
+  .hs-acc-b {{ padding:4px 24px 18px; font-size:14px; line-height:1.65; color:var(--text-mid); }}
+  .hs-acc-h {{ font:700 12.5px Inter, sans-serif; letter-spacing:.05em; text-transform:uppercase; color:var(--muted); margin:10px 0 6px; }}
+  .hs-dl {{ display:grid; grid-template-columns:max-content 1fr; gap:5px 14px; margin:0 0 12px; }}
+  .hs-dl dt {{ font-weight:700; color:var(--text); }} .hs-dl dd {{ margin:0; }}
+  .hs-refs {{ margin:0; padding:4px 24px 18px 44px; font-size:14px; line-height:1.7; color:var(--text-mid); display:grid; gap:6px; }}
+  .hs-refs a {{ color:var(--teal); word-break:break-word; }}
+  @media (max-width:640px) {{ .hs-dl {{ grid-template-columns:1fr; }} .hs-dl dd {{ margin-bottom:6px; }} }}
   .hs-casc {{ display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:12px; }}
   .hs-casc-step {{ background:var(--soft); border-radius:12px; padding:14px; display:flex; flex-direction:column; gap:4px; }}
   .hs-casc-n {{ font:800 30px/1 Inter, sans-serif; color:var(--text); font-variant-numeric:tabular-nums; }}
@@ -462,7 +536,8 @@ TEMPLATE = r"""<!DOCTYPE html>
     <div>
       <span class="hs-eyebrow">Explore · Health Statistics</span>
       <h1 id="hs-title">The numbers behind <em>kidney care</em></h1>
-      <p class="hs-lead">What Filipinos die of, what PhilHealth pays for, how many adults have high blood pressure or diabetes, and who pays for care. Official Philippine and World Health Organization (WHO) figures, with the kidney story pulled out.</p>
+      <p class="hs-lead hero-tagline">What Filipinos die of, what PhilHealth pays for, how many adults have high blood pressure or diabetes, and who pays for care. Official Philippine and World Health Organization (WHO) figures, with the kidney story pulled out.</p>
+      <div class="rcm-share-slot" aria-hidden="true"></div><style id="rcm-share-slot-css">.rcm-share-slot:empty{{display:block;margin:12px 0 0;height:34px}}@media (max-width:420px){{.rcm-share-slot:empty{{height:74px}}}}@media (max-width:480px) and (hover:none){{.rcm-share-slot:empty{{height:74px}}}}.rcm-share+.rcm-share-slot:empty{{display:none}}@media print{{.rcm-share-slot:empty{{display:none}}}}</style>
       <ul class="hs-jump" aria-label="Jump to a section">
         <li><a href="#kidney">Kidney at a glance</a></li>
         <li><a href="#compare">Asia and the world</a></li>
@@ -636,7 +711,8 @@ TEMPLATE = r"""<!DOCTYPE html>
 
   <section class="hs-sec" id="sources" aria-labelledby="h-src">
     <h2 id="h-src">Sources and notes</h2>
-    <ol class="hs-srcs">{srcs}</ol>
+    {gloss_html}
+    {refs_html}
     <p class="hs-fine">WHO data are used under the WHO terms for datasets: WHO, Global Health Observatory, accessed December 13, 2026, with acknowledgment of the Philippines as the country providing the underlying data. WHO does not endorse this page. Philippine government figures are reproduced from the agencies' own public releases. All figures were checked on {checked}; we update this page when a new release comes out.</p>
     <p class="hs-fine">Not yet here: the number of Filipinos on dialysis or with a kidney transplant (the Philippine Renal Disease Registry publishes these), and the Department of Health's leading causes of illness, which are not released as open data. If you have a reliable public source for either, tell us through <a href="/review">Feedback</a>.</p>
   </section>
@@ -644,6 +720,8 @@ TEMPLATE = r"""<!DOCTYPE html>
 </main>
 
 <footer class="hs-foot guide-footer">© 2026 renalcarematters.com · <a href="/terms">Terms of use</a></footer>
+<script src="/assets/share-buttons.js" defer></script>
+<script src="/assets/{rail_js}" defer></script>
 <div class="hs-tip" id="hs-tip" role="tooltip" aria-hidden="true"></div>
 <script>
 (function(){{
