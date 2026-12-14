@@ -576,6 +576,69 @@ def build(d):
     rd_ratio = round(rd_hi["gu_r"] / rd_nat, 1)
     rd_barmm_share = round(100 * rd_barmm["all_r"] / rd_nat_all)
 
+    # ---- heart, stroke, blood pressure and infection deaths by region (same PSA table, 2023) ----
+    ci = d["regional_cvd_inf"]
+    cin = ci["national"]; ci24 = ci["national_2024"]
+    def infx(x):
+        return x["infectious"] + x["influenza"] + x["pneumonia"] + x["other_alri"] + x["covid"]
+    cirows = []
+    for r, x in zip(rdrows, ci["regions"]):
+        assert x["region"] == r["name"]
+        rate = lambda k: round(1e5 * k / r["pop"], 1)
+        tb = x["tb_resp"] + x["tb_other"]
+        cirows.append(dict(r, cv=x["circulatory"], cv_r=rate(x["circulatory"]), cv_sh=round(100 * x["circulatory"] / r["alld"], 1),
+                           ihd_r=rate(x["ihd"]), str_r=rate(x["cerebrovascular"]), oh_r=rate(x["other_heart"]), cv_u60=round(100 * x["circulatory_u60"] / x["circulatory"]),
+                           inf=infx(x), inf_r=rate(infx(x)), inf_sh=round(100 * infx(x) / r["alld"], 1), pn=x["pneumonia"], pn_r=rate(x["pneumonia"]),
+                           tb=tb, tb_r=rate(tb), sep=x["sepsis"], cov=x["covid"], hiv=x["hiv"], inf_u60=round(100 * x["infections_u60"] / infx(x))))
+    nr = lambda k: round(1e5 * k / rd_pop, 1)
+    cv_nat = nr(cin["circulatory"]); htn_nat = nr(cin["hypertensive"]); ihd_nat = nr(cin["ihd"]); str_nat = nr(cin["cerebrovascular"])
+    cv_sh_nat = round(100 * cin["circulatory"] / rdn["all"], 1)
+    cv_u60_nat = round(100 * cin["circulatory_u60"] / cin["circulatory"])
+    inf_n = infx(cin); inf_nat = nr(inf_n); inf_sh_nat = round(100 * inf_n / rdn["all"], 1)
+    tb_n = cin["tb_resp"] + cin["tb_other"]; tb_nat = nr(tb_n); pn_nat = nr(cin["pneumonia"])
+    inf_u60_nat = round(100 * cin["infections_u60"] / inf_n)
+    inf24 = ci24["infectious"] + ci24["influenza"] + ci24["pneumonia"] + ci24["other_alri"] + ci24["covid"]
+    ci_barmm = cirows[-1]
+    cv_sorted = sorted(cirows, key=lambda r: -r["cv_r"]); cv_hi = cv_sorted[0]
+    cv_chart = bars(
+        [dict(r, tag=("low" if r is ci_barmm else ("region" if r["cv_r"] >= cv_nat * 1.15 else None))) for r in cv_sorted],
+        "cv_r", lambda v: f"{v:.1f}", lambda r: esc(short(r["name"])),
+        lambda r: f'{n(r["cv"])} deaths · ischemic heart {r["ihd_r"]:g} · stroke {r["str_r"]:g}',
+        lambda r: f'{short(r["name"])}: {n(r["cv"])} registered deaths from heart and blood vessel diseases in 2023, {r["cv_r"]:g} per 100,000 people ({r["cv_sh"]:g}% of all registered deaths); ischemic heart disease {r["ihd_r"]:g}, stroke {r["str_r"]:g} per 100,000',
+        "Registered deaths from diseases of the circulatory system (ICD-10 I00 to I99) per 100,000 people, by region, 2023")
+    htn_sorted = sorted(cirows, key=lambda r: -r["htn_r"]); htn_hi = htn_sorted[0]
+    htn_chart = bars(
+        [dict(r, tag=("low" if r is ci_barmm else ("dm" if r["htn_r"] >= htn_nat * 1.15 else None))) for r in htn_sorted],
+        "htn_r", lambda v: f"{v:.1f}", lambda r: esc(short(r["name"])),
+        lambda r: f'{n(r["htn"])} deaths · {round(100 * r["htn"] / r["cv"], 1):g}% of the region’s circulatory deaths',
+        lambda r: f'{short(r["name"])}: {n(r["htn"])} registered deaths from hypertensive diseases in 2023, {r["htn_r"]:g} per 100,000 people',
+        "Registered deaths from hypertensive diseases (ICD-10 I10 to I13) per 100,000 people, by region, 2023")
+    cv_table = table(
+        "Registered deaths from heart and blood vessel diseases by region of usual residence, 2023 (PSA OpenSTAT 0481A1ADEB2); rates per 100,000 against the 2024 census",
+        ["Region", "Circulatory deaths (I00–I99)", "Per 100,000", "Share of all deaths", "Ischemic heart (I20–I25) per 100,000", "Stroke (I60–I69) per 100,000", "Hypertensive (I10–I13) per 100,000", "Other heart (I26–I51) per 100,000", "Under age 60"],
+        [[esc(r["name"]), n(r["cv"]), f'{r["cv_r"]:g}', f'{r["cv_sh"]:g}%', f'{r["ihd_r"]:g}', f'{r["str_r"]:g}', f'{r["htn_r"]:g}', f'{r["oh_r"]:g}', f'{r["cv_u60"]}%'] for r in cirows]
+        + [["<b>Philippines</b>", f'<b>{n(cin["circulatory"])}</b>', f'<b>{cv_nat:g}</b>', f'<b>{cv_sh_nat:g}%</b>', f'<b>{ihd_nat:g}</b>', f'<b>{str_nat:g}</b>', f'<b>{htn_nat:g}</b>', f'<b>{nr(cin["other_heart"]):g}</b>', f'<b>{cv_u60_nat}%</b>']])
+    inf_sorted = sorted(cirows, key=lambda r: -r["inf_r"]); inf_hi = inf_sorted[0]
+    inf_chart = bars(
+        [dict(r, tag=("low" if r is ci_barmm else ("region" if r["inf_r"] >= inf_nat * 1.15 else None))) for r in inf_sorted],
+        "inf_r", lambda v: f"{v:.1f}", lambda r: esc(short(r["name"])),
+        lambda r: f'{n(r["inf"])} deaths · pneumonia {r["pn_r"]:g} · {r["inf_sh"]:g}% of all deaths',
+        lambda r: f'{short(r["name"])}: {n(r["inf"])} registered deaths from infections in 2023, {r["inf_r"]:g} per 100,000 people; pneumonia {r["pn_r"]:g} per 100,000',
+        "Registered deaths from infections (ICD-10 A00 to B99, J09 to J22 and COVID-19) per 100,000 people, by region, 2023")
+    tb_sorted = sorted(cirows, key=lambda r: -r["tb_r"])
+    tb_chart = bars(
+        [dict(r, tag=("low" if r is ci_barmm else ("dm" if r["tb_r"] >= tb_nat * 1.15 else None))) for r in tb_sorted],
+        "tb_r", lambda v: f"{v:.1f}", lambda r: esc(short(r["name"])),
+        lambda r: f'{n(r["tb"])} tuberculosis deaths · sepsis {n(r["sep"])} · COVID-19 {n(r["cov"])}',
+        lambda r: f'{short(r["name"])}: {n(r["tb"])} registered tuberculosis deaths in 2023, {r["tb_r"]:g} per 100,000 people; sepsis {n(r["sep"])}, COVID-19 {n(r["cov"])}',
+        "Registered deaths from tuberculosis (ICD-10 A15 to A19) per 100,000 people, by region, 2023")
+    inf_table = table(
+        "Registered deaths from infections by region of usual residence, 2023 (PSA OpenSTAT 0481A1ADEB2); rates per 100,000 against the 2024 census",
+        ["Region", "Infection deaths", "Per 100,000", "Share of all deaths", "Pneumonia (J12–J18)", "Tuberculosis (A15–A19)", "Sepsis (A40–A41)", "COVID-19 (U07)", "HIV (B20–B24)", "Under age 60"],
+        [[esc(r["name"]), n(r["inf"]), f'{r["inf_r"]:g}', f'{r["inf_sh"]:g}%', n(r["pn"]), n(r["tb"]), n(r["sep"]), n(r["cov"]), n(r["hiv"]), f'{r["inf_u60"]}%'] for r in cirows]
+        + [["<b>Philippines</b>", f'<b>{n(inf_n)}</b>', f'<b>{inf_nat:g}</b>', f'<b>{inf_sh_nat:g}%</b>', f'<b>{n(cin["pneumonia"])}</b>', f'<b>{n(tb_n)}</b>', f'<b>{n(cin["sepsis"])}</b>', f'<b>{n(cin["covid"])}</b>', f'<b>{n(cin["hiv"])}</b>', f'<b>{inf_u60_nat}%</b>']])
+    cv_vs_gu = round(cin["circulatory"] / rdn["genitourinary"])
+
     # ---- what kind of dialysis centers (Kidney Care Finder, Dec 7 2026) ----
     ct = d["center_types"]
     ct_rows = [{"name": "Hemodialysis centers", "v": ct["hd_total"], "s": f'{n(ct["philhealth_fdc"])} PhilHealth-accredited freestanding clinics + {ct["doh_only"]} more licensed by the DOH', "tag": "ph"},
@@ -773,6 +836,14 @@ def build(d):
         "src_rd23": src_named(d, "psa_deaths_region_2023", "PSA registered deaths by region and cause, 2023"),
         "src_rd24": src_named(d, "psa_deaths_region_2024", "PSA registered deaths, 2024"),
         "rd_gu_s": n(rdn["genitourinary"]), "rd24_gu_s": n(rd24["genitourinary"]), "rd_dm_s": n(rdn["diabetes"]),
+        "cv_chart": cv_chart, "htn_chart": htn_chart, "cv_table": cv_table, "inf_chart": inf_chart, "tb_chart": tb_chart, "inf_table": inf_table,
+        "cv_n": n(cin["circulatory"]), "cv24_n": n(ci24["circulatory"]), "cv_nat": cv_nat, "cv_sh_nat": cv_sh_nat, "cv_u60_nat": cv_u60_nat,
+        "ihd_n": n(cin["ihd"]), "ihd_nat": ihd_nat, "str_n": n(cin["cerebrovascular"]), "str_nat": str_nat, "htn_n": n(cin["hypertensive"]), "htn_nat": htn_nat,
+        "htn24_n": n(ci24["hypertensive"]), "cv_hi_name": short(cv_hi["name"]), "cv_hi_r": cv_hi["cv_r"], "htn_hi_name": short(htn_hi["name"]), "htn_hi_r": htn_hi["htn_r"],
+        "cv_vs_gu": cv_vs_gu, "inf_n": n(inf_n), "inf24_n": n(inf24), "inf_nat": inf_nat, "inf_sh_nat": inf_sh_nat, "inf_u60_nat": inf_u60_nat,
+        "pn_n": n(cin["pneumonia"]), "pn_nat": pn_nat, "tb_n": n(tb_n), "tb_nat": tb_nat, "sep_n": n(cin["sepsis"]), "cov_n": n(cin["covid"]),
+        "inf_hi_name": short(inf_hi["name"]), "inf_hi_r": inf_hi["inf_r"], "ci_abroad_cv": cin["abroad"]["circulatory"],
+        "src_go": src_named(d, "go_2004", "Go et al., NEJM 2004"), "src_ravani": src_named(d, "ravani_2013", "Ravani et al., JASN 2013"),
         "rd_hi_name": short(rd_hi["name"]), "rd_barmm_all": rd_barmm["all_r"], "rd_unk": rdn["not_stated_region"],
         "src_age": src_named(d, "psa_popcen_2024_age", "PSA 2024 Census, household population by age"),
         "ct": ct, "ct_priv": ct_priv, "ct_hd_per_pd": ct_hd_per_pd, "peds_unknown": peds_unknown, "kids_m": f'{agn["age0_14"] / 1e6:,.1f} million', "old_m": f'{agn["age60"] / 1e6:,.1f} million', "oldest_sh": oldest["old_sh"], "oldest_name": esc(short(oldest["name"])), "youngest_kid": [r for r in arows if r["name"].startswith("BARMM")][0]["kid_sh"],
@@ -956,6 +1027,7 @@ TEMPLATE = r"""<!DOCTYPE html>
   .hs-kpi span {{ display:block; color:var(--text-mid); font-size:15px; line-height:1.5; }}
   .hs-kpi.k {{ border-top:3px solid var(--bar-k); }}
   .hs-kpi.d {{ border-top:3px solid var(--bar-d); }}
+  .hs-kpi.r {{ border-top:3px solid var(--bar-r); }}
   .hs-note {{ color:var(--muted); font-size:14px; line-height:1.6; margin:12px 0 0; }}
   .hs-src {{ display:inline-block; margin-top:10px; font-size:13.5px; font-weight:600; }}
 
@@ -1533,7 +1605,7 @@ TEMPLATE = r"""<!DOCTYPE html>
     <p class="hs-note">The PNSP counts come from six referral hospitals (NKTI, PCMC, PGH and UST in Metro Manila, SPMC in Davao and VSMMC in Cebu), so they show who reaches these centers, not how common kidney disease is in children nationwide, and they are not turned into regional rates here. Some totals differ between tables in the 2025 report (acute kidney injury, all chronic kidney disease, hemodialysis starts and biopsies); those figures are left out. The children's data in the Philippine Renal Disease Registry have not been released.</p>
   </section>
 
-  <div class="hs-level" id="level-regions"><span class="hs-lnum" aria-hidden="true">3</span><div><p class="hs-lt">Philippine regions</p><p class="hs-ls">Kidney specialists, ages and kidney deaths across the 17 regions</p></div></div>
+  <div class="hs-level" id="level-regions"><span class="hs-lnum" aria-hidden="true">3</span><div><p class="hs-lt">Philippine regions</p><p class="hs-ls">Kidney specialists, ages, and kidney, heart and infection deaths across the 17 regions</p></div></div>
 
   <section class="hs-sec" id="nephrologists" aria-labelledby="h-neph">
     <h2 id="h-neph">Nephrologists by region</h2>
@@ -1602,14 +1674,76 @@ TEMPLATE = r"""<!DOCTYPE html>
       </div>
       <div class="hs-card">
         <h3>Diabetes deaths per 100,000 people</h3>
-        <p class="cap">Registered deaths from diabetes (E10–E14), 2023; the line below each region gives hypertensive diseases (I10–I15)</p>
+        <p class="cap">Registered deaths from diabetes (E10–E14), 2023; the line below each region gives hypertensive diseases (I10–I13)</p>
         <ul class="hs-legend"><li><span class="hs-sw d"></span>At least 15% above the national {rd_nat_dm}</li><li><span class="hs-sw"></span>Other regions</li><li><span class="hs-sw o"></span>BARMM: most deaths unregistered</li></ul>
         {rd_dm_chart}
       </div>
     </div>
     {rd_table}
     <p class="hs-srcrow">{src_rd23} · {src_rd24} · {src_popcen}</p>
-    <p class="hs-note"><b>Registration is not complete.</b> BARMM registered {rd_barmm_all} deaths per 100,000 people in 2023, about {rd_barmm_share}% of the national {rd_nat_all}, so most deaths there were never registered and its low rates mean missing records, not healthier kidneys. Other regions may miss some deaths too, and a death is coded to the underlying cause on the certificate, so kidney failure listed after diabetes or high blood pressure is counted under those causes. That is why these numbers sit below the estimates in <a href="#how-counted">How kidney deaths are counted</a>. These are crude rates, not adjusted for age, so a region with more older people, such as Ilocos (see <a href="#ages">Children, older adults and kidney specialists</a>), has a higher rate partly for that reason alone. The 2024 regional table lists the new Negros Island Region separately, which cannot be split back into Western and Central Visayas, so the regions use 2023, when Negros was still counted in Regions VI and VII and Sulu in BARMM; 2024 is shown for the national total only. Rates use the 2024 census as the denominator. {rd_unk} deaths in 2023 had no stated region. The tables carry no provisional label (updated July 20, 2026) and may still be revised.</p>
+    <p class="hs-note"><b>Registration is not complete.</b> BARMM registered {rd_barmm_all} deaths per 100,000 people in 2023, about {rd_barmm_share}% of the national {rd_nat_all}, so most deaths there were never registered and its low rates mean missing records, not healthier kidneys. Other regions may miss some deaths too, and a death is coded to the underlying cause on the certificate, so kidney failure listed after diabetes or high blood pressure is counted under those causes. That is why these numbers sit below the estimates in <a href="#how-counted">How kidney deaths are counted</a>. These are crude rates, not adjusted for age, so a region with more older people, such as Ilocos (see <a href="#ages">Children, older adults and kidney specialists</a>), has a higher rate partly for that reason alone. The 2024 regional table lists the new Negros Island Region separately, which cannot be split back into Western and Central Visayas, so the regions use 2023, when Negros was still counted in Regions VI and VII and Sulu in BARMM; 2024 is shown for the national total only. Rates use the 2024 census as the denominator. {rd_unk} deaths in 2023 were of people whose usual residence was abroad and are in the national total only. The tables carry no provisional label (updated July 20, 2026) and may still be revised.</p>
+  </section>
+
+  <section class="hs-sec" id="regional-heart" aria-labelledby="h-rheart">
+    <h2 id="h-rheart">Heart, stroke and blood pressure deaths by region</h2>
+    <p class="sub">The same PSA death records, for diseases of the heart and blood vessels (ICD-10 I00–I99). They kill about {cv_vs_gu} times as many Filipinos as the whole genitourinary chapter, and {cv_u60_nat}% of these deaths in 2023 were in people younger than 60.</p>
+    <div class="hs-kpis">
+      <div class="hs-kpi r"><b>{cv_n}</b><span>registered deaths from heart and blood vessel diseases in 2023, {cv_sh_nat}% of all deaths ({cv24_n} in 2024)</span></div>
+      <div class="hs-kpi"><b>{ihd_n}</b><span>from heart attack and other ischemic heart disease ({ihd_nat} per 100,000), the leading single cause of death</span></div>
+      <div class="hs-kpi"><b>{str_n}</b><span>from stroke ({str_nat} per 100,000 people)</span></div>
+      <div class="hs-kpi d"><b>{htn_n}</b><span>from hypertensive diseases ({htn_nat} per 100,000); {htn24_n} in 2024</span></div>
+    </div>
+    <div class="hs-grid2">
+      <div class="hs-card">
+        <h3>Heart and blood vessel deaths per 100,000 people</h3>
+        <p class="cap">Registered deaths, ICD-10 I00–I99, by region of usual residence, 2023; the line below each region gives ischemic heart disease and stroke, per 100,000</p>
+        <ul class="hs-legend"><li><span class="hs-sw r"></span>At least 15% above the national {cv_nat}</li><li><span class="hs-sw"></span>Other regions</li><li><span class="hs-sw o"></span>BARMM: most deaths unregistered</li></ul>
+        {cv_chart}
+      </div>
+      <div class="hs-card">
+        <h3>Hypertensive disease deaths per 100,000 people</h3>
+        <p class="cap">Registered deaths from hypertensive diseases (I10–I13: high blood pressure and its damage to the heart and kidneys), 2023</p>
+        <ul class="hs-legend"><li><span class="hs-sw d"></span>At least 15% above the national {htn_nat}</li><li><span class="hs-sw"></span>Other regions</li><li><span class="hs-sw o"></span>BARMM: most deaths unregistered</li></ul>
+        {htn_chart}
+      </div>
+    </div>
+    {cv_table}
+    <details class="hs-how" open><summary>Why heart deaths belong on a kidney page</summary>
+      <p>High blood pressure is both a cause and a result of kidney disease. It scars the small arteries of the kidneys, and failing kidneys raise blood pressure by holding on to salt and water and by switching on the renin–angiotensin system. Hypertensive disease codes I12 and I13 are, by definition, high blood pressure with kidney damage. Kidney disease in turn speeds up hardening of the arteries, heart muscle thickening and heart failure: in a cohort of more than one million adults in California, the lower the kidney function, the higher the risk of death and of heart attack, stroke and heart failure, independent of other risk factors (Go et al., 2004). A death certificate usually names the heart attack or stroke, not the kidney disease behind it, so many kidney-related deaths are counted in these charts rather than in <a href="#regional-deaths">Kidney deaths by region</a>.</p>
+    </details>
+    <p class="hs-srcrow">{src_rd23} · {src_rd24} · {src_popcen} · {src_go}</p>
+    <p class="hs-note">Crude rates, not adjusted for age: heart and stroke deaths rise steeply with age, so older regions such as Ilocos rank higher partly for that reason alone (see <a href="#ages">Children, older adults and kidney specialists</a>). BARMM's low rates reflect missing death registrations, as explained under <a href="#regional-deaths">Kidney deaths by region</a>. Regions use 2023 for the same reason given there (the 2024 table splits out the Negros Island Region); 2024 is shown for national totals only. {ci_abroad_cv} heart and blood vessel deaths in 2023 were of people whose usual residence was abroad and are in the national total only.</p>
+  </section>
+
+  <section class="hs-sec" id="regional-infections" aria-labelledby="h-rinf">
+    <h2 id="h-rinf">Infection deaths by region</h2>
+    <p class="sub">Registered deaths from infections: the PSA's infectious and parasitic diseases chapter (A00–B99, including tuberculosis, sepsis and HIV), pneumonia, influenza and other acute lower respiratory infections (J09–J22), and COVID-19. Infections that start in the kidneys or urinary tract are coded in the genitourinary chapter and are counted under <a href="#regional-deaths">Kidney deaths by region</a> instead.</p>
+    <div class="hs-kpis">
+      <div class="hs-kpi r"><b>{inf_n}</b><span>registered deaths from infections in 2023, {inf_sh_nat}% of all deaths ({inf24_n} in 2024)</span></div>
+      <div class="hs-kpi"><b>{pn_n}</b><span>from pneumonia ({pn_nat} per 100,000 people)</span></div>
+      <div class="hs-kpi d"><b>{tb_n}</b><span>from tuberculosis ({tb_nat} per 100,000 people)</span></div>
+      <div class="hs-kpi"><b>{inf_u60_nat}%</b><span>of infection deaths were in people younger than 60, against {cv_u60_nat}% of heart and blood vessel deaths</span></div>
+    </div>
+    <div class="hs-grid2">
+      <div class="hs-card">
+        <h3>Infection deaths per 100,000 people</h3>
+        <p class="cap">Registered deaths from infections (A00–B99, J09–J22, COVID-19), by region of usual residence, 2023; the line below each region gives pneumonia per 100,000</p>
+        <ul class="hs-legend"><li><span class="hs-sw r"></span>At least 15% above the national {inf_nat}</li><li><span class="hs-sw"></span>Other regions</li><li><span class="hs-sw o"></span>BARMM: most deaths unregistered</li></ul>
+        {inf_chart}
+      </div>
+      <div class="hs-card">
+        <h3>Tuberculosis deaths per 100,000 people</h3>
+        <p class="cap">Registered deaths from tuberculosis of the lungs and other organs (A15–A19), 2023; the line below each region gives sepsis and COVID-19 deaths</p>
+        <ul class="hs-legend"><li><span class="hs-sw d"></span>At least 15% above the national {tb_nat}</li><li><span class="hs-sw"></span>Other regions</li><li><span class="hs-sw o"></span>BARMM: most deaths unregistered</li></ul>
+        {tb_chart}
+      </div>
+    </div>
+    {inf_table}
+    <details class="hs-how" open><summary>Why infections matter in kidney disease</summary>
+      <p>Kidney failure weakens the body's defenses against infection, and dialysis adds routes in: a hemodialysis catheter opens a direct path into the bloodstream, and peritoneal dialysis can lead to peritonitis. In a systematic review of 62 cohort studies, people who dialyzed through a catheter had about twice the risk of dying of an infection as those with an arteriovenous fistula (risk ratio 2.12; Ravani et al., 2013). Tuberculosis is common in the Philippines and is a known risk for people on dialysis and after a kidney transplant. Sepsis is usually written on the certificate as the final event, with the illness that started it as the underlying cause, which is why only {sep_n} deaths in 2023 were coded to sepsis itself.</p>
+    </details>
+    <p class="hs-srcrow">{src_rd23} · {src_rd24} · {src_popcen} · {src_ravani}</p>
+    <p class="hs-note">Crude rates against the 2024 census. Pneumonia deaths are concentrated in older people, tuberculosis and HIV deaths in working-age adults, so regional rankings partly reflect age. BARMM's low rates reflect missing registrations. COVID-19 deaths ({cov_n} in 2023) are included in the totals. Regions use 2023; 2024 is shown for national totals only.</p>
   </section>
 
   <div class="hs-level" id="level-provinces"><span class="hs-lnum" aria-hidden="true">4</span><div><p class="hs-lt">Provinces</p><p class="hs-ls">Dialysis access province by province</p></div></div>
