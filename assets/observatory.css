@@ -1,0 +1,45 @@
+.ob-panel,.ob-brief,.ob-note { color:var(--text); line-height:1.55; font-size:16px; }
+.ob-panel,.ob-brief { background:var(--card); border:1px solid var(--border); border-radius:18px; padding:clamp(14px,3vw,26px); margin:0 0 30px; scroll-margin-top:80px }
+.ob-line { display:flex; flex-wrap:wrap; align-items:center; gap:12px; justify-content:space-between }
+.ob-panel strong { font-size:1.35em; letter-spacing:-.025em }
+.ob-switch { display:flex; gap:4px; padding:4px; border-radius:14px; background:var(--soft) }
+.ob-panel :is(input,select,button),.ob-brief button { font:inherit; color:inherit; background:var(--card); border-radius:10px; border:1px solid var(--border); min-height:44px; padding:8px 12px; width:100%; margin:8px 0 16px }
+.ob-panel button,.ob-brief button { font-size:.91em; font-weight:700; cursor:pointer; margin:0; width:auto; border:none; background:transparent }
+.ob-panel button[aria-pressed=true],.ob-brief button { background:#17646a; color:white }
+.ob-panel input { margin-top:16px }
+.ob-panel details { border-top:1px solid var(--border); padding:3px 0 }
+.ob-panel summary,.ob-note summary { font-weight:750; cursor:pointer; padding:10px 0 }
+.ob-panel summary:hover,.ob-note summary:hover { text-decoration:underline }
+.ob-panel label { display:block; flex:1 1 200px; min-width:0; font-weight:700; font-size:.94em }
+.ob-panel select { text-overflow:ellipsis; font-weight:500 }
+.ob-panel a,.ob-brief a { color:var(--text); text-decoration:underline; text-decoration-color:var(--teal); text-underline-offset:3px }
+.ob-panel a:hover,.ob-brief a:hover { text-decoration-thickness:2px }
+.ob-results,.ob-questions div { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,310px),1fr)); max-height:320px; overflow:auto }
+.ob-results a,.ob-questions a { padding:10px; font-size:.94em }
+.ob-panel table { width:100%; table-layout:fixed; border-collapse:collapse; font-size:clamp(13px,2vw,16px); overflow-wrap:anywhere }
+.ob-panel :is(td,th) { padding:10px 4px; text-align:center; border-bottom:1px solid var(--border); font-variant-numeric:tabular-nums }
+.ob-panel th:first-child { width:45%; text-align:left; font-weight:500 }
+.ob-panel :is(td,th):nth-child(2) { background:var(--soft); font-weight:bold }
+.ob-report p,.ob-note p,.ob-picture p,.ob-brief p { margin:8px 0 14px }
+.ob-report p,.ob-note { font-size:.94em }
+.ob-picture { display:flex; flex-wrap:wrap; gap:24px; align-items:center }
+.ob-picture div:last-child { flex:1 1 230px }
+.ob-picture strong { font-size:2em }
+.ob-grid { width:min(210px,100%); display:grid; gap:4px; grid-template-columns:repeat(10,1fr) }
+.ob-grid i { background:#bac6d0; aspect-ratio:1; border-radius:3px }
+.ob-grid .person { clip-path:polygon(34% 0,66% 0,70% 24%,60% 32%,90% 39%,90% 70%,74% 70%,70% 100%,54% 100%,50% 72%,46% 100%,30% 100%,26% 70%,10% 70%,10% 39%,40% 32%,30% 24%) }
+.ob-grid .filled { background:#12646a }
+.ob-note { border-left:3px solid #408d89; padding:0 12px; background:var(--soft); margin:12px 0 }
+.ob-note p { padding-bottom:12px }
+.ob-mark,.ob-second { outline:2px solid #248680; outline-offset:-2px }
+.ob-second { outline:2px dashed #ad781e }
+.hs-map .ob-mark,.hs-map .ob-second { outline:none; stroke:#152e55; stroke-width:3px }
+.hs-map .ob-second { stroke-dasharray:4 2 }
+.hs-sec h3 { scroll-margin-top:85px }
+.ob-brief { display:none }
+.ob-brief a { display:inline-block; padding:10px }
+@media screen {
+  .ob-simple .ob-brief { display:block }
+  .ob-simple .hs-sec:has(> .ob-brief):not(.ob-open) > :not(h2,.ob-brief) { display:none }
+}
+@media print { .ob-panel,.ob-note { display:none } }
