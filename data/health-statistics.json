@@ -89,6 +89,22 @@
   "pids_highcost_2026": {
    "label": "Philippine Institute for Development Studies. Hospital spending concentrated among chronic, high-cost patients in PH (press release, March 3, 2026; 2023 PhilHealth inpatient claims).",
    "url": "https://www.pids.gov.ph/details/news/press-releases/hospital-spending-concentrated-among-chronic-high-cost-patients-in-ph-pids"
+  },
+  "who_ghe_2023": {
+   "label": "World Health Organization. Global Health Estimates 2023: deaths by cause, age, sex, by country, 2000–2023 (GHE_FULL dataset), accessed December 14, 2026. Data acknowledged to the Republic of the Philippines.",
+   "url": "https://www.who.int/data/gho/data/themes/mortality-and-global-health-estimates/ghe-leading-causes-of-death"
+  },
+  "gbd_results_2023": {
+   "label": "Institute for Health Metrics and Evaluation (IHME). GBD Results tool, GBD 2023: chronic kidney disease deaths by cause, Philippines, all ages, both sexes, 1990–2023, accessed December 14, 2026. Free for non-commercial use with attribution.",
+   "url": "https://vizhub.healthdata.org/gbd-results/"
+  },
+  "pids_dp_2023_01": {
+   "label": "Tolin LA, Ulep VGT. Out-of-pocket spending for noncommunicable diseases, analysis of the 2018 National Health Expenditure Survey, in Pantig IMT, Tolin LA, Javier XC, Ulep VGT. Analysis of the National Health Expenditure Survey Round 1 and Design of Survey Protocol for NHES Round 2 (Phase 1). PIDS Discussion Paper Series No. 2023-01, February 2023.",
+   "url": "https://pidswebs.pids.gov.ph/CDN/document/pidsdps2301.pdf"
+  },
+  "psa_popcen_2024_age": {
+   "label": "Philippine Statistics Authority. 2024 Census of Population: household population by age group, sex, region, province and highly urbanized city (PSA OpenSTAT table 0201A6DPAG0), accessed December 14, 2026.",
+   "url": "https://openstat.psa.gov.ph/PXWeb/pxweb/en/DB/DB__1A__PO_2024/0201A6DPAG0.px/"
   }
  },
  "deaths": {
@@ -1312,5 +1328,251 @@
   "claims_m": 5.8,
   "top5_share": 20.1,
   "ncd_share": 65
+ },
+ "kidney_causes": {
+  "_note": "Dec 14 2026. PRDR shares via NKTI press (prdr_2025). GBD Results tool, PH all ages both sexes, cause ids 589 (CKD), 997+998 (diabetes type 1+2), 591 HTN, 592 GN, 593 other. WHO GHE cause 1270 kidney diseases, 1272 CKD due to diabetes, sex TOTAL, age TOTAL.",
+  "prdr": [
+   {
+    "name": "Hypertensive kidney disease",
+    "v": 33.07,
+    "tag": "driver"
+   },
+   {
+    "name": "Diabetic kidney disease",
+    "v": 30.04,
+    "tag": "driver"
+   },
+   {
+    "name": "Chronic glomerulonephritis",
+    "v": 12.2,
+    "tag": "kidney"
+   },
+   {
+    "name": "Other and unknown causes",
+    "v": 24.69
+   }
+  ],
+  "gbd_year": 2023,
+  "gbd_deaths": [
+   {
+    "name": "Diabetes (type 2 and type 1)",
+    "n": 14953,
+    "t2": 10553,
+    "t1": 4400,
+    "tag": "driver"
+   },
+   {
+    "name": "High blood pressure",
+    "n": 7478,
+    "tag": "driver"
+   },
+   {
+    "name": "Other and unspecified causes",
+    "n": 6456
+   },
+   {
+    "name": "Glomerulonephritis",
+    "n": 1354,
+    "tag": "kidney"
+   }
+  ],
+  "gbd_total": 30241,
+  "gbd_total_1990": 9032,
+  "gbd_asr": {
+   "1990": 32.1,
+   "2000": 34.1,
+   "2010": 41.3,
+   "2023": 37.4
+  },
+  "who_trend": [
+   [
+    2000,
+    15879
+   ],
+   [
+    2005,
+    20915
+   ],
+   [
+    2010,
+    24146
+   ],
+   [
+    2015,
+    26316
+   ],
+   [
+    2019,
+    27636
+   ],
+   [
+    2020,
+    29102
+   ],
+   [
+    2021,
+    35677
+   ],
+   [
+    2022,
+    31297
+   ],
+   [
+    2023,
+    31387
+   ]
+  ],
+  "who_rank_2023": 6,
+  "who_rank_2000": 6,
+  "who_rate_2023": 27.3,
+  "who_dm_ckd": {
+   "2000": 3619,
+   "2023": 12486
+  },
+  "who_neighbors_2023": [
+   [
+    "Hypertensive heart disease",
+    31911,
+    5
+   ],
+   [
+    "Diabetes mellitus",
+    31219,
+    7
+   ]
+  ]
+ },
+ "ncd_oop": {
+  "year": 2018,
+  "outpatient": 98,
+  "inpatient": 78,
+  "the_oop_share_2019": 48,
+  "ncd_share_the_2019": 30
+ },
+ "ages": {
+  "_note": "PSA 2024 POPCEN household population by age group (OpenSTAT 0201A6DPAG0). Old PSN regions: NIR provinces added back to VI (Negros Occidental, Bacolod) and VII (Negros Oriental, Siquijor); Sulu moved from IX (where the table lists it) to BARMM, as in the page's Table A populations.",
+  "source": "psa_popcen_2024_age",
+  "national": {
+   "hh": 112325293,
+   "age0_14": 29981880,
+   "age60": 11421881
+  },
+  "regions": [
+   {
+    "region": "NCR – National Capital Region",
+    "hh": 13898189,
+    "age0_14": 3260692,
+    "age60": 1403795
+   },
+   {
+    "region": "CAR – Cordillera Administrative Region",
+    "hh": 1802908,
+    "age0_14": 447605,
+    "age60": 193076
+   },
+   {
+    "region": "Region I – Ilocos Region",
+    "hh": 5334614,
+    "age0_14": 1263285,
+    "age60": 683212
+   },
+   {
+    "region": "Region II – Cagayan Valley",
+    "hh": 3769915,
+    "age0_14": 949282,
+    "age60": 440839
+   },
+   {
+    "region": "Region III – Central Luzon",
+    "hh": 12961539,
+    "age0_14": 3259111,
+    "age60": 1359903
+   },
+   {
+    "region": "Region IV-A – CALABARZON",
+    "hh": 16879655,
+    "age0_14": 4153716,
+    "age60": 1654198
+   },
+   {
+    "region": "MIMAROPA Region",
+    "hh": 3230190,
+    "age0_14": 956248,
+    "age60": 320982
+   },
+   {
+    "region": "Region V – Bicol Region",
+    "hh": 6054542,
+    "age0_14": 1799711,
+    "age60": 634478
+   },
+   {
+    "region": "Region VI – Western Visayas",
+    "hh": 8142093,
+    "age0_14": 2049313,
+    "age60": 999427
+   },
+   {
+    "region": "Region VII – Central Visayas",
+    "hh": 8193027,
+    "age0_14": 2144091,
+    "age60": 878942
+   },
+   {
+    "region": "Region VIII – Eastern Visayas",
+    "hh": 4610243,
+    "age0_14": 1314814,
+    "age60": 516059
+   },
+   {
+    "region": "Region IX – Zamboanga Peninsula",
+    "hh": 3926892,
+    "age0_14": 1163509,
+    "age60": 382184
+   },
+   {
+    "region": "Region X – Northern Mindanao",
+    "hh": 5166543,
+    "age0_14": 1521850,
+    "age60": 488124
+   },
+   {
+    "region": "Region XI – Davao Region",
+    "hh": 5365637,
+    "age0_14": 1427099,
+    "age60": 544199
+   },
+   {
+    "region": "Region XII – SOCCSKSARGEN",
+    "hh": 4454231,
+    "age0_14": 1299502,
+    "age60": 392605
+   },
+   {
+    "region": "Region XIII – Caraga",
+    "hh": 2855501,
+    "age0_14": 841476,
+    "age60": 289616
+   },
+   {
+    "region": "BARMM – Bangsamoro Autonomous Region",
+    "hh": 5679574,
+    "age0_14": 2130576,
+    "age60": 240242
+   }
+  ]
+ },
+ "center_types": {
+  "hd_total": 1302,
+  "philhealth_fdc": 1013,
+  "doh_only": 289,
+  "private": 1246,
+  "government": 56,
+  "ph_private": 971,
+  "ph_government": 42,
+  "pd_contracted": 58,
+  "kt_contracted": 30,
+  "as_of": "September 30, 2026",
+  "built": "December 7, 2026"
  }
 }

@@ -495,6 +495,58 @@ def build(d):
         picto([(1, "on"), (round(wf_total / ncr['total']) - 1, "")]))
     neg = wf["negros_note"]
 
+
+    # ---- children, older adults and nephrologists by region (PSA 2024 household population by age) ----
+    ag = d["ages"]
+    arows = []
+    for r, a in zip(wrows, ag["regions"]):
+        assert a["region"] == r["name"]
+        arows.append(dict(r, kids=a["age0_14"], kid_sh=round(100 * a["age0_14"] / a["hh"], 1),
+                          old_sh=round(100 * a["age60"] / a["hh"], 1), old=a["age60"],
+                          ppm=round(1e6 * r["peds"] / a["age0_14"], 1)))
+    agn = ag["national"]
+    nat_old = round(100 * agn["age60"] / agn["hh"], 1)
+    nat_kid = round(100 * agn["age0_14"] / agn["hh"], 1)
+    peds_in_ph = wf["totals"]["peds"] - wf["abroad"]["peds"]
+    nat_ppm = round(1e6 * peds_in_ph / agn["age0_14"], 1)
+    peds_unknown = wf["unspecified"]["peds"]
+    ppm_chart = bars(
+        [dict(r, tag=("ph" if r is arows[0] else ("zero" if r["peds"] == 0 else None))) for r in sorted(arows, key=lambda r: -r["ppm"])],
+        "ppm", lambda v: f"{v:g}", lambda r: esc(short(r["name"])),
+        lambda r: f'{r["peds"]} pediatric nephrologists · {r["kids"] / 1e6:,.2f} million children ({r["kid_sh"]:g}%)',
+        lambda r: f'{short(r["name"])}: {r["peds"]} pediatric nephrologists for {n(r["kids"])} children aged 0–14, {r["ppm"]:g} per million children',
+        "Pediatric nephrologists per million children aged 0 to 14, by region")
+    old_chart = bars(
+        [dict(r, tag=("region" if r["old_sh"] >= nat_old + 1 else None)) for r in sorted(arows, key=lambda r: -r["old_sh"])],
+        "old_sh", lambda v: f"{v:g}%", lambda r: esc(short(r["name"])),
+        lambda r: f'{r["pm"]:g} nephrologists per million people',
+        lambda r: f'{short(r["name"])}: {r["old_sh"]:g}% of people are 60 or older ({n(r["old"])}); {r["pm"]:g} nephrologists per million',
+        "Share of people aged 60 and older, by region, with nephrologists per million", top=14)
+    ages_table = table(
+        "Children, older adults and nephrologists by region (PSA 2024 household population by age; PSN 2026)",
+        ["Region", "Children 0–14", "Share 0–14", "Pediatric nephrologists", "Per million children", "Share 60+", "Nephrologists per million people"],
+        [[esc(r["name"]), n(r["kids"]), f'{r["kid_sh"]:g}%', r["peds"], f'{r["ppm"]:g}', f'{r["old_sh"]:g}%', f'{r["pm"]:g}'] for r in arows]
+        + [["<b>Philippines</b>", f'<b>{n(agn["age0_14"])}</b>', f'<b>{nat_kid:g}%</b>', f'<b>{peds_in_ph}</b>', f'<b>{nat_ppm:g}</b>', f'<b>{nat_old:g}%</b>', f'<b>{wf_nat_pm:g}</b>']])
+    oldest = sorted(arows, key=lambda r: -r["old_sh"])[0]
+    youngest = sorted(arows, key=lambda r: -r["kid_sh"])[0]
+    ncr_ppm = arows[0]["ppm"]
+    rest_kids = sum(r["kids"] for r in arows[1:]); rest_peds = sum(r["peds"] for r in arows[1:])
+    rest_ppm = round(1e6 * rest_peds / rest_kids, 1)
+    g_peds = story(f"{round(ncr_ppm / rest_ppm)}×",
+        f"as many pediatric nephrologists per million children in Metro Manila ({ncr_ppm:g}) as in the rest of the country ({rest_ppm:g})",
+        '<div class="hs-duo" aria-hidden="true"><span class="w"><i style="height:%.0f%%"></i><em>Rest of PH</em></span>'
+        '<span class="p"><i style="height:100%%"></i><em>NCR</em></span></div>' % (100 * rest_ppm / ncr_ppm))
+
+    # ---- what kind of dialysis centers (Kidney Care Finder, Dec 7 2026) ----
+    ct = d["center_types"]
+    ct_rows = [{"name": "Hemodialysis centers", "v": ct["hd_total"], "s": f'{n(ct["philhealth_fdc"])} PhilHealth-accredited freestanding clinics + {ct["doh_only"]} more licensed by the DOH', "tag": "ph"},
+               {"name": "Peritoneal dialysis (PD) providers", "v": ct["pd_contracted"], "s": "contracted for PhilHealth's PD benefit package (Z Benefit)", "tag": "kidney"},
+               {"name": "Kidney transplant centers", "v": ct["kt_contracted"], "s": "contracted for PhilHealth's kidney transplant package", "tag": "kidney"}]
+    ct_chart = bars(ct_rows, "v", n, lambda r: esc(r["name"]), lambda r: esc(r["s"]),
+        lambda r: f'{r["name"]}: {n(r["v"])} ({r["s"]})', "Kidney replacement therapy providers on the Kidney Care Finder, December 2026")
+    ct_priv = round(100 * ct["private"] / ct["hd_total"])
+    ct_hd_per_pd = round(ct["hd_total"] / ct["pd_contracted"])
+
     # ---- Dialysis access by province (Kidney Care Finder centers, 2024 census) ----
     pv = d["provinces"]
     prows = [dict(r, pm=round(1e6 * r["centers"] / r["pop"], 1)) for r in pv["rows"]]
@@ -552,7 +604,71 @@ def build(d):
       {pv_table}
       <p class="hs-srcrow">{src_finder} · {src_popcen_l} · Map: faeldon/philippines-json-maps (PSGC, MIT license)</p>
     </div>
+    <div class="hs-card" style="margin-top:16px">
+      <h3>What kind of kidney care is on the map</h3>
+      <p class="cap">Providers on the Kidney Care Finder, December 2026. Lists overlap: one hospital may appear in more than one row.</p>
+      {ct_chart}
+      <div class="hs-kpis" style="margin-top:12px">
+        <div class="hs-kpi k"><b>{ct_priv}%</b><span>of hemodialysis centers are privately owned ({n(ct['private'])} of {n(ct['hd_total'])}); {ct['government']} are government</span></div>
+        <div class="hs-kpi k"><b>{ct_hd_per_pd} to 1</b><span>hemodialysis centers for every PhilHealth-contracted peritoneal dialysis provider</span></div>
+      </div>
+      <p class="hs-srcrow">{src_finder}</p>
+      <p class="hs-note">PhilHealth's list covers freestanding clinics only; hospital-based dialysis units appear here only when the DOH licenses them as separate dialysis facilities, so a split of hospital versus freestanding units cannot be made reliably from open data. Peritoneal dialysis is done at home, so its number of providers is small by design; the low count still reflects how few patients start on PD in the Philippines.</p>
+    </div>
     <p class="hs-note">Read this as a map of supply, not of need. The list combines {n(pv["philhealth"])} PhilHealth-accredited freestanding dialysis clinics with {n(pv["doh_only"])} dialysis facilities licensed by the Department of Health (DOH) that are not on the PhilHealth list, some of them inside hospitals; a hospital unit that is not licensed separately may be missing. A center is counted once whatever its size, so a 40-machine unit and a 5-machine unit weigh the same: the number of machines and of patients per province is not published as open data. Patients also cross provincial lines, for example from Guimaras to Iloilo City or from Biliran to Leyte. In small provinces a single center moves the rate a lot (Mountain Province has {mtp["centers"]} centers for about {round(mtp["pop"], -4):,} people).</p>"""
+
+    # ---- causes of kidney failure and kidney deaths (Dec 14 2026): PRDR, GBD Results 2023, WHO GHE 2023
+    kc = d["kidney_causes"]
+    kc_prdr_chart = bars(
+        kc["prdr"], "v", lambda v: f"{v:.1f}%",
+        lambda r: esc(r["name"]), lambda r: "Share of registered dialysis patients",
+        lambda r: f'{r["name"]}: {r["v"]}% of patients in the Philippine Renal Disease Registry (as of March 2025)',
+        "Causes of kidney failure among Filipinos on dialysis, Philippine Renal Disease Registry, March 2025", top=40)
+    kc_gt = kc["gbd_total"]
+    kc_gbd_rows = [dict(r, p=round(100 * r["n"] / kc_gt, 1)) for r in kc["gbd_deaths"]]
+    kc_gbd_chart = bars(
+        kc_gbd_rows, "p", lambda v: f"{v:.0f}%",
+        lambda r: esc(r["name"]),
+        lambda r: f'{n(r["n"])} deaths' + (f' (type 2 {n(r["t2"])}, type 1 {n(r["t1"])})' if r.get("t2") else ""),
+        lambda r: f'{r["name"]}: {n(r["n"])} of {n(kc_gt)} chronic kidney disease deaths in {kc["gbd_year"]} ({r["p"]}%)',
+        f'Chronic kidney disease deaths by underlying cause, Philippines, {kc["gbd_year"]}, GBD estimate', top=60)
+    kc_tab = table(
+        "Causes of kidney failure on dialysis (registry) and of chronic kidney disease deaths (GBD 2023 estimate), Philippines",
+        ["Cause", "Dialysis patients, PRDR March 2025", "CKD deaths, GBD 2023"],
+        [["Diabetes", "30.04%", f'{kc_gbd_rows[0]["p"]}% ({n(kc_gbd_rows[0]["n"])})'],
+         ["High blood pressure", "33.07%", f'{kc_gbd_rows[1]["p"]}% ({n(kc_gbd_rows[1]["n"])})'],
+         ["Glomerulonephritis", "12.20%", f'{kc_gbd_rows[3]["p"]}% ({n(kc_gbd_rows[3]["n"])})'],
+         ["Other and unknown", "24.69%", f'{kc_gbd_rows[2]["p"]}% ({n(kc_gbd_rows[2]["n"])})']])
+    kc_trend_rows = [{"y": str(y), "v": v, "tag": "ph"} for y, v in kc["who_trend"]]
+    kc_trend_chart = bars(
+        kc_trend_rows, "v", n,
+        lambda r: r["y"], lambda r: ("COVID-19 year" if r["y"] == "2021" else ""),
+        lambda r: f'{r["y"]}: {n(r["v"])} deaths from kidney diseases (WHO estimate)',
+        "Deaths from kidney diseases in the Philippines, 2000 to 2023, WHO Global Health Estimates")
+    kc_trend_table = table(
+        "Deaths from kidney diseases, Philippines, WHO Global Health Estimates (all ages, both sexes)",
+        ["Year", "Deaths"], [[y, n(v)] for y, v in kc["who_trend"]])
+    kc_up = round(kc["who_trend"][-1][1] / kc["who_trend"][0][1], 1)
+    kc_dm_x = round(kc["who_dm_ckd"]["2023"] / kc["who_dm_ckd"]["2000"], 1)
+    kc_g_dm = story("About half",
+        f'Filipino deaths from chronic kidney disease are due to diabetes ({kc_gbd_rows[0]["p"]}%, GBD {kc["gbd_year"]} estimate)',
+        picto([(round(kc_gbd_rows[0]["p"] / 10), "on"), (10 - round(kc_gbd_rows[0]["p"] / 10), "")]))
+    kc_g_rank = story(f"{kc_up:g}×",
+        f'as many Filipinos died of kidney disease in 2023 as in 2000 ({n(kc["who_trend"][0][1])} to {n(kc["who_trend"][-1][1])}, WHO estimate)',
+        picto([(1, "lo"), (1, "on")]),
+        '<ul class="hs-legend sm"><li><span class="hs-sw l"></span>2000</li><li><span class="hs-sw k"></span>Added by 2023</li></ul>')
+    gr_up = round(100 * (prdr["pts2024"] - prdr["pts2023"]) / prdr["pts2023"], 1)
+    gr_rows = [{"name": "2023", "v": prdr["pts2023"], "tag": "ph"}, {"name": "2024", "v": prdr["pts2024"], "tag": "ph"}]
+    gr_chart = bars(gr_rows, "v", n, lambda r: r["name"], lambda r: "",
+        lambda r: f'{r["name"]}: {n(r["v"])} people on dialysis (Philippine Renal Disease Registry, via NKTI)',
+        "Filipinos on dialysis, 2023 and 2024")
+    hd_pt_years = round(hd["claims"] / 156, -3)
+    oop = d["ncd_oop"]
+    oop_rows = [{"name": "Outpatient care for NCDs", "v": oop["outpatient"], "s": "consultations, medicines, laboratory tests"},
+                {"name": "Hospital care for NCDs", "v": oop["inpatient"], "s": "confinement, after PhilHealth and other payers"}]
+    oop_chart = bars(oop_rows, "v", lambda v: f"{v}%", lambda r: esc(r["name"]), lambda r: esc(r["s"]),
+        lambda r: f'{r["name"]}: about {r["v"]}% paid by households from income or savings ({oop["year"]})',
+        "Share of noncommunicable disease spending paid by households, 2018", top=100)
     layers_html = layers(hd_amount_share, hd_claim_share, gu["rank"], ph_row, w_row,
                          ncr, barmm, len(pv_none), pv_none_pop, d["checked"])
     layers_css = LAYERS_CSS
@@ -587,6 +703,16 @@ def build(d):
         "dm_rank": dm_row["rank"], "dm_pct": dm_row["p2025"], "idf_people": f'{idf["people"] / 1e6:,.1f} million',
         "lp_n": n(lp["a2059"]["n"]), "fnri23": dmd["trend"][-1]["high"],
         "prdr_pts": n(prdr["pts2024"]), "prdr_pts23": n(prdr["pts2023"]),
+        "src_ghe": src_named(d, "who_ghe_2023", "WHO Global Health Estimates 2023"),
+        "src_gbdtool": src_named(d, "gbd_results_2023", "IHME GBD Results tool, GBD 2023"),
+        "src_pids_oop": src_named(d, "pids_dp_2023_01", "Tolin and Ulep, PIDS DP 2023-01 (2018 NHES)"),
+        "kc_gbd_total": n(kc_gt), "ncd_oop": oop, "kc_gbd_1990": n(kc["gbd_total_1990"]), "kc_asr_90": kc["gbd_asr"]["1990"], "kc_asr_10": kc["gbd_asr"]["2010"], "kc_asr_23": kc["gbd_asr"]["2023"],
+        "kc_who_23": n(kc["who_trend"][-1][1]), "kc_who_00": n(kc["who_trend"][0][1]),
+        "kc_dm00": n(kc["who_dm_ckd"]["2000"]), "kc_dm23": n(kc["who_dm_ckd"]["2023"]),
+        "kc_gdm": kc_gbd_rows[0], "kc_ghtn": kc_gbd_rows[1],
+        "hd_pt_years": n(int(hd_pt_years)), "hd_claims_m": f'{hd["claims"] / 1e6:,.1f} million',
+        "src_age": src_named(d, "psa_popcen_2024_age", "PSA 2024 Census, household population by age"),
+        "ct": ct, "ct_priv": ct_priv, "ct_hd_per_pd": ct_hd_per_pd, "peds_unknown": peds_unknown, "kids_m": f'{agn["age0_14"] / 1e6:,.1f} million', "old_m": f'{agn["age60"] / 1e6:,.1f} million', "oldest_sh": oldest["old_sh"], "oldest_name": esc(short(oldest["name"])), "youngest_kid": [r for r in arows if r["name"].startswith("BARMM")][0]["kid_sh"],
         "gloss_html": glossary_html(), "refs_html": refs_html(d), "rail_js": rail_js(),
         "src_gbdres": src_link(d, "gbd_kidney_resource").replace(">Source: Duncan, B<", ">Source: Duncan, Thomé &amp; Vos, 2024<"), "src_crvs": src_link(d, "psa_cod_crvs_2025"),
         "src_isn": src_link(d, "isn_gkha_osea_2023").replace(">Source: Francis, A<", ">Source: ISN Global Kidney Health Atlas 2023 (Francis et al., 2024)<"),
@@ -994,7 +1120,7 @@ TEMPLATE = r"""<!DOCTYPE html>
     <p class="hs-note">GBD figures are modeled estimates with uncertainty ranges, age-standardized so that countries with older or younger populations can be compared; they will not match the Philippine Statistics Authority's registered death counts above. A low number treated for kidney failure means, in the main, that many Filipinos with kidney failure never start dialysis or are not counted, not that kidney failure is rare. The atlas figures come from national registries and surveys reported to the International Society of Nephrology (ISN), and the world value is the median across countries.</p>
   </section>
 
-  <div class="hs-level" id="level-ph"><span class="hs-lnum" aria-hidden="true">2</span><div><p class="hs-lt">Philippines</p><p class="hs-ls">The national picture: deaths, PhilHealth claims, diabetes, risk factors and spending</p></div></div>
+  <div class="hs-level" id="level-ph"><span class="hs-lnum" aria-hidden="true">2</span><div><p class="hs-lt">Philippines</p><p class="hs-ls">The national picture: causes of kidney failure, deaths, PhilHealth claims, diabetes, risk factors and spending</p></div></div>
 
   <section class="hs-sec" id="kidney" aria-labelledby="h-kidney">
     <h2 id="h-kidney">Kidney disease at a glance</h2>
@@ -1007,6 +1133,51 @@ TEMPLATE = r"""<!DOCTYPE html>
       <div class="hs-kpi d"><b>{dm_deaths}</b><span>deaths from diabetes, plus {htn_deaths} from hypertensive diseases, the main causes of kidney failure</span></div>
     </div>
     <p class="hs-note">The kidney death count adds two Philippine Statistics Authority (PSA) groups: "other diseases of the genitourinary system" (ICD-10 N17–N98, rank 10, {gu_deaths} deaths), which holds acute and chronic kidney failure (N17–N19) along with other urinary and genital diseases, and "glomerular and renal tubulo-interstitial diseases" (N00–N15, rank 31, {glom_deaths} deaths). Many people with kidney failure are recorded under diabetes or hypertension instead, so the true kidney toll is larger. Chronic kidney disease stage 5 was also PhilHealth's 10th most common medical case ({ckd5_claims} claims, {ckd5_amount}).</p>
+  </section>
+
+  <section class="hs-sec" id="causes" aria-labelledby="h-causes">
+    <h2 id="h-causes">Why kidneys fail, and how fast dialysis is growing</h2>
+    <p class="sub">High blood pressure and diabetes cause about 6 in 10 cases of kidney failure among Filipinos on dialysis. Deaths from kidney disease have doubled since 2000, and the number of people on dialysis grew by about a fifth in a single year.</p>
+    <div class="hs-stories">{kc_g_rank}{kc_g_dm}</div>
+    <div class="hs-kpis">
+      <div class="hs-kpi k"><b>#{kc[who_rank_2023]}</b><span>cause of death in 2023: {kc_who_23} deaths from kidney diseases, between hypertensive heart disease (#5) and diabetes (#7), WHO estimate</span></div>
+      <div class="hs-kpi d"><b>{kc_dm_x}×</b><span>more deaths from chronic kidney disease due to diabetes than in 2000 ({kc_dm00} to {kc_dm23})</span></div>
+      <div class="hs-kpi k"><b>+{gr_up}%</b><span>people on dialysis in one year: {prdr_pts23} in 2023 to {prdr_pts} in 2024</span></div>
+      <div class="hs-kpi k"><b>{hd_claims_m}</b><span>hemodialysis sessions paid by PhilHealth in 2025</span></div>
+    </div>
+    <div class="hs-grid2">
+      <div class="hs-card">
+        <h3>Why Filipinos on dialysis lost their kidneys</h3>
+        <p class="cap">Primary kidney disease of patients in the Philippine Renal Disease Registry, as of March 2025</p>
+        <ul class="hs-legend"><li><span class="hs-sw d"></span>Kidney risk (blood pressure, diabetes)</li><li><span class="hs-sw k"></span>Kidney disease</li></ul>
+        {kc_prdr_chart}
+        {src_prdr}
+      </div>
+      <div class="hs-card">
+        <h3>What causes kidney disease deaths</h3>
+        <p class="cap">Chronic kidney disease deaths by underlying cause, all ages, {kc[gbd_year]} ({kc_gbd_total} deaths, modeled estimate)</p>
+        <ul class="hs-legend"><li><span class="hs-sw d"></span>Kidney risk</li><li><span class="hs-sw k"></span>Kidney disease</li><li><span class="hs-sw"></span>Other</li></ul>
+        {kc_gbd_chart}
+        {src_gbdtool}
+      </div>
+    </div>
+    {kc_tab}
+    <p class="hs-note">The two lists answer different questions. The registry counts people who reached dialysis, and there hypertension edges out diabetes ({prdr[htn]}% to {prdr[dn]}%). The Global Burden of Disease (GBD) model counts everyone who dies of chronic kidney disease, most of whom never start dialysis, and there diabetes leads ({kc_gdm[p]}% to {kc_ghtn[p]}%). People with diabetic kidney disease often die of heart disease or infection before or soon after kidney failure, and in many patients both conditions are present, so the label on the form depends on who fills it in.</p>
+    <div class="hs-card" style="margin-top:16px">
+      <h3>Deaths from kidney diseases, 2000 to 2023</h3>
+      <p class="cap">All ages, both sexes, WHO modeled estimates. Kidney diseases ranked #{kc[who_rank_2000]} among causes of death in 2000 and #{kc[who_rank_2023]} in 2023.</p>
+      {kc_trend_chart}
+      {kc_trend_table}
+      {src_ghe}
+      <p class="hs-note">Counts rise partly because the population grew and aged. The GBD age-standardized death rate, which removes that effect, went from {kc_asr_90} per 100,000 in 1990 to {kc_asr_10} in 2010 and {kc_asr_23} in 2023: still higher than in 1990, but no longer climbing. GBD counts {kc_gbd_1990} chronic kidney disease deaths in 1990 and {kc_gbd_total} in {kc[gbd_year]}. These modeled estimates are higher than the Philippine Statistics Authority's registered count above, which assigns many kidney deaths to diabetes or hypertension.</p>
+    </div>
+    <div class="hs-card hs-prelim-card" style="margin-top:16px">
+      <h3>Dialysis is growing fast <span class="hs-prelim">Preliminary</span></h3>
+      <p class="cap">People on dialysis, Philippine Renal Disease Registry, as reported by the National Kidney and Transplant Institute (NKTI) in 2025. The full registry report is not published; figures may change.</p>
+      {gr_chart}
+      {src_prdr}
+      <p class="hs-note">PhilHealth paid {hd_claims} hemodialysis sessions in 2025. At 3 sessions a week all year (156), that would cover about {hd_pt_years} people, fewer than the registry count. Many patients start, stop, transfer, dialyze twice a week or pay some sessions themselves, so the two numbers measure different things; neither one is the number of Filipinos who need dialysis.</p>
+    </div>
   </section>
 
   <section class="hs-sec" id="deaths" aria-labelledby="h-deaths">
@@ -1168,11 +1339,18 @@ TEMPLATE = r"""<!DOCTYPE html>
       {src_pids_hd}
       <p class="hs-note">PhilHealth raised the case rate by about 2.4 times, but most of the increase went into higher charges, so the average amount patients paid fell only modestly. The charge and the amount paid come from the paper's own definitions; do not subtract one from the other. Hemodialysis took about {ph_hd[payout_share]}% of PhilHealth benefit payouts by 2025.</p>
     </div>
+    <div class="hs-card" style="margin-top:16px">
+      <h3>Who pays for noncommunicable disease care</h3>
+      <p class="cap">Share of spending on noncommunicable diseases (NCDs) paid by households from their own income or savings, 2018 National Health Expenditure Survey</p>
+      {oop_chart}
+      {src_pids_oop}
+      <p class="hs-note">In 2018, families paid about {ncd_oop[outpatient]}% of outpatient spending on noncommunicable diseases, which is where most care for chronic kidney disease, diabetes and high blood pressure happens. Even for hospital care, households paid about {ncd_oop[inpatient]}%. These shares come from a household survey and predate PhilHealth's 2024–25 benefit increases, so treat them as a baseline, not today's figure.</p>
+    </div>
     <p class="hs-note">Spending is concentrated: in {hc[year]}, the costliest 5% of PhilHealth inpatients accounted for {hc[top5_share]}% of inpatient reimbursements, and nearly {hc[ncd_share]}% of those high-cost cases were linked to noncommunicable diseases ({hc[claims_m]} million claims; {src_pids_hc}).</p>
     <p class="hs-note">Out-of-pocket payments are money families pay at the point of care: pharmacy bills, laboratory fees and the part of a hospital or dialysis bill that PhilHealth and other schemes do not cover. At 41%, the Philippine share is still about twice the 15–20% range that the WHO has linked to few families facing catastrophic health costs.</p>
   </section>
 
-  <div class="hs-level" id="level-regions"><span class="hs-lnum" aria-hidden="true">3</span><div><p class="hs-lt">Philippine regions</p><p class="hs-ls">How kidney care is spread across the 17 regions</p></div></div>
+  <div class="hs-level" id="level-regions"><span class="hs-lnum" aria-hidden="true">3</span><div><p class="hs-lt">Philippine regions</p><p class="hs-ls">How kidney care is spread across the 17 regions, for children and older adults</p></div></div>
 
   <section class="hs-sec" id="nephrologists" aria-labelledby="h-neph">
     <h2 id="h-neph">Nephrologists by region</h2>
@@ -1192,6 +1370,34 @@ TEMPLATE = r"""<!DOCTYPE html>
       <p class="hs-srcrow">{src_psn} · {src_popcen}</p>
     </div>
     <p class="hs-note">These rates are a floor. {wf_unknown} nephrologists ({wf_unknown_pct}%) have no region on the PSN list, and {wf_abroad} practice abroad. The counts are from 2026 and the population from the 2024 census, the latest official count; with growth of about 0.8% a year the rates would be roughly 1.6% lower against a 2026 population. The PSN list uses the older regions, so the 2024 population of the Negros Island Region was added back to Western Visayas ({neg_vi}, Negros Occidental with Bacolod) and Central Visayas ({neg_vii}, Negros Oriental and Siquijor), using the 2024 census counts for those provinces. A doctor may also serve patients in a neighboring region.</p>
+  </section>
+
+  <section class="hs-sec" id="ages" aria-labelledby="h-ages">
+    <h2 id="h-ages">Children, older adults and kidney specialists</h2>
+    <p class="sub">Kidney care needs follow age: children need pediatric nephrologists, and kidney failure rises steeply after 60. The 2024 census shows where the children and the older adults live, and the specialists are not spread the same way.</p>
+    <div class="hs-stories">{g_peds}</div>
+    <div class="hs-kpis">
+      <div class="hs-kpi"><b>{nat_ppm}</b><span>pediatric nephrologists per million children aged 0–14 ({peds_in_ph} for {kids_m} children)</span></div>
+      <div class="hs-kpi k"><b>0</b><span>pediatric nephrologists listed in Caraga and BARMM, where {youngest_kid}% of BARMM's people are children</span></div>
+      <div class="hs-kpi d"><b>{oldest_sh}%</b><span>of people in {oldest_name} are 60 or older, the oldest region; the national share is {nat_old}%</span></div>
+      <div class="hs-kpi"><b>{old_m}</b><span>Filipinos aged 60 and older in 2024, the age group with the most chronic kidney disease</span></div>
+    </div>
+    <div class="hs-grid2">
+      <div class="hs-card">
+        <h3>Pediatric nephrologists per million children</h3>
+        <p class="cap">Children aged 0–14, 2024 census household population; PSN 2026</p>
+        {ppm_chart}
+      </div>
+      <div class="hs-card">
+        <h3>Where the older adults are</h3>
+        <p class="cap">Share of people aged 60 and older, 2024; the line below each region gives nephrologists per million people</p>
+        <ul class="hs-legend"><li><span class="hs-sw r"></span>At least 1 point above the national {nat_old}%</li><li><span class="hs-sw"></span>Other regions</li></ul>
+        {old_chart}
+      </div>
+    </div>
+    {ages_table}
+    <p class="hs-srcrow">{src_psn} · {src_age}</p>
+    <p class="hs-note">The age shares are from the census household population, which leaves out people living in institutions such as barracks and prisons; that changes the shares by a fraction of a point. As in the chart above, the Negros Island Region is split back into Western and Central Visayas, and Sulu is counted in BARMM. {peds_unknown} pediatric nephrologists have no region on the PSN list, so the regional rates are a floor. Where there is no pediatric nephrologist, children with kidney disease are cared for by adult nephrologists or pediatricians, or their families travel to another region.</p>
   </section>
 
   <div class="hs-level" id="level-provinces"><span class="hs-lnum" aria-hidden="true">4</span><div><p class="hs-lt">Provinces</p><p class="hs-ls">Dialysis access province by province</p></div></div>
