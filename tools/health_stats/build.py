@@ -400,17 +400,17 @@ TEMPLATE = r"""<!DOCTYPE html>
 <!-- /rc-theme-boot -->
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Health Statistics: the Philippine numbers behind kidney care · Renal Care Matters</title>
+<title>Kidney Health Observatory: Philippine health statistics for kidney care · Renal Care Matters</title>
 <meta name="description" content="{desc_e}">
 <link rel="canonical" href="{URL}">
 <meta property="og:type" content="website">
-<meta property="og:title" content="Health Statistics: the Philippine numbers behind kidney care">
+<meta property="og:title" content="Kidney Health Observatory: Philippine health statistics for kidney care">
 <meta property="og:description" content="{desc_e}">
 <meta property="og:url" content="{URL}">
 <meta property="og:image" content="{OG}">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="Renal Care Matters Health Statistics: hemodialysis is the largest PhilHealth payout and kidney failure is among the top 10 causes of death.">
+<meta property="og:image:alt" content="Renal Care Matters Kidney Health Observatory: hemodialysis is the largest PhilHealth payout and kidney failure is among the top 10 causes of death.">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:image" content="{OG}">
 <link rel="icon" type="image/x-icon" href="/brand/care-loop-v2/master/favicon.ico">
@@ -419,7 +419,7 @@ TEMPLATE = r"""<!DOCTYPE html>
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&amp;family=Inter:wght@500;600;700;800&amp;display=swap" onload="this.onload=null;this.rel='stylesheet'">
 <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&amp;family=Inter:wght@500;600;700;800&amp;display=swap"></noscript>
-<script type="application/ld+json">{{"@context":"https://schema.org","@type":"WebPage","name":"Health Statistics","url":"{URL}","description":"{desc_e}","publisher":{{"@type":"Organization","name":"Renal Care Matters","url":"https://renalcarematters.com/","logo":"https://renalcarematters.com/brand/care-loop-v2/master/rcm-icon-512.png"}}}}</script>
+<script type="application/ld+json">{{"@context":"https://schema.org","@type":"WebPage","name":"Kidney Health Observatory","url":"{URL}","description":"{desc_e}","publisher":{{"@type":"Organization","name":"Renal Care Matters","url":"https://renalcarematters.com/","logo":"https://renalcarematters.com/brand/care-loop-v2/master/rcm-icon-512.png"}}}}</script>
 <style>
   :root {{ --navy:#1F3864; --teal:#1A6B72; --gold:#d4af4f; --bg:#f4f6f9; --card:#fff; --text:#1e2a38; --text-mid:#3d4a5c; --muted:#5b6678; --border:#dde3ec; --soft:#eef2f7;
     --bar:#8a97ab; --bar-k:#1a6b72; --bar-d:#b45309; --bar-r:#7c4dbd; --track:#eef2f7; }}
@@ -596,7 +596,7 @@ TEMPLATE = r"""<!DOCTYPE html>
 <section class="hs-hero" aria-labelledby="hs-title">
   <div class="hs-hero-in">
     <div>
-      <span class="hs-eyebrow">Explore · Health Statistics</span>
+      <span class="hs-eyebrow">Explore · Kidney Health Observatory</span>
       <h1 id="hs-title">The numbers behind <em>kidney care</em></h1>
       <p class="hs-lead hero-tagline">What Filipinos die of, what PhilHealth pays for, how many adults have high blood pressure or diabetes, and who pays for care. Official Philippine and World Health Organization (WHO) figures, with the kidney story pulled out.</p>
       <div class="rcm-share-slot" aria-hidden="true"></div><style id="rcm-share-slot-css">.rcm-share-slot:empty{{display:block;margin:12px 0 0;height:34px}}@media (max-width:420px){{.rcm-share-slot:empty{{height:74px}}}}@media (max-width:480px) and (hover:none){{.rcm-share-slot:empty{{height:74px}}}}.rcm-share+.rcm-share-slot:empty{{display:none}}@media print{{.rcm-share-slot:empty{{display:none}}}}</style>
