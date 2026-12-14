@@ -1,0 +1,505 @@
+#!/usr/bin/env python3
+"""Build /health-statistics (health-statistics.html) from data/health-statistics.json.
+
+Health Statistics landing page under the Explore menu (Dr. Rivero, Dec 14 2026): Philippine numbers behind
+kidney care, from PSA causes of death, PhilHealth claims, WHO Global Health Observatory estimates and the
+Philippine National Health Accounts.
+
+    python3 tools/health_stats/build.py            # write health-statistics.html
+    python3 tools/health_stats/build.py --check    # exit 1 if the page is stale
+
+After building for the first time, run patch_theme_modes.py and patch_site_nav.py --page health-statistics.html.
+The theme bootstrap block and the site-nav script tag already in the page are kept as they are on rebuilds.
+"""
+import argparse
+import html
+import json
+import re
+import sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[2]
+DATA = ROOT / "data" / "health-statistics.json"
+OUT = ROOT / "health-statistics.html"
+URL = "https://renalcarematters.com/health-statistics"
+OG = "https://renalcarematters.com/images/og/health-statistics.jpg"
+
+esc = html.escape
+
+
+def n(v):
+    return f"{v:,}"
+
+
+def peso_b(v):
+    return f"₱{v / 1e9:,.1f} billion"
+
+
+def pct(a, b, d=1):
+    return round(100 * a / b, d)
+
+
+def src_link(d, key, text="Source"):
+    s = d["sources"][key]
+    return f'<a class="hs-src" href="{esc(s["url"])}" rel="noopener" target="_blank">{text}: {esc(s["label"].split(".")[0])}</a>'
+
+
+TAGS = {
+    "kidney": '<span class="hs-tag hs-tag-k">Kidney</span>',
+    "driver": '<span class="hs-tag hs-tag-d">Kidney risk</span>',
+}
+
+
+def bars(rows, value_key, fmt, label_fn, sub_fn, tip_fn, aria):
+    top = max(r[value_key] for r in rows)
+    out = [f'<div class="hs-bars" role="list" aria-label="{esc(aria)}">']
+    for r in rows:
+        w = max(1.5, 100 * r[value_key] / top)
+        tag = r.get("tag")
+        cls = f" is-{tag}" if tag else ""
+        out.append(
+            f'<div class="hs-row{cls}" role="listitem" tabindex="0" data-tip="{esc(tip_fn(r))}">'
+            f'<div class="hs-lab"><span class="hs-name">{label_fn(r)}{TAGS.get(tag, "")}</span>'
+            f'<span class="hs-sub">{sub_fn(r)}</span></div>'
+            f'<div class="hs-track"><span class="hs-bar" style="width:{w:.1f}%"></span>'
+            f'<span class="hs-val">{fmt(r[value_key])}</span></div></div>')
+    out.append("</div>")
+    return "\n".join(out)
+
+
+def table(caption, head, body):
+    th = "".join(f"<th scope=\"col\">{h}</th>" for h in head)
+    trs = "".join("<tr>" + "".join(f"<td>{c}</td>" for c in row) + "</tr>" for row in body)
+    return (f'<details class="hs-table"><summary>Show as a table</summary><div class="hs-tw"><table>'
+            f'<caption>{caption}</caption><thead><tr>{th}</tr></thead><tbody>{trs}</tbody></table></div></details>')
+
+
+def build(d):
+    de, ph, rk, ec = d["deaths"], d["philhealth"], d["risk"], d["economics"]
+    hd = ph["procedures"][0]
+    hd_amount_share = pct(hd["amount"], ph["paid"])
+    hd_claim_share = pct(hd["claims"], ph["claims"])
+    ckd5 = [r for r in ph["medical"] if r["code"] == "N18.5"][0]
+    gu = de["rows"][9]
+    glom = de["glomerular"]
+    kid_deaths = gu["y2025"] + glom["y2025"]
+    kid_share = pct(kid_deaths, de["total_2025"])
+    hd_next = sorted(ph["procedures"][1:], key=lambda r: -r["amount"])[0]
+    hd_ratio = round(hd["amount"] / hd_next["amount"])
+    ht = rk["hypertension"]
+    kidney_cluster = pct(de["rows"][4]["y2025"] + de["rows"][5]["y2025"] + gu["y2025"], de["total_2025"])
+
+    # ---- charts
+    deaths_chart = bars(
+        de["rows"], "y2025", n,
+        lambda r: f'{r["rank"]}. {esc(r["cause"])}',
+        lambda r: f'{r["p2025"]}% of deaths · ICD-10 {r["icd"]}',
+        lambda r: f'{r["cause"]}: {n(r["y2025"])} deaths in 2025 ({r["p2025"]}%), {n(r["y2024"])} in 2024',
+        "Top 10 causes of death in the Philippines, 2025")
+    deaths_table = table(
+        "Top 10 causes of death, Philippines, 2025 (provisional) and 2024",
+        ["Rank", "Cause (ICD-10)", "Deaths 2025", "Share 2025", "Deaths 2024"],
+        [[r["rank"], f'{esc(r["cause"])} ({r["icd"]})', n(r["y2025"]), f'{r["p2025"]}%', n(r["y2024"])]
+         for r in de["rows"]] + [[glom["rank"], f'{esc(glom["cause"])} ({glom["icd"]})', n(glom["y2025"]),
+                                  f'{glom["p2025"]}%', n(glom["y2024"])]])
+
+    med_chart = bars(
+        ph["medical"], "claims", n,
+        lambda r: esc(r["name"]),
+        lambda r: f'ICD-10 {r["code"]} · {peso_b(r["amount"])} paid',
+        lambda r: f'{r["name"]}: {n(r["claims"])} claims, {peso_b(r["amount"])} paid in 2025',
+        "PhilHealth top 10 medical cases by number of claims, 2025")
+    proc_chart = bars(
+        ph["procedures"], "claims", n,
+        lambda r: esc(r["name"]),
+        lambda r: f'{"RVS " + r["code"] if r["code"][0].isdigit() else r["code"]} · {peso_b(r["amount"])} paid',
+        lambda r: f'{r["name"]}: {n(r["claims"])} claims, {peso_b(r["amount"])} paid in 2025',
+        "PhilHealth top 10 procedures and packages by number of claims, 2025")
+    money_rows = sorted(ph["procedures"], key=lambda r: -r["amount"])
+    money_chart = bars(
+        money_rows, "amount", lambda v: f"₱{v / 1e9:,.1f}B",
+        lambda r: esc(r["name"]),
+        lambda r: f'{n(r["claims"])} claims',
+        lambda r: f'{r["name"]}: {peso_b(r["amount"])} for {n(r["claims"])} claims in 2025',
+        "Amount PhilHealth paid for its top 10 procedures and packages, 2025")
+    ph_table = table(
+        "PhilHealth top 10 medical cases and top 10 procedures by number of claims, 2025",
+        ["Group", "Case or procedure", "Code", "Claims", "Amount paid"],
+        [["Medical case", esc(r["name"]), r["code"], n(r["claims"]), f'₱{n(r["amount"])}'] for r in ph["medical"]] +
+        [["Procedure", esc(r["name"]), r["code"], n(r["claims"]), f'₱{n(r["amount"])}'] for r in ph["procedures"]])
+
+    cascade = [("Have high blood pressure", ht["prevalence"], "of adults aged 30–79"),
+               ("Know they have it", ht["diagnosed"], "of those with high blood pressure"),
+               ("Take treatment", ht["treated"], "of those with high blood pressure"),
+               ("Have it under control", ht["controlled"], "of those with high blood pressure")]
+    casc_html = "".join(
+        f'<div class="hs-casc-step{" is-last" if i == 3 else ""}"><span class="hs-casc-n">{v}%</span>'
+        f'<span class="hs-casc-l">{esc(l)}</span><span class="hs-casc-s">{esc(s)}</span>'
+        f'<span class="hs-casc-bar"><i style="width:{v}%"></i></span></div>'
+        for i, (l, v, s) in enumerate(cascade))
+
+    fin = ec["financing"]
+    fin_bar = "".join(f'<span class="hs-fin-seg hs-fin-{i}" style="width:{f["share"]}%" '
+                      f'title="{esc(f["name"])}: {f["share"]}%"></span>' for i, f in enumerate(fin))
+    fin_leg = "".join(f'<li><span class="hs-sw hs-fin-{i}" aria-hidden="true"></span><b>{f["share"]}%</b> '
+                      f'{esc(f["name"])}</li>' for i, f in enumerate(fin))
+
+    srcs = "".join(f'<li><a href="{esc(s["url"])}" rel="noopener" target="_blank">{esc(s["label"])}</a></li>'
+                   for s in d["sources"].values())
+
+    desc = (f"Philippine health statistics for kidney care: leading causes of death, PhilHealth's top claims "
+            f"(hemodialysis is {hd_amount_share}% of benefit payments), blood pressure and diabetes care gaps, "
+            f"and health spending.")
+
+    return TEMPLATE.format(**{**locals(), **{
+        "URL": URL, "OG": OG, "checked": d["checked"], "desc_e": esc(desc),
+        "hd_claims": n(hd["claims"]), "hd_amount": peso_b(hd["amount"]), "paid": peso_b(ph["paid"]),
+        "claims_total": n(ph["claims"]), "benef": f'{ph["beneficiaries"] / 1e6:,.1f} million',
+        "ckd5_claims": n(ckd5["claims"]), "ckd5_amount": peso_b(ckd5["amount"]),
+        "gu_deaths": n(gu["y2025"]), "gu_pct": gu["p2025"], "glom_deaths": n(glom["y2025"]),
+        "kid_deaths": n(kid_deaths), "total_deaths": n(de["total_2025"]),
+        "dm_deaths": n(de["rows"][4]["y2025"]), "htn_deaths": n(de["rows"][5]["y2025"]),
+        "hd_next_name": esc(hd_next["name"].lower()), "hd_next_amount": peso_b(hd_next["amount"]),
+        "dm": rk["diabetes"], "ob": rk["obesity"], "tb": rk["tobacco"], "ncd": rk["ncd_premature"],
+        "doc": rk["doctors"], "pc": n(ec["per_capita"]), "pc24": n(ec["per_capita_2024"]),
+        "src_deaths": src_link(d, "psa_cod_2025"), "src_ph": src_link(d, "philhealth_snc_2025"),
+        "src_who": src_link(d, "who_gho"), "src_pnha": src_link(d, "psa_pnha_2025"),
+    }})
+
+
+TEMPLATE = r"""<!DOCTYPE html>
+<html lang="en">
+<head>
+<!-- rc-theme-boot -->
+<!-- /rc-theme-boot -->
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Health Statistics: the Philippine numbers behind kidney care · Renal Care Matters</title>
+<meta name="description" content="{desc_e}">
+<link rel="canonical" href="{URL}">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Health Statistics: the Philippine numbers behind kidney care">
+<meta property="og:description" content="{desc_e}">
+<meta property="og:url" content="{URL}">
+<meta property="og:image" content="{OG}">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Renal Care Matters Health Statistics: hemodialysis is the largest PhilHealth payout and kidney failure is among the top 10 causes of death.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="{OG}">
+<link rel="icon" type="image/x-icon" href="/brand/care-loop-v2/master/favicon.ico">
+<link rel="icon" type="image/svg+xml" href="/brand/care-loop-v2/favicon.svg">
+<link rel="apple-touch-icon" sizes="180x180" href="/brand/care-loop-v2/master/rcm-icon-180.png">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&amp;family=Inter:wght@500;600;700;800&amp;display=swap" onload="this.onload=null;this.rel='stylesheet'">
+<noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&amp;family=Inter:wght@500;600;700;800&amp;display=swap"></noscript>
+<script type="application/ld+json">{{"@context":"https://schema.org","@type":"WebPage","name":"Health Statistics","url":"{URL}","description":"{desc_e}","publisher":{{"@type":"Organization","name":"Renal Care Matters","url":"https://renalcarematters.com/","logo":"https://renalcarematters.com/brand/care-loop-v2/master/rcm-icon-512.png"}}}}</script>
+<style>
+  :root {{ --navy:#1F3864; --teal:#1A6B72; --gold:#d4af4f; --bg:#f4f6f9; --card:#fff; --text:#1e2a38; --text-mid:#3d4a5c; --muted:#5b6678; --border:#dde3ec; --soft:#eef2f7;
+    --bar:#8a97ab; --bar-k:#1a6b72; --bar-d:#b45309; --track:#eef2f7; }}
+  html[data-theme="dark"] {{ --bg:#0f1520; --card:#172235; --text:#e6ebf2; --text-mid:#c3cbd8; --muted:#9ba6b8; --border:#2c3a52; --soft:#1d2a40; --teal:#4fb3b8;
+    --bar:#6b7a90; --bar-k:#4fb3b8; --bar-d:#f0a24a; --track:#1d2a40; }}
+  * {{ box-sizing:border-box; }}
+  body {{ margin:0; background:var(--bg); color:var(--text); font:400 16px/1.6 Manrope, Inter, system-ui, -apple-system, "Segoe UI", sans-serif; }}
+  a {{ color:var(--teal); }}
+  .site-header {{ background:#1F3864; padding:0 24px; display:flex; align-items:center; justify-content:center; gap:22px; height:56px; position:sticky; top:0; z-index:100; box-shadow:0 2px 8px rgba(0,0,0,.2); }}
+  .site-header .brand, .header-nav a {{ color:rgba(255,255,255,.75); text-decoration:none; font:600 .78rem/1 Inter, system-ui, sans-serif; letter-spacing:.06em; text-transform:uppercase; white-space:nowrap; }}
+  .header-nav {{ display:flex; gap:22px; align-items:center; min-width:0; overflow-x:auto; scrollbar-width:none; }}
+
+  /* Hero */
+  .hs-hero {{ background:linear-gradient(135deg,#132748 0%,#1F3864 55%,#16525a 100%); color:#fff; padding:44px var(--rc-edge,20px) 40px; }}
+  .hs-hero-in {{ display:grid; grid-template-columns:minmax(0,1.25fr) minmax(280px,.85fr); gap:36px; align-items:center; max-width:1180px; }}
+  .hs-eyebrow {{ display:inline-block; font:700 11.5px/1 Inter, sans-serif; letter-spacing:.14em; text-transform:uppercase; color:#e9d9a6; border:1px solid rgba(233,217,166,.55); border-radius:999px; padding:7px 12px; margin-bottom:18px; }}
+  .hs-hero h1 {{ font:800 clamp(36px,4.68vw,57.6px)/1.08 Inter, sans-serif; letter-spacing:-.02em; margin:0 0 14px; color:#fff; }}
+  .hs-lead {{ font:400 18px/1.6 Manrope, sans-serif; color:rgba(255,255,255,.86); max-width:620px; margin:0 0 22px; }}
+  .hs-jump {{ display:flex; flex-wrap:wrap; gap:8px; margin:0; padding:0; list-style:none; }}
+  .hs-jump a {{ display:inline-flex; align-items:center; min-height:40px; padding:8px 14px; border-radius:999px; background:rgba(255,255,255,.1); border:1px solid rgba(255,255,255,.22); color:#fff; text-decoration:none; font:600 14px/1 Inter, sans-serif; }}
+  .hs-jump a:hover, .hs-jump a:focus-visible {{ background:rgba(255,255,255,.2); outline:none; }}
+  .hs-glance {{ background:rgba(255,255,255,.07); border:1px solid rgba(255,255,255,.18); border-radius:18px; padding:20px 20px 14px; }}
+  .hs-glance h2 {{ font:700 12px/1 Inter, sans-serif; letter-spacing:.14em; text-transform:uppercase; color:#e9d9a6; margin:0 0 12px; }}
+  .hs-glance ul {{ list-style:none; margin:0; padding:0; display:grid; gap:12px; }}
+  .hs-glance li {{ display:grid; grid-template-columns:auto 1fr; gap:4px 14px; align-items:baseline; padding-bottom:12px; border-bottom:1px solid rgba(255,255,255,.12); }}
+  .hs-glance li:last-child {{ border-bottom:0; padding-bottom:0; }}
+  .hs-glance b {{ font:800 28px/1 Inter, sans-serif; color:#9edbd5; font-variant-numeric:tabular-nums; min-width:3.2em; }}
+  .hs-glance span {{ font:500 15px/1.4 Manrope, sans-serif; color:rgba(255,255,255,.9); }}
+  .hs-glance small {{ display:block; margin-top:10px; color:rgba(255,255,255,.7); font-size:12.5px; }}
+  @media (max-width:860px) {{ .hs-hero-in {{ grid-template-columns:1fr; gap:24px; }} .hs-hero h1 {{ font-size:clamp(28.8px,8.55vw,39.6px); }} }}
+
+  /* Sections */
+  .hs-main {{ padding:32px var(--rc-edge,20px) 56px; max-width:calc(1040px + 2 * var(--rc-edge,20px)); }}
+  .hs-sec {{ margin:0 0 48px; scroll-margin-top:72px; }}
+  .hs-sec > h2 {{ font:800 clamp(26px,1.6vw + 14px,32px)/1.2 Inter, sans-serif; letter-spacing:-.01em; margin:0 0 8px; color:var(--text); }}
+  .hs-sec > .sub {{ margin:0 0 18px; color:var(--text-mid); font-size:17px; line-height:1.7; max-width:760px; }}
+  .hs-card {{ background:var(--card); border:1px solid var(--border); border-radius:14px; padding:20px 22px; }}
+  .hs-card h3 {{ font:800 18px/1.3 Inter, sans-serif; margin:0 0 4px; color:var(--text); }}
+  .hs-card .cap {{ margin:0 0 16px; color:var(--muted); font-size:14.5px; }}
+  .hs-grid2 {{ display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,440px),1fr)); gap:16px; }}
+  .hs-kpis {{ display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr)); gap:14px; margin:0 0 16px; }}
+  .hs-kpi {{ background:var(--card); border:1px solid var(--border); border-radius:14px; padding:16px 18px; }}
+  .hs-kpi b {{ display:block; font:800 30px/1.1 Inter, sans-serif; color:var(--text); font-variant-numeric:tabular-nums; margin-bottom:6px; }}
+  .hs-kpi span {{ display:block; color:var(--text-mid); font-size:15px; line-height:1.5; }}
+  .hs-kpi.k {{ border-top:3px solid var(--bar-k); }}
+  .hs-kpi.d {{ border-top:3px solid var(--bar-d); }}
+  .hs-note {{ color:var(--muted); font-size:14px; line-height:1.6; margin:12px 0 0; }}
+  .hs-src {{ display:inline-block; margin-top:10px; font-size:13.5px; font-weight:600; }}
+
+  /* Bar charts */
+  .hs-bars {{ display:grid; gap:6px; }}
+  .hs-row {{ display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1.1fr); gap:6px 16px; align-items:center; padding:7px 8px; border-radius:10px; outline:none; }}
+  .hs-row:hover, .hs-row:focus-visible {{ background:var(--soft); }}
+  .hs-row:focus-visible {{ box-shadow:0 0 0 2px var(--teal); }}
+  .hs-lab {{ min-width:0; }}
+  .hs-name {{ display:block; font:700 14.5px/1.35 Inter, sans-serif; color:var(--text); }}
+  .hs-sub {{ display:block; font-size:12.5px; color:var(--muted); line-height:1.4; }}
+  .hs-track {{ display:flex; align-items:center; gap:10px; min-width:0; }}
+  .hs-bar {{ display:block; height:14px; border-radius:0 4px 4px 0; background:var(--bar); flex:0 0 auto; max-width:calc(100% - 92px); }}
+  .hs-row.is-kidney .hs-bar {{ background:var(--bar-k); }}
+  .hs-row.is-driver .hs-bar {{ background:var(--bar-d); }}
+  .hs-val {{ font:700 13.5px/1 Inter, sans-serif; color:var(--text); font-variant-numeric:tabular-nums; white-space:nowrap; }}
+  .hs-tag {{ display:inline-block; margin-left:8px; padding:2px 7px; border-radius:999px; font:700 10.5px/1.3 Inter, sans-serif; letter-spacing:.04em; text-transform:uppercase; vertical-align:2px; }}
+  .hs-tag-k {{ background:color-mix(in srgb, var(--bar-k) 16%, transparent); color:#0e4a50; }}
+  .hs-tag-d {{ background:color-mix(in srgb, var(--bar-d) 16%, transparent); color:#7c3a06; }}
+  html[data-theme="dark"] .hs-tag-k {{ color:#9edbd5; }}
+  html[data-theme="dark"] .hs-tag-d {{ color:#f6c58a; }}
+  .hs-legend {{ display:flex; flex-wrap:wrap; gap:6px 18px; margin:0 0 12px; padding:0; list-style:none; font-size:13.5px; color:var(--text-mid); }}
+  .hs-legend li {{ display:flex; align-items:center; gap:7px; }}
+  .hs-sw {{ display:inline-block; width:14px; height:14px; border-radius:4px; background:var(--bar); }}
+  .hs-sw.k {{ background:var(--bar-k); }} .hs-sw.d {{ background:var(--bar-d); }}
+  @media (max-width:640px) {{ .hs-row {{ grid-template-columns:1fr; }} .hs-kpis {{ grid-template-columns:1fr 1fr; gap:10px; }} .hs-kpi {{ padding:13px 14px; }} .hs-kpi b {{ font-size:22px; }} .hs-kpi span {{ font-size:13.5px; }} }}
+  .hs-tip {{ position:fixed; z-index:9999; max-width:280px; padding:8px 11px; border-radius:10px; background:#0f1724; color:#fff; font:600 13px/1.45 Inter, sans-serif; pointer-events:none; box-shadow:0 6px 20px rgba(0,0,0,.25); opacity:0; transition:opacity .12s; }}
+  .hs-tip.on {{ opacity:1; }}
+  html[data-theme="dark"] .hs-tip {{ background:#e6ebf2; color:#0f1724; }}
+
+  /* Tables */
+  .hs-table {{ margin-top:12px; }}
+  .hs-table summary {{ cursor:pointer; font:700 14px/1 Inter, sans-serif; color:var(--teal); min-height:40px; display:flex; align-items:center; }}
+  .hs-tw {{ overflow-x:auto; }}
+  .hs-table table {{ border-collapse:collapse; width:100%; font-size:14px; }}
+  .hs-table caption {{ text-align:left; color:var(--muted); font-size:13px; padding:4px 0 8px; }}
+  .hs-table th, .hs-table td {{ border-bottom:1px solid var(--border); padding:7px 8px; text-align:left; vertical-align:top; }}
+  .hs-table td:nth-child(n+3) {{ font-variant-numeric:tabular-nums; }}
+
+  /* Hypertension cascade */
+  .hs-casc {{ display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:12px; }}
+  .hs-casc-step {{ background:var(--soft); border-radius:12px; padding:14px; display:flex; flex-direction:column; gap:4px; }}
+  .hs-casc-n {{ font:800 30px/1 Inter, sans-serif; color:var(--text); font-variant-numeric:tabular-nums; }}
+  .hs-casc-step.is-last .hs-casc-n {{ color:var(--bar-d); }}
+  .hs-casc-l {{ font:700 14.5px/1.3 Inter, sans-serif; color:var(--text); }}
+  .hs-casc-s {{ font-size:12.5px; color:var(--muted); line-height:1.4; }}
+  .hs-casc-bar {{ display:block; height:8px; border-radius:4px; background:var(--card); margin-top:auto; overflow:hidden; }}
+  .hs-casc-bar i {{ display:block; height:100%; background:var(--bar-d); border-radius:0 4px 4px 0; }}
+  @media (max-width:760px) {{ .hs-casc {{ grid-template-columns:repeat(2,minmax(0,1fr)); }} }}
+
+  /* Financing bar */
+  .hs-fin {{ display:flex; height:28px; border-radius:8px; overflow:hidden; gap:2px; background:var(--card); margin:6px 0 12px; }}
+  .hs-fin-seg {{ display:block; height:100%; }}
+  .hs-fin-0 {{ background:#1a6b72; }} .hs-fin-1 {{ background:#b45309; }} .hs-fin-2 {{ background:#6b46c1; }}
+  html[data-theme="dark"] .hs-fin-0 {{ background:#4fb3b8; }} html[data-theme="dark"] .hs-fin-1 {{ background:#f0a24a; }} html[data-theme="dark"] .hs-fin-2 {{ background:#a78bfa; }}
+  .hs-finleg {{ list-style:none; margin:0; padding:0; display:grid; gap:8px; font-size:15px; color:var(--text-mid); }}
+  .hs-finleg li {{ display:flex; align-items:baseline; gap:8px; }}
+  .hs-finleg .hs-sw {{ flex:0 0 14px; transform:translateY(2px); }}
+  .hs-finleg b {{ color:var(--text); font-family:Inter, sans-serif; }}
+
+  /* Sources */
+  .hs-srcs {{ margin:0; padding-left:20px; display:grid; gap:8px; font-size:15px; color:var(--text-mid); }}
+  .hs-fine {{ font-size:14px; color:var(--muted); line-height:1.65; }}
+  footer.hs-foot {{ text-align:center; color:var(--muted); font-size:13.5px; padding:26px 16px 40px; border-top:1px solid var(--border); }}
+  @media print {{ .site-header, .hs-jump, .hs-tip {{ display:none !important; }} .hs-hero {{ background:none; color:#000; }} .hs-hero h1, .hs-lead, .hs-glance span {{ color:#000; }} .hs-table[open] summary, .hs-table summary {{ display:none; }} .hs-card, .hs-kpi {{ break-inside:avoid; }} }}
+  @media (prefers-reduced-motion:reduce) {{ .hs-tip {{ transition:none; }} }}
+</style>
+<link rel="stylesheet" href="/assets/title-gradient.css?v=3">
+<script defer src="/assets/title-gradient.js?v=3"></script>
+</head>
+<body>
+<header class="site-header">
+  <a href="https://renalcarematters.com" class="brand">EXPLORE</a>
+  <nav class="header-nav"><a href="/academy/">ACADEMY</a><a href="/guides/kidney-physiology">PHYSIOLOGY</a><a href="/atlas/">ATLAS</a><a href="/guides/">GUIDES</a><a href="/drugs/">DRUGS</a><a href="/guides/calculators">CALCULATORS</a><a href="/about">ABOUT</a></nav>
+</header>
+
+<section class="hs-hero" aria-labelledby="hs-title">
+  <div class="hs-hero-in">
+    <div>
+      <span class="hs-eyebrow">Explore · Health Statistics</span>
+      <h1 id="hs-title">The numbers behind <em>kidney care</em></h1>
+      <p class="hs-lead">What Filipinos die of, what PhilHealth pays for, how many adults have high blood pressure or diabetes, and who pays for care. Official Philippine and World Health Organization (WHO) figures, with the kidney story pulled out.</p>
+      <ul class="hs-jump" aria-label="Jump to a section">
+        <li><a href="#kidney">Kidney at a glance</a></li>
+        <li><a href="#deaths">Causes of death</a></li>
+        <li><a href="#philhealth">PhilHealth claims</a></li>
+        <li><a href="#risk">Risk factors</a></li>
+        <li><a href="#economics">Health economics</a></li>
+        <li><a href="#sources">Sources</a></li>
+      </ul>
+    </div>
+    <aside class="hs-glance" aria-label="At a glance">
+      <h2>At a glance</h2>
+      <ul>
+        <li><b>{hd_amount_share}%</b><span>of all PhilHealth benefit payments in 2025 went to hemodialysis</span></li>
+        <li><b>{hd_claim_share}%</b><span>of all PhilHealth claims were hemodialysis sessions</span></li>
+        <li><b>#10</b><span>kidney failure and other urinary diseases among causes of death</span></li>
+        <li><b>{ht[controlled]}%</b><span>of adults with high blood pressure have it under control</span></li>
+      </ul>
+      <small>Figures checked {checked}. 2025 death data are provisional.</small>
+    </aside>
+  </div>
+</section>
+
+<main id="main" class="hs-main">
+
+  <section class="hs-sec" id="kidney" aria-labelledby="h-kidney">
+    <h2 id="h-kidney">Kidney disease at a glance</h2>
+    <p class="sub">Dialysis is the single largest item PhilHealth pays for. Kidney failure sits in the top 10 causes of death, and the two conditions that cause most kidney failure, diabetes and high blood pressure, sit at numbers 5 and 6.</p>
+    <div class="hs-kpis">
+      <div class="hs-kpi k"><b>{hd_claims}</b><span>hemodialysis sessions paid by PhilHealth in 2025, worth {hd_amount}</span></div>
+      <div class="hs-kpi k"><b>{hd_ratio}×</b><span>more money than the next-largest procedure ({hd_next_name}, {hd_next_amount})</span></div>
+      <div class="hs-kpi k"><b>{kid_deaths}</b><span>deaths from kidney and other urinary diseases in 2025 ({kid_share}% of {total_deaths} deaths)</span></div>
+      <div class="hs-kpi d"><b>{dm_deaths}</b><span>deaths from diabetes, plus {htn_deaths} from hypertensive diseases, the main causes of kidney failure</span></div>
+    </div>
+    <p class="hs-note">The kidney death count adds two Philippine Statistics Authority (PSA) groups: "other diseases of the genitourinary system" (ICD-10 N17–N98, rank 10, {gu_deaths} deaths), which holds acute and chronic kidney failure (N17–N19) along with other urinary and genital diseases, and "glomerular and renal tubulo-interstitial diseases" (N00–N15, rank 31, {glom_deaths} deaths). Many people with kidney failure are recorded under diabetes or hypertension instead, so the true kidney toll is larger. Chronic kidney disease stage 5 was also PhilHealth's 10th most common medical case ({ckd5_claims} claims, {ckd5_amount}).</p>
+  </section>
+
+  <section class="hs-sec" id="deaths" aria-labelledby="h-deaths">
+    <h2 id="h-deaths">Leading causes of death, 2025</h2>
+    <p class="sub">Registered deaths in the Philippines, January to December 2025. Heart disease, cancer and stroke lead. Diabetes, hypertensive diseases and kidney failure, which feed into one another, together account for {kidney_cluster}% of deaths.</p>
+    <div class="hs-card">
+      <h3>Top 10 causes of death</h3>
+      <p class="cap">Number of deaths, 2025 (provisional). Hover or tap a row for the 2024 count.</p>
+      <ul class="hs-legend"><li><span class="hs-sw k"></span>Kidney</li><li><span class="hs-sw d"></span>Leading cause of kidney failure</li><li><span class="hs-sw"></span>Other causes</li></ul>
+      {deaths_chart}
+      {deaths_table}
+      {src_deaths}
+    </div>
+    <p class="hs-note">Provisional as of April 30, 2026; the PSA final report is due January 2027. Deaths with ill-defined causes (R00–R99) are left out of the ranking. Registered deaths fell 11.4% from 2024, and late registrations for 2025 are still being added, so compare ranks and shares rather than counts.</p>
+  </section>
+
+  <section class="hs-sec" id="philhealth" aria-labelledby="h-ph">
+    <h2 id="h-ph">PhilHealth claims, 2025</h2>
+    <p class="sub">In 2025 PhilHealth covered {benef} members and dependents and paid {claims_total} claims worth {paid}. Hemodialysis leads the procedures by count and by amount, by a wide margin, and high blood pressure, urinary tract infection and chronic kidney disease all make the top 10 medical cases.</p>
+    <div class="hs-grid2">
+      <div class="hs-card">
+        <h3>Top 10 medical cases</h3>
+        <p class="cap">Number of claims paid, 2025</p>
+        <ul class="hs-legend"><li><span class="hs-sw k"></span>Kidney</li><li><span class="hs-sw d"></span>Kidney risk</li></ul>
+        {med_chart}
+      </div>
+      <div class="hs-card">
+        <h3>Top 10 procedures and packages</h3>
+        <p class="cap">Number of claims paid, 2025</p>
+        <ul class="hs-legend"><li><span class="hs-sw k"></span>Kidney</li><li><span class="hs-sw"></span>Other</li></ul>
+        {proc_chart}
+      </div>
+    </div>
+    <div class="hs-card" style="margin-top:16px">
+      <h3>Where the money went</h3>
+      <p class="cap">Amount paid for the top 10 procedures and packages, 2025, in billions of pesos</p>
+      {money_chart}
+      {ph_table}
+      {src_ph}
+    </div>
+    <p class="hs-note">PhilHealth ranks both lists by number of claims and does not publish a top 10 by amount; the money chart re-sorts the same 10 procedures. One hemodialysis claim is one session, so a patient on thrice-weekly dialysis files about 156 claims a year.</p>
+  </section>
+
+  <section class="hs-sec" id="risk" aria-labelledby="h-risk">
+    <h2 id="h-risk">Risk factors</h2>
+    <p class="sub">High blood pressure and diabetes are the two main roads to kidney failure. WHO estimates show how many Filipino adults have them, and how few are treated to target.</p>
+    <div class="hs-card">
+      <h3>High blood pressure: the care gap</h3>
+      <p class="cap">Adults aged 30–79, Philippines, {ht[year]} (WHO / NCD Risk Factor Collaboration estimates)</p>
+      <div class="hs-casc">{casc_html}</div>
+      <p class="hs-note">About 1 in 3 adults has high blood pressure, and only about 1 in 6 of them has it controlled. In the Healthy Hearts Philippines pilot in Iloilo, 80% of enrolled patients reached control, so the gap can close in primary care.</p>
+    </div>
+    <div class="hs-kpis" style="margin-top:16px">
+      <div class="hs-kpi d"><b>{dm[prev18]}%</b><span>of adults 18 and older have diabetes ({dm[year]}); {dm[prev30]}% of those 30 and older</span></div>
+      <div class="hs-kpi d"><b>{dm[treated30]}%</b><span>of adults 30 and older with diabetes take diabetes medicine ({dm[year]})</span></div>
+      <div class="hs-kpi"><b>{ob[value]}%</b><span>of adults live with obesity, body mass index 30 or more ({ob[year]})</span></div>
+      <div class="hs-kpi"><b>{tb[men]}%</b><span>of men smoke, against {tb[women]}% of women ({tb[year]} WHO projection)</span></div>
+      <div class="hs-kpi"><b>{ncd[value]}%</b><span>chance of dying between 30 and 70 from heart disease, cancer, diabetes or chronic lung disease ({ncd[year]})</span></div>
+      <div class="hs-kpi"><b>{doc[value]}</b><span>medical doctors per 10,000 people ({doc[year]})</span></div>
+    </div>
+    {src_who}
+    <p class="hs-note">WHO figures are modeled, age-standardized estimates with wide uncertainty ranges; they are made for comparing countries and trends, not for counting patients. The tobacco figure is a projection from the 2021 Global Adult Tobacco Survey.</p>
+  </section>
+
+  <section class="hs-sec" id="economics" aria-labelledby="h-econ">
+    <h2 id="h-econ">Health economics</h2>
+    <p class="sub">How much the country spends on health, and who pays for it, from the 2025 Philippine National Health Accounts.</p>
+    <div class="hs-kpis">
+      <div class="hs-kpi"><b>₱{ec[the_trillion]} trillion</b><span>total health spending in {ec[year]}, up {ec[growth]}% from ₱{ec[the_2024_trillion]} trillion in 2024</span></div>
+      <div class="hs-kpi"><b>{ec[gdp_share]}%</b><span>of gross domestic product (GDP) went to health</span></div>
+      <div class="hs-kpi"><b>₱{pc}</b><span>spent on health per Filipino, up from ₱{pc24} in 2024</span></div>
+      <div class="hs-kpi k"><b>{paid}</b><span>paid by PhilHealth in benefit claims in 2025; {hd_amount_share}% of it for hemodialysis</span></div>
+    </div>
+    <div class="hs-card">
+      <h3>Who pays for health care</h3>
+      <p class="cap">Share of current health spending by financing scheme, {ec[year]}</p>
+      <div class="hs-fin" role="img" aria-label="Government and compulsory schemes 46.5%, households out of pocket 41.2%, voluntary schemes 12.3%">{fin_bar}</div>
+      <ul class="hs-finleg">{fin_leg}</ul>
+      {src_pnha}
+    </div>
+    <p class="hs-note">Out-of-pocket payments are money families pay at the point of care: pharmacy bills, laboratory fees and the part of a hospital or dialysis bill that PhilHealth and other schemes do not cover. At 41%, the Philippine share is still about twice the 15–20% range that the WHO has linked to few families facing catastrophic health costs.</p>
+  </section>
+
+  <section class="hs-sec" id="sources" aria-labelledby="h-src">
+    <h2 id="h-src">Sources and notes</h2>
+    <ol class="hs-srcs">{srcs}</ol>
+    <p class="hs-fine">WHO data are used under the WHO terms for datasets: WHO, Global Health Observatory, accessed December 13, 2026, with acknowledgment of the Philippines as the country providing the underlying data. WHO does not endorse this page. Philippine government figures are reproduced from the agencies' own public releases. All figures were checked on {checked}; we update this page when a new release comes out.</p>
+    <p class="hs-fine">Not yet here: the number of Filipinos on dialysis or with a kidney transplant (the Philippine Renal Disease Registry publishes these), and the Department of Health's leading causes of illness, which are not released as open data. If you have a reliable public source for either, tell us through <a href="/review">Feedback</a>.</p>
+  </section>
+
+</main>
+
+<footer class="hs-foot guide-footer">© 2026 renalcarematters.com · <a href="/terms">Terms of use</a></footer>
+<div class="hs-tip" id="hs-tip" role="tooltip" aria-hidden="true"></div>
+<script>
+(function(){{
+  var tip=document.getElementById('hs-tip'),cur=null;
+  function show(el,x,y){{tip.textContent=el.getAttribute('data-tip');tip.classList.add('on');
+    var r=tip.getBoundingClientRect(),w=innerWidth,h=innerHeight;
+    var L=Math.min(Math.max(8,x+14),w-r.width-8),T=y+16; if(T+r.height>h-8)T=y-r.height-12;
+    tip.style.left=L+'px';tip.style.top=T+'px';cur=el;}}
+  function hide(){{tip.classList.remove('on');cur=null;}}
+  document.addEventListener('pointermove',function(e){{var el=e.target.closest&&e.target.closest('.hs-row');
+    if(el&&e.pointerType==='mouse')show(el,e.clientX,e.clientY);else if(!el&&cur)hide();}},{{passive:true}});
+  document.addEventListener('click',function(e){{var el=e.target.closest&&e.target.closest('.hs-row');
+    if(el&&el!==cur){{var r=el.getBoundingClientRect();show(el,r.left+20,r.bottom-8);}}else hide();}});
+  document.addEventListener('focusin',function(e){{var el=e.target.closest&&e.target.closest('.hs-row');
+    if(el){{var r=el.getBoundingClientRect();show(el,r.left+20,r.bottom-8);}}else hide();}});
+  document.addEventListener('keydown',function(e){{if(e.key==='Escape')hide();}});
+  addEventListener('scroll',function(){{if(cur)hide();}},{{passive:true}});
+}})();
+</script>
+</body>
+</html>
+"""
+
+
+def keep_generated(new, old):
+    """Keep the theme bootstrap and the site-nav script tag that the site-wide patchers wrote."""
+    m = re.search(r"<!-- rc-theme-boot -->.*?<!-- /rc-theme-boot -->", old, re.S)
+    if m:
+        new = re.sub(r"<!-- rc-theme-boot -->.*?<!-- /rc-theme-boot -->", lambda _: m.group(0), new, count=1, flags=re.S)
+    m = re.search(r"</nav>(<script src=\"/assets/site-nav\.[0-9a-f]+\.js\"></script>)", old)
+    if m:
+        new = new.replace("</nav>\n</header>", "</nav>" + m.group(1) + "\n</header>", 1)
+    return new
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--check", action="store_true")
+    a = ap.parse_args()
+    d = json.loads(DATA.read_text(encoding="utf-8"))
+    page = build(d)
+    old = OUT.read_text(encoding="utf-8") if OUT.exists() else ""
+    page = keep_generated(page, old)
+    if a.check:
+        sys.exit(0 if page == old else 1)
+    if page != old:
+        OUT.write_text(page, encoding="utf-8")
+        print("wrote", OUT.relative_to(ROOT))
+    else:
+        print("unchanged")
+
+
+if __name__ == "__main__":
+    main()

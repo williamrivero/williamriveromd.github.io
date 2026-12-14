@@ -53,6 +53,7 @@
     arcade:      { label: "Renal Arcade", hint: "Three one-hand games with kidney learning", icon: '<rect x="3" y="6" width="18" height="13" rx="4"/><path d="M7 10v5M4.5 12.5h5M15.5 11h.01M18 14h.01"/>' },
     locator:     { label: "Kidney Care Finder", hint: "Find facilities, services and assistance near you", icon: '<path d="M3.2 14.4c1.8-1.3 4-1.7 6-1.2l3.3.9c.9.3 1.2 1.3.5 1.9-.4.4-1.1.5-1.7.3l-2.4-.6"/><path d="M3.6 19c2.9 1.4 6.7 1.3 9.4-.3l6.6-4.2c.7-.5.9-1.5.3-2.1-.5-.5-1.2-.5-1.8-.2l-3.3 2"/><path d="M13.07 3.37C11.65 2.99 10.33 4.42 9.82 6.32C9.31 8.22 9.74 10.11 11.16 10.5C12.27 10.79 13.39 10.41 13.63 9.54C13.84 8.75 13.07 8.12 13.31 7.25C13.54 6.38 14.52 6.22 14.73 5.42C14.96 4.55 14.18 3.66 13.07 3.37Z"/>' },
     apphub:      { label: "App Hub", hint: "Four free web apps for kidney care", icon: '<rect x="3.5" y="3.5" width="7" height="7" rx="1.8"/><rect x="13.5" y="3.5" width="7" height="7" rx="1.8"/><rect x="3.5" y="13.5" width="7" height="7" rx="1.8"/><rect x="13.5" y="13.5" width="7" height="7" rx="1.8"/>' },   // App Hub (Dr. Rivero, Dec 6 2026)
+    stats:       { label: "Health Statistics", hint: "Philippine numbers behind kidney care", icon: '<path d="M4 20V4"/><path d="M4 20h16"/><path d="M8 16v-4M12 16V8M16 16v-6M20 16V6" stroke-width="2.4"/>' },   // Health Statistics (Dr. Rivero, Dec 14 2026)
     whyfree:     { label: "Why it's free", hint: "A word from the author on funding, ties and accuracy", icon: '<path d="M4 4h16v13H8l-4 4z"/><path d="M8 8h8M8 12h6"/>' },
     about:       { label: "About",       hint: "Clinics, schedules and appointments", icon: '<circle cx="12" cy="8" r="3.8"/><path d="M4.5 20.5a7.5 7.5 0 0 1 15 0"/>' },
     emergency:   { label: "Emergency Readiness", hint: "Resuscitation and disaster training, quick cards", icon: '<path d="M2.5 12.5h4l2-5 3.5 10 2.5-7 1.5 2h5.5"/>' },
@@ -68,7 +69,7 @@
     { id: "learn",   title: "Learn",   items: [["academy", 1], ["physiology", 1], ["atlas", 1], ["emergency", 1]] },
     { id: "broaden", title: "Broaden", items: [["guides", 1], ["journal", 1], ["reasoning", 1]] },   // Journal Club card (Dr. Rivero, Nov 30 2026)
     { id: "tools",   title: "Assess",  items: [["drugs", 1], ["rxcheck", 1], ["calculators", 1], ["labs", 1], ["nutrition", 1]] },   // Renal Rx Check back in the menu (Dr. Rivero, Dec 8 2026)   // Renamed Review -> Assess and Handouts moved to Explore (Dr. Rivero, Dec 8 2026)
-    { id: "connect", title: "Explore", items: [["locator", 1], ["arcade", 1], ["apphub", 1], ["handouts", 1]] },   // Kidney Care Finder is available from every Explore menu. Videos moved to Review as How-to videos (Dr. Rivero, Dec 13 2026)
+    { id: "connect", title: "Explore", items: [["locator", 1], ["arcade", 1], ["apphub", 1], ["handouts", 1], ["stats", 1]] },   // Kidney Care Finder is available from every Explore menu. Videos moved to Review as How-to videos (Dr. Rivero, Dec 13 2026)
     { id: "feedback", title: "Review", items: [["about", 1], ["updates", 1], ["review", 1], ["help", 1], ["videos", 1]] }   // New REVIEW group: About, What's new, Feedback moved from Explore (Dr. Rivero, Dec 8 2026)
   ];
 
@@ -90,6 +91,7 @@
     if (/^\/paratus(\/|$)/.test(p) || /^\/academy\/(emergency-readiness|emergency-cards|resuscitation-lab|disaster-preparedness)/.test(p)) return "emergency";
     if (/^\/academy(\/|$)/.test(p)) return "academy";
     if (/^\/why-free$/.test(p)) return "whyfree";
+    if (/^\/health-statistics$/.test(p)) return "stats";   // Dec 14 2026
     if (/^\/renal-arcade$/.test(p)) return "arcade";
     if (/^\/kidney-care(\/|$)/.test(p)) return "locator";
     if (/^\/about$/.test(p)) return "about";
@@ -126,6 +128,7 @@
   hrefs.reasoning = "/clinical-reasoning/";
   hrefs.handouts = "/downloads/";                         // menu only: the Handouts landing page (Dr. Rivero, Dec 1 2026; was /guides/#sec-downloads)                     // menu only (Dr. Rivero, Nov 30 2026)
   hrefs.whyfree = "/why-free";
+  hrefs.stats = "/health-statistics";                     // menu only: Health Statistics (Dr. Rivero, Dec 14 2026)
   hrefs.labs = "/guides/lab-interpreter-guide";          // menu only (Dr. Rivero, Dec 8 2026)
   hrefs.nutrition = "/guides/calculators#nutrition";     // menu only: the Nutrition category of the calculators index; the three tools are its sub-links
   hrefs.arcade = "/renal-arcade";

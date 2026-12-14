@@ -1,0 +1,76 @@
+{
+  "_note": "Source data for /health-statistics. Edit here, then run: python3 tools/health_stats/build.py. Every number carries its source key. Checked Dec 14 2026.",
+  "checked": "December 14, 2026",
+  "sources": {
+    "psa_cod_2025": {"label": "Philippine Statistics Authority. 2025 causes of death in the Philippines (provisional as of 30 April 2026), Reference No. 2026-194, released June 26, 2026.", "url": "https://psa.gov.ph/system/files/vsd/Press%20Release_2025%20Cause%20of%20Death%20Statistics_as%20of%2030%20April%202026_mepe-signed_0.pdf"},
+    "philhealth_snc_2025": {"label": "PhilHealth. Stats and Charts 2025 (registration as of Dec 31, 2025; claims paid Jan 1 to Dec 31, 2025), updated June 23, 2026.", "url": "https://www.philhealth.gov.ph/about_us/statsncharts/SNC_2025_20260623.pdf"},
+    "psa_pnha_2025": {"label": "Philippine Statistics Authority. 2025 Philippine National Health Accounts (released June 2026), as reported by The Philippine Herald, June 23, 2026.", "url": "https://thephilippineherald.com/government-records-biggest-share-in-2025-health-care-financing/"},
+    "psa_pnha": {"label": "Philippine Statistics Authority. Philippine National Health Accounts (series page).", "url": "https://psa.gov.ph/statistics/pnha"},
+    "who_gho": {"label": "World Health Organization. Global Health Observatory data repository (NCD-RisC hypertension and diabetes estimates, tobacco, NCD mortality, health workforce), accessed December 13, 2026. Data acknowledged to the Republic of the Philippines.", "url": "https://www.who.int/data/gho"},
+    "who_hhp": {"label": "World Health Organization Western Pacific. Stronger systems for healthy hearts in the Philippines (feature story).", "url": "https://www.who.int/westernpacific/newsroom/feature-stories/item/stronger-systems-for-healthy-hearts-in-the-philippines"}
+  },
+  "deaths": {
+    "source": "psa_cod_2025",
+    "total_2025": 622219, "total_2024": 701884,
+    "rows": [
+      {"rank": 1, "cause": "Ischemic heart diseases", "icd": "I20–I25", "y2025": 122339, "p2025": 19.7, "y2024": 134074},
+      {"rank": 2, "cause": "Neoplasms (cancers and tumors)", "icd": "C00–D48", "y2025": 70668, "p2025": 11.4, "y2024": 77504},
+      {"rank": 3, "cause": "Cerebrovascular diseases (stroke)", "icd": "I60–I69", "y2025": 60947, "p2025": 9.8, "y2024": 68729},
+      {"rank": 4, "cause": "Pneumonia", "icd": "J12–J18", "y2025": 43106, "p2025": 6.9, "y2024": 47260},
+      {"rank": 5, "cause": "Diabetes mellitus", "icd": "E10–E14", "y2025": 37978, "p2025": 6.1, "y2024": 43989, "tag": "driver"},
+      {"rank": 6, "cause": "Hypertensive diseases", "icd": "I10–I13", "y2025": 34702, "p2025": 5.6, "y2024": 38088, "tag": "driver"},
+      {"rank": 7, "cause": "Chronic lower respiratory diseases", "icd": "J40–J47", "y2025": 22625, "p2025": 3.6, "y2024": 25035},
+      {"rank": 8, "cause": "Respiratory tuberculosis", "icd": "A15–A16", "y2025": 20827, "p2025": 3.3, "y2024": 23364},
+      {"rank": 9, "cause": "Other heart diseases", "icd": "I26–I51", "y2025": 17943, "p2025": 2.9, "y2024": 20552},
+      {"rank": 10, "cause": "Other diseases of the genitourinary system, incl. kidney failure", "icd": "N17–N98", "y2025": 16233, "p2025": 2.6, "y2024": 18946, "tag": "kidney"}
+    ],
+    "glomerular": {"rank": 31, "cause": "Glomerular and renal tubulo-interstitial diseases", "icd": "N00–N15", "y2025": 2726, "p2025": 0.4, "y2024": 3419, "rank2024": 29}
+  },
+  "philhealth": {
+    "source": "philhealth_snc_2025",
+    "beneficiaries": 108145788, "members": 69895430, "claims": 18797498, "paid": 289267663709,
+    "medical": [
+      {"code": "J18.92", "name": "Community-acquired pneumonia III", "claims": 637526, "amount": 15844589198},
+      {"code": "A09.9", "name": "Acute gastroenteritis", "claims": 301920, "amount": 3034973761},
+      {"code": "A97.1", "name": "Dengue with warning signs", "claims": 236232, "amount": 3907952861},
+      {"code": "N39.0", "name": "Urinary tract infection", "claims": 206702, "amount": 2511747006, "tag": "kidney"},
+      {"code": "K29.1", "name": "Other acute gastritis", "claims": 136651, "amount": 1378880888},
+      {"code": "I10.1", "name": "Hypertension, stage II", "claims": 105304, "amount": 1586507470, "tag": "driver"},
+      {"code": "I10.9", "name": "Essential hypertension", "claims": 92861, "amount": 1428145117, "tag": "driver"},
+      {"code": "J45.90", "name": "Asthma in acute exacerbation", "claims": 82229, "amount": 1547353125},
+      {"code": "I63.9", "name": "Cerebral infarction (stroke)", "claims": 73476, "amount": 4562996519},
+      {"code": "N18.5", "name": "Chronic kidney disease stage 5", "claims": 54764, "amount": 1428393976, "tag": "kidney"}
+    ],
+    "procedures": [
+      {"code": "90935", "name": "Hemodialysis", "claims": 7216745, "amount": 71676672571, "tag": "kidney"},
+      {"code": "99460", "name": "Expanded newborn care package", "claims": 905546, "amount": 4429755174},
+      {"code": "90375", "name": "Animal bite package", "claims": 545734, "amount": 3037170106},
+      {"code": "NSD01", "name": "Normal delivery package (hospitals)", "claims": 473531, "amount": 4400949403},
+      {"code": "COVID", "name": "COVID-19 testing package", "claims": 448212, "amount": 989956662},
+      {"code": "96408", "name": "Chemotherapy administration", "claims": 355621, "amount": 4585370139},
+      {"code": "77418", "name": "Radiotherapy (IMRT), per session", "claims": 314972, "amount": 4466004794},
+      {"code": "MCP01", "name": "Maternity care package", "claims": 273993, "amount": 3885401671},
+      {"code": "99246", "name": "Outpatient HIV/AIDS package", "claims": 271451, "amount": 3684875344},
+      {"code": "59513", "name": "Cesarean section, primary", "claims": 220066, "amount": 7615465442}
+    ]
+  },
+  "risk": {
+    "source": "who_gho",
+    "hypertension": {"year": 2019, "ages": "30–79", "prevalence": 33.8, "diagnosed": 52.4, "treated": 35.5, "controlled": 17.1},
+    "diabetes": {"year": 2022, "prev18": 13.2, "prev30": 17.4, "treated30": 29.4},
+    "obesity": {"year": 2024, "value": 9.6},
+    "tobacco": {"year": 2025, "both": 19.5, "men": 34.9, "women": 4.2},
+    "ncd_premature": {"year": 2023, "value": 22.9},
+    "doctors": {"year": 2024, "value": 8.7}
+  },
+  "economics": {
+    "source": "psa_pnha_2025",
+    "year": 2025, "the_trillion": 1.87, "growth": 15.1, "the_2024_trillion": 1.63, "gdp_share": 6.7,
+    "per_capita": 15223, "per_capita_2024": 13356,
+    "financing": [
+      {"name": "Government and compulsory schemes (including PhilHealth)", "share": 46.5},
+      {"name": "Households, out of pocket", "share": 41.2},
+      {"name": "Voluntary schemes (private insurance, HMOs and others)", "share": 12.3}
+    ]
+  }
+}
