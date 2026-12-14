@@ -1180,7 +1180,7 @@ TEMPLATE = r"""<!DOCTYPE html>
   .hs-sw {{ display:inline-block; width:14px; height:14px; border-radius:4px; background:var(--bar); }}
   .hs-sw.k {{ background:var(--bar-k); }} .hs-sw.d {{ background:var(--bar-d); }}
   @media (max-width:640px) {{ .hs-row {{ grid-template-columns:1fr; }} .hs-kpis {{ gap:10px; }} .hs-kpi {{ padding:13px 14px; }} .hs-kpi span {{ font-size:13.5px; }} }}
-  .hs-tip {{ position:fixed; z-index:9999; max-width:280px; padding:8px 11px; border-radius:10px; background:#0f1724; color:#fff; font:600 13px/1.45 Inter, sans-serif; pointer-events:none; box-shadow:0 6px 20px rgba(0,0,0,.25); opacity:0; transition:opacity .12s; }}
+  .hs-tip {{ position:fixed; z-index:9999; max-width:280px; padding:8px 11px; border-radius:10px; background:#0f1724; color:#fff; font:600 13px/1.45 Manrope, Inter, sans-serif; pointer-events:none; box-shadow:0 6px 20px rgba(0,0,0,.25); opacity:0; transition:opacity .12s; }}
   .hs-tip.on {{ opacity:1; }}
   html[data-theme="dark"] .hs-tip {{ background:#e6ebf2; color:#0f1724; }}
 
