@@ -639,6 +639,38 @@ def build(d):
         + [["<b>Philippines</b>", f'<b>{n(inf_n)}</b>', f'<b>{inf_nat:g}</b>', f'<b>{inf_sh_nat:g}%</b>', f'<b>{n(cin["pneumonia"])}</b>', f'<b>{n(tb_n)}</b>', f'<b>{n(cin["sepsis"])}</b>', f'<b>{n(cin["covid"])}</b>', f'<b>{n(cin["hiv"])}</b>', f'<b>{inf_u60_nat}%</b>']])
     cv_vs_gu = round(cin["circulatory"] / rdn["genitourinary"])
 
+    # ---- new hemodialysis entries by region (DOH registry tables, by date of entry), against the 2024 census
+    ner = d["doh_entries"]
+    assert ner["hd_region_names"] == [r["name"] for r in wrows]
+    nyrs = sorted(ner["hd_region"]); nly = nyrs[-1]
+    nerows = []
+    for code, r in zip(ner["hd_region_order"], wrows):
+        cur = ner["hd_region"][nly][code]
+        nerows.append(dict(r, code=code, by={y: ner["hd_region"][y][code][7] for y in nyrs}, e=cur[7],
+                           e_pm=round(1e6 * cur[7] / r["pop"]), dn_sh=round(100 * cur[0] / cur[7]), htn_sh=round(100 * cur[1] / cur[7])))
+    ne_tot = ner["hd_region"][nly]["Total"]
+    ne_pop = sum(r["pop"] for r in nerows)
+    ne_nat_pm = round(1e6 * ne_tot[7] / ne_pop)
+    ne_r_sorted = sorted(nerows, key=lambda r: -r["e_pm"])
+    ne_barmm = nerows[-1]
+    ner_chart = bars(
+        [dict(r, tag=("low" if r is ne_barmm else ("region" if r["e_pm"] >= ne_nat_pm * 1.2 else None))) for r in ne_r_sorted],
+        "e_pm", lambda v: f"{v:,}", lambda r: esc(short(r["name"])),
+        lambda r: f'{n(r["e"])} entries · diabetic kidney disease {r["dn_sh"]}%',
+        lambda r: f'{short(r["name"])}: {n(r["e"])} new hemodialysis patients entered in {nly}, {r["e_pm"]:,} per million people; diabetic nephropathy {r["dn_sh"]}%, hypertensive nephrosclerosis {r["htn_sh"]}%',
+        f"New hemodialysis patients entered in the DOH renal registry per million people, by region, {nly}")
+    ner_table = table(
+        f"New hemodialysis patients by region and year of entry, DOH renal registry tables (primary renal disease by region); {nly} rate against the 2024 census",
+        ["Region"] + nyrs + [f"Per million, {nly}", f"Diabetic nephropathy, {nly}", f"Hypertensive nephrosclerosis, {nly}"],
+        [[esc(r["name"])] + [n(r["by"][y]) for y in nyrs] + [f'{r["e_pm"]:,}', f'{r["dn_sh"]}%', f'{r["htn_sh"]}%'] for r in nerows]
+        + [["<b>Philippines</b>"] + [f'<b>{n(ner["hd_region"][y]["Total"][7])}</b>' for y in nyrs]
+           + [f'<b>{ne_nat_pm:,}</b>', f'<b>{round(100 * ne_tot[0] / ne_tot[7])}%</b>', f'<b>{round(100 * ne_tot[1] / ne_tot[7])}%</b>']])
+    ne_vi = [r for r in nerows if r["code"] == "VI"][0]
+    ne_ncr = nerows[0]
+    ne_ncr_sh = round(100 * ne_ncr["e"] / ne_tot[7]); ne_ncr_pop = round(100 * ne_ncr["pop"] / ne_pop)
+    ne_hi = ne_r_sorted[0]
+    ne_dn_hi = sorted(nerows, key=lambda r: -r["dn_sh"])[0]
+
     # ---- what kind of dialysis centers (Kidney Care Finder, Dec 7 2026) ----
     ct = d["center_types"]
     ct_rows = [{"name": "Hemodialysis centers", "v": ct["hd_total"], "s": f'{n(ct["philhealth_fdc"])} PhilHealth-accredited freestanding clinics + {ct["doh_only"]} more licensed by the DOH', "tag": "ph"},
@@ -765,6 +797,40 @@ def build(d):
         lambda r: f'{r["name"]}: {n(r["v"])} people on dialysis (Philippine Renal Disease Registry, via NKTI)',
         "Filipinos on dialysis, 2023 and 2024")
     hd_pt_years = round(hd["claims"] / 156, -3)
+
+    # ---- DOH renal registry tables (eFOI release): new patients by date of entry, 2022-2025 (Dec 14 2026)
+    ne = d["doh_entries"]
+    ne_years = sorted(ne["age"])
+    ne_last = ne_years[-1]
+    ne_rows = [{"name": y, "v": ne["age"][y]["total"], "hd": ne["age"][y]["hd_total"], "pd": ne["age"][y]["pd_total"], "tag": "ph"} for y in ne_years]
+    ne_chart = bars(ne_rows, "v", n, lambda r: r["name"],
+        lambda r: f'hemodialysis {n(r["hd"])} · peritoneal dialysis {n(r["pd"])}',
+        lambda r: f'{r["name"]}: {n(r["v"])} new dialysis patients entered in the DOH renal registry ({n(r["hd"])} hemodialysis, {n(r["pd"])} peritoneal dialysis), counted by date of entry',
+        "New dialysis patients entered in the DOH renal registry each year, by date of entry, 2022 to 2025")
+    na_ = ne["age"][ne_last]
+    ne_age_rows = [{"name": b, "v": na_["hd"][i] + na_["pd"][i], "hd": na_["hd"][i], "pd": na_["pd"][i]} for i, b in enumerate(ne["age_bands"])]
+    ne_age_chart = bars(ne_age_rows, "v", n, lambda r: esc(r["name"]),
+        lambda r: f'{(str(round(100 * r["v"] / na_["total"])) + "%") if r["v"] * 200 >= na_["total"] else "under 1%"} · hemodialysis {n(r["hd"])} · peritoneal {n(r["pd"])}',
+        lambda r: f'Age {r["name"]}: {n(r["v"])} new dialysis patients entered in {ne_last} ({n(r["hd"])} hemodialysis, {n(r["pd"])} peritoneal dialysis)',
+        f"New dialysis patients entered in {ne_last}, by age group")
+    ne_table = table(
+        "New dialysis patients by age group and year of entry, DOH renal registry tables (age and mode of dialysis), 2022 to 2025",
+        ["Age"] + ne_years,
+        [[esc(b)] + [n(ne["age"][y]["hd"][i] + ne["age"][y]["pd"][i]) for y in ne_years] for i, b in enumerate(ne["age_bands"])]
+        + [["Hemodialysis"] + [n(ne["age"][y]["hd_total"]) for y in ne_years],
+           ["Peritoneal dialysis"] + [n(ne["age"][y]["pd_total"]) for y in ne_years],
+           ["<b>Total</b>"] + [f'<b>{n(ne["age"][y]["total"])}</b>' for y in ne_years],
+           ["Hemodialysis, regional table"] + [n(ne["hd_region"][y]["Total"][7]) for y in ne_years],
+           ["Cause and mode table"] + [n(ne["cause_mode_totals"][y]) for y in ne_years]])
+    ne_51_70 = round(100 * (na_["hd"][5] + na_["pd"][5] + na_["hd"][6] + na_["pd"][6]) / na_["total"])
+    ne_kids = na_["hd"][0] + na_["pd"][0]
+    ne_1120 = na_["hd"][1] + na_["pd"][1]
+    ne_pd_sh = {y: round(100 * ne["age"][y]["pd_total"] / ne["age"][y]["total"], 1) for y in ne_years}
+    ne_pd_1120 = round(100 * na_["pd"][1] / na_["pd_total"])
+    ne_hd_1120 = round(100 * na_["hd"][1] / na_["hd_total"], 1)
+    hbv = ne["hbv"][ne_last]; hcv = ne["hcv"][ne_last]
+    ne_hbv = round(100 * hbv[0] / hbv[1], 1); ne_hcv = round(100 * hcv[0] / hcv[1], 1)
+    y24 = "2024"
     oop = d["ncd_oop"]
     oop_rows = [{"name": "Outpatient care for NCDs", "v": oop["outpatient"], "s": "consultations, medicines, laboratory tests"},
                 {"name": "Hospital care for NCDs", "v": oop["inpatient"], "s": "confinement, after PhilHealth and other payers"}]
@@ -856,6 +922,15 @@ def build(d):
         "nat_pop_m": f'{wf["national_pop"] / 1e6:,.1f} million',
         "src_psn": src_link(d, "psn_nephrologists_2026").replace(">Source: Philippine Society of Nephrology<", ">Source: Philippine Society of Nephrology, 2026<"),
         "src_popcen": src_link(d, "psa_popcen_2024"),
+        "src_doh_reg": src_named(d, "doh_registry_tables", "DOH renal registry tables, eFOI release (2022 to 2025, by date of entry)"),
+        "ne_last_total": n(ne["age"][ne_last]["total"]), "ne_y24_total": n(ne["age"]["2024"]["total"]), "ne_y23_total": n(ne["age"]["2023"]["total"]),
+        "ne_y22_total": n(ne["age"]["2022"]["total"]), "ne_y24_hd": n(ne["age"]["2024"]["hd_total"]),
+        "ne_y24_reg": n(ne["hd_region"]["2024"]["Total"][7]), "ne_y24_cm": n(ne["cause_mode_totals"]["2024"]),
+        "ne_pd_last": ne_pd_sh[ne_last], "ne_pd_y24": ne_pd_sh["2024"],
+        "ne_reg_total": n(ne_tot[7]), "ne_hi_name": esc(short(ne_hi["name"])), "ne_dn_hi_name": esc(short(ne_dn_hi["name"])),
+        "ne_dn_nat": round(100 * ne_tot[0] / ne_tot[7]),
+        "ne_vi_22": n(ne_vi["by"]["2022"]), "ne_vi_23": n(ne_vi["by"]["2023"]),
+        "ne_barmm_23": n(ne_barmm["by"]["2023"]), "ne_barmm_24": n(ne_barmm["by"]["2024"]),
         "wf_total_s": n(wf_total), "wf_in_ph_s": n(wf_in_ph), "wf_adult": n(wf["totals"]["adult"]), "wf_peds": wf["totals"]["peds"],
         "barmm_pop": f'{barmm["pop"] / 1e6:,.1f} million', "neg_vi": n(neg["to_vi"]), "neg_vii": n(neg["to_vii"]),
         "peds_none_s": ", ".join(short(r["name"]) for r in peds_none),
@@ -1403,6 +1478,23 @@ TEMPLATE = r"""<!DOCTYPE html>
       {src_prdr}
       <p class="hs-note">PhilHealth paid {hd_claims} hemodialysis sessions in 2025. At 3 sessions a week all year (156), that would cover about {hd_pt_years} people, fewer than the registry count. Many patients start, stop, transfer, dialyze twice a week or pay some sessions themselves, so the two numbers measure different things; neither one is the number of Filipinos who need dialysis.</p>
     </div>
+    <div class="hs-card hs-prelim-card" id="new-entries" style="margin-top:16px">
+      <h3>New patients entered in the registry <span class="hs-prelim">Entries, not totals</span></h3>
+      <p class="cap">New dialysis patients counted by the date they were entered in the Department of Health (DOH) renal disease registry, {ne_years[0]} to {ne_last}. These are registry entries in a year. They are not the number of people on dialysis, and not a rate of new kidney failure.</p>
+      <div class="hs-kpis">
+        <div class="hs-kpi k"><b>{ne_last_total}</b><span>new dialysis patients entered in {ne_last}; {ne_y24_total} in 2024 and {ne_y23_total} in 2023</span></div>
+        <div class="hs-kpi"><b>{ne_51_70}%</b><span>were aged 51 to 70 at entry in {ne_last}</span></div>
+        <div class="hs-kpi k"><b>{ne_pd_last}%</b><span>started on peritoneal dialysis in {ne_last} ({ne_pd_y24}% in 2024); the rest on hemodialysis</span></div>
+        <div class="hs-kpi"><b>{ne_hbv}%</b><span>of new hemodialysis patients in {ne_last} tested positive for hepatitis B surface antigen; {ne_hcv}% for hepatitis C antibody</span></div>
+      </div>
+      <div class="hs-grid2">
+        <div><p class="cap"><b>By year of entry</b></p>{ne_chart}</div>
+        <div><p class="cap"><b>By age, {ne_last}</b></p>{ne_age_chart}</div>
+      </div>
+      {ne_table}
+      <p class="hs-srcrow">{src_doh_reg}</p>
+      <p class="hs-note"><b>How to read these numbers.</b> A patient is counted in the year they were entered in the registry, which may be later than the year they started dialysis, so a catch-up of late entries can make one year look bigger than the next. That is the likely reason {ne_y22_total} entries in 2022 became {ne_y23_total} in 2023; the tables do not say. Keep them apart from the {prdr_pts} people on dialysis above: that is everyone in the registry at one time, while these are only the people added in each year. The tables in the same release also disagree with one another. For 2024, the age table gives {ne_y24_total} new patients ({ne_y24_hd} on hemodialysis), the regional hemodialysis table {ne_y24_reg}, and the cause and mode table {ne_y24_cm}, with no peritoneal dialysis at all. This card uses the age table; <a href="#new-hd-regions">New hemodialysis patients by region</a> uses the regional table. The age group 11 to 20 mixes children and young adults, so these tables cannot give a count of children; only the {ne_kids} entries aged 1 to 10 in {ne_last} are certainly children. Peritoneal dialysis patients were younger: {ne_pd_1120}% were aged 11 to 20, against {ne_hd_1120}% of hemodialysis patients.</p>
+    </div>
   </section>
 
   <section class="hs-sec" id="deaths" aria-labelledby="h-deaths">
@@ -1744,6 +1836,26 @@ TEMPLATE = r"""<!DOCTYPE html>
     </details>
     <p class="hs-srcrow">{src_rd23} · {src_rd24} · {src_popcen} · {src_ravani}</p>
     <p class="hs-note">Crude rates against the 2024 census. Pneumonia deaths are concentrated in older people, tuberculosis and HIV deaths in working-age adults, so regional rankings partly reflect age. BARMM's low rates reflect missing registrations. COVID-19 deaths ({cov_n} in 2023) are included in the totals. Regions use 2023; 2024 is shown for national totals only.</p>
+  </section>
+
+  <section class="hs-sec" id="new-hd-regions" aria-labelledby="h-newhd">
+    <h2 id="h-newhd">New hemodialysis patients by region</h2>
+    <p class="sub">New hemodialysis patients entered in the DOH renal disease registry in {nly}, by region. These are registry entries, not every person on dialysis, and they depend on how fully each region's units report to the registry.</p>
+    <div class="hs-kpis">
+      <div class="hs-kpi k"><b>{ne_reg_total}</b><span>new hemodialysis patients entered in {nly} in the regional table, {ne_nat_pm} per million people</span></div>
+      <div class="hs-kpi k"><b>{ne_hi[e_pm]}</b><span>per million in {ne_hi_name}, the highest</span></div>
+      <div class="hs-kpi"><b>{ne_ncr_sh}%</b><span>of entries were in Metro Manila, home to {ne_ncr_pop}% of Filipinos</span></div>
+      <div class="hs-kpi d"><b>{ne_dn_hi[dn_sh]}%</b><span>of new patients in {ne_dn_hi_name} had diabetic kidney disease, the highest share ({ne_dn_nat}% nationally)</span></div>
+    </div>
+    <div class="hs-card">
+      <h3>New hemodialysis patients per million people, {nly}</h3>
+      <p class="cap">Registry entries by date of entry, against the 2024 census; the line under each region gives the count and the share with diabetic nephropathy</p>
+      <ul class="hs-legend"><li><span class="hs-sw r"></span>At least 20% above the national {ne_nat_pm}</li><li><span class="hs-sw"></span>Other regions</li><li><span class="hs-sw o"></span>BARMM: few units reporting in earlier years</li></ul>
+      {ner_chart}
+      {ner_table}
+    </div>
+    <p class="hs-srcrow">{src_doh_reg} · {src_popcen}</p>
+    <p class="hs-note"><b>These counts follow reporting, not only disease.</b> A region's count rises when more of its dialysis units enter their patients. Western Visayas went from {ne_vi_22} entries in 2022 to {ne_vi_23} in 2023, and BARMM from {ne_barmm_23} in 2023 to {ne_barmm_24} in 2024, changes far too large to be new disease. The DOH tables do not say whether a patient is counted in the region where they live or where their dialysis unit is, so a region whose units also treat patients from neighboring regions may look higher for that reason. The tables list the older regions (no Negros Island Region), so the rates use the same 2024 census populations as the nephrologist chart, with Negros split back into Western and Central Visayas and Sulu counted in BARMM. The national rate in this chart uses the regional table's total ({ne_reg_total}), which differs from the age table above.</p>
   </section>
 
   <div class="hs-level" id="level-provinces"><span class="hs-lnum" aria-hidden="true">4</span><div><p class="hs-lt">Provinces</p><p class="hs-ls">Dialysis access province by province</p></div></div>
