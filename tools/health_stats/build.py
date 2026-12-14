@@ -868,6 +868,23 @@ TEMPLATE = r"""<!DOCTYPE html>
   .hs-card {{ background:var(--card); border:1px solid var(--border); border-radius:14px; padding:20px 22px; }}
   .hs-card h3 {{ font:800 18px/1.3 Inter, sans-serif; margin:0 0 4px; color:var(--text); }}
   .hs-card .cap {{ margin:0 0 16px; color:var(--muted); font-size:14.5px; }}
+  .hs-about {{ display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr)); gap:16px; margin-top:8px; }}
+  .hs-about-c {{ background:var(--card); border:1px solid var(--border); border-radius:14px; padding:16px 20px; }}
+  .hs-about-c h3 {{ display:flex; align-items:center; gap:10px; margin:0 0 8px; font:700 17px/1.3 Inter, sans-serif; color:var(--text); }}
+  .hs-ab-n {{ flex:none; display:inline-grid; place-items:center; width:28px; height:28px; border-radius:50%; background:var(--bar-k); color:#fff; font:800 14px/1 Inter, sans-serif; }}
+  .hs-about-c ul {{ margin:0; padding-left:18px; display:grid; gap:7px; }}
+  .hs-about-c li {{ color:var(--text-mid); font-size:15px; line-height:1.55; }}
+  .hs-about-c li b {{ color:var(--text); }}
+  .hs-lk {{ list-style:none; margin:8px 0 0; padding:0; display:grid; gap:10px; }}
+  .hs-lk li {{ display:grid; grid-template-columns:minmax(0,1fr) auto minmax(0,1.25fr); gap:12px; align-items:center; padding:12px 14px; border:1px solid var(--border); border-radius:12px; background:color-mix(in srgb, var(--bar-k) 5%, var(--card)); }}
+  .hs-lk-s {{ display:flex; flex-wrap:wrap; align-items:center; gap:6px; }}
+  .hs-lk-s i {{ font-style:normal; font:600 13.5px/1.3 Inter, sans-serif; padding:4px 10px; border-radius:999px; border:1px solid var(--bar-k); color:var(--text); background:var(--card); }}
+  .hs-lk-s b {{ color:var(--text-mid); font-size:13px; }}
+  .hs-lk-a {{ font:800 22px/1 Inter, sans-serif; color:var(--bar-k); }}
+  .hs-lk-r {{ color:var(--text-mid); font-size:15px; line-height:1.5; }}
+  .hs-lk-r b {{ color:var(--text); }}
+  .hs-lk-r a {{ color:var(--teal, #0f766e); font-weight:600; white-space:nowrap; }}
+  @media (max-width:700px) {{ .hs-lk li {{ grid-template-columns:1fr; gap:6px; }} .hs-lk-a {{ transform:rotate(90deg); justify-self:start; margin-left:8px; }} }}
   .hs-grid2 {{ display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,440px),1fr)); gap:16px; }}
   .hs-kpis {{ display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr)); gap:14px; margin:0 0 16px; }}
   .hs-kpi {{ background:var(--card); border:1px solid var(--border); border-radius:14px; padding:16px 18px; }}
@@ -1053,9 +1070,10 @@ TEMPLATE = r"""<!DOCTYPE html>
     <div>
       <span class="hs-eyebrow">Explore · Kidney Health Observatory</span>
       <h1 id="hs-title">The numbers behind <em>kidney care</em></h1>
-      <p class="hs-lead hero-tagline">What Filipinos die of, what PhilHealth pays for, how many adults have high blood pressure or diabetes, and who pays for care. Official Philippine and World Health Organization (WHO) figures, with the kidney story pulled out.</p>
+      <p class="hs-lead hero-tagline">Why Filipinos develop kidney failure, how many die of it, how fast dialysis is growing, where the specialists and dialysis centers are, and who pays for care. Official Philippine figures, registries, surveys and World Health Organization (WHO) and global estimates, with the kidney story pulled out.</p>
       <div class="rcm-share-slot" aria-hidden="true"></div><style id="rcm-share-slot-css">.rcm-share-slot:empty{{display:block;margin:12px 0 0;height:34px}}@media (max-width:420px){{.rcm-share-slot:empty{{height:74px}}}}@media (max-width:480px) and (hover:none){{.rcm-share-slot:empty{{height:74px}}}}.rcm-share+.rcm-share-slot:empty{{display:none}}@media print{{.rcm-share-slot:empty{{display:none}}}}</style>
       <ul class="hs-jump" aria-label="Jump to a section">
+        <li><a href="#about-data">About the data</a></li>
         <li><a href="#level-world"><span class="hs-jn">1</span>World and Asia</a></li>
         <li><a href="#level-ph"><span class="hs-jn">2</span>Philippines</a></li>
         <li><a href="#level-regions"><span class="hs-jn">3</span>Regions</a></li>
@@ -1068,6 +1086,68 @@ TEMPLATE = r"""<!DOCTYPE html>
 </section>
 
 <main id="main" class="hs-main">
+
+  <section class="hs-sec hs-intro" id="about-data" aria-labelledby="h-about">
+    <h2 id="h-about">About the Observatory</h2>
+    <p class="sub">Kidney disease in the Philippines is counted in many places at once: death certificates, PhilHealth claims, nutrition surveys, a dialysis registry, specialist rosters and global models. None of them tells the whole story alone. This page gathers them in one place, pulls out what matters for the kidney, and shows each number with where it came from, so clinicians, students, patients and planners can see the same picture and check it.</p>
+    <div class="hs-about">
+      <div class="hs-about-c">
+        <h3><span class="hs-ab-n">1</span>Where the numbers come from</h3>
+        <ul>
+          <li><b>Official counts:</b> registered deaths and the 2024 census (Philippine Statistics Authority), PhilHealth claims paid, health spending (National Health Accounts).</li>
+          <li><b>Registries and rosters:</b> the Philippine Renal Disease Registry and the Philippine Society of Nephrology member list.</li>
+          <li><b>Surveys:</b> blood pressure, blood sugar, blood fats and weight measured by the Food and Nutrition Research Institute; household health spending.</li>
+          <li><b>Modeled estimates:</b> WHO Global Health Estimates, the Global Burden of Disease study, NCD-RisC and the IDF Diabetes Atlas, which fill gaps and allow fair comparisons between countries.</li>
+          <li><b>Our own list:</b> dialysis centers from the Kidney Care Finder, built from PhilHealth and Department of Health facility lists.</li>
+        </ul>
+      </div>
+      <div class="hs-about-c">
+        <h3><span class="hs-ab-n">2</span>How we present them</h3>
+        <ul>
+          <li><b>Four levels,</b> from the world down to provinces, so each number sits beside its closest comparison.</li>
+          <li><b>Every figure carries its source and year</b> under its chart, with the full citation in References.</li>
+          <li><b>Colors mean the same thing everywhere:</b> teal for the kidney, orange for its main risks (diabetes and high blood pressure).</li>
+          <li><b>Each chart has a table</b> ("Show as a table"), and rates use the latest official population.</li>
+          <li><b>Early figures are marked <span class="hs-prelim">Preliminary</span></b> and kept apart from final ones.</li>
+        </ul>
+      </div>
+      <div class="hs-about-c">
+        <h3><span class="hs-ab-n">3</span>How to read them</h3>
+        <ul>
+          <li><b>Counts and estimates differ.</b> A registered death count and a modeled estimate for the same year will not match; where sources disagree we show both and explain why.</li>
+          <li><b>Kidney deaths are under-counted</b> on death certificates, because kidney failure is often written as a contributing cause.</li>
+          <li><b>Some data do not exist yet in open form:</b> dialysis patients and machines by province, and blood sugar control. We say so rather than guess.</li>
+          <li><b>We recheck sources</b> when new releases come out; the date checked is at the foot of the page.</li>
+        </ul>
+      </div>
+    </div>
+    <div class="hs-card hs-links" style="margin-top:16px">
+      <h3>How the sources connect</h3>
+      <p class="cap">No single source answers a kidney question on its own. Each row shows which sources we put side by side, and what the pairing tells us. Tap a section name to jump to it.</p>
+      <ol class="hs-lk">
+        <li><span class="hs-lk-s"><i>Census 2024</i><b>+</b><i>PSN roster</i><b>+</b><i>Kidney Care Finder</i></span><span class="hs-lk-a" aria-hidden="true">→</span><span class="hs-lk-r">Specialists and dialysis centers <b>per million people</b>, per million children and by age group, region by region. <a href="#nephrologists">Regions</a> · <a href="#provinces">Provinces</a></span></li>
+        <li><span class="hs-lk-s"><i>PSA death certificates</i><b>vs</b><i>WHO and GBD estimates</i></span><span class="hs-lk-a" aria-hidden="true">→</span><span class="hs-lk-r">A check on each other: the gap between counted and modeled kidney deaths shows <b>how much is under-counted</b>. <a href="#how-counted">Why the counts differ</a></span></li>
+        <li><span class="hs-lk-s"><i>Renal Disease Registry</i><b>+</b><i>PhilHealth claims</i></span><span class="hs-lk-a" aria-hidden="true">→</span><span class="hs-lk-r">People on dialysis beside the sessions PhilHealth paid: <b>how big dialysis is, and how fast it grows</b>. <a href="#causes">Dialysis growth</a></span></li>
+        <li><span class="hs-lk-s"><i>Nutrition surveys (FNRI)</i><b>+</b><i>NCD-RisC and IDF</i><b>→</b><i>Registry causes</i></span><span class="hs-lk-a" aria-hidden="true">→</span><span class="hs-lk-r">The road to kidney failure: <b>how many have high blood sugar or blood pressure, how few are treated</b>, and how many end up on dialysis because of it. <a href="#diabetes">Diabetes</a> · <a href="#risk">Risk factors</a></span></li>
+        <li><span class="hs-lk-s"><i>Health Accounts</i><b>+</b><i>PhilHealth claims</i><b>+</b><i>PIDS studies</i></span><span class="hs-lk-a" aria-hidden="true">→</span><span class="hs-lk-r">Who pays: <b>the national bill, the share for dialysis, and what families still pay</b> themselves. <a href="#economics">Health economics</a></span></li>
+        <li><span class="hs-lk-s"><i>GBD and ISN atlas</i></span><span class="hs-lk-a" aria-hidden="true">→</span><span class="hs-lk-r">The same yardstick for every country, so the Philippines can be <b>compared fairly with Asia and the world</b>. <a href="#compare">World and Asia</a></span></li>
+      </ol>
+    </div>
+    <details class="hs-how" id="how-gathered">
+      <summary>How each data set is gathered</summary>
+      <ul>
+        <li><b>Registered deaths (PSA).</b> Every death certificate filed with a local civil registrar is coded to one underlying cause (ICD-10) and compiled nationally. Recent years are provisional until late registrations are added.</li>
+        <li><b>PhilHealth claims.</b> One record for each claim PhilHealth paid in the year. A hemodialysis claim is one session, so counts are of sessions, not of patients.</li>
+        <li><b>Philippine Renal Disease Registry.</b> Dialysis units report their patients to the Department of Health registry kept by the National Kidney and Transplant Institute. Only summary figures released to the press are public, so they are marked preliminary.</li>
+        <li><b>National Nutrition Survey (FNRI).</b> Trained teams visit a random sample of households, measure weight and blood pressure and draw fasting blood. Results describe the whole population, but one reading on one day is not a diagnosis.</li>
+        <li><b>Census (PSA).</b> A count of every person, done in 2024; we use it as the denominator for every rate per million.</li>
+        <li><b>Specialist roster (PSN).</b> The society's 2026 member list with each nephrologist's region of practice; members with no region stated are counted nationally only.</li>
+        <li><b>Modeled estimates (WHO, GBD, NCD-RisC, IDF).</b> Statistical models that combine death records, surveys and studies from many countries, adjust for gaps and biases, and report a best estimate with an uncertainty range. Age-standardized rates remove the effect of a country's age mix.</li>
+        <li><b>Kidney Care Finder.</b> We merge PhilHealth's list of accredited freestanding dialysis clinics with the DOH National Health Facility Registry, remove duplicates and map each center. A center counts once whatever its size.</li>
+      </ul>
+    </details>
+  </section>
+
 
   <div class="hs-level" id="level-world"><span class="hs-lnum" aria-hidden="true">1</span><div><p class="hs-lt">World and Asia</p><p class="hs-ls">How the Philippines compares with its neighbors and the world</p></div></div>
 
