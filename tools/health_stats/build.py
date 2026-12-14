@@ -61,7 +61,7 @@ def bars(rows, value_key, fmt, label_fn, sub_fn, tip_fn, aria):
             f'<div class="hs-row{cls}" role="listitem" tabindex="0" data-tip="{esc(tip_fn(r))}">'
             f'<div class="hs-lab"><span class="hs-name">{label_fn(r)}{TAGS.get(tag, "")}</span>'
             f'<span class="hs-sub">{sub_fn(r)}</span></div>'
-            f'<div class="hs-track"><span class="hs-bar" style="width:{w:.1f}%"></span>'
+            f'<div class="hs-track"><span class="hs-bar" style="--w:{w / 100:.3f}"></span>'
             f'<span class="hs-val">{fmt(r[value_key])}</span></div></div>')
     out.append("</div>")
     return "\n".join(out)
@@ -144,12 +144,45 @@ def build(d):
     fin_leg = "".join(f'<li><span class="hs-sw hs-fin-{i}" aria-hidden="true"></span><b>{f["share"]}%</b> '
                       f'{esc(f["name"])}</li>' for i, f in enumerate(fin))
 
+    cp = d["compare"]
+    def kindrows(rows, key):
+        return [dict(r, tag=r["kind"]) for r in sorted(rows, key=lambda r: -r[key])]
+    gbd_prev_chart = bars(
+        kindrows(cp["gbd"], "prev"), "prev", lambda v: f"{v}%",
+        lambda r: esc(r["name"]), lambda r: f'{r["death"]} CKD deaths per 100,000',
+        lambda r: f'{r["name"]}: {r["prev"]}% of adults have CKD; {r["death"]} CKD deaths per 100,000 (2023, age-standardized)',
+        "Adults with chronic kidney disease, age-standardized, 2023")
+    gbd_death_chart = bars(
+        kindrows(cp["gbd"], "death"), "death", lambda v: f"{v}",
+        lambda r: esc(r["name"]), lambda r: f'{r["prev"]}% of adults have CKD',
+        lambda r: f'{r["name"]}: {r["death"]} CKD deaths per 100,000 adults (2023, age-standardized)',
+        "Chronic kidney disease deaths per 100,000 adults, age-standardized, 2023")
+    gbd_table = table(
+        "Chronic kidney disease in adults aged 20 and older, 2023 (GBD 2023, age-standardized)",
+        ["Place", "Adults with CKD", "CKD deaths per 100,000"],
+        [[esc(r["name"]), f'{r["prev"]}%', r["death"]] for r in sorted(cp["gbd"], key=lambda r: -r["prev"])])
+    isn_chart = bars(
+        [dict(r, tag=r["kind"]) for r in cp["isn"]], "pmp", n,
+        lambda r: esc(r["name"]), lambda r: "",
+        lambda r: f'{r["name"]}: {n(r["pmp"])} people per million treated for kidney failure',
+        "People treated for kidney failure per million population, ISN Global Kidney Health Atlas 2023")
+    isn_table = table(
+        "Treated kidney failure (dialysis or transplant) per million population, ISN Global Kidney Health Atlas 2023",
+        ["Place", "Per million people"], [[esc(r["name"]), n(r["pmp"])] for r in cp["isn"]])
+    ph_g, w_g = cp["ph_gbd"], cp["world_gbd"]
+    ph_row = [r for r in cp["gbd"] if r["kind"] == "ph"][0]
+    w_row = [r for r in cp["gbd"] if r["name"] == "World"][0]
+    ph_isn = [r for r in cp["isn"] if r["kind"] == "ph"][0]["pmp"]
+    w_isn = [r for r in cp["isn"] if r["name"].startswith("World")][0]["pmp"]
+    death_x = round(ph_row["death"] / w_row["death"], 1)
+    isn_frac = round(100 * ph_isn / w_isn)
+
     srcs = "".join(f'<li><a href="{esc(s["url"])}" rel="noopener" target="_blank">{esc(s["label"])}</a></li>'
                    for s in d["sources"].values())
 
     desc = (f"Philippine health statistics for kidney care: leading causes of death, PhilHealth's top claims "
             f"(hemodialysis is {hd_amount_share}% of benefit payments), blood pressure and diabetes care gaps, "
-            f"and health spending.")
+            f"health spending, and how Philippine chronic kidney disease compares with Asia and the world.")
 
     return TEMPLATE.format(**{**locals(), **{
         "URL": URL, "OG": OG, "checked": d["checked"], "desc_e": esc(desc),
@@ -164,6 +197,11 @@ def build(d):
         "doc": rk["doctors"], "pc": n(ec["per_capita"]), "pc24": n(ec["per_capita_2024"]),
         "src_deaths": src_link(d, "psa_cod_2025"), "src_ph": src_link(d, "philhealth_snc_2025"),
         "src_who": src_link(d, "who_gho"), "src_pnha": src_link(d, "psa_pnha_2025"),
+        "src_gbd": src_link(d, "gbd_ckd_2023"),
+        "src_isn": src_link(d, "isn_gkha_osea_2023").replace(">Source: Francis, A<", ">Source: ISN Global Kidney Health Atlas 2023 (Francis et al., 2024)<"),
+        "ph_cases": f'{ph_g["cases"] / 1e6:,.1f} million', "ph_ckd_deaths": n(ph_g["deaths"]),
+        "w_cases": f'{w_g["cases"] / 1e6:,.0f} million', "w_deaths": f'{w_g["deaths"] / 1e6:,.2f} million',
+        "w_kfrt": f'{w_g["kfrt"] / 1e6:,.1f} million',
     }})
 
 
@@ -196,9 +234,9 @@ TEMPLATE = r"""<!DOCTYPE html>
 <script type="application/ld+json">{{"@context":"https://schema.org","@type":"WebPage","name":"Health Statistics","url":"{URL}","description":"{desc_e}","publisher":{{"@type":"Organization","name":"Renal Care Matters","url":"https://renalcarematters.com/","logo":"https://renalcarematters.com/brand/care-loop-v2/master/rcm-icon-512.png"}}}}</script>
 <style>
   :root {{ --navy:#1F3864; --teal:#1A6B72; --gold:#d4af4f; --bg:#f4f6f9; --card:#fff; --text:#1e2a38; --text-mid:#3d4a5c; --muted:#5b6678; --border:#dde3ec; --soft:#eef2f7;
-    --bar:#8a97ab; --bar-k:#1a6b72; --bar-d:#b45309; --track:#eef2f7; }}
+    --bar:#8a97ab; --bar-k:#1a6b72; --bar-d:#b45309; --bar-r:#7c4dbd; --track:#eef2f7; }}
   html[data-theme="dark"] {{ --bg:#0f1520; --card:#172235; --text:#e6ebf2; --text-mid:#c3cbd8; --muted:#9ba6b8; --border:#2c3a52; --soft:#1d2a40; --teal:#4fb3b8;
-    --bar:#6b7a90; --bar-k:#4fb3b8; --bar-d:#f0a24a; --track:#1d2a40; }}
+    --bar:#6b7a90; --bar-k:#4fb3b8; --bar-d:#f0a24a; --bar-r:#b79cf0; --track:#1d2a40; }}
   * {{ box-sizing:border-box; }}
   body {{ margin:0; background:var(--bg); color:var(--text); font:400 16px/1.6 Manrope, Inter, system-ui, -apple-system, "Segoe UI", sans-serif; }}
   a {{ color:var(--teal); }}
@@ -252,9 +290,12 @@ TEMPLATE = r"""<!DOCTYPE html>
   .hs-name {{ display:block; font:700 14.5px/1.35 Inter, sans-serif; color:var(--text); }}
   .hs-sub {{ display:block; font-size:12.5px; color:var(--muted); line-height:1.4; }}
   .hs-track {{ display:flex; align-items:center; gap:10px; min-width:0; }}
-  .hs-bar {{ display:block; height:14px; border-radius:0 4px 4px 0; background:var(--bar); flex:0 0 auto; max-width:calc(100% - 92px); }}
+  .hs-bar {{ display:block; height:14px; border-radius:0 4px 4px 0; background:var(--bar); flex:0 0 auto; width:calc((100% - 92px) * var(--w)); }}
   .hs-row.is-kidney .hs-bar {{ background:var(--bar-k); }}
   .hs-row.is-driver .hs-bar {{ background:var(--bar-d); }}
+  .hs-row.is-ph .hs-bar, .hs-sw.k {{ background:var(--bar-k); }}
+  .hs-row.is-region .hs-bar, .hs-sw.r {{ background:var(--bar-r); }}
+  .hs-row.is-ph .hs-name {{ font-weight:800; }}
   .hs-val {{ font:700 13.5px/1 Inter, sans-serif; color:var(--text); font-variant-numeric:tabular-nums; white-space:nowrap; }}
   .hs-tag {{ display:inline-block; margin-left:8px; padding:2px 7px; border-radius:999px; font:700 10.5px/1.3 Inter, sans-serif; letter-spacing:.04em; text-transform:uppercase; vertical-align:2px; }}
   .hs-tag-k {{ background:color-mix(in srgb, var(--bar-k) 16%, transparent); color:#0e4a50; }}
@@ -324,6 +365,7 @@ TEMPLATE = r"""<!DOCTYPE html>
       <p class="hs-lead">What Filipinos die of, what PhilHealth pays for, how many adults have high blood pressure or diabetes, and who pays for care. Official Philippine and World Health Organization (WHO) figures, with the kidney story pulled out.</p>
       <ul class="hs-jump" aria-label="Jump to a section">
         <li><a href="#kidney">Kidney at a glance</a></li>
+        <li><a href="#compare">Asia and the world</a></li>
         <li><a href="#deaths">Causes of death</a></li>
         <li><a href="#philhealth">PhilHealth claims</a></li>
         <li><a href="#risk">Risk factors</a></li>
@@ -356,6 +398,42 @@ TEMPLATE = r"""<!DOCTYPE html>
       <div class="hs-kpi d"><b>{dm_deaths}</b><span>deaths from diabetes, plus {htn_deaths} from hypertensive diseases, the main causes of kidney failure</span></div>
     </div>
     <p class="hs-note">The kidney death count adds two Philippine Statistics Authority (PSA) groups: "other diseases of the genitourinary system" (ICD-10 N17–N98, rank 10, {gu_deaths} deaths), which holds acute and chronic kidney failure (N17–N19) along with other urinary and genital diseases, and "glomerular and renal tubulo-interstitial diseases" (N00–N15, rank 31, {glom_deaths} deaths). Many people with kidney failure are recorded under diabetes or hypertension instead, so the true kidney toll is larger. Chronic kidney disease stage 5 was also PhilHealth's 10th most common medical case ({ckd5_claims} claims, {ckd5_amount}).</p>
+  </section>
+
+  <section class="hs-sec" id="compare" aria-labelledby="h-cmp">
+    <h2 id="h-cmp">Kidney disease: the Philippines, Asia and the world</h2>
+    <p class="sub">The Global Burden of Disease (GBD) study models chronic kidney disease (CKD) the same way in every country, so its figures can be set side by side. Filipino adults have CKD about as often as their neighbors in Southeast Asia, but die of it more often, and far fewer reach dialysis or a transplant.</p>
+    <div class="hs-kpis">
+      <div class="hs-kpi k"><b>{ph_cases}</b><span>Filipino adults estimated to have CKD in 2023 ({ph_row[prev]}%, against {w_row[prev]}% worldwide)</span></div>
+      <div class="hs-kpi k"><b>{death_x}×</b><span>the world's CKD death rate: {ph_row[death]} per 100,000 adults in the Philippines, {w_row[death]} worldwide ({ph_ckd_deaths} deaths)</span></div>
+      <div class="hs-kpi k"><b>{ph_isn}</b><span>Filipinos per million treated for kidney failure, about {isn_frac}% of the world median of {w_isn}</span></div>
+      <div class="hs-kpi"><b>{w_cases}</b><span>adults with CKD worldwide; {w_deaths} CKD deaths in 2023, the 9th leading cause of death; {w_kfrt} people on dialysis or with a transplant</span></div>
+    </div>
+    <ul class="hs-legend"><li><span class="hs-sw k"></span>Philippines</li><li><span class="hs-sw r"></span>World and regions</li><li><span class="hs-sw"></span>Other countries</li></ul>
+    <div class="hs-grid2">
+      <div class="hs-card">
+        <h3>How common is CKD?</h3>
+        <p class="cap">Adults aged 20 and older with CKD, age-standardized, 2023</p>
+        {gbd_prev_chart}
+      </div>
+      <div class="hs-card">
+        <h3>How many die of it?</h3>
+        <p class="cap">CKD deaths per 100,000 adults, age-standardized, 2023</p>
+        {gbd_death_chart}
+      </div>
+    </div>
+    <div class="hs-card" style="margin-top:16px">
+      {gbd_table}
+      {src_gbd}
+    </div>
+    <div class="hs-card" style="margin-top:16px">
+      <h3>Who gets treated for kidney failure?</h3>
+      <p class="cap">People on dialysis or living with a kidney transplant, per million population (ISN Global Kidney Health Atlas 2023, Oceania and South East Asia)</p>
+      {isn_chart}
+      {isn_table}
+      {src_isn}
+    </div>
+    <p class="hs-note">GBD figures are modeled estimates with uncertainty ranges, age-standardized so that countries with older or younger populations can be compared; they will not match the Philippine Statistics Authority's registered death counts above. A low number treated for kidney failure means, in the main, that many Filipinos with kidney failure never start dialysis or are not counted, not that kidney failure is rare. The atlas figures come from national registries and surveys reported to the International Society of Nephrology (ISN), and the world value is the median across countries.</p>
   </section>
 
   <section class="hs-sec" id="deaths" aria-labelledby="h-deaths">
