@@ -41,6 +41,8 @@ def pct(a, b, d=1):
 
 def src_link(d, key, text="Source"):
     s = d["sources"][key]
+    if not s.get("url"):
+        return f'<span class="hs-src">{text}: {esc(s["label"].split(". ")[0])}</span>'
     return f'<a class="hs-src" href="{esc(s["url"])}" rel="noopener" target="_blank">{text}: {esc(s["label"].split(".")[0])}</a>'
 
 
@@ -108,9 +110,12 @@ GLOSSARY = {
         ("ICD-10", "International Classification of Diseases, 10th revision; the codes used on death certificates and claims."),
         ("IMRT", "Intensity-modulated radiation therapy."),
         ("ISN", "International Society of Nephrology, which publishes the Global Kidney Health Atlas."),
+        ("BARMM", "Bangsamoro Autonomous Region in Muslim Mindanao."),
+        ("NCR", "National Capital Region, or Metro Manila."),
         ("NCD", "Noncommunicable disease, such as heart disease, cancer, diabetes and chronic kidney disease."),
         ("PNHA", "Philippine National Health Accounts, the yearly count of health spending."),
         ("PSA", "Philippine Statistics Authority."),
+        ("PSN", "Philippine Society of Nephrology, the professional society of kidney specialists."),
         ("RVS", "Relative value scale; the code PhilHealth uses for procedures."),
         ("WHO", "World Health Organization."),
     ],
@@ -119,6 +124,7 @@ GLOSSARY = {
         ("Contributing cause", "A condition listed on the death certificate that helped cause the death but was not the underlying cause."),
         ("Hemodialysis", "Cleaning the blood with a machine, usually 3 times a week; each session is one PhilHealth claim."),
         ("Ill-defined cause", "A death certified only by symptoms or signs (ICD-10 R00–R99), so the disease behind it is unknown."),
+        ("Nephrologist", "A doctor who specializes in kidney disease, dialysis and kidney transplant care; pediatric nephrologists care for children."),
         ("Out-of-pocket spending", "Money families pay at the point of care, not covered by PhilHealth, the government or insurance."),
         ("Per million population (pmp)", "Number of people per 1,000,000 people in the country, used to compare countries of different sizes."),
         ("Prevalence", "Share of people who have a condition at one time."),
@@ -145,7 +151,7 @@ def glossary_html():
 
 
 def refs_html(d):
-    items = "".join(f'<li>{esc(s["label"])} <a href="{esc(s["url"])}" rel="noopener" target="_blank">{esc(s["url"])}</a></li>'
+    items = "".join(f'<li>{esc(s["label"])}' + (f' <a href="{esc(s["url"])}" rel="noopener" target="_blank">{esc(s["url"])}</a>' if s.get("url") else "") + '</li>'
                     for s in d["sources"].values())
     return ('<section class="ref-section"><details class="ref-acc hs-acc"><summary>'
             + BOOK + '<path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>'
@@ -303,8 +309,54 @@ def build(d):
         '<li><span class="hs-sw hs-fin-1"></span>Out of pocket</li><li><span class="hs-sw hs-fin-2"></span>Voluntary</li></ul>',
         f"100 squares: {fin_r[0]} government and compulsory, {fin_r[1]} out of pocket, {fin_r[2]} voluntary")
 
-    srcs = "".join(f'<li><a href="{esc(s["url"])}" rel="noopener" target="_blank">{esc(s["label"])}</a></li>'
+    srcs = "".join((f'<li><a href="{esc(s["url"])}" rel="noopener" target="_blank">{esc(s["label"])}</a></li>' if s.get("url") else f'<li>{esc(s["label"])}</li>')
                    for s in d["sources"].values())
+
+    # ---- nephrologists by region (PSN 2026) against the 2024 census
+    wf = d["workforce"]
+    wrows = []
+    for r in wf["regions"]:
+        tot = r["adult"] + r["peds"]
+        wrows.append(dict(r, total=tot, pm=round(1e6 * tot / r["pop"], 1)))
+    wf_total = wf["totals"]["adult"] + wf["totals"]["peds"]
+    wf_unknown = wf["unspecified"]["adult"] + wf["unspecified"]["peds"]
+    wf_abroad = wf["abroad"]["adult"] + wf["abroad"]["peds"]
+    wf_nat_pm = round(1e6 * wf_total / wf["national_pop"], 1)
+    ncr = wrows[0]
+    rest_n = sum(r["total"] for r in wrows[1:])
+    rest_pop = sum(r["pop"] for r in wrows[1:])
+    rest_pm = round(1e6 * rest_n / rest_pop, 1)
+    ncr_x = round(ncr["pm"] / rest_pm)
+    ncr_share_n = round(100 * ncr["total"] / wf_total)
+    ncr_share_pop = round(100 * ncr["pop"] / wf["national_pop"])
+    barmm = [r for r in wrows if r["name"].startswith("BARMM")][0]
+    peds_none = [r for r in wrows if r["peds"] == 0]
+    def short(nm):
+        return nm.split(" – ")[-1] if " – " in nm else nm
+    def wf_tag(r):
+        return "ph" if r is ncr else ("zero" if r["total"] == 0 else None)
+    wf_chart = bars(
+        [dict(r, tag=wf_tag(r)) for r in sorted(wrows, key=lambda r: -r["pm"])], "pm", lambda v: f"{v:g}",
+        lambda r: esc(short(r["name"])),
+        lambda r: f'{r["adult"]} adult, {r["peds"]} pediatric · {r["pop"] / 1e6:,.1f} million people',
+        lambda r: f'{short(r["name"])}: {r["total"]} nephrologists ({r["adult"]} adult, {r["peds"]} pediatric) for {n(r["pop"])} people, {r["pm"]:g} per million',
+        "Nephrologists per million people by region, PSN 2026 and 2024 census")
+    wf_table = table(
+        "Nephrologists by region (Philippine Society of Nephrology, 2026) and population (2024 Census of Population)",
+        ["Region", "Adult", "Pediatric", "Total", "Population, 2024", "Per million people"],
+        [[esc(r["name"]), r["adult"], r["peds"], r["total"], n(r["pop"]), f'{r["pm"]:g}'] for r in wrows]
+        + [["Abroad", wf["abroad"]["adult"], wf["abroad"]["peds"], wf_abroad, "", ""],
+           ["Region not stated", wf["unspecified"]["adult"], wf["unspecified"]["peds"], wf_unknown, "", ""],
+           ["<b>Philippines</b>", f'<b>{wf["totals"]["adult"]}</b>', f'<b>{wf["totals"]["peds"]}</b>', f'<b>{n(wf_total)}</b>',
+            f'<b>{n(wf["national_pop"])}</b>', f'<b>{wf_nat_pm:g}</b>']])
+    g_ncr = story(f"{ncr_x}×",
+        f"as many nephrologists per million people in Metro Manila ({ncr['pm']:g}) as in the rest of the country ({rest_pm:g})",
+        '<div class="hs-duo" aria-hidden="true"><span class="w"><i style="height:%.0f%%"></i><em>Rest of PH</em></span>'
+        '<span class="p"><i style="height:100%%"></i><em>NCR</em></span></div>' % (100 * rest_pm / ncr["pm"]))
+    g_share = story(f"1 in {round(wf_total / ncr['total'])}",
+        f"nephrologists practice in Metro Manila ({ncr_share_n}%), home to about 1 in {round(100 / ncr_share_pop)} Filipinos ({ncr_share_pop}%)",
+        picto([(1, "on"), (round(wf_total / ncr['total']) - 1, "")]))
+    neg = wf["negros_note"]
 
     desc = (f"Philippine health statistics for kidney care: leading causes of death, PhilHealth's top claims "
             f"(hemodialysis is {hd_amount_share}% of benefit payments), blood pressure and diabetes care gaps, "
@@ -330,6 +382,13 @@ def build(d):
         "ph_cases": f'{ph_g["cases"] / 1e6:,.1f} million', "ph_ckd_deaths": n(ph_g["deaths"]),
         "w_cases": f'{w_g["cases"] / 1e6:,.0f} million', "w_deaths": f'{w_g["deaths"] / 1e6:,.2f} million',
         "w_kfrt": f'{w_g["kfrt"] / 1e6:,.1f} million',
+        "nat_pop_m": f'{wf["national_pop"] / 1e6:,.1f} million',
+        "src_psn": src_link(d, "psn_nephrologists_2026").replace(">Source: Philippine Society of Nephrology<", ">Source: Philippine Society of Nephrology, 2026<"),
+        "src_popcen": src_link(d, "psa_popcen_2024"),
+        "wf_total_s": n(wf_total), "wf_adult": n(wf["totals"]["adult"]), "wf_peds": wf["totals"]["peds"],
+        "barmm_pop": f'{barmm["pop"] / 1e6:,.1f} million', "neg_vi": n(neg["to_vi"]), "neg_vii": n(neg["to_vii"]),
+        "peds_none_s": ", ".join(short(r["name"]) for r in peds_none),
+        "wf_unknown_pct": round(100 * wf_unknown / wf_total),
     }})
 
 
@@ -424,6 +483,8 @@ TEMPLATE = r"""<!DOCTYPE html>
   .hs-row.is-ph .hs-bar, .hs-sw.k {{ background:var(--bar-k); }}
   .hs-row.is-region .hs-bar, .hs-sw.r {{ background:var(--bar-r); }}
   .hs-row.is-ph .hs-name {{ font-weight:800; }}
+  .hs-row.is-zero .hs-bar {{ opacity:0; }}
+  .hs-row.is-zero .hs-val {{ font-weight:800; }}
   .hs-val {{ font:700 13.5px/1 Inter, sans-serif; color:var(--text); font-variant-numeric:tabular-nums; white-space:nowrap; }}
   .hs-tag {{ display:inline-block; margin-left:8px; padding:2px 7px; border-radius:999px; font:700 10.5px/1.3 Inter, sans-serif; letter-spacing:.04em; text-transform:uppercase; vertical-align:2px; }}
   .hs-tag-k {{ background:color-mix(in srgb, var(--bar-k) 16%, transparent); color:#0e4a50; }}
@@ -541,6 +602,7 @@ TEMPLATE = r"""<!DOCTYPE html>
       <ul class="hs-jump" aria-label="Jump to a section">
         <li><a href="#kidney">Kidney at a glance</a></li>
         <li><a href="#compare">Asia and the world</a></li>
+        <li><a href="#nephrologists">Nephrologists by region</a></li>
         <li><a href="#deaths">Causes of death</a></li>
         <li><a href="#philhealth">PhilHealth claims</a></li>
         <li><a href="#risk">Risk factors</a></li>
@@ -623,6 +685,26 @@ TEMPLATE = r"""<!DOCTYPE html>
       <p class="hs-srcrow">{src_gbdres} · {src_crvs}</p>
     </details>
     <p class="hs-note">GBD figures are modeled estimates with uncertainty ranges, age-standardized so that countries with older or younger populations can be compared; they will not match the Philippine Statistics Authority's registered death counts above. A low number treated for kidney failure means, in the main, that many Filipinos with kidney failure never start dialysis or are not counted, not that kidney failure is rare. The atlas figures come from national registries and surveys reported to the International Society of Nephrology (ISN), and the world value is the median across countries.</p>
+  </section>
+
+  <section class="hs-sec" id="nephrologists" aria-labelledby="h-neph">
+    <h2 id="h-neph">Nephrologists by region</h2>
+    <p class="sub">The Philippine Society of Nephrology (PSN) counts {wf_total_s} nephrologists in 2026: {wf_adult} adult and {wf_peds} pediatric. Set against each region's population, they are concentrated in Metro Manila, and some regions have very few or none.</p>
+    <div class="hs-stories">{g_ncr}{g_share}</div>
+    <div class="hs-kpis">
+      <div class="hs-kpi k"><b>{wf_nat_pm}</b><span>nephrologists per million Filipinos ({wf_total_s} for {nat_pop_m} people)</span></div>
+      <div class="hs-kpi k"><b>{ncr[pm]}</b><span>per million in Metro Manila, against {rest_pm} per million everywhere else</span></div>
+      <div class="hs-kpi k"><b>0</b><span>nephrologists listed in BARMM, home to {barmm_pop} people</span></div>
+      <div class="hs-kpi"><b>{wf_peds}</b><span>pediatric nephrologists for the whole country; none listed in {peds_none_s} or BARMM</span></div>
+    </div>
+    <div class="hs-card">
+      <h3>Nephrologists per million people</h3>
+      <p class="cap">Adult and pediatric nephrologists per million population, by region (PSN 2026; population from the 2024 census)</p>
+      {wf_chart}
+      {wf_table}
+      <p class="hs-srcrow">{src_psn} · {src_popcen}</p>
+    </div>
+    <p class="hs-note">These rates are a floor. {wf_unknown} nephrologists ({wf_unknown_pct}%) have no region on the PSN list, and {wf_abroad} practice abroad. The counts are from 2026 and the population from the 2024 census, the latest official count; with growth of about 0.8% a year the rates would be roughly 1.6% lower against a 2026 population. The PSN list uses the older regions, so the 2024 population of the Negros Island Region was split between Western Visayas ({neg_vi}, Negros Occidental with Bacolod) and Central Visayas ({neg_vii}, Negros Oriental and Siquijor) using their 2020 census shares. A doctor may also serve patients in a neighboring region.</p>
   </section>
 
   <section class="hs-sec" id="deaths" aria-labelledby="h-deaths">
