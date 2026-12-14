@@ -365,6 +365,17 @@
     var H1L = "clamp(36px, 4.68vw, 57.6px)", H1C = "clamp(28.8px, 3.24vw + 3.6px, 39.6px)", H2 = "clamp(26px, 1.6vw + 14px, 32px)",
         BODY = "clamp(17px, .3vw + 16px, 18px)", LEAD = "clamp(17px, .4vw + 15.5px, 19px)";
     var S = "main :is(section,.section,article)";
+    // hub and landing pages for the section-title style: section landing pages (L), Atlas pages (A), and the hubs that are
+    // built as content pages (Observatory, Renal Rounds, Drug Index, Atlas home). Kidney Care already has the style in its own CSS.
+    function secTitleCss(S) {
+      var R = "https://renalcarematters.com/";
+      var HUB = ":is(" + L + "," + A + ",html:is(:has(link[rel=canonical][href=\"" + R + "health-statistics\"])," +
+        ":has(link[rel=canonical][href=\"" + R + "clinical-reasoning/\"]),:has(link[rel=canonical][href=\"" + R + "atlas/\"]),:has(link[rel=canonical][href=\"" + R + "drugs/\"])))";
+      // section h2s, plus the "different roles" and "start here" headings that sit in their own wrappers
+      var T = ":is(" + S + ">h2,.gl-section-head>h2,.gl-scenarios>h2,.cl-scenarios>h2,.jl-section>h2,.dl-scenarios>h2,.rca-scenarios>h2,.at-scenarios>h2,.atl-intro>div>h2,.atl-main>h2,.atl-find>h2,.atl-sub>h2)";
+      return HUB + " " + T + "{font-family:Manrope,Inter,system-ui,sans-serif!important;font-weight:600!important;" +
+        "font-size:calc(" + H2 + " / var(--rc-z))!important;line-height:1.15!important;letter-spacing:-.032em!important;text-wrap:balance}";
+    }
     return [
       ":root{--rc-gut:clamp(20px,4vw,48px);--rc-max:1180px;--rc-edge:max(var(--rc-gut),calc((100% - var(--rc-max)) / 2));--rc-edgev:max(var(--rc-gut),calc((100vw - var(--rc-max)) / 2));--rc-z:1;--rc-zh:1;--rc-read:800px}",
       "html:has(#academy-type){--rc-z:1.125;--rc-zh:1.12}",
@@ -442,6 +453,11 @@
       ":is(" + L + "," + A + "," + C + ") " + S + ">h2{font-size:calc(" + H2 + " / var(--rc-z))!important;line-height:1.2!important}",
       // Journal Club entries keep most section headings inside a box (section>.box>h2): same size as every section heading
       C + " main.a-main :is(section,.box,article,aside)>h2{font-size:calc(" + H2 + " / var(--rc-z))!important;line-height:1.2!important}",
+      // Section titles on hub and landing pages take the Kidney Care "More on the map" style: Manrope 600, tight tracking,
+      // balanced lines (Dr. Rivero, Dec 14 2026: "I like the font ... We should use it more often"; scope he chose = hub and
+      // landing pages, not guide articles). Hero titles (h1), hero-panel titles, card titles and small labels keep theirs;
+      // each page keeps its own heading color; print is unchanged.
+      "@media screen{" + secTitleCss(S) + "}",
       ":is(" + L + "," + A + "," + C + ") :is(" + S + ">p," + S + ">:is(ul,ol)>li){font-size:calc(" + BODY + " / var(--rc-z))!important;line-height:1.7!important}",
       "}",
       // floating buttons hug the screen edges so they sit in the margin, not over text (Dr. Rivero, Nov 30 2026:
