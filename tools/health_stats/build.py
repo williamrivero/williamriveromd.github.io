@@ -74,6 +74,31 @@ def table(caption, head, body):
             f'<caption>{caption}</caption><thead><tr>{th}</tr></thead><tbody>{trs}</tbody></table></div></details>')
 
 
+PERSON = ('<svg class="hs-ic" viewBox="0 0 24 32" aria-hidden="true"><circle cx="12" cy="6.5" r="5.5"/>'
+          '<path d="M3 31V19.5C3 15.4 6.4 13 12 13s9 2.4 9 6.5V31z"/></svg>')
+COIN = ('<svg class="hs-ic hs-coin" viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="14.5"/>'
+        '<text x="16" y="22" text-anchor="middle">₱</text></svg>')
+
+
+def picto(groups, icon=PERSON, cls=""):
+    """groups: list of (count, css class). Returns a row of icons."""
+    out = []
+    for count, c in groups:
+        out.extend(f'<span class="hs-pi {c}">{icon}</span>' for _ in range(count))
+    return f'<div class="hs-picto {cls}" aria-hidden="true">{"".join(out)}</div>'
+
+
+def story(big, text, graphic, legend="", aria=""):
+    return (f'<figure class="hs-story" role="img" aria-label="{esc(aria or text)}">{graphic}'
+            f'<figcaption><b>{big}</b><span>{text}</span>{legend}</figcaption></figure>')
+
+
+def waffle(parts):
+    """parts: list of (whole-number share, css class) summing to 100."""
+    cells = "".join(f'<i class="{c}"></i>' for n_, c in parts for _ in range(n_))
+    return f'<div class="hs-waffle" aria-hidden="true">{cells}</div>'
+
+
 def build(d):
     de, ph, rk, ec = d["deaths"], d["philhealth"], d["risk"], d["economics"]
     hd = ph["procedures"][0]
@@ -176,6 +201,45 @@ def build(d):
     w_isn = [r for r in cp["isn"] if r["name"].startswith("World")][0]["pmp"]
     death_x = round(ph_row["death"] / w_row["death"], 1)
     isn_frac = round(100 * ph_isn / w_isn)
+
+    # ---- picture graphics (rounded from the same numbers as the charts)
+    coins_on = round(hd_amount_share / 25)
+    g_money = story("₱1 in every ₱4",
+        f"that PhilHealth paid in 2025 went to hemodialysis ({hd_amount_share}%)",
+        picto([(coins_on, "on"), (4 - coins_on, "")], COIN, "hs-coins"))
+    ckd_ph = [r for r in d["compare"]["gbd"] if r["kind"] == "ph"][0]["prev"]
+    g_ckd = story("Nearly 1 in 5",
+        f"Filipino adults has chronic kidney disease ({ckd_ph}%, GBD 2023 estimate)",
+        picto([(1, "on"), (4, "")]))
+    clus7 = round(100 / kidney_cluster)
+    g_cluster = story(f"About 1 in {clus7}",
+        f"deaths in 2025 was from diabetes, hypertensive disease or kidney and urinary disease ({kidney_cluster}%)",
+        picto([(1, "on"), (clus7 - 1, "")]))
+    c_ctrl = round(ht["controlled"] / 10)
+    c_trt = round(ht["treated"] / 10) - c_ctrl
+    c_know = round(ht["diagnosed"] / 10) - c_ctrl - c_trt
+    c_unaware = 10 - c_ctrl - c_trt - c_know
+    g_bp = story(f"Only {c_ctrl} in 10",
+        f"adults with high blood pressure have it under control. About {c_ctrl + c_trt + c_know} in 10 know they have it, and about {c_ctrl + c_trt} in 10 take treatment",
+        picto([(c_ctrl, "on"), (c_trt, "mid"), (c_know, "lo"), (c_unaware, "")]),
+        '<ul class="hs-legend sm"><li><span class="hs-sw k"></span>Controlled</li><li><span class="hs-sw m"></span>Treated, not controlled</li>'
+        '<li><span class="hs-sw l"></span>Knows, not treated</li><li><span class="hs-sw o"></span>Does not know</li></ul>')
+    tr10 = round(10 * ph_isn / w_isn)
+    g_treat = story(f"About {tr10} in 10",
+        f"is all the Philippines treats for kidney failure, for every 10 people treated in a typical country ({ph_isn} against {w_isn} per million)",
+        picto([(tr10, "on"), (10 - tr10, "")]))
+    g_die = story(f"{death_x}×",
+        f"the world's death rate from chronic kidney disease ({ph_row['death']} against {w_row['death']} per 100,000 adults)",
+        '<div class="hs-duo" aria-hidden="true"><span class="w"><i style="height:%.0f%%"></i><em>World</em></span>'
+        '<span class="p"><i style="height:100%%"></i><em>Philippines</em></span></div>' % (100 * w_row["death"] / ph_row["death"]))
+    fin_r = [round(f["share"]) for f in fin]
+    fin_r[0] += 100 - sum(fin_r)
+    g_waffle = story(f"{fin_r[1]} of every 100 pesos",
+        "spent on health in 2025 came straight from families' pockets",
+        waffle([(fin_r[0], "f0"), (fin_r[1], "f1"), (fin_r[2], "f2")]),
+        '<ul class="hs-legend sm"><li><span class="hs-sw hs-fin-0"></span>Government and PhilHealth</li>'
+        '<li><span class="hs-sw hs-fin-1"></span>Out of pocket</li><li><span class="hs-sw hs-fin-2"></span>Voluntary</li></ul>',
+        f"100 squares: {fin_r[0]} government and compulsory, {fin_r[1]} out of pocket, {fin_r[2]} voluntary")
 
     srcs = "".join(f'<li><a href="{esc(s["url"])}" rel="noopener" target="_blank">{esc(s["label"])}</a></li>'
                    for s in d["sources"].values())
@@ -321,6 +385,34 @@ TEMPLATE = r"""<!DOCTYPE html>
   .hs-table td:nth-child(n+3) {{ font-variant-numeric:tabular-nums; }}
 
   /* Hypertension cascade */
+
+  .hs-stories {{ display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr)); gap:14px; margin:0 0 16px; }}
+  .hs-story {{ margin:0; background:var(--card); border:1px solid var(--border); border-radius:14px; padding:18px 20px; display:grid; gap:14px; align-content:start; }}
+  .hs-story figcaption b {{ display:block; font:800 26px/1.15 Inter, sans-serif; color:var(--text); margin-bottom:4px; }}
+  .hs-story figcaption span {{ display:block; color:var(--text-mid); font-size:15px; line-height:1.5; }}
+  .hs-picto {{ display:flex; flex-wrap:wrap; gap:6px; align-items:flex-end; }}
+  .hs-ic {{ display:block; width:26px; height:35px; fill:var(--track); stroke:var(--bar); stroke-width:1.2; }}
+  .hs-coins .hs-ic {{ width:44px; height:44px; }}
+  .hs-coin text {{ font:800 17px Inter, sans-serif; fill:var(--bar); stroke:none; }}
+  .hs-pi.on .hs-ic {{ fill:var(--bar-k); stroke:var(--bar-k); }}
+  .hs-pi.on .hs-coin text {{ fill:#fff; }}
+  .hs-pi.mid .hs-ic {{ fill:var(--bar-d); stroke:var(--bar-d); }}
+  .hs-pi.lo .hs-ic {{ fill:color-mix(in srgb, var(--bar-d) 35%, var(--card)); stroke:var(--bar-d); }}
+  .hs-sw.m {{ background:var(--bar-d); }} .hs-sw.l {{ background:color-mix(in srgb, var(--bar-d) 35%, var(--card)); border:1px solid var(--bar-d); }}
+  .hs-sw.o {{ background:var(--track); border:1px solid var(--bar); }}
+  .hs-legend.sm {{ margin:10px 0 0; font-size:13px; }}
+  .hs-waffle {{ display:grid; min-width:200px; grid-template-columns:repeat(10,1fr); gap:3px; width:min(100%,230px); }}
+  .hs-waffle i {{ display:block; aspect-ratio:1; border-radius:3px; }}
+  .hs-waffle .f0 {{ background:#1a6b72; }} .hs-waffle .f1 {{ background:#b45309; }} .hs-waffle .f2 {{ background:#6b46c1; }}
+  html[data-theme="dark"] .hs-waffle .f0 {{ background:#4fb3b8; }} html[data-theme="dark"] .hs-waffle .f1 {{ background:#f0a24a; }} html[data-theme="dark"] .hs-waffle .f2 {{ background:#a78bfa; }}
+  .hs-duo {{ display:flex; gap:22px; align-items:flex-end; height:110px; }}
+  .hs-duo span {{ display:flex; flex-direction:column; justify-content:flex-end; align-items:center; height:100%; width:70px; gap:6px; }}
+  .hs-duo i {{ display:block; width:100%; border-radius:6px 6px 0 0; background:var(--bar-r); }}
+  .hs-duo .p i {{ background:var(--bar-k); }}
+  .hs-duo em {{ font:600 12.5px/1 Inter, sans-serif; font-style:normal; color:var(--text-mid); }}
+  @media (min-width:700px) {{ .hs-story:only-child {{ grid-template-columns:auto 1fr; align-items:center; gap:28px; }} .hs-story:only-child figcaption {{ max-width:60ch; }} }}
+  @media (max-width:640px) {{ .hs-story figcaption b {{ font-size:22px; }} .hs-ic {{ width:22px; height:30px; }} }}
+  @media print {{ .hs-story {{ break-inside:avoid; }} }}
   .hs-casc {{ display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:12px; }}
   .hs-casc-step {{ background:var(--soft); border-radius:12px; padding:14px; display:flex; flex-direction:column; gap:4px; }}
   .hs-casc-n {{ font:800 30px/1 Inter, sans-serif; color:var(--text); font-variant-numeric:tabular-nums; }}
@@ -391,6 +483,7 @@ TEMPLATE = r"""<!DOCTYPE html>
   <section class="hs-sec" id="kidney" aria-labelledby="h-kidney">
     <h2 id="h-kidney">Kidney disease at a glance</h2>
     <p class="sub">Dialysis is the single largest item PhilHealth pays for. Kidney failure sits in the top 10 causes of death, and the two conditions that cause most kidney failure, diabetes and high blood pressure, sit at numbers 5 and 6.</p>
+    <div class="hs-stories">{g_money}{g_ckd}</div>
     <div class="hs-kpis">
       <div class="hs-kpi k"><b>{hd_claims}</b><span>hemodialysis sessions paid by PhilHealth in 2025, worth {hd_amount}</span></div>
       <div class="hs-kpi k"><b>{hd_ratio}×</b><span>more money than the next-largest procedure ({hd_next_name}, {hd_next_amount})</span></div>
@@ -403,6 +496,7 @@ TEMPLATE = r"""<!DOCTYPE html>
   <section class="hs-sec" id="compare" aria-labelledby="h-cmp">
     <h2 id="h-cmp">Kidney disease: the Philippines, Asia and the world</h2>
     <p class="sub">The Global Burden of Disease (GBD) study models chronic kidney disease (CKD) the same way in every country, so its figures can be set side by side. Filipino adults have CKD about as often as their neighbors in Southeast Asia, but die of it more often, and far fewer reach dialysis or a transplant.</p>
+    <div class="hs-stories">{g_die}{g_treat}</div>
     <div class="hs-kpis">
       <div class="hs-kpi k"><b>{ph_cases}</b><span>Filipino adults estimated to have CKD in 2023 ({ph_row[prev]}%, against {w_row[prev]}% worldwide)</span></div>
       <div class="hs-kpi k"><b>{death_x}×</b><span>the world's CKD death rate: {ph_row[death]} per 100,000 adults in the Philippines, {w_row[death]} worldwide ({ph_ckd_deaths} deaths)</span></div>
@@ -439,6 +533,7 @@ TEMPLATE = r"""<!DOCTYPE html>
   <section class="hs-sec" id="deaths" aria-labelledby="h-deaths">
     <h2 id="h-deaths">Leading causes of death, 2025</h2>
     <p class="sub">Registered deaths in the Philippines, January to December 2025. Heart disease, cancer and stroke lead. Diabetes, hypertensive diseases and kidney failure, which feed into one another, together account for {kidney_cluster}% of deaths.</p>
+    <div class="hs-stories">{g_cluster}</div>
     <div class="hs-card">
       <h3>Top 10 causes of death</h3>
       <p class="cap">Number of deaths, 2025 (provisional). Hover or tap a row for the 2024 count.</p>
@@ -480,6 +575,7 @@ TEMPLATE = r"""<!DOCTYPE html>
   <section class="hs-sec" id="risk" aria-labelledby="h-risk">
     <h2 id="h-risk">Risk factors</h2>
     <p class="sub">High blood pressure and diabetes are the two main roads to kidney failure. WHO estimates show how many Filipino adults have them, and how few are treated to target.</p>
+    <div class="hs-stories">{g_bp}</div>
     <div class="hs-card">
       <h3>High blood pressure: the care gap</h3>
       <p class="cap">Adults aged 30–79, Philippines, {ht[year]} (WHO / NCD Risk Factor Collaboration estimates)</p>
@@ -507,6 +603,7 @@ TEMPLATE = r"""<!DOCTYPE html>
       <div class="hs-kpi"><b>₱{pc}</b><span>spent on health per Filipino, up from ₱{pc24} in 2024</span></div>
       <div class="hs-kpi k"><b>{paid}</b><span>paid by PhilHealth in benefit claims in 2025; {hd_amount_share}% of it for hemodialysis</span></div>
     </div>
+    <div class="hs-stories">{g_waffle}</div>
     <div class="hs-card">
       <h3>Who pays for health care</h3>
       <p class="cap">Share of current health spending by financing scheme, {ec[year]}</p>
