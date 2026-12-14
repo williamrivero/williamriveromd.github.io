@@ -188,7 +188,10 @@ def model(d):
 
 
 def enhance(page, data):
-    payload = json.dumps(model(data), ensure_ascii=False, separators=(",", ":")).replace("<", r"\u003c")
+    export = model(data)
+    symbol = Path(__file__).resolve().parents[2] / "brand/care-loop-v2/master/rcm-symbol-color.svg"
+    export.update(symbol=symbol.read_text(), history=data["history"])
+    payload = json.dumps(export, ensure_ascii=False, separators=(",", ":")).replace("<", r"\u003c")
     for ext in ("css", "js"):
         path = "assets/observatory." + ext
         digest = hashlib.sha256((Path(__file__).resolve().parents[2] / path).read_bytes()).hexdigest()[:12]

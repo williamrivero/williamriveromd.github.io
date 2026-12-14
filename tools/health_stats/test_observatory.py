@@ -148,6 +148,68 @@ def validate_explorer(page, engine, folder):
     print(engine, "explorer passed", flush=True)
 
 
+def validate_research(page, engine, folder):
+    import csv
+    import xml.etree.ElementTree as ET
+    loc = page.locator
+    page.goto(URL + "?series=entries&area=central-visayas&against=central-luzon#ob-explore")
+    box = loc("#ob-explore .ob-export")
+    box.locator("summary").click()
+    box.locator("select").first.wait_for()
+    assert loc("#ob-research > label option").count() == 37
+    def export(box, label, name):
+        with page.expect_download(timeout=8000) as info:
+            box.get_by_role("button", name=label, exact=True).click()
+        path = folder / name
+        info.value.save_as(path)
+        return path
+    def read_csv(path):
+        with path.open(encoding="utf-8-sig", newline="") as file:
+            return list(csv.DictReader(file))
+    rows = read_csv(export(box, "CSV", "comparison.csv"))
+    assert len(rows)==8 and rows[-2]["Count"]=="2401" and rows[-2]["Value"]=="291"
+    assert "central-visayas" in rows[0]["URL"] and "BARMM" in rows[0]["Limitations"]
+    svg = ET.parse(export(box, "SVG", "comparison.svg"))
+    assert svg.find(".//{http://www.w3.org/2000/svg}path") is not None
+    for label,name in [("PNG","comparison.png"),("Download share card","card.png")]:
+        path = export(box,label,name)
+        assert path.read_bytes().startswith(b"\x89PNG") and path.stat().st_size>10000
+    box.locator("select").last.select_option(label="Vancouver")
+    assert "[cited " in box.locator(".ob-citation").inner_text()
+    box.get_by_text("Add to report",exact=True).click()
+    page.get_by_text("Count",exact=True).first.click()
+    builder=loc("#ob-research")
+    builder.locator("summary").first.click()
+    builder.get_by_text("Add chart",exact=True).click()
+    assert builder.locator("li").count()==2
+    for width in WIDTHS:
+        page.set_viewport_size(dict(width=width,height=950))
+        assert page.evaluate("document.documentElement.scrollWidth<=innerWidth"),width
+    page.evaluate("window.print=()=>{}")
+    builder.get_by_text("Print report or save as PDF").click()
+    assert "291" in loc("#ob-print article").first.text_content()
+    if engine=="chromium":
+        page.pdf(path=folder / "custom.pdf",format="A4",margin=dict.fromkeys(["top","bottom","left","right"],"14mm"))
+    page.evaluate("window.dispatchEvent(new Event('afterprint'))")
+    builder.get_by_text("Remove").first.click()
+    assert builder.locator("li").count()==1
+    prov=loc("#provinces .ob-export").first
+    prov.locator("summary").click()
+    export(prov,"PNG","provinces.png")
+    areas=read_csv(export(prov,"CSV","areas.csv"))
+    assert any(r["Label"]=="Batanes" and r["Population"]=="18937" for r in areas)
+    assert len(areas)==len(json.loads(loc("#ob-data").text_content())["province"])-1
+    page.evaluate("document.querySelectorAll('.hs-sec .ob-export').forEach(e=>e.open=true)")
+    page.wait_for_function("document.querySelectorAll('.hs-sec .ob-export label:first-of-type select option:checked').length===37")
+    assert loc(".hs-sec .ob-export").count()==37
+    assert "HemodialysisKidney" not in loc("#philhealth").locator(".ob-export").nth(1).text_content()
+    page.goto(URL+"?region=central-visayas&compare=central-luzon#ob-local")
+    page.get_by_text("Add location report",exact=True).click()
+    page.get_by_text("View report builder",exact=True).click()
+    assert "Central Visayas" in builder.locator("li").inner_text()
+    print(engine,"research passed",flush=True)
+
+
 def check(browser, engine, folder):
     errors = []
     page = browser.new_page(reduced_motion="reduce")
@@ -157,6 +219,7 @@ def check(browser, engine, folder):
     page.goto(URL)
     loc = page.locator
     validate_data(page)
+    validate_research(page, engine, folder)
     validate_explorer(page, engine, folder)
     page.goto(URL)
     assert loc(".ob-note").count() == loc(".hs-card .ob-quality").count() == loc(".hs-sec h3").count() == 37

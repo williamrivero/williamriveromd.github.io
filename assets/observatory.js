@@ -288,6 +288,308 @@
     if (url) item.href=url;
     return item;
   }
+  // Take a snapshot when a reader adds a chart. Later filter changes must
+  // never change the data or citation of an earlier selection.
+  const research=disclosure('Build your own report · Downloads and citations','ob-research');
+  $('#ob-explore').after(research);
+  const library=new Map(), selections=new Map();
+  const canonical=$('link[rel=canonical]').href;
+  const today=()=>new Date().toLocaleDateString('en-US',{dateStyle:'long'});
+  const sourcesOf=item=>item.sources.map(k=>data.sources[k]);
+  const credits=item=>sourcesOf(item).map(s=>[s.label,s.url].filter(Boolean).join(' ')).join('\n');
+  const clean=text=>text.replace(/\s+/g,' ').trim();
+
+  function chartSnapshot(h,meta) {
+    const rows=[];
+    const cap=h.nextElementSibling;
+    let context=clean(cap.textContent);
+    for(let block=cap;block && block.tagName!=='H3';block=block.nextElementSibling){
+      for(const el of all('.hs-row,.hs-casc-step,.hs-finleg li',block)){
+        if(el.matches('.hs-row')){
+          const group=el.closest('.hs-grid2')===block?el.parentElement.previousElementSibling?.textContent:'';
+          rows.push({label:[group,$('.hs-name',el).firstChild.textContent].filter(Boolean).join(' · '),
+            display:$('.hs-val',el).textContent,detail:el.dataset.tip||''});
+        } else if(el.matches('li')){
+          rows.push({label:el.lastChild.textContent.trim(),display:$('b',el).textContent});
+        } else {
+          rows.push({label:['l','s','who'].map(k=>$('.hs-casc-'+k,el)?.textContent).filter(Boolean).join(' · '),
+            display:$('.hs-casc-n',el).textContent});
+        }
+      }
+    }
+    const province=h.id==='provinces-chart-1';
+    if(province)context='Listed hemodialysis centers per million residents · '+data.measures.find(m=>m.id==='density').year+' · 2024 census. Bars show the ten highest and ten lowest rates among areas with at least one listing. CSV includes all areas.';
+    if(h.id==='economics-chart-2')context='PhilHealth hemodialysis reimbursement per session. '+context;
+    if(h.id==='dialysis-chart-3')context=context.split(';')[0]+'.';
+    context=context.split('; the line')[0].replace(/(?:Hover|Tap or point|Tap a row)[^.]*\./gi,'');
+    return {title:clean(h.textContent),context:clean(context),
+      rows,province,sources:meta.sources,warning:meta.warning,url:canonical+'#'+h.id};
+  }
+
+  function citation(item,style) {
+    const title='Kidney Health Observatory · '+item.title+(item.unit?' · '+item.context:'');
+    if(style==='APA')return 'Renal Care Matters. (n.d.). '+title+' [Chart]. Retrieved '+today()+', from '+item.url;
+    const d=new Date(), date=[d.getFullYear(),d.toLocaleString('en-US',{month:'short'}),d.getDate()].join(' ');
+    return 'Renal Care Matters. '+title+' [chart on the Internet]. [cited '+date+']. Available from: '+item.url;
+  }
+  function csv(item) {
+    const rows=item.province?places('province').map(label=>{
+      const {density,centers,pop}=data.province[label];
+      return {label,display:number(density),count:centers,pop};
+    }):item.rows;
+    const lines=[['Chart','Context','Label','Value','Display','Count','Population','Detail','Limitations','Sources','Checked','URL']];
+    for(const r of rows){
+      const raw=r.display.replace(/[,₱%B]/g,'');
+      lines.push([item.title,item.context,r.label,/^\d+(\.\d+)?$/.test(raw)?raw:'',r.display,
+        r.count,r.pop,r.detail,item.warning,credits(item),data.checked,item.url]);
+    }
+    const quote=v=>'"'+String(v??'').replace(/^([\s]*[=+@-])/,"'$1").replaceAll('"','""')+'"';
+    return new Blob(['\uFEFF',lines.map(line=>line.map(quote).join(',')).join('\r\n')],{type:'text/csv;charset=utf-8'});
+  }
+
+  // Standalone vector artwork, including the canonical Care Loop paths.
+  function artwork(item,focus=null) {
+    const esc=v=>String(v).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;');
+    const pen=document.createElement('canvas').getContext('2d');
+    const navy='#071B42',teal='#006960',ivory='#FAF7F0';
+    let ink='',y=0;
+    function text(t,x,base,size,color=navy,weight=600,end=false){
+      ink+='<text x="'+x+'" y="'+base+'" font-size="'+size+'" fill="'+color+'" font-weight="'+weight+'" text-anchor="'+(end?'end':'start')+'">'+esc(t)+'</text>';
+    }
+    function wrap(t,width,size,color=navy,x=50,weight=400){
+      pen.font=weight+' '+size+'px Arial';
+      let line='';
+      for(const word of clean(t).split(' ')){
+        if(line && pen.measureText(line+' '+word).width>width*.94){
+          text(line,x,y+=Math.ceil(size*1.26),size,color,weight);
+          line='';
+        }
+        line+=(line?' ':'')+word;
+      }
+      text(line,x,y+=Math.ceil(size*1.26),size,color,weight);
+    }
+    function mark(x,top,width){
+      ink+=data.symbol.replace('<svg ','<svg x="'+x+'" y="'+top+'" width="'+width+'" height="'+width+'" ');
+    }
+    const source=[...new Set(sourcesOf(item).map(s=>s.label.split('. ')[0]))].join(' · ');
+    if(focus){
+      ink+='<circle cx="1018" cy="217" r="128" fill="'+ivory+'"/>';
+      mark(902,101,232);
+      text('RENAL CARE MATTERS    /    KIDNEY HEALTH OBSERVATORY',50,61,22,'#8EE6DA');
+      y=86;
+      wrap(item.title,808,35,ivory,50,700);
+      text(focus.display,50,y+=102,92,'#FFD586',800);
+      wrap(focus.label,810,32,ivory,50,700);
+      y=Math.max(y+15,348);
+      wrap(item.unit||item.context.split(' Bars show')[0],1100,23,ivory);
+      y+=10;
+      wrap(item.warning,1100,22,'#B8DAD9');
+      y+=12;
+      wrap(source+' · Checked '+data.checked,1100,19,'#B8DAD9');
+      text('renalcarematters.com/health-statistics',50,y+=35,21,ivory);
+      y+=30;
+    } else {
+      mark(40,18,82);
+      text('Renal Care Matters   /   Kidney Health Observatory',138,70,24,teal);
+      y=93;
+      wrap(item.title,1100,35,navy,50,700);
+      wrap(item.context,1100,23);
+      y+=25;
+      if(item.province){
+        const palette=['url(#hs-hatch)','#d3ecec','#9fd3d3','#5fb0b3','#2a7f86','#0f4f56'];
+        const atlas=$('#provinces .hs-map').cloneNode(true);
+        atlas.setAttribute('x','110');
+        atlas.setAttribute('y',y);
+        atlas.setAttribute('width','390');
+        atlas.setAttribute('height','674');
+        $('.hs-map-lab',atlas)?.remove();
+        $('.hs-hb',atlas).setAttribute('fill','#eee');
+        $('.hs-hl',atlas).setAttribute('stroke','#858e99');
+        for(const path of all('.hs-map-g path',atlas)){
+          path.setAttribute('fill',palette[path.className.baseVal.match(/s(\d)/)[1]]);
+          path.setAttribute('stroke','#fff');
+          path.removeAttribute('data-tip');
+        }
+        ink+=new XMLSerializer().serializeToString(atlas);
+        text('Centers per million residents',605,y+165,26);
+        all('#provinces .hs-mapkey li').forEach((li,i)=>{
+          ink+='<rect x="605" y="'+(y+195+i*48)+'" width="54" height="28" fill="'+palette[i]+'"/>';
+          text(li.textContent,680,y+218+i*48,23);
+        });
+        text('Map · faeldon/philippines-json-maps (MIT)',605,y+545,18);
+        y+=706;
+      }
+      const magnitude=r=>parseFloat(r.display.replace(/[,₱]/g,''))||0;
+      const max=Math.max(...item.rows.map(magnitude),0.001);
+      for(const row of item.rows){
+        const start=y;
+        wrap(row.label,480,21,navy,50,600);
+        const mid=(start+y)/2+5;
+        ink+='<rect x="546" y="'+(mid-9)+'" width="440" height="18" rx="4" fill="#E3EFED"/>';
+        ink+='<rect x="546" y="'+(mid-9)+'" width="'+(440*magnitude(row)/max)+'" height="18" rx="4" fill="'+teal+'"/>';
+        text(row.display,1150,mid+8,22,navy,700,true);
+        y+=16;
+      }
+      y+=12;
+      wrap(item.warning,1100,22,teal,50,600);
+      for(const s of sourcesOf(item))wrap(s.label,1100,18);
+      text('Checked '+data.checked+'   ·   renalcarematters.com/health-statistics',50,y+=40,19,teal);
+      y+=36;
+    }
+    const height=focus?630:y;
+    const scale=Math.min(1,height/y);
+    return new Blob(['<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="'+height+'" viewBox="0 0 1200 '+height+'" font-family="Arial,sans-serif"><title>'+esc(item.title)+'</title><desc>'+esc(item.url+' '+credits(item))+'</desc><rect width="100%" height="100%" fill="'+(focus?navy:'#fff')+'"/><g transform="translate('+(600*(1-scale))+' 0) scale('+scale+')">'+ink+'</g></svg>'],{type:'image/svg+xml'});
+  }
+  async function raster(svg,scale=2) {
+    // WebKit can reject decode() on SVG blob URLs. Load the self-contained
+    // vector as a data URL before drawing to a same-origin canvas.
+    const image=new Image();
+    const url='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(await svg.text());
+    await new Promise((resolve,reject)=>{
+      image.onload=resolve;
+      image.onerror=reject;
+      image.src=url;
+    });
+    const canvas=document.createElement('canvas');
+    canvas.width=image.naturalWidth*scale;
+    canvas.height=image.naturalHeight*scale;
+    canvas.getContext('2d').drawImage(image,0,0,canvas.width,canvas.height);
+    return new Promise((resolve,reject)=>canvas.toBlob(b=>b?resolve(b):reject()));
+  }
+  function download(blob,name){
+    const a=node('a','');
+    a.href=URL.createObjectURL(blob);
+    a.download=name;
+    document.body.append(a);
+    a.click();
+    a.remove();
+    setTimeout(()=>URL.revokeObjectURL(a.href),60000);
+  }
+
+  function exportTools(getItem) {
+    const box=disclosure('Export and cite');
+    box.className='ob-export';
+    box.ontoggle=()=>{
+      if(!box.open)return;
+      const item=getItem(), stem='rcm-'+slug(item.title).slice(0,68);
+      const feedback=node('div','');
+      feedback.setAttribute('role','status');
+      const run=(title,fn)=>button(title,async()=>{
+        feedback.textContent='';
+        try {feedback.textContent=(await fn())||'';}
+        catch {feedback.textContent='This browser could not finish that action. Try SVG or select the citation below to copy it manually.';}
+      });
+      const cite=node('p','','ob-citation');
+      const style=node('select','');
+      style.add(new Option('APA'));style.add(new Option('Vancouver'));
+      style.onchange=()=>cite.textContent=citation(item,style.value);
+      style.onchange();
+      const format=node('label','Cite this Observatory chart');
+      format.append(style);
+      const picker=node('label','Statistic for share card');
+      const row=node('select','');
+      item.rows.forEach(r=>row.add(new Option(r.label+' · '+r.display)));
+      const phRow=item.rows.findIndex(r=>r.label===national);
+      if(phRow>=0)row.selectedIndex=phRow;
+      picker.append(row);
+      const tools=node('div','','ob-actions');
+      const copy=async text=>{await navigator.clipboard.writeText(text);return 'Copied.';};
+      tools.append(run('PNG',async()=>download(await raster(artwork(item)),stem+'.png')),
+        run('SVG',()=>download(artwork(item),stem+'.svg')),
+        run('CSV',()=>download(csv(item),stem+'.csv')),
+        run('Copy chart and source',async()=>{
+          const text=[item.title,item.context,item.warning,credits(item),item.url].join('\n');
+          if(!window.ClipboardItem || !navigator.clipboard?.write){
+            await copy(text);return 'Source copied. Download PNG for the image.';
+          }
+          await navigator.clipboard.write([new ClipboardItem({'image/png':raster(artwork(item)),
+            'text/plain':new Blob([text],{type:'text/plain'})})]);
+          return 'Chart copied with sources. Paste into a document or slide.';
+        }));
+      if(!research.contains(box))tools.append(run('Add to report',()=>addItem(item)),link(research.id,'View report'));
+      const body=node('div','');
+      body.append(tools,feedback,picker,run('Download share card',async()=>{
+        const r=item.rows[row.selectedIndex];
+        download(await raster(artwork(item,r),1),stem+'-'+slug(r.label)+'.png');
+      }),format,cite,run('Copy citation',()=>copy(cite.textContent)),
+      run('Copy sources',()=>copy(credits(item))));
+      box.replaceChildren(box.firstChild,body);
+    };
+    return box;
+  }
+
+  const menu=node('select',''), chosen=node('ol',''), reportStatus=node('div','');
+  reportStatus.setAttribute('role','status');
+  const reportLabel=node('label','Choose a chart');
+  reportLabel.append(menu);
+  const printSelection=button('Print report or save as PDF',()=>{
+    $('#ob-print')?.remove();
+    const print=node('div','');
+    print.id='ob-print';
+    for(const item of selections.values()){
+      const sheet=node('article','');
+      if(item.card){
+        sheet.append(...item.card.cloneNode(true).childNodes);
+        all('details',sheet).forEach(d=>d.open=!d.matches('.ob-badge'));
+        all('[id]',sheet).forEach(el=>el.removeAttribute('id'));
+      } else {
+        const logo=node('img','','ob-logo');
+        logo.src='/brand/care-loop-v2/master/rcm-horizontal-color.svg';
+        logo.alt='Renal Care Matters';
+        sheet.append(logo,node('h3',item.title),node('p',item.context));
+        const table=node('table','');
+        for(const r of item.rows){
+          const tr=table.insertRow();
+          tr.append(node('th',r.label),node('td',r.display));
+        }
+        sheet.append(table,node('p',item.warning));
+        for(const k of item.sources){
+          const p=node('p','');
+          p.append(reference(k));
+          sheet.append(p);
+        }
+      }
+      sheet.append(node('p','Kidney Health Observatory · Checked '+data.checked+' · Generated '+today()+' · '+item.url,'ob-foot'));
+      print.append(sheet);
+    }
+    document.body.append(print);
+    window.addEventListener('afterprint',()=>print.remove(),{once:true});
+    window.print();
+  });
+  function refreshList(){
+    chosen.replaceChildren();
+    printSelection.disabled=!selections.size;
+    for(const [key,item] of selections){
+      const li=node('li',item.title+' · '+item.context);
+      const remove=button('Remove',()=>{
+        selections.delete(key);refreshList();menu.focus();
+      });
+      remove.setAttribute('aria-label','Remove '+li.textContent);
+      li.append(remove);chosen.append(li);
+    }
+    reportStatus.textContent=selections.size+' selected';
+  }
+  function addItem(item){
+    if(selections.has(item.url))return 'Already in your report.';
+    selections.set(item.url,item);refreshList();
+    return 'Added to your report ('+selections.size+').';
+  }
+  function setupResearch(){
+    for(const id of library.keys())menu.add(new Option(clean(document.getElementById(id).textContent),id));
+    const exports=exportTools(()=>library.get(menu.value)());
+    const history=disclosure('Data update history');
+    history.append(node('p','Latest source check · '+data.checked));
+    for(const [date,event] of data.history)history.append(node('p',date+' · '+event));
+    research.append(node('p','Combine charts, location reports and explorer comparisons. Selections stay on this page until you reload. Use Export and cite beside a chart for images, CSV, share cards and references.'),
+      reportLabel,button('Add chart',()=>{reportStatus.textContent=addItem(library.get(menu.value)());}),
+      link(menu.value,'View selected chart'),exports,chosen,reportStatus,printSelection,history);
+    menu.onchange=()=>{
+      exports.open=false;
+      $('a',research).href='#'+menu.value;
+    };
+    refreshList();
+  }
+
   const pediatric=$('#children .hs-kpis');
   const context=node('div','','ob-quality ob-census');
   context.append(badge('final'),badge('limited'),node('span','The 2025 PNSP census covers six referral hospitals.'));
@@ -314,11 +616,14 @@
     const shareButton=button('Share this chart',e=>share(h.id,true,e.currentTarget));
     shareButton.setAttribute('aria-label','Share this chart · '+h.textContent);
     line.append(src,shareButton);
+    const get=()=>chartSnapshot(h,meta);
+    library.set(h.id,get);
     const cap = h.nextElementSibling;
-    (cap?.matches('.cap')?cap:h).after(detail,line,node('p',meta.warning,'ob-warning'));
+    (cap?.matches('.cap')?cap:h).after(detail,line,exportTools(get),node('p',meta.warning,'ob-warning'));
   }
 
 
+  setupResearch();
   const local = $('#ob-local');
   const [kind,home,other,indicator] = all('select',local);
   const report = $('.ob-report',local);
@@ -475,7 +780,10 @@
       Object.assign(node('a','Find kidney care nearby ↗'),{href:'/kidney-care/'}),
       button('Copy report link',e=>share(local.id,false,e.currentTarget)),
       button('Share this comparison',e=>share(local.id,true,e.currentTarget)),
-      button('Print or save as PDF',printReport));
+      button('Add location report',()=>{
+        message.textContent=addItem({title:$('h3',report).textContent,context:other.value+' · '+indicator.selectedOptions[0].text,
+          card:report.cloneNode(true),url:urlFor(local.id)});
+      }),link(research.id,'View report builder'),button('Print or save as PDF',printReport));
     const highlights=area ? all('#provinces .hs-table tbody tr,#provinces .hs-row,#provinces .hs-map [data-tip]') :
       all('#new-hd-regions .hs-row,#nephrologists .hs-row,#ages .hs-row,#regional-deaths .hs-row,#regional-heart .hs-row,#regional-infections .hs-row');
     for(const el of highlights) {
@@ -950,7 +1258,8 @@
       refs.replaceChildren();
       const explanation=s.scale?'Divide the count by the population shown in the table and multiply by '+number(s.scale)+'.':'Values come directly from the source series.';
       refs.append(node('p',(mode==='rate'?explanation:'Counts come from the selected table.')+' Changes use displayed endpoints. Each bar starts at zero and each group is one observation. Unreported years are omitted.'));
-      for(const key of [s.source,...(s.scale?[['older','children'].includes(series.value)?'psa_popcen_2024_age':'psa_popcen_2024']:[])].filter((v,i,a)=>a.indexOf(v)===i)){
+      const keys=[s.source,...(s.scale?[['older','children'].includes(series.value)?'psa_popcen_2024_age':'psa_popcen_2024']:[])].filter((v,i,a)=>a.indexOf(v)===i);
+      for(const key of keys){
         const p=node('p','');p.append(reference(key));refs.append(p);
       }
       if(!map.hidden)refs.append(node('p',mode==='count'?
@@ -960,6 +1269,15 @@
       refs.append(node('p','Figures checked '+data.checked));
       const actions=$('.ob-actions',box);
       actions.replaceChildren(link(s.anchor,'View original chart'),button('Share this view',e=>share(box.id,true,e.currentTarget)),button('Copy explorer link',e=>share(box.id,false,e.currentTarget)));
+      $('.ob-export',box)?.remove();
+      actions.after(exportTools(()=>({
+          title:$('h4',chart).textContent,unit:unit(),context:unit()+' · '+names().join(' and '),
+          warning:note.textContent,url:urlFor(box.id),sources:keys,
+          rows:years.flatMap(y=>names().map(label=>{
+            const pair=s.years[y][label];
+            return {label:y+' · '+label,display:fmt(value(pair)),count:s.scale?pair?.[0]:null,pop:s.scale?pair?.[1]:null};
+          }))
+      })));
       if(place.value!==national) {
         const a=link(local.id,'Open location report');
         const u=new URL(location.href);
@@ -990,6 +1308,7 @@
   }
 
   const explorer=createExplorer();
+  entry('Related resources','Build your own report',research.id,['CSV','PNG','SVG','APA','Vancouver','citation','download','data update history']);
   entry('Related resources','Explore trends and maps','ob-explore',['historical trends','health equity map','trends','map','count versus rate']);
   function showTarget(id,scroll) {
     const target=document.getElementById(id);

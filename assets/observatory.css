@@ -218,3 +218,21 @@
 .ex-all>div b { white-space:nowrap; font-variant-numeric:tabular-nums }
 .ex-change small { display:block; margin-top:6px; font-size:.94em }
 .ex-map .hs-mapkey li { overflow-wrap:normal }
+
+.ob-export,#ob-research { overflow-wrap:anywhere; text-align:left; scroll-margin-top:90px }
+.ob-export summary { cursor:pointer; font:700 15px/1.5 Manrope,sans-serif; padding:11px 0 }
+.ob-export>div { padding:12px; background:var(--soft); border-radius:12px; margin-bottom:12px }
+.ob-export :is(button,a,select),#ob-research :is(a,button) { min-height:44px; font:600 15px/1.45 Manrope,sans-serif; color:var(--text); padding:9px; max-width:100%; display:inline-block }
+.ob-export label { display:block; margin-top:12px; font-size:15px; font-weight:700 }
+.ob-export select { width:100%; background:var(--card); border:1px solid var(--border); border-radius:8px; margin:6px 0; text-overflow:ellipsis }
+.ob-export button,#ob-research button { background:transparent; border:none; cursor:pointer; text-decoration:underline; text-underline-offset:4px; text-decoration-color:var(--teal) }
+.ob-export :focus-visible,#ob-research :focus-visible { outline:2px solid currentColor; outline-offset:2px }
+.ob-citation { user-select:all; font-size:14px; margin:6px 0 }
+#ob-research button:disabled { opacity:.6; cursor:default }
+#ob-research li { border-bottom:1px solid var(--border) }
+@media print {
+  .ob-export { display:none }
+  #ob-print article { break-before:page; font:10pt/1.4 Manrope,sans-serif }
+  #ob-print article:first-child { break-before:auto }
+  #ob-print article p { margin:6pt 0 }
+}
