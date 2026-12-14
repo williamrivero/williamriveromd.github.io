@@ -262,6 +262,7 @@ def build(d):
         "src_deaths": src_link(d, "psa_cod_2025"), "src_ph": src_link(d, "philhealth_snc_2025"),
         "src_who": src_link(d, "who_gho"), "src_pnha": src_link(d, "psa_pnha_2025"),
         "src_gbd": src_link(d, "gbd_ckd_2023"),
+        "src_gbdres": src_link(d, "gbd_kidney_resource").replace(">Source: Duncan, B<", ">Source: Duncan, Thomé &amp; Vos, 2024<"), "src_crvs": src_link(d, "psa_cod_crvs_2025"),
         "src_isn": src_link(d, "isn_gkha_osea_2023").replace(">Source: Francis, A<", ">Source: ISN Global Kidney Health Atlas 2023 (Francis et al., 2024)<"),
         "ph_cases": f'{ph_g["cases"] / 1e6:,.1f} million', "ph_ckd_deaths": n(ph_g["deaths"]),
         "w_cases": f'{w_g["cases"] / 1e6:,.0f} million', "w_deaths": f'{w_g["deaths"] / 1e6:,.2f} million',
@@ -413,6 +414,13 @@ TEMPLATE = r"""<!DOCTYPE html>
   @media (min-width:700px) {{ .hs-story:only-child {{ grid-template-columns:auto 1fr; align-items:center; gap:28px; }} .hs-story:only-child figcaption {{ max-width:60ch; }} }}
   @media (max-width:640px) {{ .hs-story figcaption b {{ font-size:22px; }} .hs-ic {{ width:22px; height:30px; }} }}
   @media print {{ .hs-story {{ break-inside:avoid; }} }}
+  .hs-how {{ margin:16px 0; background:var(--card); border:1px solid var(--border); border-left:4px solid var(--bar-k); border-radius:14px; padding:4px 20px; }}
+  .hs-how summary {{ cursor:pointer; min-height:44px; display:flex; align-items:center; font:700 16px/1.35 Inter, sans-serif; color:var(--text); }}
+  .hs-how[open] {{ padding-bottom:16px; }}
+  .hs-how p, .hs-how li {{ color:var(--text-mid); font-size:15.5px; line-height:1.6; }}
+  .hs-how ul {{ padding-left:20px; margin:8px 0; display:grid; gap:8px; }}
+  .hs-srcrow {{ font-size:13.5px !important; }}
+  @media print {{ .hs-how {{ display:block; }} }}
   .hs-casc {{ display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:12px; }}
   .hs-casc-step {{ background:var(--soft); border-radius:12px; padding:14px; display:flex; flex-direction:column; gap:4px; }}
   .hs-casc-n {{ font:800 30px/1 Inter, sans-serif; color:var(--text); font-variant-numeric:tabular-nums; }}
@@ -527,6 +535,18 @@ TEMPLATE = r"""<!DOCTYPE html>
       {isn_table}
       {src_isn}
     </div>
+    <details class="hs-how" id="how-counted">
+      <summary>How kidney deaths are counted, and why the numbers differ</summary>
+      <p><b>Two different counts.</b> The Philippine Statistics Authority (PSA) counts each death once, under the underlying cause written on the death certificate. The GBD study starts from those same certificates and then rebuilds the kidney count, which is why it estimates {ph_ckd_deaths} CKD deaths in 2023, while the PSA lists {kid_deaths} deaths from kidney and other urinary diseases in 2025.</p>
+      <ul>
+        <li><b>Diabetes and high blood pressure.</b> When diabetes or hypertension led to kidney failure, ICD-10 rules usually make the underlying cause diabetic kidney disease (E11.2) or hypertensive kidney disease (I12). The PSA files these under "diabetes" and "hypertensive diseases"; the GBD counts them as CKD deaths. The rules are the same in every country, so this is a difference in grouping, not a Philippine error.</li>
+        <li><b>Vague causes.</b> Some deaths are certified only as hypertension, heart failure or anemia. The GBD reassigns a share of these to CKD; worldwide, about a third of its CKD deaths in 2020 came from such reassignment. Countries where many deaths are certified as hypertension gain more.</li>
+        <li><b>Quality of the death records.</b> About 88 to 89% of Philippine deaths are registered and 3 to 4% are coded to ill-defined causes. The PSA itself names handwritten certificates and doctors not trained in cause-of-death certification as weaknesses.</li>
+        <li><b>Access to dialysis.</b> Where dialysis is widely available, people with kidney failure live for years and many later die of heart disease, which is what the certificate records. With few Filipinos treated, more die of kidney failure itself, and earlier. This is the likeliest reason the Philippine rate is high, though the GBD range around {ph_row[death]} is wide (48.0 to 69.5 per 100,000).</li>
+      </ul>
+      <p><b>Bottom line.</b> The Philippines is not over-reporting kidney deaths. Death certificates here, as in most countries, probably under-count them, because CKD is more often written as a contributing cause than as the underlying one. Counts of every death that mentions CKD anywhere on the certificate, and outcome data from the Philippine Renal Disease Registry, would settle the question; neither is published yet.</p>
+      <p class="hs-srcrow">{src_gbdres} · {src_crvs}</p>
+    </details>
     <p class="hs-note">GBD figures are modeled estimates with uncertainty ranges, age-standardized so that countries with older or younger populations can be compared; they will not match the Philippine Statistics Authority's registered death counts above. A low number treated for kidney failure means, in the main, that many Filipinos with kidney failure never start dialysis or are not counted, not that kidney failure is rare. The atlas figures come from national registries and surveys reported to the International Society of Nephrology (ISN), and the world value is the median across countries.</p>
   </section>
 
