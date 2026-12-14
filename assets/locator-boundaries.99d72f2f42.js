@@ -98,12 +98,12 @@
     for (var i = 0; !n && i < o.length; i++) n = find(kind, x + o[i][0], y + o[i][1]);
     return n;
   }
-  /* Coordinates switch (Dec 14 2026, Dr. Rivero): latitude and longitude on a second line of the same label; under the mouse
-     on computers (the place name then follows the mouse too), at the map center (marked with a small cross) on touch screens.
-     Remembered on this device. */
-  var KEY = "rcm-finder-coords", coordsOn = false, mouse = null, fine = window.matchMedia && matchMedia("(hover: hover) and (pointer: fine)").matches;
+  /* Coordinates switch (Dec 14 2026, Dr. Rivero: "the coordinates must be below the pointer and move with it"): a small tag
+     just under the mouse pointer on computers (the place name above then follows the mouse too); on touch screens a small
+     cross marks the map center with the tag under it. Remembered on this device. */
+  var KEY = "rcm-finder-coords", coordsOn = false, mouse = null, mousePt = null, fine = window.matchMedia && matchMedia("(hover: hover) and (pointer: fine)").matches;
   try { coordsOn = localStorage.getItem(KEY) === "1"; } catch (e) {}
-  var line1 = null, line2 = null, cross = null;
+  var line1 = null, tag = null, cross = null;
   function hereCss() {
     if (document.getElementById("lc-here-css")) return;
     var st = el("style"); st.id = "lc-here-css";
@@ -112,23 +112,31 @@
       "box-shadow:0 2px 8px rgba(15,23,42,.16);font:600 13px/1.35 Manrope,Inter,system-ui,sans-serif;text-align:center;transition:opacity .2s}" +
       ".lc-here[hidden]{display:block;opacity:0}.lc-here>div{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.lc-here>div:empty{display:none}" +
       ".lc-here b{font-family:Inter,system-ui,sans-serif;font-weight:800}.lc-here span{color:#3b4a5e}" +
-      ".lc-here .lc-here-xy{font:700 12.5px/1.35 Inter,system-ui,sans-serif;font-variant-numeric:tabular-nums;color:#1a6b72;letter-spacing:.01em}" +
+      ".lc-xy{position:absolute;left:0;top:0;z-index:3;pointer-events:none;white-space:nowrap;padding:3px 8px;border-radius:8px;background:rgba(255,255,255,.95);" +
+      "border:1px solid rgba(15,23,42,.22);box-shadow:0 1px 5px rgba(15,23,42,.18);font:700 12px/1.3 Inter,system-ui,sans-serif;font-variant-numeric:tabular-nums;color:#0e4a50;will-change:transform}" +
+      ".lc-xy[hidden]{display:none}" +
       ".lc-cross{position:absolute;left:50%;top:50%;width:22px;height:22px;margin:-11px 0 0 -11px;z-index:2;pointer-events:none}" +
       ".lc-cross:before,.lc-cross:after{content:'';position:absolute;background:#0d1b2e;box-shadow:0 0 0 1.5px #fff}.lc-cross:before{left:10px;top:0;width:2px;height:22px}.lc-cross:after{top:10px;left:0;height:2px;width:22px}" +
       "html[data-theme~=dark] .lc-here{background:rgba(15,21,32,.93);color:#f2f6fb;border-color:rgba(226,232,240,.3)}html[data-theme~=dark] .lc-here span{color:#c8d3e1}" +
-      "html[data-theme~=dark] .lc-here .lc-here-xy{color:#7fd6c9}html[data-theme~=dark] .lc-cross:before,html[data-theme~=dark] .lc-cross:after{background:#fff;box-shadow:0 0 0 1.5px #0f1520}" +
-      "html[data-shade=epaper] .lc-here{background:#fff;color:#000;border-color:#000;box-shadow:none;transition:none}html[data-shade=epaper] .lc-here span,html[data-shade=epaper] .lc-here .lc-here-xy{color:#000}" +
-      "@media (max-width:640px){.lc-here{top:104px;font-size:12px;padding:5px 10px;max-width:calc(100% - 96px)}.lc-here .lc-here-xy{font-size:12px}}@media print{.lc-here,.lc-cross{display:none}}";
+      "html[data-theme~=dark] .lc-xy{background:rgba(15,21,32,.94);color:#7fd6c9;border-color:rgba(226,232,240,.3)}html[data-theme~=dark] .lc-cross:before,html[data-theme~=dark] .lc-cross:after{background:#fff;box-shadow:0 0 0 1.5px #0f1520}" +
+      "html[data-shade=epaper] .lc-here{background:#fff;color:#000;border-color:#000;box-shadow:none;transition:none}html[data-shade=epaper] .lc-here span{color:#000}html[data-shade=epaper] .lc-xy{background:#fff;color:#000;border-color:#000;box-shadow:none}" +
+      "@media (max-width:640px){.lc-here{top:104px;font-size:12px;padding:5px 10px;max-width:calc(100% - 96px)}}@media print{.lc-here,.lc-cross,.lc-xy{display:none}}";
     document.head.appendChild(st);
   }
   function fmt(v, pos, neg) { return Math.abs(v).toFixed(4) + "° " + (v >= 0 ? pos : neg); }
   function xyUpdate() {
     if (!here) return;
-    if (!coordsOn) { line2.textContent = ""; return; }
-    var p = mouse || map.getCenter();
-    line2.textContent = fmt(p.lat, "N", "S") + ", " + fmt(p.lng, "E", "W");
+    if (!coordsOn || (fine && !mouse)) { tag.hidden = true; return; }
+    var p = mouse || map.getCenter(), c = map.getContainer(), w = c.clientWidth, h = c.clientHeight;
+    var pt = mousePt || {x: w / 2, y: h / 2};
+    tag.textContent = fmt(p.lat, "N", "S") + ", " + fmt(p.lng, "E", "W");
+    tag.hidden = false;
+    var tw = tag.offsetWidth, th = tag.offsetHeight, x = pt.x - tw / 2, y = pt.y + (mousePt ? 24 : 18);
+    if (y + th > h - 4) y = pt.y - th - 14; // near the bottom edge: show it above the pointer instead
+    x = Math.max(4, Math.min(w - tw - 4, x));
+    tag.style.transform = "translate(" + Math.round(x) + "px," + Math.round(y) + "px)";
   }
-  function show() { here.hidden = !line1.textContent && !coordsOn; }
+  function show() { here.hidden = !line1.textContent; }
   function hereUpdate() {
     hereFrame = 0;
     if (!map || !here) return;
@@ -157,7 +165,7 @@
     try { localStorage.setItem(KEY, v ? "1" : "0"); } catch (e) {}
     var t = document.getElementById("lc-xy-toggle"); if (t) t.setAttribute("aria-checked", String(v));
     if (cross) cross.hidden = !v || fine;
-    if (!v) mouse = null;
+    if (!v) { mouse = null; mousePt = null; }
     hereUpdate();
   }
   function coordsToggle() {
@@ -165,7 +173,7 @@
     if (!slot || document.getElementById("lc-xy-toggle")) return;
     var t = el("button", "Coordinates", "lc-chip"); t.id = "lc-xy-toggle"; t.type = "button";
     t.setAttribute("role", "switch"); t.setAttribute("aria-checked", String(coordsOn));
-    var note = el("p", fine ? "Latitude and longitude under the mouse pointer." : "Latitude and longitude at the cross in the middle of the map.", "lc-small");
+    var note = el("p", fine ? "Latitude and longitude follow the mouse pointer." : "Latitude and longitude at the cross in the middle of the map.", "lc-small");
     var w = el("div", "", "lc-layer"); w.append(t, note); slot.appendChild(w);
     t.addEventListener("click", function () { coordsSet(!coordsOn); });
   }
@@ -173,16 +181,16 @@
     if (here || !map) return;
     hereCss();
     here = el("div", "", "lc-here"); here.hidden = true; here.setAttribute("aria-label", "Map location");
-    line1 = el("div"); line2 = el("div", "", "lc-here-xy");
-    here.append(line1, line2);
+    line1 = el("div"); here.append(line1);
+    tag = el("div", "", "lc-xy"); tag.hidden = true; tag.setAttribute("aria-hidden", "true");
     cross = el("div", "", "lc-cross"); cross.setAttribute("aria-hidden", "true"); cross.hidden = !coordsOn || fine;
-    map.getContainer().append(here, cross);
+    map.getContainer().append(here, cross, tag);
     map.on("moveend", function () { if (!hereFrame) hereFrame = requestAnimationFrame(hereUpdate); });
     map.on("move", function () { if (coordsOn && !mouse) xyUpdate(); });
     if (fine) {
       var xyFrame = 0;
-      map.on("mousemove", function (e) { if (!coordsOn) return; mouse = e.lngLat; if (!xyFrame) xyFrame = requestAnimationFrame(function () { xyFrame = 0; hereUpdate(); }); });
-      map.getCanvas().addEventListener("mouseleave", function () { if (coordsOn) { mouse = null; hereUpdate(); } });
+      map.on("mousemove", function (e) { if (!coordsOn) return; mouse = e.lngLat; mousePt = e.point; if (!xyFrame) xyFrame = requestAnimationFrame(function () { xyFrame = 0; hereUpdate(); }); });
+      map.getCanvas().addEventListener("mouseleave", function () { if (coordsOn) { mouse = null; mousePt = null; hereUpdate(); } });
     }
     coordsToggle();
     hereUpdate();
