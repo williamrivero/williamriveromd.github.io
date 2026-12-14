@@ -53,7 +53,7 @@ def render(generics, products, classes, kidney, supplements, fsmp, fsdu):
 
 
 def scenarios():
-    return '''<section class="dl-scenarios" aria-labelledby="dl-scenario-heading"><p class="dl-eyebrow">BUILT AROUND YOUR NEXT STEP</p><h2 id="dl-scenario-heading">Different roles. A shared reference.</h2><div class="dl-scenario-grid">
+    return '''<section class="dl-scenarios" aria-labelledby="dl-scenario-heading"><p class="dl-eyebrow">BUILT AROUND YOUR NEXT STEP</p><h2 id="dl-scenario-heading">Different roles. A&nbsp;shared reference.</h2><div class="dl-scenario-grid">
 <article><span>CLINICIANS</span><h3>Reviewing a prescription?</h3><p>Find each medicine, read the relevant label and kidney guidance, then review the combination.</p><a href="/drugs/interactions">Review medicine pairs</a></article>
 <article><span>PHARMACISTS</span><h3>Checking a Philippine brand?</h3><p>Search the brand or registration number. Compare the product record with the current FDA entry and package insert.</p><a href="#dd-index">Search product records</a></article>
 <article><span>NURSES &amp; CARE TEAMS</span><h3>Explaining a daily schedule?</h3><p>Enter the medicines and routine. Review meal, spacing, and dialysis notes with the treating team before sharing.</p><a href="/drugs/med-scheduler">Build a medication timetable</a></article>
