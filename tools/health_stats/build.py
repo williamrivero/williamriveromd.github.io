@@ -12,6 +12,7 @@ After building for the first time, run patch_theme_modes.py and patch_site_nav.p
 The theme bootstrap block and the site-nav script tag already in the page are kept as they are on rebuilds.
 """
 import argparse
+import datetime
 import html
 import json
 import re
@@ -692,10 +693,12 @@ def build(d):
     prows = [dict(r, pm=round(1e6 * r["centers"] / r["pop"], 1)) for r in pv["rows"]]
     pv_centers = sum(r["centers"] for r in prows)
     pv_nat = round(1e6 * pv_centers / pv["national_pop"], 1)
+    pv_asof = datetime.date.fromisoformat(pv["centers_as_of"]).strftime("%B %-d, %Y")
     pv_none = sorted([r for r in prows if r["centers"] == 0], key=lambda r: -r["pop"])
     pv_none_pop = sum(r["pop"] for r in pv_none)
     pv_mm = [r for r in prows if r["name"] == "Metro Manila"][0]
-    pv_below = [r for r in prows if 0 < r["pm"] < pv_nat / 2]
+    pv_half = pv_centers / pv["national_pop"] / 2  # compare unrounded rates, so rounding never moves a province across the line
+    pv_below = [r for r in prows if 0 < r["centers"] / r["pop"] < pv_half]
     pv_below_pop = sum(r["pop"] for r in pv_below)
     def pname(r):
         return "Special Geographic Area (BARMM)" if r["name"] == "Special Geographic Area" else r["name"]
@@ -723,12 +726,12 @@ def build(d):
     src_dohhosp = src_named(d, "doh_licensed_hospitals_2025", "DOH licensed hospitals, 2025 (eFOI)")
     mtp = [r for r in prows if r["name"] == "Mountain Province"][0]
     src_finder = src_link(d, "rcm_finder_hd").replace(">Source: Renal Care Matters<", ">Source: Kidney Care Finder, December 2026<")
-    prov_html = f"""<p class="sub">How many dialysis centers each province has for its people. The {n(pv_centers)} centers are the hemodialysis list in our <a href="/kidney-care/">Kidney Care Finder</a>: {n(pv["philhealth"])} PhilHealth-accredited freestanding clinics, {n(pv["doh_only"])} other DOH-licensed dialysis facilities and {n(pv["doh2025"])} hospital dialysis units from the DOH 2025 licensed-hospitals list. The population is the 2024 census. Cities are counted in the province around them, and Metro Manila is shown as one area.</p>
+    prov_html = f"""<p class="sub">How many dialysis centers each province has for its people. The {n(pv_centers)} centers are the hemodialysis list in our <a href="/kidney-care/">Kidney Care Finder</a> as of {pv_asof}, the same count the Finder shows: {n(pv["philhealth"])} PhilHealth-accredited freestanding clinics, {n(pv["doh_only"])} other DOH-licensed dialysis facilities and {n(pv["doh2025"])} hospital dialysis units from the DOH 2025 licensed-hospitals list. The population is the 2024 census. Cities are counted in the province around them, and Metro Manila is shown as one area.</p>
     <div class="hs-kpis">
       <div class="hs-kpi"><b>{pv_nat:g}</b><span>dialysis centers per million Filipinos ({n(pv_centers)} centers)</span></div>
       <div class="hs-kpi"><b>{len(pv_none)}</b><span>provinces and areas with no center on the list, home to {pv_none_pop / 1e6:,.1f} million people</span></div>
       <div class="hs-kpi"><b>{round(100 * pv_mm["centers"] / pv_centers)}%</b><span>of all centers are in Metro Manila ({pv_mm["centers"]}), home to {round(100 * pv_mm["pop"] / pv["national_pop"])}% of Filipinos</span></div>
-      <div class="hs-kpi"><b>{pv_below_pop / 1e6:,.1f} million</b><span>people live in {len(pv_below)} provinces with fewer than half the national rate ({pv_nat / 2:g} per million)</span></div>
+      <div class="hs-kpi"><b>{pv_below_pop / 1e6:,.1f} million</b><span>people live in {len(pv_below)} provinces with fewer than half the national rate ({round(1e6 * pv_half, 1):g} per million)</span></div>
     </div>
     <div class="hs-card hs-mapcard">
       <h3>Dialysis centers per million people, by province</h3>
