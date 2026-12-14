@@ -92,9 +92,16 @@ def shapes():
         pr = f["properties"]
         if pr["k"] == "province":
             name = ALIAS.get(f'{pr["n"]}|{pr["c"]}', pr["n"])
-            out.append((name, pr["n"], _path(f["geometry"])))
+            # Reconstruct source regions for the regional overlay only.
+            # Isabela City stays in IX here and counts with Basilan for the Finder.
+            region = int(pr["c"]) // 100_000_000
+            if region == 18:
+                region = {"Negros Occidental": 6, "Negros Oriental": 7, "Siquijor": 7}[name]
+            if name == "Sulu":
+                region = 19
+            out.append((name, pr["n"], _path(f["geometry"]), region))
         elif pr["k"] == "region" and pr["n"] == "Metro Manila (NCR)":
-            out.append(("Metro Manila", "Metro Manila", _path(f["geometry"])))
+            out.append(("Metro Manila", "Metro Manila", _path(f["geometry"]), 13))
     return out
 
 
@@ -105,7 +112,7 @@ def svg(rows, nat_pm):
     H = round((LAT1 - LAT0) * SCALE)
     paths = []
     missing = []
-    for name, shape_name, d in shapes():
+    for name, shape_name, d, region in shapes():
         r = by.get(name)
         if r is None:
             missing.append(name)
@@ -113,7 +120,7 @@ def svg(rows, nat_pm):
         extra = " (City of Isabela, counted with Basilan)" if shape_name != name and name == "Basilan" else ""
         tip = (f'{name}{extra}: {r["centers"]} dialysis center{"s" if r["centers"] != 1 else ""} for '
                f'{r["pop"]:,} people, {r["pm"]:g} per million')
-        paths.append(f'<path class="{step(r["pm"])}" d="{d}" data-tip="{html.escape(tip)}"/>')
+        paths.append(f'<path class="{step(r["pm"])}" d="{d}" data-area="{html.escape(name)}" data-region="{region}" data-tip="{html.escape(tip)}"/>')
     if missing:
         raise SystemExit(f"provmap: no data row for {sorted(set(missing))}")
     # Metro Manila leader label (NCR is too small to read on its own)

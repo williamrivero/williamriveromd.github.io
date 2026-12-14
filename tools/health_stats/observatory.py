@@ -12,6 +12,90 @@ def infections(row):
     return sum(row[k] for k in ("infectious", "influenza", "pneumonia", "other_alri", "covid"))
 
 
+
+def exploration(d, codes):
+    """Pair only observations from the same source table and geographic series."""
+    wf, ages = d["workforce"], d["ages"]
+    reg, cv = d["regional_deaths"], d["regional_cvd_inf"]
+    registry = d["doh_entries"]
+    out = {}
+
+    def layer(key, title, level, source, anchor, note, unit="", scale=None):
+        out[key] = dict(title=title, level=level, source=source, anchor=anchor,
+                        note=note, unit=unit, scale=scale, years={})
+
+    def point(key, year, name, count, denominator=None):
+        item = out[key]
+        values = item["years"].setdefault(str(year), {})
+        assert name not in values and (count is None or count >= 0)
+        if item["scale"]:
+            assert denominator and denominator > 0
+            if item["scale"] == 100:
+                assert count <= denominator
+        values[name] = [count, denominator]
+
+    ph = "Philippines"
+    legacy = "Historical regions include Sulu in BARMM, Negros Occidental in Western Visayas and Negros Oriental and Siquijor in Central Visayas."
+    layer("entries", "New hemodialysis registry entries", "region", "doh_registry_tables",
+          "new-hd-regions-chart-1", "Entry can follow the start of treatment. Reporting changed sharply in Western Visayas and BARMM. Residence versus treatment site is unspecified. Changes cannot establish incidence.", "per million residents", 1_000_000)
+    layer("doctors", "Listed nephrologists", "region", "psn_nephrologists_2026",
+          "nephrologists-chart-1", "The national list excludes doctors abroad and includes those without a region. Zero listed does not establish absence.", "per million residents", 1_000_000)
+    layer("children", "Listed pediatric nephrologists", "region", "psn_nephrologists_2026",
+          "ages-chart-1", "The denominator includes household children aged 0–14. Families may cross regional boundaries. Zero means none listed.", "per million children", 1_000_000)
+    layer("older", "Household residents aged 60+", "region", "psa_popcen_2024_age",
+          "ages-chart-2", "The household census excludes people living in institutions.", "% of household residents", 100)
+    mortality = [("gu", "Genitourinary", "deaths-chart-1"), ("diabetes", "Diabetes", "deaths-chart-2"),
+                 ("heart", "Cardiovascular", "heart-chart-1"), ("hypertension", "Hypertensive disease", "heart-chart-2"),
+                 ("infection", "Infection", "infections-chart-1")]
+    for key, title, anchor in mortality:
+        layer(key, title + " deaths registered", "region", "psa_deaths_region_2023", "regional-" + anchor,
+              "Incomplete registration, especially in BARMM, can lower these crude rates. Ages differ across regions. National totals include residents abroad." +
+              {"gu": " Genitourinary diseases extend beyond kidney failure.",
+               "hypertension": " These deaths also count toward cardiovascular deaths.",
+               "infection": " Includes pneumonia, tuberculosis and COVID-19."}.get(key, ""),
+              "per 100,000 residents", 100_000)
+    for i, name in enumerate([*codes, ph]):
+        if name == ph:
+            w = dict(pop=wf["national_pop"], **{k: wf["totals"][k]-wf["abroad"][k] for k in ("adult","peds")})
+            a, r, c = (t["national"] for t in (ages, reg, cv))
+            code = "Total"
+        else:
+            w, a, r, c = (t["regions"][i] for t in (wf, ages, reg, cv))
+            code = codes[name]
+        for year, table in sorted(registry["hd_region"].items()):
+            point("entries", year, name, table[code][-1], w["pop"])
+        point("doctors", wf["year"], name, w["adult"] + w["peds"], w["pop"])
+        point("children", wf["year"], name, w["peds"], a["age0_14"])
+        point("older", d["provinces"]["year"], name, a["age60"], a["hh"])
+        counts = (r["genitourinary"], r["diabetes"], c["circulatory"], c["hypertensive"], infections(c))
+        for (key, _, _), count in zip(mortality, counts):
+            point(key, reg["year"], name, count, w["pop"])
+
+    pv = d["provinces"]
+    layer("centers", "Listed hemodialysis centers", "province", "rcm_finder_hd", "provinces-chart-1",
+          "Cities count with surrounding provinces. Small populations can magnify rates. Listings do not confirm capacity, operation or access across boundaries.", "per million residents", 1_000_000)
+    for r in pv["rows"]:
+        point("centers", pv["centers_as_of"], r["name"], r["centers"], r["pop"])
+    point("centers", pv["centers_as_of"], ph, d["center_types"]["hd_total"], pv["national_pop"])
+
+    for key, title in (("total", "Dialysis"), ("hd_total", "Hemodialysis"), ("pd_total", "Peritoneal dialysis")):
+        layer(key, title + " entries · age table", "national", "doh_registry_tables", "dialysis-chart-2",
+              "The DOH age table counts entries by registration date. The separate regional HD table gives different totals. Do not combine them.")
+        for year, row in sorted(registry["age"].items()):
+            assert row["hd_total"] + row["pd_total"] == row["total"]
+            point(key, year, ph, row[key])
+    layer("who", "Estimated kidney disease deaths", "national", "who_ghe_2023", "deaths-chart-2",
+          "WHO modeled counts across all ages. Intervals vary. Population growth and aging affect counts.")
+    for year, count in d["kidney_causes"]["who_trend"]:
+        point("who", year, ph, count)
+    layer("glucose", "High fasting blood sugar", "national", "fnri_ar_2023", "diabetes-chart-1",
+          "National survey readings for adults aged 20+. A high reading alone cannot confirm diabetes. Survey intervals vary.", "% of adults")
+    for row in d["diabetes"]["trend"]:
+        point("glucose", row["year"], ph, row["high"])
+    return dict(layers=out, boundaries=legacy, census=pv["year"],
+                regions={str(int(r["psa_code"]) // 100_000_000): r["region"].split(" – ")[-1] for r in reg["regions"]})
+
+
 def model(d):
     wf, ages, deaths, cv, entries, pv = (d[k] for k in (
         "workforce", "ages", "regional_deaths", "regional_cvd_inf", "doh_entries", "provinces"))
@@ -99,7 +183,7 @@ def model(d):
                  high=d["diabetes"]["trend"][-1], dm=risk["diabetes"], cost=d["pids_hd"]["paid_after"],
                  cases=d["children"]["c2025"]["ckd5"], unknown=sum(wf["unspecified"].values()),
                  gap=national - sum(r["pop"] for r in wf["regions"]), transplant=d["center_types"]["kt_contracted"])
-    return dict(region=regions, province=provinces, codes=codes, measures=measures, facts=facts,
+    return dict(explore=exploration(d, codes), region=regions, province=provinces, codes=codes, measures=measures, facts=facts,
                 stats=stats, checked=d["checked"], sources=d["sources"])
 
 

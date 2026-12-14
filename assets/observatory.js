@@ -53,6 +53,8 @@
       <div class="ob-report"></div>
       <div class="ob-actions"></div>
     </details>
+    <details id="ob-explore"><summary>Explore trends and maps</summary>
+      <p>Compare counts and rates across places. Choose Philippines only for national trends. HD means hemodialysis and PD means peritoneal dialysis.</p></details>
     <details id="ob-learn"><summary>Why are these numbers different?</summary></details>
     <details id="ob-key"><summary>Understanding the data</summary></details>
     <details id="ob-visual"><summary>Picture a percentage</summary>
@@ -458,13 +460,23 @@
     const foot=node('p','','ob-foot');
     report.append(table,sources,foot);
     actions.append(button('Compare another location',()=>other.focus()),
+      button('Explore these locations on the map',()=>{
+        const available=data.explore.layers[indicator.value];
+        const key=area?'centers':available?.level==='region'?indicator.value:'entries';
+        const q=new URLSearchParams({series:key,area:slug(home.value),against:slug(other.value)});
+        if(['entries','centers'].includes(indicator.value))q.set('display','count');
+        explorer.restore(q);
+        save('ob-explore');
+        showTarget('ob-explore',true);
+        $('#ob-explore > summary').focus({preventScroll:true});
+      }),
       link($('tbody a',table).hash.slice(1),'View underlying charts'),
       link('ob-sources','See sources and limitations'),
       Object.assign(node('a','Find kidney care nearby ↗'),{href:'/kidney-care/'}),
       button('Copy report link',e=>share(local.id,false,e.currentTarget)),
       button('Share this comparison',e=>share(local.id,true,e.currentTarget)),
       button('Print or save as PDF',printReport));
-    const highlights=area ? all('#provinces .hs-table tbody tr,#provinces .hs-row,.hs-map [data-tip]') :
+    const highlights=area ? all('#provinces .hs-table tbody tr,#provinces .hs-row,#provinces .hs-map [data-tip]') :
       all('#new-hd-regions .hs-row,#nephrologists .hs-row,#ages .hs-row,#regional-deaths .hs-row,#regional-heart .hs-row,#regional-infections .hs-row');
     for(const el of highlights) {
       const raw=el.cells?.[0].textContent || $('.hs-name',el)?.firstChild?.textContent || el.dataset.tip?.split(':')[0];
@@ -497,6 +509,7 @@
       q.set('compare',other.value===national?'national':slug(other.value));
       if(indicator.value) q.set('indicator',indicator.value);
     }
+    if(id==='ob-explore') explorer.write(q);
     if(id==='ob-visual') q.set('picture',String(visual.selectedIndex));
     url.hash=id;
     return url.href;
@@ -530,7 +543,7 @@
   kind.onchange=()=>{locations();compare();save(local.id);};
   home.onchange=other.onchange=indicator.onchange=()=>{compare();save(local.id);};
   visual.addEventListener('change',()=>save('ob-visual'));
-  $('#ob-copy').onclick=e=>share($('#ob-visual').open?'ob-visual':home.value?local.id:panel.id,false,e.currentTarget);
+  $('#ob-copy').onclick=e=>share($('#ob-explore').open?'ob-explore':$('#ob-visual').open?'ob-visual':home.value?local.id:panel.id,false,e.currentTarget);
 
 
   const results=$('.ob-results',panel);
@@ -680,6 +693,304 @@
   }
   search.onkeydown=results.onkeydown=navigate;
 
+  // Phase 3 uses one source table at a time. Counts and denominators stay paired.
+  function createExplorer() {
+    const {layers,regions,boundaries,census}=data.explore;
+    const box=$('#ob-explore');
+    box.insertAdjacentHTML('beforeend',`
+      <div class="ex-controls">
+        <label>Geography<select name="level"><option value="region">Historical regions</option>
+          <option value="province">Provinces and areas</option><option value="national">Philippines only</option></select></label>
+        <label>Measure<select name="series"></select></label>
+        <label>Location<select name="place"></select></label>
+        <label>Compare with<select name="peer"></select></label>
+        <label>From<select name="start"></select></label>
+        <label>Through<select name="end"></select></label>
+      </div>
+      <div class="ex-modes" role="group" aria-label="Display values"></div>
+      <p class="ex-notice" role="status"></p>
+      <div class="ex-layout">
+        <div class="ex-map"><h4></h4><p></p><div class="ex-atlas"></div>
+          <ul class="hs-mapkey"></ul><p class="ex-pick"></p></div>
+        <div class="ex-reading">
+          <h4></h4><p class="ex-unit"></p><div class="ex-bars"></div>
+          <p class="ex-change" aria-live="polite"></p>
+          <div class="ex-table"></div>
+        </div>
+      </div>
+      <details class="ex-all"><summary></summary><div></div></details>
+      <p class="ex-note ob-warning"></p>
+      <details class="ex-reference"><summary>Source, boundaries and calculation</summary><div></div></details>
+      <div class="ob-actions"></div>`);
+    const [level,series,place,peer,start,end]=all('select',box);
+    const map=$('.ex-map',box);
+    const atlas=$('.hs-map').cloneNode(true);
+    // The original SVG can be hidden in Simple view.
+    $('pattern',atlas).id='ex-hatch';
+    const shapes=all('.hs-map-g path',atlas);
+    $('.ex-atlas',map).append(atlas);
+    const message=$('.ex-notice',box);
+    const chart=$('.ex-reading',box);
+    let mode='rate';
+    const modes=$('.ex-modes',box);
+    const current=()=>layers[series.value];
+    const yearList=()=>Object.keys(current().years).sort((a,b)=>a.localeCompare(b));
+    const unit=()=>mode==='count'?'Count':current().unit;
+    const value=pair=>{
+      if(!pair || pair[0]==null)return null;
+      if(mode==='count'||!current().scale)return pair[0];
+      return pair[1]?pair[0]*current().scale/pair[1]:null;
+    };
+    const precision=()=>mode==='count'||series.value==='entries'?0:1;
+    const rounded=x=>Number(x.toFixed(precision()));
+    const fmt=x=>x==null?'No data':number(rounded(x))+(unit().startsWith('%')?'%':'');
+    const names=()=>[place.value,peer.value].filter(Boolean);
+    const activeYears=()=>yearList().slice(start.selectedIndex,end.selectedIndex+1);
+    function options(el,pairs,wanted) {
+      el.replaceChildren(...pairs.map(([id,title])=>new Option(title,id)));
+      if(pairs.some(([id])=>id===wanted))el.value=wanted;
+    }
+    const shortNames={
+      entries:'New HD entries', doctors:'Nephrologists', children:'Pediatric specialists',
+      older:'Residents aged 60+', gu:'Genitourinary deaths', diabetes:'Diabetes deaths',
+      heart:'Cardiovascular deaths', hypertension:'Hypertensive deaths', infection:'Infection deaths',
+      centers:'HD centers', total:'All dialysis entries', hd_total:'HD entries', pd_total:'PD entries',
+      who:'Kidney disease deaths', glucose:'High fasting glucose'
+    };
+    function seriesOptions(selected) {
+      options(series,Object.entries(layers).filter(([,s])=>s.level===level.value)
+        .map(([id,s])=>[id,shortNames[id]||s.title]),selected);
+    }
+    function comparisons(wanted) {
+      const choices=[['','No comparison'],...[national,...placesForLevel()].filter(n=>n!==place.value).map(n=>[n,n])];
+      options(peer,choices,wanted);
+      peer.parentElement.hidden=level.value==='national';
+    }
+    const placesForLevel=()=>level.value==='national'?[]:places(level.value);
+    function configure(params) {
+      const s=current();
+      const years=yearList();
+      const areas=placesForLevel();
+      const selected=areas.find(n=>slug(n)===params.get('area'))||national;
+      options(place,[national,...areas].map(n=>[n,n]),selected);
+      place.parentElement.hidden=!areas.length;
+      const against=[national,...areas].find(n=>slug(n)===params.get('against'));
+      comparisons(against || (selected!==national&&!params.has('against')?national:''));
+      const choices=years.map(y=>[y,y]);
+      options(start,choices,params.get('from'));
+      options(end,choices,years.includes(params.get('to'))?params.get('to'):years.at(-1));
+      if(start.selectedIndex>end.selectedIndex)start.selectedIndex=end.selectedIndex;
+      start.parentElement.hidden=end.parentElement.hidden=years.length===1;
+      mode=s.scale?(params.get('display')==='count'?'count':'rate'):s.unit?'rate':'count';
+      modes.hidden=!s.scale;
+      if((params.has('area') && params.get('area')!==slug(selected)) ||
+         (params.has('from')&&!years.includes(params.get('from'))) ||
+         (params.has('to')&&!years.includes(params.get('to'))) ||
+         (params.get('against') && !peer.value))
+        message.textContent='Some selections are unavailable for this series. Check the displayed locations and years.';
+      draw();
+    }
+    function write(q) {
+      q.set('series',series.value);
+      q.set('area',slug(place.value));
+      q.set('against',slug(peer.value));
+      q.set('from',start.value);
+      q.set('to',end.value);
+      q.set('display',mode);
+    }
+    function restoreExplorer(q) {
+      message.textContent='';
+      const key=q.get('series');
+      level.value=Object.hasOwn(layers,key)?layers[key].level:'region';
+      if(key&&!Object.hasOwn(layers,key))message.textContent='Series unavailable. Showing regional registry entries.';
+      seriesOptions(key);
+      configure(q);
+    }
+    function update() {
+      message.textContent='';
+      draw();
+      save(box.id);
+    }
+    function pick(name) {
+      place.value=name;
+      comparisons(peer.value===name || !peer.value ? (name===national?'':national):peer.value);
+      update();
+    }
+    function drawMap(s,year,rows) {
+      const isRegion=level.value==='region';
+      map.hidden=level.value==='national';
+      $('.ex-all',box).hidden=map.hidden;
+      if(map.hidden)return;
+      const benchmark=value(rows[national]);
+      const per=mode==='rate';
+      const max=Math.max(1,...placesForLevel().map(n=>value(rows[n])||0));
+      // Quantitative intervals, never quantiles or health grades.
+      const limits=per && benchmark>0 ? [0.5,0.8,1.2,1.5].map(x=>x*benchmark) :
+        [0.2,0.4,0.6,0.8].map(x=>max*x);
+      const breaks=[...new Set(limits.map(x=>Math.ceil(x*10**precision())/10**precision()))];
+      $('h4',map).textContent=(isRegion?'Regional':'Provincial')+' map · '+year;
+      $('p',map).textContent=s.title+' · '+unit();
+      atlas.setAttribute('aria-label',s.title+', '+year+', '+unit()+'. Select a location using the dropdown for exact figures.');
+      const legend=$('.hs-mapkey',map);
+      legend.replaceChildren();
+      const key=(cls,text)=>{
+        const item=node('li','');
+        item.append(node('i','',cls),text);
+        legend.append(item);
+      };
+      key('s0',['doctors','children','centers'].includes(series.value)?'0 listed':'0 recorded');
+      for(let i=0;i<=breaks.length;i++) {
+        key('s'+(i+1),i===0?'Above 0 to <'+fmt(breaks[0]):
+          i===breaks.length?fmt(breaks[i-1])+' or more':fmt(breaks[i-1])+' to <'+fmt(breaks[i]));
+      }
+      let missing=false;
+      for(const path of shapes) {
+        const name=isRegion?regions[path.dataset.region]:path.dataset.area;
+        const x=value(rows[name]);
+        const band=x==null?'ex-missing':x===0?'s0':'s'+(1+breaks.filter(b=>rounded(x)>=b).length);
+        missing ||= x==null;
+        path.setAttribute('class',band+(name===place.value?' ex-selected':name===peer.value?' ex-peer':''));
+        path.dataset.tip=name+' · '+year+' · '+s.title+' · '+fmt(x)+' '+(mode==='rate'&&!s.unit.startsWith('%')?unit():'');
+        path.onclick=()=>pick(name);
+      }
+      if(missing)key('ex-missing','No data');
+      // A keyboard-accessible text alternative to every shape, kept alphabetical.
+      const roster=$('.ex-all',box);
+      $('summary',roster).textContent=(isRegion?'All regions':'All provinces and areas')+' · '+year;
+      const list=$('div',roster);
+      list.replaceChildren();
+      for(const name of placesForLevel()) {
+        const b=button(name,()=>{
+          pick(name);
+          place.focus();
+        });
+        b.append(node('b',fmt(value(rows[name]))));
+        list.append(b);
+      }
+      legend.setAttribute('aria-label',unit());
+      $('.ex-pick',map).textContent='Tap a shape or choose a location above. '+(per?'Intervals use the national figure.':'Intervals use the largest local count.')+' Read the legend from low to high. Colors do not grade health or access.';
+    }
+    function drawChart(s,years) {
+      const selected=names();
+      const bars=$('.ex-bars',chart);
+      bars.replaceChildren();
+      bars.setAttribute('aria-hidden','true');
+      const max=Math.max(1,...years.flatMap(y=>selected.map(n=>value(s.years[y][n])||0)));
+      const table=node('table','');
+      table.createCaption().textContent=s.title+' · '+unit();
+      const head=table.createTHead().insertRow();
+      for(const label of ['Year',...selected]){
+        const th=node('th',label);
+        th.scope='col';
+        head.append(th);
+      }
+      const body=table.createTBody();
+      for(const year of years) {
+        const row=body.insertRow();
+        const th=node('th',year);
+        th.scope='row';
+        row.append(th);
+        const group=node('div','','ex-group');
+        group.append(node('b',year));
+        selected.forEach((name,i)=>{
+          const pair=s.years[year][name];
+          const x=value(pair);
+          const line=node('div','','ex-bar');
+          const track=node('div','','ex-track');
+          const ink=node('div','',i?'ex-gold':'ex-teal');
+          ink.style.width=(x||0)*100/max+'%';
+          track.append(ink);
+          line.append(track,node('span',fmt(x)));
+          group.append(line);
+          const cell=row.insertCell();
+          cell.append(fmt(x));
+          if(mode==='rate' && s.scale && pair)cell.append(node('small',number(pair[0])+' / '+number(pair[1])));
+        });
+        bars.append(group);
+
+      }
+      $('h4',chart).textContent=s.title+' · '+(years.length>1?years[0]+'–'+years.at(-1):years[0]);
+      const legend=$('.ex-unit',chart);
+      legend.replaceChildren(node('span',unit()));
+      selected.forEach((name,i)=>legend.append(node('b',name,i?'ex-alt':'ex-first')));
+      $('.ex-table',chart).replaceChildren(table);
+      const result=$('.ex-change',chart);
+      result.replaceChildren();
+      for(const name of selected) {
+        const a=value(s.years[years[0]][name]), b=value(s.years[years.at(-1)][name]);
+        const line=node('p','');
+        line.append(node('b',name+' '));
+        if(a==null || b==null)line.append('has missing observations.');
+        else if(years.length===1)line.append('· '+fmt(b)+' '+(mode==='count'?(['centers','children','doctors'].includes(series.value)?'listed':'recorded'):unit().replace('% of','of')));
+        else {
+          const diff=rounded(b)-rounded(a);
+          const change=Math.abs(rounded(diff));
+          const points=unit().startsWith('%');
+          const relative=!points && rounded(a)>0 && diff!==0?
+            ' ('+number(Number((100*change/rounded(a)).toFixed(1)))+'% '+(diff>0?'increase':'decrease')+')':'';
+          line.append(diff===0?'had the same displayed value at both endpoints.':
+            `went from ${fmt(a)} to ${fmt(b)}, ${diff>0?'up':'down'} ${number(change)}${points?' percentage points':mode==='rate'?' '+unit():''}${relative}.`);
+        }
+        result.append(line);
+      }
+    }
+    function draw() {
+      const s=current(), years=activeYears();
+      const last=years.at(-1);
+      all('button',modes).forEach((b,i)=>b.setAttribute('aria-pressed',String(mode===(i?'rate':'count'))));
+      modes.lastChild.textContent=s.scale===100?'Share (%)':s.unit.replace(/^per/,'Per');
+      drawMap(s,last,s.years[last]);
+      drawChart(s,years);
+      const note=$('.ex-note',box);
+      note.textContent=s.note+(level.value==='region'?' '+boundaries:'');
+      if(s.scale && mode==='rate')note.prepend('All denominators use the '+census+' census. '+(series.value==='entries'?'The same population is used for each year. ':''));
+      if(series.value==='entries'&&years.length>1)
+        $('.ex-change',chart).append(node('small','Changes in reporting can shift these figures even when the underlying need for care stays the same.'));
+      const refs=$('.ex-reference div',box);
+      refs.replaceChildren();
+      const explanation=s.scale?'Divide the count by the population shown in the table and multiply by '+number(s.scale)+'.':'Values come directly from the source series.';
+      refs.append(node('p',(mode==='rate'?explanation:'Counts come from the selected table.')+' Changes use displayed endpoints. Each bar starts at zero and each group is one observation. Unreported years are omitted.'));
+      for(const key of [s.source,...(s.scale?[['older','children'].includes(series.value)?'psa_popcen_2024_age':'psa_popcen_2024']:[])].filter((v,i,a)=>a.indexOf(v)===i)){
+        const p=node('p','');p.append(reference(key));refs.append(p);
+      }
+      if(!map.hidden)refs.append(node('p',mode==='count'?
+        'Map breaks are 20%, 40%, 60% and 80% of the largest local count for the displayed year. They change with the year.':
+        'Map breaks are 50%, 80%, 120% and 150% of the national rate or share for that year. Breaks round up to the display precision. Compare numbers across years, since colors can change with the benchmark.'));
+      if(!map.hidden)refs.append(node('p','Map adapted from faeldon/philippines-json-maps, PSGC 3Q 2026 (MIT). Historical regional shading is approximate. Isabela City uses Region IX here and groups with Basilan on the facility layer.'));
+      refs.append(node('p','Figures checked '+data.checked));
+      const actions=$('.ob-actions',box);
+      actions.replaceChildren(link(s.anchor,'View original chart'),button('Share this view',e=>share(box.id,true,e.currentTarget)),button('Copy explorer link',e=>share(box.id,false,e.currentTarget)));
+      if(place.value!==national) {
+        const a=link(local.id,'Open location report');
+        const u=new URL(location.href);
+        u.search='';
+        u.searchParams.set(level.value,slug(place.value));
+        u.searchParams.set('compare',peer.value && peer.value!==national?slug(peer.value):'national');
+        u.searchParams.set('view',document.body.classList.contains('ob-simple')?'simple':'detailed');
+        u.hash=local.id;
+        a.href=u.href;
+        a.textContent+=' · latest figures';
+        actions.prepend(a);
+      }
+    }
+    for(const [id,title] of [['count','Count'],['rate','Rate']])
+      modes.append(button(title,()=>{mode=id;update();}));
+    level.onchange=()=>{seriesOptions();configure(new URLSearchParams());update();};
+    series.onchange=()=>{
+      const q=new URLSearchParams();
+      write(q);
+      q.delete('from');q.delete('to');q.delete('display');
+      configure(q);update();
+    };
+    place.onchange=()=>pick(place.value);
+    peer.onchange=update;
+    start.onchange=()=>{if(start.selectedIndex>end.selectedIndex)end.value=start.value;update();};
+    end.onchange=()=>{if(end.selectedIndex<start.selectedIndex)start.value=end.value;update();};
+    return {write,restore:restoreExplorer};
+  }
+
+  const explorer=createExplorer();
+  entry('Related resources','Explore trends and maps','ob-explore',['historical trends','health equity map','trends','map','count versus rate']);
   function showTarget(id,scroll) {
     const target=document.getElementById(id);
     if(!target)return;
@@ -709,7 +1020,8 @@
     visual.onchange();
     clearSearch();
     local.open=q.has(level);
-    const id=location.hash.slice(1)||(local.open?local.id:q.has('view')?panel.id:'');
+    explorer.restore(q);
+    const id=location.hash.slice(1)||(q.has('series')?'ob-explore':local.open?local.id:q.has('view')?panel.id:'');
     if(id)showTarget(id,true);
   }
   document.addEventListener('click',e=>{

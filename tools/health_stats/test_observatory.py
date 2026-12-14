@@ -60,6 +60,94 @@ def validate_data(page):
     assert model["region"]["Philippines"]["children"] == 5.6
 
 
+
+def validate_explorer(page, engine, folder):
+    page.goto(URL + "?region=central-visayas&compare=central-luzon#ob-local")
+    page.get_by_text("Explore these locations on the map", exact=True).click()
+    ex = page.locator("#ob-explore")
+    controls = {k: ex.locator(f'select[name="{k}"]') for k in ("level", "series", "place", "peer", "start", "end")}
+    pick = lambda k, v: controls[k].select_option(v)
+    values = lambda: ex.locator(".ex-table tbody td").evaluate_all("els=>els.map(e=>e.firstChild.textContent)")
+    assert values()[-2:] == ["291", "488"]
+    assert ex.locator(".ex-map").is_visible()
+    assert ex.locator(".ex-all button").count() == 17
+    assert ex.locator(".ex-atlas .ex-selected").count() == 4
+    geometry = ex.evaluate("""el=>Array.from(el.querySelectorAll('path[data-region]'),p=>[p.dataset.area,p.dataset.region])""")
+    assert ["Sulu","19"] in geometry and ["Basilan","9"] in geometry and ["Basilan","19"] in geometry
+    assert ["Negros Occidental","6"] in geometry and ["Negros Oriental","7"] in geometry and ["Siquijor","7"] in geometry
+    assert all(len(p)==2 for p in geometry)
+    assert "2024 census" in ex.locator(".ex-note").inner_text()
+    ex.get_by_role("button", name="Count", exact=True).click()
+    assert values()[-2:] == ["2,401", "6,337"]
+    pick("start","2023")
+    pick("end","2024")
+    assert values() == ["2,376", "6,161", "2,224", "5,874"]
+    page.reload()
+    assert values() == ["2,376", "6,161", "2,224", "5,874"]
+    page.go_back()
+    assert controls["end"].input_value() == "2025"
+    page.go_forward()
+    assert controls["end"].input_value() == "2024"
+    pick("start","2025")
+    assert values() == ["2,401","6,337"]
+    pick("place","Bangsamoro Autonomous Region")
+    assert "BARMM" in ex.locator(".ex-note").inner_text()
+    for series in ("older","children","doctors","gu","heart","hypertension","infection","diabetes"):
+        pick("series",series)
+        assert not controls["start"].is_visible()
+        assert not ex.locator(".ex-missing").count()
+        assert "NaN" not in ex.inner_text() and "Infinity" not in ex.inner_text()
+        if series=="children":
+            pick("place","Caraga")
+            assert values()[0] == "0"
+    pick("level","province")
+    assert controls["series"].input_value()=="centers"
+    pick("place","Batanes")
+    assert values()==["52.8","16.5"]
+    assert not ex.locator(".ex-missing").count()
+    ex.locator(".ex-all summary").click()
+    ex.locator(".ex-all button").filter(has_text="Sulu").click()
+    assert values()[0]=="0"
+    assert ex.locator(".ex-atlas .s0").count()==5
+    pick("level","national")
+    assert not ex.locator(".ex-map").is_visible() and not controls["place"].is_visible()
+    for key, last in (("total","38,143"), ("hd_total","37,566"), ("pd_total","577"), ("who","31,387"), ("glucose","8.5%")):
+        pick("series",key)
+        assert values()[-1] == last, (key,values())
+        assert not ex.locator(".ex-modes").is_visible()
+    assert "percentage points" in ex.locator(".ex-change").inner_text()
+    page.goto(URL+"?series=entries&area=central-visayas&against=central-luzon#ob-explore")
+    model=json.loads(page.locator("#ob-data").text_content())
+    layers=model["explore"]["layers"]
+    assert set(model["explore"]["regions"].values()) == set(model["codes"])
+    for key, layer in layers.items():
+        if layer["level"] == "national":
+            continue
+        for year, rows in layer["years"].items():
+            assert set(rows)==set(model[layer["level"]])
+            if year!=max(layer["years"]):
+                continue
+            for name,(count,base) in rows.items():
+                metric={"entries":"hd","centers":"density"}.get(key,key)
+                assert round(layer["scale"]*count/base,0 if key=="entries" else 1)==model[layer["level"]][name][metric],(key,name)
+    for mode in ("dark","dim","epaper","light"):
+        page.evaluate("m=>localStorage.setItem('wgmr-theme-mode',m)",mode)
+        page.reload()
+        for w in WIDTHS:
+            page.set_viewport_size(dict(width=w,height=900))
+            assert page.evaluate("document.documentElement.scrollWidth<=innerWidth"), (mode,w)
+            assert ex.evaluate("""el=>[...el.querySelectorAll('.ex-layout,.ex-controls,.ex-table,.ex-bars,.ex-table td')].every(x=>x.scrollWidth<=x.clientWidth+1)"""), (engine,mode,w)
+            if w in (320,768,1280) and mode in ("dark","light"):
+                ex.locator(".ex-layout").evaluate("el=>el.scrollIntoView({behavior:'instant'})")
+                page.screenshot(path=folder/f"map-{engine}-{mode}-{w}.png")
+    ex.get_by_text("Open location report · latest figures").click()
+    assert "Central Luzon" in page.locator(".ob-report thead").inner_text()
+    page.goto(URL+"?series=entries&area=cebu&to=2010#ob-explore")
+    assert "unavailable" in ex.locator(".ex-notice").inner_text()
+    assert not page.evaluate("""()=>Array.from(document.querySelectorAll('[id]'),e=>e.id).filter((id,i,a)=>id.startsWith('ex-')&&a.indexOf(id)!==i)""")
+    print(engine, "explorer passed", flush=True)
+
+
 def check(browser, engine, folder):
     errors = []
     page = browser.new_page(reduced_motion="reduce")
@@ -69,6 +157,8 @@ def check(browser, engine, folder):
     page.goto(URL)
     loc = page.locator
     validate_data(page)
+    validate_explorer(page, engine, folder)
+    page.goto(URL)
     assert loc(".ob-note").count() == loc(".hs-card .ob-quality").count() == loc(".hs-sec h3").count() == 37
     assert page.evaluate("""()=>Array.from(document.querySelectorAll('.hs-sec h3')).every(h=>{
         const after = h.nextElementSibling;
