@@ -329,6 +329,44 @@ def build(d):
         [[esc(r["name"]), f'{r["v"]}%', (f'{r["older"]}%' if r["older"] else "—"),
           f'{lp["a20_2023"][k]}%', f'{lp["a20_2013"][k]}%'] for r, k in zip(lp_rows, ["tc", "ldl", "tg", "hdl"])])
 
+    na, ph_hd, hc = d["nns_adults"], d["pids_hd"], d["pids_highcost"]
+    A, O = na["a2059"], na["a60"]
+    bp_rows = [{"name": f"Ages {a}", "v": v} for a, v in A["bp_age"]] + [{"name": f"Ages {a}", "v": v, "tag": "dm"} for a, v in O["bp_age"]]
+    bp_chart = bars(
+        bp_rows, "v", lambda v: f"{v}%", lambda r: esc(r["name"]),
+        lambda r: "Older persons survey" if r.get("tag") else "Adults survey",
+        lambda r: f'{r["name"]}: {r["v"]}% had elevated blood pressure when measured in 2023',
+        "Adults with elevated measured blood pressure by age, 2023", top=50)
+    bp_table = table(
+        "Elevated measured blood pressure, 2023 National Nutrition Survey",
+        ["Group", "2023", "2021 (ENNS)"],
+        [["Adults 20–59", f'{A["bp"]}% ({A["bp_ci"]})', f'{A["bp_2021"]}%'],
+         ["Adults 60 and older", f'{O["bp"]}% ({O["bp_ci"]})', f'{O["bp_2021"]}%']]
+        + [[f"Ages {a}", f"{v}%", "—"] for a, v in A["bp_age"] + O["bp_age"]]
+        + [["Men 20–59", f'{A["bp_m"]}%', "—"], ["Women 20–59", f'{A["bp_w"]}%', "—"],
+           ["Urban / rural 20–59", f'{A["bp_urban"]}% / {A["bp_rural"]}%', "—"],
+           ["Poorest / richest fifth 20–59", f'{A["bp_poorest"]}% / {A["bp_richest"]}%', "—"]])
+    wt_rows = [
+        {"name": "Overweight or obese", "v": A["owob_ap"], "s": f'body mass index 23 or more (Asia-Pacific cutoff) · poorest fifth {A["owob_poorest"]}%, richest {A["owob_richest"]}%', "o": O["owob_ap"]},
+        {"name": "Obese, Asia-Pacific cutoff", "v": A["ob_ap"], "s": f'body mass index 25 or more · women {A["ob_ap_w"]}%, men {A["ob_ap_m"]}%', "o": O["ob_ap"]},
+        {"name": "Obese, WHO cutoff", "v": A["ob_who"], "s": f'body mass index 30 or more · women {A["ob_who_w"]}%, men {A["ob_who_m"]}%', "o": O["ob_who"]},
+        {"name": "Large waist", "v": A["waist"], "s": f'women {A["waist_w"]}%, men {A["waist_m"]}%', "o": O["waist"]},
+    ]
+    wt_chart = bars(
+        wt_rows, "v", lambda v: f"{v}%", lambda r: esc(r["name"]), lambda r: esc(r["s"]),
+        lambda r: f'{r["name"]}: {r["v"]}% of adults 20–59, {r["o"]}% of adults 60 and older (2023)',
+        "Excess weight among adults aged 20 to 59, 2023", top=100)
+    wt_table = table(
+        "Excess weight, 2023 National Nutrition Survey",
+        ["Measure", "Ages 20–59", "Ages 60+"],
+        [[esc(r["name"]), f'{r["v"]}%', f'{r["o"]}%'] for r in wt_rows])
+    hd_rate_chart = bars(
+        [{"name": a, "v": v, "s": s} for a, v, s in ph_hd["rate"]], "v", lambda v: f"₱{v:,}",
+        lambda r: esc(r["name"]), lambda r: esc(r["s"]),
+        lambda r: f'{r["name"]}: PhilHealth paid ₱{r["v"]:,} per hemodialysis session',
+        "PhilHealth hemodialysis case rate per session")
+    pids_paid_dn = round(100 * (ph_hd["paid_before"] - ph_hd["paid_after"]) / ph_hd["paid_before"])
+
     fin = ec["financing"]
     fin_bar = "".join(f'<span class="hs-fin-seg hs-fin-{i}" style="width:{f["share"]}%" '
                       f'title="{esc(f["name"])}: {f["share"]}%"></span>' for i, f in enumerate(fin))
@@ -541,6 +579,11 @@ def build(d):
         "src_fnri_ar": src_named(d, "fnri_ar_2023", "FNRI Annual Report 2023"),
         "src_fnri_nns": src_named(d, "fnri_nns_2023", "FNRI 2023 National Nutrition Survey"),
         "src_prdr": src_named(d, "prdr_2025", "Philippine Renal Disease Registry, March 2025"),
+        "src_fnri_p1": src_named(d, "fnri_nns_2023_p1", "FNRI 2023 National Nutrition Survey (2024 Summit, Part 1)"),
+        "src_pids_hd": src_named(d, "pids_hefp_hd_2026", "PIDS-HEFP, preliminary, December 12, 2026"),
+        "src_pids_hc": f'<a href="{esc(d["sources"]["pids_highcost_2026"]["url"])}" rel="noopener" target="_blank">PIDS press release, March 3, 2026</a>',
+        "na": na, "A": A, "O": O, "ph_hd": ph_hd, "hc": hc, "pids_paid_dn": pids_paid_dn,
+        "bp_chart": bp_chart, "bp_table": bp_table, "wt_chart": wt_chart, "wt_table": wt_table, "hd_rate_chart": hd_rate_chart,
         "dm_rank": dm_row["rank"], "dm_pct": dm_row["p2025"], "idf_people": f'{idf["people"] / 1e6:,.1f} million',
         "lp_n": n(lp["a2059"]["n"]), "fnri23": dmd["trend"][-1]["high"],
         "prdr_pts": n(prdr["pts2024"]), "prdr_pts23": n(prdr["pts2023"]),
@@ -786,6 +829,9 @@ TEMPLATE = r"""<!DOCTYPE html>
   .hs-row.is-dm .hs-bar {{ background:var(--bar-d); }}
   .hs-casc-who {{ font:700 11px/1.3 Inter, sans-serif; letter-spacing:.04em; text-transform:uppercase; color:var(--muted); }}
   .hs-casc-step.is-gap {{ background:transparent; border:2px dashed var(--border); }}
+  .hs-prelim {{ display:inline-block; vertical-align:middle; margin-left:8px; padding:2px 9px; border-radius:999px; border:1px solid #c27a1a; background:#fff4e2; color:#7a4300; font:700 12px/1.5 Inter, sans-serif; letter-spacing:.04em; text-transform:uppercase; }}
+  .hs-prelim-card {{ border-style:dashed; }}
+  html[data-theme="dark"] .hs-prelim {{ background:#3a2810; color:#ffd59a; border-color:#b8782a; }}
   .hs-casc-step.is-gap .hs-casc-n {{ font-size:22px; color:var(--text-mid); }}
   .hs-casc-step.is-gap .hs-casc-bar {{ visibility:hidden; }}
   .hs-how p, .hs-how li {{ color:var(--text-mid); font-size:15.5px; line-height:1.6; }}
@@ -1051,7 +1097,7 @@ TEMPLATE = r"""<!DOCTYPE html>
 
   <section class="hs-sec" id="risk" aria-labelledby="h-risk">
     <h2 id="h-risk">Risk factors</h2>
-    <p class="sub">High blood pressure is the other main road to kidney failure, and weight, smoking and blood fats add to the damage. WHO estimates show how many Filipino adults have high blood pressure and how few have it under control; the 2023 National Nutrition Survey measured their blood fats.</p>
+    <p class="sub">High blood pressure is the other main road to kidney failure, and weight, smoking and blood fats add to the damage. WHO estimates show how many Filipino adults have high blood pressure and how few have it under control; the 2023 National Nutrition Survey measured their blood pressure, weight and blood fats.</p>
     <div class="hs-stories">{g_bp}</div>
     <div class="hs-card">
       <h3>High blood pressure: the care gap</h3>
@@ -1067,6 +1113,21 @@ TEMPLATE = r"""<!DOCTYPE html>
       {src_fnri_nns}
       <p class="hs-note">More than half of adults have low HDL ("good") cholesterol, and about 1 in 5 have high triglycerides, the pattern that travels with excess weight, diabetes and insulin resistance. Among adults 20 and older, high total cholesterol ({lp[a20_2023][tc]}%), high LDL ({lp[a20_2023][ldl]}%) and low HDL ({lp[a20_2023][hdl]}%) were all lower in 2023 than in 2013 ({lp[a20_2013][tc]}%, {lp[a20_2013][ldl]}% and {lp[a20_2013][hdl]}%), while high triglycerides were unchanged.</p>
     </div>
+    <div class="hs-card" style="margin-top:16px">
+      <h3>Blood pressure measured in 2023</h3>
+      <p class="cap">Share with elevated blood pressure at the survey visit, {na[def_bp]}. Adults 20–59: {A[bp]}%; adults 60 and older: {O[bp]}%. 2023 National Nutrition Survey.</p>
+      {bp_chart}
+      {bp_table}
+      <p class="hs-note">One reading on one day overstates true hypertension in some people and misses it in those already treated to normal, so these survey shares are lower than the WHO estimate above, which counts anyone with high blood pressure or on treatment. Both point the same way: the share rises steeply after 40, which is when screening for kidney damage matters most.</p>
+    </div>
+    <div class="hs-card" style="margin-top:16px">
+      <h3>Weight, 2023</h3>
+      <p class="cap">Adults aged 20–59, 2023 National Nutrition Survey. Hover or tap a row for adults 60 and older.</p>
+      {wt_chart}
+      {wt_table}
+      {src_fnri_p1}
+      <p class="hs-note">Asian adults develop diabetes and high blood pressure at a lower body mass index, so FNRI also reports the Asia-Pacific cutoffs: by that measure {A[owob_ap]}% of adults 20–59 carry excess weight ({A[owob_ap_2021]}% in 2021). In the same survey, {A[smoke]}% of adults 20–59 smoked (men {A[smoke_m]}%, women {A[smoke_w]}%) and {A[inactive]}% were not active enough ({A[inactive_2021]}% in 2021).</p>
+    </div>
     <div class="hs-kpis" style="margin-top:16px">
       <div class="hs-kpi"><b>{ob[value]}%</b><span>of adults live with obesity, body mass index 30 or more ({ob[year]}, WHO)</span></div>
       <div class="hs-kpi"><b>{tb[men]}%</b><span>of men smoke, against {tb[women]}% of women ({tb[year]} WHO projection)</span></div>
@@ -1074,7 +1135,7 @@ TEMPLATE = r"""<!DOCTYPE html>
       <div class="hs-kpi"><b>{doc[value]}</b><span>medical doctors per 10,000 people ({doc[year]}, WHO)</span></div>
     </div>
     {src_who}
-    <p class="hs-note">WHO figures are modeled, age-standardized estimates with wide uncertainty ranges; they are made for comparing countries and trends, not for counting patients. The tobacco figure is a projection from the 2021 Global Adult Tobacco Survey. The 2023 National Nutrition Survey also measured blood pressure and weight; those results will be added here once FNRI's adult report is in hand.</p>
+    <p class="hs-note">WHO figures are modeled, age-standardized estimates with wide uncertainty ranges; they are made for comparing countries and trends, not for counting patients. The tobacco figure is a projection from the 2021 Global Adult Tobacco Survey, so it differs from the 2023 survey count above. WHO's 9.6% obesity estimate and FNRI's {A[ob_who]}% use the same cutoff (body mass index 30 or more) and agree.</p>
   </section>
 
   <section class="hs-sec" id="economics" aria-labelledby="h-econ">
@@ -1094,6 +1155,20 @@ TEMPLATE = r"""<!DOCTYPE html>
       <ul class="hs-finleg">{fin_leg}</ul>
       {src_pnha}
     </div>
+    <div class="hs-card hs-prelim-card" style="margin-top:16px">
+      <h3>Dialysis benefit and what patients pay <span class="hs-prelim">Preliminary</span></h3>
+      <p class="cap">PIDS Health Economics and Finance Program analysis of PhilHealth hemodialysis claims, draft discussion paper (as of {ph_hd[asof]}). Not yet peer-reviewed or published; figures may change.</p>
+      {hd_rate_chart}
+      <div class="hs-kpis" style="margin-top:12px">
+        <div class="hs-kpi k"><b>₱{ph_hd[charge_after]:,}</b><span>average provider charge per session after the increases, from ₱{ph_hd[charge_before]:,} before (2025 pesos)</span></div>
+        <div class="hs-kpi k"><b>₱{ph_hd[paid_after]:,}</b><span>average a patient still paid per session after the benefit, down {pids_paid_dn}% from ₱{ph_hd[paid_before]:,}</span></div>
+        <div class="hs-kpi k"><b>{ph_hd[zero_bal]} in 100</b><span>claims had no uncovered charges (October 2024 to December 2025)</span></div>
+        <div class="hs-kpi"><b>{ph_hd[fdc_after]}</b><span>accredited freestanding dialysis centers, up from {ph_hd[fdc_before]}</span></div>
+      </div>
+      {src_pids_hd}
+      <p class="hs-note">PhilHealth raised the case rate by about 2.4 times, but most of the increase went into higher charges, so the average amount patients paid fell only modestly. The charge and the amount paid come from the paper's own definitions; do not subtract one from the other. Hemodialysis took about {ph_hd[payout_share]}% of PhilHealth benefit payouts by 2025.</p>
+    </div>
+    <p class="hs-note">Spending is concentrated: in {hc[year]}, the costliest 5% of PhilHealth inpatients accounted for {hc[top5_share]}% of inpatient reimbursements, and nearly {hc[ncd_share]}% of those high-cost cases were linked to noncommunicable diseases ({hc[claims_m]} million claims; {src_pids_hc}).</p>
     <p class="hs-note">Out-of-pocket payments are money families pay at the point of care: pharmacy bills, laboratory fees and the part of a hospital or dialysis bill that PhilHealth and other schemes do not cover. At 41%, the Philippine share is still about twice the 15–20% range that the WHO has linked to few families facing catastrophic health costs.</p>
   </section>
 
