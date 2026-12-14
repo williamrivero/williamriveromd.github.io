@@ -669,6 +669,25 @@ def build(d):
     oop_chart = bars(oop_rows, "v", lambda v: f"{v}%", lambda r: esc(r["name"]), lambda r: esc(r["s"]),
         lambda r: f'{r["name"]}: about {r["v"]}% paid by households from income or savings ({oop["year"]})',
         "Share of noncommunicable disease spending paid by households, 2018", top=100)
+    ch = d["children"]
+    ch_ip, ch25, ch24, ch22 = ch["ipna"], ch["c2025"], ch["c2024"], ch["registry2022"]
+    ch_rows = [{"name": nm, "v": c} for nm, c in ch22["causes"]]
+    ch_cause_chart = bars(ch_rows, "v", lambda v: f"{v}", lambda r: esc(r["name"]), lambda r: "",
+        lambda r: f'{r["name"]}: {r["v"]} of {ch22["n"]} children, PNSP pediatric CKD registry 2022',
+        "Primary cause of chronic kidney disease in children, PNSP registry 2022")
+    ch_tx_rows = [{"name": str(y), "v": v} for y, v in ch22["tx_by_year"]]
+    ch_tx_chart = bars(ch_tx_rows, "v", n, lambda r: r["name"], lambda r: "",
+        lambda r: f'{r["name"]}: {r["v"]} pediatric kidney transplants at the reporting PNSP hospitals',
+        "Pediatric kidney transplants per year at the reporting PNSP hospitals, 2012 to 2022")
+    ch_tx_table = table("Pediatric kidney transplants per year at the reporting PNSP hospitals (PNSP 2022 renal registry)",
+        ["Year", "Transplants"], [[y, v] for y, v in ch22["tx_by_year"]])
+    ch_cause_table = table("Primary cause of chronic kidney disease in children, PNSP pediatric CKD registry 2022",
+        ["Cause", "Children"], [[esc(nm), c] for nm, c in ch22["causes"]])
+    ch_tx_total = sum(v for _, v in ch22["tx_by_year"])
+    src_ipna = src_named(d, "ipna_registry_2021", "IPNA Global Registry for KRT in Children, 2021 report")
+    src_pnsp25 = src_named(d, "pnsp_census_2025", "PNSP census 2025")
+    src_pnsp24 = src_named(d, "pnsp_census_2024", "PNSP census 2024")
+    src_pnsp22 = src_named(d, "pnsp_registry_2022", "PNSP renal registry 2022")
     layers_html = layers(hd_amount_share, hd_claim_share, gu["rank"], ph_row, w_row,
                          ncr, barmm, len(pv_none), pv_none_pop, d["checked"])
     layers_css = LAYERS_CSS
@@ -711,6 +730,7 @@ def build(d):
         "kc_dm00": n(kc["who_dm_ckd"]["2000"]), "kc_dm23": n(kc["who_dm_ckd"]["2023"]),
         "kc_gdm": kc_gbd_rows[0], "kc_ghtn": kc_gbd_rows[1],
         "hd_pt_years": n(int(hd_pt_years)), "hd_claims_m": f'{hd["claims"] / 1e6:,.1f} million',
+        "ch24_aki": n(ch24["aki"]), "ch24_ckd": n(ch24["ckd"]),
         "src_age": src_named(d, "psa_popcen_2024_age", "PSA 2024 Census, household population by age"),
         "ct": ct, "ct_priv": ct_priv, "ct_hd_per_pd": ct_hd_per_pd, "peds_unknown": peds_unknown, "kids_m": f'{agn["age0_14"] / 1e6:,.1f} million', "old_m": f'{agn["age60"] / 1e6:,.1f} million', "oldest_sh": oldest["old_sh"], "oldest_name": esc(short(oldest["name"])), "youngest_kid": [r for r in arows if r["name"].startswith("BARMM")][0]["kid_sh"],
         "gloss_html": glossary_html(), "refs_html": refs_html(d), "rail_js": rail_js(),
@@ -1208,7 +1228,7 @@ TEMPLATE = r"""<!DOCTYPE html>
     <p class="hs-note">GBD figures are modeled estimates with uncertainty ranges, age-standardized so that countries with older or younger populations can be compared; they will not match the Philippine Statistics Authority's registered death counts above. A low number treated for kidney failure means, in the main, that many Filipinos with kidney failure never start dialysis or are not counted, not that kidney failure is rare. The atlas figures come from national registries and surveys reported to the International Society of Nephrology (ISN), and the world value is the median across countries.</p>
   </section>
 
-  <div class="hs-level" id="level-ph"><span class="hs-lnum" aria-hidden="true">2</span><div><p class="hs-lt">Philippines</p><p class="hs-ls">The national picture: causes of kidney failure, deaths, PhilHealth claims, diabetes, risk factors and spending</p></div></div>
+  <div class="hs-level" id="level-ph"><span class="hs-lnum" aria-hidden="true">2</span><div><p class="hs-lt">Philippines</p><p class="hs-ls">The national picture: causes of kidney failure, deaths, PhilHealth claims, diabetes, risk factors, spending and children</p></div></div>
 
   <section class="hs-sec" id="kidney" aria-labelledby="h-kidney">
     <h2 id="h-kidney">Kidney disease at a glance</h2>
@@ -1436,6 +1456,36 @@ TEMPLATE = r"""<!DOCTYPE html>
     </div>
     <p class="hs-note">Spending is concentrated: in {hc[year]}, the costliest 5% of PhilHealth inpatients accounted for {hc[top5_share]}% of inpatient reimbursements, and nearly {hc[ncd_share]}% of those high-cost cases were linked to noncommunicable diseases ({hc[claims_m]} million claims; {src_pids_hc}).</p>
     <p class="hs-note">Out-of-pocket payments are money families pay at the point of care: pharmacy bills, laboratory fees and the part of a hospital or dialysis bill that PhilHealth and other schemes do not cover. At 41%, the Philippine share is still about twice the 15–20% range that the WHO has linked to few families facing catastrophic health costs.</p>
+  </section>
+
+  <section class="hs-sec" id="children" aria-labelledby="h-children">
+    <h2 id="h-children">Children with kidney disease</h2>
+    <p class="sub">About {ch_ip[pmarp]} in every million Filipino children and teenagers start dialysis or get a kidney transplant each year, the only national figure published. Most of what else is known comes from six referral hospitals that report to the Pediatric Nephrology Society of the Philippines (PNSP).</p>
+    <div class="hs-kpis">
+      <div class="hs-kpi k"><b>{ch_ip[pmarp]}</b><span>per million people under 20 started kidney replacement therapy in {ch_ip[year]} ({ch_ip[incident]} children; median age {ch_ip[median_age]} years)</span></div>
+      <div class="hs-kpi k"><b>{ch25[ckd5]}</b><span>children with stage 5 chronic kidney disease at the six PNSP hospitals in 2025: {ch25[hd]} on hemodialysis, {ch25[pd]} on peritoneal dialysis, {ch25[supportive]} on supportive care</span></div>
+      <div class="hs-kpi k"><b>{ch25[tx]}</b><span>kidney transplants in children at those hospitals in 2025</span></div>
+      <div class="hs-kpi"><b>{ch24[aki_mort]}%</b><span>of {ch24_aki} children admitted with acute kidney injury in 2024 died ({ch24[aki_deaths]} deaths)</span></div>
+    </div>
+    <div class="hs-grid2">
+      <div class="hs-card">
+        <h3>Why children's kidneys fail</h3>
+        <p class="cap">Number of children by primary cause of chronic kidney disease ({ch22[n]} in all), PNSP pediatric CKD registry, 2022</p>
+        {ch_cause_chart}
+        {ch_cause_table}
+        <p class="hs-srcrow">{src_pnsp22}</p>
+      </div>
+      <div class="hs-card">
+        <h3>Kidney transplants in children</h3>
+        <p class="cap">Per year at the reporting PNSP hospitals, 2012 to 2022 ({ch_tx_total} in all)</p>
+        {ch_tx_chart}
+        {ch_tx_table}
+        <p class="hs-srcrow">{src_pnsp22}</p>
+      </div>
+    </div>
+    <p class="hs-note">Unlike adults, whose kidneys fail mostly from diabetes and high blood pressure, children's kidneys fail mostly from glomerular disease and from conditions they are born with. In 2025 the six hospitals also saw {ch25[ns]} children with primary nephrotic syndrome and {ch25[cakut]} with congenital anomalies of the kidney and urinary tract (CAKUT). In 2024 they cared for {ch24_ckd} children with chronic kidney disease, {ch24[glom_pct]}% of them from glomerular disease, and recorded {ch24[hd_new]} children on hemodialysis and {ch24[pd_new]} on peritoneal dialysis.</p>
+    <p class="hs-srcrow">{src_ipna} · {src_pnsp25} · {src_pnsp24}</p>
+    <p class="hs-note">The PNSP counts come from six referral hospitals (NKTI, PCMC, PGH and UST in Metro Manila, SPMC in Davao and VSMMC in Cebu), so they show who reaches these centers, not how common kidney disease is in children nationwide, and they are not turned into regional rates here. Some totals differ between tables in the 2025 report (acute kidney injury, all chronic kidney disease, hemodialysis starts and biopsies); those figures are left out. The children's data in the Philippine Renal Disease Registry have not been released.</p>
   </section>
 
   <div class="hs-level" id="level-regions"><span class="hs-lnum" aria-hidden="true">3</span><div><p class="hs-lt">Philippine regions</p><p class="hs-ls">How kidney care is spread across the 17 regions, for children and older adults</p></div></div>
