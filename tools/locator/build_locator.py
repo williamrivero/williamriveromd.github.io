@@ -169,7 +169,8 @@ def nephrologists_table():
             'some work in more than one region or part time, and the 118 with no region on record would raise some regional rates. '
             'Pediatric rates are per million people of all ages, not per million children. '
             f'{html.escape(d["negros_note"])} '
-            'Source: Philippine Society of Nephrology, 2026. Population: PSA 2024 Census of Population (July 1, 2024).</p>'
+            'Source: Philippine Society of Nephrology, 2026. Population: PSA 2024 Census of Population (July 1, 2024). '
+            'The same figures, with national and Asian comparisons, are in the <a href="/health-statistics#nephrologists">Kidney Health Observatory</a>.</p>'
             '</div></details>')
 
 
