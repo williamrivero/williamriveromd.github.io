@@ -1957,6 +1957,30 @@
     var epaper = document.documentElement.getAttribute("data-shade") === "epaper";
     map.setPaintProperty("clusters", "circle-opacity", on ? 0.92 : 0.65);
     map.setPaintProperty("clusters", "circle-stroke-color", on && !epaper ? (isDark() ? "#e8eef5" : "#ffffff") : clusterColor());
+    labelContrast(on && !epaper);
+  }
+  /* Basemap place names get a wider, solid outline and full-strength text while a shaded layer is on (Dec 14 2026, Dr. Rivero:
+     "barely visible labels"). The basemap's own values are kept and put back when the layer goes off. */
+  var labelSaved = {};
+  function labelContrast(on) {
+    var layers = (map.getStyle() && map.getStyle().layers) || [], dark = isDark();
+    layers.forEach(function (l) {
+      if (l.type !== "symbol" || OVERLAY_ID.test(l.id) || /^(lm-|fa-|sel|me$|cluster|pts|selected)/.test(l.id)) return;
+      if (!l.layout || !l.layout["text-field"]) return;
+      if (on) {
+        if (!labelSaved[l.id]) labelSaved[l.id] = {c: map.getPaintProperty(l.id, "text-color"), h: map.getPaintProperty(l.id, "text-halo-color"),
+          w: map.getPaintProperty(l.id, "text-halo-width"), b: map.getPaintProperty(l.id, "text-halo-blur")};
+        map.setPaintProperty(l.id, "text-color", dark ? "#ffffff" : "#0b1526");
+        map.setPaintProperty(l.id, "text-halo-color", dark ? "rgba(6,10,18,0.95)" : "rgba(255,255,255,0.96)");
+        map.setPaintProperty(l.id, "text-halo-width", 2.2);
+        map.setPaintProperty(l.id, "text-halo-blur", 0.3);
+      } else if (labelSaved[l.id]) {
+        var o = labelSaved[l.id];
+        map.setPaintProperty(l.id, "text-color", o.c); map.setPaintProperty(l.id, "text-halo-color", o.h);
+        map.setPaintProperty(l.id, "text-halo-width", o.w); map.setPaintProperty(l.id, "text-halo-blur", o.b);
+      }
+    });
+    if (!on) labelSaved = {};
   }
   function topLayers() {
     ["sel-area", "sel-area-outline", "selected-dot", "sel-pt", "me"].forEach(function (id) { if (map.getLayer(id)) map.moveLayer(id); });
@@ -2375,7 +2399,7 @@
       }
     });
     map.on("sourcedata", function (e) { if (e.sourceDataType === "metadata") setAttribution(); });
-    map.on("style.load", function () { shadedOn = null; addLayers(); setAttribution(); });
+    map.on("style.load", function () { shadedOn = null; labelSaved = {}; addLayers(); setAttribution(); });
     map.on("styledata", function () { overlayContrast(false); });
     map.on("load", function () {
       mapReady = true; mapMessage(""); syncTiltButton();
