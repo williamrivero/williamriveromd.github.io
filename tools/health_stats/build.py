@@ -25,7 +25,7 @@ ROOT = Path(__file__).resolve().parents[2]
 DATA = ROOT / "data" / "health-statistics.json"
 OUT = ROOT / "health-statistics.html"
 URL = "https://renalcarematters.com/health-statistics"
-OG = "https://renalcarematters.com/images/og/health-statistics.jpg"
+OG = "https://renalcarematters.com/images/og/health-statistics.jpg?v=20261214"
 
 esc = html.escape
 
@@ -420,6 +420,9 @@ def build(d):
       <p class="hs-srcrow">{src_finder} · {src_popcen_l} · Map: faeldon/philippines-json-maps (PSGC, MIT license)</p>
     </div>
     <p class="hs-note">Read this as a map of supply, not of need. The list combines {n(pv["philhealth"])} PhilHealth-accredited freestanding dialysis clinics with {n(pv["doh_only"])} dialysis facilities licensed by the Department of Health (DOH) that are not on the PhilHealth list, some of them inside hospitals; a hospital unit that is not licensed separately may be missing. A center is counted once whatever its size, so a 40-machine unit and a 5-machine unit weigh the same: the number of machines and of patients per province is not published as open data. Patients also cross provincial lines, for example from Guimaras to Iloilo City or from Biliran to Leyte. In small provinces a single center moves the rate a lot (Mountain Province has {mtp["centers"]} centers for about {round(mtp["pop"], -4):,} people).</p>"""
+    layers_html = layers(hd_amount_share, hd_claim_share, gu["rank"], ph_row, w_row,
+                         ncr, barmm, len(pv_none), pv_none_pop, d["checked"])
+    layers_css = LAYERS_CSS
     desc = (f"Philippine health statistics for kidney care: leading causes of death, PhilHealth's top claims "
             f"(hemodialysis is {hd_amount_share}% of benefit payments), blood pressure and diabetes care gaps, "
             f"health spending, and how Philippine chronic kidney disease compares with Asia and the world.")
@@ -454,6 +457,86 @@ def build(d):
     }})
 
 
+# Hero right panel: "Four Layers of the Observatory" (Dec 14 2026, William's pick from Codex's proposals).
+# Four cards start as a stacked deck and slide apart ONCE into one row per level, then stay still.
+# transform + opacity only; no canvas, no loop. No-JS, reduced motion, Dim, E-paper, data-motion=off and
+# Save-Data all get the finished layout at first paint.
+def layers(hd_amt, hd_claims, gu_rank, ph_row, w_row, ncr, barmm, n_none, none_pop, checked):
+    rows = [
+        ("level-world", "World and Asia", f'{ph_row["prev"]:g}%',
+         f'of Filipino adults have chronic kidney disease, against {w_row["prev"]:g}% worldwide', ""),
+        ("level-ph", "Philippines", f"{hd_amt:g}%",
+         f"of PhilHealth benefit payments went to hemodialysis, from {hd_claims:g}% of all claims",
+         f"Kidney failure and other urinary diseases rank #{gu_rank} among causes of death"),
+        ("level-regions", "Regions", f'{ncr["pm"]:g} <i>vs</i> {barmm["pm"]:g}',
+         "nephrologists per million people in Metro Manila, against none in BARMM", ""),
+        ("level-provinces", "Provinces", f"{n_none}",
+         f"provinces and areas with no dialysis center listed, home to {none_pop / 1e6:,.1f} million people", ""),
+    ]
+    li = []
+    for i, (href, name, big, text, extra) in enumerate(rows):
+        x = f'<span class="hs-lyx">{extra}</span>' if extra else ""
+        li.append(f'<li class="hs-ly" style="--i:{i}"><a href="#{href}"><span class="hs-lyn" aria-hidden="true">{i + 1}</span>'
+                  f'<span class="hs-lyb"><span class="hs-lyt">{name}</span><b class="hs-lyv">{big}</b>'
+                  f'<span class="hs-lyd">{text}</span>{x}</span></a></li>')
+    return ('    <aside class="hs-layers" id="hs-layers" aria-labelledby="hs-ly-h">\n'
+            '      <h2 id="hs-ly-h">Four levels at a glance</h2>\n'
+            '      <ol class="hs-lys">\n        ' + "\n        ".join(li) + '\n      </ol>\n'
+            f'      <small>Tap a level to jump to it. Figures checked {checked}; 2025 death data are provisional.</small>\n'
+            '      <script>' + LAYERS_JS + '</script>\n'
+            '    </aside>')
+
+
+LAYERS_JS = ("(function(){var a=document.getElementById('hs-layers'),d=document.documentElement,"
+    "sh=d.getAttribute('data-shade'),c=navigator.connection;"
+    "if(!a||!('IntersectionObserver' in window)||sh==='dim'||sh==='epaper'||d.getAttribute('data-motion')==='off'"
+    "||(c&&c.saveData)||matchMedia('(prefers-reduced-motion: reduce)').matches)return;"
+    "var L=a.querySelectorAll('.hs-ly'),done=0;a.classList.add('ly-pre');"
+    "function go(){if(done)return;done=1;io.disconnect();clearTimeout(t);"
+    "if(document.hidden){a.classList.remove('ly-pre');return;}"
+    "var y0=L[0].offsetTop,h0=L[0].offsetHeight;for(var i=1;i<L.length;i++){L[i].style.setProperty('--dy',(y0-L[i].offsetTop+i*8)+'px');L[i].style.setProperty('--sy',(h0/L[i].offsetHeight).toFixed(3));}"
+    "a.classList.add('ly-stack');a.classList.remove('ly-pre');void a.offsetWidth;"
+    "requestAnimationFrame(function(){requestAnimationFrame(function(){a.classList.add('ly-open');a.classList.remove('ly-stack');"
+    "setTimeout(function(){a.classList.remove('ly-open');for(var j=1;j<L.length;j++){L[j].style.removeProperty('--dy');L[j].style.removeProperty('--sy');}},2200);});});}"
+    "var io=new IntersectionObserver(function(e){if(e[0].isIntersecting)setTimeout(go,350);},{threshold:.35});"
+    "io.observe(a);var t=setTimeout(function(){if(!done){done=1;io.disconnect();a.classList.remove('ly-pre');}},6000);"
+    "document.addEventListener('visibilitychange',function(){if(document.hidden&&!done){done=1;io.disconnect();a.classList.remove('ly-pre');}});"
+    "})();")
+
+
+LAYERS_CSS = """  .hs-layers { position:relative; }
+  .hs-layers h2 { font:700 12px/1 Inter, sans-serif; letter-spacing:.14em; text-transform:uppercase; color:#e9d9a6; margin:0 0 12px; }
+  .hs-lys { list-style:none; margin:0; padding:0; display:grid; gap:10px; }
+  .hs-ly { position:relative; z-index:calc(10 - var(--i)); }
+  .hs-ly a { display:grid; grid-template-columns:34px minmax(0,1fr); gap:0 14px; align-items:start; padding:13px 16px 13px 12px; border-radius:14px;
+    background:#1a3158; border:1px solid rgba(255,255,255,.2); box-shadow:0 6px 18px rgba(4,12,28,.28); color:#fff; text-decoration:none;
+    transition:transform .18s ease, border-color .18s ease; }
+  .hs-ly:nth-child(2) a { background:#193760; } .hs-ly:nth-child(3) a { background:#183c5f; } .hs-ly:nth-child(4) a { background:#17435e; }
+  .hs-ly a:hover { transform:translateX(4px); border-color:rgba(233,217,166,.7); }
+  .hs-ly a:focus-visible { outline:3px solid #e9d9a6; outline-offset:2px; }
+  .hs-lyn { display:grid; place-items:center; width:34px; height:34px; border-radius:10px; background:#e9d9a6; color:#132748; font:800 16px/1 Inter, sans-serif; margin-top:2px; }
+  .hs-lyb { display:grid; grid-template-columns:auto minmax(0,1fr); gap:2px 12px; align-items:baseline; min-width:0; }
+  .hs-lyt { grid-column:1 / -1; font:700 11.5px/1.3 Inter, sans-serif; letter-spacing:.12em; text-transform:uppercase; color:#cfe0f5; }
+  .hs-lyv { font:800 26px/1.1 Inter, sans-serif; color:#9edbd5; font-variant-numeric:tabular-nums; white-space:nowrap; }
+  .hs-lyv i { font:600 14px/1 Inter, sans-serif; font-style:normal; color:#cfe0f5; margin:0 2px; }
+  .hs-lyd { font:500 14.5px/1.4 Manrope, sans-serif; color:rgba(255,255,255,.92); }
+  .hs-lyx { grid-column:1 / -1; margin-top:6px; font:600 13px/1.35 Inter, sans-serif; color:#f3dfa2; }
+  .hs-lyx::before { content:""; display:inline-block; width:7px; height:7px; border-radius:50%; background:#f3dfa2; margin-right:7px; vertical-align:1px; }
+  .hs-layers small { display:block; margin-top:10px; color:rgba(255,255,255,.78); font-size:12.5px; }
+  /* one-time entrance: deck -> rows (transform + opacity only) */
+  .hs-layers.ly-pre .hs-ly + .hs-ly { opacity:0; }
+  .hs-layers.ly-stack .hs-ly { transform:translateY(var(--dy,0)) scale(calc(1 - var(--i) * .035), var(--sy,1)); transform-origin:50% 0; transition:none; }
+  .hs-layers.ly-stack .hs-ly + .hs-ly .hs-lyb { opacity:0; }
+  .hs-layers.ly-open .hs-ly { transform:none; transform-origin:50% 0; transition:transform 1.05s cubic-bezier(.2,.75,.2,1) calc(var(--i) * 90ms); }
+  .hs-layers.ly-open .hs-lyb { transition:opacity .45s ease calc(.45s + var(--i) * 90ms); }
+  @media (max-width:520px) { .hs-ly a { padding:12px 13px 12px 10px; gap:0 11px; grid-template-columns:30px minmax(0,1fr); } .hs-lyn { width:30px; height:30px; font-size:15px; } .hs-lyv { font-size:23px; } .hs-lyd { font-size:14px; } }
+  /* E-paper: flat outlines, no depth */
+  html[data-shade="epaper"] .hs-ly a { background:transparent; box-shadow:none; border:1.5px solid rgba(255,255,255,.9); }
+  html[data-shade="epaper"] .hs-ly a:hover { transform:none; }
+  @media print { .hs-ly a { background:none !important; border:1px solid #000; box-shadow:none; color:#000; } .hs-lyt, .hs-lyd, .hs-lyx, .hs-lyv, .hs-lyv i, .hs-layers h2, .hs-layers small { color:#000 !important; } .hs-lyn { background:none; border:1px solid #000; color:#000; } .hs-lyx::before { background:#000; } }
+"""
+
+
 TEMPLATE = r"""<!DOCTYPE html>
 <html lang="en">
 <head>
@@ -471,7 +554,7 @@ TEMPLATE = r"""<!DOCTYPE html>
 <meta property="og:image" content="{OG}">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="Renal Care Matters Kidney Health Observatory: hemodialysis is the largest PhilHealth payout and kidney failure is among the top 10 causes of death.">
+<meta property="og:image:alt" content="Renal Care Matters Kidney Health Observatory, four levels at a glance: 18.5% of Filipino adults have kidney disease (14.2% worldwide); 24.8% of PhilHealth payments go to hemodialysis; 32.4 nephrologists per million in Metro Manila, none in BARMM; 10 provinces and areas with no dialysis center listed.">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:image" content="{OG}">
 <link rel="icon" type="image/x-icon" href="/brand/care-loop-v2/master/favicon.ico">
@@ -502,14 +585,7 @@ TEMPLATE = r"""<!DOCTYPE html>
   .hs-jump {{ display:flex; flex-wrap:wrap; gap:8px; margin:0; padding:0; list-style:none; }}
   .hs-jump a {{ display:inline-flex; align-items:center; min-height:40px; padding:8px 14px; border-radius:999px; background:rgba(255,255,255,.1); border:1px solid rgba(255,255,255,.22); color:#fff; text-decoration:none; font:600 14px/1 Inter, sans-serif; }}
   .hs-jump a:hover, .hs-jump a:focus-visible {{ background:rgba(255,255,255,.2); outline:none; }}
-  .hs-glance {{ background:rgba(255,255,255,.07); border:1px solid rgba(255,255,255,.18); border-radius:18px; padding:20px 20px 14px; }}
-  .hs-glance h2 {{ font:700 12px/1 Inter, sans-serif; letter-spacing:.14em; text-transform:uppercase; color:#e9d9a6; margin:0 0 12px; }}
-  .hs-glance ul {{ list-style:none; margin:0; padding:0; display:grid; gap:12px; }}
-  .hs-glance li {{ display:grid; grid-template-columns:auto 1fr; gap:4px 14px; align-items:baseline; padding-bottom:12px; border-bottom:1px solid rgba(255,255,255,.12); }}
-  .hs-glance li:last-child {{ border-bottom:0; padding-bottom:0; }}
-  .hs-glance b {{ font:800 28px/1 Inter, sans-serif; color:#9edbd5; font-variant-numeric:tabular-nums; min-width:3.2em; }}
-  .hs-glance span {{ font:500 15px/1.4 Manrope, sans-serif; color:rgba(255,255,255,.9); }}
-  .hs-glance small {{ display:block; margin-top:10px; color:rgba(255,255,255,.7); font-size:12.5px; }}
+{layers_css}
   @media (max-width:860px) {{ .hs-hero-in {{ grid-template-columns:1fr; gap:24px; }} .hs-hero h1 {{ font-size:clamp(28.8px,8.55vw,39.6px); }} }}
 
   /* Sections */
@@ -679,7 +755,7 @@ TEMPLATE = r"""<!DOCTYPE html>
   html[data-theme="dark"] .hs-map .s4, html[data-theme="dark"] .hs-mapkey .s4 {{ fill:#6cc0c4; background:#6cc0c4; }}
   html[data-theme="dark"] .hs-map .s5, html[data-theme="dark"] .hs-mapkey .s5 {{ fill:#b5e6e6; background:#b5e6e6; }}
   @media (max-width:860px) {{ .hs-mapgrid {{ grid-template-columns:1fr; }} .hs-mapwrap {{ position:static; }} .hs-map {{ max-width:380px; }} }}
-  @media print {{ .site-header, .hs-jump, .hs-tip {{ display:none !important; }} .hs-hero {{ background:none; color:#000; }} .hs-hero h1, .hs-lead, .hs-glance span {{ color:#000; }} .hs-table[open] summary, .hs-table summary {{ display:none; }} .hs-card, .hs-kpi {{ break-inside:avoid; }} }}
+  @media print {{ .site-header, .hs-jump, .hs-tip {{ display:none !important; }} .hs-hero {{ background:none; color:#000; }} .hs-hero h1, .hs-lead {{ color:#000; }} .hs-table[open] summary, .hs-table summary {{ display:none; }} .hs-card, .hs-kpi {{ break-inside:avoid; }} }}
   @media (prefers-reduced-motion:reduce) {{ .hs-tip {{ transition:none; }} }}
 </style>
 <link rel="stylesheet" href="/assets/title-gradient.css?v=3">
@@ -706,16 +782,7 @@ TEMPLATE = r"""<!DOCTYPE html>
         <li><a href="#sources">Sources</a></li>
       </ul>
     </div>
-    <aside class="hs-glance" aria-label="At a glance">
-      <h2>At a glance</h2>
-      <ul>
-        <li><b>{hd_amount_share}%</b><span>of all PhilHealth benefit payments in 2025 went to hemodialysis</span></li>
-        <li><b>{hd_claim_share}%</b><span>of all PhilHealth claims were hemodialysis sessions</span></li>
-        <li><b>#10</b><span>kidney failure and other urinary diseases among causes of death</span></li>
-        <li><b>{ht[controlled]}%</b><span>of adults with high blood pressure have it under control</span></li>
-      </ul>
-      <small>Figures checked {checked}. 2025 death data are provisional.</small>
-    </aside>
+{layers_html}
   </div>
 </section>
 
