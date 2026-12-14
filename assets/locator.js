@@ -1910,6 +1910,10 @@
     add({ id: "cluster-count", type: "symbol", source: "clinics", filter: ["has", "point_count"],
       layout: { "text-field": ["get", "point_count_abbreviated"], "text-font": font, "text-size": 13, "text-allow-overlap": true },
       paint: { "text-color": "#ffffff", "text-halo-color": "#1F3864", "text-halo-width": 2 } });
+    // Light disc behind each pin, shown only while a shaded map layer is on, so pins stay visible over it.
+    add({ id: "pts-halo", type: "circle", source: "clinics", filter: ["!", ["has", "point_count"]], layout: { visibility: "none" },
+      paint: { "circle-radius": 19, "circle-translate": [0, -21], "circle-color": ring, "circle-opacity": 0.92,
+        "circle-stroke-color": dark ? "#e8eef5" : "#1F3864", "circle-stroke-width": 1.5, "circle-stroke-opacity": 0.35 } });
     add({ id: "pts", type: "symbol", source: "clinics", filter: ["!", ["has", "point_count"]],
       layout: { "icon-image": ["get", "icon"], "icon-allow-overlap": true, "icon-ignore-placement": true,
         "icon-anchor": "bottom", "icon-size": 1 } });
@@ -1921,10 +1925,39 @@
       paint: { "circle-radius": 8, "circle-color": "#2563eb", "circle-stroke-color": "#ffffff", "circle-stroke-width": 3 } });
     addOverlays();
     topLayers();
+    overlayContrast(true);
     highlight(state.selected || hoverId, false);
     if (state.here) setMe(state.here);
   }
 
+  // Map layers (shaded regions, hazard zones, drive time) sit under the basemap's roads and place names,
+  // and every marker sits above them. Overlay modules ask for their insertion point here.
+  var OVERLAY_ID = /^(nf-|pop-|hz-|drive-|bd-|sat$|kc-3d$)/;
+  var MARKER_IDS = ["sel-area", "sel-area-outline", "lm-clusters", "fa-clusters", "cluster-shadow", "clusters", "pts-halo", "pts"];
+  function overlayBefore(kind) {
+    var layers = (map && map.getStyle() && map.getStyle().layers) || [];
+    if (kind === "marker") {
+      for (var m = 0; m < layers.length; m++) if (MARKER_IDS.indexOf(layers[m].id) >= 0) return layers[m].id;
+      return undefined;
+    }
+    for (var i = 0; i < layers.length; i++) {
+      var l = layers[i];
+      if (OVERLAY_ID.test(l.id) || MARKER_IDS.indexOf(l.id) >= 0) continue;
+      if (kind === "line" ? l.type === "symbol" : (l.type === "symbol" || /^(roads?|transportation|tunnel|bridge|highway)/i.test(l.id))) return l.id;
+    }
+    return overlayBefore("marker");
+  }
+  var shadedOn = null;
+  function overlayContrast(force) {
+    if (!map || !map.getLayer("pts-halo")) return;
+    var on = ["nf-fill", "pop-fill", "hz-fill", "hz-fill-2", "drive-90", "drive-60", "drive-30"].some(function (id) { return !!map.getLayer(id); });
+    if (!force && on === shadedOn) return;
+    shadedOn = on;
+    map.setLayoutProperty("pts-halo", "visibility", on ? "visible" : "none");
+    var epaper = document.documentElement.getAttribute("data-shade") === "epaper";
+    map.setPaintProperty("clusters", "circle-opacity", on ? 0.92 : 0.65);
+    map.setPaintProperty("clusters", "circle-stroke-color", on && !epaper ? (isDark() ? "#e8eef5" : "#ffffff") : clusterColor());
+  }
   function topLayers() {
     ["sel-area", "sel-area-outline", "selected-dot", "sel-pt", "me"].forEach(function (id) { if (map.getLayer(id)) map.moveLayer(id); });
   }
@@ -2011,7 +2044,7 @@
     // Overlay fill layers must use beforeId "clusters" so markers stay on top.
     overlayCallbacks.forEach(function (fn) { fn(map); });
   }
-  window.RCMLocator = { isServiceSelected: function(type) { return allowedTypes().indexOf(type) >= 0 && !!state[type]; }, financialAssistance: CFG.financialAssistance === true, map: function () { return map; }, setOverlayCredit: setOverlayCredit,
+  window.RCMLocator = { overlayBefore: overlayBefore, isServiceSelected: function(type) { return allowedTypes().indexOf(type) >= 0 && !!state[type]; }, financialAssistance: CFG.financialAssistance === true, map: function () { return map; }, setOverlayCredit: setOverlayCredit,
     // The hero uses the same filtered results; it never moves the main map automatically.
     tourFacilities: function() { return state.results.filter(function(c) { return located(c) && !c._pending; }).map(function(c) {
       return {id:c.id, name:displayName(c), x:c.x, y:c.y, precise:isPrecise(c), location:[c.m,c.p].filter(Boolean).join(", "), service:services(c).map(function(t) { return TYPE_NAMES[t] || t; }).join(" · ")};
@@ -2342,7 +2375,8 @@
       }
     });
     map.on("sourcedata", function (e) { if (e.sourceDataType === "metadata") setAttribution(); });
-    map.on("style.load", function () { addLayers(); setAttribution(); });
+    map.on("style.load", function () { shadedOn = null; addLayers(); setAttribution(); });
+    map.on("styledata", function () { overlayContrast(false); });
     map.on("load", function () {
       mapReady = true; mapMessage(""); syncTiltButton();
       map.once("idle", function() {

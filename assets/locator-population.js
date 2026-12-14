@@ -42,6 +42,7 @@ window.RCMLocatorPopulation = function(context) {
     map.updateImage("pop-hatch-image", popHatch());
     map.setPaintProperty("pop-outline", "line-color", isDark() ? "#9aa5b0" : "#5f6a75");
   }
+  function overlayBefore(kind) { var api = window.RCMLocator; return api && api.overlayBefore ? api.overlayBefore(kind) : "clusters"; }
   function populationLayers() {
     var {$, popRanges, popMode, popOn, map, esc, isDark, setLayerFilter, CFG} = context();
     if (!popOn || !map.getLayer("clusters")) return;
@@ -49,11 +50,11 @@ window.RCMLocatorPopulation = function(context) {
     if (!map.hasImage("pop-hatch-image")) map.addImage("pop-hatch-image", popHatch());
     if (!map.getLayer("pop-fill")) {
       map.addLayer({ id: "pop-fill", type: "fill", source: "pop", "source-layer": "areas",
-        paint: { "fill-color": popColor(), "fill-opacity": 0.5 } }, "clusters");
+        paint: { "fill-color": popColor(), "fill-opacity": 0.5 } }, overlayBefore("fill"));
       map.addLayer({ id: "pop-hatch", type: "fill", source: "pop", "source-layer": "areas",
-        filter: ["==", ["get", "hd_clinics"], 0], paint: { "fill-pattern": "pop-hatch-image", "fill-opacity": 0.6 } }, "clusters");
+        filter: ["==", ["get", "hd_clinics"], 0], paint: { "fill-pattern": "pop-hatch-image", "fill-opacity": 0.6 } }, overlayBefore("fill"));
       map.addLayer({ id: "pop-outline", type: "line", source: "pop", "source-layer": "areas",
-        paint: { "line-color": "#5f6a75", "line-width": 0.6, "line-opacity": 0.65 } }, "clusters");
+        paint: { "line-color": "#5f6a75", "line-width": 0.6, "line-opacity": 0.65 } }, overlayBefore("line"));
     }
     paintPopulation();
   }

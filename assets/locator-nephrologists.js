@@ -40,7 +40,7 @@
   function bin(x, v) { var b = VIEWS[v].breaks, i = 0; while (i < b.length && x >= b[i]) i++; return i; }
   function say(t) { if (status) status.textContent = t; }
   function announce(t) { var live = document.getElementById("lc-live"); if (live) live.textContent = t; }
-  function before() { return ["lm-clusters", "fa-clusters", "cluster-shadow", "clusters"].filter(function (id) { return map.getLayer(id); })[0]; }
+  function before(kind) { if (api && api.overlayBefore) return api.overlayBefore(kind || "marker"); return ["lm-clusters", "fa-clusters", "cluster-shadow", "clusters"].filter(function (id) { return map.getLayer(id); })[0]; }
   function remove() { if (!map) return; IDS.forEach(function (id) { if (map.getLayer(id)) map.removeLayer(id); }); }
   function credit() {
     api.setOverlayCredit("nephrologists", on ? 'Nephrologists: Philippine Society of Nephrology (PSN, 2026) · Population: <a href="https://psa.gov.ph/statistics/population-and-housing" target="_blank" rel="noopener">PSA 2024 POPCEN</a>' : null);
@@ -98,11 +98,11 @@
     map.addImage("nf-hatch", hatchImage());
     var p = pal(), b = before(), font = map.getStyle().layers.filter(function (l) { return l.layout && l.layout["text-font"]; })[0];
     font = font ? font.layout["text-font"] : ["Noto Sans Regular"];
-    map.addLayer({id: "nf-fill", type: "fill", source: "nf-shapes", filter: ["!=", ["get", "lineOnly"], true], paint: {"fill-color": fillExpr(p), "fill-opacity": 0.72}}, b);
+    map.addLayer({id: "nf-fill", type: "fill", source: "nf-shapes", filter: ["!=", ["get", "lineOnly"], true], paint: {"fill-color": fillExpr(p), "fill-opacity": 0.72}}, before("fill"));
     map.addLayer({id: "nf-none", type: "fill", source: "nf-shapes", filter: ["all", ["!=", ["get", "lineOnly"], true], ["in", ["get", "key"], ["literal", zeroKeys()]]],
-      paint: {"fill-pattern": "nf-hatch", "fill-opacity": 0.75}}, b);
+      paint: {"fill-pattern": "nf-hatch", "fill-opacity": 0.75}}, before("fill"));
     map.addLayer({id: "nf-line", type: "line", source: "nf-shapes", filter: ["!", ["get", "part"]],
-      paint: {"line-color": p.line, "line-width": ["interpolate", ["linear"], ["zoom"], 4, 0.8, 9, 1.8], "line-opacity": 0.8}}, b);
+      paint: {"line-color": p.line, "line-width": ["interpolate", ["linear"], ["zoom"], 4, 0.8, 9, 1.8], "line-opacity": 0.8}}, before("line"));
     map.addLayer({id: "nf-label", type: "symbol", source: "nf-labels", maxzoom: 8,
       layout: {"text-field": labelExpr(), "text-font": font, "text-size": 13, "text-allow-overlap": false},
       paint: {"text-color": p.text, "text-halo-color": p.halo, "text-halo-width": 1.8}}, b);

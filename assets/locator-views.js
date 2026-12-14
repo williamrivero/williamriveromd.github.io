@@ -23,6 +23,7 @@
     for (var i = 0; i < layers.length; i++) {
       var l = layers[i];
       if (l.source === "sat" || l.id === "kc-3d") continue;
+      if (/^(nf-|pop-|hz-|drive-)/.test(l.id)) return l.id; // satellite goes under shaded map layers
       if (/^(roads?|transportation|tunnel|bridge|highway)/i.test(l.id) || l.type === "symbol") return l.id;
     }
     return undefined;

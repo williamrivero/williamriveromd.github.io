@@ -20,6 +20,7 @@ window.RCMLocatorDrive = function(context) {
       map.setPaintProperty(id + "-outline","line-color",document.documentElement.getAttribute("data-shade") === "epaper" ? "#222222" : palette[[30,60,90].indexOf(n)]);
     });
   }
+  function overlayBefore(kind) { var api = window.RCMLocator; return api && api.overlayBefore ? api.overlayBefore(kind) : "clusters"; }
   function driveLayers() {
     var {$, map, state, setLayerFilter, isDark, driveOn, CFG} = context();
     if (!driveOn || !map.getLayer("clusters")) return;
@@ -27,8 +28,8 @@ window.RCMLocatorDrive = function(context) {
     [90,60,30].forEach(function(n) {
       var id = "drive-" + n;
       if (map.getLayer(id)) return;
-      map.addLayer({id:id,type:"fill",source:"drive","source-layer":"travel",filter:["==",["get","center_id"],""],paint:{"fill-color":"#fff0b3","fill-opacity":0.48}},"clusters");
-      map.addLayer({id:id + "-outline",type:"line",source:"drive","source-layer":"travel",filter:["==",["get","center_id"],""],paint:{"line-color":"#a65d08","line-width":1,"line-opacity":0.8}},"clusters");
+      map.addLayer({id:id,type:"fill",source:"drive","source-layer":"travel",filter:["==",["get","center_id"],""],paint:{"fill-color":"#fff0b3","fill-opacity":0.48}},overlayBefore("fill"));
+      map.addLayer({id:id + "-outline",type:"line",source:"drive","source-layer":"travel",filter:["==",["get","center_id"],""],paint:{"line-color":"#a65d08","line-width":1,"line-opacity":0.8}},overlayBefore("line"));
     });
     paintDriveTime();
   }

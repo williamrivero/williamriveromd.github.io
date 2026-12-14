@@ -39,7 +39,7 @@
   function credit() {
     api.setOverlayCredit("hazards", state.on ? 'Hazard maps: <a href="https://noah.up.edu.ph/" target="_blank" rel="noopener">Project NOAH</a> (UP NOAH Center; PAGASA, UP NIGS), ODbL' : null);
   }
-  function before() { return ["lm-clusters", "fa-clusters", "clusters"].filter(function (id) { return map.getLayer(id); })[0]; }
+  function before(kind) { if (api && api.overlayBefore) return api.overlayBefore(kind || "marker"); return ["lm-clusters", "fa-clusters", "clusters"].filter(function (id) { return map.getLayer(id); })[0]; }
   function remove() {
     if (popup) { popup.remove(); popup = null; }
     if (!map) return;
@@ -53,9 +53,9 @@
     sourceLayers().forEach(function (pair, i) {
       var suffix = i ? "-2" : "";
       map.addLayer({id: "hz-fill" + suffix, type: "fill", source: "hazards", "source-layer": pair[0], minzoom: MINZOOM,
-        paint: {"fill-color": colorExpr(pair[1]), "fill-opacity": op}}, b);
+        paint: {"fill-color": colorExpr(pair[1]), "fill-opacity": op}}, before("fill"));
       map.addLayer({id: "hz-line" + suffix, type: "line", source: "hazards", "source-layer": pair[0], minzoom: 14,
-        paint: {"line-color": colorExpr(pair[1]), "line-width": 0.6, "line-opacity": 0.8}}, b);
+        paint: {"line-color": colorExpr(pair[1]), "line-width": 0.6, "line-opacity": 0.8}}, before("line"));
     });
     zoomNote();
   }
