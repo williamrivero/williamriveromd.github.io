@@ -62,6 +62,9 @@
   function allowedTypes() { return Object.keys(TYPE_NAMES).filter(function(t) { return t !== "assist-local" || faEnabled; }); }
   function services(c) { return c._services || c.types || (c._type ? [c._type] : c.z ? (hasKT(c) ? ["kt"] : []).concat(hasPD(c) ? ["pd"] : []) : ["hd"]); }
   var hospitalLevels = {}, hospitalKidneyLinks = {}, hospitalInquiryLoad = null;
+  // DOH 2025 licensed-hospitals dialysis listing per NHFR hospital, and each Finder dialysis listing's hospital (both ways on the cards).
+  var hospitalDialysis = {}, dialysisHospital = {};
+  function tagDialysis(c) { if (hospitalDialysis[c.id]) c.hospital_dialysis = hospitalDialysis[c.id]; if (dialysisHospital[c.id]) c.dialysis_hospital = dialysisHospital[c.id]; }
   function isHdInquiry(c) {
     return c.hospital_level === "Level 3" && services(c).indexOf("hd") < 0;
   }
@@ -69,7 +72,9 @@
     if (hospitalInquiryLoad) return hospitalInquiryLoad;
     hospitalInquiryLoad = fetchJSON(CFG.hospitalInquiries).then(function(data) {
       hospitalLevels = data.levels; hospitalKidneyLinks = data.kidney_links || {};
-      EVERY.forEach(function(c) { if (hospitalLevels[c.id]) c.hospital_level = hospitalLevels[c.id]; });
+      hospitalDialysis = data.dialysis || {}; dialysisHospital = {};
+      Object.keys(hospitalDialysis).forEach(function(h) { (hospitalDialysis[h].l || []).forEach(function(l) { dialysisHospital[l[0]] = {id:h, n:hospitalDialysis[h].n}; }); (hospitalDialysis[h].o || []).forEach(function(l) { dialysisHospital[l[0]] = {id:h, n:hospitalDialysis[h].n, c:hospitalDialysis[h].c, other:true}; }); });
+      EVERY.forEach(function(c) { if (hospitalLevels[c.id]) c.hospital_level = hospitalLevels[c.id]; [c].concat(c._optional || []).forEach(tagDialysis); });
       data.records.forEach(function(record) {
         if (BYID[record.id]) return;
         var c = normalizeOptional(record, "hospitals"); c.facility_id = c.id; EVERY.push(c); BYID[c.id] = c;
@@ -260,6 +265,7 @@
   function normalizeOptional(record, type) {
     var c = Object.assign({}, record);
     if (hospitalLevels[c.id]) c.hospital_level = hospitalLevels[c.id];
+    tagDialysis(c);
     c._raw = record; c.g = record.sector || (/government|public/i.test(record.ownership || "") ? "G" : /private/i.test(record.ownership || "") ? "P" : null);
     c._type = type; c._publishedAddress = c.a; c.s = c.a; c.a = null; c.m = c.c; c.q = c.precision || (c.pr === "p" ? "facility" : "city_center");
     c._sub = c.sub || c.subtype || c.office_type || c.kind || c.type || "cswdo";
@@ -335,6 +341,7 @@
       records.forEach(function(c) {
         if (BYID[c.id]) return;
         if (hospitalKidneyLinks[c.id]) c.facility_id = hospitalKidneyLinks[c.id];
+        tagDialysis(c);
         c._drivePrecision = c.q; indexGeography(c);
         if (c.n !== c.n.toUpperCase()) (c.n.match(/\b[A-Z]{2,6}\b/g) || []).forEach(function(t) { acronyms.add(t); });
         c._name = displayName(c); c._h = hay(c); EVERY.push(c); BYID[c.id] = c;
@@ -659,6 +666,11 @@
     if (!state.selected) { var url = new URL(location.href); history.pushState({lcLookup:true},"",url.pathname + url.search); }
   }
   function closeHomeLookup() { if (!el.lookup || !el.lookup.dataset.lookup) return; delete el.lookup.dataset.lookup; el.lookup.hidden = true; el.lookup.innerHTML = ""; if (homeFocus && homeFocus.isConnected) homeFocus.focus({preventScroll:true}); }
+  app.addEventListener("click",function(e) {
+    var link = e.target.closest("a[data-open-card]"), target = link && BYID[link.dataset.openCard];
+    if (!link || !target || e.metaKey || e.ctrlKey || e.shiftKey || e.button) return;
+    e.preventDefault(); openCard(target.id);
+  });
   app.addEventListener("click",function(e) { if (e.target.closest('[data-act="lookup-close"]')) { closeHomeLookup(); if (history.state && history.state.lcLookup) history.back(); } });
   window.addEventListener("popstate",closeHomeLookup);
   document.addEventListener("keydown",function(e) { if (e.key === "Escape" && !state.selected && el.lookup && el.lookup.dataset.lookup) { closeHomeLookup(); if (history.state && history.state.lcLookup) history.back(); } });
