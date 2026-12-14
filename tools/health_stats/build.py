@@ -705,7 +705,7 @@ TEMPLATE = r"""<!DOCTYPE html>
       {wf_table}
       <p class="hs-srcrow">{src_psn} · {src_popcen}</p>
     </div>
-    <p class="hs-note">These rates are a floor. {wf_unknown} nephrologists ({wf_unknown_pct}%) have no region on the PSN list, and {wf_abroad} practice abroad. The counts are from 2026 and the population from the 2024 census, the latest official count; with growth of about 0.8% a year the rates would be roughly 1.6% lower against a 2026 population. The PSN list uses the older regions, so the 2024 population of the Negros Island Region was split between Western Visayas ({neg_vi}, Negros Occidental with Bacolod) and Central Visayas ({neg_vii}, Negros Oriental and Siquijor) using their 2020 census shares. A doctor may also serve patients in a neighboring region.</p>
+    <p class="hs-note">These rates are a floor. {wf_unknown} nephrologists ({wf_unknown_pct}%) have no region on the PSN list, and {wf_abroad} practice abroad. The counts are from 2026 and the population from the 2024 census, the latest official count; with growth of about 0.8% a year the rates would be roughly 1.6% lower against a 2026 population. The PSN list uses the older regions, so the 2024 population of the Negros Island Region was added back to Western Visayas ({neg_vi}, Negros Occidental with Bacolod) and Central Visayas ({neg_vii}, Negros Oriental and Siquijor), using the 2024 census counts for those provinces. A doctor may also serve patients in a neighboring region.</p>
   </section>
 
   <section class="hs-sec" id="deaths" aria-labelledby="h-deaths">
