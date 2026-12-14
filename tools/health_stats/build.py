@@ -18,6 +18,9 @@ import re
 import sys
 from pathlib import Path
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import provmap  # noqa: E402
+
 ROOT = Path(__file__).resolve().parents[2]
 DATA = ROOT / "data" / "health-statistics.json"
 OUT = ROOT / "health-statistics.html"
@@ -52,8 +55,8 @@ TAGS = {
 }
 
 
-def bars(rows, value_key, fmt, label_fn, sub_fn, tip_fn, aria):
-    top = max(r[value_key] for r in rows)
+def bars(rows, value_key, fmt, label_fn, sub_fn, tip_fn, aria, top=None):
+    top = top or max(r[value_key] for r in rows)
     out = [f'<div class="hs-bars" role="list" aria-label="{esc(aria)}">']
     for r in rows:
         w = max(1.5, 100 * r[value_key] / top)
@@ -359,6 +362,64 @@ def build(d):
         picto([(1, "on"), (round(wf_total / ncr['total']) - 1, "")]))
     neg = wf["negros_note"]
 
+    # ---- Dialysis access by province (Kidney Care Finder centers, 2024 census) ----
+    pv = d["provinces"]
+    prows = [dict(r, pm=round(1e6 * r["centers"] / r["pop"], 1)) for r in pv["rows"]]
+    pv_centers = sum(r["centers"] for r in prows)
+    pv_nat = round(1e6 * pv_centers / pv["national_pop"], 1)
+    pv_none = sorted([r for r in prows if r["centers"] == 0], key=lambda r: -r["pop"])
+    pv_none_pop = sum(r["pop"] for r in pv_none)
+    pv_mm = [r for r in prows if r["name"] == "Metro Manila"][0]
+    pv_below = [r for r in prows if 0 < r["pm"] < pv_nat / 2]
+    pv_below_pop = sum(r["pop"] for r in pv_below)
+    def pname(r):
+        return "Special Geographic Area (BARMM)" if r["name"] == "Special Geographic Area" else r["name"]
+    def ptip(r):
+        return f'{pname(r)}: {r["centers"]} dialysis center{"s" if r["centers"] != 1 else ""} for {n(r["pop"])} people, {r["pm"]:g} per million'
+    def psub(r):
+        return f'{r["centers"]} center{"s" if r["centers"] != 1 else ""} · {r["pop"] / 1e6:,.2f} million people'
+    ranked = sorted(prows, key=lambda r: (-r["pm"], r["name"]))
+    pv_top = bars([dict(r, tag="ph" if r is pv_mm else None) for r in ranked[:10]], "pm", lambda v: f"{v:g}",
+                  lambda r: esc(pname(r)), psub, ptip, "Ten provinces with the most dialysis centers per million people")
+    low = [r for r in ranked if r["centers"] > 0][-10:]
+    pv_low = bars([dict(r) for r in low], "pm", lambda v: f"{v:g}", lambda r: esc(pname(r)), psub, ptip,
+                  "Ten provinces with the fewest dialysis centers per million people, among those with at least one", top=ranked[0]["pm"])
+    pv_table = table(
+        "Dialysis centers by province (Kidney Care Finder, December 2026) and population (2024 Census of Population)",
+        ["Province", "Dialysis centers", "Population, 2024", "Per million people"],
+        [[esc(pname(r)), r["centers"], n(r["pop"]), f'{r["pm"]:g}'] for r in sorted(prows, key=lambda r: r["name"])]
+        + [["<b>Philippines</b>", f"<b>{n(pv_centers)}</b>", f'<b>{n(pv["national_pop"])}</b>', f"<b>{pv_nat:g}</b>"]])
+    pv_map = provmap.svg(prows, pv_nat)
+    pv_key = provmap.legend_html()
+    pv_none_list = ", ".join(pname(r) for r in pv_none)
+    src_popcen_l = src_link(d, "psa_popcen_2024")
+    mtp = [r for r in prows if r["name"] == "Mountain Province"][0]
+    src_finder = src_link(d, "rcm_finder_hd").replace(">Source: Renal Care Matters<", ">Source: Kidney Care Finder, December 2026<")
+    prov_html = f"""<p class="sub">How many dialysis centers each province has for its people. The {n(pv_centers)} centers are the hemodialysis list in our <a href="/kidney-care/">Kidney Care Finder</a>; the population is the 2024 census. Cities are counted in the province around them, and Metro Manila is shown as one area.</p>
+    <div class="hs-kpis">
+      <div class="hs-kpi k"><b>{pv_nat:g}</b><span>dialysis centers per million Filipinos ({n(pv_centers)} centers)</span></div>
+      <div class="hs-kpi k"><b>{len(pv_none)}</b><span>provinces and areas with no center on the list, home to {pv_none_pop / 1e6:,.1f} million people</span></div>
+      <div class="hs-kpi k"><b>{round(100 * pv_mm["centers"] / pv_centers)}%</b><span>of all centers are in Metro Manila ({pv_mm["centers"]}), home to {round(100 * pv_mm["pop"] / pv["national_pop"])}% of Filipinos</span></div>
+      <div class="hs-kpi"><b>{pv_below_pop / 1e6:,.1f} million</b><span>people live in {len(pv_below)} provinces with fewer than half the national rate ({pv_nat / 2:g} per million)</span></div>
+    </div>
+    <div class="hs-card hs-mapcard">
+      <h3>Dialysis centers per million people, by province</h3>
+      <p class="cap">Tap or point at a province for its numbers. Hatched provinces have no center on the list.</p>
+      <div class="hs-mapgrid">
+        <div class="hs-mapwrap">{pv_map}{pv_key}</div>
+        <div class="hs-maplists">
+          <h4>Most centers per million</h4>
+          {pv_top}
+          <h4>Fewest, among provinces with at least one</h4>
+          {pv_low}
+          <h4>None on the list</h4>
+          <p class="hs-none">{pv_none_list}</p>
+        </div>
+      </div>
+      {pv_table}
+      <p class="hs-srcrow">{src_finder} · {src_popcen_l} · Map: faeldon/philippines-json-maps (PSGC, MIT license)</p>
+    </div>
+    <p class="hs-note">Read this as a map of supply, not of need. The list combines {n(pv["philhealth"])} PhilHealth-accredited freestanding dialysis clinics with {n(pv["doh_only"])} dialysis facilities licensed by the Department of Health (DOH) that are not on the PhilHealth list, some of them inside hospitals; a hospital unit that is not licensed separately may be missing. A center is counted once whatever its size, so a 40-machine unit and a 5-machine unit weigh the same: the number of machines and of patients per province is not published as open data. Patients also cross provincial lines, for example from Guimaras to Iloilo City or from Biliran to Leyte. In small provinces a single center moves the rate a lot (Mountain Province has {mtp["centers"]} centers for about {round(mtp["pop"], -4):,} people).</p>"""
     desc = (f"Philippine health statistics for kidney care: leading causes of death, PhilHealth's top claims "
             f"(hemodialysis is {hd_amount_share}% of benefit payments), blood pressure and diabetes care gaps, "
             f"health spending, and how Philippine chronic kidney disease compares with Asia and the world.")
@@ -581,6 +642,43 @@ TEMPLATE = r"""<!DOCTYPE html>
   .hs-srcs {{ margin:0; padding-left:20px; display:grid; gap:8px; font-size:15px; color:var(--text-mid); }}
   .hs-fine {{ font-size:14px; color:var(--muted); line-height:1.65; }}
   footer.hs-foot {{ text-align:center; color:var(--muted); font-size:13.5px; padding:26px 16px 40px; border-top:1px solid var(--border); }}
+  .hs-jn {{ display:inline-grid; place-items:center; width:20px; height:20px; margin-right:7px; border-radius:50%; background:rgba(255,255,255,.2); font:800 11.5px/1 Inter, sans-serif; }}
+  .hs-level {{ display:flex; align-items:center; gap:14px; margin:48px 0 6px; padding:14px 0 12px; border-top:2px solid var(--navy); scroll-margin-top:80px; }}
+  .hs-level:first-child {{ margin-top:8px; }}
+  .hs-lnum {{ flex:none; display:grid; place-items:center; width:40px; height:40px; border-radius:12px; background:var(--navy); color:#fff; font:800 19px/1 Inter, sans-serif; }}
+  .hs-lt {{ margin:0; font:800 13px/1.2 Inter, sans-serif; letter-spacing:.12em; text-transform:uppercase; color:var(--navy); }}
+  .hs-ls {{ margin:3px 0 0; color:var(--muted); font-size:14.5px; line-height:1.45; }}
+  html[data-theme="dark"] .hs-level {{ border-top-color:#8fa7d6; }}
+  html[data-theme="dark"] .hs-lnum {{ background:#2c4677; }}
+  html[data-theme="dark"] .hs-lt {{ color:#b9c9ea; }}
+  .hs-mapgrid {{ display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1.15fr); gap:26px; align-items:start; margin:6px 0 14px; }}
+  .hs-mapwrap {{ position:sticky; top:84px; }}
+  .hs-map {{ display:block; width:100%; max-width:430px; height:auto; margin:0 auto; }}
+  .hs-map-g path {{ stroke:var(--card); stroke-width:.7; stroke-linejoin:round; cursor:pointer; }}
+  .hs-map-g path:hover, .hs-map-g path.is-hot {{ stroke:var(--text); stroke-width:1.6; }}
+  .hs-map .s0 {{ fill:url(#hs-hatch); }} .hs-hb {{ fill:#e7eaef; }} .hs-hl {{ stroke:#97a2b2; stroke-width:1.6; }}
+  .hs-map .s1, .hs-mapkey .s1 {{ fill:#d3ecec; background:#d3ecec; }}
+  .hs-map .s2, .hs-mapkey .s2 {{ fill:#9fd3d3; background:#9fd3d3; }}
+  .hs-map .s3, .hs-mapkey .s3 {{ fill:#5fb0b3; background:#5fb0b3; }}
+  .hs-map .s4, .hs-mapkey .s4 {{ fill:#2a7f86; background:#2a7f86; }}
+  .hs-map .s5, .hs-mapkey .s5 {{ fill:#0f4f56; background:#0f4f56; }}
+  .hs-mapkey .s0 {{ background:repeating-linear-gradient(45deg,#e7eaef 0 3px,#97a2b2 3px 4.5px); }}
+  .hs-map-lab path {{ stroke:var(--muted); stroke-width:.8; fill:none; }}
+  .hs-map-lab text {{ fill:var(--text-mid); font:700 13px Inter, sans-serif; }}
+  .hs-mapkey {{ display:flex; flex-wrap:wrap; justify-content:center; gap:6px 14px; list-style:none; margin:10px 0 0; padding:0; font-size:13px; color:var(--text-mid); }}
+  .hs-mapkey li {{ display:inline-flex; align-items:center; gap:6px; }}
+  .hs-mapkey i {{ width:16px; height:12px; border-radius:3px; border:1px solid var(--border); }}
+  .hs-maplists h4 {{ margin:4px 0 8px; font:700 14px/1.3 Inter, sans-serif; color:var(--text); }}
+  .hs-maplists h4 ~ h4 {{ margin-top:22px; }}
+  .hs-none {{ margin:0; color:var(--text-mid); font-size:14.5px; line-height:1.6; }}
+  html[data-theme="dark"] .hs-hb {{ fill:#1d2a40; }} html[data-theme="dark"] .hs-hl {{ stroke:#5d6d86; }}
+  html[data-theme="dark"] .hs-mapkey .s0 {{ background:repeating-linear-gradient(45deg,#1d2a40 0 3px,#5d6d86 3px 4.5px); }}
+  html[data-theme="dark"] .hs-map .s1, html[data-theme="dark"] .hs-mapkey .s1 {{ fill:#1f4a52; background:#1f4a52; }}
+  html[data-theme="dark"] .hs-map .s2, html[data-theme="dark"] .hs-mapkey .s2 {{ fill:#2b6c74; background:#2b6c74; }}
+  html[data-theme="dark"] .hs-map .s3, html[data-theme="dark"] .hs-mapkey .s3 {{ fill:#3b9298; background:#3b9298; }}
+  html[data-theme="dark"] .hs-map .s4, html[data-theme="dark"] .hs-mapkey .s4 {{ fill:#6cc0c4; background:#6cc0c4; }}
+  html[data-theme="dark"] .hs-map .s5, html[data-theme="dark"] .hs-mapkey .s5 {{ fill:#b5e6e6; background:#b5e6e6; }}
+  @media (max-width:860px) {{ .hs-mapgrid {{ grid-template-columns:1fr; }} .hs-mapwrap {{ position:static; }} .hs-map {{ max-width:380px; }} }}
   @media print {{ .site-header, .hs-jump, .hs-tip {{ display:none !important; }} .hs-hero {{ background:none; color:#000; }} .hs-hero h1, .hs-lead, .hs-glance span {{ color:#000; }} .hs-table[open] summary, .hs-table summary {{ display:none; }} .hs-card, .hs-kpi {{ break-inside:avoid; }} }}
   @media (prefers-reduced-motion:reduce) {{ .hs-tip {{ transition:none; }} }}
 </style>
@@ -601,13 +699,10 @@ TEMPLATE = r"""<!DOCTYPE html>
       <p class="hs-lead hero-tagline">What Filipinos die of, what PhilHealth pays for, how many adults have high blood pressure or diabetes, and who pays for care. Official Philippine and World Health Organization (WHO) figures, with the kidney story pulled out.</p>
       <div class="rcm-share-slot" aria-hidden="true"></div><style id="rcm-share-slot-css">.rcm-share-slot:empty{{display:block;margin:12px 0 0;height:34px}}@media (max-width:420px){{.rcm-share-slot:empty{{height:74px}}}}@media (max-width:480px) and (hover:none){{.rcm-share-slot:empty{{height:74px}}}}.rcm-share+.rcm-share-slot:empty{{display:none}}@media print{{.rcm-share-slot:empty{{display:none}}}}</style>
       <ul class="hs-jump" aria-label="Jump to a section">
-        <li><a href="#kidney">Kidney at a glance</a></li>
-        <li><a href="#compare">Asia and the world</a></li>
-        <li><a href="#nephrologists">Nephrologists by region</a></li>
-        <li><a href="#deaths">Causes of death</a></li>
-        <li><a href="#philhealth">PhilHealth claims</a></li>
-        <li><a href="#risk">Risk factors</a></li>
-        <li><a href="#economics">Health economics</a></li>
+        <li><a href="#level-world"><span class="hs-jn">1</span>World and Asia</a></li>
+        <li><a href="#level-ph"><span class="hs-jn">2</span>Philippines</a></li>
+        <li><a href="#level-regions"><span class="hs-jn">3</span>Regions</a></li>
+        <li><a href="#level-provinces"><span class="hs-jn">4</span>Provinces</a></li>
         <li><a href="#sources">Sources</a></li>
       </ul>
     </div>
@@ -626,18 +721,7 @@ TEMPLATE = r"""<!DOCTYPE html>
 
 <main id="main" class="hs-main">
 
-  <section class="hs-sec" id="kidney" aria-labelledby="h-kidney">
-    <h2 id="h-kidney">Kidney disease at a glance</h2>
-    <p class="sub">Dialysis is the single largest item PhilHealth pays for. Kidney failure sits in the top 10 causes of death, and the two conditions that cause most kidney failure, diabetes and high blood pressure, sit at numbers 5 and 6.</p>
-    <div class="hs-stories">{g_money}{g_ckd}</div>
-    <div class="hs-kpis">
-      <div class="hs-kpi k"><b>{hd_claims}</b><span>hemodialysis sessions paid by PhilHealth in 2025, worth {hd_amount}</span></div>
-      <div class="hs-kpi k"><b>{hd_ratio}×</b><span>more money than the next-largest procedure ({hd_next_name}, {hd_next_amount})</span></div>
-      <div class="hs-kpi k"><b>{kid_deaths}</b><span>deaths from kidney and other urinary diseases in 2025 ({kid_share}% of {total_deaths} deaths)</span></div>
-      <div class="hs-kpi d"><b>{dm_deaths}</b><span>deaths from diabetes, plus {htn_deaths} from hypertensive diseases, the main causes of kidney failure</span></div>
-    </div>
-    <p class="hs-note">The kidney death count adds two Philippine Statistics Authority (PSA) groups: "other diseases of the genitourinary system" (ICD-10 N17–N98, rank 10, {gu_deaths} deaths), which holds acute and chronic kidney failure (N17–N19) along with other urinary and genital diseases, and "glomerular and renal tubulo-interstitial diseases" (N00–N15, rank 31, {glom_deaths} deaths). Many people with kidney failure are recorded under diabetes or hypertension instead, so the true kidney toll is larger. Chronic kidney disease stage 5 was also PhilHealth's 10th most common medical case ({ckd5_claims} claims, {ckd5_amount}).</p>
-  </section>
+  <div class="hs-level" id="level-world"><span class="hs-lnum" aria-hidden="true">1</span><div><p class="hs-lt">World and Asia</p><p class="hs-ls">How the Philippines compares with its neighbors and the world</p></div></div>
 
   <section class="hs-sec" id="compare" aria-labelledby="h-cmp">
     <h2 id="h-cmp">Kidney disease: the Philippines, Asia and the world</h2>
@@ -688,24 +772,19 @@ TEMPLATE = r"""<!DOCTYPE html>
     <p class="hs-note">GBD figures are modeled estimates with uncertainty ranges, age-standardized so that countries with older or younger populations can be compared; they will not match the Philippine Statistics Authority's registered death counts above. A low number treated for kidney failure means, in the main, that many Filipinos with kidney failure never start dialysis or are not counted, not that kidney failure is rare. The atlas figures come from national registries and surveys reported to the International Society of Nephrology (ISN), and the world value is the median across countries.</p>
   </section>
 
-  <section class="hs-sec" id="nephrologists" aria-labelledby="h-neph">
-    <h2 id="h-neph">Nephrologists by region</h2>
-    <p class="sub">The Philippine Society of Nephrology (PSN) counts {wf_total_s} nephrologists in 2026: {wf_adult} adult and {wf_peds} pediatric. Set against each region's population, they are concentrated in Metro Manila, and some regions have very few or none.</p>
-    <div class="hs-stories">{g_ncr}{g_share}</div>
+  <div class="hs-level" id="level-ph"><span class="hs-lnum" aria-hidden="true">2</span><div><p class="hs-lt">Philippines</p><p class="hs-ls">The national picture: deaths, PhilHealth claims, risk factors and spending</p></div></div>
+
+  <section class="hs-sec" id="kidney" aria-labelledby="h-kidney">
+    <h2 id="h-kidney">Kidney disease at a glance</h2>
+    <p class="sub">Dialysis is the single largest item PhilHealth pays for. Kidney failure sits in the top 10 causes of death, and the two conditions that cause most kidney failure, diabetes and high blood pressure, sit at numbers 5 and 6.</p>
+    <div class="hs-stories">{g_money}{g_ckd}</div>
     <div class="hs-kpis">
-      <div class="hs-kpi k"><b>{wf_nat_pm}</b><span>nephrologists per million Filipinos ({wf_in_ph_s} practicing in the country, for {nat_pop_m} people)</span></div>
-      <div class="hs-kpi k"><b>{ncr[pm]}</b><span>per million in Metro Manila, against {rest_pm} per million everywhere else</span></div>
-      <div class="hs-kpi k"><b>0</b><span>nephrologists listed in BARMM, home to {barmm_pop} people</span></div>
-      <div class="hs-kpi"><b>{wf_peds}</b><span>pediatric nephrologists for the whole country; none listed in {peds_none_s} or BARMM</span></div>
+      <div class="hs-kpi k"><b>{hd_claims}</b><span>hemodialysis sessions paid by PhilHealth in 2025, worth {hd_amount}</span></div>
+      <div class="hs-kpi k"><b>{hd_ratio}×</b><span>more money than the next-largest procedure ({hd_next_name}, {hd_next_amount})</span></div>
+      <div class="hs-kpi k"><b>{kid_deaths}</b><span>deaths from kidney and other urinary diseases in 2025 ({kid_share}% of {total_deaths} deaths)</span></div>
+      <div class="hs-kpi d"><b>{dm_deaths}</b><span>deaths from diabetes, plus {htn_deaths} from hypertensive diseases, the main causes of kidney failure</span></div>
     </div>
-    <div class="hs-card">
-      <h3>Nephrologists per million people</h3>
-      <p class="cap">Adult and pediatric nephrologists per million population, by region (PSN 2026; population from the 2024 census)</p>
-      {wf_chart}
-      {wf_table}
-      <p class="hs-srcrow">{src_psn} · {src_popcen}</p>
-    </div>
-    <p class="hs-note">These rates are a floor. {wf_unknown} nephrologists ({wf_unknown_pct}%) have no region on the PSN list, and {wf_abroad} practice abroad. The counts are from 2026 and the population from the 2024 census, the latest official count; with growth of about 0.8% a year the rates would be roughly 1.6% lower against a 2026 population. The PSN list uses the older regions, so the 2024 population of the Negros Island Region was added back to Western Visayas ({neg_vi}, Negros Occidental with Bacolod) and Central Visayas ({neg_vii}, Negros Oriental and Siquijor), using the 2024 census counts for those provinces. A doctor may also serve patients in a neighboring region.</p>
+    <p class="hs-note">The kidney death count adds two Philippine Statistics Authority (PSA) groups: "other diseases of the genitourinary system" (ICD-10 N17–N98, rank 10, {gu_deaths} deaths), which holds acute and chronic kidney failure (N17–N19) along with other urinary and genital diseases, and "glomerular and renal tubulo-interstitial diseases" (N00–N15, rank 31, {glom_deaths} deaths). Many people with kidney failure are recorded under diabetes or hypertension instead, so the true kidney toll is larger. Chronic kidney disease stage 5 was also PhilHealth's 10th most common medical case ({ckd5_claims} claims, {ckd5_amount}).</p>
   </section>
 
   <section class="hs-sec" id="deaths" aria-labelledby="h-deaths">
@@ -792,6 +871,35 @@ TEMPLATE = r"""<!DOCTYPE html>
     <p class="hs-note">Out-of-pocket payments are money families pay at the point of care: pharmacy bills, laboratory fees and the part of a hospital or dialysis bill that PhilHealth and other schemes do not cover. At 41%, the Philippine share is still about twice the 15–20% range that the WHO has linked to few families facing catastrophic health costs.</p>
   </section>
 
+  <div class="hs-level" id="level-regions"><span class="hs-lnum" aria-hidden="true">3</span><div><p class="hs-lt">Philippine regions</p><p class="hs-ls">How kidney care is spread across the 17 regions</p></div></div>
+
+  <section class="hs-sec" id="nephrologists" aria-labelledby="h-neph">
+    <h2 id="h-neph">Nephrologists by region</h2>
+    <p class="sub">The Philippine Society of Nephrology (PSN) counts {wf_total_s} nephrologists in 2026: {wf_adult} adult and {wf_peds} pediatric. Set against each region's population, they are concentrated in Metro Manila, and some regions have very few or none.</p>
+    <div class="hs-stories">{g_ncr}{g_share}</div>
+    <div class="hs-kpis">
+      <div class="hs-kpi k"><b>{wf_nat_pm}</b><span>nephrologists per million Filipinos ({wf_in_ph_s} practicing in the country, for {nat_pop_m} people)</span></div>
+      <div class="hs-kpi k"><b>{ncr[pm]}</b><span>per million in Metro Manila, against {rest_pm} per million everywhere else</span></div>
+      <div class="hs-kpi k"><b>0</b><span>nephrologists listed in BARMM, home to {barmm_pop} people</span></div>
+      <div class="hs-kpi"><b>{wf_peds}</b><span>pediatric nephrologists for the whole country; none listed in {peds_none_s} or BARMM</span></div>
+    </div>
+    <div class="hs-card">
+      <h3>Nephrologists per million people</h3>
+      <p class="cap">Adult and pediatric nephrologists per million population, by region (PSN 2026; population from the 2024 census)</p>
+      {wf_chart}
+      {wf_table}
+      <p class="hs-srcrow">{src_psn} · {src_popcen}</p>
+    </div>
+    <p class="hs-note">These rates are a floor. {wf_unknown} nephrologists ({wf_unknown_pct}%) have no region on the PSN list, and {wf_abroad} practice abroad. The counts are from 2026 and the population from the 2024 census, the latest official count; with growth of about 0.8% a year the rates would be roughly 1.6% lower against a 2026 population. The PSN list uses the older regions, so the 2024 population of the Negros Island Region was added back to Western Visayas ({neg_vi}, Negros Occidental with Bacolod) and Central Visayas ({neg_vii}, Negros Oriental and Siquijor), using the 2024 census counts for those provinces. A doctor may also serve patients in a neighboring region.</p>
+  </section>
+
+  <div class="hs-level" id="level-provinces"><span class="hs-lnum" aria-hidden="true">4</span><div><p class="hs-lt">Provinces</p><p class="hs-ls">Dialysis access province by province</p></div></div>
+
+  <section class="hs-sec" id="provinces" aria-labelledby="h-prov">
+    <h2 id="h-prov">Dialysis access by province</h2>
+    {prov_html}
+  </section>
+
   <section class="hs-sec" id="sources" aria-labelledby="h-src">
     <h2 id="h-src">Sources and notes</h2>
     {gloss_html}
@@ -814,11 +922,11 @@ TEMPLATE = r"""<!DOCTYPE html>
     var L=Math.min(Math.max(8,x+14),w-r.width-8),T=y+16; if(T+r.height>h-8)T=y-r.height-12;
     tip.style.left=L+'px';tip.style.top=T+'px';cur=el;}}
   function hide(){{tip.classList.remove('on');cur=null;}}
-  document.addEventListener('pointermove',function(e){{var el=e.target.closest&&e.target.closest('.hs-row');
+  document.addEventListener('pointermove',function(e){{var el=e.target.closest&&e.target.closest('.hs-row,.hs-map-g path');
     if(el&&e.pointerType==='mouse')show(el,e.clientX,e.clientY);else if(!el&&cur)hide();}},{{passive:true}});
-  document.addEventListener('click',function(e){{var el=e.target.closest&&e.target.closest('.hs-row');
+  document.addEventListener('click',function(e){{var el=e.target.closest&&e.target.closest('.hs-row,.hs-map-g path');
     if(el&&el!==cur){{var r=el.getBoundingClientRect();show(el,r.left+20,r.bottom-8);}}else hide();}});
-  document.addEventListener('focusin',function(e){{var el=e.target.closest&&e.target.closest('.hs-row');
+  document.addEventListener('focusin',function(e){{var el=e.target.closest&&e.target.closest('.hs-row,.hs-map-g path');
     if(el){{var r=el.getBoundingClientRect();show(el,r.left+20,r.bottom-8);}}else hide();}});
   document.addEventListener('keydown',function(e){{if(e.key==='Escape')hide();}});
   addEventListener('scroll',function(){{if(cur)hide();}},{{passive:true}});
