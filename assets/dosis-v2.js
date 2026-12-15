@@ -106,6 +106,15 @@
     if (page === 'index') initIndex();
     else if (page === 'ix' || page === 'ms') initTool(page);
     else if (page === 'mono') initMono();
+    if(H.classList.contains('dosis-reference')){
+      var finishLayout=function(){
+        if(page==='mono')arrangeReference();
+        if(page==='index'||H.classList.contains('dr-reader'))referenceNavigation();
+        if(page==='index')searchHome();
+      };
+      if(document.readyState==='complete')finishLayout();
+      else document.addEventListener('DOMContentLoaded',finishLayout,{once:true});
+    }
   } catch (err) { if (window.console) console.error('drug-v2', err); }
 
   /* ═════════════ Drug Index home ═════════════ */
@@ -324,7 +333,7 @@
       idx.classList.toggle('dv-list', m === 'list');
       qsa('[data-m]', tb).forEach(function (b) { b.setAttribute('aria-pressed', b.getAttribute('data-m') === m ? 'true' : 'false'); });
     }
-    setMode((function () { try { return localStorage.getItem(MODE) || 'cards'; } catch (e) { return 'cards'; } })());
+    setMode((function () { try { return localStorage.getItem(MODE) || 'list'; } catch (e) { return 'list'; } })());
     tb.addEventListener('click', function (e) {
       var b = e.target.closest('[data-m]'); if (b) { setMode(b.getAttribute('data-m')); try { localStorage.setItem(MODE, b.getAttribute('data-m')); } catch (x) {} }
     });
@@ -878,4 +887,280 @@
     new MutationObserver(sync).observe(toc, { subtree: true, attributes: true, attributeFilter: ['aria-current'] });
     sync();
   }
+
+  // Keep the actual controls and their state when the reading width changes.
+  function arrangeReference() {
+    var hero=qs('.hero-copy'),main=qs('main[data-clinical]'),layout=qs('.dd-layout');
+    var overview=$('clinical-overview'), modes=qs('.dr-mode'), chips=qs('.hero .dd-chips');
+    if(!hero||!layout||!overview||!main||!modes||!chips)return;
+    H.classList.add('dr-reader');
+    sectionRows(main,modes);
+    var heading=qs('h1',hero), brands=qs('.dd-brands',hero),record=qs('.dc-record',hero);
+    var list=qs('.ml-launch'),quick=qs('.dosis-links',hero);
+    var info=el('aside',{'class':'dr-actions','aria-label':'Medicine actions'});
+    var actions=el('div',{'class':'dr-controls no-print'});
+    var facts=el('div',{'class':'dr-facts'});
+    var toolsTitle=el('h2',{'class':'no-print'},'Medicine tools');
+    var fav=qs('.dd-favbtn',chips),ix=qs('.dd-ixbtn',chips);
+    var at=qs(':scope > .dd-attrib',main);
+    if(at)overview.after(at);
+    if(heading && brands)heading.after(brands);
+    if(quick)hero.append(quick);
+    if(heading) {
+      var identity=el('div',{'class':'dr-identity'});
+      heading.before(identity);identity.append(heading);
+      if(fav)identity.append(fav);
+    }
+    if(ix)actions.append(ix);
+    if(list)actions.prepend(list);
+    facts.append(chips);
+    if(record)facts.append(record);
+    info.append(toolsTitle,actions,facts);
+    var wide=matchMedia('(min-width:1260px)');
+    function place(){
+      if(wide.matches)layout.append(info);
+      else hero.insertBefore(info,modes);
+    }
+    wide.addEventListener('change',place);place();
+    var products=$('products') || $('dosage-forms');
+    var keys=qsa('button',modes);
+    keys[0].textContent='Overview';
+    if(products){
+      modes.appendChild(el('a',{'class':'dr-product-link',href:'#'+products.id},'Products'));
+    }
+    var warning=$('boxed-warning');
+    if(warning && !qs('a[href="#clinical-overview"]',warning)){
+      var jump=el('a',{href:'#clinical-overview','class':'dr-skip no-print'},'At a glance ↓');
+      warning.appendChild(jump);
+    }
+    // One route to each task. Keep warnings and formulation limits above the overview.
+    var source=qs('.dc-source',overview), safety=qs('.dc-safety',overview);
+    if(safety)overview.append(safety);
+    if(source)overview.append(source);
+    var items=qs('.dr-topics',overview);
+    if(items)items.remove();
+    qsa('.dc-line',overview).forEach(function(row){
+      var a=qs('.dc-heading a',row);
+      if(a && a.hash==='#drug-class' && !$(a.hash.slice(1)))a.removeAttribute('href');
+    });
+    var group=qs('.dd-toc ol');
+    if(group){
+      var pinned=el('li',{'class':'dr-pin'},'<a href="#clinical-overview">At a glance</a>');
+      var existing=qs('a[href="#clinical-overview"]',group);
+      if(existing)group.prepend(existing.parentElement);else group.prepend(pinned);
+    }
+  }
+
+  function referenceNavigation() {
+    var search=$('dd-sq')||$('dn-q');
+    if(!search||!qs('.ml-launch'))return;
+    var sheet=el('dialog',{'class':'dr-menu no-print','aria-labelledby':'dr-menu-title'});
+    var dock=el('nav',{'class':'dr-bottom no-print','aria-label':'Dosis'});
+    var btn=function(key,icon,label){
+      return '<button type="button" data-dr="'+key+'">'+icon+'<span>'+label+'</span></button>';
+    };
+    var dots='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h.1m6.9 0h.1m6.9 0h.1" stroke-width="4" stroke-linecap="round"/></svg>';
+    dock.innerHTML='<a href="/drugs/"'+(page==='index'?' aria-current="page"':'')+'>'+ICON.home+'<span>Home</span></a>'+
+      btn('search',ICON.search,'Search')+btn('tools',ICON.grid,'Tools')+btn('list',ICON.list,'My list')+btn('more',dots,'More');
+    document.body.append(dock,sheet);
+    function launch(type){
+      if(type==='search'){search.focus({preventScroll:true});search.select();return;}
+      if(type==='list'||type==='kidney'||type==='compare'){
+        if(window.dosisWorkspace && window.dosisWorkspace.open)return window.dosisWorkspace.open(type);
+        var opener=qs('.ml-launch [data-ml="open"]');
+        if(opener)opener.click();
+        if(type!=='list'){
+          var option=qs('.ml-dialog nav [data-ml="'+type+'"]');
+          if(option)option.click();
+        }
+        return;
+      }
+      var tool=type==='tools';
+      sheet.innerHTML='<div class="dr-menu-title"><h2 id="dr-menu-title">'+(tool?'Clinical tools':'More from Dosis')+'</h2><button type="button" data-dr="close" aria-label="Close">×</button></div>'+
+        (tool?'<a href="/drugs/interactions">'+ICON.pill+'Interaction checker</a>'+
+        btn('kidney',ICON.list,'Kidney review')+btn('compare',ICON.side,'Compare medicines')+
+        '<a href="/drugs/med-scheduler">'+ICON.clock+'Medication scheduler</a>'+
+        '<a href="/drugs/rx-check">'+ICON.book+'Renal Rx Check</a>'+
+        '<a href="/guides/calculators">'+ICON.grid+'Clinical calculators</a>'+
+        '<a href="/drugs/scpwd-calculator">'+ICON.tag+'Senior and PWD discounts</a>':
+        '<a href="/drugs/supplements/">'+ICON.leaf+'Food supplements</a>'+
+        '<a href="/drugs/offline">'+ICON.phone+'Offline library</a>'+
+        btn('print',ICON.print,'Print this page')+btn('top',ICON.up,'Back to top')+
+        (qs('.rcm-tb')?btn('site',ICON.home,'Show site toolbar'):''));
+      var ix=qs('.dd-ixbtn[href]');
+      if(tool&&ix)qs('a',sheet).href=ix.href;
+      sheet.showModal();
+    }
+    function action(e){
+      var b=e.target.closest('[data-dr]');if(!b)return;
+      var id=b.dataset.dr;
+      if(sheet.open)sheet.close();
+      if(id==='close')return;
+      if(id==='site'){H.classList.add('dr-site-tools');return;}
+      if(id==='print'){window.print();return;}
+      if(id==='top'){window.scrollTo(0,0);return;}
+      launch(id);
+    }
+    dock.addEventListener('click',action);sheet.addEventListener('click',action);
+    sheet.addEventListener('click',function(e){if(e.target===sheet)sheet.close();});
+    var restore=el('button',{type:'button','class':'dr-restore no-print'},'Dosis toolbar');
+    restore.onclick=function(){H.classList.remove('dr-site-tools');};
+    document.body.append(restore);
+    var inline=el('button',{type:'button','class':'dr-tools-btn no-print'},ICON.grid+'Tools');
+    inline.onclick=function(){launch('tools');};
+    var host=qs('.dr-controls')||qs('.dv-chips');
+    if(host)host.append(inline);
+    H.classList.add('dr-app');
+  }
+
+  function sectionRows(main,modes) {
+    var labels={
+      use:'Indications', 'dosing-adult':'Adult dosing','dosing-pediatric':'Pediatric dosing',
+      'kidney-dosing':'Kidney dosing and dialysis','dosage-forms':'Dosage forms and Philippine products',
+      'dosing-hepatic':'Hepatic impairment','dosing-older':'Older adults',formulations:'Formulations and prescribing information',
+      warnings:'Warnings and precautions',formulary:'Formulary and prices'
+    };
+    var guide={
+      'dosing-adult':'Check the reference label for the applicable formulation.',
+      'dosing-pediatric':'Age, formulation and dosing information',
+      'dosing-older':'Geriatric use in the reference label',
+      'dosing-hepatic':'Hepatic impairment information from the source record',
+      pregnancy:'Pregnancy information in the reference label',
+      breastfeeding:'Lactation information in the reference label',
+      administration:'Directions for preparing and giving the medicine',
+      warnings:'Read the prescribing precautions before use.',
+      interactions:'See the interaction information for this formulation.',
+      'adverse-reactions':'Reported reactions and safety information',
+      pharmacodynamics:'Pharmacodynamic properties in the reference label',
+      pharmacokinetics:'Absorption, distribution, metabolism and elimination',
+      overdose:'Overdose information in the reference label'
+    };
+    function text(node){return node?node.textContent.replace(/\s+/g,' ').trim():'';}
+    function preview(s){
+      var id=s.id;
+      var list=qs(':scope > .dd-uselist',s);
+      var items=list?qsa(':scope > li',list):[];
+      if(id==='dosing-adult' && items.length){
+        return items.map(function(li){return text(qs('strong',li)).replace(/:$/,'');}).filter(Boolean).join(' · ')||'Choose the relevant indication and formulation.';
+      }
+      if(id==='kidney-dosing'){
+        return text(qs('.dd-kbasis',s))||text(qs('.dd-kidney-pending',s))||text(qs('.dd-kidney-sum',s));
+      }
+      if(id==='formulations'){
+        var groups=qsa('.dd-formulation',s);
+        if(groups.length)return groups.length+' formulation '+(groups.length===1?'group':'groups')+' · Check route, strength and label coverage';
+      }
+      if(id==='dosage-forms'){
+        var products=qsa('#dd-products tbody tr',s).length;
+        if(products)return products+' registrations · '+items.map(function(x){return text(qs('strong',x));}).slice(0,4).join(' · ');
+      }
+      if(id==='formulary'){
+        var prices=qsa('.dd-retail tbody tr',s).length;
+        if(prices)return prices+' retail '+(prices===1?'range':'ranges')+' · Philippine pricing and coverage';
+      }
+      if(id==='references')return qsa('.dd-refs > li',s).length? qsa('.dd-refs > li',s).length+' source records · View citations and review history':'View label and registry sources';
+      if(items.length && id!=='dosage-forms'){
+        var names=items.map(text).filter(Boolean),value=names.join(' · ');
+        if(value.length<=240||id==='contraindications')return value;
+        if(id==='use' && names[0].length<=165)return names[0]+' · '+(names.length-1)+' more';
+        return names.length+' entries · See the complete section';
+      }
+      var rows=qsa('table.dd-ix tbody tr',s);
+      if(rows.length)return rows.length+' interaction entries · '+rows.slice(0,3).map(function(row){return text(row.cells[0]);}).filter(function(v){return v.length<64;}).join(' · ');
+      var parts=qsa(':scope > .dd-twocol h3,:scope > .dd-labgroup > details > summary,:scope > .dd-kgrid dt,:scope > .table-wrap tbody tr th:first-child',s).map(text).filter(function(t){return t && t.length<70;});
+      if(parts.length)return parts.slice(0,4).join(' · ');
+      var para=text(qs(':scope > p:not(.dd-note)',s));
+      if(para && para.length<=200 && !/\.\.\.|…/.test(para))return para;
+      return guide[id]||text(qs(':scope > .dd-src',s))||'View details and source information';
+    }
+    var all=qsa(':scope > section.dd-sec[id]',main),controls=new Map();
+    function set(s,on){
+      var b=controls.get(s);
+      if(!b)return;
+      b.setAttribute('aria-expanded',String(on));
+      s.classList.toggle('dr-closed',!on);
+    }
+    all.forEach(function(s){
+      var h=qs('h2',s);
+      if(!h||s.id==='boxed-warning')return;
+      var title=labels[s.id]||text(h);
+      var desc=preview(s);
+      var b=el('button',{type:'button','class':'dr-row no-print','aria-label':title},
+        '<span><strong>'+esc(title)+'</strong><span class="dr-preview">'+esc(desc)+'</span></span>'+
+        '<svg aria-hidden="true" viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></svg>');
+      controls.set(s,b);
+      s.prepend(b);s.classList.add('dr-section');
+      b.onclick=function(){
+        var open=s.classList.contains('dr-closed');
+        set(s,open);
+        if(b.getBoundingClientRect().top<158)s.scrollIntoView({block:'start'});
+      };
+      set(s,false);
+    });
+    function show(hash,scroll){
+      var t=hash && $(hash.slice(1));if(!t)return;
+      var s=t.closest('section.dd-sec');
+      while(s&&!controls.has(s))s=s.parentElement.closest('section.dd-sec');
+      if(!s)return;
+      set(s,true);
+      if(scroll)requestAnimationFrame(function(){t.scrollIntoView({block:'start'});});
+    }
+    document.addEventListener('click',function(e){
+      var a=e.target.closest('a[href^="#"]');if(a&&!a.closest('.dc-choices'))show(a.hash,false);
+    },true);
+    window.addEventListener('hashchange',function(){show(location.hash,true);});
+    modes.addEventListener('click',function(e){
+      var b=e.target.closest('button');if(!b)return;
+      var full=b===qs('button:nth-child(2)',modes);
+      main.classList.toggle('dr-full',full);
+      controls.forEach(function(_,s){set(s,full);});
+      if(!full)show(location.hash,false);
+    });
+    show(location.hash,true);
+  }
+
+  function searchHome(){
+    var dock=qs('.dv-search-dock'),index=$('dd-index'),hero=qs('section.hero'),q=$('dd-sq');
+    var title=qs('h1',hero),chips=qs('.dv-chips'),shelf=qs('.dv-quick');
+    if(!dock||!index||!title||!chips||!shelf)return;
+    var intro=el('div',{'class':'dr-intro'},'<div class="dr-brand"><img src="/brand/care-loop-v2/apps/dosis-64.png" alt="" width="42" height="42">Dosis</div>');
+    title.textContent='Drug reference';
+    intro.append(title);
+    dock.before(intro);
+    var links=el('div',{'class':'dr-home-links no-print'});
+    var browse=el('button',{type:'button','class':'dr-browse','aria-controls':'dd-index','aria-expanded':'false'},ICON.book+'Browse');
+    var list=qs('.ml-launch',chips),tools=qs('.dr-tools-btn',chips);
+    links.append(browse);
+    if(list)links.append(list);
+    if(tools)links.append(tools);
+    dock.after(links);
+    // Keep installation and supplementary resources available below the index.
+    index.append(chips);
+    hero.hidden=true;
+    H.classList.add('dr-home');
+    var explicit=false;
+    function update(){
+      var entered=!!q.value.trim();
+      var open=explicit||entered||!!(location.hash&&location.hash!=='#search');
+      H.classList.toggle('dr-idle',!open);
+      browse.setAttribute('aria-expanded',String(open));
+      browse.lastChild.textContent=open?'Search home':'Browse';
+      q.placeholder=window.innerWidth<520?'Search generic or brand':'Search by generic, brand, class or registration number';
+    }
+    browse.onclick=function(){
+      var closing=!H.classList.contains('dr-idle');
+      if(closing){
+        if(location.hash)history.replaceState(null,'',location.pathname+location.search);
+        if(q.value){q.value='';q.dispatchEvent(new Event('input',{bubbles:true}));}
+        qs('[data-q="all"]',shelf).click();
+      }
+      explicit=!closing;update();window.scrollTo(0,0);
+      if(closing)q.focus({preventScroll:true});
+    };
+    q.addEventListener('input',update);
+    window.addEventListener('hashchange',update);
+    window.addEventListener('pageshow',update);
+    update();
+  }
+
 })();

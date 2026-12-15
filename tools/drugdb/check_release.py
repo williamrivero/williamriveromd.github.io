@@ -43,7 +43,7 @@ def run(browser, base, axe):
         page.goto(base+'/drugs/'+slug)
         page.wait_for_selector('#clinical-overview' if slug else '[data-ml=open]')
         print('offline',slug,flush=True)
-    page.locator('[data-ml=open]').first.click()
+    page.locator('[data-dr=list]:visible, [data-ml=open]:visible').first.click()
     page.fill('#ml-query','Eliquis')
     page.locator('[data-pick=apixaban]').click()
     page.wait_for_selector('.ml-row')

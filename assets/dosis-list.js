@@ -290,7 +290,7 @@ var dosisWorkspace = (function () {
   modal.addEventListener('input',e=>{if(e.target.id==='ml-query')suggestions(e.target.value);});
   modal.addEventListener('change',e=>{if(e.target.hasAttribute('data-pair')){pair[+e.target.dataset.pair]=e.target.value;render();}});
   window.addEventListener('pageshow',()=>{read();toolbar();if(modal.open)render();});
-  return {connect(kind,get,add,auto){
+  return {open,connect(kind,get,add,auto){
     adapter={kind,get,add};toolbar();
     if(auto){
       importList();

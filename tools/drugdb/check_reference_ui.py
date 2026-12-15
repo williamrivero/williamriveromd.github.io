@@ -36,12 +36,19 @@ def check(browser, base, width):
 
     search = page.locator("#dd-sq")
     first = page.locator("#dd-results li").first
+    expect(page.locator(".dv-layout")).to_be_hidden()
+    search.fill("apixaban")
+    expect(first).to_contain_text("Apixaban")
+    search.fill("")
+    expect(page.locator(".dv-layout")).to_be_hidden()
+    page.locator(".dr-browse").click()
     expect(page.locator(".dv-layout")).to_be_visible()
     assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
     if width < 600:
         page.locator("#dv-cats").click()
         expect(page.locator("#dv-side")).to_be_visible()
         page.keyboard.press("Escape")
+    page.wait_for_function("document.documentElement.scrollHeight > innerHeight + 1000")
     sticky_search("#dd-sq")
     for query, expected in [
         ("Meformin", "Metformin"), ("apixabn", "Possible spelling"),
@@ -78,6 +85,7 @@ def check(browser, base, width):
     page.locator("#dosing-adult .dr-original").click()
     page.locator("#label-dosage-and-administration .dc-picker").select_option(index=1)
     expect(page.locator("#label-dosage-and-administration details").first).to_have_attribute("open", "")
+    page.locator('.dosis-links a[href="#kidney-dosing"]').click()
     page.locator('.dc-settings a[href="#kd-hd"]').click()
     expect(page.locator("#kd-hd")).to_be_in_viewport()
     page.locator("#kd-hd .dc-evidence summary").click()
@@ -102,6 +110,7 @@ def check(browser, base, width):
         expect(page.locator("#dv-secsheet")).to_be_visible()
         page.keyboard.press("Escape")
     page.goto(base + "/drugs/")
+    page.locator(".dr-browse").click()
     for tab in ("fav", "rec", "search"):
         page.locator('[data-q="' + tab + '"]').click()
         expect(page.locator("#dv-shelf")).to_contain_text("Apixaban")
@@ -111,6 +120,10 @@ def check(browser, base, width):
     expect(page.locator(".dr-mode")).to_be_visible()
     expect(page.locator("#clinical-overview")).not_to_contain_text("P.T merck")
     expect(page.locator("#formulations .dd-formulation:visible")).to_have_count(0)
+    row = page.locator("#formulations > .dr-row")
+    expect(row).to_have_attribute("aria-expanded", "false")
+    row.click()
+    expect(row).to_have_attribute("aria-expanded", "true")
     page.locator(".dr-form").select_option(index=1)
     expect(page.locator("#formulations .dd-formulation:visible")).to_have_count(1)
     page.get_by_role("button", name="Full monograph", exact=True).click()
