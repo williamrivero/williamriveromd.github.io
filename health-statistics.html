@@ -136,7 +136,7 @@ if(t==='epaper'){d.setAttribute('data-shade','epaper');if(document.readyState===
   .hs-lk-r { color:var(--text-mid); font-size:15px; line-height:1.5; }
   .hs-lk-r b { color:var(--text); }
   .hs-lk-r a { color:var(--teal, #0f766e); font-weight:600; white-space:nowrap; }
-  @media (max-width:700px) { .hs-lk li { grid-template-columns:1fr; gap:6px; } .hs-lk-a { transform:rotate(90deg); justify-self:start; margin-left:8px; } }
+  @media (max-width:980px) { .hs-lk li { grid-template-columns:1fr; gap:6px; } .hs-lk-a { transform:rotate(90deg); justify-self:start; margin-left:8px; } }
   .hs-grid2 { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,440px),1fr)); gap:16px; }
   /* Stat tiles: one style everywhere; rows always fill (4 across on wide screens, 2 across below, an odd last tile spans the row). */
   .hs-kpis { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:14px; margin:0 0 16px; }
@@ -324,8 +324,8 @@ if(t==='epaper'){d.setAttribute('data-shade','epaper');if(document.readyState===
 </style>
 <link rel="stylesheet" href="/assets/title-gradient.css?v=3">
 <script defer src="/assets/title-gradient.js?v=3"></script>
-<link rel="stylesheet" href="/assets/observatory.css?v=27831f72cfa9">
-<script defer src="/assets/observatory.js?v=6b979e1e9d90"></script>
+<link rel="stylesheet" href="/assets/observatory.css?v=8ea058c28ec7">
+<script defer src="/assets/observatory.js?v=952bfbda5ffe"></script>
 </head>
 <body>
 <header class="site-header">
@@ -367,8 +367,11 @@ if(t==='epaper'){d.setAttribute('data-shade','epaper');if(document.readyState===
 <nav class="dd-toc hs-toc" aria-label="On this page"><ol><li><a href="#about-data">About the Observatory</a></li><li><a href="#level-world">1. World and Asia</a></li><li><a href="#compare">1.1 Kidney disease: the Philippines, Asia and the world</a></li><li><a href="#level-ph">2. Philippines</a></li><li><a href="#kidney">2.1 Kidney disease at a glance</a></li><li><a href="#diabetes">2.2 Diabetes and the kidney</a></li><li><a href="#risk">2.3 High blood pressure and other risk factors</a></li><li><a href="#causes">2.4 Why kidneys fail</a></li><li><a href="#dialysis">2.5 Dialysis: how many, and how fast it grows</a></li><li><a href="#deaths">2.6 Deaths: the kidney toll</a></li><li><a href="#philhealth">2.7 PhilHealth claims, 2025</a></li><li><a href="#economics">2.8 Health economics</a></li><li><a href="#children">2.9 Children with kidney disease</a></li><li><a href="#level-regions">3. Philippine regions</a></li><li><a href="#new-hd-regions">3.1 New hemodialysis patients by region</a></li><li><a href="#nephrologists">3.2 Nephrologists by region</a></li><li><a href="#ages">3.3 Children, older adults and kidney specialists</a></li><li><a href="#regional-deaths">3.4 Kidney deaths by region</a></li><li><a href="#regional-heart">3.5 Heart, stroke and blood pressure deaths by region</a></li><li><a href="#regional-infections">3.6 Infection deaths by region</a></li><li><a href="#level-provinces">4. Provinces</a></li><li><a href="#provinces">4.1 Dialysis access by province</a></li><li><a href="#sources">Sources and notes</a></li></ol></nav>
 
   <section class="hs-sec hs-intro" id="about-data" aria-labelledby="h-about">
-    <h2 id="h-about">About the Observatory</h2>
-    <p class="sub">Kidney disease in the Philippines is counted in many places at once: death certificates, PhilHealth claims, nutrition surveys, a dialysis registry, specialist rosters and global models. None of them tells the whole story alone. This page gathers them in one place, pulls out what matters for the kidney, and shows each number with where it came from, so clinicians, students, patients and planners can see the same picture and check it.</p>
+    <div class="ob-intro">
+      <h2 id="h-about">About the Observatory</h2>
+      <p>How common is kidney disease in the Philippines, and where can people find care?</p>
+      <p>We bring together national surveys, registries, health records and estimates. Each figure shows where the data came from and what they can tell you.</p>
+    </div>
     <div class="hs-about-folds">
       <details class="hs-how">
         <summary>Where the numbers come from</summary>
@@ -381,7 +384,7 @@ if(t==='epaper'){d.setAttribute('data-shade','epaper');if(document.readyState===
         </ul>
       </details>
       <details class="hs-how" id="how-gathered">
-        <summary>How each data set is gathered</summary>
+        <summary>How the data are collected</summary>
         <ul>
           <li><b>Registered deaths (PSA).</b> Every death certificate filed with a local civil registrar is coded to one underlying cause (ICD-10) and compiled nationally. Recent years are provisional until late registrations are added.</li>
           <li><b>PhilHealth claims.</b> One record for each claim PhilHealth paid in the year. A hemodialysis claim is one session, so counts are of sessions, not of patients.</li>
@@ -393,7 +396,6 @@ if(t==='epaper'){d.setAttribute('data-shade','epaper');if(document.readyState===
           <li><b>Kidney Care Finder.</b> We merge PhilHealth's list of accredited freestanding dialysis clinics with the DOH National Health Facility Registry, remove duplicates and map each center. A center counts once whatever its size.</li>
         </ul>
       </details>
-    </div>
     <details class="hs-how hs-links">
       <summary>How the sources connect</summary>
       <p class="cap">No single source answers a kidney question on its own. Each row shows which sources we put side by side, and what the pairing tells us. Tap a section name to jump to it.</p>
@@ -407,7 +409,7 @@ if(t==='epaper'){d.setAttribute('data-shade','epaper');if(document.readyState===
       </ol>
     </details>
     <details class="hs-how" id="how-interpreted">
-      <summary>How we interpret and present the numbers</summary>
+      <summary>How we interpret the numbers</summary>
       <ul>
         <li><b>Rates before counts.</b> A region with more people will have more of everything, so we divide by the 2024 census and show rates per million people, per million children or per 100,000. Counts appear beside them for scale.</li>
         <li><b>Like with like.</b> Countries are compared only on age-standardized rates from one source (GBD or the ISN atlas), never by mixing a Philippine count with another country's estimate.</li>
@@ -424,7 +426,7 @@ if(t==='epaper'){d.setAttribute('data-shade','epaper');if(document.readyState===
       </ul>
     </details>
     <details class="hs-how">
-        <summary>How to read them</summary>
+        <summary>How to read the charts</summary>
         <ul>
           <li><b>Counts and estimates differ.</b> A registered death count and a modeled estimate for the same year will not match; where sources disagree we show both and explain why.</li>
           <li><b>Kidney deaths are under-counted</b> on death certificates, because kidney failure is often written as a contributing cause.</li>
@@ -432,6 +434,7 @@ if(t==='epaper'){d.setAttribute('data-shade','epaper');if(document.readyState===
           <li><b>We recheck sources</b> when new releases come out; the date checked is at the foot of the page.</li>
         </ul>
     </details>
+    </div>
   </section>
 
 
@@ -663,26 +666,26 @@ if(t==='epaper'){d.setAttribute('data-shade','epaper');if(document.readyState===
     <div class="hs-stories"><figure class="hs-story" role="img" aria-label="Filipino deaths from chronic kidney disease are due to diabetes (49.4%, GBD 2023 estimate)"><div class="hs-picto " aria-hidden="true"><span class="hs-pi on"><svg class="hs-ic" viewBox="0 0 24 32" aria-hidden="true"><circle cx="12" cy="6.5" r="5.5"/><path d="M3 31V19.5C3 15.4 6.4 13 12 13s9 2.4 9 6.5V31z"/></svg></span><span class="hs-pi on"><svg class="hs-ic" viewBox="0 0 24 32" aria-hidden="true"><circle cx="12" cy="6.5" r="5.5"/><path d="M3 31V19.5C3 15.4 6.4 13 12 13s9 2.4 9 6.5V31z"/></svg></span><span class="hs-pi on"><svg class="hs-ic" viewBox="0 0 24 32" aria-hidden="true"><circle cx="12" cy="6.5" r="5.5"/><path d="M3 31V19.5C3 15.4 6.4 13 12 13s9 2.4 9 6.5V31z"/></svg></span><span class="hs-pi on"><svg class="hs-ic" viewBox="0 0 24 32" aria-hidden="true"><circle cx="12" cy="6.5" r="5.5"/><path d="M3 31V19.5C3 15.4 6.4 13 12 13s9 2.4 9 6.5V31z"/></svg></span><span class="hs-pi on"><svg class="hs-ic" viewBox="0 0 24 32" aria-hidden="true"><circle cx="12" cy="6.5" r="5.5"/><path d="M3 31V19.5C3 15.4 6.4 13 12 13s9 2.4 9 6.5V31z"/></svg></span><span class="hs-pi "><svg class="hs-ic" viewBox="0 0 24 32" aria-hidden="true"><circle cx="12" cy="6.5" r="5.5"/><path d="M3 31V19.5C3 15.4 6.4 13 12 13s9 2.4 9 6.5V31z"/></svg></span><span class="hs-pi "><svg class="hs-ic" viewBox="0 0 24 32" aria-hidden="true"><circle cx="12" cy="6.5" r="5.5"/><path d="M3 31V19.5C3 15.4 6.4 13 12 13s9 2.4 9 6.5V31z"/></svg></span><span class="hs-pi "><svg class="hs-ic" viewBox="0 0 24 32" aria-hidden="true"><circle cx="12" cy="6.5" r="5.5"/><path d="M3 31V19.5C3 15.4 6.4 13 12 13s9 2.4 9 6.5V31z"/></svg></span><span class="hs-pi "><svg class="hs-ic" viewBox="0 0 24 32" aria-hidden="true"><circle cx="12" cy="6.5" r="5.5"/><path d="M3 31V19.5C3 15.4 6.4 13 12 13s9 2.4 9 6.5V31z"/></svg></span><span class="hs-pi "><svg class="hs-ic" viewBox="0 0 24 32" aria-hidden="true"><circle cx="12" cy="6.5" r="5.5"/><path d="M3 31V19.5C3 15.4 6.4 13 12 13s9 2.4 9 6.5V31z"/></svg></span></div><figcaption><b>About half</b><span>Filipino deaths from chronic kidney disease are due to diabetes (49.4%, GBD 2023 estimate)</span></figcaption></figure></div>
     <div class="hs-grid2">
       <div class="hs-card">
-        <h3>Why Filipinos on dialysis lost their kidneys</h3>
-        <p class="cap">Primary kidney disease of patients in the Philippine Renal Disease Registry, as of March 2025</p>
-        <ul class="hs-legend"><li><span class="hs-sw d"></span>Kidney risk (blood pressure, diabetes)</li><li><span class="hs-sw k"></span>Kidney disease</li></ul>
+        <h3>Causes of kidney failure in dialysis patients</h3>
+        <p class="cap">Registered patients in the Philippines · March 2025</p>
+        <ul class="hs-legend"><li><span class="hs-sw d"></span>Kidney risk</li><li><span class="hs-sw k"></span>Kidney disease</li><li><span class="hs-sw"></span>Other</li></ul>
         <div class="hs-bars" role="list" aria-label="Causes of kidney failure among Filipinos on dialysis, Philippine Renal Disease Registry, March 2025">
-<div class="hs-row is-driver" role="listitem" tabindex="0" data-tip="Hypertensive kidney disease: 33.07% of patients in the Philippine Renal Disease Registry (as of March 2025)"><div class="hs-lab"><span class="hs-name">Hypertensive kidney disease<span class="hs-tag hs-tag-d">Kidney risk</span></span><span class="hs-sub">Share of registered dialysis patients</span></div><div class="hs-track"><span class="hs-bar" style="--w:0.827"></span><span class="hs-val">33.1%</span></div></div>
-<div class="hs-row is-driver" role="listitem" tabindex="0" data-tip="Diabetic kidney disease: 30.04% of patients in the Philippine Renal Disease Registry (as of March 2025)"><div class="hs-lab"><span class="hs-name">Diabetic kidney disease<span class="hs-tag hs-tag-d">Kidney risk</span></span><span class="hs-sub">Share of registered dialysis patients</span></div><div class="hs-track"><span class="hs-bar" style="--w:0.751"></span><span class="hs-val">30.0%</span></div></div>
-<div class="hs-row is-kidney" role="listitem" tabindex="0" data-tip="Chronic glomerulonephritis: 12.2% of patients in the Philippine Renal Disease Registry (as of March 2025)"><div class="hs-lab"><span class="hs-name">Chronic glomerulonephritis<span class="hs-tag hs-tag-k">Kidney</span></span><span class="hs-sub">Share of registered dialysis patients</span></div><div class="hs-track"><span class="hs-bar" style="--w:0.305"></span><span class="hs-val">12.2%</span></div></div>
-<div class="hs-row" role="listitem" tabindex="0" data-tip="Other and unknown causes: 24.69% of patients in the Philippine Renal Disease Registry (as of March 2025)"><div class="hs-lab"><span class="hs-name">Other and unknown causes</span><span class="hs-sub">Share of registered dialysis patients</span></div><div class="hs-track"><span class="hs-bar" style="--w:0.617"></span><span class="hs-val">24.7%</span></div></div>
+<div class="hs-row is-driver" data-precise="33.07%" role="listitem" tabindex="0" data-tip="Hypertensive kidney disease: 33.07% of patients in the Philippine Renal Disease Registry (as of March 2025)"><div class="hs-lab"><span class="hs-name">Hypertensive kidney disease<span class="hs-tag hs-tag-d">Kidney risk</span></span><span class="hs-sub">Share of registered dialysis patients</span></div><div class="hs-track"><span class="hs-bar" style="--w:0.661"></span><span class="hs-val">33.1%</span></div></div>
+<div class="hs-row is-driver" data-precise="30.04%" role="listitem" tabindex="0" data-tip="Diabetic kidney disease: 30.04% of patients in the Philippine Renal Disease Registry (as of March 2025)"><div class="hs-lab"><span class="hs-name">Diabetic kidney disease<span class="hs-tag hs-tag-d">Kidney risk</span></span><span class="hs-sub">Share of registered dialysis patients</span></div><div class="hs-track"><span class="hs-bar" style="--w:0.601"></span><span class="hs-val">30.0%</span></div></div>
+<div class="hs-row is-kidney" data-precise="12.20%" role="listitem" tabindex="0" data-tip="Chronic glomerulonephritis: 12.2% of patients in the Philippine Renal Disease Registry (as of March 2025)"><div class="hs-lab"><span class="hs-name">Chronic glomerulonephritis<span class="hs-tag hs-tag-k">Kidney</span></span><span class="hs-sub">Share of registered dialysis patients</span></div><div class="hs-track"><span class="hs-bar" style="--w:0.244"></span><span class="hs-val">12.2%</span></div></div>
+<div class="hs-row" data-precise="24.69%" role="listitem" tabindex="0" data-tip="Other and unknown causes: 24.69% of patients in the Philippine Renal Disease Registry (as of March 2025)"><div class="hs-lab"><span class="hs-name">Other and unknown causes</span><span class="hs-sub">Share of registered dialysis patients</span></div><div class="hs-track"><span class="hs-bar" style="--w:0.494"></span><span class="hs-val">24.7%</span></div></div>
 </div>
         <a class="hs-src" href="https://marketmonitor.com.ph/?p=48871" rel="noopener" target="_blank">Source: Philippine Renal Disease Registry, March 2025</a>
       </div>
       <div class="hs-card">
-        <h3>What causes kidney disease deaths</h3>
-        <p class="cap">Chronic kidney disease deaths by underlying cause, all ages, 2023 (30,241 deaths, modeled estimate)</p>
+        <h3>Causes of chronic kidney disease deaths</h3>
+        <p class="cap">Share of 30,241 deaths in the Philippines, all ages · 2023</p>
         <ul class="hs-legend"><li><span class="hs-sw d"></span>Kidney risk</li><li><span class="hs-sw k"></span>Kidney disease</li><li><span class="hs-sw"></span>Other</li></ul>
         <div class="hs-bars" role="list" aria-label="Chronic kidney disease deaths by underlying cause, Philippines, 2023, GBD estimate">
-<div class="hs-row is-driver" role="listitem" tabindex="0" data-tip="Diabetes (type 2 and type 1): 14,953 of 30,241 chronic kidney disease deaths in 2023 (49.4%)"><div class="hs-lab"><span class="hs-name">Diabetes (type 2 and type 1)<span class="hs-tag hs-tag-d">Kidney risk</span></span><span class="hs-sub">14,953 deaths (type 2 10,553, type 1 4,400)</span></div><div class="hs-track"><span class="hs-bar" style="--w:0.823"></span><span class="hs-val">49%</span></div></div>
-<div class="hs-row is-driver" role="listitem" tabindex="0" data-tip="High blood pressure: 7,478 of 30,241 chronic kidney disease deaths in 2023 (24.7%)"><div class="hs-lab"><span class="hs-name">High blood pressure<span class="hs-tag hs-tag-d">Kidney risk</span></span><span class="hs-sub">7,478 deaths</span></div><div class="hs-track"><span class="hs-bar" style="--w:0.412"></span><span class="hs-val">25%</span></div></div>
-<div class="hs-row" role="listitem" tabindex="0" data-tip="Other and unspecified causes: 6,456 of 30,241 chronic kidney disease deaths in 2023 (21.3%)"><div class="hs-lab"><span class="hs-name">Other and unspecified causes</span><span class="hs-sub">6,456 deaths</span></div><div class="hs-track"><span class="hs-bar" style="--w:0.355"></span><span class="hs-val">21%</span></div></div>
-<div class="hs-row is-kidney" role="listitem" tabindex="0" data-tip="Glomerulonephritis: 1,354 of 30,241 chronic kidney disease deaths in 2023 (4.5%)"><div class="hs-lab"><span class="hs-name">Glomerulonephritis<span class="hs-tag hs-tag-k">Kidney</span></span><span class="hs-sub">1,354 deaths</span></div><div class="hs-track"><span class="hs-bar" style="--w:0.075"></span><span class="hs-val">4%</span></div></div>
+<div class="hs-row is-driver" data-count="14953" role="listitem" tabindex="0" data-tip="Diabetes (type 2 and type 1): 14,953 of 30,241 chronic kidney disease deaths in 2023 (49.4%)"><div class="hs-lab"><span class="hs-name">Diabetes (type 2 and type 1)<span class="hs-tag hs-tag-d">Kidney risk</span></span><span class="hs-sub">14,953 deaths (type 2 10,553, type 1 4,400)</span></div><div class="hs-track"><span class="hs-bar" style="--w:0.988"></span><span class="hs-val">49.4%</span></div></div>
+<div class="hs-row is-driver" data-count="7478" role="listitem" tabindex="0" data-tip="High blood pressure: 7,478 of 30,241 chronic kidney disease deaths in 2023 (24.7%)"><div class="hs-lab"><span class="hs-name">High blood pressure<span class="hs-tag hs-tag-d">Kidney risk</span></span><span class="hs-sub">7,478 deaths</span></div><div class="hs-track"><span class="hs-bar" style="--w:0.494"></span><span class="hs-val">24.7%</span></div></div>
+<div class="hs-row" data-count="6456" role="listitem" tabindex="0" data-tip="Other and unspecified causes: 6,456 of 30,241 chronic kidney disease deaths in 2023 (21.3%)"><div class="hs-lab"><span class="hs-name">Other and unspecified causes</span><span class="hs-sub">6,456 deaths</span></div><div class="hs-track"><span class="hs-bar" style="--w:0.426"></span><span class="hs-val">21.3%</span></div></div>
+<div class="hs-row is-kidney" data-count="1354" role="listitem" tabindex="0" data-tip="Glomerulonephritis: 1,354 of 30,241 chronic kidney disease deaths in 2023 (4.5%)"><div class="hs-lab"><span class="hs-name">Glomerulonephritis<span class="hs-tag hs-tag-k">Kidney</span></span><span class="hs-sub">1,354 deaths</span></div><div class="hs-track"><span class="hs-bar" style="--w:0.090"></span><span class="hs-val">4.5%</span></div></div>
 </div>
         <a class="hs-src" href="https://vizhub.healthdata.org/gbd-results/" rel="noopener" target="_blank">Source: IHME GBD Results tool, GBD 2023</a>
       </div>

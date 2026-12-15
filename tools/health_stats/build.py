@@ -63,15 +63,16 @@ TAGS = {
 }
 
 
-def bars(rows, value_key, fmt, label_fn, sub_fn, tip_fn, aria, top=None):
+def bars(rows, value_key, fmt, label_fn, sub_fn, tip_fn, aria, top=None, detail_attrs=None):
     top = top or max(r[value_key] for r in rows)
     out = [f'<div class="hs-bars" role="list" aria-label="{esc(aria)}">']
     for r in rows:
         w = max(1.5, 100 * r[value_key] / top)
         tag = r.get("tag")
         cls = f" is-{tag}" if tag else ""
+        attrs = detail_attrs(r) if detail_attrs else ""
         out.append(
-            f'<div class="hs-row{cls}" role="listitem" tabindex="0" data-tip="{esc(tip_fn(r))}">'
+            f'<div class="hs-row{cls}"{attrs} role="listitem" tabindex="0" data-tip="{esc(tip_fn(r))}">'
             f'<div class="hs-lab"><span class="hs-name">{label_fn(r)}{TAGS.get(tag, "")}</span>'
             f'<span class="hs-sub">{sub_fn(r)}</span></div>'
             f'<div class="hs-track"><span class="hs-bar" style="--w:{w / 100:.3f}"></span>'
@@ -766,19 +767,23 @@ def build(d):
 
     # ---- causes of kidney failure and kidney deaths (Dec 14 2026): PRDR, GBD Results 2023, WHO GHE 2023
     kc = d["kidney_causes"]
+    kc_gt = kc["gbd_total"]
+    kc_gbd_rows = [dict(r, p=round(100 * r["n"] / kc_gt, 1)) for r in kc["gbd_deaths"]]
+    # Keep the paired percentage bars on the same scale.
+    kc_scale = max(50, max(r["v"] for r in kc["prdr"]), max(r["p"] for r in kc_gbd_rows))
     kc_prdr_chart = bars(
         kc["prdr"], "v", lambda v: f"{v:.1f}%",
         lambda r: esc(r["name"]), lambda r: "Share of registered dialysis patients",
         lambda r: f'{r["name"]}: {r["v"]}% of patients in the Philippine Renal Disease Registry (as of March 2025)',
-        "Causes of kidney failure among Filipinos on dialysis, Philippine Renal Disease Registry, March 2025", top=40)
-    kc_gt = kc["gbd_total"]
-    kc_gbd_rows = [dict(r, p=round(100 * r["n"] / kc_gt, 1)) for r in kc["gbd_deaths"]]
+        "Causes of kidney failure among Filipinos on dialysis, Philippine Renal Disease Registry, March 2025", top=kc_scale,
+        detail_attrs=lambda r: f' data-precise="{r["v"]:.2f}%"')
     kc_gbd_chart = bars(
-        kc_gbd_rows, "p", lambda v: f"{v:.0f}%",
+        kc_gbd_rows, "p", lambda v: f"{v:.1f}%",
         lambda r: esc(r["name"]),
         lambda r: f'{n(r["n"])} deaths' + (f' (type 2 {n(r["t2"])}, type 1 {n(r["t1"])})' if r.get("t2") else ""),
         lambda r: f'{r["name"]}: {n(r["n"])} of {n(kc_gt)} chronic kidney disease deaths in {kc["gbd_year"]} ({r["p"]}%)',
-        f'Chronic kidney disease deaths by underlying cause, Philippines, {kc["gbd_year"]}, GBD estimate', top=60)
+        f'Chronic kidney disease deaths by underlying cause, Philippines, {kc["gbd_year"]}, GBD estimate', top=kc_scale,
+        detail_attrs=lambda r: f' data-count="{r["n"]}"')
     kc_tab = table(
         "Causes of kidney failure on dialysis (registry) and of chronic kidney disease deaths (GBD 2023 estimate), Philippines",
         ["Cause", "Dialysis patients, PRDR March 2025", "CKD deaths, GBD 2023"],
@@ -1139,7 +1144,7 @@ TEMPLATE = r"""<!DOCTYPE html>
   .hs-lk-r {{ color:var(--text-mid); font-size:15px; line-height:1.5; }}
   .hs-lk-r b {{ color:var(--text); }}
   .hs-lk-r a {{ color:var(--teal, #0f766e); font-weight:600; white-space:nowrap; }}
-  @media (max-width:700px) {{ .hs-lk li {{ grid-template-columns:1fr; gap:6px; }} .hs-lk-a {{ transform:rotate(90deg); justify-self:start; margin-left:8px; }} }}
+  @media (max-width:980px) {{ .hs-lk li {{ grid-template-columns:1fr; gap:6px; }} .hs-lk-a {{ transform:rotate(90deg); justify-self:start; margin-left:8px; }} }}
   .hs-grid2 {{ display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,440px),1fr)); gap:16px; }}
   /* Stat tiles: one style everywhere; rows always fill (4 across on wide screens, 2 across below, an odd last tile spans the row). */
   .hs-kpis {{ display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:14px; margin:0 0 16px; }}
@@ -1359,8 +1364,11 @@ TEMPLATE = r"""<!DOCTYPE html>
 <main id="main" class="hs-main">
 
   <section class="hs-sec hs-intro" id="about-data" aria-labelledby="h-about">
-    <h2 id="h-about">About the Observatory</h2>
-    <p class="sub">Kidney disease in the Philippines is counted in many places at once: death certificates, PhilHealth claims, nutrition surveys, a dialysis registry, specialist rosters and global models. None of them tells the whole story alone. This page gathers them in one place, pulls out what matters for the kidney, and shows each number with where it came from, so clinicians, students, patients and planners can see the same picture and check it.</p>
+    <div class="ob-intro">
+      <h2 id="h-about">About the Observatory</h2>
+      <p>How common is kidney disease in the Philippines, and where can people find care?</p>
+      <p>We bring together national surveys, registries, health records and estimates. Each figure shows where the data came from and what they can tell you.</p>
+    </div>
     <div class="hs-about-folds">
       <details class="hs-how">
         <summary>Where the numbers come from</summary>
@@ -1373,7 +1381,7 @@ TEMPLATE = r"""<!DOCTYPE html>
         </ul>
       </details>
       <details class="hs-how" id="how-gathered">
-        <summary>How each data set is gathered</summary>
+        <summary>How the data are collected</summary>
         <ul>
           <li><b>Registered deaths (PSA).</b> Every death certificate filed with a local civil registrar is coded to one underlying cause (ICD-10) and compiled nationally. Recent years are provisional until late registrations are added.</li>
           <li><b>PhilHealth claims.</b> One record for each claim PhilHealth paid in the year. A hemodialysis claim is one session, so counts are of sessions, not of patients.</li>
@@ -1385,7 +1393,6 @@ TEMPLATE = r"""<!DOCTYPE html>
           <li><b>Kidney Care Finder.</b> We merge PhilHealth's list of accredited freestanding dialysis clinics with the DOH National Health Facility Registry, remove duplicates and map each center. A center counts once whatever its size.</li>
         </ul>
       </details>
-    </div>
     <details class="hs-how hs-links">
       <summary>How the sources connect</summary>
       <p class="cap">No single source answers a kidney question on its own. Each row shows which sources we put side by side, and what the pairing tells us. Tap a section name to jump to it.</p>
@@ -1399,7 +1406,7 @@ TEMPLATE = r"""<!DOCTYPE html>
       </ol>
     </details>
     <details class="hs-how" id="how-interpreted">
-      <summary>How we interpret and present the numbers</summary>
+      <summary>How we interpret the numbers</summary>
       <ul>
         <li><b>Rates before counts.</b> A region with more people will have more of everything, so we divide by the 2024 census and show rates per million people, per million children or per 100,000. Counts appear beside them for scale.</li>
         <li><b>Like with like.</b> Countries are compared only on age-standardized rates from one source (GBD or the ISN atlas), never by mixing a Philippine count with another country's estimate.</li>
@@ -1416,7 +1423,7 @@ TEMPLATE = r"""<!DOCTYPE html>
       </ul>
     </details>
     <details class="hs-how">
-        <summary>How to read them</summary>
+        <summary>How to read the charts</summary>
         <ul>
           <li><b>Counts and estimates differ.</b> A registered death count and a modeled estimate for the same year will not match; where sources disagree we show both and explain why.</li>
           <li><b>Kidney deaths are under-counted</b> on death certificates, because kidney failure is often written as a contributing cause.</li>
@@ -1424,6 +1431,7 @@ TEMPLATE = r"""<!DOCTYPE html>
           <li><b>We recheck sources</b> when new releases come out; the date checked is at the foot of the page.</li>
         </ul>
     </details>
+    </div>
   </section>
 
 
@@ -1586,15 +1594,15 @@ TEMPLATE = r"""<!DOCTYPE html>
     <div class="hs-stories">{kc_g_dm}</div>
     <div class="hs-grid2">
       <div class="hs-card">
-        <h3>Why Filipinos on dialysis lost their kidneys</h3>
-        <p class="cap">Primary kidney disease of patients in the Philippine Renal Disease Registry, as of March 2025</p>
-        <ul class="hs-legend"><li><span class="hs-sw d"></span>Kidney risk (blood pressure, diabetes)</li><li><span class="hs-sw k"></span>Kidney disease</li></ul>
+        <h3>Causes of kidney failure in dialysis patients</h3>
+        <p class="cap">Registered patients in the Philippines · March 2025</p>
+        <ul class="hs-legend"><li><span class="hs-sw d"></span>Kidney risk</li><li><span class="hs-sw k"></span>Kidney disease</li><li><span class="hs-sw"></span>Other</li></ul>
         {kc_prdr_chart}
         {src_prdr}
       </div>
       <div class="hs-card">
-        <h3>What causes kidney disease deaths</h3>
-        <p class="cap">Chronic kidney disease deaths by underlying cause, all ages, {kc[gbd_year]} ({kc_gbd_total} deaths, modeled estimate)</p>
+        <h3>Causes of chronic kidney disease deaths</h3>
+        <p class="cap">Share of {kc_gbd_total} deaths in the Philippines, all ages · {kc[gbd_year]}</p>
         <ul class="hs-legend"><li><span class="hs-sw d"></span>Kidney risk</li><li><span class="hs-sw k"></span>Kidney disease</li><li><span class="hs-sw"></span>Other</li></ul>
         {kc_gbd_chart}
         {src_gbdtool}

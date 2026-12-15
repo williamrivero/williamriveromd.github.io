@@ -148,6 +148,44 @@ def validate_explorer(page, engine, folder):
     print(engine, "explorer passed", flush=True)
 
 
+def validate_charts(page):
+    page.goto(URL)
+    loc = page.locator
+    assert loc("#about-data .hs-how").count() == 5
+    assert loc(".ob-navgrid button").count() == 7
+    assert loc(".ob-chart").count() == 37
+    assert loc(".hs-table").count() == 22  # Provincial table is unwrapped.
+    assert not loc(".hs-card > .hs-src,.hs-card > .hs-srcrow").count()
+    assert page.evaluate("""()=>Array.from(document.querySelectorAll('.ob-chart')).every(c=>{
+        const [title,caption,figure,table,tools]=c.children;
+        const footer=c.querySelector('.ob-chart-foot');
+        return title.matches('h3') && caption.matches('.cap') && figure.matches('.ob-figure') &&
+          table.matches('.ob-chart-table') && table.hidden && table.querySelector('tbody tr') &&
+          tools.children.length===4 && footer.querySelectorAll('.ob-source').length===1 &&
+          footer.querySelectorAll('.ob-badge').length>=1 && footer.querySelector('.ob-warning') &&
+          !footer.querySelector('.ob-source').open;
+    })""")
+    pair=loc("#causes .ob-chart")
+    first,second=pair.nth(0),pair.nth(1)
+    first.locator(".ob-chart-tools button").first.press("Enter")
+    second.locator(".ob-chart-tools button").nth(1).click()
+    assert first.locator(".ob-note").is_visible() and first.locator(".ob-figure").is_visible()
+    assert second.locator(".ob-chart-table").is_visible() and second.locator(".ob-figure").is_hidden()
+    assert "14,953" in second.locator(".ob-chart-table").inner_text()
+    second.locator(".ob-source summary").click()
+    assert "GBD" in second.locator(".ob-source p").first.inner_text()
+    first.locator(".ob-badge summary").nth(1).click()
+    assert first.locator(".ob-badge p").nth(1).is_visible()
+    page.evaluate("""()=>document.querySelectorAll('.ob-chart-tools button:nth-child(2)').forEach(b=>{
+        if(b.getAttribute('aria-expanded')==='false')b.click()
+    })""")
+    assert loc(".ob-chart-table:visible").count()==37
+    for width in WIDTHS:
+        page.set_viewport_size(dict(width=width,height=950))
+        assert page.evaluate("document.documentElement.scrollWidth<=innerWidth"),width
+    page.set_viewport_size(dict(width=1280,height=950))
+
+
 def validate_access(page, engine, folder):
     loc = page.locator
     page.goto(URL + "?lang=fil&view=simple#explore-statistics")
@@ -177,7 +215,7 @@ def validate_access(page, engine, folder):
     page.go_back()
     assert loc(".ob-languages button").last.get_attribute("aria-pressed") == "true"
     page.goto(URL + "?lang=fil&view=simple#compare-chart-1")
-    loc("#compare .ob-note summary").first.press("Enter")
+    loc("#compare .ob-chart-tools button:first-child").first.press("Enter")
     assert "Indonesia" in loc("#compare .ob-note p").first.inner_text()
     page.goto(URL + "#ob-listen")
     loc(".rcm-tts-launch").wait_for()
@@ -224,7 +262,7 @@ def validate_research(page, engine, folder):
     box.get_by_text("Add to report",exact=True).click()
     page.get_by_text("Count",exact=True).first.click()
     builder=loc("#ob-research")
-    builder.locator("summary").first.click()
+    loc('.ob-navgrid [aria-controls="ob-research"]').click()
     builder.get_by_text("Add chart",exact=True).click()
     assert builder.locator("li").count()==2
     for width in WIDTHS:
@@ -239,12 +277,12 @@ def validate_research(page, engine, folder):
     builder.get_by_text("Remove").first.click()
     assert builder.locator("li").count()==1
     prov=loc("#provinces .ob-export").first
-    prov.locator("summary").click()
+    loc('#provinces .ob-chart-tools button:nth-child(3)').first.click()
     export(prov,"PNG","provinces.png")
     areas=read_csv(export(prov,"CSV","areas.csv"))
     assert any(r["Label"]=="Batanes" and r["Population"]=="18937" for r in areas)
     assert len(areas)==len(json.loads(loc("#ob-data").text_content())["province"])-1
-    page.evaluate("document.querySelectorAll('.hs-sec .ob-export').forEach(e=>e.open=true)")
+    page.evaluate("document.querySelectorAll('.ob-chart-tools button:nth-child(3)').forEach(b=>{if(b.getAttribute('aria-expanded')==='false')b.click()})")
     page.wait_for_function("document.querySelectorAll('.hs-sec .ob-export label:first-of-type select option:checked').length===37")
     assert loc(".hs-sec .ob-export").count()==37
     assert "HemodialysisKidney" not in loc("#philhealth").locator(".ob-export").nth(1).text_content()
@@ -269,14 +307,12 @@ def check(browser, engine, folder):
     validate_explorer(page, engine, folder)
     page.goto(URL)
     assert loc(".ob-note").count() == loc(".hs-card .ob-quality").count() == loc(".hs-sec h3").count() == 37
-    assert page.evaluate("""()=>Array.from(document.querySelectorAll('.hs-sec h3')).every(h=>{
-        const after = h.nextElementSibling;
-        return (after.matches('.cap')?after.nextElementSibling:after).matches('.ob-note')
-    })""")
+    validate_charts(page)
+    page.goto(URL)
     assert loc(".ob-switch button").last.get_attribute("aria-pressed") == "true"
     loc(".ob-switch button").first.click()
     assert not loc("#risk h3").first.is_visible()
-    loc(".ob-questions summary").click()
+    loc('.ob-navgrid [aria-controls="ob-questions"]').click()
     loc(".ob-questions a").first.click()
     page.wait_for_url("**#compare")
     loc("#compare .ob-brief button").click()
@@ -293,7 +329,7 @@ def check(browser, engine, folder):
     search.fill("blood pressure measured")
     search.press("Enter")
     loc("#risk-chart-3").wait_for()
-    loc("#risk .ob-note summary").first.click()
+    loc("#risk .ob-chart-tools button:first-child").first.click()
     assert loc("#risk .ob-note p").first.is_visible()
     loc("#risk .ob-badge summary").first.press("Enter")
     assert loc("#risk .ob-badge p").first.is_visible()
@@ -337,7 +373,7 @@ def check(browser, engine, folder):
     assert "0 listed" in report.inner_text()
     loc("#ob-reset").click()
     assert not primary.input_value() and not loc(".ob-report table").count()
-    loc("#ob-visual summary").click()
+    loc('.ob-navgrid [aria-controls="ob-visual"]').click()
     loc("#ob-visual select").select_option(index=4)
     assert loc(".ob-grid .filled").count() == 25
     page.reload()

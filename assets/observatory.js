@@ -8,6 +8,34 @@
     if (cls) el.className = cls;
     return el;
   };
+  const paths={
+      explain:'M9 19h6m-5 3h4M9 16c0-3-4-3-4-8a7 7 0 0 1 14 0c0 5-4 5-4 8z',
+      table:'M3 4h18v16H3zM3 10h18M3 15h18M10 10v10',
+      export:'M12 3v12m-5-5 5 5 5-5M4 15v4a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-4',
+      share:'M21 5a3 3 0 1 1-6 0 3 3 0 1 1 6 0M9 12a3 3 0 1 1-6 0 3 3 0 1 1 6 0m12 7a3 3 0 1 1-6 0 3 3 0 1 1 6 0M8.6 10.5l6.8-4M8.6 13.5l6.8 4',
+      down:'M6 9l6 6 6-6',
+  db:'M3 6a9 3 0 1 0 18 0a9 3 0 1 0-18 0v12a9 3 0 0 0 18 0V6M3 12a9 3 0 0 0 18 0',
+  list:'M8 5H5v16h14V5h-3M9 3h6v4H9zM9 12h6M9 16h4',
+  link:'M10 13a5 5 0 0 0 7 0l3-3a5 5 0 0 0-7-7l-2 2M14 11a5 5 0 0 0-7 0l-3 3a5 5 0 0 0 7 7l2-2',
+  chart:'M3 3v18h18M8 16v-5m5 5V5m5 11V8',
+  book:'M12 6Q8 3 2 5v14q6-2 10 1 4-3 10-1V5q-6-2-10 1v14',
+  search:'M17 10a7 7 0 1 1-14 0 7 7 0 1 1 14 0M15 15l6 6',
+  pin:'M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 0 1 16 0M15 10a3 3 0 1 0-6 0 3 3 0 1 0 6 0',
+  map:'M3 5l6-2 6 3 6-2v15l-6 2-6-3-6 2zM9 3v15m6-12v15',
+  report:'M6 2h8l5 5v15H5V2h1m8 0v6h5m-10 9v-3m3 3v-6m3 6v-4',
+  chat:'M5 4h14q2 0 2 2v10q0 2-2 2H9l-6 4V6q0-2 2-2M9 9a3 3 0 1 1 4 2l-1 1m0 3v-.1',
+  diff:'M3 8h17l-4-4M21 16H4l4 4',
+  pie:'M10 3a9 9 0 1 0 11 11H10zM14 2v8h8a9 9 0 0 0-8-8',
+  arrow:'M4 12h16m-6-6 6 6-6 6',
+  right:'M9 6l6 6-6 6',
+  tour:'M21 12a9 9 0 1 1-18 0 9 9 0 1 1 18 0m-5-4-2.5 5.5L8 16l2.5-5.5z',
+  audio:'M3 15v-4a9 9 0 0 1 18 0v4M3 14h4v7H5q-2 0-2-2zm18 0h-4v7h2q2 0 2-2z',
+  reset:'M4 4v6h6M4 10a8 8 0 1 1 1 7'}
+  const icon=id=>'<svg class="ob-ic" focusable="false" aria-hidden="true" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.75" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="'+paths[id]+'"/></svg>'
+  all('#about-data .hs-how summary').forEach((el,i)=>{
+    el.insertAdjacentHTML('afterbegin',icon(['db','list','link','chart','book'][i]));
+    el.insertAdjacentHTML('beforeend','<span aria-hidden="true"></span>');
+  });
   const data = JSON.parse($('#ob-data').textContent);
   const {facts:f,stats:presets} = data;
   const national = 'Philippines';
@@ -105,7 +133,7 @@
     <div class="ob-find"><input type="search" aria-label="Find a statistic" placeholder="Search stats or places" autocomplete="off" maxlength="100" aria-controls="ob-results"><button id="ob-clear">Clear</button></div>
     <div class="ob-suggest">Try <button>Cebu</button><button>Kidney doctors</button><button>Dialysis cost</button></div>
     <div class="ob-status" role="status"></div><div id="ob-results" class="ob-results"></div>
-    <details class="ob-questions"><summary>What would you like to know?</summary><div></div></details>
+    <details class="ob-questions" id="ob-questions"><summary>What would you like to know?</summary><div></div></details>
     <details id="ob-local"><summary>Your Kidney Health Report Card · Compare locations</summary>
       <div class="ob-line"><label>Compare by<select><option value="region">Region</option><option value="province">Province or area</option></select></label>
       <label>My location<select></select></label><label>Compare with<select></select></label>
@@ -204,8 +232,8 @@
     [/Blood fats/, 'Low HDL was the most common finding. The same person can have several abnormal results, so the percentages can add up to more than 100.'],
     [/pressure measured/, 'Older groups more often had a high reading at the survey visit. People whose medicine lowered their pressure may have a normal reading here.'],
     [/^Weight/, 'The two obesity bars use different weight thresholds for the same adults. The lower Asia-Pacific threshold includes more people.'],
-    [/lost their kidneys/, 'High blood pressure and diabetes together account for most recorded causes among dialysis patients. People unable to start dialysis are missing from this group.'],
-    [/causes kidney disease deaths/, 'Diabetes leads in this estimate of CKD deaths. The dialysis chart counts a different group, so the rankings can differ.'],
+    [/Causes of kidney failure in dialysis/, 'High blood pressure and diabetes together account for most recorded causes among dialysis patients. People unable to start dialysis are missing from this group.'],
+    [/Causes of chronic kidney disease deaths/, 'Diabetes leads in this estimate of CKD deaths. The dialysis chart counts a different group, so the rankings can differ.'],
     [/growing fast/, `The registry reported ${number(f.pr.pts2024-f.pr.pts2023)} more people on dialysis in 2024 than in 2023. That difference includes changes in who remained on treatment. The totals are preliminary.`],
     [/New patients entered/, 'The first chart groups records by year of entry. The second divides the 2025 entries by age. Late reporting can move a patient into a later year.'],
     [/Hepatitis/, 'The percentages cover people tested at entry. A positive result cannot tell us where or when an infection began.'],
@@ -369,7 +397,8 @@
         if(el.matches('.hs-row')){
           const group=el.closest('.hs-grid2')===block?el.parentElement.previousElementSibling?.textContent:'';
           rows.push({label:[group,$('.hs-name',el).firstChild.textContent].filter(Boolean).join(' · '),
-            display:$('.hs-val',el).textContent,detail:el.dataset.tip||''});
+            display:$('.hs-val',el).textContent,detail:el.dataset.tip||'',
+            precise:el.dataset.precise,count:el.dataset.count?Number(el.dataset.count):null});
         } else if(el.matches('li')){
           rows.push({label:el.lastChild.textContent.trim(),display:$('b',el).textContent});
         } else {
@@ -655,34 +684,176 @@
   const context=node('div','','ob-quality ob-census');
   context.append(badge('final'),badge('limited'),node('span','The 2025 PNSP census covers six referral hospitals.'));
   pediatric.before(context);
-  for (const h of all('.hs-sec h3')) {
-    const note = notes.find(([pattern])=>pattern.test(h.textContent));
-    const meta = metadata[h.id];
-    if (!note || !meta) continue;
-    const detail = disclosure('Explain this chart');
-    detail.className='ob-note';
-    detail.append(node('p',note[1]),link('why-'+meta.lesson,guide[meta.lesson][0]));
-    const line=node('div','','ob-quality');
-    line.setAttribute('role','group');
-    line.setAttribute('aria-labelledby',h.id);
-    line.append(...meta.tags.map(badge));
-    const src=disclosure('Sources');
-    src.className='ob-badge';
-    for (const k of meta.sources) {
-      const p=node('p','');
-      p.append(reference(k));
+  const chartViews=new Map();
+  const sourceNames={
+    gbd_ckd_2023:'GBD 2023 CKD Collaborators',isn_gkha_osea_2023:'ISN Global Kidney Health Atlas',
+    fnri_ar_2023:'FNRI',fnri_nns_2023:'FNRI Nutrition Survey',fnri_nns_2023_p1:'FNRI Nutrition Survey',
+    ncdrisc_dm_2024:'NCD-RisC',idf_atlas_2025:'IDF',who_gho:'WHO',prdr_2025:'Philippine Renal Disease Registry',
+    gbd_results_2023:'IHME · GBD 2023',doh_registry_tables:'DOH renal registry',
+    psa_cod_2025:'PSA',who_ghe_2023:'WHO Global Health Estimates',philhealth_snc_2025:'PhilHealth',
+    psa_pnha_2025:'PSA Health Accounts',pids_hefp_hd_2026:'PIDS-HEFP',pids_dp_2023_01:'PIDS',
+    pnsp_registry_2022:'PNSP renal registry',psn_nephrologists_2026:'PSN',
+    psa_popcen_2024:'PSA census',psa_popcen_2024_age:'PSA census',psa_deaths_region_2023:'PSA deaths',
+    rcm_finder_hd:'Kidney Care Finder',doh_licensed_hospitals_2025:'DOH'
+  };
+  function chartSources(meta,originals){
+    const src=disclosure('');
+    src.className='ob-source';
+    const names=[...new Set(meta.sources.map(k=>sourceNames[k]||data.sources[k].label.split('. ')[0]))];
+    const summary=$('summary',src);
+    summary.innerHTML=icon('book')+'<span>'+(meta.sources.length>1?'Sources':'Source')+'</span>';
+    summary.append(node('b',names.join(' · ')));
+    summary.insertAdjacentHTML('beforeend',icon('down'));
+    const urls=new Set();
+    for(const key of meta.sources){
+      const p=node('p',''),ref=reference(key);
+      if(ref.href)urls.add(ref.href);
+      p.append(ref);
       src.append(p);
     }
+    // Retain any primary link not already supplied by the structured metadata.
+    for(const el of originals){
+      for(const a of el.matches('a')?[el]:all('a',el)){
+        if(!urls.has(a.href)){
+          const p=node('p','');
+          p.append(a);
+          src.append(p);
+          urls.add(a.href);
+        }
+      }
+    }
     src.append(node('p','Figures checked '+data.checked));
-    const shareButton=button('Share this chart',e=>share(h.id,true,e.currentTarget));
-    shareButton.setAttribute('aria-label','Share this chart · '+h.textContent);
-    line.append(src,shareButton);
-    const get=()=>chartSnapshot(h,meta);
-    library.set(h.id,get);
-    const cap = h.nextElementSibling;
-    (cap?.matches('.cap')?cap:h).after(detail,line,exportTools(get),node('p',meta.warning,'ob-warning'));
+    return src;
   }
 
+  function chartTable(item,blocks){
+    const wrap=node('div','','ob-chart-table');
+    wrap.hidden=true;
+    const existing=blocks.filter(el=>el.matches('.hs-table'));
+    // A provincial chart only displays the extremes. Use the full accessible table.
+    if(item.province){
+      wrap.append($('.hs-tw',existing.shift()));
+    } else {
+      const table=node('table','');
+      table.setAttribute('aria-label',item.title+' · '+item.context);
+      const head=table.createTHead().insertRow();
+      const deaths=item.rows.every(r=>r.count!=null);
+      for(const title of ['Category',...(deaths?['Deaths']:[]),'Value']){
+        const th=node('th',title);
+        th.scope='col';
+        head.append(th);
+      }
+      const body=table.createTBody();
+      for(const r of item.rows){
+        const tr=body.insertRow();
+        const th=node('th',r.label);
+        th.scope='row';
+        tr.append(th);
+        if(deaths)tr.insertCell().textContent=number(r.count);
+        tr.insertCell().textContent=r.precise||r.display;
+      }
+      wrap.append(table);
+    }
+    for(const table of existing){
+      const summary=$('summary',table);
+      if(summary.textContent==='Show as a table')summary.textContent='Full data and additional measures';
+      wrap.append(table);
+    }
+    return wrap;
+  }
+
+  function installChart(h,meta,explanation){
+    const cap=h.nextElementSibling;
+    const blocks=[];
+    for(let el=cap.nextElementSibling;el && el.tagName!=='H3';el=el.nextElementSibling)blocks.push(el);
+    const item=chartSnapshot(h,meta);
+    library.set(h.id,()=>item);
+    const figure=node('div','','ob-figure');
+    const chart=node('div','','ob-chart');
+    h.before(chart);
+    const tools=node('div','','ob-chart-tools');
+    tools.setAttribute('role','group');
+    tools.setAttribute('aria-labelledby',h.id);
+    const note=node('div','','ob-note');
+    note.append(node('p',explanation),link('why-'+meta.lesson,guide[meta.lesson][0]));
+    const exp=exportTools(()=>item);
+    const table=chartTable(item,blocks);
+    const original=blocks.filter(el=>el.matches('.hs-src,.hs-srcrow'));
+    const footer=node('div','','ob-chart-foot');
+    const pills=node('div','','ob-quality');
+    pills.setAttribute('role','group');
+    pills.setAttribute('aria-label','Data quality · '+h.textContent);
+    for(const key of meta.tags){
+      const pill=badge(key);
+      const label=$('summary',pill);label.replaceChildren(node('span',label.textContent));
+      pill.dataset.kind=['incomplete','limited','prelim','provisional','missing'].includes(key)?'caution':
+        ['model','different','historical','derived'].includes(key)?'method':'type';
+      pills.append(pill);
+    }
+    footer.append(pills,node('p',meta.warning,'ob-warning'),chartSources(meta,original));
+    const extras=[];
+    for(const el of blocks){
+      if(original.includes(el)||el.matches('.hs-table')){
+        if(el.parentElement!==table)el.remove();
+      }
+      else if(el.matches('.hs-note'))extras.push(el);
+      else figure.append(el);
+    }
+    chart.append(h,cap,figure,table,tools,note,exp,footer,...extras);
+    const actions=[['explain','Explain',note],['table','Table',table],['export','Export & cite',exp]];
+    function select(index){
+      figure.hidden=index===1;
+      actions.forEach(([, ,pane],i)=>{
+        pane.hidden=i!==index;
+        if(pane===exp)exp.open=i===index;
+        tools.children[i].setAttribute('aria-expanded',String(i===index));
+      });
+    }
+    actions.forEach(([key,title,pane],i)=>{
+      pane.id=h.id+'-'+key;
+      const b=button('',()=>select(pane.hidden?i:-1));
+      b.innerHTML=icon(key)+'<span>'+title+'</span>';
+      b.setAttribute('aria-controls',pane.id);
+      tools.append(b);
+    });
+    const send=button('',()=>share(h.id,true,send));
+    send.innerHTML=icon('share')+'<span>Share</span>';
+    send.setAttribute('aria-label','Share this chart · '+h.textContent);
+    tools.append(send);
+    select(-1);
+    chartViews.set(h.id,{note,explanation,tools,table});
+  }
+
+  // Keep the detailed source tables available alongside the per-figure tables.
+  // Without JavaScript all original tables and source links stay in the page.
+  for(const section of sections){
+    const heads=all('.hs-card h3',section);
+    for(const h of heads){
+      const note=notes.find(([pattern])=>pattern.test(h.textContent));
+      if(note && metadata[h.id])installChart(h,metadata[h.id],note[1]);
+    }
+    const first=chartViews.get(heads[0]?.id);
+    if(!first)continue;
+    for(const shared of all('.hs-table',section).filter(el=>!el.closest('.ob-chart'))){
+      const parent=shared.closest('.hs-card');
+      $('summary',shared).textContent='Combined comparison table';
+      first.table.append(shared);
+      if(parent && !$('.ob-chart',parent))parent.remove();
+    }
+    // Only remove links already accounted for in these figures. References
+    // supporting other prose, studies and years must stay with those notes.
+    const used=new Set(all('.ob-source a',section).map(a=>a.href));
+    for(const a of all(':scope > a.hs-src',section))if(used.has(a.href))a.remove();
+    for(const row of all(':scope > .hs-srcrow',section)){
+      const refs=all('.hs-src',row);
+      const keep=refs.filter(a=>a.href?!used.has(a.href):!all('.ob-source',section).some(s=>s.textContent.includes(a.textContent.replace(/^Source: /,'').replace(/, \d{4}$/,''))));
+      if(!keep.length)row.remove();
+      else if(keep.length!==refs.length){
+        row.replaceChildren();
+        keep.forEach((a,i)=>{if(i)row.append(' · ');row.append(a);});
+      }
+    }
+  }
 
   setupResearch();
   const local = $('#ob-local');
@@ -895,7 +1066,8 @@
     const status=node('span','','ob-feedback');
     status.setAttribute('role','status');
     all('.ob-feedback').forEach(el=>el.remove());
-    b.after(status);
+    if(b.closest('.ob-chart-tools'))b.closest('.ob-chart-tools').after(status);
+    else b.after(status);
     if(native && navigator.share) {
       try { await navigator.share({url,title:'Kidney Health Observatory'});return; }
       catch(error) { if(error.name==='AbortError')return; }
@@ -1400,7 +1572,45 @@
       <div class="hero"><p class="hero-meta">Listen to the English summaries with Lessac or Ryan. The selected voice downloads once. Follow along below.</p></div>
       <div role="status"></div>
     </div>`;
-  $('.ob-line',panel).after(access);
+  panel.append(access);
+  $('.ob-line',access).append($('#ob-copy'),$('#ob-reset'));
+  $('.ob-find',panel).insertAdjacentHTML('afterbegin',icon('search'));
+  $('.ob-audio',access).insertAdjacentHTML('afterbegin',icon('audio'));
+  const nav=document.createElement('div')
+  nav.className='ob-navgrid'
+  $('#ob-results').after(nav)
+  const specs=[
+   ['local','pin','My report card','Compare locations','Ulat sa kalusugan','Ihambing ang mga lugar'],
+   ['explore','map','Trends and maps','Explore changes over time','Mga mapa at datos','Tingnan ang mga pagbabago'],
+   ['research','report','Build a report','Download charts and citations','Bumuo ng ulat','Mga file at sanggunian'],
+   ['questions','chat','Common questions','','Mga karaniwang tanong'],
+   ['learn','diff','Why do the numbers differ?','','Bakit magkaiba ang mga bilang?'],
+   ['key','book','Understanding the data','','Pag-unawa sa datos'],
+   ['visual','pie','Picture a percentage','','Larawan ng porsiyento']]
+  function refreshTools(){
+   const fil=document.body.classList.contains('ob-fil')
+   specs.forEach(([id,ic,t,sub,ft,fs],i)=>{
+   const b=nav.children[i]
+   b.innerHTML=icon(ic)+'<span>'+(fil?ft:t)+(sub?'<small>'+(fil?fs:sub)+'</small>':'')+'</span>'+icon(sub?'arrow':'right')
+   b.lang=fil?'fil':'en'
+   })
+  }
+  specs.forEach(([id,ic,t,sub],i)=>{
+   const target=$('#ob-'+id)
+   target.classList.add('ob-feature')
+   const b=document.createElement('button')
+   b.className=sub?'primary':'secondary'
+   b.setAttribute('aria-controls',target.id);b.setAttribute('aria-expanded','false')
+   b.onclick=()=>{
+     const open=!target.open
+     all('.ob-feature',panel).forEach(x=>x.open=false)
+     target.open=open
+     if(open){$('summary',target).focus({preventScroll:true});target.scrollIntoView({block:'start'})}
+   }
+   target.addEventListener('toggle',()=>b.setAttribute('aria-expanded',String(target.open)))
+   nav.append(b)
+  })
+
   const languages=all('.ob-languages button',access);
   const tour=$('#ob-tour'), startTour=$('.ob-start',access);
   const audioBox=$('#ob-listen'), listen=$('.ob-audio',access);
@@ -1421,7 +1631,7 @@
   const questions=$('.ob-questions',panel);
   entry('Related resources','Listen in English','ob-listen',['read aloud','voice','audio']);
   entry('Related resources','Take a tour','ob-tour',['introduction','gabay']);
-  questions.id='ob-questions';
+
   function tourStep(index){
     step=index;
     const [selector,en,help,tl,tip]=steps[step];
@@ -1440,7 +1650,7 @@
     tour.hidden=!open;
     startTour.setAttribute('aria-expanded',String(open));
     tourStep(0);
-    if(open)$('a',tour).focus();
+    if(open){$('a',tour).focus({preventScroll:true});access.scrollIntoView({block:'start'});}
     else startTour.focus();
   }
   startTour.onclick=()=>setTour(tour.hidden);
@@ -1463,6 +1673,8 @@
     [$('#ob-key'),'Pag-unawa sa datos'],
     [$('#ob-visual'),'Larawan ng porsiyento']
   ].map(([tool,tl])=>[$('summary',tool),$('summary',tool).textContent,tl]);
+  const compact=matchMedia('(max-width:540px)');
+  compact.addEventListener('change',()=>{if(!fil)search.placeholder=compact.matches?'Search stats or places':'Search statistics, topics or locations';});
   function language(on){
     fil=on;
     document.body.classList.toggle('ob-fil',fil);
@@ -1474,8 +1686,11 @@
     translate($('.ob-line strong',panel),'Explore the numbers','Tuklasin ang mga bilang');
     translate($('summary',questions),'What would you like to know?','Ano ang nais mong malaman?');
     for(const args of headings)translate(...args);
-    translate($('#ob-copy'),'Copy view link','Kopyahin ang link');
-    translate($('#ob-reset'),'Reset selections','Ibalik sa simula');
+    translate($('#ob-copy'),'Copy link','Kopyahin ang link');
+    translate($('#ob-reset'),'Reset','Ibalik sa simula');
+    refreshTools();
+    for(const [el,key] of [[startTour,'tour'],[$('#ob-copy'),'link'],[$('#ob-reset'),'reset']])
+      el.insertAdjacentHTML('afterbegin',icon(key));
     const suggestions=$('.ob-suggest',panel);
     suggestions.firstChild.textContent=choose('Try ','Subukan ');
     suggestions.lang=fil?'fil':'en';
@@ -1483,7 +1698,7 @@
     translate(doctors,'Kidney doctors','Doktor sa bato');
     translate(cost,'Dialysis cost','Gastos sa dialysis');
     for(const b of all('.ob-return',panel))translate(b,'Return to tour','Bumalik sa gabay');
-    search.placeholder=choose('Search stats or places','Datos o lugar');
+    search.placeholder=choose(compact.matches?'Search stats or places':'Search statistics, topics or locations','Datos o lugar');
     search.setAttribute('aria-label',choose('Find a statistic','Maghanap ng datos o lugar'));
     search.lang=fil?'fil':'en';
     translate($('#ob-clear'),'Clear','Burahin');
@@ -1495,13 +1710,15 @@
       translate($('a',brief),'All topics ↑','Lahat ng paksa ↑');
       expand(section,section.classList.contains('ob-open'));
     }
-    for(const h of all('.hs-sec h3')){
-      const detail=h.nextElementSibling?.matches('.cap')?h.nextElementSibling.nextElementSibling:h.nextElementSibling;
-      if(!detail?.matches('.ob-note'))continue;
-      const tl=filipinoNotes[h.id.replace('-chart-','-')];
-      if(!tl)continue;
-      translate($('summary',detail),'Explain this chart','Ipaliwanag ang tsart');
-      translate($('p',detail),notes.find(([pattern])=>pattern.test(h.textContent))[1],tl);
+    for(const [id,{note,explanation,tools}] of chartViews){
+      const tl=filipinoNotes[id.replace('-chart-','-')];
+      if(tl)translate($('p',note),explanation,tl);
+      const [explain,table,exportBtn,send]=all('button span',tools);
+      translate(explain,'Explain','Paliwanag');
+      translate(table,'Table','Talahanayan');
+      translate(exportBtn,'Export & cite','I-export');
+      translate(send,'Share','Ibahagi');
+      send.parentElement.setAttribute('aria-label',choose('Share this chart','Ibahagi ang tsart')+' · '+document.getElementById(id).textContent);
     }
     tourStep(step);
     const reportLink=$('#ob-explore .ob-actions a[href*="#ob-local"]');
@@ -1525,6 +1742,7 @@
   function setAudio(open){
     audioBox.hidden=!open;
     listen.setAttribute('aria-expanded',String(open));
+    if(open)access.scrollIntoView({block:'start'});
     if(!open){
       $('.rcm-tts-bar:not([hidden]) .rcm-tts-x')?.click();
       return;
