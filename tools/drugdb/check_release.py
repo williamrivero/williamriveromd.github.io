@@ -49,6 +49,13 @@ def run(browser, base, axe):
     page.wait_for_selector('.ml-row')
     page.click('[data-ml=kidney]')
     page.wait_for_selector('.ml-entry')
+    page.evaluate("""async()=> {
+        const cache=await caches.open('legacy-test');
+        await cache.put('/drugs/old-entry',new Response('<section id="kidney-dosing">delegated to Claude</section>',
+          {headers:{'Content-Type':'text/html'}}));
+    }""")
+    page.goto(base+'/drugs/old-entry')
+    page.wait_for_selector('h1:text("Refresh this monograph")')
     ctx.close()
     assert not errors, errors
 

@@ -251,11 +251,27 @@ def brand_text(product):
     return brand if brand and brand.lower() != "none" else "Unbranded"
 
 
+def insulin_concentration(formulation):
+    product = text(formulation.get("raw_strength_form"))
+    found = re.search(r"\b(\d+)\s*(?:units?|iu)\s*(?:\([^)]*\)\s*)?/\s*ml\b", product, re.I)
+    if not found:
+        found = re.search(r"\bU[- ]?(\d+)\b", product, re.I)
+    return found[1] if found else ""
+
+
+def insulin_mismatch(formulation, label):
+    """Compare insulin strength only against explicitly listed product concentrations."""
+    if not label or "insulin" not in text(label.get("ingredients") or label.get("slug")).lower():
+        return False
+    section = text((label.get("sections") or {}).get("dosage_forms_and_strengths"))
+    concentrations = set(re.findall(r"\b(\d+)\s*(?:units?|iu)\s*/\s*ml\b", section, re.I))
+    concentrations.update(re.findall(r"\bU[- ]?(\d+)\b", section, re.I))
+    return insulin_concentration(formulation) not in concentrations
+
+
 def matching_reference(formulation, label):
-    # The Lantus label mentions U-300 only in switching instructions.
-    if label.get("slug") == "insulin-glargine" and "lantus" in label_scope(label)["title"].lower():
-        if not re.match(r"^100\s*(?:units?|iu)\b", text(formulation.get("raw_strength_form")), re.I):
-            return False
+    if insulin_mismatch(formulation, label):
+        return False
     scope = label_scope(label)
     # Plain drops do not establish solution versus suspension equivalence.
     forms = {formulation["form"]}
@@ -302,8 +318,10 @@ def render_formulations(products, label=None):
         out.append('<p><strong>Strength:</strong> ' + html.escape(group["strength"] or "Not separately identified; see registration text") +
                    '<br><strong>Registered formulation:</strong> ' + html.escape(group["raw_form"]) + '</p>')
         matches = [candidate for candidate in labels if candidate and matching_reference(group, candidate)]
-        if label and label.get("slug") == "insulin-glargine" and re.match(r"^300\b", group["raw_strength_form"]):
-            out.append('<p><strong>U-300 · No matching reference label.</strong> The Lantus U-100 label does not cover this concentration. Check the exact product insert before prescribing or switching.</p>')
+        if not matches and insulin_mismatch(group, label):
+            concentration = insulin_concentration(group)
+            prefix = f"U-{concentration} · " if concentration else ""
+            out.append('<p><strong>' + prefix + 'No matching reference label for this insulin concentration.</strong> Verify the exact product insert before prescribing or switching.</p>')
         elif matches:
             scope = label_scope(matches[0])
             out.append('<p><strong>Reference label matches the route and form:</strong> ' +
@@ -332,6 +350,6 @@ def render_formulations(products, label=None):
     return "\n".join(out)
 
 
-def pending_glargine_review(record):
-    return bool(record and record.get("slug") == "insulin-glargine"
-                and "delegated" in text(record.get("reviewed_by")).lower())
+def pending_kidney_review(record):
+    """A delegated attribution cannot establish clinician sign-off."""
+    return bool(record and "delegated" in text(record.get("reviewed_by")).lower())

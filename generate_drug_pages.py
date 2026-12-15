@@ -2653,6 +2653,12 @@ function update(){if(!IX)return;sync();paintSel();
   var kh=[];
   var dup={};checked.forEach(function(s){(IX.g[s].m||[]).forEach(function(m){(dup[m]=dup[m]||[]).push(s);});});
   Object.keys(dup).forEach(function(m){if(dup[m].length>1)kh.push('<li><strong>Same ingredient in '+dup[m].length+' products:</strong> '+esc(m.replace(/-/g,' '))+' ('+dup[m].map(function(s){return esc(nm(s));}).join(', ')+'). Check the total daily dose.</li>');});
+  var therapy=sharedTherapyClasses(IX,checked);
+  if(therapy.length)h+='<section class="dd-ix-card"><h2>Duplicate therapy review</h2><ul>';
+  therapy.forEach(function(row){
+    h+=('<li><strong>Shared class · '+esc(row.label)+'</strong> '+row.ids.map(function(s){return esc(nm(s));}).join(', ')+'. '+esc(row.note)+'</li>');
+  });
+  if(therapy.length)h+='</ul></section>';
   var nxs=checked.filter(function(s){return IX.nx[s];});
   if(nxs.length>1)kh.push('<li><strong>'+nxs.length+' medicines with a kidney injury warning:</strong> '+nxs.map(function(s){return '<a href="'+encodeURIComponent(s)+'.html#kidney-injury">'+esc(nm(s))+'</a> <span class="dd-sub">('+IX.nx[s].map(function(m){return esc(IX.nxl[m]||m);}).join(', ')+')</span>';}).join('; ')+'. Their US labels advise care with other kidney toxins; monitor serum creatinine.</li>');
   function inCls(s,k){return (IX.g[s].c||[]).indexOf(k)>=0;}
@@ -2732,7 +2738,8 @@ try{var s=location.search,L=localStorage,S=sessionStorage;
   if(/[?&]nav=0(&|$)/.test(s)){L.removeItem(K);S.setItem(K,'0');}
   else if(/[?&]nav=1(&|$)/.test(s))S.setItem(K,'1');
   on=S.getItem(K)!=='0'&&(DNAV_DEFAULT===1||L.getItem(K)==='1'||S.getItem(K)==='1');}catch(e){on=DNAV_DEFAULT===1;}
-if(!on||de.classList.contains('drug-v2')||!('IntersectionObserver' in window))return;
+var stickyDrug=de.classList.contains('dosis-reference')&&document.body.classList.contains('dd-mono')&&!location.pathname.includes('/supplements/');
+if(!on||(!stickyDrug&&de.classList.contains('drug-v2'))||!('IntersectionObserver' in window))return;
 var path=location.pathname,mono=document.body.classList.contains('dd-mono'),kind=null;
 if(/^\/drugs\/category\/(?!index(\.html)?$)[a-z0-9-]+(\.html)?$/.test(path))kind='class';
 else if(mono&&/^\/drugs\/supplements\/(?!index(\.html)?$)[^/]+$/.test(path))kind='supp';
@@ -2778,10 +2785,17 @@ var TOP=topPx();
 /* show once the title has scrolled under the header; stay while the search is in use */
 var past=false,pinned=false,shown=false,azDone=false;
 function phone(){return window.matchMedia('(max-width: 640px)').matches;}
-function paint(){var v=past||pinned;if(v===shown)return;shown=v;de.classList.toggle('dn-show',v);if(v)loadAZ();}
+function paint(){var v=stickyDrug||past||pinned;if(v===shown)return;shown=v;de.classList.toggle('dn-show',v);if(v)loadAZ();}
 var io=null;
 function watchTitle(){if(io)io.disconnect();io=new IntersectionObserver(function(es){var e=es[es.length-1];
   past=!e.isIntersecting&&e.boundingClientRect.top<TOP+1;paint();},{rootMargin:'-'+TOP+'px 0px 0px 0px'});io.observe(h1);}
+if(stickyDrug){
+  bar.classList.add('dn-sticky');
+  q.placeholder='Search medicines';
+  $('.dn-x').setAttribute('aria-label','Clear search');
+  document.querySelector('section.hero').before(bar);
+  paint();
+}
 watchTitle();
 var rz=null;window.addEventListener('resize',function(){clearTimeout(rz);rz=setTimeout(function(){var t=topPx();if(t!==TOP){TOP=t;watchTitle();watchSections();}},200);},{passive:true});
 
@@ -2863,7 +2877,7 @@ bar.addEventListener('focusout',function(e){if(e.relatedTarget&&bar.contains(e.r
   setTimeout(function(){if(bar.contains(document.activeElement))return;close();if(!bar.classList.contains('dn-open')){pinned=false;paint();}},0);});
 /* phone: the search icon expands the field over the row */
 function openSearch(){bar.classList.add('dn-open');sbtn.setAttribute('aria-expanded','true');pinned=true;paint();q.focus();}
-function closeSearch(focusBtn){bar.classList.remove('dn-open');sbtn.setAttribute('aria-expanded','false');close();pinned=false;paint();if(focusBtn&&phone())sbtn.focus();}
+function closeSearch(focusBtn){bar.classList.remove('dn-open');sbtn.setAttribute('aria-expanded','false');close();pinned=false;paint();if(focusBtn&&phone())(stickyDrug?q:sbtn).focus();}
 sbtn.addEventListener('click',openSearch);
 $('.dn-x').addEventListener('click',function(){q.value='';closeSearch(true);});
 document.addEventListener('pointerdown',function(e){if(bar.classList.contains('dn-open')&&!bar.contains(e.target))closeSearch(false);});
@@ -3163,7 +3177,7 @@ class Ctx:
                 if s in self.aliases or not prods:      # variant spellings never listed as peers
                     continue
                 lab = self.label(s)
-                c = class_group(us_classes(lab), ph_categories(prods, g))
+                c = combination_class(s, class_group(us_classes(lab), ph_categories(prods, g)))
                 if c:
                     rows.append((s, ws(g.get("name")) or s, bool(_lab(lab) or self.eu(s)), set(class_key(c).split())))
             self._peers = rows
@@ -3510,6 +3524,13 @@ function store(key,res){                 // refresh the copy wherever it lives; 
 function fresh(hit){
   if(!hit||(hit.headers.get('content-type')||'').indexOf('text/html')<0)return Promise.resolve(hit);
   return hit.clone().text().then(function(t){
+    // Older saved monographs may contain withdrawn dosing in their HTML.
+    if(/delegated to Claude/i.test(t)&&t.includes('id="kidney-dosing"')){
+      return new Response('<!doctype html><html lang="en"><meta name="viewport" content="width=device-width,initial-scale=1">'+
+        '<title>Refresh required</title><main style="font:18px/1.55 system-ui;max-width:34em;margin:10vh auto;padding:20px">'+
+        '<h1>Refresh this monograph</h1><p>The saved version contains kidney dosing withheld pending clinician review. Reconnect and reload to get the current entry.</p>'+
+        '<a href="/drugs/">Drug index</a></main></html>',{headers:{'Content-Type':'text/html; charset=utf-8'}});
+    }
     var u=t.replace(/\/drugs\/drugdb\.[0-9a-f]{6,}\.css/g,SHELL_URLS[0]).replace(/\/drugs\/drugdb\.[0-9a-f]{6,}\.js/g,SHELL_URLS[1])
            .replace(/,\s*viewport-fit=cover/g,'')
            .replace(/"(\/drugs\/[a-z\/-]+\.json)(\?v=[0-9]+)?"/g,function(x,p){return DMAP[p]?'"'+DMAP[p]+'"':x;});
@@ -3848,7 +3869,7 @@ RENAL_KW = re.compile(r"renal|kidney|creatinine clearance|\bCrCl\b|\beGFR\b|\bGF
 
 def renal_approved(renal) -> bool:
     return (isinstance(renal, dict) and ws(renal.get("review_status")).lower() == "approved"
-            and not FORM.pending_glargine_review(renal))
+            and not FORM.pending_kidney_review(renal))
 
 
 def label_renal_excerpt(label) -> tuple[str, str]:
@@ -4054,7 +4075,34 @@ RANGE_CSS = ("<style id=\"dd-retail-css\">.dd-retail{margin:6px 0 18px;padding:1
 RANGE_ICON = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h4l3-8 4 16 3-8h4"/></svg>'
 
 
-COMBO_CLASS = "Calcium channel blocker + angiotensin receptor blocker"
+COMPONENT_CLASSES = {
+    "amlodipine": "Calcium channel blocker", "valsartan": "angiotensin receptor blocker",
+    "losartan": "angiotensin receptor blocker", "olmesartan": "angiotensin receptor blocker",
+    "irbesartan": "angiotensin receptor blocker", "telmisartan": "angiotensin receptor blocker",
+    "hydrochlorothiazide": "thiazide diuretic", "chlorthalidone": "thiazide-like diuretic",
+    "indapamide": "thiazide-like diuretic", "perindopril": "ACE inhibitor",
+    "bisoprolol": "beta blocker", "nebivolol": "beta blocker",
+    "atorvastatin": "statin", "rosuvastatin": "statin",
+}
+
+
+def combination_class(slug, fallback):
+    parts = slug.split("-")
+    if len(parts)>1 and parts[0]=="amlodipine" and all(x in COMPONENT_CLASSES for x in parts):
+        return " + ".join(COMPONENT_CLASSES[x] for x in parts)
+    return fallback
+
+
+# Display scope only. Do not derive route or concentration from dosing prose.
+REFERENCE_SCOPE = {
+    "insulin-glargine": "Lantus U-100 only. No matching U-300 reference for Toujeo or Lantus XR.",
+    "vancomycin": "Systemic rows apply to IV dosing. Check the route before using the table.",
+}
+
+
+def regimen_context(indication):
+    return ws(indication).lower() in {"administration", "formulation", "crcl 50 ml/min or less"}
+
 
 
 def retail_rows(ctx, slug):
@@ -4779,7 +4827,10 @@ def render_kidney_section(label, renal, intl=None, eu=None) -> str:
     else:
         out.append('<p class="dd-note">No kidney-specific excerpt from a matched US label is displayed here. '
                    'Check the Philippine package insert in the products table.</p>')
-    out.append('<p class="dd-kidney-pending">Kidney-specific guidance from renalcarematters.com: in preparation.</p>')
+    if FORM.pending_kidney_review(renal):
+        out.append('<p class="dd-kidney-pending">Kidney dosing is withheld pending clinician review.</p>')
+    else:
+        out.append('<p class="dd-kidney-pending">Kidney-specific guidance from renalcarematters.com: in preparation.</p>')
     return "\n".join(out) + "\n</section>\n"
 
 
@@ -5040,7 +5091,7 @@ def index_entry(slug: str, g: dict, ctx: Ctx, label=None, renal=None) -> tuple[d
     pnf = ctx.pnf.get(slug) if isinstance(ctx.pnf.get(slug), dict) else {}
     forms = sorted({form_group(f) for f, _, _ in available_forms(products)} - {""})
     inds = [re.sub(r"\s+", " ", x)[:90] for x in indication_items(label)] if label else []
-    e = {"s": slug, "n": name, "c": COMBO_CLASS if slug == "amlodipine-valsartan" else class_group(uc, ph)}
+    e = {"s": slug, "n": name, "c": combination_class(slug, class_group(uc, ph))}
     al = ctx.aliases.get(slug)
     if al:   # variant spelling: search results and A-Z rows point to the main molecule
         e["m"] = al["main"]
@@ -5532,7 +5583,9 @@ def medication_review_data(ctx, entries, destinations):
         count += sum(len(ctx.by_slug.get(v, [])) for v in ctx.variants_of.get(slug, []) if ctx.aliases[v]["high"])
         record = {"products": count, "sections": destinations.get(slug, [])}
         kidney, summary = ctx.renal(slug), ctx.summary(slug)
-        if FORM.pending_glargine_review(kidney):
+        if slug in REFERENCE_SCOPE:
+            record["scopeNote"] = REFERENCE_SCOPE[slug]
+        if FORM.pending_kidney_review(kidney):
             record["pendingReview"] = True
         if renal_approved(kidney):
             record["kidney"] = {
@@ -5540,11 +5593,12 @@ def medication_review_data(ctx, entries, destinations):
                 "summary": ws(kidney.get("summary")),
                 "basis": ws(kidney.get("kidney_function_basis")),
                 "settings": [k for k in ("hd", "pd", "crrt", "pirrt") if _kval(kidney.get(k))[0]],
+                "levels": {k: _kval(kidney.get(k))[2] for k in ("hd", "pd", "crrt", "pirrt") if _kval(kidney.get(k))[0]},
                 "noData": [k for k in ("hd", "pd", "crrt", "pirrt") if _kval(kidney.get(k))[2] == "nodata"],
             }
         if summary_approved(summary):
             record["indications"] = [ws(d["indication"]) for d in summary.get("usual_adult_dose") or []
-                                     if isinstance(d, dict) and ws(d.get("indication"))]
+                                     if isinstance(d, dict) and ws(d.get("indication")) and not regimen_context(d["indication"])]
         for row in retail_rows(ctx, slug):
             if isinstance(row, dict) and isinstance(row.get("low"), (int, float)):
                 low, high = row["low"], row["high"]
@@ -5558,8 +5612,8 @@ def clinical_metadata(summ, renal, lab, entry=None):
     """Only approved editorial data may set review badges or supply mapped citations."""
     meta = {}
     if entry:
-        if entry.get("s") == "insulin-glargine":
-            meta["scopeNote"] = "Lantus U-100 only. No matching U-300 reference for Toujeo or Lantus XR."
+        if entry.get("s") in REFERENCE_SCOPE:
+            meta["scopeNote"] = REFERENCE_SCOPE[entry["s"]]
         meta["className"] = entry.get("c", "")
         meta["forms"] = entry.get("f", [])
     for key, record, approved in (("summary", summ, summary_approved(summ)),
@@ -5573,7 +5627,9 @@ def clinical_metadata(summ, renal, lab, entry=None):
         mapping = record.get("source_map") or {}
         # Keep kidney modalities distinct. A missing mapping goes to the full references.
         if key == "kidney":
-            meta[key]["noData"] = [k for k in ("hd", "pd", "crrt", "pirrt") if _kval(record.get(k))[2] == "nodata"]
+            gaps = [k for k in ("hd", "pd", "crrt", "pirrt") if _kval(record.get(k))[2] == "nodata"]
+            if gaps:
+                meta[key]["noData"] = gaps
             for field in ("bands", "hd", "pd", "crrt", "pirrt"):
                 ids = mapping.get(field)
                 if isinstance(ids, list):
@@ -5606,7 +5662,7 @@ def page_for(slug: str, g: dict, ctx: Ctx) -> tuple[str, dict, dict]:
     brands_ranked = brand_list(products, name, ranked=True)
     uc = us_classes(label)
     ph = ph_categories(products, g)
-    cat = COMBO_CLASS if slug == "amlodipine-valsartan" else class_group(uc, ph)
+    cat = combination_class(slug, class_group(uc, ph))
     ingredients = [ws(i) for i in (g.get("ingredients") or []) if ws(i)]
     entry, extra = index_entry(slug, g, ctx, label, renal)
     eu = ctx.eu(slug) if not lab else None     # EU SmPC (EMA): only for generics with no US label
@@ -5728,11 +5784,18 @@ def page_for(slug: str, g: dict, ctx: Ctx) -> tuple[str, dict, dict]:
     # 3. Dosing: Adult
     adult = ""
     dose = [d for d in (summ.get("usual_adult_dose") if summ_ok else []) or [] if isinstance(d, dict)]
+    context = [d for d in dose if regimen_context(d.get("indication"))]
+    dose = [d for d in dose if d not in context]
     if dose:
         adult = ('<ul class="dd-uselist">' + "".join(
             f'<li>{"<strong>" + esc(d.get("indication")) + ":</strong> " if ws(d.get("indication")) else ""}{esc(d.get("dose"))}</li>'
             for d in dose) + f"</ul>{OURS_CHIP}"
                  + (f'<p class="dd-note">{esc(summ["dose_note"])}</p>' if ws(summ.get("dose_note")) else ""))
+    if context:
+        adult += '<div class="dd-dose-context">' + "".join(
+            f'<p><strong>{esc(d.get("indication"))}</strong> {esc(d.get("dose"))}</p>' for d in context) + '</div>'
+    if slug == "tacrolimus" and dose:
+        adult += '<p class="dd-note">For heart or lung transplant, consult the product label. No reviewed regimen is shown here for those indications.</p>'
     adult += label_split(label, ("dosage_and_administration",), "2", "Dosage and administration (US label)" + scope_suffix,
                          aid="label-dosage-and-administration")
     adult += eu_r.section(eu, "4.2")

@@ -1171,6 +1171,12 @@ function update(){if(!IX)return;sync();paintSel();
   var kh=[];
   var dup={};checked.forEach(function(s){(IX.g[s].m||[]).forEach(function(m){(dup[m]=dup[m]||[]).push(s);});});
   Object.keys(dup).forEach(function(m){if(dup[m].length>1)kh.push('<li><strong>Same ingredient in '+dup[m].length+' products:</strong> '+esc(m.replace(/-/g,' '))+' ('+dup[m].map(function(s){return esc(nm(s));}).join(', ')+'). Check the total daily dose.</li>');});
+  var therapy=sharedTherapyClasses(IX,checked);
+  if(therapy.length)h+='<section class="dd-ix-card"><h2>Duplicate therapy review</h2><ul>';
+  therapy.forEach(function(row){
+    h+=('<li><strong>Shared class · '+esc(row.label)+'</strong> '+row.ids.map(function(s){return esc(nm(s));}).join(', ')+'. '+esc(row.note)+'</li>');
+  });
+  if(therapy.length)h+='</ul></section>';
   var nxs=checked.filter(function(s){return IX.nx[s];});
   if(nxs.length>1)kh.push('<li><strong>'+nxs.length+' medicines with a kidney injury warning:</strong> '+nxs.map(function(s){return '<a href="'+encodeURIComponent(s)+'.html#kidney-injury">'+esc(nm(s))+'</a> <span class="dd-sub">('+IX.nx[s].map(function(m){return esc(IX.nxl[m]||m);}).join(', ')+')</span>';}).join('; ')+'. Their US labels advise care with other kidney toxins; monitor serum creatinine.</li>');
   function inCls(s,k){return (IX.g[s].c||[]).indexOf(k)>=0;}
@@ -1248,7 +1254,8 @@ try{var s=location.search,L=localStorage,S=sessionStorage;
   if(/[?&]nav=0(&|$)/.test(s)){L.removeItem(K);S.setItem(K,'0');}
   else if(/[?&]nav=1(&|$)/.test(s))S.setItem(K,'1');
   on=S.getItem(K)!=='0'&&(DNAV_DEFAULT===1||L.getItem(K)==='1'||S.getItem(K)==='1');}catch(e){on=DNAV_DEFAULT===1;}
-if(!on||de.classList.contains('drug-v2')||!('IntersectionObserver' in window))return;
+var stickyDrug=de.classList.contains('dosis-reference')&&document.body.classList.contains('dd-mono')&&!location.pathname.includes('/supplements/');
+if(!on||(!stickyDrug&&de.classList.contains('drug-v2'))||!('IntersectionObserver' in window))return;
 var path=location.pathname,mono=document.body.classList.contains('dd-mono'),kind=null;
 if(/^\/drugs\/category\/(?!index(\.html)?$)[a-z0-9-]+(\.html)?$/.test(path))kind='class';
 else if(mono&&/^\/drugs\/supplements\/(?!index(\.html)?$)[^/]+$/.test(path))kind='supp';
@@ -1294,10 +1301,17 @@ var TOP=topPx();
 /* show once the title has scrolled under the header; stay while the search is in use */
 var past=false,pinned=false,shown=false,azDone=false;
 function phone(){return window.matchMedia('(max-width: 640px)').matches;}
-function paint(){var v=past||pinned;if(v===shown)return;shown=v;de.classList.toggle('dn-show',v);if(v)loadAZ();}
+function paint(){var v=stickyDrug||past||pinned;if(v===shown)return;shown=v;de.classList.toggle('dn-show',v);if(v)loadAZ();}
 var io=null;
 function watchTitle(){if(io)io.disconnect();io=new IntersectionObserver(function(es){var e=es[es.length-1];
   past=!e.isIntersecting&&e.boundingClientRect.top<TOP+1;paint();},{rootMargin:'-'+TOP+'px 0px 0px 0px'});io.observe(h1);}
+if(stickyDrug){
+  bar.classList.add('dn-sticky');
+  q.placeholder='Search medicines';
+  $('.dn-x').setAttribute('aria-label','Clear search');
+  document.querySelector('section.hero').before(bar);
+  paint();
+}
 watchTitle();
 var rz=null;window.addEventListener('resize',function(){clearTimeout(rz);rz=setTimeout(function(){var t=topPx();if(t!==TOP){TOP=t;watchTitle();watchSections();}},200);},{passive:true});
 
@@ -1379,7 +1393,7 @@ bar.addEventListener('focusout',function(e){if(e.relatedTarget&&bar.contains(e.r
   setTimeout(function(){if(bar.contains(document.activeElement))return;close();if(!bar.classList.contains('dn-open')){pinned=false;paint();}},0);});
 /* phone: the search icon expands the field over the row */
 function openSearch(){bar.classList.add('dn-open');sbtn.setAttribute('aria-expanded','true');pinned=true;paint();q.focus();}
-function closeSearch(focusBtn){bar.classList.remove('dn-open');sbtn.setAttribute('aria-expanded','false');close();pinned=false;paint();if(focusBtn&&phone())sbtn.focus();}
+function closeSearch(focusBtn){bar.classList.remove('dn-open');sbtn.setAttribute('aria-expanded','false');close();pinned=false;paint();if(focusBtn&&phone())(stickyDrug?q:sbtn).focus();}
 sbtn.addEventListener('click',openSearch);
 $('.dn-x').addEventListener('click',function(){q.value='';closeSearch(true);});
 document.addEventListener('pointerdown',function(e){if(bar.classList.contains('dn-open')&&!bar.contains(e.target))closeSearch(false);});
@@ -1389,6 +1403,18 @@ document.addEventListener('keydown',function(e){if(e.key!=='/'||e.ctrlKey||e.met
   if(phone())openSearch();else{pinned=true;paint();q.focus();}});
 })();
 
+/* Use the same ingredient-derived interaction classes for both review surfaces. */
+function sharedTherapyClasses(ix, selected) {
+  const result=[];
+  for(const key of ['ace','arb','ccb','thiazide','loop','betablocker','oralanticoag','statin']){
+    const ids=selected.filter(s=>ix.g[s]?.c?.includes(key)&&!ix.g[s].loc);
+    if(ids.length<2)continue;
+    result.push({ids,label:ix.cls[key],note:key==='oralanticoag'?
+      'Check for intentional switching and verify the transition plan against both labels. Review bleeding risk.':
+      'Confirm that overlapping therapy is intentional.'});
+  }
+  return result;
+}
 /* Shared by the reference, checker and scheduler. Only generic IDs cross pages. */
 var dosisWorkspace = (function () {
   'use strict';
@@ -1457,21 +1483,25 @@ var dosisWorkspace = (function () {
     '<a target="_blank" rel="noopener" href="/guides/calc-cockcroft-gault">CrCl · Cockcroft–Gault ↗</a>'+
     '<a target="_blank" rel="noopener" href="/guides/calc-egfr-ckd-epi">eGFR · CKD-EPI ↗</a></div>';
   function modality(k,m){
-    return settings[m]+(!Array.isArray(k.noData)?' · Status unverified':k.noData.includes(m)?' · NO DATA':'');
+    const labels={none:'No change',adjust:'Adjust / caution',avoid:'Avoid',nodata:'NO DATA'};
+    const level=k.levels?.[m];
+    const text=k.noData?.includes(m)?'NO DATA':Object.hasOwn(labels,level)?labels[level]:'Status unverified';
+    return settings[m]+' · '+text;
   }
   function kidneyPrint(s){
     if(!data.review)return 'Kidney data unavailable. Verify each modality in the monograph.';
     const k=record(s).kidney;
-    if(!k)return 'No clinician-reviewed kidney guidance available. Check the product label.';
-    return (s==='vancomycin'?'Systemic rows apply to IV dosing. ':'')+
-      (k.settings.map(m=>modality(k,m)+(k.noData?.includes(m)||!k.noData?'':' · See monograph')).join(' / ')||
+    const scope=record(s).scopeNote?record(s).scopeNote+' ':'';
+    if(!k)return scope+'No clinician-reviewed kidney guidance available. Check the product label.';
+    return scope+
+      (k.settings.map(m=>modality(k,m)).join(' / ')||
         'No modality-specific rows. Check the product label.');
   }
   function renal(s){
     const k=record(s).kidney;
-    return (s==='vancomycin'?'<p>Systemic rows apply to IV dosing. Check the route before using the table.</p>':'')+
-      (s==='insulin-glargine'?'<p>Lantus U-100 reference only. No matching U-300 label.</p>':'')+
-      (k?'<small>RCM kidney guidance'+(k.date?' · Reviewed '+esc(k.date):'')+'</small>'+
+    return (record(s).scopeNote?'<p>'+esc(record(s).scopeNote)+'</p>':'')+
+      (record(s).pendingReview?'<p>Kidney dosing withheld pending clinician review.</p>':
+       k?'<small>RCM kidney guidance'+(k.date?' · Reviewed '+esc(k.date):'')+'</small>'+
       (k.basis?'<p><b>Measure</b> · '+cite(s,k.basis)+'</p>':'')+
       (k.summary?'<details><summary>Reviewed summary</summary><p>'+cite(s,k.summary)+'</p></details>':''):'<p>Reviewed kidney summary unavailable. Check the product label.</p>')+
       '<div class="ml-links">'+link(s,'kidney-dosing','Kidney dosing')+
@@ -1492,7 +1522,13 @@ var dosisWorkspace = (function () {
     });
     const rows=(map,label)=>Array.from(map).filter(([,set])=>set.size>1).map(([x,set])=>
       '<p><b>'+label+' · '+esc(x)+'</b><br>'+Array.from(set).map(s=>esc(name(s))).join(' · ')+'</p>').join('');
-    const hits=rows(ingredients,'Shared ingredient')+rows(classes,'Same listed class');
+    const shared=sharedTherapyClasses(data.ix,ids);
+    const alerts=shared.map(row=>'<p><b>Shared class · '+esc(row.label)+'</b><br>'+
+      row.ids.map(s=>esc(name(s))).join(' · ')+'<br>'+esc(row.note)+'</p>').join('');
+    for(const [label,set] of classes){
+      if(shared.some(r=>Array.from(set).every(s=>r.ids.includes(s))))classes.delete(label);
+    }
+    const hits=rows(ingredients,'Shared ingredient')+alerts+rows(classes,'Same listed class');
     return '<section class="'+(hits||missing.length?'ml-alert':'ml-quiet')+'"><h3>Duplicate therapy review</h3>'+
       (hits||'<p>No exact ingredient or class matches in the available records.</p>')+
       (missing.length?'<p>Ingredient mapping unavailable for '+esc(missing.join(', '))+'.</p>':'')+

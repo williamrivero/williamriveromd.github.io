@@ -24,6 +24,16 @@ def check(browser, base, width):
 
     page.route("**/*", route)
     page.goto(base + "/drugs/")
+    def sticky_search(selector):
+        page.evaluate("window.scrollTo({top:2400,behavior:'instant'})")
+        page.wait_for_function("scrollY>1000")
+        field = page.locator(selector)
+        expect(field).to_be_in_viewport()
+        box = field.bounding_box()
+        header = page.locator("header.site-header").bounding_box()
+        assert header["height"] <= box["y"] <= header["height"] + 18, box
+        return field
+
     search = page.locator("#dd-sq")
     first = page.locator("#dd-results li").first
     expect(page.locator(".dv-layout")).to_be_visible()
@@ -32,6 +42,7 @@ def check(browser, base, width):
         page.locator("#dv-cats").click()
         expect(page.locator("#dv-side")).to_be_visible()
         page.keyboard.press("Escape")
+    sticky_search("#dd-sq")
     for query, expected in [
         ("Meformin", "Metformin"), ("apixabn", "Possible spelling"),
         ("metformin", "Metformin"), ("Eliqusi", "Possible spelling"), ("Eliquis", "brand: Eliquis")
@@ -40,10 +51,20 @@ def check(browser, base, width):
         expect(first).to_contain_text(expected)
         expect(first.locator("a").first).to_have_attribute("href", re.compile(
             ("metformin" if "formin" in query else "apixaban") + r"(\.html)?$"))
+    expect(first).to_be_in_viewport()
+    assert first.bounding_box()["y"] >= search.bounding_box()["y"] + search.bounding_box()["height"]
     search.press("ArrowDown")
     search.press("Enter")
     expect(page.locator("h1")).to_have_text("Apixaban")
     assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
+    field = sticky_search("#dn-q")
+    field.fill("metformin")
+    option = page.locator("#dn-res li").first
+    expect(option).to_contain_text("Metformin")
+    expect(option).to_be_in_viewport()
+    assert option.bounding_box()["y"] >= field.bounding_box()["y"] + field.bounding_box()["height"]
+    field.press("Escape")
+    expect(option).not_to_be_visible()
     expect(page.locator("#boxed-warning")).to_be_visible()
     expect(page.locator(".dc-overview")).to_be_visible()
     expect(page.locator(".dc-regimens > li")).to_have_count(4)

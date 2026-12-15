@@ -1,3 +1,15 @@
+/* Use the same ingredient-derived interaction classes for both review surfaces. */
+function sharedTherapyClasses(ix, selected) {
+  const result=[];
+  for(const key of ['ace','arb','ccb','thiazide','loop','betablocker','oralanticoag','statin']){
+    const ids=selected.filter(s=>ix.g[s]?.c?.includes(key)&&!ix.g[s].loc);
+    if(ids.length<2)continue;
+    result.push({ids,label:ix.cls[key],note:key==='oralanticoag'?
+      'Check for intentional switching and verify the transition plan against both labels. Review bleeding risk.':
+      'Confirm that overlapping therapy is intentional.'});
+  }
+  return result;
+}
 /* Shared by the reference, checker and scheduler. Only generic IDs cross pages. */
 var dosisWorkspace = (function () {
   'use strict';
@@ -66,21 +78,25 @@ var dosisWorkspace = (function () {
     '<a target="_blank" rel="noopener" href="/guides/calc-cockcroft-gault">CrCl · Cockcroft–Gault ↗</a>'+
     '<a target="_blank" rel="noopener" href="/guides/calc-egfr-ckd-epi">eGFR · CKD-EPI ↗</a></div>';
   function modality(k,m){
-    return settings[m]+(!Array.isArray(k.noData)?' · Status unverified':k.noData.includes(m)?' · NO DATA':'');
+    const labels={none:'No change',adjust:'Adjust / caution',avoid:'Avoid',nodata:'NO DATA'};
+    const level=k.levels?.[m];
+    const text=k.noData?.includes(m)?'NO DATA':Object.hasOwn(labels,level)?labels[level]:'Status unverified';
+    return settings[m]+' · '+text;
   }
   function kidneyPrint(s){
     if(!data.review)return 'Kidney data unavailable. Verify each modality in the monograph.';
     const k=record(s).kidney;
-    if(!k)return 'No clinician-reviewed kidney guidance available. Check the product label.';
-    return (s==='vancomycin'?'Systemic rows apply to IV dosing. ':'')+
-      (k.settings.map(m=>modality(k,m)+(k.noData?.includes(m)||!k.noData?'':' · See monograph')).join(' / ')||
+    const scope=record(s).scopeNote?record(s).scopeNote+' ':'';
+    if(!k)return scope+'No clinician-reviewed kidney guidance available. Check the product label.';
+    return scope+
+      (k.settings.map(m=>modality(k,m)).join(' / ')||
         'No modality-specific rows. Check the product label.');
   }
   function renal(s){
     const k=record(s).kidney;
-    return (s==='vancomycin'?'<p>Systemic rows apply to IV dosing. Check the route before using the table.</p>':'')+
-      (s==='insulin-glargine'?'<p>Lantus U-100 reference only. No matching U-300 label.</p>':'')+
-      (k?'<small>RCM kidney guidance'+(k.date?' · Reviewed '+esc(k.date):'')+'</small>'+
+    return (record(s).scopeNote?'<p>'+esc(record(s).scopeNote)+'</p>':'')+
+      (record(s).pendingReview?'<p>Kidney dosing withheld pending clinician review.</p>':
+       k?'<small>RCM kidney guidance'+(k.date?' · Reviewed '+esc(k.date):'')+'</small>'+
       (k.basis?'<p><b>Measure</b> · '+cite(s,k.basis)+'</p>':'')+
       (k.summary?'<details><summary>Reviewed summary</summary><p>'+cite(s,k.summary)+'</p></details>':''):'<p>Reviewed kidney summary unavailable. Check the product label.</p>')+
       '<div class="ml-links">'+link(s,'kidney-dosing','Kidney dosing')+
@@ -101,7 +117,13 @@ var dosisWorkspace = (function () {
     });
     const rows=(map,label)=>Array.from(map).filter(([,set])=>set.size>1).map(([x,set])=>
       '<p><b>'+label+' · '+esc(x)+'</b><br>'+Array.from(set).map(s=>esc(name(s))).join(' · ')+'</p>').join('');
-    const hits=rows(ingredients,'Shared ingredient')+rows(classes,'Same listed class');
+    const shared=sharedTherapyClasses(data.ix,ids);
+    const alerts=shared.map(row=>'<p><b>Shared class · '+esc(row.label)+'</b><br>'+
+      row.ids.map(s=>esc(name(s))).join(' · ')+'<br>'+esc(row.note)+'</p>').join('');
+    for(const [label,set] of classes){
+      if(shared.some(r=>Array.from(set).every(s=>r.ids.includes(s))))classes.delete(label);
+    }
+    const hits=rows(ingredients,'Shared ingredient')+alerts+rows(classes,'Same listed class');
     return '<section class="'+(hits||missing.length?'ml-alert':'ml-quiet')+'"><h3>Duplicate therapy review</h3>'+
       (hits||'<p>No exact ingredient or class matches in the available records.</p>')+
       (missing.length?'<p>Ingredient mapping unavailable for '+esc(missing.join(', '))+'.</p>':'')+

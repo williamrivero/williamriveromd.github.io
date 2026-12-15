@@ -595,3 +595,29 @@ html.drug-v2 .dd-retail td:last-child,
 html.drug-v2 .dd-retail td .dd-sub { opacity: 1; }
 html.drug-v2 .dd-retail td .dd-sub { color: inherit; }
 html.drug-v2 main [tabindex="0"]:focus-visible { outline: 3px solid currentColor; outline-offset: -3px; }
+
+/* Persistent reference search shares the site header's lower edge. */
+@media screen{
+ html.drug-v2 .dv-search-dock{position:sticky;top:56px;z-index:181;padding:7px var(--rc-edge,20px);border-bottom:1px solid var(--dv-line);background:var(--dv-card)}
+ html.drug-v2 .dv-search-dock .dv-search{margin:0 auto;max-width:920px}
+ html.drug-v2 .dv-search-dock .dv-search #dd-sq{height:44px!important;border-radius:12px!important}
+ html.drug-v2 .dv-search-dock .dv-clear{top:50%}
+ html.drug-v2 #dd-index :is(#dd-results,#dd-sinfo,#dv-tb,.dd-letter,[id^="dd-l"],[role=option]){scroll-margin-top:128px}
+ html.drug-v2 .dn-sticky.dn-bar{background:var(--dv-card);border-bottom:1px solid var(--dv-line);overflow:visible}
+ html.drug-v2 .dn-sticky .dn-search{min-width:0}
+ html.drug-v2 .dn-sticky .dn-q{min-width:0;width:100%}
+ html.drug-v2 .dn-sticky+.hero{margin-top:var(--dn-h)}
+ html.drug-v2 .dn-sticky .dn-pop{max-height:min(52dvh,420px);overflow:auto}
+ html.drug-v2 body.dd-mono .dv-secbtn{top:calc(var(--dn-top,56px) + var(--dn-h))}
+ html.drug-v2 body.dd-mono main :is([id],.dd-sec,.dd-kcell,.dc-regimens li){scroll-margin-top:calc(var(--dn-top,56px) + var(--dn-h) + 56px)}
+}
+@media screen and (min-width:1024px){
+ html.drug-v2 .dv-side,html.drug-v2 body.dd-mono .dd-toc{top:128px;max-height:calc(100dvh - 142px)}
+}
+@media screen and (max-width:640px){
+ html.drug-v2 .dn-sticky .dn-search{display:flex;position:relative;inset:auto;flex:1;margin:0;padding:0;gap:2px}
+ html.drug-v2 .dn-sticky :is(.dn-sbtn,.dn-cur,.dn-az){display:none}
+ html.drug-v2 .dn-sticky .dn-x{display:none}
+ html.drug-v2 .dn-sticky .dn-search:has(input:not(:placeholder-shown)) .dn-x{display:inline-flex}
+ html.drug-v2 .dv-search-dock{padding:5px 12px}
+}

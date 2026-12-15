@@ -143,12 +143,29 @@
       '<a class="dv-chip" href="/drugs/supplements/">' + ICON.leaf + 'Food supplements</a>' +
       (cta ? '<a class="dv-chip dv-primary" href="#dd-app" id="dv-app">' + ICON.phone + 'Get Dosis</a>' : '');
     sw.insertAdjacentElement('afterend', chips);
+    var dock=el('div',{'class':'dv-search-dock no-print',role:'search'});
+    dock.appendChild(sw);
+    hero.before(dock);
+    var header=qs('header.site-header');
+    function alignSearch(){
+      dock.style.top=(header?Math.ceil(header.getBoundingClientRect().height):0)+'px';
+    }
+    alignSearch();
+    if(header && window.ResizeObserver)new ResizeObserver(alignSearch).observe(header);
+    var seeking=false;
+    sq.addEventListener('input',function(){seeking=!!sq.value.trim();});
+    new MutationObserver(function(){
+      if(!seeking || document.activeElement!==sq)return;
+      seeking=false;
+      var target=res.children.length?res:info;
+      if(target)target.scrollIntoView({block:'start',behavior:'instant'});
+    }).observe(res,{childList:true});
     if ($('dosis-learn')) {
       var learn = el('a', {'class':'dv-chip', href:'#dosis-learn'}, 'Discover Dosis');
       learn.onclick = function () { $('dosis-learn').open = true; };
       chips.appendChild(learn);
     }
-    sq.placeholder = 'Generic, brand, class or registration';
+    sq.placeholder = 'Search medicines';
     sq.setAttribute('aria-keyshortcuts', '/ Meta+k Control+k');
     var dvApp = $('dv-app');
     if (dvApp && cta) {   // same panel as the original install button (the Dosis left drawer)
@@ -585,6 +602,8 @@
         preview.replaceChildren();
         var dose=item.cloneNode(true);dose.removeAttribute('id');
         var box=el('ul',{'class':'dd-uselist'});box.appendChild(dose);preview.appendChild(box);
+        var context=qs(':scope > .dd-dose-context',adult);
+        if(context)preview.appendChild(context.cloneNode(true));
         var note=qs(':scope > p.dd-note',adult);
         if(note)preview.appendChild(note.cloneNode(true));
         preview.appendChild(jump(item.id,'Full dosing context'));
