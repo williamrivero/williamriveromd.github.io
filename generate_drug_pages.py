@@ -3019,6 +3019,7 @@ class Ctx:
         self.price_meta, self.prices = unwrap(load_json(data_dir / "prices.json", {}))
         self.retail_meta, self.retail = unwrap(load_json(data_dir / "prices-retail.json", {}))
         self.cap_meta, self.caps = unwrap(load_json(data_dir / "price-caps.json", {}))   # MRP/MWP list (Dec 13 2026)
+        self.range_meta, self.ranges = unwrap(load_json(data_dir / "prices-retail-ranges.json", {}))   # online listing ranges (Dec 15 2026)
         ph = load_json(data_dir / "pharmacies.json", []) or []
         ph = ph if isinstance(ph, list) else ph.get("pharmacies", [])
         self.pharmacies = []
@@ -3935,6 +3936,67 @@ def price_cap_html(caps: list) -> str:
             'or the FDA. Source: ' + _linkify_source(src) + (f', as of {esc(when)}' if when else '') + '.</p></div>')
 
 
+RANGE_CSS = ("<style id=\"dd-retail-css\">.dd-retail{margin:6px 0 18px;padding:14px 16px 12px;border:1px solid rgba(15,118,110,.3);"
+             "border-left:5px solid #0f766e;border-radius:12px;background:rgba(15,118,110,.05)}.dd-retail-h{display:flex;align-items:center;"
+             "gap:10px;flex-wrap:wrap;margin:0 0 6px}.dd-retail-badge{display:inline-flex;align-items:center;gap:6px;padding:4px 10px;"
+             "border-radius:999px;background:#0f766e;color:#fff;font:800 12.5px/1.2 'Inter',sans-serif;letter-spacing:.04em;text-transform:uppercase}"
+             ".dd-retail-badge svg{width:14px;height:14px;fill:none;stroke:#fff;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}"
+             ".dd-retail-h strong{font:800 15.5px/1.3 'Inter',sans-serif;color:#115e59}.dd-retail p{margin:0 0 8px;font-size:14.5px;line-height:1.5}"
+             ".dd-retail .table-wrap{margin:6px 0 8px}.dd-retail td.dd-rr{font-weight:700;white-space:nowrap}.dd-retail .dd-one{display:table;"
+             "margin-top:4px;padding:1px 7px;border-radius:999px;font:700 11.5px/1.5 'Inter',sans-serif;background:#fef3c7;color:#92400e;"
+             "border:1px solid #f59e0b55;white-space:nowrap}.dd-retail .dd-sub{display:block;font-weight:400;font-size:12.5px;opacity:.8}"
+             "html[data-theme~=\"dark\"] .dd-retail{background:rgba(45,212,191,.07);border-color:rgba(45,212,191,.3);border-left-color:#2dd4bf}"
+             "html[data-theme~=\"dark\"] .dd-retail-h strong{color:#5eead4}html[data-theme~=\"dark\"] .dd-retail-badge{background:#115e59}"
+             "html[data-theme~=\"dark\"] .dd-retail .dd-one{background:#422006;color:#fcd34d;border-color:#f59e0b66}"
+             "@media (max-width:640px){.dd-retail table,.dd-retail tbody,.dd-retail tr,.dd-retail td{display:block!important;width:auto!important;"
+             "min-width:0!important}.dd-retail thead{display:none}.dd-retail .table-wrap{overflow:visible}.dd-retail tr{padding:10px 14px!important;"
+             "border-bottom:1px solid rgba(15,118,110,.18)}.dd-retail tr:last-child{border-bottom:0}.dd-retail td{padding:1px 0!important;"
+             "border:0!important;background:none!important}.dd-retail td:first-child{font-weight:800}.dd-retail td.dd-rr .dd-sub{display:inline;"
+             "margin-left:6px}.dd-retail td:last-child{font-size:13.5px;opacity:.85}.dd-retail td:last-child .dd-sub{display:inline;margin-left:4px}"
+             ".dd-retail td:last-child .dd-sub:before{content:\"\\00b7  \"}}</style>")
+RANGE_ICON = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h4l3-8 4 16 3-8h4"/></svg>'
+
+
+def _range_prep(r: dict) -> str:
+    st = re.sub(r"(\d)(mg|mcg|g|iu|ml|units?)\b", r"\1 \2", ws(r.get("strength")), flags=re.I).replace("iu", "IU").replace("/", " / ")
+    return f"{st} {ws(r.get('form'))}".strip()
+
+
+def retail_range_html(rows: list, meta: dict) -> str:
+    """Online drugstore listing range per unit (Southstar, TGP, MedExpress; Dec 15 2026, Dr. Rivero). Not a legal price."""
+    def key(r):
+        m = re.match(r"([\d.]+)", ws(r.get("strength")))
+        return (ws(r.get("form")), float(m.group(1)) if m else 0.0)
+    trs, counts = [], {}
+    for r in sorted(rows, key=key):
+        lo, hi, n = r["low"], r["high"], int(r.get("listings") or 0)
+        phs = r.get("pharmacies") or []
+        for ph, c in (r.get("per_pharmacy") or {}).items():
+            counts[ph] = counts.get(ph, 0) + int(c)
+        rng = peso(lo) if lo == hi else f"{peso(lo)} – {peso(hi)}"
+        med = f'<span class="dd-sub">Median {esc(peso(r["median"]))}</span>' if isinstance(r.get("median"), (int, float)) and n >= 3 else ""
+        ll = "listing" if n == 1 else "listings"
+        if len(phs) > 1:
+            cnt = f'{n} {ll}<span class="dd-sub">{len(phs)} pharmacies</span>'
+        else:
+            cnt = f'{n} {ll}<span class="dd-one" title="Only one pharmacy lists this; not a market range">1 pharmacy</span>'
+        trs.append(f'<tr><td>{esc(_range_prep(r))}</td><td class="dd-rr">{esc(rng)}{med}</td><td>{cnt}</td></tr>')
+    srcs = (meta or {}).get("sources") or {}
+    src = "; ".join(f'<a href="{esc(safe_url(srcs.get(ph, "")))}" rel="noopener nofollow" target="_blank">{esc(ph)}</a> '
+                    f'({c} listing{"" if c == 1 else "s"})' for ph, c in sorted(counts.items(), key=lambda t: -t[1]))
+    when = us_date_str((meta or {}).get("checked"))
+    return (RANGE_CSS + '<div class="dd-retail"><div class="dd-retail-h"><span class="dd-retail-badge">' + RANGE_ICON
+            + 'Retail listing range</span><strong>What online drugstores list, per unit</strong></div>'
+            '<p>Lowest to highest regular price across brands listed online, per tablet or capsule. Use it to know what to expect, '
+            'not as a legal price: the price cap above, if any, is the legal maximum.</p>'
+            '<div class="table-wrap"><table class="drug-table"><thead><tr><th>Preparation</th><th>Retail listing range (PHP)</th>'
+            f'<th>Seen in</th></tr></thead><tbody>{"".join(trs)}</tbody></table></div>'
+            f'<p class="dd-note">Date checked: {esc(when)}. Sources: {src}. Listing prices change without notice and may differ '
+            'in-store or by branch (TGP: online price, no store selected; MedExpress: one branch). Regular price as listed, before '
+            'the senior citizen or PWD discount. "1 pharmacy" means only one store lists that preparation, so the range spans brands '
+            'at one store. Oral tablets and capsules only.</p></div>')
+
+
 def render_price_block(slug, g, ctx: Ctx, vat: str = "unsure") -> str:
     """vat: the SC/PWD calculator's "VAT-exempt for everyone?" prefill (yes | no | unsure) from the FDA VAT-exempt flag."""
     parts = []
@@ -3980,6 +4042,9 @@ def render_price_block(slug, g, ctx: Ctx, vat: str = "unsure") -> str:
     caps = [e for e in _entries(ctx.caps.get(slug)) if isinstance(e, dict) and isinstance(e.get("mrp"), (int, float))]
     if caps:
         parts.append(price_cap_html(caps))
+    rr = [e for e in _entries(ctx.ranges.get(slug)) if isinstance(e, dict) and isinstance(e.get("low"), (int, float))]
+    if rr:
+        parts.append(retail_range_html(rr, ctx.range_meta))
     # Formulary (PNF / PhilHealth GAMOT)
     pnf = ctx.pnf.get(slug)
     if isinstance(pnf, dict) and (pnf.get("in_pnf") or pnf.get("listed") or pnf.get("philhealth_gamot") is not None):
@@ -4045,7 +4110,7 @@ def render_price_block(slug, g, ctx: Ctx, vat: str = "unsure") -> str:
         parts.append(f'<h3>Check availability</h3><div class="dd-pharm">{"".join(btns)}</div>')
     if not parts:
         return ""
-    has_price = bool(re_all) or any(_dpri_prefill(e) is not None or e.get("price_low") is not None for e in pe) or bool(caps)
+    has_price = bool(re_all) or any(_dpri_prefill(e) is not None or e.get("price_low") is not None for e in pe) or bool(caps) or bool(rr)
     if caps and first is None:   # no shelf or DPRI price: start the SC/PWD calculator at the legal maximum
         first = (ws(caps[0].get("product")), caps[0]["mrp"], "legal maximum retail price", False)
     if has_price:   # every page that shows a price gets the SC/PWD box first (Dec 2 2026, Dr. Rivero)

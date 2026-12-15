@@ -96,6 +96,19 @@ generics (30 generics; basiliximab and naloxone + oxycodone have no page) and wr
 per listed preparation; other strengths and forms are not covered. Booklet copy on Dr. Rivero's Mac:
 `~/Downloads/Research and References/Drug References/Resources/2026-DOH-Drug-Price-Reference-Index.pdf`.
 
+## `prices-retail-ranges.json`: online drugstore listing ranges (Dec 15 2026)
+
+Regular listing prices per tablet or capsule from three online drugstores whose robots.txt and terms do not bar
+automated collection (checked Dec 15 2026): Southstar Drug (Shopify catalog), TGP (online price, no store selected)
+and MedExpress (one branch). Watsons, Healthy Options, Generika and Rose Pharmacy terms bar it, so they are not used.
+Listings were matched to generics by ingredient (combination products never matched as a single drug), grouped by
+strength and form, and per-unit prices computed from the stated pack count. Published: oral tablets and capsules only;
+promo bundles, per-unit prices under PHP 0.50, listings more than 8x from their group median, and groups of one or two
+listings more than 10x apart are left out (pack size unclear). Injectables, topicals, liquids and inhalers are held
+out. `generate_drug_pages.py` shows the "Retail listing range" box (`retail_range_html`) after the price-cap box:
+low-high, median at 3+ listings, listings and pharmacies, "1 pharmacy" chip, date checked. Not a legal price.
+Working files (matcher, combined table, workbook): project files `southstar-prices/`.
+
 ## Documents that need a Philippine connection
 
 | What | URL | Status from GitHub Actions / sandbox |
