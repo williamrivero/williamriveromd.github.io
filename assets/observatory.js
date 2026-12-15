@@ -1561,12 +1561,18 @@
         <button lang="en">English</button><button lang="fil">Filipino</button>
       </div>
       <button class="ob-start" aria-expanded="false" aria-controls="ob-tour"></button>
-      <button class="ob-audio" aria-controls="ob-listen" aria-expanded="false">Listen in English</button>
+      <button class="ob-audio" aria-controls="ob-listen" aria-expanded="false"><span>Listen in English</span></button>
     </div>
     <div class="ob-scope" role="status"></div>
     <div id="ob-tour" hidden>
       <div aria-live="polite" aria-atomic="true"><b></b><p></p></div>
       <div class="ob-actions"><a></a><button></button><button></button><button></button></div>
+    </div>
+    <div id="ob-recordings" hidden lang="fil">
+      <label>Boses<select><option>Blessica</option><option>Angelo</option></select></label>
+      <label>Paksa<select></select></label>
+      <audio controls preload="none" aria-label="Pakinggan ang buod"></audio>
+      <p role="status"></p><p class="ob-transcript"></p>
     </div>
     <div id="ob-listen" hidden lang="en">
       <div class="hero"><p class="hero-meta">Listen to the English summaries with Lessac or Ryan. The selected voice downloads once. Follow along below.</p></div>
@@ -1629,7 +1635,7 @@
     el.lang=fil?'fil':'en';
   }
   const questions=$('.ob-questions',panel);
-  entry('Related resources','Listen in English','ob-listen',['read aloud','voice','audio']);
+  entry('Related resources','Listen · Pakinggan','ob-listen',['read aloud','voice','audio','Filipino','English']);
   entry('Related resources','Take a tour','ob-tour',['introduction','gabay']);
 
   function tourStep(index){
@@ -1676,7 +1682,10 @@
   const compact=matchMedia('(max-width:540px)');
   compact.addEventListener('change',()=>{if(!fil)search.placeholder=compact.matches?'Search stats or places':'Search statistics, topics or locations';});
   function language(on){
+    if(on!==fil)setAudio(false);
     fil=on;
+    translate($('span',listen),'Listen in English','Pakinggan sa Filipino');
+    listen.setAttribute('aria-controls',fil?'ob-recordings':'ob-listen');
     document.body.classList.toggle('ob-fil',fil);
     languages.forEach((b,i)=>b.setAttribute('aria-pressed',String(i===Number(on))));
     translate($('.ob-scope',access),'','Paunang salin ng mga buod at paliwanag. Hindi pa nasusuri ng doktor ang salin. Nasa Ingles ang mga talahanayan, sanggunian at iba pang kagamitan.');
@@ -1739,7 +1748,32 @@
 
   // Reuse the published Academy player and its fingerprinted Piper worker.
   // Only the English reading transcript uses the player's section markup.
+  const recordings=$('#ob-recordings');
+  const [voice,subject]=all('select',recordings);
+  const track=$('audio',recordings);
+  const notice=$('[role=status]',recordings);
+  for(const [key,[title]] of Object.entries(filipinoTopics))subject.add(new Option(title,key));
+  function selectRecording(){
+    const text=filipinoTopics[subject.value].join(' ');
+    // Match record_summaries.py so updated numbers can never play stale audio.
+    let hash=2166136261;
+    for(const c of text)hash=Math.imul(hash^c.charCodeAt(0),16777619)>>>0;
+    track.pause();
+    track.src='/audio/observatory/'+subject.value+'-'+hash.toString(16)+'-'+voice.value+'.mp3';
+    notice.textContent='';
+    $('.ob-transcript',recordings).textContent=text;
+  }
+  voice.onchange=subject.onchange=selectRecording;
+  track.onerror=()=>{notice.textContent='Hindi maipatugtog ang audio. Mababasa sa ibaba ang buod.';};
   function setAudio(open){
+    recordings.hidden=!open||!fil;
+    if(!open)track.pause();
+    if(open&&fil){
+      if(!track.src)selectRecording();
+      listen.setAttribute('aria-expanded','true');
+      recordings.scrollIntoView({block:'nearest'});
+      return;
+    }
     audioBox.hidden=!open;
     listen.setAttribute('aria-expanded',String(open));
     if(open)access.scrollIntoView({block:'start'});
@@ -1775,10 +1809,13 @@
     };
     document.head.append(script);
   }
-  listen.onclick=()=>setAudio(audioBox.hidden);
+  listen.onclick=()=>setAudio(fil?recordings.hidden:audioBox.hidden);
 
   function showTarget(id,scroll) {
-    if(id==='ob-listen')setAudio(true);
+    if(id==='ob-listen'||id==='ob-recordings'){
+      setAudio(true);
+      id=fil?'ob-recordings':'ob-listen';
+    }
     if(id==='ob-tour' && tour.hidden)setTour(true);
     const target=document.getElementById(id);
     if(!target)return;

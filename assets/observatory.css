@@ -415,3 +415,10 @@ html[data-theme=dark] .ob-chart-foot [data-kind=caution]{--tone:#ffd18c}
  .ob-chart-table{max-height:none;overflow:visible}
  .ob-chart-foot{break-inside:avoid}
 }
+
+#ob-recordings:not([hidden]){display:grid;grid-template-columns:minmax(140px,1fr) minmax(0,3fr);gap:12px;padding:16px;margin-top:12px;background:var(--soft);border-radius:12px}
+#ob-recordings label{min-width:0;font-weight:700}
+#ob-recordings select,#ob-recordings audio{width:100%;min-width:0}
+#ob-recordings audio,#ob-recordings p{grid-column:1/-1;margin:0}
+#ob-recordings [role=status]:empty{display:none}
+@media(max-width:640px){#ob-recordings:not([hidden]){grid-template-columns:minmax(0,1fr)}}

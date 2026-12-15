@@ -217,6 +217,18 @@ def validate_access(page, engine, folder):
     page.goto(URL + "?lang=fil&view=simple#compare-chart-1")
     loc("#compare .ob-chart-tools button:first-child").first.press("Enter")
     assert "Indonesia" in loc("#compare .ob-note p").first.inner_text()
+    loc(".ob-audio").click()
+    player = loc("#ob-recordings")
+    assert player.is_visible()
+    assert player.locator("select").last.locator("option").count() == 17
+    for voice in ("Blessica", "Angelo"):
+        player.locator("select").first.select_option(voice)
+        for option in player.locator("select").last.locator("option").all():
+            player.locator("select").last.select_option(option.get_attribute("value"))
+            path = player.locator("audio").get_attribute("src")
+            assert path.endswith(voice + ".mp3") and (ROOT / path.lstrip("/")).is_file()
+    loc(".ob-languages button").first.click()
+    assert player.is_hidden()
     page.goto(URL + "#ob-listen")
     loc(".rcm-tts-launch").wait_for()
     assert loc("#ob-listen section").count() == 17
