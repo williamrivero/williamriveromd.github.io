@@ -1878,7 +1878,7 @@
     let hash=2166136261;
     for(const c of text)hash=Math.imul(hash^c.charCodeAt(0),16777619)>>>0;
     track.pause();
-    track.src='/audio/observatory/'+subject.value+'-'+hash.toString(16)+'-'+voice.value+'.mp3';
+    track.src='/audio/observatory/taglish-'+subject.value+'-'+hash.toString(16)+'-'+voice.value+'.mp3';
     notice.textContent='';
     $('.ob-transcript',recordings).textContent=text;
   }

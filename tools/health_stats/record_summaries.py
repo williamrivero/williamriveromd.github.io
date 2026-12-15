@@ -9,16 +9,7 @@ import urllib.request
 from test_observatory import ROOT, URL, local, sync_playwright
 
 OUT = ROOT / 'audio/observatory'
-VOICES = {'Blessica': 'Jenny', 'Angelo': 'Guy'}
-TERMS = {
-    'Global Burden of Disease', 'Philippine Renal Disease Registry',
-    'Philippine National Health Accounts', 'Philippine Society of Nephrology',
-    'Kidney Care Finder', 'PhilHealth', 'dialysis', 'hemodialysis',
-    'diabetes', 'CKD', 'WHO', 'DOH', 'PSA', 'March',
-}
-SPOKEN = {'PhilHealth': 'Phil Health', 'WHO': 'World Health Organization',
-          'CKD': 'C K D', 'DOH': 'D O H', 'PSA': 'P S A'}
-EN = re.compile(r'\b(' + '|'.join(sorted(TERMS)) + r')\b')
+VOICES = ('Blessica', 'Angelo')
 
 
 def summaries():
@@ -40,21 +31,17 @@ def filename(topic, text):
     h = 2166136261
     for c in text:
         h = ((h ^ ord(c)) * 16777619) & 0xffffffff
-    return f'{topic}-{h:x}'
+    return f'taglish-{topic}-{h:x}'
 
 
 def script(text, voice):
     text = re.sub(r'₱(\d+)', r'\1 piso', text).replace('%', ' porsiyento')
     text = text.replace(' (March 2025)', ' noong Marso 2025').replace('ika-5', 'ikalimang')
-    chunks = []
-    for i, part in enumerate(EN.split(text)):
-        if not part.strip():
-            continue
-        name = f'en-US-{VOICES[voice]}' if i % 2 else f'fil-PH-{voice}'
-        value = html.escape(SPOKEN.get(part, part))
-        chunks.append(f'<voice name="{name}Neural">{value}</voice>')
+    # Keep the selected Filipino narrator for the whole Taglish recording.
+    if voice not in VOICES:
+        raise ValueError(voice)
     return ('<speak version="1.0" xmlns="http://www.w3.org/2001/10/synthesis" xml:lang="fil-PH">'
-            + ''.join(chunks) + '</speak>').encode()
+            f'<voice name="fil-PH-{voice}Neural">{html.escape(text)}</voice></speak>').encode()
 
 
 def record():

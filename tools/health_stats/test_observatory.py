@@ -226,6 +226,7 @@ def validate_access(page, engine, folder):
         for option in player.locator("select").last.locator("option").all():
             player.locator("select").last.select_option(option.get_attribute("value"))
             path = player.locator("audio").get_attribute("src")
+            assert path.startswith("/audio/observatory/taglish-")
             assert path.endswith(voice + ".mp3") and (ROOT / path.lstrip("/")).is_file()
     loc(".ob-languages button").first.click()
     assert player.is_hidden()
