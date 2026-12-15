@@ -1289,11 +1289,16 @@ TEMPLATE = r"""<!DOCTYPE html>
   .hs-toc {{ display:none; }}
   .rcm-pane ol.rcm-toc {{ position:static; width:auto; max-height:none; overflow:visible; opacity:1; visibility:visible; padding:0; }}
   .hs-snum {{ display:inline-block; margin-right:10px; padding:2px 8px; border-radius:8px; background:var(--soft); color:var(--navy); font:800 .62em/1.4 Inter, sans-serif; vertical-align:.18em; font-variant-numeric:tabular-nums; white-space:nowrap; }}
-  .hs-lvtoc {{ display:flex; flex-wrap:wrap; gap:6px 8px; margin:10px 0 0; padding:0; list-style:none; }}
-  .hs-lvtoc a {{ display:inline-flex; align-items:center; min-height:36px; padding:6px 12px 6px 6px; border-radius:999px; border:1px solid var(--border); background:var(--card); color:var(--text); text-decoration:none; font:600 13.5px/1.2 Inter, sans-serif; }}
-  .hs-lvtoc a:hover, .hs-lvtoc a:focus-visible {{ border-color:var(--navy); outline:none; box-shadow:0 0 0 2px rgba(31,58,110,.15); }}
-  .hs-lvtoc .hs-snum {{ margin-right:7px; font-size:11.5px; vertical-align:0; }}
-  @media (max-width:640px) {{ .hs-lvtoc a {{ min-height:34px; font-size:13px; }} }}
+  .hs-level > div {{ flex:1; }}
+  .hs-lvtoc {{ display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); column-gap:24px; margin:16px 0 0; padding:0; list-style:none; }}
+  .hs-lvtoc li {{ border-top:1px solid var(--border); }}
+  .hs-lvtoc a {{ display:flex; align-items:center; gap:10px; height:100%; min-height:48px; padding:8px 4px; color:var(--text); text-decoration:none; font:700 14px/1.4 Manrope,sans-serif; }}
+  .hs-lvtoc a::after {{ content:""; flex:none; width:6px; height:6px; margin:0 4px 0 auto; border:solid var(--teal); border-width:1.5px 1.5px 0 0; transform:rotate(45deg); }}
+  .hs-lvtoc a:hover,.hs-lvtoc a:focus-visible {{ color:var(--teal); background:var(--card); }}
+  .hs-lvtoc a:focus-visible {{ outline:2px solid var(--teal); outline-offset:1px; }}
+  .hs-lvtoc .hs-snum {{ background:none; color:var(--teal); font-size:13px; padding:0; margin:0; min-width:2em; }}
+  @media (max-width:960px) {{ .hs-lvtoc {{ column-gap:16px; margin-left:-54px; }} }}
+  @media (max-width:640px) {{ .hs-lvtoc {{ grid-template-columns:1fr; }} .hs-lvtoc a {{ min-height:44px; }} }}
   @media print {{ .hs-lvtoc {{ display:none; }} }}
   html[data-theme="dark"] .hs-snum {{ color:#b9c9ea; }}
   html[data-theme="dark"] .hs-level {{ border-top-color:#8fa7d6; }}
@@ -1486,7 +1491,7 @@ TEMPLATE = r"""<!DOCTYPE html>
     <p class="hs-note">GBD figures are modeled estimates with uncertainty ranges, age-standardized so that countries with older or younger populations can be compared; they will not match the Philippine Statistics Authority's registered death counts in <a href="#deaths">Deaths: the kidney toll</a>. A low number treated for kidney failure means, in the main, that many Filipinos with kidney failure never start dialysis or are not counted, not that kidney failure is rare. The atlas figures come from national registries and surveys reported to the International Society of Nephrology (ISN), and the world value is the median across countries.</p>
   </section>
 
-  <div class="hs-level" id="level-ph"><span class="hs-lnum" aria-hidden="true">2</span><div><p class="hs-lt">Philippines</p><p class="hs-ls">The national picture, from risk to cost: diabetes and blood pressure, why kidneys fail, dialysis, deaths, who pays, and children</p></div></div>
+  <div class="hs-level" id="level-ph"><span class="hs-lnum" aria-hidden="true">2</span><div><p class="hs-lt">Philippines</p><p class="hs-ls">Explore national figures on kidney disease, treatment and the cost of care.</p></div></div>
 
   <section class="hs-sec" id="kidney" aria-labelledby="h-kidney">
     <h2 id="h-kidney">Kidney disease at a glance</h2>
@@ -1775,7 +1780,7 @@ TEMPLATE = r"""<!DOCTYPE html>
     <p class="hs-note">The PNSP counts come from six referral hospitals (NKTI, PCMC, PGH and UST in Metro Manila, SPMC in Davao and VSMMC in Cebu), so they show who reaches these centers, not how common kidney disease is in children nationwide, and they are not turned into regional rates here. Some totals differ between tables in the 2025 report (acute kidney injury, all chronic kidney disease, hemodialysis starts and biopsies); those figures are left out. The children's data in the Philippine Renal Disease Registry have not been released.</p>
   </section>
 
-  <div class="hs-level" id="level-regions"><span class="hs-lnum" aria-hidden="true">3</span><div><p class="hs-lt">Philippine regions</p><p class="hs-ls">Across the 17 regions: who starts dialysis, where the kidney specialists are, and kidney, heart and infection deaths</p></div></div>
+  <div class="hs-level" id="level-regions"><span class="hs-lnum" aria-hidden="true">3</span><div><p class="hs-lt">Philippine regions</p><p class="hs-ls">Compare dialysis registry entries, specialist availability and registered deaths across 17 regions.</p></div></div>
 
   <section class="hs-sec" id="new-hd-regions" aria-labelledby="h-newhd">
     <h2 id="h-newhd">New hemodialysis patients by region</h2>
@@ -2011,6 +2016,18 @@ def number_sections(page):
             levels.append(cur)
         elif cur:
             cur["secs"].append((m, f'{cur["num"]}.{len(cur["secs"]) + 1}', re.sub(r"<[^>]+>", "", m.group(3)).strip()))
+    short_titles = {
+        "risk": "Blood pressure and other risks",
+        "dialysis": "Dialysis numbers and trends",
+        "deaths": "Kidney-related deaths",
+        "children": "Kidney disease in children",
+        "new-hd-regions": "New hemodialysis entries",
+        "nephrologists": "Kidney specialists",
+        "ages": "Age and specialist access",
+        "regional-deaths": "Genitourinary deaths",
+        "regional-heart": "Heart, stroke and hypertension deaths",
+        "regional-infections": "Infection deaths",
+    }
     out, pos = [], 0
     for lv in levels:
         m = lv["m"]
@@ -2018,7 +2035,7 @@ def number_sections(page):
         chips = ""
         if len(lv["secs"]) > 1:
             chips = ('<ol class="hs-lvtoc" aria-label="Sections in level ' + lv["num"] + '">' +
-                     "".join(f'<li><a href="#{sm.group(2)}"><span class="hs-snum">{no}</span>{esc(t)}</a></li>' for sm, no, t in lv["secs"]) +
+                     "".join(f'<li><a href="#{sm.group(2)}"><span class="hs-snum">{no}</span>{esc(short_titles.get(sm.group(2), t))}</a></li>' for sm, no, t in lv["secs"]) +
                      '</ol>')
         out.append(m.group(1) + chips + m.group(4))
         pos = m.end()
