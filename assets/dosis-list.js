@@ -55,7 +55,7 @@ var dosisWorkspace = (function () {
     if(!persistent)status('Tab storage is unavailable. Changes apply to this page only.');
   }
   const path=(s,anchor='')=>'/drugs/'+s+(anchor?'#'+anchor:'');
-  const record=s=>data.review.records[s]||{};
+  const record=s=>data.review?.records[s]||{};
   const drug=s=>data.catalogue.get(s);
   const name=s=>drug(s)?.n||s;
   const has=(s,anchor)=>record(s).sections?.includes(anchor);
@@ -138,9 +138,27 @@ var dosisWorkspace = (function () {
         link(s,'products',record(s).products==null?'Verify registrations':record(s).products+' registrations'))+
       row('Online retail listings',prices);
   }
+  let reviewRequest;
+  async function loadReview(){
+    if(!reviewRequest)reviewRequest=ddFetch('/drugs/medication-review.json').then(async r=>{
+      if(!r.ok)throw Error();
+      const review=await r.json();
+      if(!review?.records||!Object.keys(review.records).length)throw Error();
+      data.review=review;
+    }).catch(error=>{reviewRequest=null;throw error;});
+    return reviewRequest;
+  }
   function render(){
     modal.querySelectorAll('nav [data-ml]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.ml===mode)));
     if(!data)return;
+    if(mode!=='list'&&!data.review){
+      body.innerHTML='<p role="status">Loading review data…</p>';
+      loadReview().then(()=>{if(mode!=='list')render();},()=>{
+        if(mode!=='list')body.innerHTML='<p role="alert">Review data unavailable. Your list is still available. Check individual monographs for guidance.</p>'+
+          action(mode,'Retry')+action('list','Back to list');
+      });
+      return;
+    }
     if(mode==='compare')body.innerHTML=comparison();
     else if(mode==='kidney')body.innerHTML=calculators+
       '<p>Check the measure specified for each medicine. No patient value is applied automatically.</p>'+
@@ -158,16 +176,16 @@ var dosisWorkspace = (function () {
     body.scrollTop=0;
   }
   function load(){
-    if(!loading)loading=Promise.all(['search-index','interactions','medication-review'].map(async f=>{
+    if(!loading)loading=Promise.all(['search-index','interactions'].map(async f=>{
       const r=await ddFetch('/drugs/'+f+'.json');if(!r.ok)throw Error();return r.json();
-    })).then(([index,ix,review])=>{
+    })).then(([index,ix])=>{
       const catalogue=new Map(index.filter(d=>valid(d.s)).map(d=>[d.s,d]));
       const terms=[];
       catalogue.forEach(d=>{
         const s=d.mh&&catalogue.has(d.m)?d.m:d.s;
         [d.n,...(d.b||[])].forEach(x=>{if(x)terms.push([norm(x),s,x]);});
       });
-      data={catalogue,terms,ix,review};
+      data={catalogue,terms,ix};
     }).catch(e=>{loading=null;throw e;});
     return loading;
   }
@@ -188,7 +206,7 @@ var dosisWorkspace = (function () {
       '<img src="/brand/care-loop-v2/apps/dosis-180.png" alt="RCM"> Renal Care Matters · Dosis<h1>Medication review</h1>'+
       '<p>'+esc(new Date().toLocaleDateString('en-PH'))+' · '+ids.length+' medicines · Generic names only. Verify doses, frequencies and interactions separately.</p>'+
       (ids.length>1?overlaps():'')+ids.map(s=>'<section><h3>'+esc(name(s))+'</h3>'+esc(drug(s)?.c)+'<p>'+
-        (record(s).kidney?'Kidney guidance available':'Check kidney guidance in the product label')+'</p>'+
+        (!data.review?'Verify kidney guidance in each monograph':record(s).kidney?'Kidney guidance available':'Check kidney guidance in the product label')+'</p>'+
         esc('https://renalcarematters.com'+path(s))+'</section>').join('');
     const win=frame.contentWindow;
     win.onafterprint=()=>frame.remove();

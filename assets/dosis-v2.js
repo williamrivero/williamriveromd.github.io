@@ -253,8 +253,8 @@
       '<div class="dv-tb-r no-print">' +
       '<button type="button" class="dv-btn dv-side-toggle" id="dv-side-toggle" aria-controls="dv-side" aria-expanded="true">' + ICON.side + '<span>Browse</span></button>' +
       '<button type="button" class="dv-btn dv-cats-btn" id="dv-cats" aria-controls="dv-side" aria-expanded="false">' + ICON.filter + '<span>Browse &amp; filter</span><span class="dv-badge" id="dv-nf" hidden>0</span></button>' +
-      '<span class="dv-view" role="group" aria-label="Layout"><button type="button" class="dv-btn" data-m="cards" aria-pressed="true">' + ICON.grid + '<span>Cards</span></button>' +
-      '<button type="button" class="dv-btn" data-m="list" aria-pressed="false">' + ICON.list + '<span>List</span></button></span></div>');
+      '<span class="dv-view" role="group" aria-label="Layout"><button type="button" class="dv-btn" data-m="cards" aria-label="Card layout" aria-pressed="true">' + ICON.grid + '<span>Cards</span></button>' +
+      '<button type="button" class="dv-btn" data-m="list" aria-label="List layout" aria-pressed="false">' + ICON.list + '<span>List</span></button></span></div>');
     main.appendChild(tb);
     [info, res, alpha, az, vbox].forEach(function (x) { if (x) main.appendChild(x); });
     layout.appendChild(side); layout.appendChild(main);
@@ -799,6 +799,22 @@
       });
     }
     if(main){
+      // Only add tab stops when a region actually scrolls, including after a
+      // formulation opens or the viewport changes.
+      var scrollRegions=qsa('table,.dd-boxed-body,.dd-kidney-label,.dd-table-wrap,.dd-tables',main);
+      function updateScrollStop(node) {
+        var style=getComputedStyle(node);
+        var scrollable=(/auto|scroll/.test(style.overflowX)&&node.scrollWidth>node.clientWidth)||
+          (/auto|scroll/.test(style.overflowY)&&node.scrollHeight>node.clientHeight);
+        if(scrollable) node.tabIndex=0;
+        else node.removeAttribute('tabindex');
+      }
+      if(window.ResizeObserver){
+        var observer=new ResizeObserver(function(entries){
+          entries.forEach(function(entry){updateScrollStop(entry.target);});
+        });
+        scrollRegions.forEach(function(node){observer.observe(node);});
+      } else scrollRegions.forEach(updateScrollStop);
       try { readingView(main,toc); }
       catch(error){ console.error('Dosis reading view',error); }
     }
