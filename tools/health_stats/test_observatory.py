@@ -330,6 +330,29 @@ def check(browser, engine, folder):
     loc("#compare .ob-brief button").click()
     assert loc("#compare h3").first.is_visible()
     search = loc(".ob-find input")
+    loc("#ob-ask").click()
+    loc("#ob-examples button").first.click()
+    assert "Cebu" in loc(".ob-answer strong").inner_text()
+    for query, expected in [
+        ("How many kidney doctors in BARMM?", "Zero listed does not prove absence"),
+        ("How many dialysis centers are in Sulu?", "0 listed"),
+        ("Ilang sentro ng dialysis sa Cebu?", "Cebu"),
+        ("How common is CKD in the Philippines?", "GBD"),
+        ("How many people were on dialysis in 2024?", "preliminary"),
+        ("What is the population of Batanes?", "PSA"),
+        ("How much does dialysis cost?", "PIDS"),
+    ]:
+        search.fill(query)
+        assert expected in loc(".ob-answer").inner_text()
+        assert loc(".ob-answer .ob-source").count() == 1
+        assert loc(loc(".ob-answer a").first.get_attribute("href")).count() == 1
+        assert query not in page.url
+    for query in ("How many dialysis centers in Cebu City?", "How many dialysis centers in Cebu in 2018?",
+                  "How many kidney doctors in Cebu?", "How common is CKD in NCR?"):
+        search.fill(query)
+        assert "No matching figure" in loc(".ob-answer").inner_text()
+    search.fill("Do I have CKD?")
+    assert "personal medical" in loc(".ob-answer").inner_text()
     for q, expected in QUERIES.items():
         search.fill(q)
         value = loc(".ob-results a").first.text_content()

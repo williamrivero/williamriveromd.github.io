@@ -131,7 +131,8 @@
       </div>
     </div>
     <div class="ob-find"><input type="search" aria-label="Find a statistic" placeholder="Search stats or places" autocomplete="off" maxlength="100" aria-controls="ob-results"><button id="ob-clear">Clear</button></div>
-    <div class="ob-suggest">Try <button>Cebu</button><button>Kidney doctors</button><button>Dialysis cost</button></div>
+    <div class="ob-suggest">Try <button>Cebu</button><button>Kidney doctors</button><button>Dialysis cost</button> <button id="ob-ask" aria-expanded="false" aria-controls="ob-examples">Ask the Observatory</button></div>
+    <div id="ob-examples" hidden></div>
     <div class="ob-status" role="status"></div><div id="ob-results" class="ob-results"></div>
     <details class="ob-questions" id="ob-questions"><summary>What would you like to know?</summary><div></div></details>
     <details id="ob-local"><summary>Your Kidney Health Report Card · Compare locations</summary>
@@ -1177,12 +1178,121 @@
     if(tokens.every(t=>(' '+item.text+' ').includes(' '+t+' ')))return 20;
     return 0;
   }
+  // Questions use a closed vocabulary. Never discard an unrecognized qualifier
+  // (for example, a city, a year, or an age group) to obtain a broader answer.
+  const intents=[
+    ['centers','dialysis centers|dialysis centres|hemodialysis centers|hd centers|sentro ng dialysis'],
+    ['density','dialysis centers per million|hd centers per million'],
+    ['pop','population|census population|populasyon'],
+    ['adult','adult nephrologists|adult kidney doctors'],
+    ['pediatric','pediatric nephrologists|pediatric kidney doctors'],
+    ['doctors','nephrologists per million|kidney doctors per million|kidney specialists per million'],
+    ['staff','nephrologists|kidney doctors|kidney specialists|doktor sa bato'],
+    ['entries','new hd entries|new hemodialysis registry entries|new dialysis registry entries'],
+    ['hd','new hd entries per million|new hemodialysis entries per million'],
+    ['diabetes','diabetes deaths per 100000'],
+    ['gu','genitourinary deaths per 100000'],
+    ['heart','cardiovascular deaths per 100000'],
+    ['infection','infection deaths per 100000'],
+    ['hypertension','hypertensive disease deaths per 100000'],
+    ['compare-1','ckd prevalence|prevalence of ckd|chronic kidney disease|ckd|common is ckd|common is chronic kidney disease'],
+    ['risk-1','hypertension prevalence|common is high blood pressure|common is hypertension'],
+    ['diabetes-3','diabetes prevalence|common is diabetes'],
+    ['economics-2','dialysis cost|dialysis costs|does dialysis cost|gastos sa dialysis|ang gastos sa dialysis'],
+    ['philhealth-2','hemodialysis sessions did philhealth pay for|hd sessions did philhealth pay for'],
+    ['patients','people were on dialysis|people on dialysis|dialysis patients']
+  ];
+  const ask=$('#ob-ask',panel);
+  const samples=$('#ob-examples',panel);
+  ask.onclick=()=>{
+    samples.hidden=!samples.hidden;
+    ask.setAttribute('aria-expanded',String(!samples.hidden));
+    if(!samples.hidden)search.focus();
+  };
+  function answerQuestion(q){
+    const box=node('div','','ob-answer');
+    box.setAttribute('role','status');
+    results.append(box);
+    const unavailable=()=>box.append(node('p',choose(
+      'No matching figure for that question, place or year. Try a listed example or search by topic.',
+      'Walang katugmang datos para sa tanong, lugar o taon. Subukan ang mga halimbawa.')));
+    if(/\b(my|me|i|ako|ko|akin|symptoms|diagnosis|gamot|dose|treatment|should|risk of)\b/.test(q)){
+      box.append(node('p',choose('I can show population statistics only. For personal medical questions, ask your clinician.',
+        'Datos ng populasyon lamang ang narito. Magtanong sa doktor para sa sariling kalusugan.')));
+      return;
+    }
+    if(/^(where|who|when|why|can|should|do|is|are|saan|bakit|paano) /.test(q))return unavailable();
+    const question=q.replace(/^(how many|how much|how|what is|what s|what was|what are|ilan ang|ilang|magkano|ano ang) /,'')
+      .replace(/^the /,'').replace(/^(listed|mga) /,'');
+    const year=question.match(/(?:^| )(?:in |noong |for )?((?:19|20)\d\d)$/);
+    const body=year?question.slice(0,year.index):question;
+    const terms=intents.flatMap(([id,names])=>names.split('|').map(term=>({id,term})))
+      .sort((a,b)=>b.term.length-a.term.length);
+    const intent=terms.find(x=>body===x.term||body.startsWith(x.term+' '));
+    if(!intent)return unavailable();
+    const place=body.slice(intent.term.length).trim().replace(/^(?:are |were )?(?:there|listed|registered|reported)\b */,'')
+      .replace(/^(are |were )?(in|of|sa|for|ang) /,'').replace(/^the /,'');
+    const country=['','philippines','pilipinas','ph','nationwide'].includes(place);
+    const id=intent.id;
+    if(/^(how many|ilang|ilan) /.test(q)&&['compare-1','risk-1','diabetes-3','economics-2'].includes(id))return unavailable();
+    let title,value,anchor,caution;
+    if(id.includes('-')||id==='patients'){
+      if(!country)return unavailable();
+      if(id==='patients'){
+        const y=year?.[1]||'2024';
+        if(!['2023','2024'].includes(y))return unavailable();
+        title='Philippines · People reported on dialysis';
+        value=number(f.pr['pts'+y])+' · Philippine Renal Disease Registry '+y+' · preliminary';
+        anchor=chartId('dialysis-1');
+      }else{
+        const fact=facts.find(row=>row[1]===id);
+        if(!fact||year&&fact[3].match(/\b(?:19|20)\d{2}\b/g)?.at(-1)!==year[1])return unavailable();
+        title='Philippines · '+fact[0];
+        value=fact[3];
+        anchor=chartId(id);
+      }
+    }else{
+      const m=data.measures.find(x=>x.id===(id==='staff'?'adult':id));
+      if(!m||year&&String(m.year).slice(0,4)!==year[1])return unavailable();
+      const level=m.level==='both'?'region':m.level;
+      const matches=catalog.filter(x=>x.state&&(x.name===place||x.aliases.includes(place))&&
+        (m.level==='both'||x.state.level===m.level));
+      if(!country&&(matches.length!==1||['nir','negros island region'].includes(place)))return unavailable();
+      const area=country?{level,name:national}:matches[0].state;
+      const row=data[area.level][area.name];
+      if(row[m.id]==null||id==='staff'&&row.pediatric==null)return unavailable();
+      title=area.name+' · '+(id==='staff'?'Listed nephrologists':m.title);
+      value=(id==='staff'?number(row.adult)+' adult specialists · '+number(row.pediatric)+' pediatric specialists':
+        format(m,row[m.id]))+' · '+m.source+' '+m.year;
+      anchor=targetFor(m,area.level);
+      if(!country&&area.level==='region')caution='Regional figures use historical boundaries.';
+    }
+    const chart=document.getElementById(anchor)?.closest('.ob-chart');
+    if(!chart)return unavailable();
+    box.lang='en';
+    box.append(node('strong',title),node('p',value));
+    const warning=id==='pop'?'Population at the time of the census.':$('.ob-warning',chart)?.textContent;
+    box.append(node('small',[caution,warning].filter(Boolean).join(' ')));
+    const source=$('.ob-source',chart).cloneNode(true);
+    source.removeAttribute('id');
+    source.open=false;
+
+    box.append(link(anchor,'View chart'),source);
+  }
+
   search.oninput=()=>{
     const q=normalize(search.value);
     results.replaceChildren();
     status.textContent='';
     $('.ob-suggest').hidden=!!q;
+    if(q){samples.hidden=true;ask.setAttribute('aria-expanded','false');}
     if(!q)return;
+    if(/^(how|what|where|when|why|can|should|do|does|is|are|ilan|ilang|magkano|ano|saan|bakit|paano|gaano) /.test(q)||search.value.trim().endsWith('?')){
+      results.scrollTop=0;
+      status.textContent=choose('Ask the Observatory','Tanungin ang Obserbatoryo');
+      answerQuestion(q);
+      return;
+    }
     const hits=catalog.map(item=>[item,score(item,q)]).filter(([,n])=>n>0).sort((a,b)=>b[1]-a[1]);
     const groups=new Map();
     for(const [item,n] of hits) {
@@ -1229,7 +1339,7 @@
   };
   function clearSearch() {search.value='';search.oninput();}
   $('#ob-clear').onclick=()=>{clearSearch();search.focus();};
-  for(const b of all('.ob-suggest button')) b.onclick=()=>{search.value=b.textContent;search.oninput();search.focus();};
+  for(const b of all('.ob-suggest button:not(#ob-ask)')) b.onclick=()=>{search.value=b.textContent;search.oninput();search.focus();};
   function navigate(e) {
     const links=all('a',results);
     if(e.key==='Escape'){e.preventDefault();$('#ob-clear').click();return;}
@@ -1703,6 +1813,15 @@
     const suggestions=$('.ob-suggest',panel);
     suggestions.firstChild.textContent=choose('Try ','Subukan ');
     suggestions.lang=fil?'fil':'en';
+    translate(ask,'Ask the Observatory','Tanungin ang Obserbatoryo');
+    samples.lang=suggestions.lang;
+    samples.replaceChildren(node('p',choose(
+      'Type a question in the search box or choose an example. Answers use published data only. Leave out personal details.',
+      'Isulat ang tanong sa itaas o pumili ng halimbawa. Nasa Ingles ang datos. Huwag maglagay ng personal na impormasyon.')));
+    for(const example of fil?['Ilang sentro ng dialysis sa Cebu?','Ilang doktor sa bato sa NCR?','Magkano ang gastos sa dialysis?']:
+      ['How many dialysis centers are in Cebu?','How common is CKD in the Philippines?','How many people were on dialysis in 2024?']){
+      samples.append(button(example,()=>{search.value=example;search.oninput();search.focus();}));
+    }
     const [,doctors,cost]=all('button',suggestions);
     translate(doctors,'Kidney doctors','Doktor sa bato');
     translate(cost,'Dialysis cost','Gastos sa dialysis');
@@ -1858,6 +1977,8 @@
   window.addEventListener('hashchange',()=>showTarget(location.hash.slice(1),true));
   $('#ob-reset').onclick=()=>{
     setAudio(false);
+    samples.hidden=true;
+    ask.setAttribute('aria-expanded','false');
     tour.hidden=true;
     startTour.setAttribute('aria-expanded','false');
     history.pushState(null,'',location.pathname+'#'+panel.id);

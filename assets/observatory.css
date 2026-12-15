@@ -422,3 +422,12 @@ html[data-theme=dark] .ob-chart-foot [data-kind=caution]{--tone:#ffd18c}
 #ob-recordings audio,#ob-recordings p{grid-column:1/-1;margin:0}
 #ob-recordings [role=status]:empty{display:none}
 @media(max-width:640px){#ob-recordings:not([hidden]){grid-template-columns:minmax(0,1fr)}}
+.ob-panel .ob-suggest #ob-ask{background:none;text-decoration:underline;text-underline-offset:4px}
+#ob-examples,.ob-answer{padding:14px 18px;background:var(--soft);border-radius:12px;line-height:1.55;grid-column:1/-1}
+#ob-examples{margin-bottom:16px}
+#ob-examples p,.ob-answer p{margin:0 0 6px}
+.ob-panel #ob-examples button{display:block;background:none;color:var(--teal);text-align:left;margin:0;border:0;padding:6px 0;min-height:44px}
+.ob-answer small{display:block;color:var(--muted)}
+.ob-results .ob-answer a{display:inline-block;padding:8px 0;text-decoration:underline}
+.ob-answer .ob-source{border-top:1px solid var(--border)}
+.ob-results:has(.ob-answer){max-height:none;overflow:visible;padding:0;border:none}
