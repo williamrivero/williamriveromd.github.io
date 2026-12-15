@@ -2125,7 +2125,7 @@ function ruleM(m){var r=rule(m.s);if(!isCa(m.s))return r;var C=caCfg(),u=caUse(m
   o.meal=p.meal;delete o.tod;o.evid={note:p.note,by:C.by,cites:p.cites};o.use=p.label;return o;}
 function addMed(s,o){if(!validSlug(s)||!BY[s])return false;o=o||{};
   if(o.parts){if(!o.parts.length)return false;return o.parts.map(function(p){return addMed(s,p);}).every(Boolean);}
-var row={s:s,dose:o.dose||'',freq:o.freq||'od',slot:o.slot||'',note:o.note||'',use:o.use||''};if(o.qty)row.qty=o.qty;if(o.sup)row.sup=o.sup;
+var row={s:s,fromList:!!o.fromList,dose:o.dose||'',freq:o.fromList?'':o.freq||'od',slot:o.slot||'',note:o.note||'',use:o.use||''};if(o.qty)row.qty=o.qty;if(o.sup)row.sup=o.sup;
 if(o.src){row.src=String(o.src).slice(0,160);row.chk=false;if(MEDS.some(function(m){return m.s===s&&m.dose===row.dose&&m.freq===row.freq&&m.slot===row.slot;}))return true;}
 MEDS.push(row);paintList();return true;}
 function paintList(){var box=$('ms-list');
@@ -2139,7 +2139,7 @@ function paintList(){var box=$('ms-list');
     var rv=m.chk===false?'<span class="dd-ms-src">Read from the file: “'+esc(m.src)+'”</span><label class="dd-ms-ok"><input type="checkbox" class="ms-ok" data-i="'+i+'"> Matches the prescription</label>':m.src?'<span class="dd-ms-src dd-ms-src-ok">Checked against the file</span>':'';
     return '<tr'+(m.chk===false?' class="dd-ms-unchk"':'')+'><th scope="row"><a href="'+encodeURIComponent(m.s)+'.html">'+esc(nm(m.s))+'</a>'+(hint?'<span class="dd-sub"> · '+(r&&r.quote?'label: ':'')+esc(hint)+'</span>':'')+use+rv+'</th>'+
       '<td data-label="Dose"><input class="ms-in" data-i="'+i+'" data-k="dose" value="'+esc(m.dose)+'" placeholder="e.g. 50 mg, 1 tab" aria-label="Dose for '+esc(nm(m.s))+'"></td>'+
-      '<td data-label="How often"><select class="ms-in" data-i="'+i+'" data-k="freq" aria-label="How often">'+FREQ.map(function(f){return '<option value="'+f[0]+'"'+(f[0]===m.freq?' selected':'')+'>'+f[1]+'</option>';}).join('')+'</select></td>'+
+      '<td data-label="How often"><select class="ms-in" data-i="'+i+'" data-k="freq" aria-label="How often">'+(m.fromList?'<option value="">Select frequency</option>':'')+FREQ.map(function(f){return '<option value="'+f[0]+'"'+(f[0]===m.freq?' selected':'')+'>'+f[1]+'</option>';}).join('')+'</select></td>'+
       '<td data-label="Timing"><select class="ms-in" data-i="'+i+'" data-k="slot" aria-label="Timing">'+SLOTS.map(function(f){return '<option value="'+f[0]+'"'+(f[0]===m.slot?' selected':'')+'>'+f[1]+'</option>';}).join('')+'</select></td>'+
       '<td class="dd-ms-rmc"><button type="button" class="dd-ix-x" data-rm="'+i+'" aria-label="Remove '+esc(nm(m.s))+'">✕</button></td></tr>';}).join('')+'</tbody></table>';}
 $('ms-list').addEventListener('input',function(e){var t=e.target;if(!t.classList.contains('ms-in'))return;MEDS[+t.getAttribute('data-i')][t.getAttribute('data-k')]=t.value;});
@@ -2275,6 +2275,9 @@ function sepRows(A,B){/* approved rows from A's lists that name B, with any stat
     hc=(r[6]||[]).some(function(x){return (gb.c||[]).indexOf(x)>=0;})||((r[6]||[]).indexOf('alloral')>=0&&gb.o);if(hm||hc)out.push(i);});});return out;}
 var ABS=/absorpt|absorb|bind|chelat|separate|apart|spacing/i;
 function build(){var R=routine(),out=$('ms-out');
+  if(MEDS.some(function(m){return m.fromList&&(!m.dose.trim()||!m.freq);})){
+    out.innerHTML='<p class="dd-note" role="alert">Enter the prescribed dose and frequency for each medicine imported from your list.</p>';return;
+  }
   if([R.wake,R.bf,R.lu,R.di,R.bed].some(function(x){return x==null;})){out.innerHTML='<p class="dd-note">Enter all the times of the patient\'s day.</p>';return;}
   if(!MEDS.length){out.innerHTML='<p class="dd-note">Add at least one medicine.</p>';return;}
   var pend=MEDS.filter(function(m){return m.chk===false;});if(pend.length){out.innerHTML='<p class="dd-note dd-ms-pend" role="alert">Check the medicines read from the file first: '+pend.map(function(m){return esc(nm(m.s));}).filter(function(x,i,a){return a.indexOf(x)===i;}).join(', ')+'. Tick “Matches the prescription” on each marked row in step 3 (or fix or remove it).</p>';var rh=$('ms-review-h');if(rh){rh.scrollIntoView({behavior:'smooth',block:'start'});rh.focus({preventScroll:true});}return;}
@@ -2476,7 +2479,7 @@ function build(){var R=routine(),out=$('ms-out');
 }
 $('ms-build').addEventListener('click',build);
 load().then(function(){restoreRoutine();paintHD();
-  var u=new URL(location.href);(u.searchParams.get('d')||'').split(',').filter(Boolean).forEach(function(s){addMed(s);});paintList();
+  var u=new URL(location.href);(u.searchParams.get('d')||'').split(',').filter(Boolean).forEach(function(s){addMed(s,{fromList:true});});paintList();
   /* hand-over from Renal Rx Check: the adjusted prescription the prescriber confirmed there, kept in this browser's
      storage (localStorage, so another tab or the installed app sees it; sessionStorage as a second copy) for 2 hours,
      read once and then deleted */
@@ -2494,7 +2497,14 @@ load().then(function(){restoreRoutine();paintHD();
     var b1=document.createElement('button');b1.type='button';b1.className='dd-btn';b1.textContent='Replace the list with it';b1.addEventListener('click',function(){var h=hxGet();if(h)hxLoad(h);else pm.textContent='The Renal Rx Check list has expired; send it again from Renal Rx Check.';});
     var b2=document.createElement('button');b2.type='button';b2.className='dd-btn dd-btn-ghost';b2.textContent='Discard';b2.addEventListener('click',function(){hxDrop();pm.textContent='';});
     pm.appendChild(b1);pm.appendChild(document.createTextNode(' '));pm.appendChild(b2);}
-  hxCheck(u.searchParams.get('from')==='rx-check');
+  var fromList=u.hash==='#medication-list';
+  if(!fromList)hxCheck(u.searchParams.get('from')==='rx-check');
+  dosisWorkspace.connect('schedule',function(){return MEDS.map(function(m){return m.s;});},function(ids){
+    var before=MEDS.length;
+    ids.forEach(function(s){if(!MEDS.some(function(m){return m.s===s;}))addMed(s,{fromList:true});});
+    if(MEDS.length!==before)$('ms-out').textContent='';
+    return MEDS.length-before;
+  },fromList);
   window.addEventListener('pageshow',function(e){if(e.persisted)hxCheck(false);});
   document.addEventListener('visibilitychange',function(){if(document.visibilityState==='visible')hxCheck(false);});
 }).catch(function(){$('ms-out').innerHTML='<p class="dd-note">The scheduler could not load its data. Check the connection, or open the Drug Index app once while online.</p>';});
@@ -2601,7 +2611,8 @@ $('dd-ix-parse').addEventListener('click',function(){var D=dict(),added=[],miss=
     if(found){if(add(found,true))added.push(nm(found));}else if(/[a-z]{3}/i.test(line))miss.push(line.trim().slice(0,40));});
   update();$('dd-ix-pmsg').textContent=(added.length?'Added '+added.length+': '+added.join(', ')+'. ':'')+(miss.length?'Not recognized: '+miss.join('; ')+'.':'');});
 /* ── state in the URL; kidney function remembered on this device ── */
-function sync(){var u=new URL(location.href);u.searchParams.delete('add');u.searchParams.delete('fav');
+var listMode=location.hash==='#medication-list';
+function sync(){if(listMode)return;var u=new URL(location.href);u.searchParams.delete('add');u.searchParams.delete('fav');
   if(SEL.length)u.searchParams.set('d',SEL.join(','));else u.searchParams.delete('d');
   if(kf.value)u.searchParams.set('k',kf.value);else u.searchParams.delete('k');
   history.replaceState(null,'',u.pathname+(u.searchParams.toString()?'?'+u.searchParams.toString().replace(/%2C/g,','):''));}
@@ -2609,8 +2620,14 @@ kf.addEventListener('change',function(){wr(KF,kf.value);update();});
 $('dd-ix-clear').addEventListener('click',function(){SEL=[];update();q.focus();});
 $('dd-ix-print').addEventListener('click',function(){window.print();});
 $('dd-ix-share').addEventListener('click',function(){var b=this;sync();
-  (navigator.clipboard?navigator.clipboard.writeText(location.href):Promise.reject()).then(function(){b.textContent='Link copied';setTimeout(function(){b.textContent='Copy link';},1800);},
-   function(){window.prompt('Copy this link',location.href);});});
+  var share=new URL(location.href);
+  if(listMode){
+    share.search='';
+    if(SEL.length)share.searchParams.set('d',SEL.join(','));
+    if(kf.value)share.searchParams.set('k',kf.value);
+  }
+  (navigator.clipboard?navigator.clipboard.writeText(share.href):Promise.reject()).then(function(){b.textContent='Link copied';setTimeout(function(){b.textContent='Copy link';},1800);},
+   function(){window.prompt('Copy this link',share.href);});});
 /* ── the check ── */
 function inter(a,b){return (a||[]).filter(function(x){return (b||[]).indexOf(x)>=0;});}
 function rowHits(A,B){var ga=IX.g[A],gb=IX.g[B],hits=[];if(!ga||!gb)return hits;
@@ -2685,6 +2702,13 @@ function update(){if(!IX)return;sync();paintSel();
 load().then(function(){
   var u=new URL(location.href),d=(u.searchParams.get('d')||'').split(',').filter(Boolean);
   d.forEach(function(s){add(s,true);});(u.searchParams.get('add')||'').split(',').filter(Boolean).forEach(function(s){add(s,true);});
+  dosisWorkspace.connect('interactions',function(){return SEL.slice();},function(ids){
+    listMode=true;
+    var before=SEL.length;
+    ids.forEach(function(s){if(validSlug(s)&&BY[s]&&SEL.indexOf(s)<0)SEL.push(s);});
+    update();return SEL.length-before;
+  },listMode);
+  if(listMode){kf.value='';update();return;}
   var k=u.searchParams.get('k')||rd(KF,'');
   if(!k){var p=rd('wgmr-rx-patient',{}),e=parseFloat(p&&p.egfr);if(e>0)k=e>=60?'ge60':e>=30?'30_59':e>=15?'15_29':'lt15';}
   if(k&&kf.querySelector('option[value="'+k+'"]'))kf.value=k;
@@ -3598,7 +3622,7 @@ def build_sw() -> str:
 # and drugs/data-v.json (always revalidated) maps each name to its current copy. Pages keep their plain data-src names;
 # drugdb.js resolves them through the map, the worker serves old names from the current copy (saved pages, offline), and
 # the offline download lists the copies. The plain files are still written for older scripts and other tools.
-DATA_FILES = ("search-index.json", "search-extra.json", "az.json", "interactions.json", "med-scheduler.json",
+DATA_FILES = ("medication-review.json", "search-index.json", "search-extra.json", "az.json", "interactions.json", "med-scheduler.json",
               "browse.json", "browse-brands.json", "supplements/search-index.json")
 _DATA_MAP: dict = {}
 
@@ -5468,9 +5492,42 @@ def registry_hub_page(slug, g, ctx):
     return body, entry, extra
 
 
-def clinical_metadata(summ, renal, lab):
+def medication_review_data(ctx, entries, destinations):
+    """Compact, offline comparison data. Do not infer doses or substitute component guidance."""
+    records = {}
+    for entry in entries:
+        slug = entry["s"]
+        if entry.get("mh") or ctx.additional_monographs.get(slug, {}).get("kind") == "registry_hub":
+            continue
+        count = len(ctx.by_slug.get(slug, []))
+        count += sum(len(ctx.by_slug.get(v, [])) for v in ctx.variants_of.get(slug, []) if ctx.aliases[v]["high"])
+        record = {"products": count, "sections": destinations.get(slug, [])}
+        kidney, summary = ctx.renal(slug), ctx.summary(slug)
+        if renal_approved(kidney):
+            record["kidney"] = {
+                "date": us_date_str(kidney.get("reviewed_date") or kidney.get("reviewed_on")),
+                "summary": ws(kidney.get("summary")),
+                "basis": ws(kidney.get("kidney_function_basis")),
+                "settings": [k for k in ("hd", "pd", "crrt", "pirrt") if _kval(kidney.get(k))[0]],
+            }
+        if summary_approved(summary):
+            record["indications"] = [ws(d["indication"]) for d in summary.get("usual_adult_dose") or []
+                                     if isinstance(d, dict) and ws(d.get("indication"))]
+        for row in _entries(ctx.ranges.get(slug)):
+            if isinstance(row, dict) and isinstance(row.get("low"), (int, float)):
+                low, high = row["low"], row["high"]
+                label = peso(low) if low == high else f"{peso(low)} – {peso(high)}"
+                record.setdefault("prices", []).append([_range_prep(row), label, len(row.get("pharmacies") or [])])
+        records[slug] = record
+    return {"checked": us_date_str(ctx.range_meta.get("checked")), "records": records}
+
+
+def clinical_metadata(summ, renal, lab, entry=None):
     """Only approved editorial data may set review badges or supply mapped citations."""
     meta = {}
+    if entry:
+        meta["className"] = entry.get("c", "")
+        meta["forms"] = entry.get("f", [])
     for key, record, approved in (("summary", summ, summary_approved(summ)),
                                   ("kidney", renal, renal_approved(renal))):
         if not approved:
@@ -5921,7 +5978,7 @@ def page_for(slug: str, g: dict, ctx: Ctx) -> tuple[str, dict, dict]:
 
 <div class="dd-layout">
 <nav class="dd-toc" aria-label="On this page"><div class="dd-toc-h">On this page</div><ol>{toc}</ol></nav>
-<main class="dd-main" id="main" data-clinical="{clinical_metadata(summ, renal, lab)}">
+<main class="dd-main" id="main" data-clinical="{clinical_metadata(summ, renal, lab, entry)}">
 {''.join(top)}
 {chr(10).join(h for _, _, h in S)}
 </main>
@@ -6732,7 +6789,8 @@ _ASSETS = {}
 
 def drugdb_assets() -> dict:
     if not _ASSETS:
-        css, js = build_css(), DRUG_JS
+        css = build_css() + "\n" + (REPO / "assets/dosis-list.css").read_text(encoding="utf-8")
+        js = DRUG_JS + "\n" + (REPO / "assets/dosis-list.js").read_text(encoding="utf-8")
         _ASSETS.update({
             "css": css, "js": js,
             "css_url": f"/drugs/drugdb.{hashlib.sha1(css.encode('utf-8')).hexdigest()[:10]}.css",
@@ -6886,6 +6944,7 @@ def main():
     only = set(s.strip() for s in a.only.split(",")) if a.only else None
     stats = defaultdict(int)
     entries, extras = [], []
+    destinations = {}
     for slug in sorted(ctx.generics):
         g = ctx.generics[slug]
         if not isinstance(slug, str) or not re.fullmatch(r"[a-z0-9][a-z0-9-]*", slug) or slug.lower() in {"null", "undefined", "none"}:
@@ -6899,6 +6958,12 @@ def main():
         else:
             html_, e, x = page_for(slug, g, ctx)
             stats[finalize(out_dir / f"{slug}.html", html_, today, a.dry_run, False)] += 1
+        if only is not None and slug not in only:
+            previous = out_dir / f"{slug}.html"
+            html_ = previous.read_text(encoding="utf-8") if previous.exists() else ""
+        destinations[slug] = re.findall(
+            r' id="(boxed-warning|contraindications|warnings|interactions|monitoring|references|'
+            r'dosing-adult|kidney-dosing|products|formulary|kd-hd|kd-pd|kd-crrt|kd-pirrt)"', html_)
         entries.append(e)
         extras.append(x)
 
@@ -6911,6 +6976,8 @@ def main():
     az = [[e["s"], e["n"]] for e in sorted(entries, key=lambda e: (letter_of(e["n"]), e["n"].lower()))
           if not (e.get("m") and e.get("mh"))]
     write_if_changed(out_dir / "az.json", json.dumps(az, ensure_ascii=False, separators=(",", ":")), a.dry_run)
+    write_if_changed(out_dir / "medication-review.json",
+                     json.dumps(medication_review_data(ctx, entries, destinations), ensure_ascii=False, separators=(",", ":")), a.dry_run)
     ixd, ixr = interactions_data(ctx, entries)
     ixjson = json.dumps(ixd, ensure_ascii=False, separators=(",", ":"))
     write_if_changed(out_dir / "interactions.json", ixjson, a.dry_run)

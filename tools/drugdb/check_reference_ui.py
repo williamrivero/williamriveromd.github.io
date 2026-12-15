@@ -12,7 +12,7 @@ def check(browser, base, width):
     errors = []
     page.on("pageerror", lambda e: errors.append(str(e)))
     page.on("console", lambda msg: errors.append(msg.text) if msg.type == "error"
-            and msg.text.startswith(("drug-v2", "Dosis clinical navigation")) else None)
+            and msg.text.startswith(("drug-v2", "Dosis clinical navigation", "Dosis reading view")) else None)
 
     def route(request):
         url = urlsplit(request.request.url)
@@ -51,6 +51,8 @@ def check(browser, base, width):
     expect(page.locator("#adult-regimen-1")).to_be_in_viewport()
     page.locator("#dosing-adult > .dc-picker").select_option(index=2)
     expect(page.locator("#adult-regimen-2")).to_be_in_viewport()
+    expect(page.locator("#label-dosage-and-administration")).to_be_hidden()
+    page.locator("#dosing-adult .dr-original").click()
     page.locator("#label-dosage-and-administration .dc-picker").select_option(index=1)
     expect(page.locator("#label-dosage-and-administration details").first).to_have_attribute("open", "")
     page.locator('.dc-settings a[href="#kd-hd"]').click()
@@ -82,6 +84,18 @@ def check(browser, base, width):
         expect(page.locator("#dv-shelf")).to_contain_text("Apixaban")
     page.get_by_text("Clear searches", exact=True).click()
     expect(page.locator("#dv-shelf")).not_to_contain_text("Apixaban")
+    page.goto(base + "/drugs/metformin.html")
+    expect(page.locator(".dr-mode")).to_be_visible()
+    expect(page.locator("#clinical-overview")).not_to_contain_text("P.T merck")
+    expect(page.locator("#formulations .dd-formulation:visible")).to_have_count(0)
+    page.locator(".dr-form").select_option(index=1)
+    expect(page.locator("#formulations .dd-formulation:visible")).to_have_count(1)
+    page.get_by_role("button", name="Full monograph", exact=True).click()
+    assert page.locator("#formulations .dd-formulation:visible").count() > 1
+    expect(page.locator("#clinical-overview")).to_contain_text("Kidney dosing")
+    page.goto(base + "/drugs/4-dichlorobenzyl-alcohol-amylmetacresol.html")
+    expect(page.locator("#clinical-overview")).to_contain_text("No reviewed RCM regimen")
+    expect(page.locator("#clinical-overview")).to_contain_text("PH products")
     page.goto(base + "/drugs/aceclofenac.html")
     expect(page.locator(".dd-retail").first).to_contain_text("Retail listing range")
     assert not errors, errors

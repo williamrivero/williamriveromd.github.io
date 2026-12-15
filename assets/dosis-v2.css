@@ -546,3 +546,47 @@ html.dosis-reference #dosis-learn .dl-copy h2{font:800 clamp(28px,4vw,48px)/1.1 
 
 /* Mobile cards must respect the same row filter as the desktop table. */
 #dd-products tbody tr[hidden]{display:none!important}
+.dosis-reference .dc-record{margin:10px 0;color:var(--dv-mid);font-size:14px}
+.dosis-reference .dc-record>summary{cursor:pointer;font-weight:600}
+@media screen and (min-width:1024px){
+ html.dosis-reference body.dd-mono .nav-strip.dd-pills:has(+ .dv-secbtn){display:none!important}
+}
+
+/* One reading scale across clinical prose, labels, tables and references. */
+html.dosis-reference body.dd-mono section.hero h1:not(#_):not(#_):not(#_){
+  font-size:clamp(28px,3vw,34px)!important;line-height:1.2!important;letter-spacing:-.025em}
+html.dosis-reference body.dd-mono section.hero{padding-block:15px!important}
+html.dosis-reference .dd-main{font:400 16px/1.58 Inter,system-ui,sans-serif;color:var(--dv-ink);font-variant-numeric:tabular-nums}
+html.dosis-reference body.dd-mono .dd-main :is(h2,h3,h4):not(#_):not(#_){
+  font-size:18px!important;line-height:1.38!important;font-weight:750!important;letter-spacing:-.015em!important;margin:14px 0 8px}
+html.dosis-reference body.dd-mono .dd-main h2:not(#_):not(#_):not(#_){font-size:21px!important;margin-top:0}
+html.dosis-reference body.dd-mono .dd-main :is(p,ul,ol,li,dl,dt,dd,th,td,.dd-acc-body,.dd-boxed-body,.dd-kt-s,.dd-labpre,.dd-kbasis,.dd-lead,.dc-line):not(#_){
+  font-family:Inter,system-ui,sans-serif!important;font-size:16px!important;line-height:1.58!important}
+html.dosis-reference body.dd-mono .dd-main :is(.dd-note,.dd-src,.dd-sub,.dd-attrib,.dd-kt-l,.dd-kt-h,.dd-boxed-h,.section-tag,.dc-source,small,.dd-tag,.dd-chip,.dd-kidney-src,.dd-refs li,.dd-count,.dd-reg,.dd-placeholder):not(#_):not(#_){
+  font-size:14px!important;line-height:1.5!important;letter-spacing:normal!important}
+html.dosis-reference .dd-main .dd-refs{overflow-wrap:anywhere}
+html.dosis-reference .dd-main .dd-sec{padding-block:20px;margin-block:0}
+html.dosis-reference .dd-main .dd-acc[open]{border:0;box-shadow:none;background:transparent;margin:12px 0}
+html.dosis-reference .dd-main .dd-acc-body{padding:0 0 0 12px;border-inline-start:2px solid var(--dv-line)}
+html.dosis-reference .dd-main .dr-caption{font:700 16px/1.5 Manrope,system-ui,sans-serif;color:var(--dv-ink);margin-bottom:6px}
+html.dosis-reference .dd-main [hidden]{display:none!important}
+html.dosis-reference .dd-main .dc-line{padding:12px 0}
+html.dosis-reference .dd-main .dc-line ul{margin:0;padding-left:20px}
+html.dosis-reference .dd-main .dc-line li:last-child{margin:0}
+html.dosis-reference .dd-main :is(.dc-line,.dc-overview,.dd-kgrid,.dd-kcell,.dd-ktile,.dd-table){overflow-wrap:anywhere}
+html.dosis-reference .dd-main .dd-ktile{height:auto;min-width:0}
+html.dosis-reference .dr-tier{scroll-margin-top:135px;margin-top:32px;padding:12px 16px;font:750 19px/1.4 Manrope,system-ui,sans-serif;background:var(--dv-teal-soft);color:var(--dv-teal-ink);border-left:4px solid var(--dv-teal);border-radius:0 8px 8px 0}
+html.dosis-reference .dr-toc-title{font:750 14px/1.4 Manrope,system-ui,sans-serif;color:var(--dv-teal-ink);padding:12px 6px 4px}
+html.dosis-reference .dr-topics{display:flex;flex-wrap:wrap;gap:6px 18px;margin-top:14px}
+html.dosis-reference .dr-topics a{font:600 14px/1.6 Inter,system-ui,sans-serif;color:var(--dv-teal-ink);text-underline-offset:3px}
+html.dosis-reference .dr-mode{display:inline-flex;padding:3px;background:var(--dv-page);border:1px solid var(--dv-line);border-radius:10px;margin-top:6px}
+html.dosis-reference :is(.dr-mode button,.dr-original){font:650 15px/1.4 Manrope,system-ui,sans-serif;color:var(--dv-teal-ink);border:0;border-radius:7px;background:transparent;cursor:pointer;min-height:40px;padding:7px 12px}
+html.dosis-reference .dr-mode button[aria-pressed=true]{background:#006860;color:#fff}
+html.dosis-reference .dr-original{background:var(--dv-teal-soft);display:block;margin:10px 0}
+@media(max-width:700px){
+ html.dosis-reference body.dd-mono .dd-main h2:not(#_):not(#_):not(#_){font-size:20px!important}
+ html.dosis-reference .dr-mode{display:flex;width:100%;box-sizing:border-box}
+ html.dosis-reference .dr-mode button{flex:1;padding:6px;min-height:44px}
+ html.dosis-reference .dd-main .dd-kstrip{grid-template-columns:repeat(2,minmax(0,1fr))}
+ html.dosis-reference .dd-main .dd-acc-body{padding-left:8px}
+}

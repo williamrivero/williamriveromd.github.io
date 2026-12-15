@@ -646,7 +646,7 @@ function ruleM(m){var r=rule(m.s);if(!isCa(m.s))return r;var C=caCfg(),u=caUse(m
   o.meal=p.meal;delete o.tod;o.evid={note:p.note,by:C.by,cites:p.cites};o.use=p.label;return o;}
 function addMed(s,o){if(!validSlug(s)||!BY[s])return false;o=o||{};
   if(o.parts){if(!o.parts.length)return false;return o.parts.map(function(p){return addMed(s,p);}).every(Boolean);}
-var row={s:s,dose:o.dose||'',freq:o.freq||'od',slot:o.slot||'',note:o.note||'',use:o.use||''};if(o.qty)row.qty=o.qty;if(o.sup)row.sup=o.sup;
+var row={s:s,fromList:!!o.fromList,dose:o.dose||'',freq:o.fromList?'':o.freq||'od',slot:o.slot||'',note:o.note||'',use:o.use||''};if(o.qty)row.qty=o.qty;if(o.sup)row.sup=o.sup;
 if(o.src){row.src=String(o.src).slice(0,160);row.chk=false;if(MEDS.some(function(m){return m.s===s&&m.dose===row.dose&&m.freq===row.freq&&m.slot===row.slot;}))return true;}
 MEDS.push(row);paintList();return true;}
 function paintList(){var box=$('ms-list');
@@ -660,7 +660,7 @@ function paintList(){var box=$('ms-list');
     var rv=m.chk===false?'<span class="dd-ms-src">Read from the file: “'+esc(m.src)+'”</span><label class="dd-ms-ok"><input type="checkbox" class="ms-ok" data-i="'+i+'"> Matches the prescription</label>':m.src?'<span class="dd-ms-src dd-ms-src-ok">Checked against the file</span>':'';
     return '<tr'+(m.chk===false?' class="dd-ms-unchk"':'')+'><th scope="row"><a href="'+encodeURIComponent(m.s)+'.html">'+esc(nm(m.s))+'</a>'+(hint?'<span class="dd-sub"> · '+(r&&r.quote?'label: ':'')+esc(hint)+'</span>':'')+use+rv+'</th>'+
       '<td data-label="Dose"><input class="ms-in" data-i="'+i+'" data-k="dose" value="'+esc(m.dose)+'" placeholder="e.g. 50 mg, 1 tab" aria-label="Dose for '+esc(nm(m.s))+'"></td>'+
-      '<td data-label="How often"><select class="ms-in" data-i="'+i+'" data-k="freq" aria-label="How often">'+FREQ.map(function(f){return '<option value="'+f[0]+'"'+(f[0]===m.freq?' selected':'')+'>'+f[1]+'</option>';}).join('')+'</select></td>'+
+      '<td data-label="How often"><select class="ms-in" data-i="'+i+'" data-k="freq" aria-label="How often">'+(m.fromList?'<option value="">Select frequency</option>':'')+FREQ.map(function(f){return '<option value="'+f[0]+'"'+(f[0]===m.freq?' selected':'')+'>'+f[1]+'</option>';}).join('')+'</select></td>'+
       '<td data-label="Timing"><select class="ms-in" data-i="'+i+'" data-k="slot" aria-label="Timing">'+SLOTS.map(function(f){return '<option value="'+f[0]+'"'+(f[0]===m.slot?' selected':'')+'>'+f[1]+'</option>';}).join('')+'</select></td>'+
       '<td class="dd-ms-rmc"><button type="button" class="dd-ix-x" data-rm="'+i+'" aria-label="Remove '+esc(nm(m.s))+'">✕</button></td></tr>';}).join('')+'</tbody></table>';}
 $('ms-list').addEventListener('input',function(e){var t=e.target;if(!t.classList.contains('ms-in'))return;MEDS[+t.getAttribute('data-i')][t.getAttribute('data-k')]=t.value;});
@@ -796,6 +796,9 @@ function sepRows(A,B){/* approved rows from A's lists that name B, with any stat
     hc=(r[6]||[]).some(function(x){return (gb.c||[]).indexOf(x)>=0;})||((r[6]||[]).indexOf('alloral')>=0&&gb.o);if(hm||hc)out.push(i);});});return out;}
 var ABS=/absorpt|absorb|bind|chelat|separate|apart|spacing/i;
 function build(){var R=routine(),out=$('ms-out');
+  if(MEDS.some(function(m){return m.fromList&&(!m.dose.trim()||!m.freq);})){
+    out.innerHTML='<p class="dd-note" role="alert">Enter the prescribed dose and frequency for each medicine imported from your list.</p>';return;
+  }
   if([R.wake,R.bf,R.lu,R.di,R.bed].some(function(x){return x==null;})){out.innerHTML='<p class="dd-note">Enter all the times of the patient\'s day.</p>';return;}
   if(!MEDS.length){out.innerHTML='<p class="dd-note">Add at least one medicine.</p>';return;}
   var pend=MEDS.filter(function(m){return m.chk===false;});if(pend.length){out.innerHTML='<p class="dd-note dd-ms-pend" role="alert">Check the medicines read from the file first: '+pend.map(function(m){return esc(nm(m.s));}).filter(function(x,i,a){return a.indexOf(x)===i;}).join(', ')+'. Tick “Matches the prescription” on each marked row in step 3 (or fix or remove it).</p>';var rh=$('ms-review-h');if(rh){rh.scrollIntoView({behavior:'smooth',block:'start'});rh.focus({preventScroll:true});}return;}
@@ -997,7 +1000,7 @@ function build(){var R=routine(),out=$('ms-out');
 }
 $('ms-build').addEventListener('click',build);
 load().then(function(){restoreRoutine();paintHD();
-  var u=new URL(location.href);(u.searchParams.get('d')||'').split(',').filter(Boolean).forEach(function(s){addMed(s);});paintList();
+  var u=new URL(location.href);(u.searchParams.get('d')||'').split(',').filter(Boolean).forEach(function(s){addMed(s,{fromList:true});});paintList();
   /* hand-over from Renal Rx Check: the adjusted prescription the prescriber confirmed there, kept in this browser's
      storage (localStorage, so another tab or the installed app sees it; sessionStorage as a second copy) for 2 hours,
      read once and then deleted */
@@ -1015,7 +1018,14 @@ load().then(function(){restoreRoutine();paintHD();
     var b1=document.createElement('button');b1.type='button';b1.className='dd-btn';b1.textContent='Replace the list with it';b1.addEventListener('click',function(){var h=hxGet();if(h)hxLoad(h);else pm.textContent='The Renal Rx Check list has expired; send it again from Renal Rx Check.';});
     var b2=document.createElement('button');b2.type='button';b2.className='dd-btn dd-btn-ghost';b2.textContent='Discard';b2.addEventListener('click',function(){hxDrop();pm.textContent='';});
     pm.appendChild(b1);pm.appendChild(document.createTextNode(' '));pm.appendChild(b2);}
-  hxCheck(u.searchParams.get('from')==='rx-check');
+  var fromList=u.hash==='#medication-list';
+  if(!fromList)hxCheck(u.searchParams.get('from')==='rx-check');
+  dosisWorkspace.connect('schedule',function(){return MEDS.map(function(m){return m.s;});},function(ids){
+    var before=MEDS.length;
+    ids.forEach(function(s){if(!MEDS.some(function(m){return m.s===s;}))addMed(s,{fromList:true});});
+    if(MEDS.length!==before)$('ms-out').textContent='';
+    return MEDS.length-before;
+  },fromList);
   window.addEventListener('pageshow',function(e){if(e.persisted)hxCheck(false);});
   document.addEventListener('visibilitychange',function(){if(document.visibilityState==='visible')hxCheck(false);});
 }).catch(function(){$('ms-out').innerHTML='<p class="dd-note">The scheduler could not load its data. Check the connection, or open the Drug Index app once while online.</p>';});
@@ -1119,7 +1129,8 @@ $('dd-ix-parse').addEventListener('click',function(){var D=dict(),added=[],miss=
     if(found){if(add(found,true))added.push(nm(found));}else if(/[a-z]{3}/i.test(line))miss.push(line.trim().slice(0,40));});
   update();$('dd-ix-pmsg').textContent=(added.length?'Added '+added.length+': '+added.join(', ')+'. ':'')+(miss.length?'Not recognized: '+miss.join('; ')+'.':'');});
 /* ── state in the URL; kidney function remembered on this device ── */
-function sync(){var u=new URL(location.href);u.searchParams.delete('add');u.searchParams.delete('fav');
+var listMode=location.hash==='#medication-list';
+function sync(){if(listMode)return;var u=new URL(location.href);u.searchParams.delete('add');u.searchParams.delete('fav');
   if(SEL.length)u.searchParams.set('d',SEL.join(','));else u.searchParams.delete('d');
   if(kf.value)u.searchParams.set('k',kf.value);else u.searchParams.delete('k');
   history.replaceState(null,'',u.pathname+(u.searchParams.toString()?'?'+u.searchParams.toString().replace(/%2C/g,','):''));}
@@ -1127,8 +1138,14 @@ kf.addEventListener('change',function(){wr(KF,kf.value);update();});
 $('dd-ix-clear').addEventListener('click',function(){SEL=[];update();q.focus();});
 $('dd-ix-print').addEventListener('click',function(){window.print();});
 $('dd-ix-share').addEventListener('click',function(){var b=this;sync();
-  (navigator.clipboard?navigator.clipboard.writeText(location.href):Promise.reject()).then(function(){b.textContent='Link copied';setTimeout(function(){b.textContent='Copy link';},1800);},
-   function(){window.prompt('Copy this link',location.href);});});
+  var share=new URL(location.href);
+  if(listMode){
+    share.search='';
+    if(SEL.length)share.searchParams.set('d',SEL.join(','));
+    if(kf.value)share.searchParams.set('k',kf.value);
+  }
+  (navigator.clipboard?navigator.clipboard.writeText(share.href):Promise.reject()).then(function(){b.textContent='Link copied';setTimeout(function(){b.textContent='Copy link';},1800);},
+   function(){window.prompt('Copy this link',share.href);});});
 /* ── the check ── */
 function inter(a,b){return (a||[]).filter(function(x){return (b||[]).indexOf(x)>=0;});}
 function rowHits(A,B){var ga=IX.g[A],gb=IX.g[B],hits=[];if(!ga||!gb)return hits;
@@ -1203,6 +1220,13 @@ function update(){if(!IX)return;sync();paintSel();
 load().then(function(){
   var u=new URL(location.href),d=(u.searchParams.get('d')||'').split(',').filter(Boolean);
   d.forEach(function(s){add(s,true);});(u.searchParams.get('add')||'').split(',').filter(Boolean).forEach(function(s){add(s,true);});
+  dosisWorkspace.connect('interactions',function(){return SEL.slice();},function(ids){
+    listMode=true;
+    var before=SEL.length;
+    ids.forEach(function(s){if(validSlug(s)&&BY[s]&&SEL.indexOf(s)<0)SEL.push(s);});
+    update();return SEL.length-before;
+  },listMode);
+  if(listMode){kf.value='';update();return;}
   var k=u.searchParams.get('k')||rd(KF,'');
   if(!k){var p=rd('wgmr-rx-patient',{}),e=parseFloat(p&&p.egfr);if(e>0)k=e>=60?'ge60':e>=30?'30_59':e>=15?'15_29':'lt15';}
   if(k&&kf.querySelector('option[value="'+k+'"]'))kf.value=k;
@@ -1363,4 +1387,248 @@ document.addEventListener('pointerdown',function(e){if(bar.classList.contains('d
 document.addEventListener('keydown',function(e){if(e.key!=='/'||e.ctrlKey||e.metaKey||e.altKey)return;var t=e.target;
   if(t&&(t.isContentEditable||/^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName)))return;e.preventDefault();
   if(phone())openSearch();else{pinned=true;paint();q.focus();}});
+})();
+
+/* Shared by the reference, checker and scheduler. Only generic IDs cross pages. */
+var dosisWorkspace = (function () {
+  'use strict';
+  const byId = id => document.getElementById(id);
+  const index = byId('dd-index'), mono = document.querySelector('.dd-mono .dd-favbtn[data-fav]');
+  const tool = byId('dd-ix') || byId('dd-ms');
+  if (!index && !mono && !tool) return;
+  const key = 'dosis-medication-list-v1';
+  const valid = id => typeof id === 'string' && /^[a-z0-9][a-z0-9-]*$/.test(id);
+  const esc = value => String(value == null ? '' : value).replace(/[&<>"']/g,c =>
+    ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
+  const canonical = mono && document.querySelector('link[rel=canonical]');
+  const current = canonical && new URL(canonical.href).pathname.split('/').pop();
+  let ids=[], mode='list', data, loading, persistent=true, pair=[], adapter;
+  function read(){
+    if(!persistent)return;
+    try{
+      const list=JSON.parse(sessionStorage.getItem(key)||'[]');
+      ids=Array.isArray(list)?Array.from(new Set(list.filter(valid))):[];
+    }catch(e){persistent=false;}
+  }
+  read();
+  const action=(id,text,cls='')=>'<button type="button" class="ml-action '+cls+'" data-ml="'+id+'">'+esc(text)+'</button>';
+  const launch=document.createElement('div');
+  launch.className='ml-launch no-print';
+  const modal=document.createElement('dialog');
+  modal.className='ml-dialog';
+  modal.setAttribute('aria-labelledby','ml-title');
+  modal.innerHTML='<header><div><small>DOSIS</small><h2 id="ml-title">Medication list</h2></div>'+
+    action('close','Close')+'</header><nav aria-label="Medication review">'+
+    action('list','Medicines')+action('kidney','Kidney review')+action('compare','Compare')+action('print','Print summary')+
+    '</nav><div class="ml-body"></div>';
+  document.body.appendChild(modal);
+  const body=modal.querySelector('.ml-body');
+  function toolbar(){
+    launch.innerHTML=(mono&&valid(current)?action('add',ids.includes(current)?'In my list ✓':'Add to list','ml-primary'):'')+
+      action('open','My list · '+ids.length,mono?'':'ml-primary')+
+      (mono? action('pair','Compare'):'')+
+      (adapter? action('import','Add list to tool')+action('save','Add tool medicines to list'):'')+
+      '<span class="ml-status" role="status"></span>';
+  }
+  function status(text){launch.querySelector('.ml-status').textContent=text;}
+  if(index){
+    const chips=document.querySelector('.dd-index-page .dv-chips');
+    if(chips)chips.prepend(launch);else index.prepend(launch);
+  }else if(mono){
+    mono.closest('.dd-chips').insertAdjacentElement('afterend',launch);
+  }else tool.prepend(launch);
+  toolbar();
+  function write(next){
+    ids=Array.from(new Set(next.filter(valid)));
+    try{if(ids.length)sessionStorage.setItem(key,JSON.stringify(ids));else sessionStorage.removeItem(key);}
+    catch(e){persistent=false;}
+    toolbar();
+    if(!persistent)status('Tab storage is unavailable. Changes apply to this page only.');
+  }
+  const path=(s,anchor='')=>'/drugs/'+s+(anchor?'#'+anchor:'');
+  const record=s=>data.review.records[s]||{};
+  const drug=s=>data.catalogue.get(s);
+  const name=s=>drug(s)?.n||s;
+  const has=(s,anchor)=>record(s).sections?.includes(anchor);
+  const link=(s,anchor='',text=name(s))=>'<a href="'+path(s,has(s,anchor)?anchor:'')+'">'+esc(text)+'</a>';
+  const cite=(s,text)=>esc(text).replace(/\[\[[^\]]+\]\]/g,()=>link(s,'references','[source]'));
+  const settings={hd:'Hemodialysis',pd:'Peritoneal dialysis',crrt:'CRRT',pirrt:'PIRRT / SLED'};
+  const calculators='<div class="ml-tools"><strong>Kidney calculators</strong>'+
+    '<a target="_blank" rel="noopener" href="/guides/calc-cockcroft-gault">CrCl · Cockcroft–Gault ↗</a>'+
+    '<a target="_blank" rel="noopener" href="/guides/calc-egfr-ckd-epi">eGFR · CKD-EPI ↗</a></div>';
+  function renal(s){
+    const k=record(s).kidney;
+    return (k?'<small>RCM kidney guidance'+(k.date?' · Reviewed '+esc(k.date):'')+'</small>'+
+      (k.basis?'<p><b>Measure</b> · '+cite(s,k.basis)+'</p>':'')+
+      (k.summary?'<details><summary>Reviewed summary</summary><p>'+cite(s,k.summary)+'</p></details>':''):'<p>Reviewed kidney summary unavailable. Check the product label.</p>')+
+      '<div class="ml-links">'+link(s,'kidney-dosing','Kidney dosing')+
+      (k?k.settings.filter(m=>has(s,'kd-'+m)).map(m=>link(s,'kd-'+m,settings[m])).join(''):'')+link(s,'references','Sources')+'</div>';
+  }
+  function overlaps(){
+    const ingredients=new Map(),classes=new Map(),missing=[];
+    function group(map,value,s){
+      if(!value)return;
+      if(!map.has(value))map.set(value,new Set());
+      map.get(value).add(s);
+    }
+    ids.forEach(s=>{
+      const parts=data.ix.g[s]?.m||[];
+      if(!parts.length)missing.push(name(s));
+      parts.forEach(x=>group(ingredients,x.replace(/-/g,' '),s));
+      group(classes,drug(s)?.c,s);
+    });
+    const rows=(map,label)=>Array.from(map).filter(([,set])=>set.size>1).map(([x,set])=>
+      '<p><b>'+label+' · '+esc(x)+'</b><br>'+Array.from(set).map(s=>esc(name(s))).join(' · ')+'</p>').join('');
+    const hits=rows(ingredients,'Shared ingredient')+rows(classes,'Same listed class');
+    return '<section class="'+(hits||missing.length?'ml-alert':'ml-quiet')+'"><h3>Duplicate therapy review</h3>'+
+      (hits||'<p>No exact ingredient or class matches in the available records.</p>')+
+      (missing.length?'<p>Ingredient mapping unavailable for '+esc(missing.join(', '))+'.</p>':'')+
+      '<small>Confirm whether overlaps are intentional. Coverage is incomplete.</small></section>';
+  }
+  function search(){
+    return '<label for="ml-query">Add a generic or Philippine brand</label>'+
+      '<input type="search" id="ml-query" autocomplete="off" placeholder="Search medicines" aria-controls="ml-options">'+
+      '<div id="ml-options" aria-live="polite"></div>';
+  }
+  const norm=x=>x.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,' ').trim();
+  function suggestions(q){
+    const t=norm(q), box=byId('ml-options');
+    if(!t){box.replaceChildren();return;}
+    const found=new Map();
+    data.terms.forEach(([term,s,display])=>{
+      const rank=term===t?3:term.startsWith(t)?2:term.includes(t)?1:0;
+      if(rank && rank>(found.get(s)?.rank||0))found.set(s,{rank,display});
+    });
+    box.innerHTML=Array.from(found).sort((a,b)=>b[1].rank-a[1].rank||name(a[0]).localeCompare(name(b[0])))
+      .slice(0,8).map(([s,hit])=>'<button type="button" data-pick="'+s+'" '+(ids.includes(s)?'disabled':'')+'>'+
+      esc(name(s))+(hit.display!==name(s)?' · '+esc(hit.display):'')+'<span>'+(ids.includes(s)?'Added':'＋ Add')+'</span></button>').join('')||
+      '<p>No match in the medicine index.</p>';
+  }
+  function prices(s){
+    const rows=record(s).prices;
+    if(!rows)return 'No retail range in this dataset';
+    return '<small>Per unit · '+esc(data.review.checked)+'</small>'+rows.map(([prep,range,n])=>
+      '<p>'+esc(prep)+'<br><b>'+esc(range)+'</b> · '+n+(n===1?' pharmacy':' pharmacies')+'</p>').join('')+link(s,'formulary','Pricing sources');
+  }
+  function comparison(){
+    pair=Array.from(new Set(pair.concat(ids))).filter(s=>ids.includes(s)).slice(0,2);
+    if(pair.length<2)return '<p>Add two medicines to compare their reference information.</p>'+search();
+    const selectors=pair.map((s,i)=>'<select aria-label="Medicine '+(i+1)+'" data-pair="'+i+'">'+ids.map(x=>
+      '<option value="'+x+'" '+(x===s?'selected':'')+' '+(x===pair[1-i]?'disabled':'')+'>'+esc(name(x))+'</option>').join('')+'</select>').join('');
+    const row=(label,fn)=>'<section class="ml-comparison"><h3>'+label+'</h3><div class="ml-cols">'+pair.map(s=>'<div>'+fn(s)+'</div>').join('')+'</div></section>';
+    const safety=s=>{
+      const items=[['boxed-warning','Boxed warning'],['contraindications','Contraindications'],['warnings','Warnings'],['interactions','Interactions'],['monitoring','Monitoring'],['references','Sources']];
+      return '<div class="ml-links">'+(items.filter(([key])=>has(s,key)).map(([key,title])=>link(s,key,title)).join('')||link(s,'','Check monograph'))+'</div>';
+    };
+    return '<div class="ml-cols ml-pair">'+selectors+'</div><small>Match the indication and formulation. Verify each label.</small>'+
+      row('Drug class',s=>esc(drug(s)?.c||'Class unavailable'))+
+      row('Safety and monitoring',safety)+
+      row('Adult dosing by indication',s=>'<p>'+cite(s,record(s).indications?.join(' · ')||'')+'</p>'+link(s,'dosing-adult',has(s,'dosing-adult')?'Dosing and conditions':'Check monograph'))+
+      row('Kidney function and dialysis',renal)+
+      row('Philippine products',s=>'<p>'+esc((drug(s)?.f||[]).join(' · '))+'</p><p>'+esc((drug(s)?.b||[]).slice(0,4).join(', '))+'</p>'+
+        link(s,'products',record(s).products==null?'Verify registrations':record(s).products+' registrations'))+
+      row('Online retail listings',prices);
+  }
+  function render(){
+    modal.querySelectorAll('nav [data-ml]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.ml===mode)));
+    if(!data)return;
+    if(mode==='compare')body.innerHTML=comparison();
+    else if(mode==='kidney')body.innerHTML=calculators+
+      '<p>Check the measure specified for each medicine. No patient value is applied automatically.</p>'+
+      (ids.length?ids.map(s=>'<section class="ml-entry"><h3>'+link(s)+'</h3>'+renal(s)+'</section>').join(''):search());
+    else body.innerHTML=search()+
+      '<div class="ml-bar"><strong>'+ids.length+(ids.length===1?' medicine':' medicines')+'</strong>'+(ids.length?action('clear','Clear list'):'')+'</div>'+
+      (ids.length>1?overlaps():'')+
+      ids.map(s=>'<div class="ml-row"><div>'+link(s)+'<small>'+esc(drug(s)?.c||'Check the monograph')+'</small></div>'+
+        '<button type="button" data-remove="'+s+'" aria-label="Remove '+esc(name(s))+'">Remove</button></div>').join('')+
+      (ids.length?'<div class="ml-tools">'+action('interactions','Check interactions','ml-primary')+action('schedule','Build schedule')+'</div>':'');
+    body.insertAdjacentHTML('beforeend','<p class="ml-note" role="status">'+(persistent?
+      'Names only · This tab · Clear between patients. Tool changes are imported manually.':
+      'Storage unavailable. This list works on this page only.')+'</p>');
+    modal.querySelector('[data-ml="print"]').disabled=!ids.length;
+    body.scrollTop=0;
+  }
+  function load(){
+    if(!loading)loading=Promise.all(['search-index','interactions','medication-review'].map(async f=>{
+      const r=await ddFetch('/drugs/'+f+'.json');if(!r.ok)throw Error();return r.json();
+    })).then(([index,ix,review])=>{
+      const catalogue=new Map(index.filter(d=>valid(d.s)).map(d=>[d.s,d]));
+      const terms=[];
+      catalogue.forEach(d=>{
+        const s=d.mh&&catalogue.has(d.m)?d.m:d.s;
+        [d.n,...(d.b||[])].forEach(x=>{if(x)terms.push([norm(x),s,x]);});
+      });
+      data={catalogue,terms,ix,review};
+    }).catch(e=>{loading=null;throw e;});
+    return loading;
+  }
+  async function open(next='list'){
+    mode=next;
+    if(!modal.open)modal.showModal();
+    body.textContent='Loading medicine index…';
+    try{await load();render();}catch(e){body.textContent='Medication review data unavailable. Reconnect and reopen the list.';}
+  }
+  function printList(){
+    document.querySelector('.ml-print')?.remove();
+    const frame=document.createElement('iframe');
+    frame.title='Print medication review';frame.className='ml-print';
+    document.body.appendChild(frame);
+    const doc=frame.contentDocument;
+    doc.title='Dosis medication review';
+    doc.body.innerHTML='<style>body{font:11pt/1.45 system-ui;color:#102f3e;margin:6mm}section{break-inside:avoid;border-top:1px solid #789;padding:8px 0}h3,p{margin:4px 0}a{color:inherit;margin-right:10px}img{height:36px;vertical-align:middle}</style>'+
+      '<img src="/brand/care-loop-v2/apps/dosis-180.png" alt="RCM"> Renal Care Matters · Dosis<h1>Medication review</h1>'+
+      '<p>'+esc(new Date().toLocaleDateString('en-PH'))+' · '+ids.length+' medicines · Generic names only. Verify doses, frequencies and interactions separately.</p>'+
+      (ids.length>1?overlaps():'')+ids.map(s=>'<section><h3>'+esc(name(s))+'</h3>'+esc(drug(s)?.c)+'<p>'+
+        (record(s).kidney?'Kidney guidance available':'Check kidney guidance in the product label')+'</p>'+
+        esc('https://renalcarematters.com'+path(s))+'</section>').join('');
+    const win=frame.contentWindow;
+    win.onafterprint=()=>frame.remove();
+    doc.images[0].decode().catch(()=>{}).then(()=>win.print());
+  }
+  function importList(){
+    const added=adapter.add(ids);
+    status((ids.length?added+' added. Existing rows retained. ':'Your list is empty. ')+
+      (adapter.kind==='schedule'?'Enter prescribed doses and frequencies.':'Verify the selected medicines and kidney setting.'));
+  }
+  function handle(id){
+    if(id==='open')return open();
+    if(id==='close')return modal.close();
+    if(id==='add'||id==='pair'){
+      if(ids.includes(current)&&id==='add')return open();
+      write(ids.concat(current));
+      if(id==='pair'){pair=[current];return open('compare');}
+      if(persistent)status('Added to my list.');return;
+    }
+    if(id==='save'){write(ids.concat(adapter.get()));if(persistent)status('Medicine names merged into my list.');return;}
+    if(id==='import'){importList();return;}
+    if(!data)return;
+    if(id==='print')return printList();
+    if(id==='clear'){
+      if(!confirm('Clear this tab’s medication list? Open tool entries and favorites are kept.'))return;
+      write([]);pair=[];
+    }else if(id==='interactions'||id==='schedule'){
+      if(adapter?.kind===id){importList();modal.close();launch.scrollIntoView({block:'center'});return;}
+      if(!persistent){body.querySelector('.ml-note').textContent='Enable tab storage to send the list to another page.';return;}
+      location.assign('/drugs/'+(id==='schedule'?'med-scheduler':'interactions')+'#medication-list');return;
+    }else mode=id;
+    render();
+  }
+  function click(e){
+    const b=e.target.closest('button');if(!b)return;
+    if(b.dataset.ml)return handle(b.dataset.ml);
+    if(b.dataset.pick){write(ids.concat(b.dataset.pick));render();byId('ml-query')?.focus();}
+    if(b.dataset.remove){write(ids.filter(s=>s!==b.dataset.remove));render();byId('ml-query')?.focus();}
+  }
+  launch.addEventListener('click',click);modal.addEventListener('click',click);
+  modal.addEventListener('input',e=>{if(e.target.id==='ml-query')suggestions(e.target.value);});
+  modal.addEventListener('change',e=>{if(e.target.hasAttribute('data-pair')){pair[+e.target.dataset.pair]=e.target.value;render();}});
+  window.addEventListener('pageshow',()=>{read();toolbar();if(modal.open)render();});
+  return {connect(kind,get,add,auto){
+    adapter={kind,get,add};toolbar();
+    if(auto){
+      importList();
+      history.replaceState(history.state,'',location.pathname+location.search);
+      requestAnimationFrame(()=>launch.scrollIntoView({block:'center'}));
+    }
+  }};
 })();
