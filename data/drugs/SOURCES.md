@@ -284,3 +284,13 @@ This prevents local backup/sync copies from entering offline downloads or blocki
 Plain/sterile water-for-injection national-reference searches exclude products explicitly named
 bacteriostatic before choosing links. The mismatched Health Canada bacteriostatic link has
 been removed; the sterile-water reference remains, without asserting Philippine equivalence.
+
+## Single portal records added between crawls (Dec 15 2026)
+
+When a portal check finds registrations issued after the last full crawl, Dr. Rivero can approve adding them one
+by one. The raw portal records (copied from `verification.fda.gov.ph/api/search`, cdrr) go in
+`data/drugs/portal-additions/<date>.json`, and `python3 tools/drugdb/add_portal_records.py <file>` upserts them into
+the registry shards with the same normalization as `build_registry.py`, keeping existing package-insert links and the
+VAT flag, and recounts `generics.json` for the touched generics. A later full crawl replaces them with its own copy.
+Dec 15 2026: Mycovent 360 (DR-XY49861, new), Vaxicarb (DRP-12382-08, new), Bicarbisaph 8.4% injection
+(DRP-11307, renewed to Nov 23 2031), Tacrostal-1 (DRP-7154, renewed to Apr 27 2032).
