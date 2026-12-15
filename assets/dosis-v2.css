@@ -491,10 +491,58 @@ html.dosis-reference .dv-shelf button+button{margin-left:6px}
 @media print{html.dosis-reference #dd-az .dd-letter{content-visibility:visible}}
 /* Clear the shared mobile navigation and retain room for the last reference. */
 @media(max-width:1023px){
-  html.dosis-reference .dv-secbtn{bottom:calc(76px + env(safe-area-inset-bottom))}
+  html.dosis-reference body.dd-mono .dv-secbtn{
+    position:sticky;top:var(--dn-top,56px);left:0;bottom:auto;transform:none;
+    width:100%;max-width:none;border-radius:0;justify-content:flex-start;
+    background:var(--dv-card);color:var(--dv-teal-ink);border-block:1px solid var(--dv-line);
+    box-shadow:0 3px 8px #102f3e0a;z-index:95
+  }
+  html.dosis-reference .dv-secbtn span.dv-cur{max-width:55vw}
+  html.dosis-reference body.dd-mono :is(.dd-sec,#products,.dd-kcell,.dc-regimens li,.dd-boxed-alert){scroll-margin-top:126px}
   html.dosis-reference body.dd-mono main{padding-bottom:145px}
   html.dosis-reference .dv-quick{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
   html.dosis-reference .dv-quick .dv-q{justify-content:center;min-height:44px;font-size:13px;padding:6px}
 }
 html.dosis-reference .hero .hx-wash{display:none}
 html.dosis-reference #dosis-learn .dl-copy h2{font:800 clamp(28px,4vw,48px)/1.1 Manrope,system-ui,sans-serif}
+
+/* Clinical reading and registration tools */
+.dosis-reference .dc-overview{margin:20px 0 30px;padding:clamp(14px,2vw,24px);border:1px solid var(--dv-line);border-top:4px solid var(--dv-teal);border-radius:12px;background:var(--dv-card);color:var(--dv-ink);scroll-margin-top:150px}
+.dosis-reference .dc-overview h2{margin:0 0 14px;font-size:23px}
+.dosis-reference :is(.dc-safety,.dc-settings,.dc-source,.dc-choices){display:flex;align-items:center;flex-wrap:wrap;gap:8px 12px}
+.dosis-reference :is(.dc-safety,.dc-settings){margin:10px 0 18px}
+.dosis-reference :is(.dc-safety,.dc-settings,.dc-choices) a{display:inline-flex;align-items:center;padding:7px 11px;min-height:38px;border:1px solid var(--dv-line);border-radius:8px;background:var(--dv-card);color:var(--dv-teal-ink);font:650 14px/1.4 Manrope,system-ui,sans-serif;text-decoration:none;overflow-wrap:anywhere}
+.dosis-reference :is(.dc-safety,.dc-settings,.dc-choices) a:hover{background:var(--dv-teal-soft);text-decoration:underline}
+.dosis-reference :is(.dosis-links,.dc-safety) a[href="#boxed-warning"]{background:#fff1ed;color:#8d261a!important;border-color:#db9587}
+.dosis-reference .dc-line{border-top:1px solid var(--dv-line);display:grid;grid-template-columns:minmax(130px,25%) minmax(0,1fr);gap:15px;padding:16px 0;font:400 16px/1.55 Inter,system-ui,sans-serif}
+.dosis-reference .dc-heading a{font:750 16px/1.4 Manrope,system-ui,sans-serif;color:var(--dv-teal-ink)}
+.dosis-reference .dc-heading small{display:block;margin-top:4px;color:var(--dv-muted);font-size:13px}
+.dosis-reference .dc-line p{margin:0;font-weight:400}
+.dosis-reference :is(.dc-line,.dc-evidence) summary{font-weight:600;cursor:pointer;color:var(--dv-teal-ink)}
+.dosis-reference .dc-source{font-size:13px;color:var(--dv-mid);margin:8px 0 14px}
+.dosis-reference .dc-overview .dc-source{border-top:1px solid var(--dv-line);padding-top:14px;margin:0}
+.dosis-reference :is(.dc-source,.dc-evidence) a{color:var(--dv-teal-ink);text-decoration:underline;text-underline-offset:3px}
+.dosis-reference .dc-picker,.dosis-reference #products .dd-toolbar select{min-width:0;max-width:100%;border:1px solid var(--dv-line);border-radius:8px;background:var(--dv-card);color:var(--dv-ink);padding:9px;font:500 16px/1.4 Inter,system-ui,sans-serif;min-height:44px}
+.dosis-reference .dc-picker{width:100%;margin:6px 0 14px}
+.dosis-reference ul.dc-regimens{padding:0;list-style:none;margin:0 0 12px;max-width:none}
+.dosis-reference .dc-regimens>li{border-top:1px solid var(--dv-line);padding:16px 10px;margin:0;line-height:1.6;overflow-wrap:anywhere}
+.dosis-reference .dc-regimens strong{display:block;margin-bottom:4px;color:var(--dv-teal-ink)}
+.dosis-reference :is(.dc-regimens li,.dd-labgroup details,.dd-kcell,.dd-boxed-alert){scroll-margin-top:154px}
+.dosis-reference :is(.dc-regimens li,.dd-labgroup details,.dd-kcell):target{outline:2px solid var(--dv-teal);outline-offset:2px;background:var(--dv-teal-soft);border-radius:6px}
+.dosis-reference .dd-kbasis{padding:12px 16px;border-left:4px solid var(--dv-teal);background:var(--dv-teal-soft);color:var(--dv-ink)}
+.dosis-reference .dc-evidence{margin-top:8px;font-size:13px;overflow-wrap:anywhere}
+.dosis-reference .dc-evidence p{font-size:14px;line-height:1.5}
+.dosis-reference #products .dd-toolbar select{flex:1 1 220px}
+.dosis-reference #products .dd-toolbar input[type=search]{flex:1 1 100%;font-size:16px;min-height:44px}
+.dosis-reference #products .dd-toolbar{padding:12px;border:1px solid var(--dv-line);background:var(--dv-page);border-radius:10px}
+.dosis-reference #products .dd-count{color:var(--dv-mid);font-weight:650}
+@media(max-width:700px){
+ .dosis-reference .dc-line{grid-template-columns:minmax(0,1fr);gap:8px}
+ .dosis-reference .dc-heading small{display:inline;margin-left:8px}
+ .dosis-reference :is(.dc-safety,.dc-settings,.dc-choices) a{min-height:44px}
+ .dosis-reference #products .dd-toolbar>*{max-width:100%}
+}
+@media print{.dosis-reference :is(.dc-safety,.dc-overview,.dc-settings,.dc-picker){display:none!important}}
+
+/* Mobile cards must respect the same row filter as the desktop table. */
+#dd-products tbody tr[hidden]{display:none!important}

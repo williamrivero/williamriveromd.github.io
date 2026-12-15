@@ -11,6 +11,8 @@ def check(browser, base, width):
     page.set_default_timeout(5000)
     errors = []
     page.on("pageerror", lambda e: errors.append(str(e)))
+    page.on("console", lambda msg: errors.append(msg.text) if msg.type == "error"
+            and msg.text.startswith(("drug-v2", "Dosis clinical navigation")) else None)
 
     def route(request):
         url = urlsplit(request.request.url)
@@ -42,6 +44,31 @@ def check(browser, base, width):
     search.press("Enter")
     expect(page.locator("h1")).to_have_text("Apixaban")
     assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
+    expect(page.locator("#boxed-warning")).to_be_visible()
+    expect(page.locator(".dc-overview")).to_be_visible()
+    expect(page.locator(".dc-regimens > li")).to_have_count(4)
+    page.locator(".dc-choices a").first.click()
+    expect(page.locator("#adult-regimen-1")).to_be_in_viewport()
+    page.locator("#dosing-adult > .dc-picker").select_option(index=2)
+    expect(page.locator("#adult-regimen-2")).to_be_in_viewport()
+    page.locator("#label-dosage-and-administration .dc-picker").select_option(index=1)
+    expect(page.locator("#label-dosage-and-administration details").first).to_have_attribute("open", "")
+    page.locator('.dc-settings a[href="#kd-hd"]').click()
+    expect(page.locator("#kd-hd")).to_be_in_viewport()
+    page.locator("#kd-hd .dc-evidence summary").click()
+    expect(page.locator("#kd-hd .dc-evidence p").first).to_be_visible()
+    page.locator('.dosis-links a[href="#products"]').click()
+    expect(page.locator("#dd-product-maker")).to_be_visible()
+    rows = page.locator("#dd-products tbody tr:visible")
+    total = rows.count()
+    page.select_option("#dd-product-maker", index=1)
+    assert 0 < rows.count() < total
+    page.fill("#dd-q", "ZZZ-no-brand-matches")
+    expect(page.locator("#dd-empty")).to_be_visible()
+    page.locator("#products").get_by_role("button", name="Clear filters").click()
+    expect(rows).to_have_count(total)
+    page.select_option("#dd-product-form", index=1)
+    assert 0 < rows.count() < total
     page.locator(".dd-favbtn").first.click()
     page.locator('.dosis-links a[href="#kidney-dosing"]').click()
     expect(page.locator("#kidney-dosing")).to_be_in_viewport()

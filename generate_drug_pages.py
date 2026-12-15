@@ -1561,11 +1561,42 @@ if(tbl){
   var q=document.getElementById('dd-q'), cls=document.getElementById('dd-class'),
       past=document.getElementById('dd-past'), cnt=document.getElementById('dd-count'),
       empty=document.getElementById('dd-empty');
+  var facets=[], tools=q && q.closest('.dd-toolbar');
   rows.forEach(function(r){r._t=norm(r.textContent);});
+  // Exact filters use the registry's combined strength/form and manufacturer fields.
+  // Exclude nested packaging and country labels from the option values.
+  if(tools && rows.length>2){
+    function field(row,i){
+      var node=row.cells[i].firstElementChild.firstChild;
+      return node && node.nodeType===3 ? node.textContent.trim() : '';
+    }
+    function facet(i,label,read){
+      var values=Array.from(new Set(rows.map(read).filter(function(v){return v && v!=='—';})));
+      if(!values.length || values.length===1 && rows.every(function(r){return read(r)===values[0];}))return;
+      var sel=document.createElement('select');
+      sel.id='dd-product-'+i;sel.setAttribute('aria-label',label);
+      sel.add(new Option(label,''));
+      values.sort(function(a,b){return a.localeCompare(b,'en',{numeric:true});}).forEach(function(v){sel.add(new Option(v,v));});
+      sel.addEventListener('change',filter);tools.insertBefore(sel,cnt);
+      facets.push({sel:sel,read:read});
+    }
+    facet('form','All strengths and forms',function(r){return field(r,1);});
+    facet('maker','All manufacturers',function(r){return field(r,3);});
+    facet('insert','Package insert availability',function(r){return r.cells[7].querySelector('a')?'Insert linked':'No linked insert';});
+    var reset=document.createElement('button');
+    reset.type='button';reset.className='dd-btn dd-btn-ghost';reset.textContent='Clear filters';
+    reset.onclick=function(){resetFilters();q.value='';filter();q.focus();};
+    tools.insertBefore(reset,cnt);
+  }
+  function resetFilters(){
+    if(cls)cls.value='';if(past)past.checked=false;
+    facets.forEach(function(f){f.sel.value='';});
+  }
   function filter(){
     var terms=norm(q&&q.value).split(' ').filter(Boolean), c=cls?cls.value:'', hp=past&&past.checked, n=0;
     rows.forEach(function(r){
       var ok=(!c||r.getAttribute('data-class')===c)&&(!hp||r.getAttribute('data-past')!=='1');
+      if(ok)ok=facets.every(function(f){return !f.sel.value||f.read(r)===f.sel.value;});
       for(var i=0;ok&&i<terms.length;i++)if(r._t.indexOf(terms[i])<0)ok=false;
       r.hidden=!ok; if(ok)n++;
     });
@@ -1595,7 +1626,7 @@ if(tbl){
   document.addEventListener('click',function(e){
     var a=e.target.closest('a.dd-brand-link'); if(!a||!q)return;
     e.preventDefault();
-    if(cls)cls.value=''; if(past)past.checked=false;
+    resetFilters();
     var acc=document.getElementById('dd-prod-acc'); if(acc)acc.open=true;
     q.value=a.getAttribute('data-brand'); filter();
     var sec=document.getElementById('products'); if(sec)sec.scrollIntoView({behavior:'smooth',block:'start'});
@@ -4612,7 +4643,7 @@ def kidney_block(renal: dict, pfx: str, children: bool = False) -> str:
         if lvl == "hide":   # band not applicable to this drug: no tile; full text stays in the details grid
             continue
         lab, cls = LEVELS.get(lvl, LEVELS["nodata"])
-        sh = short[:40] if short else "See details"
+        sh = short or "See details"
         strip.append(f'<a class="dd-ktile {cls}" href="#{key}" data-open="{pfx}-full"><span class="dd-kt-h">{esc(tl)}</span>'
                      f'<span class="dd-kt-s">{esc(sh)}</span><span class="dd-kt-l">{lab}</span></a>')
     return (f'<div class="dd-kstrip" role="list" aria-label="{"Children: " if children else ""}kidney dosing summary">'
@@ -5437,6 +5468,32 @@ def registry_hub_page(slug, g, ctx):
     return body, entry, extra
 
 
+def clinical_metadata(summ, renal, lab):
+    """Only approved editorial data may set review badges or supply mapped citations."""
+    meta = {}
+    for key, record, approved in (("summary", summ, summary_approved(summ)),
+                                  ("kidney", renal, renal_approved(renal))):
+        if not approved:
+            continue
+        date = record.get("reviewed_date") or record.get("reviewed_on")
+        meta[key] = {"date": us_date_str(date) if date else ""}
+        sources = {r["id"]: r for r in (record.get("sources") or [])
+                   if isinstance(r, dict) and r.get("id") and ws(r.get("citation"))}
+        mapping = record.get("source_map") or {}
+        # Keep kidney modalities distinct. A missing mapping goes to the full references.
+        if key == "kidney":
+            for field in ("bands", "hd", "pd", "crrt", "pirrt"):
+                ids = mapping.get(field)
+                if isinstance(ids, list):
+                    meta[key][field] = [
+                        [ws(sources[i]["citation"]), safe_url(sources[i].get("url")) or ""]
+                        for i in ids if isinstance(i, str) and i in sources]
+    if lab:
+        info = label_meta(lab)
+        meta["label"] = {k: info[k] for k in ("date", "url", "version")}
+    return esc(json.dumps(meta, ensure_ascii=False, separators=(",", ":")))
+
+
 def page_for(slug: str, g: dict, ctx: Ctx) -> tuple[str, dict, dict]:
     if ctx.additional_monographs.get(slug, {}).get("kind") == "registry_hub":
         return registry_hub_page(slug, g, ctx)
@@ -5864,7 +5921,7 @@ def page_for(slug: str, g: dict, ctx: Ctx) -> tuple[str, dict, dict]:
 
 <div class="dd-layout">
 <nav class="dd-toc" aria-label="On this page"><div class="dd-toc-h">On this page</div><ol>{toc}</ol></nav>
-<main class="dd-main" id="main">
+<main class="dd-main" id="main" data-clinical="{clinical_metadata(summ, renal, lab)}">
 {''.join(top)}
 {chr(10).join(h for _, _, h in S)}
 </main>
@@ -6703,6 +6760,8 @@ def finalize(path: Path, template: str, today: dt.date, dry: bool, force_date: b
               .replace("__DRUGDB_JS__", f"/drugs/drugdb.js?v={ASSET_VERSION}"))
     v2h = v2_head()
     hashed = (legacy_header_for_hash(legacy).replace(APP_HEAD, "").replace(v2h, "") if v2h else legacy_header_for_hash(legacy).replace(APP_HEAD, ""))
+    # Presentation metadata repeats existing review records, not a new clinical revision.
+    hashed = re.sub(r' data-clinical="[^"]*"', '', hashed)
     hashed = (hashed.replace(f"?v={ASSET_VERSION}", f"?v={HASH_ASSET_VERSION}")
               .replace(APP_ICON_TAG, LEGACY_ICON_TAG)
               .replace(HASH_NAV_ADDED, "")    # nav links added later are chrome, not content
