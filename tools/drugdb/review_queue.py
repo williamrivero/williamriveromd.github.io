@@ -36,6 +36,8 @@ def main():
             status = doc.get('review_status','no record')
             if records[slug].get(field) and status!='approved':
                 raise ValueError(f'{slug} has {field} without an approved source')
+            if "delegated" in str(doc.get("reviewed_by")).lower():
+                status = "Delegated - clinician review pending"
             statuses.append(status)
         revision = digest.hexdigest()
         prior = previous.get(slug,{})

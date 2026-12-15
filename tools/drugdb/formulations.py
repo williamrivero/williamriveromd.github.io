@@ -246,7 +246,16 @@ def label_scope(label):
     return {"routes": routes, "forms": sorted(forms), "title": title, "url": url}
 
 
+def brand_text(product):
+    brand = text(product.get("brand_name"))
+    return brand if brand and brand.lower() != "none" else "Unbranded"
+
+
 def matching_reference(formulation, label):
+    # The Lantus label mentions U-300 only in switching instructions.
+    if label.get("slug") == "insulin-glargine" and "lantus" in label_scope(label)["title"].lower():
+        if not re.match(r"^100\s*(?:units?|iu)\b", text(formulation.get("raw_strength_form")), re.I):
+            return False
     scope = label_scope(label)
     # Plain drops do not establish solution versus suspension equivalence.
     forms = {formulation["form"]}
@@ -285,7 +294,7 @@ def render_formulations(products, label=None):
            'A reference label for another formulation does not establish dosing for this product. The matching status below checks US reference labels only; EMA and national references, when available, are identified separately on this page.</p>']
     for group in groups:
         heading = ", ".join(group["routes"]).capitalize() + " · " + group["form"]
-        brands = sorted({text(p.get("brand_name")) or "Unbranded" for p in group["products"]})
+        brands = sorted({brand_text(p) for p in group["products"]})
         preview = ", ".join(brands[:3]) + ("…" if len(brands) > 3 else "")
         summary = heading + (" · " + group["strength"] if group["strength"] else "") + " · " + preview
         out.append('<details class="dd-acc dd-formulation" id="formulation-' + group["key"] + '"' +
@@ -293,7 +302,9 @@ def render_formulations(products, label=None):
         out.append('<p><strong>Strength:</strong> ' + html.escape(group["strength"] or "Not separately identified; see registration text") +
                    '<br><strong>Registered formulation:</strong> ' + html.escape(group["raw_form"]) + '</p>')
         matches = [candidate for candidate in labels if candidate and matching_reference(group, candidate)]
-        if matches:
+        if label and label.get("slug") == "insulin-glargine" and re.match(r"^300\b", group["raw_strength_form"]):
+            out.append('<p><strong>U-300 · No matching reference label.</strong> The Lantus U-100 label does not cover this concentration. Check the exact product insert before prescribing or switching.</p>')
+        elif matches:
             scope = label_scope(matches[0])
             out.append('<p><strong>Reference label matches the route and form:</strong> ' +
                        _link(scope["url"], scope["title"] or "US label") +
@@ -305,7 +316,7 @@ def render_formulations(products, label=None):
         for product in sorted(group["products"], key=lambda p: (text(p.get("brand_name")), text(p.get("registration_number")))):
             rn = text(product.get("registration_number"))
             provenance = product_formulation(product)["provenance"]
-            name = text(product.get("brand_name")) or "Unbranded"
+            name = brand_text(product)
             out.append('<li>' + html.escape(name) + ' — ' + _link(provenance["url"], rn or "FDA portal") +
                        '; ' + html.escape(text(product.get("dosage_strength_form")) or group["raw_strength_form"] or "Strength/form not stated in the imported record"))
             links = [p for p in product.get("pi_links", []) if isinstance(p, dict) and p.get("file_link")]
@@ -319,3 +330,8 @@ def render_formulations(products, label=None):
             out.append('</li>')
         out.append('</ul></div></details>')
     return "\n".join(out)
+
+
+def pending_glargine_review(record):
+    return bool(record and record.get("slug") == "insulin-glargine"
+                and "delegated" in text(record.get("reviewed_by")).lower())

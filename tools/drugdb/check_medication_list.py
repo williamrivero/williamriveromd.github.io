@@ -48,6 +48,8 @@ def check(browser, base, width, output=None):
     click("kidney")
     expect(page.locator(".ml-entry")).to_have_count(2)
     expect(page.locator('a[href="/drugs/apixaban#kd-hd"]')).to_have_count(1)
+    for key in ("pd", "crrt"):
+        expect(page.locator(f'a[href="/drugs/apixaban#kd-{key}"]')).to_contain_text("NO DATA")
     snap("Kidney")
     click("list")
     add("amlodipine", "amlodipine")
@@ -63,6 +65,8 @@ def check(browser, base, width, output=None):
     click("print")
     page.wait_for_function("window.printed && window.printed.includes('4 medicines')")
     expect(page.frame_locator(".ml-print").locator("body")).to_contain_text("4 medicines")
+    assert "Peritoneal dialysis · NO DATA" in page.evaluate("window.printed")
+    assert "Kidney guidance available" not in page.evaluate("window.printed")
     click("interactions")
     expect(page.locator("#dd-ix-sel .dd-ix-chip")).to_have_count(4)
     assert "d=" not in page.url

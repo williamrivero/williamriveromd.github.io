@@ -3758,7 +3758,7 @@ def render_products(slug, g, products, today, also: str = "") -> str:
         classes[c] = classes.get(c, 0) + 1
         exp = parse_date(p.get("expiry_date"))
         past = bool(exp and exp < today)
-        brand = ws(p.get("brand_name")) or "(no brand name)"
+        brand = FORM.brand_text(p)
         reg_name = ws(p.get("generic_name"))
         var_slug = p.get("_variant_of_main")
         mfr = ws(p.get("manufacturer"))
@@ -3847,7 +3847,8 @@ RENAL_KW = re.compile(r"renal|kidney|creatinine clearance|\bCrCl\b|\beGFR\b|\bGF
 
 
 def renal_approved(renal) -> bool:
-    return isinstance(renal, dict) and ws(renal.get("review_status")).lower() == "approved"
+    return (isinstance(renal, dict) and ws(renal.get("review_status")).lower() == "approved"
+            and not FORM.pending_glargine_review(renal))
 
 
 def label_renal_excerpt(label) -> tuple[str, str]:
@@ -4053,6 +4054,24 @@ RANGE_CSS = ("<style id=\"dd-retail-css\">.dd-retail{margin:6px 0 18px;padding:1
 RANGE_ICON = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h4l3-8 4 16 3-8h4"/></svg>'
 
 
+COMBO_CLASS = "Calcium channel blocker + angiotensin receptor blocker"
+
+
+def retail_rows(ctx, slug):
+    for row in _entries(ctx.ranges.get(slug)):
+        if not isinstance(row, dict):
+            continue
+        if slug == "amlodipine-valsartan":
+            # Keep only verified ingredient order. No pooling or recalculation of medians.
+            if ws(row.get("strength")) not in {"5mg/80mg", "5mg/160mg", "10mg/160mg"}:
+                continue
+        if slug == "metformin":
+            if ws(row.get("form")).lower() == "capsule":
+                continue
+            row = dict(row, form=ws(row.get("form")) + " (release type unverified)")
+        yield row
+
+
 def _range_prep(r: dict) -> str:
     st = re.sub(r"(\d)(mg|mcg|g|iu|ml|units?)\b", r"\1 \2", ws(r.get("strength")), flags=re.I).replace("iu", "IU").replace("/", " / ")
     return f"{st} {ws(r.get('form'))}".strip()
@@ -4138,7 +4157,7 @@ def render_price_block(slug, g, ctx: Ctx, vat: str = "unsure") -> str:
     caps = [e for e in _entries(ctx.caps.get(slug)) if isinstance(e, dict) and isinstance(e.get("mrp"), (int, float))]
     if caps:
         parts.append(price_cap_html(caps))
-    rr = [e for e in _entries(ctx.ranges.get(slug)) if isinstance(e, dict) and isinstance(e.get("low"), (int, float))]
+    rr = [e for e in retail_rows(ctx, slug) if isinstance(e, dict) and isinstance(e.get("low"), (int, float))]
     if rr:
         parts.append(retail_range_html(rr, ctx.range_meta))
     # Formulary (PNF / PhilHealth GAMOT)
@@ -4713,6 +4732,12 @@ def render_kidney_section(label, renal, intl=None, eu=None) -> str:
         if ws(renal.get("kidney_function_basis")):   # which measure the bands use (CrCl vs eGFR), shown above the strip
             out.append(f'<p class="dd-note dd-kbasis"><strong>Kidney function measure:</strong> '
                        f'{esc(renal["kidney_function_basis"])}</p>')
+        if renal.get("slug") == "vancomycin":
+            out.append('<p class="dd-placeholder"><strong>IV dosing.</strong> The systemic dosing rows apply to IV vancomycin. '
+                       'For oral treatment of C. difficile, check the <a href="https://idmp.ucsf.edu/content/vancomycin-po">UCSF oral dosing reference</a>. '
+                       'Intraperitoneal dosing for PD peritonitis follows ISPD guidance and is off-label for the cited IV product.</p>')
+        if renal.get("slug") == "empagliflozin":
+            out.append('<p class="dd-note">Kidney dosing cites the Redpharm repackaged Jardiance label. The primary label above is a separate record. <a href="#references">Compare sources</a>.</p>')
         out.append(kidney_block(renal, "kd"))
         ped = renal.get("pediatric") if isinstance(renal.get("pediatric"), dict) else {}
         if ped.get("renal") or any(ped.get(k) for k in ("hd", "pd", "crrt", "pirrt")):
@@ -4739,6 +4764,10 @@ def render_kidney_section(label, renal, intl=None, eu=None) -> str:
         srcs = [ws(r.get("source")) for r in (lab.get("renal_impairment_sources") or []) if isinstance(r, dict)]
         if which == "Renal impairment" and srcs:
             which = "Renal impairment (" + ", ".join(dict.fromkeys(x.replace("_", " ") for x in srcs if x)) + ")"
+        if lab.get("slug") == "amlodipine-valsartan" and lab.get("renal_impairment_sources"):
+            body = "".join('<h3>' + esc(r["source"].replace("_", " ").capitalize()) + '</h3>' +
+                           render_label_value(r["text"]) for r in lab["renal_impairment_sources"])
+            which = "Exforge"
         out.append(f'<div class="dd-kidney-label"><div class="dd-kidney-src">From the US FDA label · {esc(which)}</div>{body}</div>')
     elif eu and not _lab(label) and eu_r.renal_html(eu):
         out.append(f'<div class="dd-kidney-label">{eu_r.renal_html(eu)}</div><p class="dd-note dd-intl-src">Source: '
@@ -5011,7 +5040,7 @@ def index_entry(slug: str, g: dict, ctx: Ctx, label=None, renal=None) -> tuple[d
     pnf = ctx.pnf.get(slug) if isinstance(ctx.pnf.get(slug), dict) else {}
     forms = sorted({form_group(f) for f, _, _ in available_forms(products)} - {""})
     inds = [re.sub(r"\s+", " ", x)[:90] for x in indication_items(label)] if label else []
-    e = {"s": slug, "n": name, "c": class_group(uc, ph)}
+    e = {"s": slug, "n": name, "c": COMBO_CLASS if slug == "amlodipine-valsartan" else class_group(uc, ph)}
     al = ctx.aliases.get(slug)
     if al:   # variant spelling: search results and A-Z rows point to the main molecule
         e["m"] = al["main"]
@@ -5503,17 +5532,20 @@ def medication_review_data(ctx, entries, destinations):
         count += sum(len(ctx.by_slug.get(v, [])) for v in ctx.variants_of.get(slug, []) if ctx.aliases[v]["high"])
         record = {"products": count, "sections": destinations.get(slug, [])}
         kidney, summary = ctx.renal(slug), ctx.summary(slug)
+        if FORM.pending_glargine_review(kidney):
+            record["pendingReview"] = True
         if renal_approved(kidney):
             record["kidney"] = {
                 "date": us_date_str(kidney.get("reviewed_date") or kidney.get("reviewed_on")),
                 "summary": ws(kidney.get("summary")),
                 "basis": ws(kidney.get("kidney_function_basis")),
                 "settings": [k for k in ("hd", "pd", "crrt", "pirrt") if _kval(kidney.get(k))[0]],
+                "noData": [k for k in ("hd", "pd", "crrt", "pirrt") if _kval(kidney.get(k))[2] == "nodata"],
             }
         if summary_approved(summary):
             record["indications"] = [ws(d["indication"]) for d in summary.get("usual_adult_dose") or []
                                      if isinstance(d, dict) and ws(d.get("indication"))]
-        for row in _entries(ctx.ranges.get(slug)):
+        for row in retail_rows(ctx, slug):
             if isinstance(row, dict) and isinstance(row.get("low"), (int, float)):
                 low, high = row["low"], row["high"]
                 label = peso(low) if low == high else f"{peso(low)} – {peso(high)}"
@@ -5526,6 +5558,8 @@ def clinical_metadata(summ, renal, lab, entry=None):
     """Only approved editorial data may set review badges or supply mapped citations."""
     meta = {}
     if entry:
+        if entry.get("s") == "insulin-glargine":
+            meta["scopeNote"] = "Lantus U-100 only. No matching U-300 reference for Toujeo or Lantus XR."
         meta["className"] = entry.get("c", "")
         meta["forms"] = entry.get("f", [])
     for key, record, approved in (("summary", summ, summary_approved(summ)),
@@ -5539,6 +5573,7 @@ def clinical_metadata(summ, renal, lab, entry=None):
         mapping = record.get("source_map") or {}
         # Keep kidney modalities distinct. A missing mapping goes to the full references.
         if key == "kidney":
+            meta[key]["noData"] = [k for k in ("hd", "pd", "crrt", "pirrt") if _kval(record.get(k))[2] == "nodata"]
             for field in ("bands", "hd", "pd", "crrt", "pirrt"):
                 ids = mapping.get(field)
                 if isinstance(ids, list):
@@ -5571,7 +5606,7 @@ def page_for(slug: str, g: dict, ctx: Ctx) -> tuple[str, dict, dict]:
     brands_ranked = brand_list(products, name, ranked=True)
     uc = us_classes(label)
     ph = ph_categories(products, g)
-    cat = class_group(uc, ph)
+    cat = COMBO_CLASS if slug == "amlodipine-valsartan" else class_group(uc, ph)
     ingredients = [ws(i) for i in (g.get("ingredients") or []) if ws(i)]
     entry, extra = index_entry(slug, g, ctx, label, renal)
     eu = ctx.eu(slug) if not lab else None     # EU SmPC (EMA): only for generics with no US label
@@ -5618,6 +5653,8 @@ def page_for(slug: str, g: dict, ctx: Ctx) -> tuple[str, dict, dict]:
 
     # ── boxed warning + label attribution (top of page)
     top = []
+    if slug == "insulin-glargine":
+        top.append('<p class="dd-placeholder"><strong>Lantus U-100 reference only.</strong> Toujeo and Lantus XR U-300 have no matching reference label here. Do not assume equivalent dosing when switching concentrations.</p>')
     registry_issue = (load_json(ctx.data_dir / "registry_issues.json", {}).get("entries") or {}).get(slug, {})
     if registry_issue.get("note"):
         top.append('<div class="dd-placeholder" role="note"><strong>Registry entry needs verification.</strong> '
@@ -5784,12 +5821,27 @@ def page_for(slug: str, g: dict, ctx: Ctx) -> tuple[str, dict, dict]:
     ped += acc("Pediatric use (US label)", label_html(label, "pediatric_use"), open_=not ped)
     ped += eu_r.subsection(eu, "pediatric", "Pediatric population")
     ped = ped or spp("pediatric")
+    if slug == "apixaban" and ped:
+        ped = ('<p class="dd-placeholder"><strong>Verify the pediatric formulation.</strong> The 0.15 mg and 0.3 mg dose tiers require a formulation not shown among the listed Philippine tablets. Check the product-specific label.</p>' + ped)
     S.append(sec("dosing-pediatric", "Dosing: Pediatric", ped, "Pediatric"))
     # 7. Older adult
     S.append(sec("dosing-older", "Dosing: Older adult", acc("Geriatric use (US label)", label_html(label, "geriatric_use"), open_=True)
                  or eu_r.subsection(eu, "elderly", "Older adults") or spp("older"), "Older adult"))
     # 8. Dosage forms
     forms = available_forms(products)
+    if slug == "insulin-glargine":
+        forms = [("U-" + strength + " injection", [strength + " units/mL" +
+                  (" · No matching reference label" if strength == "300" else " · Lantus reference")], 1)
+                 for strength in ("100", "300") if any(ws(p.get("dosage_strength_form")).startswith(strength+" ") for p in products)]
+    if slug == "amlodipine-valsartan":
+        pairs = set()
+        for product in products:
+            match = re.match(r"(\d+)\s*mg\s*/\s*(\d+)\s*mg", ws(product.get("dosage_strength_form")), re.I)
+            if match:
+                a,b = sorted(map(int,match.groups()))
+                if (a,b) in {(5,80),(5,160),(10,160)}:
+                    pairs.add((a,b))
+        forms = [("Amlodipine / valsartan", [f"{a} mg / {b} mg" for a,b in sorted(pairs)], len(products))]
     df = ""
     if forms:
         df += ('<h3>Philippines</h3><ul class="dd-uselist">' + "".join(

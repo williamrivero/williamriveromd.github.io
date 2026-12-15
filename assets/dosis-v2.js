@@ -557,6 +557,7 @@
     var formTypes=forms?qsa('li > strong',forms).map(function(x){return x.textContent.trim();}):[];
     var className=meta.className || (klass && klass.textContent.trim());
     if(klass && meta.className)klass.textContent=meta.className;
+    if(meta.scopeNote)line('Reference formulation','formulations',meta.scopeNote);
     if(className)line('Drug class','drug-class',className);
     var useList=qs('#use > .dd-uselist');
     if(!list && useList && useList.textContent.length<=440)line('Uses','use',useList,qs('#use h2').textContent);
@@ -572,7 +573,23 @@
         li.id='adult-regimen-'+(i+1);
         choices.appendChild(jump(li.id,name ? name.textContent.replace(/:$/,'') : 'Regimen '+(i+1)));
       });
-      menu.appendChild(choices);panel.appendChild(menu);
+      menu.appendChild(choices);
+      var preview=el('div',{'aria-live':'polite'});
+      preview.textContent='Choose an indication to see the dose.';
+      choices.addEventListener('click',function(e){
+        var a=e.target.closest('a');
+        if(!a||e.metaKey||e.ctrlKey||e.shiftKey||e.altKey)return;
+        var item=$(a.hash.slice(1));
+        if(!item)return;
+        e.preventDefault();
+        preview.replaceChildren();
+        var dose=item.cloneNode(true);dose.removeAttribute('id');
+        var box=el('ul',{'class':'dd-uselist'});box.appendChild(dose);preview.appendChild(box);
+        var note=qs(':scope > p.dd-note',adult);
+        if(note)preview.appendChild(note.cloneNode(true));
+        preview.appendChild(jump(item.id,'Full dosing context'));
+      });
+      menu.appendChild(preview);panel.appendChild(menu);
       list.classList.add('dc-regimens');
     }
     var kidneyText=renal && qs('.dd-kidney-sum',renal);
@@ -637,7 +654,7 @@
       var key=cell.id.slice(3),field=/^b\d+$/.test(key)?'bands':key;
       if(!mapped[field]){
         mapped[field]=cell.id;
-        nav.appendChild(jump(cell.id,field==='bands'?'Kidney function':qs('dt',cell).textContent));
+        nav.appendChild(jump(cell.id,field==='bands'?'Kidney function':qs('dt',cell).textContent+(meta.kidney.noData?.includes(field)?' · NO DATA':'')));
       }
       var refs=meta.kidney[field];
       if(!refs || !refs.length)return;

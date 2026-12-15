@@ -65,13 +65,26 @@ var dosisWorkspace = (function () {
   const calculators='<div class="ml-tools"><strong>Kidney calculators</strong>'+
     '<a target="_blank" rel="noopener" href="/guides/calc-cockcroft-gault">CrCl · Cockcroft–Gault ↗</a>'+
     '<a target="_blank" rel="noopener" href="/guides/calc-egfr-ckd-epi">eGFR · CKD-EPI ↗</a></div>';
+  function modality(k,m){
+    return settings[m]+(!Array.isArray(k.noData)?' · Status unverified':k.noData.includes(m)?' · NO DATA':'');
+  }
+  function kidneyPrint(s){
+    if(!data.review)return 'Kidney data unavailable. Verify each modality in the monograph.';
+    const k=record(s).kidney;
+    if(!k)return 'No clinician-reviewed kidney guidance available. Check the product label.';
+    return (s==='vancomycin'?'Systemic rows apply to IV dosing. ':'')+
+      (k.settings.map(m=>modality(k,m)+(k.noData?.includes(m)||!k.noData?'':' · See monograph')).join(' / ')||
+        'No modality-specific rows. Check the product label.');
+  }
   function renal(s){
     const k=record(s).kidney;
-    return (k?'<small>RCM kidney guidance'+(k.date?' · Reviewed '+esc(k.date):'')+'</small>'+
+    return (s==='vancomycin'?'<p>Systemic rows apply to IV dosing. Check the route before using the table.</p>':'')+
+      (s==='insulin-glargine'?'<p>Lantus U-100 reference only. No matching U-300 label.</p>':'')+
+      (k?'<small>RCM kidney guidance'+(k.date?' · Reviewed '+esc(k.date):'')+'</small>'+
       (k.basis?'<p><b>Measure</b> · '+cite(s,k.basis)+'</p>':'')+
       (k.summary?'<details><summary>Reviewed summary</summary><p>'+cite(s,k.summary)+'</p></details>':''):'<p>Reviewed kidney summary unavailable. Check the product label.</p>')+
       '<div class="ml-links">'+link(s,'kidney-dosing','Kidney dosing')+
-      (k?k.settings.filter(m=>has(s,'kd-'+m)).map(m=>link(s,'kd-'+m,settings[m])).join(''):'')+link(s,'references','Sources')+'</div>';
+      (k?k.settings.filter(m=>has(s,'kd-'+m)).map(m=>link(s,'kd-'+m,modality(k,m))).join(''):'')+link(s,'references','Sources')+'</div>';
   }
   function overlaps(){
     const ingredients=new Map(),classes=new Map(),missing=[];
@@ -206,7 +219,7 @@ var dosisWorkspace = (function () {
       '<img src="/brand/care-loop-v2/apps/dosis-180.png" alt="RCM"> Renal Care Matters · Dosis<h1>Medication review</h1>'+
       '<p>'+esc(new Date().toLocaleDateString('en-PH'))+' · '+ids.length+' medicines · Generic names only. Verify doses, frequencies and interactions separately.</p>'+
       (ids.length>1?overlaps():'')+ids.map(s=>'<section><h3>'+esc(name(s))+'</h3>'+esc(drug(s)?.c)+'<p>'+
-        (!data.review?'Verify kidney guidance in each monograph':record(s).kidney?'Kidney guidance available':'Check kidney guidance in the product label')+'</p>'+
+        esc(kidneyPrint(s))+'</p>'+
         esc('https://renalcarematters.com'+path(s))+'</section>').join('');
     const win=frame.contentWindow;
     win.onafterprint=()=>frame.remove();
@@ -229,7 +242,12 @@ var dosisWorkspace = (function () {
     if(id==='save'){write(ids.concat(adapter.get()));if(persistent)status('Medicine names merged into my list.');return;}
     if(id==='import'){importList();return;}
     if(!data)return;
-    if(id==='print')return printList();
+    if(id==='print'){
+      const selected=ids.join(',');
+      const print=()=>{if(modal.open&&ids.length&&selected===ids.join(','))printList();};
+      if(data.review)return print();
+      return loadReview().then(print,print);
+    }
     if(id==='clear'){
       if(!confirm('Clear this tab’s medication list? Open tool entries and favorites are kept.'))return;
       write([]);pair=[];

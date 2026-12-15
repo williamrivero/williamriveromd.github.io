@@ -139,6 +139,7 @@ def load_related_guides():
 
 
 def build_data():
+    from formulations import pending_glargine_review
     guides, by_drug = load_related_guides()
     drugs, reviewed, n_src = [], [], set()
     for group, names in SELECTION:
@@ -147,6 +148,8 @@ def build_data():
             if not f.exists():
                 raise SystemExit(f"{slug}: no kidney-dosing file")
             d = json.loads(f.read_text(encoding="utf-8"))
+            if pending_glargine_review(d):
+                continue
             if d.get("review_status") != "approved":
                 raise SystemExit(f"{slug}: kidney dosing not approved")
             bands = {}
@@ -232,7 +235,7 @@ def label_renal(skip, section="renal_impairment"):
         d = json.loads(f.read_text(encoding="utf-8"))
         slug = d.get("slug") or f.stem
         t = (d.get("sections") or {}).get(section)
-        if slug in skip or not t:
+        if slug in skip or slug == "insulin-glargine" or not t:
             continue
         lab = d.get("label") or {}
         sid = lab.get("set_id")

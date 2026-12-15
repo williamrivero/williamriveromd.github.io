@@ -48,6 +48,8 @@ def check(browser, base, width):
     expect(page.locator(".dc-overview")).to_be_visible()
     expect(page.locator(".dc-regimens > li")).to_have_count(4)
     page.locator(".dc-choices a").first.click()
+    expect(page.locator('.dc-overview [aria-live="polite"]')).to_contain_text("5 mg twice daily")
+    page.get_by_text("Full dosing context", exact=True).click()
     expect(page.locator("#adult-regimen-1")).to_be_in_viewport()
     page.locator("#dosing-adult > .dc-picker").select_option(index=2)
     expect(page.locator("#adult-regimen-2")).to_be_in_viewport()
