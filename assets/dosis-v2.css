@@ -453,3 +453,48 @@ html.drug-v2 .dv-search #dd-sq::-webkit-search-cancel-button { -webkit-appearanc
 html.drug-v2 .dv-learn .dd-ix-about p { margin: 0 0 12px; }
 .dv-rest { display: none; }
 @media print { .dv-rest { display: inline !important; } }
+
+/* Dosis clinical reference */
+@font-face{font-family:Manrope;src:url('/assets/Manrope.ttf') format('truetype');font-weight:200 800;font-display:swap}
+html.dosis-reference:not([data-theme~="dark"]){
+  --dv-ind:#006b64;--dv-ind-ink:#005e57;--dv-ind-soft:#e2f4f0;--dv-page:#f5f8f8;
+  --dv-ink:#102f3e;--dv-mid:#345165;--dv-muted:#506575;--dv-line:#d6e3e4;
+}
+html.dosis-reference body{font-family:Inter,system-ui,sans-serif;font-variant-numeric:tabular-nums}
+html.dosis-reference body :is(h1,h2,h3,.dv-q,.dv-chip,.dd-browse button,.dd-list>li>a,.dosis-links a):not(#_):not(#_){
+  font-family:Manrope,Inter,system-ui,sans-serif!important;font-style:normal!important;letter-spacing:-.018em
+}
+html.dosis-reference body section.hero{background:var(--dv-card)!important;color:var(--dv-ink);border-bottom:1px solid var(--dv-line)}
+html.dosis-reference body section.hero h1:not(#_):not(#_){
+  font-weight:800!important;color:var(--dv-ink)!important;-webkit-text-fill-color:var(--dv-ink)!important;letter-spacing:-.035em;overflow-wrap:anywhere
+}
+html.dosis-reference .hero .hero-sub{color:var(--dv-mid)!important}
+html.dosis-reference .dosis-links{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0}
+html.dosis-reference .dosis-links a{display:inline-flex;align-items:center;border:1px solid var(--dv-line);border-radius:7px;min-height:38px;padding:5px 11px;color:var(--dv-teal-ink)!important;font-size:14px;font-weight:700;text-decoration:none}
+html.dosis-reference .dosis-links a:is(:hover,:focus-visible),html.dosis-reference .dosis-links a[href="#kidney-dosing"]{background:#bdf4e5;color:#103945!important;border-color:#bdf4e5}
+html.dosis-reference #dd-az .dd-letter{content-visibility:auto;contain-intrinsic-size:auto 900px}
+html.dosis-reference #dd-results>li:first-child{border-inline-start:4px solid var(--dv-teal)}
+html.dosis-reference #dosis-learn{scroll-margin-top:100px}
+html.dosis-reference :focus-visible{outline:3px solid #159f95;outline-offset:3px}
+@media(max-width:760px){
+ html.dosis-reference .dosis-links{flex-wrap:nowrap;overflow-x:auto;padding:4px;scroll-snap-type:x proximity}
+ html.dosis-reference .dosis-links a{flex:none;min-height:44px;scroll-snap-align:start}
+ html.dosis-reference .dv-search input#dd-sq{font-size:16px!important}
+}
+
+html.dosis-reference body .hero .hero-tag{background:var(--dv-teal-soft)!important;color:var(--dv-teal-ink)!important}
+html.dosis-reference #dd-results:not([hidden]) ~ #dd-alpha{display:none}
+html.dosis-reference #dd-sinfo:has(+ #dd-results:not(:empty)){position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
+html.dosis-reference .dv-quick{flex-wrap:wrap}
+html.dosis-reference .dv-shelf button{cursor:pointer;font:inherit;color:var(--dv-teal-ink);background:var(--dv-card);border:1px solid var(--dv-line);padding:8px 12px;border-radius:8px}
+html.dosis-reference .dv-shelf button+button{margin-left:6px}
+@media print{html.dosis-reference #dd-az .dd-letter{content-visibility:visible}}
+/* Clear the shared mobile navigation and retain room for the last reference. */
+@media(max-width:1023px){
+  html.dosis-reference .dv-secbtn{bottom:calc(76px + env(safe-area-inset-bottom))}
+  html.dosis-reference body.dd-mono main{padding-bottom:145px}
+  html.dosis-reference .dv-quick{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+  html.dosis-reference .dv-quick .dv-q{justify-content:center;min-height:44px;font-size:13px;padding:6px}
+}
+html.dosis-reference .hero .hx-wash{display:none}
+html.dosis-reference #dosis-learn .dl-copy h2{font:800 clamp(28px,4vw,48px)/1.1 Manrope,system-ui,sans-serif}

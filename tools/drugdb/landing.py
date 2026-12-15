@@ -79,7 +79,17 @@ def compose(page, generics, products, classes, kidney, supplements, fsmp, fsdu):
     # Styles belong in the head; the task data stays beside its semantic markup.
     resources = re.match(r'(<link[^>]+>\n<script[^>]+></script>)', landing).group(1)
     landing = landing[len(resources):]
-    page = page[:start] + landing + scenarios() + context + page[end:]
+    # Keep the explainer and original discovery experience available on demand.
+    intro = """<section class="hero"><div class="container dd-hero-wide">
+    <div class="hero-grid"><div class="hero-copy">
+    <div class="hero-tag">Dosis · For health professionals</div>
+    <h1>Drug reference</h1>
+    <p class="hero-sub">Philippine medicines, kidney dosing and dialysis guidance</p>
+    </div></div></div></section>"""
+    landing = landing.replace('<h1>', '<h2>', 1).replace('</h1>', '</h2>', 1)
+    learn = ('<details id="dosis-learn" class="dl-context"><summary>Discover Dosis and watch the introduction</summary>'
+             + landing + scenarios() + '</details>' + context)
+    page = page[:start] + intro + page[end:].replace('</main>', '</main>' + learn, 1)
     from tools.drugdb.rx_implode import style_tag
     page = page.replace('</head>', resources + '\n' + style_tag() + '\n</head>', 1)
     page = page.replace('content="https://renalcarematters.com/images/og/og-drug-index.jpg"', 'content="https://renalcarematters.com/images/og/drugs-landing.jpg"')

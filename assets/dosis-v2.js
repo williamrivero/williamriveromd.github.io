@@ -48,6 +48,7 @@
 
   /* ── preview banner + exit ── */
   (function banner() {
+    if (H.classList.contains("dosis-reference")) return;
     var hdr = qs('header.site-header');
     var b = el('div', { 'class': 'dv-banner', role: 'note' },
       '<span><strong>Preview:</strong> the redesigned Drug Index<span class="dv-bl">. Nothing has changed for other visitors</span>.</span>' +
@@ -130,7 +131,7 @@
     sq.addEventListener('input', syncClr); syncClr();
     clr.addEventListener('click', function () { sq.value = ''; sq.dispatchEvent(new Event('input', { bubbles: true })); syncClr(); sq.focus(); });
     document.addEventListener('keydown', function (e) {
-      if (e.key !== '/' || e.ctrlKey || e.metaKey || e.altKey) return;
+      if (e.altKey || !(e.key === '/' || ((e.metaKey || e.ctrlKey) && e.key === 'k'))) return;
       var t = e.target; if (t && (t.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName))) return;
       e.preventDefault(); sq.focus(); sq.select();
     });
@@ -142,6 +143,13 @@
       '<a class="dv-chip" href="/drugs/supplements/">' + ICON.leaf + 'Food supplements</a>' +
       (cta ? '<a class="dv-chip dv-primary" href="#dd-app" id="dv-app">' + ICON.phone + 'Get Dosis</a>' : '');
     sw.insertAdjacentElement('afterend', chips);
+    if ($('dosis-learn')) {
+      var learn = el('a', {'class':'dv-chip', href:'#dosis-learn'}, 'Discover Dosis');
+      learn.onclick = function () { $('dosis-learn').open = true; };
+      chips.appendChild(learn);
+    }
+    sq.placeholder = 'Generic, brand, class or registration';
+    sq.setAttribute('aria-keyshortcuts', '/ Meta+k Control+k');
     var dvApp = $('dv-app');
     if (dvApp && cta) {   // same panel as the original install button (the Dosis left drawer)
       dvApp.addEventListener('click', function (e) { e.preventDefault(); cta.click(); });
@@ -154,6 +162,19 @@
       '<button type="button" class="dv-q" data-q="all" aria-pressed="true">All drugs</button>' +
       '<button type="button" class="dv-q" data-q="fav" aria-pressed="false">★ Favorites <span id="dv-nfav">0</span></button>' +
       '<button type="button" class="dv-q" data-q="rec" aria-pressed="false">Recently viewed <span id="dv-nrec">0</span></button>');
+    // Remember selected drug names only, never free text typed into search.
+    var historyKey = 'dosis-selected-names';
+    function selectedNames() {
+      var names = rd(historyKey, []);
+      return Array.isArray(names) ? names.filter(function(n){return typeof n === 'string';}).slice(0,8) : [];
+    }
+    res.addEventListener('click',function(e){
+      var a = e.target.closest('li[role=option] > a:first-child');
+      if (!a || !sq.value.trim()) return;
+      var name = a.textContent.split('→').pop().trim();
+      wr(historyKey,[name].concat(selectedNames().filter(function(n){return n !== name;})).slice(0,8));
+    });
+    quick.appendChild(el('button',{type:'button','class':'dv-q','data-q':'search','aria-pressed':'false'},'Recent searches'));
     var shelf = el('section', { 'class': 'dv-shelf no-print', id: 'dv-shelf', hidden: '', 'aria-live': 'polite' });
     var favRow = $('dd-favs');
     idx.insertBefore(quick, idx.firstChild);
@@ -170,6 +191,23 @@
       counts();
       qsa('.dv-q', quick).forEach(function (b) { b.setAttribute('aria-pressed', b.getAttribute('data-q') === curQ ? 'true' : 'false'); });
       if (curQ === 'all') { shelf.hidden = true; return; }
+      if (curQ === 'search') {
+        shelf.hidden = false;
+        var recent = selectedNames();
+        shelf.innerHTML = '<h2>Recent searches</h2>';
+        if (!recent.length) shelf.appendChild(el('p',{},'Medicines selected in search results will appear here on this device.'));
+        recent.forEach(function(n){
+          var pick = el('button',{type:'button'},esc(n));
+          pick.onclick = function(){sq.value=n; sq.dispatchEvent(new Event('input')); sq.focus();};
+          shelf.appendChild(pick);
+        });
+        if (recent.length) {
+          var clear = el('button',{type:'button'},'Clear searches');
+          clear.onclick = function(){wr(historyKey,[]);paintShelf();};
+          shelf.appendChild(clear);
+        }
+        return;
+      }
       var fav = curQ === 'fav', items = list(fav ? 'wgmr-drug-favs' : 'wgmr-drug-recent');
       shelf.hidden = false;
       var head = '<h2>' + (fav ? '★ Favorites' : 'Recently viewed') + '</h2>';
@@ -185,9 +223,11 @@
         var c = $('dv-rec-clear');
         if (c) c.addEventListener('click', function () { wr('wgmr-drug-recent', []); paintShelf(); });
       };
-      draw(); if (!NAMES) names().then(function () { if (curQ !== 'all') draw(); });
+      draw(); if (!NAMES) names().then(function () { if (curQ === (fav ? 'fav' : 'rec')) draw(); });
     }
     quick.addEventListener('click', function (e) { var b = e.target.closest('.dv-q'); if (!b) return; curQ = b.getAttribute('data-q'); paintShelf(); });
+    sq.addEventListener('input',function(){if(curQ!=='all'){curQ='all';paintShelf();}});
+    window.addEventListener('pageshow',paintShelf);
     document.addEventListener('rcm-favs', paintShelf);
     window.addEventListener('storage', paintShelf);
     counts();
@@ -480,6 +520,14 @@
       wr('wgmr-drug-recent', [m[1]].concat(r.filter(function (x) { return x !== m[1]; })).slice(0, 12));
     }
     if (!toc) return;
+    var quick = el('nav', {'class':'dosis-links no-print', 'aria-label':'Quick reference'});
+    ['dosing-adult','kidney-dosing','contraindications','interactions','monitoring','products','formulary'].forEach(function(id){
+      var a = qs('a[href="#'+id+'"]',toc);
+      if (a) quick.appendChild(a.cloneNode(true));
+      else if (id==='products' && $(id)) quick.appendChild(el('a',{href:'#products'},'PH products'));
+    });
+    var title = qs('.hero h1');
+    if (title && quick.childElementCount) title.insertAdjacentElement('afterend',quick);
     var links = qsa('a', toc);
     if (!links.length) return;
     var btn = el('button', { type: 'button', 'class': 'dv-secbtn no-print', id: 'dv-secbtn', 'aria-controls': 'dv-secsheet', 'aria-expanded': 'false' },
