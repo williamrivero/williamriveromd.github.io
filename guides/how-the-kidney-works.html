@@ -30,7 +30,7 @@ var m=s.getItem('wgmr-theme-mode');if(['auto','light','dim','dark','epaper'].ind
 var t=m;if(m==='auto'){var h=new Date().getHours();t=matchMedia('(prefers-color-scheme: dark)').matches?'dark':(h>=6&&h<18?'light':(h>=18&&h<22?'dim':'dark'));}
 d.setAttribute('data-theme-mode',m);s.setItem('wgmr-dark',t==='dim'||t==='dark'?'1':'0');
 if(t==='dim'||t==='dark')d.setAttribute('data-theme','dark');
-d.setAttribute('data-dimg','i7850zs ibj0rdl jwvn5j4 j6z7rhe');if(t==='dim'){d.setAttribute('data-shade','dim');if(document.readyState==='loading'){document.write('<link id="rc-dim-css" rel="stylesheet" href="'+C+'">');}else{var l=document.createElement('link');l.id='rc-dim-css';l.rel='stylesheet';l.href=C;document.head.appendChild(l);}}
+d.setAttribute('data-dimg','i7850zs ibj0rdl jwvn5j4 j6z7rhe js9w7ak juq3f1e');if(t==='dim'){d.setAttribute('data-shade','dim');if(document.readyState==='loading'){document.write('<link id="rc-dim-css" rel="stylesheet" href="'+C+'">');}else{var l=document.createElement('link');l.id='rc-dim-css';l.rel='stylesheet';l.href=C;document.head.appendChild(l);}}
 if(t==='epaper'){d.setAttribute('data-shade','epaper');if(document.readyState==='loading'){document.write('<link id="rc-epaper-css" rel="stylesheet" href="'+P+'">');}else{var q=document.createElement('link');q.id='rc-epaper-css';q.rel='stylesheet';q.href=P;document.head.appendChild(q);}}
 }catch(e){}})();</script>
 <script src="/assets/theme.897237e59c.js" defer></script>
@@ -362,5 +362,7 @@ document.getElementById("links").innerHTML=L.map(l=>`<div class="link"><h3>${l[0
 </script>
 <!-- APPEARANCE-BUTTON (theme.js cycles Auto / Light / Dim / Dark / E-paper) -->
 <div class="float-controls rc-appear"><button class="float-btn" id="darkToggle" type="button" aria-label="Appearance"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 3a9 9 0 0 1 0 18z" fill="currentColor" stroke="none" opacity=".25"/></svg></button></div>
+<script src="../assets/guide-rail.fc5649b680.js" defer></script>
+<script src="../assets/symptom-widget.62e7577fca.js" defer></script>
 </body>
 </html>
