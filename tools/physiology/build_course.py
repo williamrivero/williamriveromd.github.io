@@ -549,6 +549,7 @@ def home_page(mods, kpjs, all_refs_order):
   <div class="section-tag">Tools</div>
   <h2>Try the numbers yourself</h2>
   <p>The <a href="calc-kidney-balance-explorer.html">Kidney Balance Explorer</a> shows how a large filtered load becomes a small urinary loss, why urine volume follows solute, and how to move between indexed and absolute glomerular filtration rate (GFR). For measuring kidney function, the library already has the <a href="calc-egfr-ckd-epi.html">Chronic Kidney Disease (CKD) Epidemiology Collaboration (CKD-EPI) 2021 estimated GFR (eGFR) calculator</a>, the <a href="calc-egfr-cystatin.html">cystatin C eGFR calculator</a> and <a href="calc-fena-feurea.html">FENa and FEUrea</a>.</p>
+  <div class="kp-mcgrid"><a class="kp-mc" href="how-the-kidney-works.html"><img class="kp-mc-img" src="../images/og/how-the-kidney-works-og.jpg" alt="" loading="lazy" decoding="async" width="640" height="360"><div class="kp-mc-body"><div class="kp-mc-k">Interactive explainer</div><div class="kp-mc-t">How the kidney works: tap a nephron</div><div class="kp-mc-q">What does each segment do, which drug acts there, and what goes wrong when it fails?</div></div></a></div>
 </section>
 
 <section class="section" id="how">

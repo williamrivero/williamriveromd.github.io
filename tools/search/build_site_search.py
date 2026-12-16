@@ -208,6 +208,7 @@ PAGES = [("Home", "/", "Renal Care Matters home"), ("Guides", "/guides/", "Every
          ("Handouts & Booklets", "/downloads/", "Printable, fillable handouts and booklets (PDF)"),
          ("Academy", "/academy/", "Training for every role in kidney care"),
          ("Physiology course", "/guides/normal-kidney-physiology", "Normal kidney physiology, a 13-part course"),
+         ("How the kidney works", "/guides/how-the-kidney-works", "Interactive nephron: tap a segment for its transporters, hormones, drugs and diseases"),
          ("Nephrology Atlas", "/atlas/", "Illustrations, 3D models, radiology and biopsy cases, video lessons"),
          ("Journal Club", "/journal-club/", "Appraise new kidney research before you use it"),
          ("Emergency Readiness", "/academy/emergency-readiness", "Resuscitation and disaster training, quick cards"),
