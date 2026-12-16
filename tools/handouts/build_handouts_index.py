@@ -69,6 +69,7 @@ CATS = [  # key, label, one line
     ("logs", "Logs & trackers", "Fill-in logs, planners and records to bring to every visit."),
     ("emergencies", "Emergencies & disasters", "What to do when dialysis is missed, a typhoon hits or a warning sign appears."),
     ("transplant", "Transplant & coverage", "Getting ready for a transplant, and PhilHealth benefits."),
+    ("comics", "Comics for kids and families", "Illustrated Bato and Friends comics to read with children: what is happening in the body, and what helps."),
     ("staff", "Staff & quality", "Forms and references for dialysis units: quality, surveys, codes and vaccines."),
 ]
 CAT_LABEL = {k: v for k, v, _ in CATS}
