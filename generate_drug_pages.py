@@ -1821,12 +1821,23 @@ var catalogueKey=ddSearchKey();
         out=data.filter(function(d){return !d.mh&&pass(d)&&topic.slugs.includes(d.s);})
           .sort(function(a,b){return a.n.localeCompare(b.n);})
           .map(function(d){return {d:d,s:1,lab:topic.warning?'Review':'Label match',val:topic.label};});
+        // Guideline-listed medicines come after every label match, in their own group.
+        var listed=!topic.warning&&window.dosisLookup.guidelines?.[topic.key]||{};
+        out=out.concat(data.filter(function(d){return !d.mh&&pass(d)&&Object.hasOwn(listed,d.s);})
+          .sort(function(a,b){return a.n.localeCompare(b.n);})
+          .map(function(d){return {d:d,s:0,g:listed[d.s]};}));
       }else{
         (supp?data.concat(supp):data).forEach(function(d){if(!pass(d))return;if(!t){out.push({d:d,s:0});return;}var m=match(d,t,raw);if(m)out.push({d:d,s:d.sup?m.s*.95:m.s,lab:m.lab,val:m.val,mi:m.mi});});
         out=ddRank(out,data,raw,pass);
       }
       var shown=out.slice(0,200), tl=raw.toLowerCase();
+      var firstListed=shown.findIndex(function(o){return o.g;});
       res.innerHTML=shown.map(function(o,i){var d=o.d;if(!validSlug(d.s))return '';
+        var head=i===firstListed?'<li role="presentation" class="dd-group"><strong>Not on label · guideline-listed</strong> Named in a public guideline, not in this medicine\'s label indications. Pending clinical review.</li>':'';
+        if(o.g)return head+'<li role="option" id="dd-opt-'+i+'" aria-selected="false"><a href="'+encodeURIComponent(d.s)+'.html">'+escH(d.n)+'</a>'+
+          '<span class="dd-why dd-guide">Not on label · guideline-listed · '+escH(o.g.guideline)+', '+escH(String(o.g.year))+'</span>'+
+          '<span class="dd-why dd-scope">'+escH(o.g.scope)+' · Pending clinical review · <a href="'+escH(o.g.url)+'" rel="noopener" target="_blank">Source</a></span>'+
+          '<span class="dd-sub">'+escH(d.c||'')+'</span><span class="dd-tags">'+chips(d)+'</span></li>';
         var why=(o.lab&&o.lab!=='generic')?'<span class="dd-why">'+escH(o.lab)+': '+hl(o.val,tl)+'</span>':'';
         var reason=topic&&window.dosisLookup.reasons[topic.key]?.[d.s];
         if(reason)why+='<span class="dd-why dd-scope">'+escH(reason)+'</span>';
@@ -1880,7 +1891,8 @@ var catalogueKey=ddSearchKey();
           });
         }
         if(!topic.warning)controls+='<button type="button" data-kidney aria-pressed="'+F.k.checked+'">'+(F.k.checked?'Show all dosing statuses':'Has kidney dosing')+'</button> ';
-        info.innerHTML='<span class="dd-topic">'+controls+'<br>'+escH(topic.note)+'</span> '+(out.length>200?'Showing the first 200 of ':'')+out.length+(out.length===1?' match':' matches');
+        var nListed=out.filter(function(o){return o.g;}).length, nLabel=out.length-nListed;
+        info.innerHTML='<span class="dd-topic">'+controls+'<br>'+escH(nListed?topic.note.replace('Label matches only. ','Label matches first. '):topic.note)+(nListed?' Guideline-listed medicines are shown separately below them and are not label indications.':'')+'</span> '+(out.length>200?'Showing the first 200 of ':'')+nLabel+(nLabel===1?' label match':(nListed?' label matches':' matches'))+(nListed?' · '+nListed+' guideline-listed':'');
         if(!out.length&&filtersOn())info.append(' Try clearing the filters.');
       }else if(/^arb$/i.test(raw)){
         info.innerHTML='<span class="dd-topic">Looking for the class? <button type="button" data-query="ARBs">Angiotensin receptor blockers</button></span>';
