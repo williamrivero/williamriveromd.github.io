@@ -147,6 +147,7 @@
     else if (b.hasAttribute('data-rmherb')) { var hh = b.getAttribute('data-rmherb'); HERB.splice(HERB.indexOf(hh), 1); update(); }
   });
   root.addEventListener('input', function (e) {
+    if (e.target.matches('#rxc-form input, #rxc-form select')) { var fid = e.target.name === 'rxc-mod' ? 'rxc-mod' : e.target.id === 'rxc-scru' ? 'rxc-scr' : e.target.id; if (fid) settleField(fid); }
     if(e.target.matches('#rxc-egfr-in,#rxc-crcl-in'))$('rxc-confirm-method').checked=false;
     if (e.target.matches('.rxc-dose')) { DOSE[e.target.getAttribute('data-s')] = e.target.value; paintOut(); return; }
     if (e.target.matches('.rxc-adjin')) { ADJ[e.target.getAttribute('data-s')] = e.target.value; return; }
@@ -169,6 +170,8 @@
     if (scr != null && $('rxc-scru').value === 'umol') scr = scr / 88.4;
     var k = { scr: scr, age: age, sex: sex, wt: wt, ht: ht, notes: [] };
     const calc=window.DosisClearance;
+    var gate=patientGate(k);
+    if(gate && (PCONF.length || (age!=null && age<18))){ k.blocked=true; k.gate=gate; k.notes.push(gate.t); return k; }
     if(!calc || $('rxc-aki').checked || ['hd','pd','crrt'].includes(root.querySelector('input[name=rxc-mod]:checked')?.value)
       || [ 'age','wt','ht','egfr-in','crcl-in' ].some(id=>!$('rxc-'+id).validity.valid)
       || $('rxc-scr').validity.badInput || (scr!=null && (scr<=0 || scr>100))){
@@ -193,7 +196,7 @@
     k.egfr = ei != null ? ei : k.egfrCalc; k.egfrTyped = ei != null;
     k.crcl = ci != null ? ci : k.crclCalc; k.crclTyped = ci != null;
     if(k.egfrTyped)k.egfrAbs=undefined;
-    if (age != null && age < 18) k.notes.push('Renal Rx Check covers adults (18 years and older); the equations and doses here do not apply to children.');
+    if (age == null && (k.egfrTyped || k.crclTyped)) k.notes.push(patientGate(k).t);
     return k;
   }
   /* liver function (optional): Child-Pugh from 5 items; SGPT/SGOT as multiples of the lab's upper limit; NCI-ODWG class */
@@ -269,8 +272,8 @@
       ' '+r0(v.val)+' '+DosisClearance.units(v.basis);
   }
   function verdict(d, k, m) {
-    if(k.age!=null && (k.age<18||k.age>120||!Number.isInteger(k.age)))
-      return {l:'nodata',manual:true,where:'Manual review',sh:'Check adult age',t:'No adult dosing band selected.'};
+    var gate=patientGate(k);
+    if(gate) return {l:'nodata',manual:true,where:'Manual review',sh:gate.sh,t:gate.t};
 
     if (m === 'hd' || m === 'pd' || m === 'crrt') {
       var c = d[m];
@@ -308,6 +311,19 @@
   function cls(s, c) { return !!(IX && IX.g && IX.g[s] && (IX.g[s].c || []).indexOf(c) >= 0); }
 
   var LAST = null; var SENDV = {}; var PDFD = null;
+  /* Patient details from a pasted prescription that disagree with the form (Dr. Rivero, Dec 16 2026: a pasted "Age: 16"
+     left the age blank, or kept 68, and an adult dose band showed). A pasted value never silently replaces a typed one,
+     and a typed age is never silently kept for a new prescription: each item waits for the prescriber's choice, and
+     dose bands plus the Med Scheduler hand-off are held until every item is settled. */
+  var PCONF = [];
+  function patientGate(k) {
+    if (PCONF.length) return { sh: 'Settle the pasted patient details first', t: 'Dose bands are held: the pasted prescription and the form disagree on ' + PCONF.map(function (c) { return c.lab.toLowerCase(); }).join(', ') + '. Choose which value is right under Check the patient details.' };
+    var a = k ? k.age : null;
+    if (a == null) return { sh: 'Enter the age to match a dose band', t: 'Enter the patient\'s age. Renal Rx Check matches kidney doses for adults (18 years and older) only.' };
+    if (a < 18) return { sh: 'Under 18: no adult dose band', t: 'Patient under 18 years: Renal Rx Check gives adult kidney doses only, and its equations and doses do not apply to children. Use a pediatric dosing reference.' };
+    if (a > 120 || !Number.isInteger(a)) return { sh: 'Check the age entered', t: 'Check the age entered (whole years, 18 to 120). No adult dose band is selected.' };
+    return null;
+  }
   function update() {
     var k = kidney(); paintKf(k); var lf = liver(); paintLf(lf); if (lf.any && !HEP) loadHep();
     var m = (root.querySelector('input[name=rxc-mod]:checked') || {}).value || 'none';
@@ -328,7 +344,7 @@
     Array.prototype.forEach.call(document.querySelectorAll('#rxc-browse [data-add]'), function (b) { var on = RX.indexOf(b.getAttribute('data-add')) >= 0; b.disabled = on; b.textContent = (on ? '✓ ' : '+ ') + name(b.getAttribute('data-add')); });
   }
 
-  var LV2 = { nr: ['Not reviewed', 'l-nr'], kf: ['Needs kidney function', 'l-nodata'], sup: ['Check', 'l-nr'] };
+  var LV2 = { nr: ['Not reviewed', 'l-nr'], kf: ['Needs kidney function', 'l-nodata'], sup: ['Check', 'l-nr'], held: ['Held: check patient', 'l-nodata'] };
   var RANK = { avoid: 4, adjust: 3, nodata: 2, none: 1 };
   /* herbs in effect: chosen herbs plus herbs found in a chosen supplement's ingredients */
   function herbsInEffect() {
@@ -477,6 +493,7 @@
     h += '<div class="rxc-sum"><h2>Renal Rx Check summary: recommended adjustments</h2><p>' + esc(setting) + (kfLine && !dial ? ' · ' + esc(kfLine) : '') + (LAST.aki ? ' · <strong>AKI / changing creatinine</strong>' : '') + (LAST.kp != null ? ' · K⁺ ' + LAST.kp + ' mmol/L' : '') +
       ' · <span class="rxc-date">' + new Date().toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' }) + '</span></p>';
     h += '<p class="rxc-hint"><strong>Kidney suitability:</strong> recommendations based on kidney clearance and interactions' + (LAST.lf && LAST.lf.any ? ', plus US label liver text (not physician-reviewed)' : '; liver dosing appears if you add liver function') + '. Heart and other organ-specific safety are not checked. <a href="#rxc-limits">Limits</a></p>';
+    var pg = patientGate(k); if (pg && (hasKf || k.gate)) h += '<p class="rxc-warn rxc-gate"><strong>No adult dose band shown.</strong> ' + esc(pg.t) + (PCONF.length ? ' <a href="#rxc-pconf">Check the patient details</a>' : '') + '</p>';
     if (!hasKf && !k.blocked) h += '<p class="rxc-warn">Add kidney function (creatinine, age, sex and weight, or a typed eGFR or CrCl), or choose a dialysis setting, to see the reviewed kidney doses. Interactions are checked below.</p>';
     txt.push('Renal Rx Check summary (renalcarematters.com/drugs/rx-check)', setting + (kfLine && !dial ? ' | ' + kfLine : '') + (LAST.aki ? ' | AKI / changing creatinine' : '') + (LAST.kp != null ? ' | K+ ' + LAST.kp : ''));
     var NIX = {}, hits = [];
@@ -502,6 +519,7 @@
     all.forEach(function (s) {
       var d = BY[s], v = d && hasKf ? verdict(d, k, m) : null, lv, sh;
       if (!d) { lv = LV2.nr; sh = 'No reviewed kidney dosing in Renal Rx Check; check the monograph'; }
+      else if (pg && (hasKf || k.gate)) { lv = LV2.held; sh = pg.sh; }
       else if (!hasKf) { lv = LV2.kf; sh = k.blocked?'No automatic kidney match': 'Add kidney function to see the reviewed dose'; }
       else { lv = v ? LV[v.l] : LV.nodata; sh = v ? v.sh : ''; }
       V[s] = { v: v, lv: lv, sh: sh };
@@ -539,7 +557,7 @@
     ACT.sort(function (a, b) { return (a.o - b.o) || (a.i - b.i); });
     var cO = [0, 0, 0, 0]; ACT.forEach(function (x) { cO[x.o]++; });
     var gC = {}; hits.forEach(function (x) { var g = (GR[IX.rows[x.i][1]] || GR.adjust)[0]; gC[g] = (gC[g] || 0) + 1; });
-    var bl = [cO[0] ? cO[0] + ' to avoid' : '', cO[1] ? cO[1] + ' to adjust' : '', cO[2] ? cO[2] + ' not reviewed for kidney dosing' : '', cO[3] ? cO[3] + ' at the usual dose' : ''].filter(Boolean).join(', ');
+    var bl = [cO[0] ? cO[0] + ' to avoid' : '', cO[1] ? cO[1] + ' to adjust' : '', cO[2] ? cO[2] + (pg && (hasKf || k.gate) ? ' held, no adult dose band' : ' not reviewed for kidney dosing') : '', cO[3] ? cO[3] + ' at the usual dose' : ''].filter(Boolean).join(', ');
     var bi = hits.length ? hits.length + ' interaction' + (hits.length > 1 ? 's' : '') + ' (' + ['Contraindicated', 'Avoid', 'Adjust or monitor', 'Minor'].filter(function (g) { return gC[g]; }).map(function (g) { return gC[g] + ' ' + g.toLowerCase(); }).join(', ') + ')' : (all.length > 1 && IX && IX.g ? 'no listed interactions' : '');
     h += '<p class="rxc-bl"><strong>Bottom line:</strong> ' + ACT.length + ' item' + (ACT.length > 1 ? 's' : '') + ': ' + esc(bl) + (bi ? '; ' + esc(bi) : '') + '.</p>';
     txt.splice(2, 0, 'Bottom line: ' + ACT.length + ' items: ' + bl + (bi ? '; ' + bi : '') + '.');
@@ -798,31 +816,117 @@
   var SALT = /([A-Za-z]{4,})[ \t]+(calcium|sodium|potassium|magnesium)\b/gi, MINERAL = /^(zinc|selenium|calcium|magnesium|iron|vitamin|multivitamin|folic|chromium|glucosamine|chondroitin|copper)/;
   var SIGW = /^(daily|morning|evening|night|nightly|bedtime|meals|breakfast|lunch|dinner|needed|weekly|monthly|tablets?|capsules?|orally|times|hours|before|after|days|weeks|months?|dialysis|sessions?|alternate|continue|maintenance)$/i;
   var NOTMED = /^\s*(pt\b|mr\.?\s|mrs\.?\s|ms\.?\s|age|sex|name|patient|sample|weight|wt\b|height|ht\b|creatinine|crea\b|s\.?\s*cr|scr\b|egfr|crcl|k\+?\s*[:=]|potassium\s*[:=]|serum|date|diagnosis|dx\b|address|lic|ptr|s2|on (hemo|peritoneal)|rx\s*$|signature|prescriber|clinic)/i;
-  function setIf(id, v, label, filled) { var el = $(id); if (el && v != null && isFinite(v) && el.value === '') { el.value = String(v); filled.push(label); } }
-  function readPatient(txt, filled) {
+  /* Ages written on a prescription: "Age: 16", "Age/Sex: 16/F", "Sex/Age: F/16", "16 y/o", "16yo", "16 yrs", "16 years",
+     "16-year-old", "8 months", "1 yr 6 mos", "16/F". Returns every distinct age found (in years) so two different ages are
+     reported, not guessed between. Sig and dose lines are skipped ("for 2 years", "over 65 years old"). */
+  var AGEU = '(y\\.?\\s*\\/?\\s*o\\.?|yo|yrs?\\.?|years?|year|y|mos?\\.?|months?|m\\.?\\s*\\/\\s*o|wks?|weeks?|days?|d)';
+  function ageYears(n, u) {
+    u = String(u || '').toLowerCase().replace(/[\s.]/g, '');
+    if (/^(mos?|months?|m\/o)$/.test(u)) return n / 12;
+    if (/^(wks?|weeks?)$/.test(u)) return n / 52;
+    if (/^(days?|d)$/.test(u)) return n / 365;
+    return n;
+  }
+  function ageText(y) { return y >= 2 ? Math.floor(y) + ' years' : y >= 1 ? Math.round(y * 12) + ' months' : Math.max(0, Math.round(y * 12)) + ' months'; }
+  function findAges(txt) {
+    var out = [], seen = {};
+    function add(y, raw) { if (!isFinite(y)) return; var key = Math.round(y * 100) / 100; if (seen[key] != null) return; seen[key] = 1; out.push({ y: y, raw: raw.replace(/\s+/g, ' ').trim() }); }
+    var DOSELINE = /\b(mg|mcg|µg|ml|units?|iu|tabs?|tablets?|caps?|capsules?|sig|take|daily|bid|tid|od|prn|every|for \d)\b/i;
+    String(txt).split(/\n/).forEach(function (line) {
+      var m, lab = false, re;
+      re = new RegExp('\\bage\\b\\s*(?:\\/\\s*sex\\b)?\\s*[:\\-=]?\\s*(\\d{1,3}(?:[.,]\\d+)?)\\s*(?:' + AGEU + '\\b\\.?(?:\\s*old)?)?(?:\\s*,?\\s*(\\d{1,2})\\s*(mos?|months?)\\b)?', 'gi');
+      while ((m = re.exec(line))) { lab = true; var y = ageYears(parseFloat(m[1].replace(',', '.')), m[2]); if (m[3]) y += (+m[3]) / 12; add(y, m[0]); }
+      re = /\bsex\s*\/\s*age\s*[:\-=]?\s*(?:m|f|male|female)\s*\/\s*(\d{1,3})\b/gi;
+      while ((m = re.exec(line))) { lab = true; add(+m[1], m[0]); }
+      if (lab || DOSELINE.test(line)) return;
+      re = new RegExp('(^|[^\\w>≥<≤])(\\d{1,3})\\s*-?\\s*(y\\.?\\s*\\/?\\s*o\\.?|yo|yrs?\\.?|years?|year|mos?\\.?|months?|m\\.?\\s*\\/\\s*o)(?:\\s*-?\\s*old)?(?:\\s*,?\\s*(\\d{1,2})\\s*(mos?|months?)\\b)?(?![\\w\\/])', 'gi');
+      while ((m = re.exec(line))) {
+        var before = line.slice(0, m.index + m[1].length);
+        if (/\b(for|x|since|past|over|above|under|below|than|aged|within|last|ago)\s*$/i.test(before) || /^\s*(ago|of|after|before)\b/i.test(line.slice(m.index + m[0].length))) continue;
+        var y2 = ageYears(+m[2], m[3]); if (m[4]) y2 += (+m[4]) / 12; add(y2, m[0].slice(m[1].length));
+      }
+      re = /(?:^|[\s,;(])(\d{1,3})\s*\/\s*(m|f|male|female)\b/gi;
+      while ((m = re.exec(line))) add(+m[1], m[0]);
+    });
+    return out;
+  }
+  /* fill an empty field; a field that already holds a different value is never overwritten: the difference is listed */
+  function fillOrAsk(o) {
+    var el = $(o.id); if (!el || o.v == null || !isFinite(o.v)) return;
+    var cur = o.cur ? o.cur() : el.value;
+    if (cur === '' || cur == null) { (o.set || function () { el.value = String(o.v); })(); o.filled.push(o.label); return; }
+    if (o.same ? o.same(cur) : Math.abs(parseFloat(cur) - o.v) < 1e-9) return;
+    PCONF.push({ id: o.id, lab: o.lab, kind: 'diff', p: o.show, c: o.showCur ? o.showCur(cur) : cur, use: o.set || function () { el.value = String(o.v); } });
+  }
+  function readPatient(txt, filled, skipped) {
     $('rxc-confirm-method').checked=false;
+    PCONF = [];
     var m, num1 = function (x) { return parseFloat(String(x).replace(',', '.')); };
-    if ((m = txt.match(/\bage\s*(?:\/\s*sex)?\s*[:\-]?\s*(\d{2,3})\b/i) || txt.match(/\b(\d{2,3})\s*(?:y\/?o\b|yrs?\b|years?\s+old)/i))) { var a = +m[1]; if (a >= 18 && a <= 120) setIf('rxc-age', a, 'age ' + a, filled); }
-    if (!$('rxc-sex').value && ((m = txt.match(/\bage\s*\/\s*sex\s*[:\-]?\s*\d{2,3}\s*\/\s*(m|f|male|female)\b/i)) || (m = txt.match(/\bsex\s*[:\-]\s*(m|f|male|female)\b/i)) || (m = txt.match(/\b(male|female)\b/i)))) {
-      var sx = m[1].charAt(0).toLowerCase(); $('rxc-sex').value = sx; filled.push(sx === 'f' ? 'female' : 'male');
+    var ages = findAges(txt), ageEl = $('rxc-age');
+    if (ages.length > 1) PCONF.push({ id: 'rxc-age', lab: 'Age', kind: 'multi', opts: ages, c: ageEl.value });
+    else if (ages.length === 1) {
+      var y = ages[0].y, yi = Math.floor(y + 1e-9);
+      if (y > 120) skipped.push('age ' + ages[0].raw + ' (check it)');
+      else fillOrAsk({ id: 'rxc-age', v: yi, label: 'age ' + ageText(y) + (y < 18 ? ' (under 18)' : ''), lab: 'Age', show: ageText(y), showCur: function (c) { return c + ' years'; }, filled: filled });
+    } else if (ageEl.value !== '') PCONF.push({ id: 'rxc-age', lab: 'Age', kind: 'stale', c: ageEl.value });
+    if (!ages.length && /\b(dob|d\.o\.b\.?|date of birth|birth\s*date|birthday)\b/i.test(txt)) skipped.push('date of birth found but no age (type the age)');
+    if ((m = txt.match(/\bage\s*\/\s*sex\s*[:\-]?\s*\d{1,3}\s*\/\s*(m|f|male|female)\b/i)) || (m = txt.match(/\bsex\s*(?:\/\s*age)?\s*[:\-]\s*(m|f|male|female)\b/i)) || (m = txt.match(/(?:^|[\s,;(])\d{1,3}\s*\/\s*(m|f|male|female)\b/i)) || (m = txt.match(/\b(male|female)\b/i))) {
+      var sx = m[1].charAt(0).toLowerCase(), SXN = { f: 'female', m: 'male' };
+      fillOrAsk({ id: 'rxc-sex', v: 1, label: SXN[sx], lab: 'Sex', show: SXN[sx], showCur: function (c) { return SXN[c] || c; }, filled: filled, same: function (c) { return c === sx; }, set: function () { $('rxc-sex').value = sx; } });
     }
-    if ((m = txt.match(/\b(?:weight|wt|bw)\.?\s*[:\-=]?\s*(\d{2,3}(?:[.,]\d)?)\s*(kgs?|lbs?)?\b/i))) { var w = num1(m[1]); if (/lb/i.test(m[2] || '')) w = Math.round(w * 0.4536 * 10) / 10; if (w >= 20 && w <= 350) setIf('rxc-wt', w, 'weight ' + w + ' kg', filled); }
-    if ((m = txt.match(/\b(?:height|ht)\.?\s*[:\-=]?\s*(\d{3}(?:[.,]\d)?)\s*cm\b/i))) { var hgt = num1(m[1]); if (hgt >= 100 && hgt <= 230) setIf('rxc-ht', hgt, 'height ' + hgt + ' cm', filled); }
+    if ((m = txt.match(/\b(?:weight|wt|bw)\.?\s*[:\-=]?\s*(\d{1,3}(?:[.,]\d)?)\s*(kgs?|lbs?)?\b/i))) { var w = num1(m[1]); if (/lb/i.test(m[2] || '')) w = Math.round(w * 0.4536 * 10) / 10;
+      if (w >= 20 && w <= 350) fillOrAsk({ id: 'rxc-wt', v: w, label: 'weight ' + w + ' kg', lab: 'Weight', show: w + ' kg', showCur: function (c) { return c + ' kg'; }, filled: filled });
+      else skipped.push('weight ' + w + ' kg (outside the adult range of 20 to 350 kg)'); }
+    if ((m = txt.match(/\b(?:height|ht)\.?\s*[:\-=]?\s*(\d{2,3}(?:[.,]\d)?)\s*cm\b/i))) { var hgt = num1(m[1]);
+      if (hgt >= 100 && hgt <= 230) fillOrAsk({ id: 'rxc-ht', v: hgt, label: 'height ' + hgt + ' cm', lab: 'Height', show: hgt + ' cm', showCur: function (c) { return c + ' cm'; }, filled: filled });
+      else skipped.push('height ' + hgt + ' cm (outside 100 to 230 cm)'); }
     var scrFound = false;
     if ((m = txt.match(/\b(?:serum\s+)?(?:creatinine|crea|s\.?\s*cr|scr)\b\.?\s*[:\-=]?\s*(\d+(?:[.,]\d+)?)\s*(mg\s*\/\s*dl|[uµμ]mol\s*\/\s*l)?/i))) {
-      var c = num1(m[1]), um = /mol/i.test(m[2] || '') || (!m[2] && c > 20);
-      if (c > 0 && $('rxc-scr').value === '') { $('rxc-scr').value = String(c); $('rxc-scru').value = um ? 'umol' : 'mg'; filled.push('creatinine ' + c + (um ? ' µmol/L' : ' mg/dL')); scrFound = true; }
+      var c = num1(m[1]), um = /mol/i.test(m[2] || '') || (!m[2] && c > 20), cu = um ? 'umol' : 'mg', cmg = um ? c / 88.4 : c;
+      if (c > 0) { scrFound = true;
+        fillOrAsk({ id: 'rxc-scr', v: c, label: 'creatinine ' + c + (um ? ' µmol/L' : ' mg/dL'), lab: 'Creatinine', show: c + (um ? ' µmol/L' : ' mg/dL'), filled: filled,
+          showCur: function (v) { return v + ($('rxc-scru').value === 'umol' ? ' µmol/L' : ' mg/dL'); },
+          same: function (v) { var x = parseFloat(v); if ($('rxc-scru').value === 'umol') x = x / 88.4; return Math.abs(x - cmg) < 0.005; },
+          set: function () { $('rxc-scr').value = String(c); $('rxc-scru').value = cu; } }); }
     }
-    if (!scrFound && !$('rxc-scr').value && (m = txt.match(/\begfr\b[^0-9\n]{0,20}(\d{1,3}(?:[.,]\d)?)/i))) { var e = num1(m[1]); if (e >= 0 && e <= 200) { setIf('rxc-egfr-in', e, 'eGFR ' + e, filled); $('rxc-egfr-in').closest('details').open = true; } }
-    if (!scrFound && !$('rxc-scr').value && (m = txt.match(/\bcrcl\b[^0-9\n]{0,20}(\d{1,3}(?:[.,]\d)?)/i))) { var cc = num1(m[1]); if (cc >= 0 && cc <= 250) { setIf('rxc-crcl-in', cc, 'CrCl ' + cc, filled); $('rxc-crcl-in').closest('details').open = true; } }
-    if ((m = txt.match(/\b(?:serum\s+)?(?:potassium|k\+?)\s*[:\-=]?\s*(\d(?:[.,]\d)?)\s*(?:mmol|meq|mEq)/i) || txt.match(/\bpotassium\s*[:=]\s*(\d(?:[.,]\d)?)\b/i))) { var kp = num1(m[1]); if (kp >= 1.5 && kp <= 9) setIf('rxc-k', kp, 'potassium ' + kp + ' mmol/L', filled); }
+    if (!scrFound && !$('rxc-scr').value && (m = txt.match(/\begfr\b[^0-9\n]{0,20}(\d{1,3}(?:[.,]\d)?)/i))) { var e = num1(m[1]); if (e >= 0 && e <= 200) { fillOrAsk({ id: 'rxc-egfr-in', v: e, label: 'eGFR ' + e, lab: 'eGFR', show: String(e), filled: filled }); $('rxc-egfr-in').closest('details').open = true; } }
+    if (!scrFound && !$('rxc-scr').value && (m = txt.match(/\bcrcl\b[^0-9\n]{0,20}(\d{1,3}(?:[.,]\d)?)/i))) { var cc = num1(m[1]); if (cc >= 0 && cc <= 250) { fillOrAsk({ id: 'rxc-crcl-in', v: cc, label: 'CrCl ' + cc, lab: 'CrCl', show: String(cc), filled: filled }); $('rxc-crcl-in').closest('details').open = true; } }
+    if ((m = txt.match(/\b(?:serum\s+)?(?:potassium|k\+?)\s*[:\-=]?\s*(\d(?:[.,]\d)?)\s*(?:mmol|meq|mEq)/i) || txt.match(/\bpotassium\s*[:=]\s*(\d(?:[.,]\d)?)\b/i))) { var kp = num1(m[1]); if (kp >= 1.5 && kp <= 9) fillOrAsk({ id: 'rxc-k', v: kp, label: 'potassium ' + kp + ' mmol/L', lab: 'Potassium', show: kp + ' mmol/L', showCur: function (c) { return c + ' mmol/L'; }, filled: filled }); }
     var cur = (root.querySelector('input[name=rxc-mod]:checked') || {}).value || 'none', mod = '';
     if (/transplant/i.test(txt)) mod = 'tx';
     else if (/\b(hemodialysis|haemodialysis|on HD|post[- ]?HD|after (?:each )?HD|HD days?|maintenance HD)\b/i.test(txt)) mod = 'hd';
     else if (/peritoneal dialysis|\bCAPD\b|\bAPD\b/i.test(txt)) mod = 'pd';
     else if (/\b(CRRT|CVVHD?F?|CVVH)\b/i.test(txt)) mod = 'crrt';
-    if (mod && cur === 'none') { var r = root.querySelector('input[name=rxc-mod][value=' + mod + ']'); if (r) { r.checked = true; filled.push({ tx: 'kidney transplant', hd: 'hemodialysis', pd: 'peritoneal dialysis', crrt: 'CRRT' }[mod]); } }
+    var MODL = { none: 'no dialysis', tx: 'kidney transplant', hd: 'hemodialysis', pd: 'peritoneal dialysis', crrt: 'CRRT' };
+    if (mod && cur === 'none') { var r = root.querySelector('input[name=rxc-mod][value=' + mod + ']'); if (r) { r.checked = true; filled.push(MODL[mod]); } }
+    else if (mod && cur !== mod) PCONF.push({ id: 'rxc-mod', lab: 'Setting', kind: 'diff', p: MODL[mod], c: MODL[cur], use: function () { var r2 = root.querySelector('input[name=rxc-mod][value=' + mod + ']'); if (r2) r2.checked = true; } });
   }
+  /* "Check the patient details": one row per disagreement, each settled only by the prescriber */
+  function paintPconf() {
+    var box = $('rxc-pconf');
+    if (!box) { box = document.createElement('div'); box.id = 'rxc-pconf'; box.className = 'rxc-pconf'; box.setAttribute('role', 'alert'); $('rxc-import-msg').insertAdjacentElement('afterend', box); box.addEventListener('click', pconfClick); }
+    if (!PCONF.length) { box.hidden = true; box.innerHTML = ''; return; }
+    box.hidden = false;
+    box.innerHTML = '<h3>Check the patient details</h3><p>The pasted prescription and the form disagree. Dose bands and the Med Scheduler hand-off are held until you choose each value.</p><ul>' +
+      PCONF.map(function (c, i) {
+        var q, b;
+        if (c.kind === 'multi') { q = 'The prescription shows more than one age: ' + c.opts.map(function (o) { return '“' + o.raw + '”'; }).join(', ') + '.'; b = c.opts.map(function (o, j) { return '<button type="button" class="rxc-btn" data-pc="' + i + '" data-pick="' + j + '">Use ' + esc(ageText(o.y)) + '</button>'; }).join(' '); }
+        else if (c.kind === 'stale') { q = 'The prescription shows no age. The age on screen (' + c.c + ' years) was entered before this paste.'; b = '<button type="button" class="rxc-btn" data-pc="' + i + '" data-keep="1">' + esc(c.c) + ' years is this patient\'s age</button> <button type="button" class="rxc-btn rxc-ghost" data-pc="' + i + '" data-clear="1">Clear the age</button>'; }
+        else { q = 'The prescription says <strong>' + esc(c.p) + '</strong>; the form says <strong>' + esc(c.c) + '</strong>.'; b = '<button type="button" class="rxc-btn" data-pc="' + i + '" data-usep="1">Use ' + esc(c.p) + ' (prescription)</button> <button type="button" class="rxc-btn rxc-ghost" data-pc="' + i + '" data-keep="1">Keep ' + esc(c.c) + ' (form)</button>'; }
+        return '<li data-f="' + esc(c.id) + '"><span class="rxc-pc-l">' + esc(c.lab) + '</span> ' + (c.kind === 'diff' ? q : esc(q)) + '<span class="rxc-pc-b">' + b + '</span></li>';
+      }).join('') + '</ul><p class="rxc-hint">Typing a value in the field yourself also settles it.</p>';
+  }
+  function pconfClick(e) {
+    var b = e.target.closest('button[data-pc]'); if (!b) return;
+    var c = PCONF[+b.getAttribute('data-pc')]; if (!c) return;
+    if (b.hasAttribute('data-usep')) c.use();
+    else if (b.hasAttribute('data-clear')) $(c.id).value = '';
+    else if (b.hasAttribute('data-pick')) { var o = c.opts[+b.getAttribute('data-pick')]; $('rxc-age').value = String(Math.floor(o.y + 1e-9)); }
+    PCONF.splice(PCONF.indexOf(c), 1);
+    paintPconf(); update();
+    var nb = $('rxc-pconf').querySelector('button'); if (nb) nb.focus({ preventScroll: true });
+  }
+  function settleField(id) { var n = PCONF.length; PCONF = PCONF.filter(function (c) { return c.id !== id; }); if (PCONF.length !== n) paintPconf(); }
   function nameRe(term) { return new RegExp(term.split(' ').map(function (w) { return w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'); }).join('[^a-z0-9]+'), 'i'); }
   function readRx() {
     var box = $('dd-ix-ta'), msg = $('rxc-import-msg'), txt = box.value;
@@ -830,7 +934,7 @@
     if (!DATA) { msg.innerHTML = '<p class="rxc-hint">Renal Rx Check is still loading. Try again in a moment.</p>'; return; }
     msg.innerHTML = '<p class="rxc-hint">Reading…</p>';
     terms().then(function (T) {
-      var filled = []; readPatient(txt, filled);
+      var filled = [], skipped = []; readPatient(txt, filled, skipped);
       var toCur = $('rxc-import-cur').checked, addedRx = [], addedCur = [], addedHerb = [], missed = [];
       var inSig = false;
       txt.split(/\n|;|(?=\s\d{1,2}[.)]\s+[A-Za-z])/).forEach(function (raw) {
@@ -907,6 +1011,8 @@
       var h = '';
       var n = addedRx.length + addedCur.length + addedHerb.length;
       h += '<p><strong>' + (n ? 'Found ' + n + ' medicine' + (n > 1 ? 's' : '') + '.' : 'No new medicines found.') + '</strong>' + (filled.length ? ' Filled in: ' + esc(filled.join(', ')) + '.' : '') + '</p>';
+      if (skipped.length) h += '<p class="rxc-warn">Not filled in: ' + esc(skipped.join('; ')) + '.</p>';
+      if (PCONF.length) h += '<p class="rxc-warn">Some patient details differ from the form. Choose the right value under <a href="#rxc-pconf">Check the patient details</a>.</p>';
       if (addedRx.length) h += '<p>Added as new: ' + addedRx.map(name).map(esc).join(', ') + '.</p>';
       if (addedCur.length) h += '<p>Added as current: ' + addedCur.map(name).map(esc).join(', ') + '.</p>';
       if (addedHerb.length) h += '<p>Added herbs and supplements: ' + addedHerb.map(hName).map(esc).join(', ') + '.</p>';
@@ -915,14 +1021,14 @@
       if (nr.length) h += '<p class="rxc-hint">No reviewed kidney dosing in Renal Rx Check yet for ' + nr.map(name).map(esc).join(', ') + ': their interactions and kidney injury warnings are still checked, and each links its monograph.</p>';
       if (missed.length) h += '<p class="rxc-warn">Not recognized, add by hand if needed: ' + missed.slice(0, 8).map(esc).join('; ') + (missed.length > 8 ? '; …' : '') + '</p>';
       h += '<p class="rxc-hint">Check every medicine, dose and value against the original prescription.</p>';
-      msg.innerHTML = h;
+      msg.innerHTML = h; paintPconf();
       if (RX.length || CUR.length || HERB.length) msg.insertAdjacentHTML('beforeend', '<p><a class="rxc-btn rxc-see" href="#rxc-out">See the check</a></p>');
     });
   }
   $('dd-ix-parse').addEventListener('click', readRx);
   Array.prototype.forEach.call(document.querySelectorAll('.rxc-sample'), function (b) {
     b.addEventListener('click', function () {
-      RX = []; CUR = []; DOSE = {}; DEC = {}; ADJ = {}; DECL = {}; STALE = {}; IXD = {}; HERB = []; $('rxc-form').reset(); $('dd-ix-ta').value = SAMPLES[b.getAttribute('data-sample')] || ''; $('ms-import-status').textContent = '';
+      PCONF = []; paintPconf(); RX = []; CUR = []; DOSE = {}; DEC = {}; ADJ = {}; DECL = {}; STALE = {}; IXD = {}; HERB = []; $('rxc-form').reset(); $('dd-ix-ta').value = SAMPLES[b.getAttribute('data-sample')] || ''; $('ms-import-status').textContent = '';
       Array.prototype.forEach.call(document.querySelectorAll('.rxc-direct'), function (d) { d.open = false; });
       update(); readRx();
     });
@@ -949,7 +1055,8 @@
     });
   }
   function paintSend() {
-    var box = $('rxc-sendbox'), R = sendRows(), m = (LAST && LAST.m) || 'none';
+    var box = $('rxc-sendbox'), R = sendRows(), m = (LAST && LAST.m) || 'none', sg = sendGate();
+    if (sg && R.length) { box.innerHTML = '<h2 id="rxc-send-h">Send to the Med Scheduler</h2><p class="rxc-warn rxc-gate"><strong>Not sent.</strong> ' + esc(sg.t) + (PCONF.length ? ' <a href="#rxc-pconf">Check the patient details</a>' : '') + '</p><p class="rxc-actions"><button type="button" class="rxc-btn rxc-ghost" id="rxc-send-x">Close</button></p>'; box._rows = []; return; }
     if (!R.length) { box.innerHTML = '<h2 id="rxc-send-h">Send to the Med Scheduler</h2><p class="rxc-warn">Add at least one medicine first.</p>'; return; }
     box.innerHTML = '<h2 id="rxc-send-h">Send to the Med Scheduler</h2>' +
       '<p class="rxc-hint">Confirm each dose. For <strong>Adjust</strong>, type the dose you chose (Renal Rx Check does not pick within a range). Unticked medicines are left out; herbs and supplements are not sent.</p>' +
@@ -965,13 +1072,17 @@
   /* The adjusted prescription goes to browser storage on this device (localStorage, so any tab or the installed
      Drug Index app can read it, plus sessionStorage); the Med Scheduler reads it once, then deletes it, and ignores
      it after 2 hours. Nothing is uploaded. */
+  /* the hand-off waits for a settled adult age (and no open patient-detail differences) */
+  function sendGate() { return patientGate(LAST ? LAST.k : null); }
   function putHand(out) {
+    if (sendGate()) return false;
     var j = JSON.stringify({ v: 1, t: Date.now(), from: 'rx-check', dx: LAST && LAST.m === 'hd' ? 'hd' : 'none', rx: out }), ok = false;
     try { localStorage.setItem('rcm-ms-handoff', j); ok = true; } catch (er) {}
     try { sessionStorage.setItem('rcm-ms-handoff', j); ok = true; } catch (er) {}
     return ok;
   }
   function sendNow() {
+    if (sendGate()) return false;
     var AP = adjRx(), out = [];
     if (!AP.length || AP.some(function (r) { return r.undec || (r.dk === 'adjust' && !r.dose); })) return false;
     var SN = sepNotes();
@@ -991,6 +1102,7 @@
     var box = this, R = box._rows || [];
     if (e.target.id === 'rxc-send-x') { box.hidden = true; $('rxc-send').setAttribute('aria-expanded', 'false'); $('rxc-send').focus(); return; }
     if (e.target.id !== 'rxc-send-go') return;
+    if (sendGate()) { paintSend(); return; }
     var out = [], need = [];
     R.forEach(function (r, i) {
       if (!box.querySelector('input[type=checkbox][data-si="' + i + '"]').checked) return;
@@ -1019,7 +1131,7 @@
     if (!t) return;
     (navigator.clipboard ? navigator.clipboard.writeText(t) : Promise.reject()).then(function () { b.textContent = 'Copied'; setTimeout(function () { b.textContent = 'Copy summary text'; }, 1800); }, function () { window.prompt('Copy this summary', t); });
   });
-  $('rxc-clear').addEventListener('click', function () { RX = []; CUR = []; DOSE = {}; DEC = {}; ADJ = {}; DECL = {}; STALE = {}; IXD = {}; HERB = []; $('rxc-form').reset(); $('dd-ix-ta').value = ''; $('rxc-import-msg').innerHTML = ''; $('ms-import-status').textContent = ''; update(); $('rxc-scr').focus(); });
+  $('rxc-clear').addEventListener('click', function () { PCONF = []; paintPconf(); RX = []; CUR = []; DOSE = {}; DEC = {}; ADJ = {}; DECL = {}; STALE = {}; IXD = {}; HERB = []; $('rxc-form').reset(); $('dd-ix-ta').value = ''; $('rxc-import-msg').innerHTML = ''; $('ms-import-status').textContent = ''; update(); $('rxc-scr').focus(); });
   /* a drug can be preloaded from a link: /drugs/rx-check?d=metformin,apixaban (drug names only, never patient data) */
   try { var q = new URLSearchParams(location.search).get('d'); if (q) { var pre = q.split(',').filter(function (s) { return /^[a-z0-9-]+$/.test(s); }); var iv = setInterval(function () { if (DATA) { clearInterval(iv); loadIdx().then(function () { pre.forEach(function (s) { if (BY[s] || idxBy[s]) addRx(s); }); }); } }, 50); setTimeout(function () { clearInterval(iv); }, 8000); } } catch (e) { }
 })();

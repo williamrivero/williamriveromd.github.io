@@ -14,8 +14,9 @@ async def main():
         await pg.goto('http://localhost:8765/drugs/rx-check.html'); await pg.wait_for_timeout(1500)
         await pg.fill('#dd-ix-ta', 'metformin 500 mg BID'); await pg.click('#dd-ix-parse'); await pg.wait_for_timeout(1500)
         await pg.evaluate("document.querySelectorAll('details.rxc-direct').forEach(d=>d.open=true)")
+        await pg.fill('#rxc-age', '60')  # bands need an adult age on screen (Dec 16 2026)
         async def egfr(v):
-            await pg.fill('#rxc-egfr-in', v); await pg.press('#rxc-egfr-in', 'Tab'); await pg.wait_for_timeout(500)
+            await pg.fill('#rxc-egfr-in', v); await pg.press('#rxc-egfr-in', 'Tab'); await pg.check('#rxc-confirm-method'); await pg.wait_for_timeout(500)
             return await pg.evaluate("[(document.querySelector('.rxc-tl')||{}).className, (document.querySelector('.rxc-kfv b')||{}).innerText]")
         r = await egfr('29.9')
         if 'l-avoid' not in r[0] or r[1] != '29.9': bad.append(('29.9 should be Avoid and shown as 29.9', r))

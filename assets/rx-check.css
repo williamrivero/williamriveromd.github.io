@@ -358,3 +358,19 @@ main.rxc section.rxc-send p.rxc-slr{grid-column:1/-1;margin:0;font-size:12.5px;l
 /* explainer card in the hero (Dec 8 2026): the drugs-landing button style must not reach its Share button */
 #rcm-drugs-landing .xpl-share{font:700 12.5px/1 Inter,system-ui,sans-serif;color:#fff;background:var(--xpl-ac);border:0;border-radius:999px;padding:7px 12px;min-width:0;min-height:0}
 #rcm-drugs-landing .xpl-share:hover{background:var(--xpl-ac);filter:brightness(1.15)}
+/* Check the patient details (pasted prescription vs form), Dec 16 2026 */
+.rxc-pconf{margin:12px 0 0;padding:12px 14px;border-radius:10px;border:2px solid #b4541a;background:#fff6ee;color:#3a1d08;font-size:.92rem;line-height:1.5}
+.rxc-pconf[hidden]{display:none}
+.rxc-pconf h3{margin:0 0 4px;font-size:1rem;color:#8a3b12}
+.rxc-pconf p{margin:0 0 8px}
+.rxc-pconf ul{list-style:none;margin:0 0 6px;padding:0}
+.rxc-pconf li{padding:8px 0;border-top:1px solid rgba(180,84,26,.3)}
+.rxc-pc-l{display:inline-block;min-width:5.5em;font-weight:700}
+.rxc-pc-b{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px}
+.rxc-pc-b .rxc-btn{min-height:44px}
+.rxc-gate{border-left:4px solid #b4541a;padding:6px 10px;background:rgba(180,84,26,.08);border-radius:6px}
+html[data-theme~="dark"] .rxc-pconf{background:#2a1a10;color:#f6e3d3;border-color:#e08a4f}
+html[data-theme~="dark"] .rxc-pconf h3{color:#f3b48a}
+html[data-theme~="dark"] .rxc-gate{background:rgba(224,138,79,.12);border-left-color:#e08a4f}
+html[data-shade=epaper] .rxc-pconf{background:#fff;color:#000;border-color:#000}
+html[data-shade=epaper] .rxc-pconf h3{color:#000}
