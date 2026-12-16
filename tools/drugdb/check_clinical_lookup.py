@@ -113,7 +113,7 @@ with sync_playwright() as pw:
         field.fill('osteo')
         expect(suggestions.first).to_have_text('Osteoporosis')
         suggestions.first.press('Enter')
-        expect(p.locator('.dd-scope')).to_have_count(3)
+        expect(p.locator('.dd-scope')).to_have_count(8)
         field.fill('Phos')
         expect(p.locator('#dd-results')).to_contain_text('Phospholipids')
         expect(suggestions).to_have_count(0)

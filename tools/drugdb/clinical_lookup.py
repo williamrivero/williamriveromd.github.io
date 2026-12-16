@@ -52,6 +52,16 @@ def scoped_matches():
     """Hold a match for recheck if the product, route or indication changes."""
     candidates = json.loads(Path(__file__).with_name('lookup_scopes.json').read_text())
     for row in candidates:
+        if row.get('source') == 'labels-eu':
+            # EU SmPC rows: exact section 4.1 and retrieval date must match.
+            path = DATA / 'labels-eu' / (row['slug'] + '.json')
+            if path.exists():
+                record = json.loads(path.read_text())
+                s41 = record.get('sections', {}).get('4.1') or {}
+                if (record.get('retrieved') == row['version']
+                        and hashlib.sha256(json.dumps(s41, sort_keys=True).encode()).hexdigest() == row['sha256']):
+                    yield row
+            continue
         path = DATA / 'labels' / (row['slug'] + '.json')
         if not path.exists():
             continue
