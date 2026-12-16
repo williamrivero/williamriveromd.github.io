@@ -831,6 +831,7 @@ input[type=checkbox].hp-f{accent-color:#1d4ed8;background:none;}
 /* Dec 16 2026: clinic logo status under the Clinic box, its preview on the page, and the Print / Save PDF menu
    (full pages or a folded booklet). Menu items are 56 px touch targets. */
 .hp-clogo-st{margin:6px 0 2px;font-size:13px;line-height:1.45;color:var(--text-mid);}
+.hp-clogo-st:empty{display:none;}
 .hp-clogo-st.on{display:flex;gap:10px;align-items:center;padding:8px 10px;border-radius:10px;background:#eef8f1;border:1px solid #9fd3b1;color:#1d4d32;}
 html[data-theme~="dark"] .hp-clogo-st.on{background:rgba(134,239,172,.1);border-color:rgba(134,239,172,.35);color:#c9f5d7;}
 .hp-clogo-st img{width:38px;height:38px;object-fit:contain;flex:none;background:#fff;border-radius:50%;}

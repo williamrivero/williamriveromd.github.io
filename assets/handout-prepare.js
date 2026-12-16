@@ -744,7 +744,8 @@
   function logoBox(P, lg) {
     var pad = 5, busy = (P.txt || []).concat(P.wr || [], P.prot || []), M = P.mask, hgt, wid;
     function size(k) {
-      hgt = Math.max(40, Math.min(56, P.w * 0.08)) * k; wid = hgt * lg.w / lg.h;
+      // Dec 16 2026 (William): 25% bigger than the first version (was 40-56 pt, 8% of the page width)
+      hgt = Math.max(50, Math.min(70, P.w * 0.1)) * k; wid = hgt * lg.w / lg.h;
       if (wid > hgt * 1.7) { wid = hgt * 1.7; hgt = wid * lg.h / lg.w; }
     }
     function clear(x, y) {
@@ -784,9 +785,8 @@
     var c = clinicFor($("#hp-n-clinic").value), st = $("#hp-clinic-logo"), my = ++logoReq;
     document.querySelectorAll(".hp-clogo").forEach(function (n) { n.remove(); });
     if (!c) {
-      st.innerHTML = $("#hp-n-clinic").value.trim()
-        ? "No logo for this clinic name; it prints as typed. Logos: <b>SJBDC</b>, <b>SJRC</b>, <b>RCU ONA</b>, <b>FDMMC</b>."
-        : "Type <b>SJBDC</b>, <b>SJRC</b>, <b>RCU ONA</b> or <b>FDMMC</b> to stamp that clinic&rsquo;s logo on the printout.";
+      // Dec 16 2026 (William): the page is public, so the clinic codes are not listed here; a known code still stamps its logo
+      st.textContent = "";
       st.classList.remove("on"); return;
     }
     var P0 = firstOn();
@@ -909,8 +909,8 @@
     function txt(s, x, yy, size, f, c) { pg.drawText(safe(f || helv, s), { x: x, y: yy, size: size || 10.5, font: f || helv, color: c || ink }); }
     pg.drawRectangle({ x: 0, y: Hh - 10, width: W, height: 10, color: gold });
     if (seal) {                       // clinic seal top right; a typed short code prints as the clinic's full name
-      var sh = 58, sw_ = Math.min(sh * seal.w / seal.h, 100); sh = sw_ * seal.h / seal.w;
-      pg.drawImage(seal.img, { x: W - m - sw_, y: Hh - m - sh + 6, width: sw_, height: sh });
+      var sh = 72, sw_ = Math.min(sh * seal.w / seal.h, 125); sh = sw_ * seal.h / seal.w;   // 25% bigger, top raised to stay clear of the rows
+      pg.drawImage(seal.img, { x: W - m - sw_, y: Hh - 18 - sh, width: sw_, height: sh });
       if (clinicKey(n.clinic) !== clinicKey(seal.name)) n.clinic = seal.name;
     }
     txt("Clinician notes", m, y - 18, 22, bold); y -= 30;
