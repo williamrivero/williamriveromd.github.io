@@ -1500,6 +1500,7 @@ function ddNear(a,b){
     (a[i]===b[i+1]&&a[i+1]===b[i]&&a.slice(i+2)===b.slice(i+2));
 }
 function ddRank(out,data,raw,accept){
+  if(window.DosisClearance?.external(raw)&&!data.some(d=>d.n?.toLowerCase()===raw.trim().toLowerCase()))return [];
   var t=raw.toLowerCase();
   if(/^[a-z]{5,40}$/.test(t)&&!out.some(function(o){return o.s>=60;})){
     data.forEach(function(d){
@@ -1757,7 +1758,11 @@ var catalogueKey=ddSearchKey();
     sq.dispatchEvent(new Event('input',{bubbles:true}));
     sq.focus();
   });
+  function clearExternal(){document.getElementById('dc-external')?.remove();}
+  sq.addEventListener('input',clearExternal);
+  window.addEventListener('pagehide',clearExternal);
   function run(){
+    clearExternal();
     if(view!=='generic'){runView();return;}
     var raw=sq.value.trim(), t=norm(raw);
     if(!t&&!filtersOn()){res.hidden=true;res.innerHTML='';info.textContent='';sq.setAttribute('aria-expanded','false');az.hidden=false;
@@ -1819,6 +1824,9 @@ var catalogueKey=ddSearchKey();
         if(intent&&intent.renal)controls+='<button type="button" data-kidney aria-pressed="'+F.k.checked+'">'+(F.k.checked?'Show all dosing statuses':'Has kidney dosing')+'</button> ';
         info.innerHTML='<span class="dd-topic">'+controls+escH(topic.note)+'</span> '+(out.length>200?'Showing the first 200 of ':'')+out.length+' matches';
         if(!out.length&&filtersOn())info.append(' Try clearing the filters.');
+      }else if(!out.length&&window.DosisClearance?.external(raw)){
+        info.textContent='';
+        info.after(DosisClearance.externalPanel(DosisClearance.external(raw)));
       }else if(!out.length&&raw){
         info.innerHTML='<span class="dd-topic">No matches. '+(filtersOn()?'Try clearing filters or ':'Try ')+
           '<button type="button" data-query="analgesics ckd">Analgesics CKD</button> or <button type="button" data-query="antibiotics hd">Antibiotics HD</button>. Search by generic or brand for a specific product.</span>';

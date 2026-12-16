@@ -216,7 +216,7 @@ var dosisWorkspace = (function () {
     modal.querySelector('[data-ml="print"]').disabled=!ids.length;
     if(mode==='kidney')body.querySelectorAll('.ml-entry').forEach((entry,i)=>{
       const s=ids[i],r=record(s);
-      if((r.kidney||window.dosisLookup.scopes[s]?.source==='labels') && !r.pendingReview)DosisClearance.mount(entry.querySelector('p')||entry.querySelector('h3'),s,r.kidney?.basis);
+      if((r.kidney && !r.pendingReview)||window.dosisLookup.scopes[s]?.source==='labels')DosisClearance.mount(entry.querySelector('p')||entry.querySelector('h3'),s,r.kidney?.basis);
     });
     body.scrollTop=0;
   }

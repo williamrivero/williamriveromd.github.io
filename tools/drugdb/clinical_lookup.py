@@ -17,7 +17,9 @@ def scopes():
             continue
         record = json.loads(path.read_text())
         if source == 'labels':
-            if (DATA / 'renal' / (slug+'.json')).exists():
+            # Viread has an independent label-only calculation. No delegated
+            # record or dose information is exported by this exception.
+            if (DATA / 'renal' / (slug+'.json')).exists() and slug != 'tenofovir-disoproxil':
                 continue
             text = record['sections'].get('dosage_and_administration') or ''
         else:
