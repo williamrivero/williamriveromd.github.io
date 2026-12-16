@@ -430,17 +430,46 @@ html[data-theme~="dark"] .ho-sec>h2{color:#fff;}
 .ho-note b{color:#5c3f00;}
 html[data-theme~="dark"] .ho-note{background:rgba(146,113,10,.14);border-color:rgba(243,210,122,.35);color:#e4dccb;}
 html[data-theme~="dark"] .ho-note b{color:#f3d27a;}
-.ho-tools{position:sticky;top:56px;z-index:20;background:var(--bg);padding:12px 0 10px;border-bottom:1px solid var(--border);}
-.ho-search{display:flex;gap:8px;align-items:center;}
-.ho-search input{flex:1;min-width:0;min-height:46px;font:500 16px Manrope,system-ui,sans-serif;padding:10px 14px;border-radius:12px;border:1px solid var(--border);background:var(--card);color:var(--text);}
+.ho-tools{position:sticky;top:56px;z-index:20;background:var(--bg);padding:10px 0 8px;border-bottom:1px solid var(--border);}
+.ho-bar{display:flex;gap:8px;align-items:center;}
+.ho-search{display:flex;gap:8px;align-items:center;flex:1;min-width:0;}
+.ho-search input{flex:1;min-width:0;min-height:44px;font:500 16px Manrope,system-ui,sans-serif;padding:9px 14px;border-radius:12px;border:1px solid var(--border);background:var(--card);color:var(--text);}
 .ho-search input::placeholder{color:var(--muted);}
-.ho-chips{display:flex;flex-wrap:wrap;gap:7px;margin:10px 0 0;align-items:center;}
-.ho-chips .lab{font:800 11.5px/1 Inter,system-ui,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin-right:2px;}
+.ho-dd{position:relative;flex:none;}
+.ho-ddb{display:inline-flex;align-items:center;gap:7px;min-height:44px;max-width:300px;padding:8px 12px 8px 14px;border-radius:12px;border:1px solid var(--border);background:var(--card);color:var(--text);font:700 14px/1.1 Inter,system-ui,sans-serif;cursor:pointer;white-space:nowrap;}
+.ho-ddb .k{color:var(--muted);font-weight:700;}
+.ho-ddb .v{overflow:hidden;text-overflow:ellipsis;min-width:0;}
+.ho-ddb .n{display:none;}
+.ho-ddb-all,.ho-moreb{display:none;}
+.ho-ddf{width:17px;height:17px;flex:none;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;}
+.ho-ddb.on{border-color:#6b4a00;box-shadow:inset 0 0 0 1px #6b4a00;}
+.ho-ddb.on .v{color:#6b4a00;}
+html[data-theme~="dark"] .ho-ddb.on{border-color:#f3d27a;box-shadow:inset 0 0 0 1px #f3d27a;}
+html[data-theme~="dark"] .ho-ddb.on .v{color:#f3d27a;}
+.ho-ddc{width:16px;height:16px;flex:none;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round;transition:transform .15s;}
+.ho-ddb[aria-expanded="true"] .ho-ddc{transform:rotate(180deg);}
+.ho-ddp{position:absolute;top:calc(100% + 6px);right:0;width:min(560px,calc(100vw - 40px));z-index:30;background:var(--card);border:1px solid var(--border);border-radius:14px;padding:12px 14px 14px;box-shadow:0 14px 34px rgba(15,23,42,.18);}
+html[data-theme~="dark"] .ho-ddp{box-shadow:0 14px 34px rgba(0,0,0,.55);}
+.ho-ddp[hidden]{display:none;}
+.ho-chips{display:flex;flex-wrap:wrap;gap:7px;margin:0;align-items:center;}
+.ho-ddp .ho-chips+.ho-chips{margin-top:12px;padding-top:12px;border-top:1px solid var(--border);}
+.ho-chips .lab{flex:0 0 100%;font:800 11px/1 Inter,system-ui,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin:0 0 2px;}
 .ho-chip{font:700 13.5px/1 Inter,system-ui,sans-serif;border:1px solid var(--border);background:var(--card);color:var(--text-mid);border-radius:999px;padding:8px 13px;cursor:pointer;min-height:36px;}
-@media (pointer:coarse){.ho-chip{min-height:44px;padding:10px 15px;}.ho-links{margin-top:0;}.ho-links a{display:inline-block;padding:11px 0;}}
+.ho-ddx{margin:12px 0 0;text-align:right;}
+.ho-ddok{font:700 14px/1 Inter,system-ui,sans-serif;min-height:40px;padding:8px 18px;border-radius:10px;border:1px solid var(--border);background:var(--bg);color:var(--text);cursor:pointer;}
+@media (pointer:coarse){.ho-chip{min-height:44px;padding:10px 15px;}.ho-ddok{min-height:44px;}.ho-links{margin-top:0;}.ho-links a{display:inline-block;padding:11px 0;}}
 .ho-chip[aria-pressed="true"]{background:#6b4a00;border-color:#6b4a00;color:#fff;}
 html[data-theme~="dark"] .ho-chip[aria-pressed="true"]{background:#f3d27a;border-color:#f3d27a;color:#1f1a12;}
-.ho-count{margin:8px 0 0;font:600 14px/1.3 Inter,system-ui,sans-serif;color:var(--muted);min-height:18px;}
+.ho-sub{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;margin:7px 0 0;min-height:22px;}
+.ho-count{margin:0;font:600 13.5px/1.3 Inter,system-ui,sans-serif;color:var(--muted);}
+.ho-act{display:flex;flex-wrap:wrap;gap:6px;align-items:center;}
+.ho-act:empty{display:none;}
+.ho-af{display:inline-flex;align-items:center;gap:5px;font:700 12.5px/1 Inter,system-ui,sans-serif;min-height:28px;padding:4px 8px 4px 11px;border-radius:999px;border:1px solid #6b4a00;background:#6b4a00;color:#fff;cursor:pointer;}
+.ho-af svg{width:13px;height:13px;fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round;}
+html[data-theme~="dark"] .ho-af{background:#f3d27a;border-color:#f3d27a;color:#1f1a12;}
+.ho-clr{font:700 12.5px/1 Inter,system-ui,sans-serif;min-height:28px;padding:4px 6px;border:0;background:none;color:var(--text-mid);text-decoration:underline;text-underline-offset:3px;cursor:pointer;}
+@media (pointer:coarse){.ho-af,.ho-clr{min-height:44px;}.ho-af{padding:4px 10px 4px 13px;}}
+.ho-ddb:focus-visible,.ho-ddok:focus-visible,.ho-af:focus-visible,.ho-clr:focus-visible{outline:3px solid #b8860b;outline-offset:2px;}
 .ho-feat{background:linear-gradient(135deg,#fff7e0,#fdf0d6);border:1px solid #ecd08a;border-radius:18px;padding:18px 20px 20px;margin-inline:-21px;}
 html[data-theme~="dark"] .ho-feat{background:linear-gradient(135deg,rgba(146,113,10,.16),rgba(180,83,9,.08));border-color:rgba(243,210,122,.3);}
 .ho-feat>h2{margin-top:0;}
@@ -540,11 +569,23 @@ html[data-theme~="dark"] .ho-rel b{color:#fff;}
  .ho-btn{min-height:44px;}
  .ho-btn-wide{min-height:49px;}
  .ho-links{margin-top:6px;}
- .ho-tools{top:0;position:static;}.ho-hbtn{flex:1 1 auto;justify-content:center;}}
+ .ho-tools{top:0;position:relative;padding:8px 0 6px;}.ho-hbtn{flex:1 1 auto;justify-content:center;}
+ .ho-bar{flex-wrap:wrap;}.ho-search{flex:1 1 0;}
+ .ho-dd{display:none;position:static;flex:1 1 100%;min-width:0;}.ho-dd .ho-ddb{display:none;}
+ .ho-ddb-all{display:inline-flex;flex:none;padding:8px 11px 8px 12px;}
+ .ho-ddb.on .n:not([hidden]){display:inline-grid;place-items:center;min-width:22px;height:22px;padding:0 6px;border-radius:999px;background:#6b4a00;color:#fff;font:800 12.5px/1 Inter,system-ui,sans-serif;}
+ html[data-theme~="dark"] .ho-ddb.on .n:not([hidden]){background:#f3d27a;color:#1f1a12;}
+ .ho-fopen .ho-dd{display:block;}
+ .ho-fopen .ho-ddp,.ho-fopen .ho-ddp[hidden]{display:block;position:static;width:auto;margin-top:0;box-shadow:none;}
+ .ho-sub{margin-top:5px;}
+ #browse>.ho-intro{margin-bottom:8px;}
+ .ho-more{display:none;}.ho-more-on .ho-more{display:inline;}
+ .ho-moreb{display:inline-flex;align-items:center;min-height:44px;padding:0;border:0;background:none;color:var(--teal);font:700 15px/1.2 Manrope,system-ui,sans-serif;text-decoration:underline;text-underline-offset:3px;cursor:pointer;vertical-align:middle;}
+ .ho-more-on .ho-moreb{display:none;}}
 @media print{.ho-float,.ho-tools,.ho-hbtns,.ho-acts,.rcm-share,.rcm-share-slot{display:none!important;}.ho-card{break-inside:avoid;box-shadow:none;transform:none;}
  .w-hero.ho-anim{background:none;}}
 </style>
-<noscript><style>.ho-tools,.ho-bk{display:none}</style></noscript>"""
+<noscript><style>.ho-tools,.ho-bk,.ho-moreb{display:none!important}.ho-more{display:inline!important}</style></noscript>"""
 
 # Filters: progressive (every card is in the HTML; this only hides). Runs right after the cards, before first paint, so a
 # ?cat= link never shifts the layout. State in the URL: ?cat=&for=&q=&fill=1&lang=
@@ -552,7 +593,23 @@ FILTER_JS = r"""<script id="ho-filter-js">(function(){
 var root=document.getElementById('browse');if(!root)return;
 var cards=[].slice.call(document.querySelectorAll('#ho-all .ho-card')),cats=[].slice.call(document.querySelectorAll('#ho-all .ho-cat'));
 var feat=document.getElementById('featured'),late=document.getElementById('latest'),q=document.getElementById('ho-q'),cnt=document.getElementById('ho-count');
-var st={cat:'',for:'',fill:'',lang:'',q:''};
+var st={cat:'',for:'',fill:'',lang:'',q:''},act=document.getElementById('ho-act');
+var dds=[].slice.call(document.querySelectorAll('.ho-dd')).map(function(el){var b=el.querySelector('.ho-ddb');return {el:el,b:b,p:el.querySelector('.ho-ddp'),v:b.querySelector('.v'),
+ k:el.classList.contains('ho-dd-cat')?'cat':'for',label:b.querySelector('.k').textContent};});
+function shut(d,focus){if(d.p.hidden)return;d.p.hidden=true;d.b.setAttribute('aria-expanded','false');if(focus)d.b.focus();}
+function shutAll(){dds.forEach(function(d){shut(d);});}
+var tl=root.querySelector('.ho-tools'),all=document.getElementById('ho-ddb-all');
+function allOn(){return !!(all&&all.offsetParent!==null);}
+function shutF(focus){if(!tl||!tl.classList.contains('ho-fopen'))return;tl.classList.remove('ho-fopen');all.setAttribute('aria-expanded','false');if(focus)all.focus();}
+if(all)all.addEventListener('click',function(){var o=!tl.classList.contains('ho-fopen');shutAll();tl.classList.toggle('ho-fopen',o);all.setAttribute('aria-expanded',String(o));
+ if(o){var f=tl.querySelector('.ho-chip[aria-pressed="true"]')||tl.querySelector('.ho-chip');if(f)f.focus({preventScroll:true});}});
+var mb=root.querySelector('.ho-moreb');if(mb)mb.addEventListener('click',function(){document.getElementById('ho-intro').classList.add('ho-more-on');mb.setAttribute('aria-expanded','true');});
+dds.forEach(function(d){d.b.addEventListener('click',function(){var open=d.p.hidden;shutAll();if(open){d.p.hidden=false;d.b.setAttribute('aria-expanded','true');
+ var f=d.p.querySelector('.ho-chip[aria-pressed="true"]')||d.p.querySelector('.ho-chip');if(f)f.focus({preventScroll:true});}});
+ var ok=d.p.querySelector('.ho-ddok');if(ok)ok.addEventListener('click',function(){if(allOn())shutF(true);else shut(d,true);});});
+document.addEventListener('pointerdown',function(e){dds.forEach(function(d){if(!d.el.contains(e.target))shut(d);});if(tl&&!tl.contains(e.target))shutF();});
+document.addEventListener('keydown',function(e){if(e.key==='Escape'){dds.forEach(function(d){if(!d.p.hidden)shut(d,true);});shutF(true);}});
+document.addEventListener('focusin',function(e){dds.forEach(function(d){if(!d.el.contains(e.target))shut(d);});if(tl&&!tl.contains(e.target))shutF();});
 try{var u=new URLSearchParams(location.search);Object.keys(st).forEach(function(k){st[k]=(u.get(k)||'').trim();});}catch(e){}
 if(q)q.value=st.q;
 function apply(push){
@@ -563,13 +620,23 @@ function apply(push){
   c.hidden=!ok;if(ok)n++;});
  cats.forEach(function(s){s.hidden=!s.querySelector('.ho-card:not([hidden])');});
  var any=st.cat||st.for||st.fill||st.lang||st.q;if(feat)feat.hidden=!!any;if(late)late.hidden=!!any;
- document.querySelectorAll('.ho-chip').forEach(function(b){var k=b.getAttribute('data-k'),v=b.getAttribute('data-v');b.setAttribute('aria-pressed',String(st[k]===v));});
+ var on=[];document.querySelectorAll('.ho-chip').forEach(function(b){var k=b.getAttribute('data-k'),v=b.getAttribute('data-v'),p=st[k]===v;b.setAttribute('aria-pressed',String(p));if(p)on.push(b);});
+ dds.forEach(function(d){var keys=d.k==='cat'?['cat']:['for','fill','lang'],sel=on.filter(function(b){return keys.indexOf(b.getAttribute('data-k'))>=0;});
+  d.v.textContent=sel.length?sel.map(function(b){return b.textContent;}).join(' · '):'All';d.b.classList.toggle('on',sel.length>0);var nb=d.b.querySelector('.n');if(nb){nb.textContent=sel.length;nb.hidden=!sel.length;}
+  d.b.setAttribute('aria-label',d.label+': '+d.v.textContent);});
+ if(all){var an=all.querySelector('.n');an.textContent=on.length;an.hidden=!on.length;all.classList.toggle('on',on.length>0);all.setAttribute('aria-label',on.length?'Filters: '+on.length+' on':'Filters');}
+ if(act){act.textContent='';on.forEach(function(b){var x=document.createElement('button');x.type='button';x.className='ho-af';x.setAttribute('data-k',b.getAttribute('data-k'));
+   x.setAttribute('aria-label','Remove filter: '+b.textContent);x.innerHTML='<span></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>';x.firstChild.textContent=b.textContent;act.appendChild(x);});
+  if(on.length+(st.q?1:0)>1||(on.length&&st.q)){var c=document.createElement('button');c.type='button';c.className='ho-clr';c.textContent='Clear all';act.appendChild(c);}}
  cnt.textContent=any?(n?'Showing '+n+' of '+cards.length+' handouts':'No handout matches. Try another word, or clear the filters.'):cards.length+' handouts';
  var em=document.getElementById('ho-empty');if(em)em.hidden=n>0;
  if(push){var p=new URLSearchParams();Object.keys(st).forEach(function(k){if(st[k])p.set(k,st[k]);});var s=p.toString();
   history.replaceState(null,'',location.pathname+(s?'?'+s:'')+location.hash);}}
 document.querySelectorAll('.ho-chip').forEach(function(b){b.addEventListener('click',function(){var k=b.getAttribute('data-k'),v=b.getAttribute('data-v');
- st[k]=st[k]===v?'':v;apply(true);});});
+ st[k]=st[k]===v?'':v;apply(true);if(k==='cat'&&!allOn())dds.forEach(function(d){if(d.k==='cat')shut(d,true);});});});
+if(act)act.addEventListener('click',function(e){var x=e.target.closest('button');if(!x)return;
+ if(x.classList.contains('ho-clr')){st.cat=st.for=st.fill=st.lang=st.q='';if(q)q.value='';apply(true);if(q)q.focus();return;}
+ var k=x.getAttribute('data-k');st[k]='';apply(true);var n=act.querySelector('button');(n||(allOn()?all:document.getElementById(k==='cat'?'ho-ddb-cat':'ho-ddb-for'))).focus();});
 var tm;if(q)q.addEventListener('input',function(){clearTimeout(tm);tm=setTimeout(function(){st.q=q.value.trim();apply(true);},120);});
 var f=document.getElementById('ho-form');if(f)f.addEventListener('submit',function(e){e.preventDefault();st.q=q.value.trim();apply(true);});
 apply(false);
@@ -627,19 +694,36 @@ def landing(rows) -> str:
 <p class="ho-note"><b>Education, not personal medical advice.</b> These handouts explain kidney care in general. Your own targets (blood pressure, weight, fluid allowance, potassium, phosphorus and the rest) are left as write-in blanks on purpose: <b>ask your care team for your own targets</b> and write them in. If a handout and your doctor disagree, follow your doctor.</p>
 </section>"""
 
-    chips = ['<div class="ho-chips" role="group" aria-label="Category"><span class="lab">Category</span>'
-             + "".join(f'<button type="button" class="ho-chip" data-k="cat" data-v="{k}" aria-pressed="false">{esc(l)}</button>' for k, l, _ in used_cats)
-             + "</div>"]
-    chips.append('<div class="ho-chips" role="group" aria-label="Who it is for"><span class="lab">For</span>'
-                 + "".join(f'<button type="button" class="ho-chip" data-k="for" data-v="{a}" aria-pressed="false">{esc(AUD[a])}</button>' for a in used_aud)
-                 + ('<button type="button" class="ho-chip" data-k="fill" data-v="1" aria-pressed="false">Fillable only</button>' if n_fill else "")
-                 + "".join(f'<button type="button" class="ho-chip" data-k="lang" data-v="{k}" aria-pressed="false">{dict(LANGS)[k]}</button>'
-                           for k in langs if len(langs) > 1)
-                 + "</div>")
-    tools = (f'<div class="ho-tools"><form class="ho-search" id="ho-form" role="search" action="/downloads/" method="get">'
+    # Dec 16 2026 (William: "streamline the pills, on a desktop they occupy a significant amount of window space"):
+    # the chip rows now sit in two dropdown panels beside the search box (one slim row on desktop), and the chosen
+    # filters show as removable chips next to the count. The chips keep their classes and data-k/data-v, so the
+    # filter script and ?cat=&for=&fill=&lang= links work unchanged.
+    # Phones (<= 600 px, Dec 16 2026, William: check it does not take too much of a phone screen): search and one "Filters"
+    # button share one row; Filters opens both panels in place. The long intro folds behind "What the card buttons do".
+    chev = '<svg class="ho-ddc" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>'
+    def chip(k, v, label):
+        return f'<button type="button" class="ho-chip" data-k="{k}" data-v="{v}" aria-pressed="false">{esc(label)}</button>'
+    def group(label, inner):
+        return f'<div class="ho-chips" role="group" aria-label="{label}"><span class="lab">{label}</span>{inner}</div>'
+    cat_panel = group("Category", "".join(chip("cat", k, l) for k, l, _ in used_cats))
+    for_panel = group("Who it is for", "".join(chip("for", a, AUD[a]) for a in used_aud))
+    if n_fill:
+        for_panel += group("Format", chip("fill", "1", "Fillable only"))
+    if len(langs) > 1:
+        for_panel += group("Language", "".join(chip("lang", k, dict(LANGS)[k]) for k in langs))
+    def dd(key, label, panel, extra=""):
+        return (f'<div class="ho-dd ho-dd-{key}"><button type="button" class="ho-ddb" id="ho-ddb-{key}" aria-expanded="false" '
+                f'aria-controls="ho-ddp-{key}"><span class="k">{label}</span><span class="v" data-dd="{key}">All</span><span class="n" hidden></span>{chev}</button>'
+                f'<div class="ho-ddp" id="ho-ddp-{key}" role="group" aria-labelledby="ho-ddb-{key}" hidden>{panel}{extra}</div></div>')
+    done = '<p class="ho-ddx"><button type="button" class="ho-ddok">Done</button></p>'
+    tools = (f'<div class="ho-tools"><div class="ho-bar"><form class="ho-search" id="ho-form" role="search" action="/downloads/" method="get">'
              f'<label for="ho-q" class="sr" style="position:absolute;left:-9999px">Search the handouts</label>'
              f'<input id="ho-q" name="q" type="search" placeholder="Search: potassium, fluid log, typhoon, PhilHealth…" autocomplete="off"></form>'
-             f'{"".join(chips)}<p class="ho-count" id="ho-count" aria-live="polite">{len(pub)} handouts</p></div>')
+             f'<button type="button" class="ho-ddb ho-ddb-all" id="ho-ddb-all" aria-expanded="false" aria-controls="ho-ddp-cat ho-ddp-for">'
+             f'<svg class="ho-ddf" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M7 12h10M10 18h4"/></svg><span class="k2">Filters</span><span class="n" hidden></span>{chev}</button>'
+             f'{dd("cat", "Category", cat_panel)}{dd("for", "For", for_panel, done)}</div>'
+             f'<div class="ho-sub"><p class="ho-count" id="ho-count" aria-live="polite">{len(pub)} handouts</p>'
+             f'<div class="ho-act" id="ho-act" aria-label="Filters in use"></div></div></div>')
 
     late = ""
     newest = sorted((r for r in pub if r.get("added")), key=lambda r: (r["added"], r["title"].lower()), reverse=True)[:12]
@@ -667,7 +751,7 @@ def landing(rows) -> str:
         groups.append(f'<section class="ho-cat" id="cat-{k}" aria-labelledby="cat-{k}-h"><h2 id="cat-{k}-h">{esc(label)}</h2>'
                       f'<p class="ho-cd">{esc(line)}</p><div class="ho-grid">{"".join(card(r) for r in rs)}</div></section>')
     browse = (f'<section class="ho-sec" id="browse" aria-labelledby="browse-h"><h2 id="browse-h">Browse the handouts</h2>'
-              f'<p class="ho-intro">Search, or pick a category. Every card opens the handout&rsquo;s page with its <b>Download</b> button; the <b>Share</b> button on the cover sends that page, with its title and a short description, not the PDF file. <b>Prepare &amp; print</b> lets you fill it in, mark it up and add notes before printing, and <b>Print booklet</b> makes a fold-and-staple A5 booklet from A4 paper.</p>'
+              f'<p class="ho-intro" id="ho-intro">Search, or pick a category.<span class="ho-more" id="ho-more"> Every card opens the handout&rsquo;s page with its <b>Download</b> button; the <b>Share</b> button on the cover sends that page, with its title and a short description, not the PDF file. <b>Prepare &amp; print</b> lets you fill it in, mark it up and add notes before printing, and <b>Print booklet</b> makes a fold-and-staple A5 booklet from A4 paper.</span> <button type="button" class="ho-moreb" aria-expanded="false" aria-controls="ho-more">What the card buttons do</button></p>'
               f'{tools}<div id="ho-all">{"".join(groups)}</div>'
               f'<p class="ho-empty" id="ho-empty" hidden>No handout matches. Try another word, or clear the filters.</p></section>')
 
