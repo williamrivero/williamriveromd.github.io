@@ -242,6 +242,10 @@
       h += '<div class="rxc-kfv"><span><b>' + r0(k.egfr) + '</b> eGFR, mL/min/1.73 m²<small>' + (k.egfrTyped ? 'typed' : 'CKD-EPI 2021') + '</small></span>' +
         '<span><b>' + r0(k.crcl) + '</b> CrCl, mL/min<small>' + (k.crclTyped ? 'typed' : 'Cockcroft–Gault, ' + (k.wUsed === 'ibw' ? 'ideal' : k.wUsed === 'adj' ? 'adjusted' : 'actual') + ' weight') + '</small></span>' +
         (k.egfrAbs ? '<span><b>' + r0(k.egfrAbs) + '</b> eGFR, mL/min<small>not indexed (BSA ' + k.bsa.toFixed(2) + ' m²)</small></span>' : '') + '</div>';
+      var both = [];
+      if (k.egfrTyped && k.egfrCalc != null && !kfSame(k.egfr, k.egfrCalc)) both.push('eGFR ' + r0(k.egfrCalc) + ' (CKD-EPI 2021)');
+      if (k.crclTyped && k.crclCalc != null && !kfSame(k.crcl, k.crclCalc)) both.push('CrCl ' + r0(k.crclCalc) + ' (Cockcroft–Gault)');
+      if (both.length) h += '<p class="rxc-warn">The creatinine on screen gives ' + both.join(' and ') + '. The typed value' + (both.length > 1 ? 's are' : ' is') + ' used for dosing. Clear the typed value to use the calculation.</p>';
       if (k.ibw) h += '<p class="rxc-hint">Ideal body weight ' + k.ibw.toFixed(1) + ' kg' + (k.adj ? ', adjusted ' + k.adj.toFixed(1) + ' kg' : '') + ' (Devine).</p>';
     } else h += '<p class="rxc-hint">Enter creatinine, age, sex and weight (or type eGFR / CrCl) to calculate.</p>';
     k.notes.forEach(function (n) { h += '<p class="rxc-warn">' + esc(n) + '</p>'; });
@@ -317,7 +321,7 @@
      dose bands plus the Med Scheduler hand-off are held until every item is settled. */
   var PCONF = [];
   function patientGate(k) {
-    if (PCONF.length) return { sh: 'Settle the pasted patient details first', t: 'Dose bands are held: the pasted prescription and the form disagree on ' + PCONF.map(function (c) { return c.lab.toLowerCase(); }).join(', ') + '. Choose which value is right under Check the patient details.' };
+    if (PCONF.length) return { sh: 'Settle the pasted patient details first', t: 'Dose bands are held: the pasted prescription and the form disagree on ' + PCONF.map(function (c) { return /^(eGFR|CrCl)$/.test(c.lab) ? c.lab : c.lab.toLowerCase(); }).join(', ') + '. Choose which value is right under Check the patient details.' };
     var a = k ? k.age : null;
     if (a == null) return { sh: 'Enter the age to match a dose band', t: 'Enter the patient\'s age. Renal Rx Check matches kidney doses for adults (18 years and older) only.' };
     if (a < 18) return { sh: 'Under 18: no adult dose band', t: 'Patient under 18 years: Renal Rx Check gives adult kidney doses only, and its equations and doses do not apply to children. Use a pediatric dosing reference.' };
@@ -858,9 +862,33 @@
     if (o.same ? o.same(cur) : Math.abs(parseFloat(cur) - o.v) < 1e-9) return;
     PCONF.push({ id: o.id, lab: o.lab, kind: 'diff', p: o.show, c: o.showCur ? o.showCur(cur) : cur, use: o.set || function () { el.value = String(o.v); } });
   }
+  /* eGFR and CrCl the form would calculate now (adult inputs only), using the pasted creatinine when the paste has one */
+  var PSCR = null;
+  function calcNow() {
+    var C = window.DosisClearance; if (!C) return {};
+    var scr = PSCR ? PSCR.mg : num('rxc-scr'); if (!PSCR && scr != null && $('rxc-scru').value === 'umol') scr = scr / 88.4;
+    var use = $('rxc-wuse').value, wt = num('rxc-wt'), ht = num('rxc-ht'), sex = $('rxc-sex').value, w = wt;
+    if (use !== 'actual' && ht && ht >= 152.4 && sex) { var ibw = (sex === 'f' ? 45.5 : 50) + 2.3 * (ht / 2.54 - 60); w = use === 'ibw' ? ibw : (wt && wt > ibw ? ibw + 0.4 * (wt - ibw) : Math.min(wt || ibw, ibw)); }
+    var e = C.estimate(num('rxc-age'), sex, scr, wt, ht), cg = C.estimate(num('rxc-age'), sex, scr, w);
+    return { egfr: e.egfr, crcl: cg.crcl };
+  }
+  function scrShow() { var v = $('rxc-scr').value; return v === '' ? '' : v + ($('rxc-scru').value === 'umol' ? ' µmol/L' : ' mg/dL'); }
+  function kfSame(a, b) { return Math.round(a) === Math.round(b) && bandOf(a) === bandOf(b); }
+  function kfPaste(o) {
+    var el = $(o.id), ti = num(o.id), openD = function () { el.closest('details').open = true; };
+    var set = function () { el.value = String(o.v); openD(); $('rxc-confirm-method').checked = false; };
+    if (o.v != null) {
+      if (ti != null && !kfSame(ti, o.v)) { openD(); PCONF.push({ id: o.id, lab: o.lab, kind: 'diff', p: String(o.v), c: String(ti), use: set }); return; }
+      if (o.calc != null && !kfSame(o.calc, o.v)) {
+        PCONF.push({ id: o.id, lab: o.lab, kind: 'calc', p: String(o.v), cv: r0(o.calc), how: o.how, src: o.src, use: set, keep: function () { el.value = ''; } }); return; }
+      if (ti == null && o.calc == null) { set(); o.filled.push(o.lab + ' ' + o.v); }
+      return;
+    }
+    if (ti != null) PCONF.push({ id: o.id, lab: o.lab, kind: 'stale', c: String(ti), what: o.lab, calc: o.calc != null ? r0(o.calc) : null, how: o.how, keepT: 'Keep ' + ti + ' for this patient', clearT: o.calc != null ? 'Clear it (use the calculated ' + r0(o.calc) + ')' : 'Clear it' });
+  }
   function readPatient(txt, filled, skipped) {
     $('rxc-confirm-method').checked=false;
-    PCONF = [];
+    PCONF = []; PSCR = null;
     var m, num1 = function (x) { return parseFloat(String(x).replace(',', '.')); };
     var ages = findAges(txt), ageEl = $('rxc-age');
     if (ages.length > 1) PCONF.push({ id: 'rxc-age', lab: 'Age', kind: 'multi', opts: ages, c: ageEl.value });
@@ -880,17 +908,27 @@
     if ((m = txt.match(/\b(?:height|ht)\.?\s*[:\-=]?\s*(\d{2,3}(?:[.,]\d)?)\s*cm\b/i))) { var hgt = num1(m[1]);
       if (hgt >= 100 && hgt <= 230) fillOrAsk({ id: 'rxc-ht', v: hgt, label: 'height ' + hgt + ' cm', lab: 'Height', show: hgt + ' cm', showCur: function (c) { return c + ' cm'; }, filled: filled });
       else skipped.push('height ' + hgt + ' cm (outside 100 to 230 cm)'); }
-    var scrFound = false;
+    var scrFound = false, pasteScr = null, hadScr = $('rxc-scr').value !== '';
     if ((m = txt.match(/\b(?:serum\s+)?(?:creatinine|crea|s\.?\s*cr|scr)\b\.?\s*[:\-=]?\s*(\d+(?:[.,]\d+)?)\s*(mg\s*\/\s*dl|[uµμ]mol\s*\/\s*l)?/i))) {
       var c = num1(m[1]), um = /mol/i.test(m[2] || '') || (!m[2] && c > 20), cu = um ? 'umol' : 'mg', cmg = um ? c / 88.4 : c;
-      if (c > 0) { scrFound = true;
+      if (c > 0) { scrFound = true; pasteScr = c + (um ? ' µmol/L' : ' mg/dL'); PSCR = { mg: cmg };
         fillOrAsk({ id: 'rxc-scr', v: c, label: 'creatinine ' + c + (um ? ' µmol/L' : ' mg/dL'), lab: 'Creatinine', show: c + (um ? ' µmol/L' : ' mg/dL'), filled: filled,
           showCur: function (v) { return v + ($('rxc-scru').value === 'umol' ? ' µmol/L' : ' mg/dL'); },
           same: function (v) { var x = parseFloat(v); if ($('rxc-scru').value === 'umol') x = x / 88.4; return Math.abs(x - cmg) < 0.005; },
           set: function () { $('rxc-scr').value = String(c); $('rxc-scru').value = cu; } }); }
     }
-    if (!scrFound && !$('rxc-scr').value && (m = txt.match(/\begfr\b[^0-9\n]{0,20}(\d{1,3}(?:[.,]\d)?)/i))) { var e = num1(m[1]); if (e >= 0 && e <= 200) { fillOrAsk({ id: 'rxc-egfr-in', v: e, label: 'eGFR ' + e, lab: 'eGFR', show: String(e), filled: filled }); $('rxc-egfr-in').closest('details').open = true; } }
-    if (!scrFound && !$('rxc-scr').value && (m = txt.match(/\bcrcl\b[^0-9\n]{0,20}(\d{1,3}(?:[.,]\d)?)/i))) { var cc = num1(m[1]); if (cc >= 0 && cc <= 250) { fillOrAsk({ id: 'rxc-crcl-in', v: cc, label: 'CrCl ' + cc, lab: 'CrCl', show: String(cc), filled: filled }); $('rxc-crcl-in').closest('details').open = true; } }
+    /* eGFR / CrCl (Dr. Rivero, Dec 16 2026: with creatinine 1.0 mg/dL on screen a pasted "eGFR: 22" was skipped, the
+       calculated 82 was kept and metformin showed Usual dose). A pasted value is compared with what the screen would use:
+       a typed or earlier-pasted value, else the value calculated from creatinine (the pasted creatinine if the paste has one).
+       Any difference is listed with both values; a typed value left from before the paste must be confirmed too. */
+    var pe = null, pc = null;
+    if ((m = txt.match(/\begfr\b[^0-9\n]{0,20}(\d{1,3}(?:[.,]\d)?)/i))) { pe = num1(m[1]); if (!(pe >= 0 && pe <= 200)) { skipped.push('eGFR ' + pe + ' (outside 0 to 200)'); pe = null; } }
+    if ((m = txt.match(/\bcrcl\b[^0-9\n]{0,20}(\d{1,3}(?:[.,]\d)?)/i))) { pc = num1(m[1]); if (!(pc >= 0 && pc <= 250)) { skipped.push('CrCl ' + pc + ' (outside 0 to 250)'); pc = null; } }
+    var est = calcNow(), scrSrc = scrFound && pasteScr != null ? 'the pasted creatinine (' + pasteScr + ')' : 'the creatinine on screen (' + scrShow() + ')';
+    kfPaste({ id: 'rxc-egfr-in', lab: 'eGFR', v: pe, calc: est.egfr, how: 'CKD-EPI 2021', src: scrSrc, filled: filled, hadScr: hadScr });
+    kfPaste({ id: 'rxc-crcl-in', lab: 'CrCl', v: pc, calc: est.crcl, how: 'Cockcroft–Gault', src: scrSrc, filled: filled, hadScr: hadScr });
+    /* creatinine typed before this paste, and the paste has no creatinine, eGFR or CrCl: confirm it belongs to this patient */
+    if (hadScr && !scrFound && pe == null && pc == null) PCONF.push({ id: 'rxc-scr', lab: 'Creatinine', kind: 'stale', c: scrShow(), what: 'creatinine, eGFR or CrCl', keepT: 'Keep ' + scrShow() + ' for this patient', clearT: 'Clear the creatinine' });
     if ((m = txt.match(/\b(?:serum\s+)?(?:potassium|k\+?)\s*[:\-=]?\s*(\d(?:[.,]\d)?)\s*(?:mmol|meq|mEq)/i) || txt.match(/\bpotassium\s*[:=]\s*(\d(?:[.,]\d)?)\b/i))) { var kp = num1(m[1]); if (kp >= 1.5 && kp <= 9) fillOrAsk({ id: 'rxc-k', v: kp, label: 'potassium ' + kp + ' mmol/L', lab: 'Potassium', show: kp + ' mmol/L', showCur: function (c) { return c + ' mmol/L'; }, filled: filled }); }
     var cur = (root.querySelector('input[name=rxc-mod]:checked') || {}).value || 'none', mod = '';
     if (/transplant/i.test(txt)) mod = 'tx';
@@ -911,15 +949,18 @@
       PCONF.map(function (c, i) {
         var q, b;
         if (c.kind === 'multi') { q = 'The prescription shows more than one age: ' + c.opts.map(function (o) { return '“' + o.raw + '”'; }).join(', ') + '.'; b = c.opts.map(function (o, j) { return '<button type="button" class="rxc-btn" data-pc="' + i + '" data-pick="' + j + '">Use ' + esc(ageText(o.y)) + '</button>'; }).join(' '); }
+        else if (c.kind === 'stale' && c.id !== 'rxc-age') { q = 'The prescription shows no ' + c.what + '. The ' + c.lab + ' on screen (<strong>' + esc(c.c) + '</strong>) was entered before this paste' + (c.calc ? ' and is used instead of the ' + c.lab + ' calculated from creatinine (<strong>' + esc(c.calc) + '</strong>, ' + esc(c.how) + ')' : '') + '.'; b = '<button type="button" class="rxc-btn" data-pc="' + i + '" data-keep="1">' + esc(c.keepT) + '</button> <button type="button" class="rxc-btn rxc-ghost" data-pc="' + i + '" data-clear="1">' + esc(c.clearT) + '</button>'; }
         else if (c.kind === 'stale') { q = 'The prescription shows no age. The age on screen (' + c.c + ' years) was entered before this paste.'; b = '<button type="button" class="rxc-btn" data-pc="' + i + '" data-keep="1">' + esc(c.c) + ' years is this patient\'s age</button> <button type="button" class="rxc-btn rxc-ghost" data-pc="' + i + '" data-clear="1">Clear the age</button>'; }
+        else if (c.kind === 'calc') { q = 'The prescription says ' + esc(c.lab) + ' <strong>' + esc(c.p) + '</strong>; ' + esc(c.src) + ' gives ' + esc(c.lab) + ' <strong>' + esc(c.cv) + '</strong> (' + esc(c.how) + ').'; b = '<button type="button" class="rxc-btn" data-pc="' + i + '" data-usep="1">Use ' + esc(c.p) + ' (prescription)</button> <button type="button" class="rxc-btn rxc-ghost" data-pc="' + i + '" data-keep="1">Keep ' + esc(c.cv) + ' (calculated)</button>'; }
         else { q = 'The prescription says <strong>' + esc(c.p) + '</strong>; the form says <strong>' + esc(c.c) + '</strong>.'; b = '<button type="button" class="rxc-btn" data-pc="' + i + '" data-usep="1">Use ' + esc(c.p) + ' (prescription)</button> <button type="button" class="rxc-btn rxc-ghost" data-pc="' + i + '" data-keep="1">Keep ' + esc(c.c) + ' (form)</button>'; }
-        return '<li data-f="' + esc(c.id) + '"><span class="rxc-pc-l">' + esc(c.lab) + '</span> ' + (c.kind === 'diff' ? q : esc(q)) + '<span class="rxc-pc-b">' + b + '</span></li>';
+        return '<li data-f="' + esc(c.id) + '"><span class="rxc-pc-l">' + esc(c.lab) + '</span> ' + (c.kind === 'diff' || c.kind === 'calc' || (c.kind === 'stale' && c.id !== 'rxc-age') ? q : esc(q)) + '<span class="rxc-pc-b">' + b + '</span></li>';
       }).join('') + '</ul><p class="rxc-hint">Typing a value in the field yourself also settles it.</p>';
   }
   function pconfClick(e) {
     var b = e.target.closest('button[data-pc]'); if (!b) return;
     var c = PCONF[+b.getAttribute('data-pc')]; if (!c) return;
     if (b.hasAttribute('data-usep')) c.use();
+    else if (b.hasAttribute('data-keep') && c.keep) c.keep();
     else if (b.hasAttribute('data-clear')) $(c.id).value = '';
     else if (b.hasAttribute('data-pick')) { var o = c.opts[+b.getAttribute('data-pick')]; $('rxc-age').value = String(Math.floor(o.y + 1e-9)); }
     PCONF.splice(PCONF.indexOf(c), 1);
