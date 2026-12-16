@@ -492,7 +492,7 @@ const pb=document.getElementById("gs-pause");
 function setPaused(v){paused=v;pb.setAttribute("aria-pressed",v);pb.textContent=v?"Play motion":"Pause motion";kick()}
 pb.addEventListener("click",()=>setPaused(!paused));setPaused(paused);
 RM.addEventListener&&RM.addEventListener("change",e=>setPaused(e.matches));
-if("IntersectionObserver"in window)new IntersectionObserver(es=>{visible=es[0].isIntersecting;kick()}).observe(svg);
+if("IntersectionObserver"in window)new IntersectionObserver(es=>{visible=es[0].isIntersecting;kick()}).observe(svg.closest(".sim")||svg);
 document.addEventListener("visibilitychange",kick);
 /* eGFR course chart */
 const cs=document.getElementById("gs-egfr"),cm=(t,a,p)=>{const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);(p||cs).appendChild(e);return e};
@@ -530,10 +530,11 @@ function verdict(){const{acei,sglt,nsaid,dehyd}=on;let v;
  aS.textContent=nsaid||sglt?(nsaid&&sglt?"Narrowed: NSAID + feedback":nsaid?"Narrowed: prostaglandins blocked":"Narrowed: macula densa feedback"):dehyd?"Opened by prostaglandins":"Normal tone";
  eS.textContent=acei?"Relaxed: angiotensin II blocked":dehyd?"Tightened by angiotensin II":"Normal tone";
  caption()}
-document.getElementById("toggles").addEventListener("click",ev=>{const b=ev.target.closest(".tog");if(!b)return;on[b.dataset.k]=!on[b.dataset.k];b.setAttribute("aria-pressed",on[b.dataset.k]);from=Object.assign({},cur);to=target();t0=performance.now();verdict();kick()});
+document.getElementById("toggles").addEventListener("click",ev=>{const b=ev.target.closest(".tog");if(!b)return;on[b.dataset.k]=!on[b.dataset.k];b.setAttribute("aria-pressed",on[b.dataset.k]);from=Object.assign({},cur);to=target();t0=performance.now();verdict();if(!visible||document.hidden){cur=to;drawStatic()}kick()});
 verdict();
 for(let i=0;i<240;i++)step(1/30);drawStatic();
 }
+
 </script>
 <!-- APPEARANCE-BUTTON (theme.js cycles Auto / Light / Dim / Dark / E-paper) -->
 <div class="float-controls rc-appear"><button class="float-btn" id="darkToggle" type="button" aria-label="Appearance"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 3a9 9 0 0 1 0 18z" fill="currentColor" stroke="none" opacity=".25"/></svg></button></div>
