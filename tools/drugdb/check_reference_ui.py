@@ -37,14 +37,33 @@ def check(browser, base, width):
     search = page.locator("#dd-sq")
     first = page.locator("#dd-results li").first
     expect(page.locator(".dv-layout")).to_be_hidden()
-    tiles = page.locator(".dr-resources a")
-    expect(tiles).to_have_count(6)
+    tiles = page.locator(".dr-resource-grid > *")
+    expect(tiles).to_have_count(24)
     expect(tiles.last).to_be_visible()
-    assert tiles.evaluate_all("links => links.map(a => a.pathname)") == [
-        "/drugs/rx-check", "/drugs/interactions", "/guides/calc-egfr-ckd-epi",
-        "/guides/medication-operational-guide", "/guides/nsaid-kidney-injury",
-        "/journal-club/ten-myths-egfr",
-    ]
+    grids = page.locator(".dr-resource-grid")
+    assert grids.evaluate_all("rows => rows.map(row => row.childElementCount)") == [12, 6, 3, 3]
+    assert grids.first.evaluate("row => getComputedStyle(row).gridTemplateColumns.split(' ').length") == (2 if width <= 1024 else 3)
+    picker = page.locator(".dr-picker")
+    for title, term, destination in [
+        ("Dialysis", "meropenem", "/drugs/meropenem#kd-hd"),
+        ("Drug prices", "metformin", "/drugs/metformin#formulary"),
+        ("Kidney dosing", "apixaban", "/drugs/apixaban#kidney-dosing"),
+        ("Philippine products", "Eliquis", "/drugs/apixaban#products"),
+    ]:
+        grids.get_by_text(title, exact=True).click()
+        if title == "Dialysis":
+            picker.get_by_text("Hemodialysis", exact=True).click()
+        picker.locator("input").fill(term)
+        link = picker.locator(f'a[href="{destination}"]')
+        expect(link).to_be_visible()
+        if title == "Dialysis":
+            expect(link).to_contain_text("NO DATA")
+            picker.locator("input").fill("metformin")
+            expect(picker.locator('a[href="/drugs/metformin#kd-hd"]')).to_contain_text("Avoid")
+        picker.get_by_label("Close").click()
+    grids.get_by_text("Conditions", exact=True).click()
+    picker.get_by_text("CKD anemia", exact=True).click()
+    expect(page.locator("#dd-results")).to_contain_text("Epogen")
     search.fill("apixaban")
     expect(tiles.first).to_be_hidden()
     expect(first).to_contain_text("Apixaban")

@@ -7100,6 +7100,44 @@ def finalize(path: Path, template: str, today: dt.date, dry: bool, force_date: b
             f'<link rel="stylesheet" href="{ui["css_url"]}">'
             f'<script defer src="{ui["js_url"]}"></script>'))
         template = template.replace('<script src="/assets/drug-hero.js?v=3" defer></script>', '')
+        # Render search during parsing, before the deferred layout moves the field.
+        if 'id="dd-index"' in template:
+            start = """<style>
+#dr-start{display:none}
+html.dr-start:not(.dr-home) #dr-start{display:flex}
+html.dr-start:not(.dr-home) section.hero,html.dr-start:not(.dr-home) #dd-index>:not(.dd-search),html.dr-start:not(.dr-home) #dd-index~*{display:none!important}
+html.dr-start:not(.dr-home) #dd-index{min-height:85vh;padding:0 20px!important;width:100%!important;max-width:none!important}
+html.dr-start:not(.dr-home) #dd-index>.dd-search{max-width:760px;margin:20px auto 0;padding:0}
+html.dr-start:not(.dr-home) #dd-sq{width:100%;height:62px;border:1px solid var(--dv-line);background:var(--dv-card);border-radius:16px;padding:0 20px;font:600 18px Manrope,system-ui,sans-serif}
+@media(max-width:600px){html.dr-start:not(.dr-home) #dd-sq{height:56px;font-size:16px}}
+</style>
+<script>
+(function(){
+  var root=document.documentElement, editing=false;
+  root.classList.add('dr-start','dr-idle');
+  document.addEventListener('focusin',function track(e){
+    if(!root.classList.contains('dr-start')) document.removeEventListener('focusin',track);
+    else editing=e.target.id==='dd-sq';
+  });
+  document.addEventListener('DOMContentLoaded',function(){
+    // Let the deferred layout finish moving the original search input.
+    setTimeout(function(){
+      root.classList.remove('dr-start');
+      document.getElementById('dr-start').remove();
+      if(!root.classList.contains('dr-home')) root.classList.remove('dr-idle');
+      var q=document.getElementById('dd-sq');
+      if(q){
+        if(editing)q.focus({preventScroll:true});
+        if(q.value) q.dispatchEvent(new Event('input',{bubbles:true}));
+      }
+    });
+  });
+})();
+</script>
+<div id="dr-start" class="dr-intro"><div class="dr-brand"><img src="/brand/care-loop-v2/apps/dosis-64.png" alt="" width="42" height="42">Dosis</div><h1>Drug reference</h1></div>
+"""
+            template = re.sub(r'(<input id="dd-sq"[^>]*?placeholder=")[^"]*', r'\g<1>Search by drug, brand, class, indication or registration number', template, count=1)
+            template = template.replace('<section class="hero">', start + '<section class="hero">', 1)
     template = strip_missing_links(template)
     template = fill_assets(template)
     css_url = drugdb_assets()["css_url"]
@@ -7123,6 +7161,7 @@ def finalize(path: Path, template: str, today: dt.date, dry: bool, force_date: b
                     body_txt = path.read_text(encoding="utf-8")
                 return u in body_txt
             if (APP_HEAD in headtxt and APP_ICON_TAG in headtxt and (not v2h or v2h not in template or v2h in headtxt) and _has(css_url) and _has(js_url)
+                    and ('id="dr-start"' not in template or _has(start))
                     and (TERMS_LINK not in template or _has(TERMS_LINK))
                     and (RAIL_PH not in template or _has(rail_url()))):
                 return "same"

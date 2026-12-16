@@ -821,39 +821,54 @@ html.dr-reader .dr-actions{margin-top:14px}
 /* Search home resources */
 @media screen {
 
-html.dr-home .dr-resources{max-width:880px;width:calc(100% - 48px);margin:32px auto 56px;font:500 15px/1.45 Manrope,sans-serif;color:var(--dv-ink)}
+html.dr-home .dr-resources{max-width:940px;width:calc(100% - 112px);margin:26px auto 52px;font:500 15px/1.45 Manrope,system-ui,sans-serif;color:var(--dv-ink);--tile:#006f67;--wash:#e1f5f0}
 html.dr-home:not(.dr-idle) .dr-resources{display:none}
-html.dr-home .dr-resources .dr-resource-group{margin:0 0 24px;--accent:#00766e;--bg:#e2f5ef}
-html.dr-home .dr-resources .dr-resource-group+section{--accent:#395f9d;--bg:#eaf0fc}
-html.dr-home .dr-resources h2{font:750 18px/1.3 Manrope,sans-serif;letter-spacing:-.025em;margin:0 0 11px;color:inherit;background:none;-webkit-text-fill-color:currentColor}
-html.dr-home .dr-resource-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
-html.dr-home .dr-resources a{display:block;color:inherit;text-decoration:none;margin:0;padding:17px 19px;background:var(--dv-card);border:1px solid var(--dv-line);border-radius:15px;box-shadow:0 2px 4px #10345204}
-html.dr-home .dr-resources a .dr-symbols{display:flex;justify-content:space-between;align-items:center}
-html.dr-home .dr-resources svg{width:19px;height:19px;stroke:var(--dv-muted);fill:none;stroke-linejoin:round;stroke-linecap:round;stroke-width:1.8}
-html.dr-home .dr-resources svg:first-child{box-sizing:content-box;padding:8px;border-radius:10px;background:var(--bg);color:var(--accent);stroke:currentColor}
-html.dr-home .dr-resources strong{display:block;font-size:17px;font-weight:800;letter-spacing:-.02em;margin:9px 0 3px}
-html.dr-home .dr-resources .dr-description{display:block;color:var(--dv-mid);font-size:14px}
-html.dr-home[data-theme~="dark"] .dr-resources .dr-resource-group{--accent:#91e4da;--bg:#193d43}
-html.dr-home[data-theme~="dark"] .dr-resources .dr-resource-group+section{--accent:#afcfff;--bg:#27395a}
-html.dr-home .dr-resources a:is(:hover,:focus-visible){border-color:var(--accent);box-shadow:var(--dv-shadow)}
-html.dr-home .dr-resources a:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+html.dr-home[data-theme~="dark"] .dr-resources{--tile:#8ee3d9;--wash:#183f44}
+.dr-resource-group{margin-bottom:28px}
+html.dr-home .dr-resources h2,.dr-picker h2{font:800 19px/1.3 Manrope,system-ui,sans-serif;letter-spacing:-.025em;margin:0 0 12px;color:inherit;background:none;-webkit-text-fill-color:currentColor}
+.dr-resource-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+html.dr-home .dr-resource-grid>:is(a,button){
+ display:flex;align-items:center;gap:12px;cursor:pointer;text-align:left;font:inherit;text-decoration:none;color:inherit;
+ min-height:52px;padding:13px 16px;background:var(--dv-card);border:1px solid var(--dv-line);border-radius:13px;overflow-wrap:anywhere
+}
+.dr-resource-grid .dr-symbols{display:flex;background:var(--wash);color:var(--tile);border-radius:11px;padding:10px}
+.dr-resource-grid svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-linecap:round;stroke-linejoin:round;stroke-width:1.7}
+.dr-resource-grid strong{display:block;font:750 16px/1.35 Manrope,system-ui,sans-serif;letter-spacing:-.02em}
+.dr-resource-grid .dr-description{display:block;color:var(--dv-mid);font-size:14px;margin-top:2px}
+.dr-resource-group:not(:first-child) .dr-resource-grid>*:after{content:"";margin-left:auto;width:6px;height:6px;border:solid var(--tile);border-width:1.6px 1.6px 0 0;transform:rotate(45deg);flex:none}
+html.dr-home .dr-resource-grid>:is(a,button):is(:hover,:focus-visible){border-color:var(--tile);box-shadow:var(--dv-shadow)}
+html.dr-home .dr-resource-grid>:focus-visible{outline:3px solid var(--tile);outline-offset:2px}
+dialog.dr-picker{width:min(500px,92vw);max-height:78vh;margin:auto;padding:0;border:1px solid var(--dv-line);background:var(--dv-card);color:var(--dv-ink);border-radius:18px;font:600 16px/1.45 Manrope,system-ui,sans-serif;overscroll-behavior:contain}
+.dr-picker::backdrop{background:#071f3299}
+.dr-picker>div{display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;background:var(--dv-card);padding:8px 12px 8px 20px;border-bottom:1px solid var(--dv-line)}
+.dr-picker h2{margin:0}
+.dr-picker section{padding:6px 20px 16px}
+.dr-picker :is(a,button,input){display:block;text-align:left;font:inherit;color:inherit;width:100%;background:none;border:0;border-bottom:1px solid var(--dv-line);min-height:46px;padding:12px 0;cursor:pointer;text-decoration:none;overflow-wrap:anywhere}
+.dr-picker button[hidden]{display:none}
+.dr-picker>div button{width:44px;border:none;font-size:26px;text-align:center;padding:0}
+.dr-picker :is(a,button):hover{text-decoration:underline}
+.dr-picker input{border:1px solid var(--dv-line);border-radius:10px;margin-top:10px;padding:10px;cursor:text}
+.dr-picker p{font-size:14px;color:var(--dv-mid);margin:10px 0}
+@media(max-width:1024px){
+.dr-resource-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+.dr-resource-group:nth-child(n+3) .dr-resource-grid>:last-child{grid-column:1/-1}
+}
 @media(max-width:700px){
 html.dr-idle .dr-intro h1{font-size:30px}
 html.dr-idle .dr-brand{font-size:20px}
 html.dr-idle .dr-brand img{width:34px;height:34px}
 html.dr-idle .dv-search-dock{padding:15px 20px 4px}
-html.dr-home .dr-resources{width:calc(100% - 40px);margin-top:18px}
-html.dr-home .dr-resources .dr-resource-group{margin-bottom:18px}
-html.dr-home .dr-resources h2{font-size:17px;margin-bottom:8px}
-html.dr-home .dr-resource-grid{display:flex;flex-direction:column;gap:6px}
-html.dr-home .dr-resources a{position:relative;padding:10px 30px 10px 55px;border-radius:12px}
-html.dr-home .dr-resources a .dr-symbols{position:absolute;inset:0 9px 0 10px}
-html.dr-home .dr-resources strong{font-size:15px;margin:0}
-html.dr-home .dr-resources .dr-description{font-size:13px;line-height:1.35}
-html.dr-home .dr-resources svg:first-child{padding:7px}
+html.dr-home .dr-resources{width:calc(100% - 32px);margin-top:16px}
+.dr-resource-grid{gap:8px}
+html.dr-home .dr-resource-grid>:is(a,button){padding:12px;gap:7px}
+html.dr-home .dr-resource-group:first-child .dr-resource-grid>*{flex-direction:column;align-items:start}
+.dr-resource-grid strong{font-size:15px}
+.dr-resource-grid .dr-description{font-size:13px;line-height:1.35}
+.dr-resource-grid .dr-symbols{padding:6px}
+.dr-resource-grid svg{width:18px;height:18px}
 }
+@media(max-width:360px){html.dr-home .dr-resource-grid>:is(a,button){padding:9px}.dr-resource-grid strong{font-size:14px}}
 }
-
 /* Point-of-care shortcuts in the existing overview. */
 @media screen {
  html.dr-reader .dc-choices a[aria-current=true],

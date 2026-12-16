@@ -9,7 +9,7 @@
 <meta name="apple-mobile-web-app-title" content="Dosis">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <script>if('serviceWorker'in navigator)addEventListener('load',function(){navigator.serviceWorker.register('/drugs/sw.js',{scope:'/drugs/'}).catch(function(){});});</script>
-<script>document.documentElement.classList.add("drug-v2","dosis-reference")</script><link rel="stylesheet" href="/assets/drug-v2.e25269ce91.css"><script defer src="/assets/drug-v2.eb10b09e00.js"></script><!-- rc-theme-boot -->
+<script>document.documentElement.classList.add("drug-v2","dosis-reference")</script><link rel="stylesheet" href="/assets/drug-v2.06ffc21412.css"><script defer src="/assets/drug-v2.5b05c3f46c.js"></script><!-- rc-theme-boot -->
 <style id="rc-text-size-css">
 html { --rc-text-scale: 1; }
 html body main#main > section:not(.rcm-hero) { zoom: var(--rc-text-scale); }
@@ -170,6 +170,39 @@ html[data-shade=epaper] .rx-paper{background-image:none!important;border:1px sol
   <nav class="header-nav" aria-label="Site"><a href="/academy/">ACADEMY</a><a href="/guides/kidney-physiology">PHYSIOLOGY</a><a href="/atlas/">ATLAS</a><a href="/guides/">GUIDES</a><a href="/drugs/" class="is-current" aria-current="page">DRUGS</a><a href="/guides/calculators">CALCULATORS</a><a href="/about">ABOUT</a></nav><script src="/assets/site-nav.7a7cd433d4.js"></script>
 </header>
 
+<style>
+#dr-start{display:none}
+html.dr-start:not(.dr-home) #dr-start{display:flex}
+html.dr-start:not(.dr-home) section.hero,html.dr-start:not(.dr-home) #dd-index>:not(.dd-search),html.dr-start:not(.dr-home) #dd-index~*{display:none!important}
+html.dr-start:not(.dr-home) #dd-index{min-height:85vh;padding:0 20px!important;width:100%!important;max-width:none!important}
+html.dr-start:not(.dr-home) #dd-index>.dd-search{max-width:760px;margin:20px auto 0;padding:0}
+html.dr-start:not(.dr-home) #dd-sq{width:100%;height:62px;border:1px solid var(--dv-line);background:var(--dv-card);border-radius:16px;padding:0 20px;font:600 18px Manrope,system-ui,sans-serif}
+@media(max-width:600px){html.dr-start:not(.dr-home) #dd-sq{height:56px;font-size:16px}}
+</style>
+<script>
+(function(){
+  var root=document.documentElement, editing=false;
+  root.classList.add('dr-start','dr-idle');
+  document.addEventListener('focusin',function track(e){
+    if(!root.classList.contains('dr-start')) document.removeEventListener('focusin',track);
+    else editing=e.target.id==='dd-sq';
+  });
+  document.addEventListener('DOMContentLoaded',function(){
+    // Let the deferred layout finish moving the original search input.
+    setTimeout(function(){
+      root.classList.remove('dr-start');
+      document.getElementById('dr-start').remove();
+      if(!root.classList.contains('dr-home')) root.classList.remove('dr-idle');
+      var q=document.getElementById('dd-sq');
+      if(q){
+        if(editing)q.focus({preventScroll:true});
+        if(q.value) q.dispatchEvent(new Event('input',{bubbles:true}));
+      }
+    });
+  });
+})();
+</script>
+<div id="dr-start" class="dr-intro"><div class="dr-brand"><img src="/brand/care-loop-v2/apps/dosis-64.png" alt="" width="42" height="42">Dosis</div><h1>Drug reference</h1></div>
 <section class="hero">
   <div class="hx-wash" aria-hidden="true"></div><div class="container dd-hero-wide">
     <div class="hero-grid"><div class="hero-copy">
@@ -182,7 +215,7 @@ html[data-shade=epaper] .rx-paper{background-image:none!important;border:1px sol
 <div class="dd-search" role="search">
 <label class="dd-hidden" for="dd-sq">Search the drug index</label>
 <input id="dd-sq" type="search" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="dd-results"
- placeholder="Brand, generic, class, indication, supplement, or reg. no. (e.g., Norvasc)" autocomplete="off" spellcheck="false">
+ placeholder="Search by drug, brand, class, indication or registration number" autocomplete="off" spellcheck="false">
 </div>
 <div class="dd-facets" role="group" aria-label="Filters">
 <label><span class="dd-hidden">Type</span><select id="dd-f-type"><option value="">Type: drugs and food supplements</option><option value="d">Type: drugs</option><option value="s">Type: food supplements</option><option value="m">Type: medical nutrition (FSMP, FSDU)</option></select></label>

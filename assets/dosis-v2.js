@@ -1177,30 +1177,133 @@
     show(location.hash,true);
   }
 
-  function homeResources(){
-    var items=[
-      ["/drugs/rx-check", "Renal Rx Check", "Review medicines against kidney function.", "M8 4h8v4H8z M6 6H4v15h16V6h-2 M8 14l3 3 5-6"],
-      ["/drugs/interactions", "Interactions", "Check a combination of medicines.", "M3 6h4c5 0 5 12 10 12h4m-3-3 3 3-3 3M3 18h4c2 0 3-2 4-4m2-4c1-2 2-4 4-4h4m-3-3 3 3-3 3"],
-      ["/guides/calc-egfr-ckd-epi", "eGFR calculator", "Estimate GFR with CKD-EPI 2021.", "M5 2h14v20H5zM8 6h8v3H8zM8 13h1m3 0h1m3 0h.1M8 17h1m3 0h1m3 0h.1"],
-      ["/guides/medication-operational-guide", "CKD prescribing", "Start medicines and adjust doses in CKD.", "M12 6Q7 3 2 5v15q5-2 10 1 5-3 10-1V5q-5-2-10 1v15"],
-      ["/guides/nsaid-kidney-injury", "NSAIDs and kidneys", "Recognize and reduce kidney injury risk.", "M12 2l8 3v6c0 5-4 9-8 11-4-2-8-6-8-11V5zM12 7v6m0 3v.2"],
-      ["/journal-club/ten-myths-egfr", "Ten myths about eGFR", "Choose the kidney estimate for dosing.", "M5 3h14v18H5zM9 7h6m-6 5h6m-6 4h4"]
-    ];
-    var resources=el('div',{'class':'dr-resources no-print'});
-    function icon(path){
-      return '<svg aria-hidden="true" viewBox="0 0 24 24"><path d="'+path+'"/></svg>';
+  function homeResources(library){
+    const resources=el('div',{'class':'dr-resources no-print'});
+    const guide='/guides/medication-operational-guide';
+    const menu=el('dialog',{'class':'dr-picker','aria-labelledby':'dr-heading'});
+    const heading=el('h2',{id:'dr-heading'});
+    const close=el('button',{type:'button','aria-label':'Close'},'×');
+    close.onclick=()=>menu.close();
+    const top=el('div');top.append(heading,close);
+    const body=el('section');
+    menu.append(top,body);document.body.append(menu);
+    let generation=0;
+    function show(title){
+      heading.textContent=title;
+      body.replaceChildren();
+      menu.showModal();
+      return ++generation;
     }
-    ['Clinical tools','Prescribing guides'].forEach(function(title,i){
-      var group=el('section',{'class':'dr-resource-group'});
-      group.append(el('h2',{},title));
-      var grid=el('div',{'class':'dr-resource-grid'});
-      items.slice(i*3,i*3+3).forEach(function(item){
-        grid.append(el('a',{href:item[0]},'<span class="dr-symbols">'+icon(item[3])+icon('M9 5l7 7-7 7')+
-          '</span><strong>'+esc(item[1])+'</strong><span class="dr-description">'+esc(item[2])+'</span>'));
-      });
-      group.append(grid);
-      resources.append(group);
-    });
+    function choice(label,target){
+      const link=typeof target==='string';
+      const item=link?el('a',{href:target}):el('button',{type:'button'});
+      item.textContent=label;
+      if(!link)item.onclick=target;
+      body.append(item);
+    }
+    function query(value){
+      menu.close();
+      const field=$('dd-sq');
+      field.value=value;
+      field.dispatchEvent(new Event('input',{bubbles:true}));
+      field.focus();
+      window.scrollTo(0,0);
+    }
+    const infections=['Urinary tract infection','Uncomplicated UTI','Complicated UTI','Cystitis','Pyelonephritis','Pneumonia'];
+    const topics=[...infections,'Type 2 diabetes','Diabetic nephropathy','Hypertension','Heart failure','Nonvalvular atrial fibrillation','CKD','CKD anemia','Iron deficiency anemia in CKD','Secondary hyperparathyroidism','Hyperphosphatemia','Renal edema','Gout','GERD','Osteoporosis'].sort();
+    const sections={
+      'Conditions':topics.map(t=>[t,()=>query(t)]),
+      'Antimicrobials':[['Antibiotic stewardship',guide+'#mod-12'],['Renal antibiotic calculator','/guides/calc-renal-abx-dosing'],['Tuberculosis medicines',guide+'#mod-13'],['HIV antiretrovirals',guide+'#mod-14'],...infections.map(t=>[t,()=>query(t)])],
+      'Special populations':[['Pregnancy and CKD','/guides/ckd-and-pregnancy'],['Pregnancy on dialysis','/guides/pregnancy-on-dialysis'],['Children and young adults','/guides/ckd-children-young-adults'],['Pediatric eGFR','/guides/calc-pediatric-egfr'],['Older adults on hemodialysis','/guides/hemodialysis-elderly']],
+      'Reference tables':[['Phosphate binders',guide+'#mod-6'],['Anticoagulation in CKD',guide+'#mod-9'],['Diabetes medicines and dialysis',guide+'#mod-10'],['Antibiotics',guide+'#mod-12'],['Tuberculosis medicines',guide+'#mod-13'],['Antiretrovirals',guide+'#mod-14']],
+      'Prescribing guides':[['CKD prescribing',guide],['NSAIDs and kidneys','/guides/nsaid-kidney-injury'],['Ten myths about eGFR','/journal-club/ten-myths-egfr']],
+      'Dialysis':[['Hemodialysis','hd'],['Peritoneal dialysis','pd'],['Continuous renal replacement therapy','crrt']].map(([title,key])=>[title,()=>directory(title,key)])
+    };
+    // Load catalogue data only when a directory is requested. Never infer a
+    // dialysis recommendation from the presence of a monograph section.
+    async function directory(title,key){
+      const token=show(title);
+      const status=el('p',{role:'status'},'Loading medicines…');
+      body.append(status);
+      try{
+        const read=async url=>{const r=await fetch(url);if(!r.ok)throw Error();return r.json();};
+        const [index,review]=await Promise.all([read($('dd-index').dataset.src),read('/drugs/medication-review.json')]);
+        if(token!==generation)return;
+        const modality=['hd','pd','crrt'].includes(key);
+        const anchor=modality?'kd-'+key:({kidney:'kidney-dosing',products:'products',prices:'formulary'})[key];
+        const statusLabels={none:'No change',adjust:'Adjust / caution',avoid:'Avoid',nodata:'NO DATA'};
+        const rows=[];
+        for(const d of index){
+          const r=review.records[d.s];
+          if(!r||!r.sections.includes(anchor))continue;
+          if(key==='prices'&&!r.prices?.length)continue;
+          if(key==='products'&&!r.products)continue;
+          if(modality&&(!r.kidney||r.pendingReview))continue;
+          const level=modality?r.kidney.levels?.[key]:null;
+          const flag=modality?' · '+(r.kidney.noData?.includes(key)?'NO DATA':statusLabels[level]||'Status unverified'):'';
+          rows.push({label:d.n+flag,href:'/drugs/'+d.s+'#'+anchor,terms:[d.n,...(d.b||[])].join(' ').toLowerCase()});
+        }
+        const input=el('input',{type:'search',placeholder:'Generic or brand name','aria-label':'Filter medicines'});
+        const list=el('div');
+        const more=el('button',{type:'button'},'Show more');
+        body.prepend(input);body.append(list,more);
+        if(modality)body.prepend(el('p',{},'Entries indicate section coverage. Check the full guidance for each medicine.'));
+        let matches,offset;
+        function append(){
+          for(const row of matches.slice(offset,offset+50)){
+            const link=el('a',{href:row.href});link.textContent=row.label;list.append(link);
+          }
+          offset+=50;more.hidden=offset>=matches.length;
+        }
+        function filter(){
+          list.replaceChildren();offset=0;
+          const term=input.value.trim().toLowerCase();
+          matches=rows.filter(row=>row.terms.includes(term));
+          status.textContent=matches.length===1?'1 medicine':matches.length+' medicines';
+          append();
+        }
+        input.oninput=filter;more.onclick=append;filter();
+      }catch(e){
+        if(token===generation)status.textContent='Medicine data unavailable. Reconnect and try again.';
+      }
+    }
+    function group(title,items){
+      const section=el('section',{'class':'dr-resource-group'});
+      const grid=el('div',{'class':'dr-resource-grid'});
+      section.append(el('h2',{},title),grid);
+      for(const [name,target,description,path] of items){
+        const item=typeof target==='string'?el('a',{href:target}):el('button',{type:'button'});
+        if(path)item.append(el('span',{'class':'dr-symbols'},'<svg aria-hidden="true" viewBox="0 0 24 24"><path d="'+path+'"/></svg>'));
+        const label=el('span');
+        label.append(el('strong',{},name));
+        if(description)label.append(el('span',{'class':'dr-description'},description));
+        item.append(label);
+        if(typeof target==='function')item.onclick=target;
+        if(!target)item.onclick=()=>{show(name);sections[name].forEach(row=>choice(...row));};
+        grid.append(item);
+      }
+      resources.append(section);
+    }
+    group('Explore',[
+      ['Medicines','/drugs/directory','Generic and brand','M4 20a5.7 5.7 0 0 1 0-8l8-8a5.7 5.7 0 0 1 8 8l-8 8a5.7 5.7 0 0 1-8 0M8 8l8 8'],
+      ['Conditions',null,'By indication','M3 3v6a5 5 0 0 0 10 0V3M3 3h2m6 0h2M8 14v2a5 5 0 0 0 10 0v-4M18 6a3 3 0 1 0 .01 0'],
+      ['Drug classes','/drugs/category/','By pharmacology','M9 3h6v5H9zM12 8v4M5 16v-4h14v4M2 16h6v5H2zM16 16h6v5h-6z'],
+      ['Kidney dosing',()=>directory('Kidney dosing','kidney'),'By medicine','M9 4C3 1 0 13 4 17c3 3 7 0 5-4S13 6 9 4M15 4c6-3 9 9 5 13-3 3-7 0-5-4s-4-7 0-9M9 12q2 0 2 9m4-9q-2 0-2 9'],
+      ['Dialysis',null,'HD, PD and CRRT','M12 2Q4 12 4 14a8 8 0 0 0 16 0Q20 12 12 2M8 14q0 4 4 4'],
+      ['Drug safety','/guides/calc-renal-med-safety','Kidney risk review','M12 2l8 3v6c0 5-4 9-8 11-4-2-8-6-8-11V5zM12 7v6m0 3v.2'],
+      ['Antimicrobials',null,'Infections and tools','M12 5a7 7 0 1 0 .1 0M12 2v3m0 14v3M2 12h3m14 0h3M5 5l2 2m10 10 2 2M5 19l2-2M17 7l2-2M10 10h.1m4 4h.1'],
+      ['Special populations',null,'Age and pregnancy','M9 4a4 4 0 1 0 .1 0M2 20a7 6 0 0 1 14 0M16 5a4 4 0 0 1 0 7m1 3q5 1 5 5'],
+      ['Reference tables',null,'Prescribing by class','M3 4h18v16H3zM3 9h18M3 14h18M10 9v11'],
+      ['Calculators','/guides/calculators','Clinical equations','M5 2h14v20H5zM8 6h8v3H8zM8 13h1m3 0h1m3 0h.1M8 17h1m3 0h1m3 0h.1'],
+      ['Philippine products',()=>directory('Philippine products','products'),'Brands and forms','M3 7l9-5 9 5v10l-9 5-9-5zM3 7l9 5 9-5M12 12v10M8 5l9 5'],
+      ['Drug prices',()=>directory('Drug prices','prices'),'Retail listings','M3 3h10l9 9-10 10-9-9zM8 6a2 2 0 1 0 .1 0']
+    ]);
+    group('Quick access',[
+      ['Renal Rx Check','/drugs/rx-check'],['Interactions','/drugs/interactions'],['Compare medicines',()=>window.dosisWorkspace.open('compare')],
+      ['Medication scheduler','/drugs/med-scheduler'],['SC/PWD discount','/drugs/scpwd-calculator'],['CrCl calculator','/guides/calc-cockcroft-gault']
+    ]);
+    group('Your library',[['Recently viewed',()=>library('rec')],['Favorites',()=>library('fav')],['My medication list',()=>window.dosisWorkspace.open()]]);
+    group('Clinical resources',[['Prescribing guides',null],['Journal Club','/journal-club/'],['KDIGO guidelines ↗','https://kdigo.org/guidelines/']]);
     return resources;
   }
 
@@ -1218,7 +1321,14 @@
     links.append(browse);
     if(list)links.append(list);
     if(tools)links.append(tools);
-    dock.after(links,homeResources());
+    dock.after(links,homeResources(function(key){
+      explicit=true;
+      update();
+      const tab=qs('[data-q="'+key+'"]',shelf);
+      tab.click();
+      tab.focus();
+      tab.scrollIntoView({block:'center'});
+    }));
     // Keep installation and supplementary resources available below the index.
     index.append(chips);
     hero.hidden=true;
@@ -1246,7 +1356,7 @@
       explicit=!closing;update();window.scrollTo(0,0);
       if(closing)q.focus({preventScroll:true});
     };
-    q.addEventListener('input',update);
+    q.addEventListener('input',function(){explicit=false;update();});
     window.addEventListener('hashchange',update);
     window.addEventListener('pageshow',update);
     update();
