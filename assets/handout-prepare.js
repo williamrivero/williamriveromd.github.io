@@ -52,6 +52,8 @@
       keys: ["sjbdc", "stjohnbiocaredialysiscenter", "stjohnbiocareanddialysiscenter", "stjohnbiocare", "sjbdcfoundation"] },
     { id: "sjrc", name: "St. Josef Renal Care", logo: "/images/sjrc-logo.webp",
       keys: ["sjrc", "stjosefrenalcare", "stjosefrenalcarefoundation", "sjrcf"] },
+    { id: "fdmmc", name: "Fe Del Mundo Medical Center", logo: "/images/fdmmc-logo.webp",
+      keys: ["fdmmc", "fedelmundo", "fedelmundomedicalcenter", "fedelmundomc", "fdmmcmanila"] },
     { id: "rcuona", name: "Renal Care Unit, ONA \u2013 RLMMC", logo: "/images/rcuona-logo.webp",
       keys: ["rcuona", "onarcu", "rcu", "renalcareunitona", "renalcareunitonarlmmc", "renalcareunit", "rcuonarlmmc"] }
   ];
@@ -783,8 +785,8 @@
     document.querySelectorAll(".hp-clogo").forEach(function (n) { n.remove(); });
     if (!c) {
       st.innerHTML = $("#hp-n-clinic").value.trim()
-        ? "No logo for this clinic name; it prints as typed. Logos: <b>SJBDC</b>, <b>SJRC</b>, <b>RCU ONA</b>."
-        : "Type <b>SJBDC</b>, <b>SJRC</b> or <b>RCU ONA</b> to stamp that clinic&rsquo;s logo on the printout.";
+        ? "No logo for this clinic name; it prints as typed. Logos: <b>SJBDC</b>, <b>SJRC</b>, <b>RCU ONA</b>, <b>FDMMC</b>."
+        : "Type <b>SJBDC</b>, <b>SJRC</b>, <b>RCU ONA</b> or <b>FDMMC</b> to stamp that clinic&rsquo;s logo on the printout.";
       st.classList.remove("on"); return;
     }
     var P0 = firstOn();
