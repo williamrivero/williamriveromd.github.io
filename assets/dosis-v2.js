@@ -166,7 +166,7 @@
     new MutationObserver(function(){
       if(!seeking || document.activeElement!==sq)return;
       seeking=false;
-      var target=res.children.length?res:info;
+      var target=res.children.length&&!info.querySelector('.dd-topic')?res:info;
       if(target)target.scrollIntoView({block:'start',behavior:'instant'});
     }).observe(res,{childList:true});
     if ($('dosis-learn')) {
@@ -195,7 +195,7 @@
       return Array.isArray(names) ? names.filter(function(n){return typeof n === 'string';}).slice(0,8) : [];
     }
     res.addEventListener('click',function(e){
-      var a = e.target.closest('li[role=option] > a:first-child');
+      var a = e.target.closest('li[role=option] > a:first-child,li > a[role=option]:first-child');
       if (!a || !sq.value.trim()) return;
       var name = a.textContent.split('→').pop().trim();
       wr(historyKey,[name].concat(selectedNames().filter(function(n){return n !== name;})).slice(0,8));
@@ -1145,7 +1145,7 @@
       H.classList.toggle('dr-idle',!open);
       browse.setAttribute('aria-expanded',String(open));
       browse.lastChild.textContent=open?'Search home':'Browse';
-      q.placeholder=window.innerWidth<520?'Search generic or brand':'Search by generic, brand, class or registration number';
+      q.placeholder=window.innerWidth<520?'Drug, brand or indication':'Search by drug, brand, class, indication or registration number';
     }
     browse.onclick=function(){
       var closing=!H.classList.contains('dr-idle');

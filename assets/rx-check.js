@@ -147,6 +147,7 @@
     else if (b.hasAttribute('data-rmherb')) { var hh = b.getAttribute('data-rmherb'); HERB.splice(HERB.indexOf(hh), 1); update(); }
   });
   root.addEventListener('input', function (e) {
+    if(e.target.matches('#rxc-egfr-in,#rxc-crcl-in'))$('rxc-confirm-method').checked=false;
     if (e.target.matches('.rxc-dose')) { DOSE[e.target.getAttribute('data-s')] = e.target.value; paintOut(); return; }
     if (e.target.matches('.rxc-adjin')) { ADJ[e.target.getAttribute('data-s')] = e.target.value; return; }
     if (e.target.closest('#rxc-form')) update();
@@ -167,21 +168,31 @@
     var scr = num('rxc-scr'), age = num('rxc-age'), sex = $('rxc-sex').value, wt = num('rxc-wt'), ht = num('rxc-ht');
     if (scr != null && $('rxc-scru').value === 'umol') scr = scr / 88.4;
     var k = { scr: scr, age: age, sex: sex, wt: wt, ht: ht, notes: [] };
-    if (scr && scr > 0 && age && age >= 18 && sex) {
-      var f = sex === 'f', ka = f ? 0.7 : 0.9, al = f ? -0.241 : -0.302, x = scr / ka;
-      k.egfrCalc = 142 * Math.pow(Math.min(x, 1), al) * Math.pow(Math.max(x, 1), -1.2) * Math.pow(0.9938, age) * (f ? 1.012 : 1);
+    const calc=window.DosisClearance;
+    if(!calc || $('rxc-aki').checked || ['hd','pd','crrt'].includes(root.querySelector('input[name=rxc-mod]:checked')?.value)
+      || [ 'age','wt','ht','egfr-in','crcl-in' ].some(id=>!$('rxc-'+id).validity.valid)
+      || $('rxc-scr').validity.badInput || (scr!=null && (scr<=0 || scr>100))){
+      k.blocked=true;
+      k.notes.push('Estimates withheld. Check the adult inputs, units, kidney stability and dialysis setting.');
+      return k;
     }
     if (ht && ht >= 152.4 && sex) { var inch = ht / 2.54; k.ibw = (sex === 'f' ? 45.5 : 50) + 2.3 * (inch - 60); }
     if (k.ibw && wt && wt > k.ibw) k.adj = k.ibw + 0.4 * (wt - k.ibw);
-    if (ht && wt) { k.bsa = 0.007184 * Math.pow(wt, 0.425) * Math.pow(ht, 0.725); if (k.egfrCalc) k.egfrAbs = k.egfrCalc * k.bsa / 1.73; }
     var use = $('rxc-wuse').value, w = use === 'ibw' ? k.ibw : use === 'adj' ? (k.adj || (k.ibw && wt ? Math.min(wt, k.ibw) : null)) : wt;
-    if (use !== 'actual' && !k.ibw) k.notes.push('Ideal and adjusted body weight need height (152 cm or more) and sex; actual weight used.');
-    if (use !== 'actual' && !k.ibw) w = wt;
-    k.wUsed = use !== 'actual' && k.ibw ? use : 'actual';
-    if (scr && scr > 0 && age && age >= 18 && sex && w) k.crclCalc = (140 - age) * w * (sex === 'f' ? 0.85 : 1) / (72 * scr);
+    if (use !== 'actual' && !k.ibw) k.notes.push('Enter height and sex for the selected weight method.');
+    k.wUsed=use;
+    const values=calc.estimate(age,sex,scr,wt,ht);
+    k.egfrCalc=values.egfr;
+    k.bsa=values.bsa;
+    k.egfrAbs=values.absolute;
+    k.adjusted=values.adjusted;
+    k.crclCalc=calc.estimate(age,sex,scr,w).crcl;
     var ei = num('rxc-egfr-in'), ci = num('rxc-crcl-in');
+    $('rxc-confirm-method').disabled=ei==null && ci==null;
+    if(ei==null && ci==null)$('rxc-confirm-method').checked=false;
     k.egfr = ei != null ? ei : k.egfrCalc; k.egfrTyped = ei != null;
     k.crcl = ci != null ? ci : k.crclCalc; k.crclTyped = ci != null;
+    if(k.egfrTyped)k.egfrAbs=undefined;
     if (age != null && age < 18) k.notes.push('Renal Rx Check covers adults (18 years and older); the equations and doses here do not apply to children.');
     return k;
   }
@@ -231,6 +242,17 @@
       if (k.ibw) h += '<p class="rxc-hint">Ideal body weight ' + k.ibw.toFixed(1) + ' kg' + (k.adj ? ', adjusted ' + k.adj.toFixed(1) + ' kg' : '') + ' (Devine).</p>';
     } else h += '<p class="rxc-hint">Enter creatinine, age, sex and weight (or type eGFR / CrCl) to calculate.</p>';
     k.notes.forEach(function (n) { h += '<p class="rxc-warn">' + esc(n) + '</p>'; });
+    const calc=window.DosisClearance;
+    if(calc && !k.blocked)RX.concat(CUR).forEach(s=>{
+      const d=BY[s], key=d&&calc.method(s,d.bn);
+      const needs=key==='egfr'?'age, sex and serum creatinine':key==='crcl'?'age, sex, serum creatinine and weight':'age, sex, serum creatinine, weight and height';
+      const value=key==='absolute'?k.egfrAbs:k[key];
+      const result=key && key===d.basis ? verdict(d,k,'none') : null;
+      let text='Verify the dosing method in the monograph.';
+      if(result)text=result.manual?result.t+(k[key+'Typed']?'':' Required inputs: '+needs+'.'):measureText(result,k);
+      else if(key)text=calc.titles[key]+' · '+(Number.isFinite(value)?value.toFixed(2)+' '+calc.units(key):'Enter '+needs)+'. Check table units manually. No automatic band.';
+      h+='<p><strong>'+esc(name(s))+'</strong> · '+esc(text)+'</p>';
+    });
     $('rxc-kf').innerHTML = h;
   }
 
@@ -241,19 +263,34 @@
   var RENALTXT = /kidney|renal|potassium|hyperkal|creatinine|nephro|lactic/i;
   var GR = { ci: ['Contraindicated', 'g-ci', 4], avoid: ['Avoid', 'g-avoid', 3], adjust: ['Adjust or monitor', 'g-adjust', 2], minor: ['Minor', 'g-minor', 1] };
 
+  function measureText(v,k){
+    const typed=k[v.basis+'Typed'];
+    return (typed?(v.basis==='crcl'?'Entered CrCl':'Entered indexed eGFR'):DosisClearance.titles[v.basis])+
+      ' '+r0(v.val)+' '+DosisClearance.units(v.basis);
+  }
   function verdict(d, k, m) {
+    if(k.age!=null && (k.age<18||k.age>120||!Number.isInteger(k.age)))
+      return {l:'nodata',manual:true,where:'Manual review',sh:'Check adult age',t:'No adult dosing band selected.'};
+
     if (m === 'hd' || m === 'pd' || m === 'crrt') {
       var c = d[m];
       return c ? { l: c.l, sh: c.sh, t: c.t, where: MODN[m], basis: null } : { l: 'nodata', sh: 'No reviewed entry', t: 'No reviewed dosing for ' + MODN[m] + ' in this drug\'s kidney dosing. Check the label and seek specialist input.', where: MODN[m] };
     }
-    var want = d.basis, v = want === 'crcl' ? k.crcl : k.egfr, used = want, fb = false;
-    if (v == null) { v = want === 'crcl' ? k.egfr : k.crcl; used = want === 'crcl' ? 'egfr' : 'crcl'; fb = v != null; }
+    const calc=window.DosisClearance;
+    const used=calc?.method(d.s,d.bn);
+    const stop=reason=>({l:'nodata',sh:reason,t:reason,where:'Manual review',manual:true});
+    if(!used || used!==d.basis) return stop('Check the dosing method in the monograph. No automatic band selected.');
+    if(k[used+'Typed'] && !$('rxc-confirm-method')?.checked)
+      return stop('Confirm the entered equation and units under direct entry before matching a band.');
+    if(used==='crcl' && /actual/.test(d.bn) && (k.wUsed!=='actual'||k.crclTyped))return stop('Calculate CrCl using actual body weight.');
+    const v=k[used];
+    if(!Number.isFinite(v))return stop('Missing '+calc.titles[used]+'. Enter the matching inputs.');
     var b = bandOf(v); if (!b) return null;
     var x = d.b[b], tt = x.t, sh = x.sh, order = ['ge60', '30_59', '15_29', 'lt15'];
     /* "As above" in a band refers to the band before it in the monograph table: show that band's text with it */
     var i = order.indexOf(b), cur = x;
     while (/^as above/i.test(cur.t) && i > 0) { i--; var p = d.b[order[i]]; tt += ' ' + p.r + ': ' + p.t; if (/^as above/i.test(sh) && !/^as above/i.test(p.sh)) sh = 'As for ' + p.r.replace(/\s*\(.*\)$/, '') + ': ' + p.sh; cur = p; }
-    return { l: x.l, sh: sh, t: tt, where: x.r, basis: used, val: v, fb: fb };
+    return { l: x.l, sh: sh, t: tt, where: x.r, basis: used, val: v };
   }
 
   function rowHits(A, B) {
@@ -326,11 +363,12 @@
   /* recommended adjustments for one medicine: [[heading, [[recommendation, reason], ...]], ...] */
   function adjOf(s, v, k, m, hasKf, hits) {
     var d = BY[s], T = (DATA.timing || {})[s] || {}, A = [], dose = [], tim = [], dur = [], mon = [];
-    var basisTxt = v && v.basis ? ' Used ' + (v.basis === 'crcl' ? 'CrCl ' : 'eGFR ') + r0(v.val) + (v.fb ? ' because the label\'s own measure was not available' : ', the measure this label doses by') + '.' : '';
+    var basisTxt = v && v.basis ? ' Used '+measureText(v,k)+'.' : '';
     if (d) {
-      if (!hasKf) dose.push(['Add kidney function (or choose a dialysis setting) to see the reviewed dose.', '']);
-      else if (v) dose.push([v.where + ': ' + v.t, clip(d.sum, 420) + basisTxt]);
-      if (m === 'none' && d.hd && v && v.l !== 'none') dose.push(['If dialysis starts: ' + d.hd.sh + '.', 'From the reviewed hemodialysis entry.']);
+      if (!hasKf && k.blocked) dose.push(['No automatic kidney match. Check the clinical setting and inputs.',d.bn]);
+      else if (!hasKf) dose.push(['Add kidney function (or choose a dialysis setting) to see the reviewed dose.', '']);
+      else if (v) dose.push([v.where + ': ' + v.t, v.manual ? d.bn : clip(d.sum, 420) + basisTxt]);
+      if (m === 'none' && d.hd && v && !v.manual && v.l !== 'none') dose.push(['If dialysis starts: ' + d.hd.sh + '.', 'From the reviewed hemodialysis entry.']);
     } else {
       var L = LBL && LBL[s];
       if (!LBL) dose.push(['Loading the US label kidney text…', '']);
@@ -439,7 +477,7 @@
     h += '<div class="rxc-sum"><h2>Renal Rx Check summary: recommended adjustments</h2><p>' + esc(setting) + (kfLine && !dial ? ' · ' + esc(kfLine) : '') + (LAST.aki ? ' · <strong>AKI / changing creatinine</strong>' : '') + (LAST.kp != null ? ' · K⁺ ' + LAST.kp + ' mmol/L' : '') +
       ' · <span class="rxc-date">' + new Date().toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' }) + '</span></p>';
     h += '<p class="rxc-hint"><strong>Kidney suitability:</strong> recommendations based on kidney clearance and interactions' + (LAST.lf && LAST.lf.any ? ', plus US label liver text (not physician-reviewed)' : '; liver dosing appears if you add liver function') + '. Heart and other organ-specific safety are not checked. <a href="#rxc-limits">Limits</a></p>';
-    if (!hasKf) h += '<p class="rxc-warn">Add kidney function (creatinine, age, sex and weight, or a typed eGFR or CrCl), or choose a dialysis setting, to see the reviewed kidney doses. Interactions are checked below.</p>';
+    if (!hasKf && !k.blocked) h += '<p class="rxc-warn">Add kidney function (creatinine, age, sex and weight, or a typed eGFR or CrCl), or choose a dialysis setting, to see the reviewed kidney doses. Interactions are checked below.</p>';
     txt.push('Renal Rx Check summary (renalcarematters.com/drugs/rx-check)', setting + (kfLine && !dial ? ' | ' + kfLine : '') + (LAST.aki ? ' | AKI / changing creatinine' : '') + (LAST.kp != null ? ' | K+ ' + LAST.kp : ''));
     var NIX = {}, hits = [];
     if (IX && IX.g && all.length > 1) {
@@ -464,7 +502,7 @@
     all.forEach(function (s) {
       var d = BY[s], v = d && hasKf ? verdict(d, k, m) : null, lv, sh;
       if (!d) { lv = LV2.nr; sh = 'No reviewed kidney dosing in Renal Rx Check; check the monograph'; }
-      else if (!hasKf) { lv = LV2.kf; sh = 'Add kidney function to see the reviewed dose'; }
+      else if (!hasKf) { lv = LV2.kf; sh = k.blocked?'No automatic kidney match': 'Add kidney function to see the reviewed dose'; }
       else { lv = v ? LV[v.l] : LV.nodata; sh = v ? v.sh : ''; }
       V[s] = { v: v, lv: lv, sh: sh };
       var cur = CUR.indexOf(s) >= 0, A = adjOf(s, v, k, m, hasKf, hits);
@@ -581,7 +619,7 @@
         return;
       }
       if (v) {
-        var bl = v.basis ? (v.basis === 'crcl' ? 'CrCl ' : 'eGFR ') + r0(v.val) + (v.fb ? ' (the label uses ' + (d.basis === 'crcl' ? 'CrCl' : 'eGFR') + '; add weight or type it for a matching number)' : '') : '';
+        var bl = v.basis ? measureText(v,k) : '';
         h += '<div class="rxc-dose-box"><p class="rxc-where">' + esc(v.where) + (bl ? ' · <span>' + esc(bl) + '</span>' : '') + '</p><p>' + esc(v.t) + '</p></div>';
       }
       if (!dial && (d.hd || d.pd)) { var tl = ''; if (d.hd) tl += '<li><strong>Hemodialysis:</strong> ' + esc(d.hd.t) + '</li>'; if (d.pd) tl += '<li><strong>Peritoneal dialysis:</strong> ' + esc(d.pd.t) + '</li>'; if (d.crrt) tl += '<li><strong>CRRT:</strong> ' + esc(d.crrt.t) + '</li>'; h += '<details class="rxc-more"><summary>If the patient is on dialysis or CRRT</summary><ul>' + tl + '</ul></details>'; }
@@ -762,6 +800,7 @@
   var NOTMED = /^\s*(pt\b|mr\.?\s|mrs\.?\s|ms\.?\s|age|sex|name|patient|sample|weight|wt\b|height|ht\b|creatinine|crea\b|s\.?\s*cr|scr\b|egfr|crcl|k\+?\s*[:=]|potassium\s*[:=]|serum|date|diagnosis|dx\b|address|lic|ptr|s2|on (hemo|peritoneal)|rx\s*$|signature|prescriber|clinic)/i;
   function setIf(id, v, label, filled) { var el = $(id); if (el && v != null && isFinite(v) && el.value === '') { el.value = String(v); filled.push(label); } }
   function readPatient(txt, filled) {
+    $('rxc-confirm-method').checked=false;
     var m, num1 = function (x) { return parseFloat(String(x).replace(',', '.')); };
     if ((m = txt.match(/\bage\s*(?:\/\s*sex)?\s*[:\-]?\s*(\d{2,3})\b/i) || txt.match(/\b(\d{2,3})\s*(?:y\/?o\b|yrs?\b|years?\s+old)/i))) { var a = +m[1]; if (a >= 18 && a <= 120) setIf('rxc-age', a, 'age ' + a, filled); }
     if (!$('rxc-sex').value && ((m = txt.match(/\bage\s*\/\s*sex\s*[:\-]?\s*\d{2,3}\s*\/\s*(m|f|male|female)\b/i)) || (m = txt.match(/\bsex\s*[:\-]\s*(m|f|male|female)\b/i)) || (m = txt.match(/\b(male|female)\b/i)))) {

@@ -17,6 +17,12 @@ var dosisWorkspace = (function () {
   const index = byId('dd-index'), mono = document.querySelector('.dd-mono .dd-favbtn[data-fav]');
   const tool = byId('dd-ix') || byId('dd-ms');
   if (!index && !mono && !tool) return;
+  const measure=document.querySelector('#kidney-dosing .dd-kbasis');
+  if(mono && measure) DosisClearance.mount(measure,mono.dataset.fav,measure.textContent.replace(/^Kidney function measure:/,'').trim());
+  if(mono && !measure && window.dosisLookup.scopes[mono.dataset.fav]?.source==='labels'){
+    const head=document.querySelector('#kidney-dosing .dd-kidney-head');
+    if(head)DosisClearance.mount(head,mono.dataset.fav,'');
+  }
   const key = 'dosis-medication-list-v1';
   const valid = id => typeof id === 'string' && /^[a-z0-9][a-z0-9-]*$/.test(id);
   const esc = value => String(value == null ? '' : value).replace(/[&<>"']/g,c =>
@@ -208,6 +214,10 @@ var dosisWorkspace = (function () {
       'Names only · This tab · Clear between patients. Tool changes are imported manually.':
       'Storage unavailable. This list works on this page only.')+'</p>');
     modal.querySelector('[data-ml="print"]').disabled=!ids.length;
+    if(mode==='kidney')body.querySelectorAll('.ml-entry').forEach((entry,i)=>{
+      const s=ids[i],r=record(s);
+      if((r.kidney||window.dosisLookup.scopes[s]?.source==='labels') && !r.pendingReview)DosisClearance.mount(entry.querySelector('p')||entry.querySelector('h3'),s,r.kidney?.basis);
+    });
     body.scrollTop=0;
   }
   function load(){
@@ -286,6 +296,7 @@ var dosisWorkspace = (function () {
     if(b.dataset.pick){write(ids.concat(b.dataset.pick));render();byId('ml-query')?.focus();}
     if(b.dataset.remove){write(ids.filter(s=>s!==b.dataset.remove));render();byId('ml-query')?.focus();}
   }
+  modal.addEventListener('close',()=>body.querySelectorAll('.dc-clearance').forEach(box=>box.remove()));
   launch.addEventListener('click',click);modal.addEventListener('click',click);
   modal.addEventListener('input',e=>{if(e.target.id==='ml-query')suggestions(e.target.value);});
   modal.addEventListener('change',e=>{if(e.target.hasAttribute('data-pair')){pair[+e.target.dataset.pair]=e.target.value;render();}});

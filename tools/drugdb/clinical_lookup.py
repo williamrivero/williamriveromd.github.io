@@ -1,0 +1,58 @@
+"""Compile local calculator scopes and indication tags from the exact source fields."""
+import hashlib
+import json
+import re
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[2]
+DATA = ROOT / "data/drugs"
+
+def scopes():
+    rules = json.loads(Path(__file__).with_name('clearance_methods.json').read_text())
+    result = {}
+    for slug, rule in rules.items():
+        source = rule['source']
+        path = DATA / source / (slug+'.json')
+        if not path.exists():
+            continue
+        record = json.loads(path.read_text())
+        if source == 'labels':
+            if (DATA / 'renal' / (slug+'.json')).exists():
+                continue
+            text = record['sections'].get('dosage_and_administration') or ''
+        else:
+            if record.get('review_status','').lower() != 'approved' or 'delegated' in str(record.get('reviewed_by')).lower():
+                continue
+            text = record.get('kidney_function_basis') or ''
+        if hashlib.sha256(text.encode()).hexdigest() == rule['sha256']:
+            result[slug] = {k:v for k,v in rule.items() if k!='sha256'}
+    return result
+
+# Require both a curated candidate and a matching indication. Exclude PK, adverse
+# events and warnings. Subtypes are deliberately narrower than the parent topic.
+GROUPS = {
+    'uti': (r'\burinary tract infections?\b', 'amoxicillin-clavulanic-acid ampicillin avibactam-ceftazidime aztreonam cefaclor cefadroxil cefazolin cefepime cefixime cefotaxime cefoxitin cefpodoxime ceftazidime ceftolozane-tazobactam ceftriaxone cefuroxime cilastatin-imipenem ciprofloxacin ertapenem fosfomycin levofloxacin meropenem-vaborbactam nitrofurantoin sulfamethoxazole-trimethoprim'),
+    'cystitis': (r'\bcystitis\b','fosfomycin ciprofloxacin cefpodoxime'),
+    'pyelo': (r'\bpyelonephritis\b','cefepime levofloxacin avibactam-ceftazidime ceftolozane-tazobactam meropenem-vaborbactam ertapenem'),
+    'complicated': (r'\bcomplicated urinary tract infections?','cefepime levofloxacin avibactam-ceftazidime ceftolozane-tazobactam meropenem-vaborbactam ertapenem'),
+    'uncomplicated': (r'\buncomplicated (?:urinary tract infections?|cystitis)','fosfomycin cefuroxime cefpodoxime ciprofloxacin levofloxacin cefixime cefepime'),
+    'pneumonia': (r'\bpneumonia\b','cefepime azithromycin clarithromycin ceftriaxone levofloxacin moxifloxacin ceftaroline-fosamil piperacillin-tazobactam ertapenem doxycycline'),
+    'hypertension': (r'\bhypertension\b','amlodipine amlodipine-valsartan losartan lisinopril valsartan telmisartan candesartan hydrochlorothiazide irbesartan enalapril nifedipine ramipril'),
+    'diabetes': (r'\btype (?:2|ii) diabetes','metformin empagliflozin dapagliflozin sitagliptin linagliptin glimepiride glipizide canagliflozin semaglutide dulaglutide'),
+    'nsaid': (r'\b(?:arthritis|pain|osteoarthritis)\b','ibuprofen naproxen diclofenac celecoxib meloxicam ketorolac indomethacin mefenamic-acid piroxicam'),
+}
+
+def tags():
+    result = {}
+    for topic,(pattern,slugs) in GROUPS.items():
+        for slug in slugs.split():
+            path = DATA / 'labels' / (slug+'.json')
+            if not path.exists():
+                continue
+            section = json.loads(path.read_text())['sections'].get('indications_and_usage') or ''
+            if re.search(pattern,section,re.I):
+                result.setdefault(topic,[]).append(slug)
+    return result
+
+def script():
+    return 'window.dosisLookup='+json.dumps(dict(scopes=scopes(),tags=tags()),ensure_ascii=False,separators=(',',':'))+';\n'

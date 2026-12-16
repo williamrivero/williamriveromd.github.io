@@ -1755,7 +1755,12 @@ var catalogueKey=ddSearchKey();
       if(sq.value.trim()!==raw||view!=='generic')return;
       var out=[];
       (supp?data.concat(supp):data).forEach(function(d){if(!pass(d))return;if(!t){out.push({d:d,s:0});return;}var m=match(d,t,raw);if(m)out.push({d:d,s:d.sup?m.s*.95:m.s,lab:m.lab,val:m.val,mi:m.mi});});
-      out=ddRank(out,data,raw,pass);
+      var topic=dosisTopic(raw);
+      if(topic){
+        out=data.filter(function(d){return !d.mh&&pass(d)&&topic.slugs.includes(d.s);})
+          .sort(function(a,b){return a.n.localeCompare(b.n);})
+          .map(function(d){return {d:d,s:1,lab:topic.warning?'Review':'Label match',val:topic.label};});
+      }else out=ddRank(out,data,raw,pass);
       var shown=out.slice(0,200), tl=raw.toLowerCase();
       res.innerHTML=shown.map(function(o,i){var d=o.d;if(!validSlug(d.s))return '';
         var why=(o.lab&&o.lab!=='generic')?'<span class="dd-why">'+escH(o.lab)+': '+hl(o.val,tl)+'</span>':'';
@@ -1766,8 +1771,24 @@ var catalogueKey=ddSearchKey();
           coBrands(d,o,d.m)+'<span class="dd-sub">Registered under a variant spelling of '+escH(d.mn)+'; opens the main monograph</span></li>';
         return '<li role="option" id="dd-opt-'+i+'" aria-selected="false"><a href="'+encodeURIComponent(d.s)+'.html">'+(o.lab==='generic'?hl(d.n,tl):escH(d.n))+'</a>'+why+coBrands(d,o,d.s)+
           '<span class="dd-sub">'+escH(d.c||'')+(validSlug(d.m)?' · Did you mean <a href="'+encodeURIComponent(d.m)+'.html">'+escH(d.mn)+'</a>?':'')+'</span><span class="dd-tags">'+chips(d)+'</span></li>';}).join('');
+      // A single-link result is itself the option. Keep its supporting detail
+      // associated without nesting an interactive link inside an option.
+      res.querySelectorAll('li[role=option]').forEach(function(row){
+        var link=row.querySelector('a');
+        if(!link||row.querySelectorAll('a').length!==1)return;
+        var id=row.id, descriptions=[];
+        row.removeAttribute('id');row.removeAttribute('aria-selected');row.setAttribute('role','presentation');
+        link.id=id;link.setAttribute('role','option');link.setAttribute('aria-selected','false');
+        row.querySelectorAll('.dd-why,.dd-sub,.dd-tags').forEach(function(span,j){
+          span.id=id+'-info-'+j;descriptions.push(span.id);
+        });
+        if(descriptions.length)link.setAttribute('aria-describedby',descriptions.join(' '));
+      });
       res.hidden=false; az.hidden=true; sq.setAttribute('aria-expanded',out.length?'true':'false'); active=-1;
       info.innerHTML=out.length?(out.length>200?'Showing the first 200 of '+out.length.toLocaleString('en-US')+' matches':out.length.toLocaleString('en-US')+(out.length===1?' match':' matches')):'No generic, brand, class, product or supplement matches. A product missing here may not be registered with the Food and Drug Administration (FDA) Philippines. '+'Check it on <a href="https://verification.fda.gov.ph" rel="noopener" target="_blank">verification.fda.gov.ph</a> using the name or the registration number on the label.';
+      if(topic){
+        info.innerHTML='<span class="dd-topic">'+escH(topic.note)+'</span> '+out.length+' matches';
+      }
     });
   }
   /* ── Browse by: generic (A–Z, server-rendered) / brand / class / area / dispensing / kidney (lazy browse*.json) ── */
@@ -1868,7 +1889,7 @@ var catalogueKey=ddSearchKey();
   sq.addEventListener('keydown',function(e){
     if(e.key==='ArrowDown'){e.preventDefault();setActive(active+1);}
     else if(e.key==='ArrowUp'){e.preventDefault();setActive(active-1);}
-    else if(e.key==='Enter'&&active>=0){var o=res.querySelectorAll('[role=option]')[active];if(o){e.preventDefault();o.querySelector('a').click();}}
+    else if(e.key==='Enter'&&active>=0){var o=res.querySelectorAll('[role=option]')[active];if(o){e.preventDefault();(o.matches('a')?o:o.querySelector('a')).click();}}
     else if(e.key==='Escape'){sq.value='';sq.dispatchEvent(new Event('input'));run();}
   });
   Object.keys(F).forEach(function(k){F[k].addEventListener('change',run);});
@@ -6905,7 +6926,8 @@ _ASSETS = {}
 def drugdb_assets() -> dict:
     if not _ASSETS:
         css = build_css() + "\n" + (REPO / "assets/dosis-list.css").read_text(encoding="utf-8")
-        js = DRUG_JS + "\n" + (REPO / "assets/dosis-list.js").read_text(encoding="utf-8")
+        from tools.drugdb.clinical_lookup import script as lookup_script
+        js = lookup_script() + (REPO / "assets/dosis-lookup.js").read_text(encoding="utf-8") + "\n" + DRUG_JS + "\n" + (REPO / "assets/dosis-clearance.js").read_text(encoding="utf-8") + "\n" + (REPO / "assets/dosis-list.js").read_text(encoding="utf-8")
         _ASSETS.update({
             "css": css, "js": js,
             "css_url": f"/drugs/drugdb.{hashlib.sha1(css.encode('utf-8')).hexdigest()[:10]}.css",

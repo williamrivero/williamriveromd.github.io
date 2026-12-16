@@ -484,7 +484,7 @@ html.dosis-reference :focus-visible{outline:3px solid #159f95;outline-offset:3px
 
 html.dosis-reference body .hero .hero-tag{background:var(--dv-teal-soft)!important;color:var(--dv-teal-ink)!important}
 html.dosis-reference #dd-results:not([hidden]) ~ #dd-alpha{display:none}
-html.dosis-reference #dd-sinfo:has(+ #dd-results:not(:empty)){position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
+html.dosis-reference #dd-sinfo:not(:has(.dd-topic)):has(+ #dd-results:not(:empty)){position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
 html.dosis-reference .dv-quick{flex-wrap:wrap}
 html.dosis-reference .dv-shelf button{cursor:pointer;font:inherit;color:var(--dv-teal-ink);background:var(--dv-card);border:1px solid var(--dv-line);padding:8px 12px;border-radius:8px}
 html.dosis-reference .dv-shelf button+button{margin-left:6px}
