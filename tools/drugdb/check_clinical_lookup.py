@@ -14,6 +14,12 @@ with sync_playwright() as pw:
         p.goto(base)
         field=p.locator('#dd-sq')
         for q,word,match,exclude in [
+            ('analgesics ckd','No safety ranking','paracetamol','amoxicillin'),
+            ('what can i give for pain in ckd?','No safety ranking','ibuprofen','amoxicillin'),
+            ('antibiotics hd','Hemodialysis','amoxicillin','bleomycin'),
+            ('pneumonia egfr 25','eGFR 25','azithromycin','fosfomycin'),
+            ('diabetes ckd 4','CKD 4','metformin','amlodipine'),
+            ('amoxicillin 70kg','70kg','amoxicillin','ibuprofen'),
             ('antibiotics for UTI','Label matches','fosfomycin','mesna'),
             ('complicated UTI','Label matches','ertapenem','fosfomycin'),
             ('antibiotics for pyelonephritis','Label matches','cefepime','nitrofurantoin'),
@@ -33,6 +39,13 @@ with sync_playwright() as pw:
             if len(sys.argv)>2 and q in ('antibiotics for UTI','anti-inflammatory Kidney-safe'):
                 p.wait_for_timeout(300)
                 p.screenshot(path=str(Path(sys.argv[2])/f'{match}-{width}.png'))
+        field.fill('analgesics ckd')
+        p.locator('#dd-sinfo [data-kidney]').click()
+        expect(p.locator('#dd-f-k')).to_be_checked()
+        expect(p.locator('#dd-results a[href^="ibuprofen."]')).to_have_count(1)
+        p.locator('#dd-sinfo [data-kidney]').click()
+        p.get_by_role('button',name='Remove CKD').click()
+        expect(field).to_have_value('analgesics')
         field.fill('Eliquis')
         expect(p.locator('#dd-results li').first).to_contain_text('Apixaban')
         expect(p.locator('.dd-topic')).to_have_count(0)

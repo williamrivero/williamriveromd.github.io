@@ -1745,6 +1745,18 @@ var catalogueKey=ddSearchKey();
   function setActive(i){var opts=res.querySelectorAll('[role=option]');if(!opts.length){active=-1;sq.removeAttribute('aria-activedescendant');return;}
     active=Math.max(0,Math.min(i,opts.length-1));Array.prototype.forEach.call(opts,function(o,j){o.setAttribute('aria-selected',j===active?'true':'false');});
     sq.setAttribute('aria-activedescendant',opts[active].id);opts[active].scrollIntoView({block:'nearest'});}
+  info.addEventListener('click',function(event){
+    var button=event.target.closest('button[data-query]');
+    if(event.target.closest('button[data-kidney]')){
+      F.k.checked=!F.k.checked;
+      F.k.dispatchEvent(new Event('change',{bubbles:true}));
+      sq.focus();return;
+    }
+    if(!button)return;
+    sq.value=button.dataset.query;
+    sq.dispatchEvent(new Event('input',{bubbles:true}));
+    sq.focus();
+  });
   function run(){
     if(view!=='generic'){runView();return;}
     var raw=sq.value.trim(), t=norm(raw);
@@ -1753,14 +1765,23 @@ var catalogueKey=ddSearchKey();
     load().then(function(){
       if(!data)return;
       if(sq.value.trim()!==raw||view!=='generic')return;
-      var out=[];
-      (supp?data.concat(supp):data).forEach(function(d){if(!pass(d))return;if(!t){out.push({d:d,s:0});return;}var m=match(d,t,raw);if(m)out.push({d:d,s:d.sup?m.s*.95:m.s,lab:m.lab,val:m.val,mi:m.mi});});
-      var topic=dosisTopic(raw);
-      if(topic){
+      var intent=dosisIntent(raw,data);
+      var topic=intent||dosisTopic(raw),out=[];
+      if(intent){
+        out=data.filter(function(d){return !d.mh&&pass(d)&&intent.slugs.has(d.s);})
+          .map(function(d){
+            var single=d.n.indexOf('+')<0;
+            var rank=intent.group&&single?1:0;
+            return {d:d,s:rank,lab:'Matched',val:intent.label};
+          }).sort(function(a,b){return b.s-a.s||a.d.n.localeCompare(b.d.n);});
+      }else if(topic){
         out=data.filter(function(d){return !d.mh&&pass(d)&&topic.slugs.includes(d.s);})
           .sort(function(a,b){return a.n.localeCompare(b.n);})
           .map(function(d){return {d:d,s:1,lab:topic.warning?'Review':'Label match',val:topic.label};});
-      }else out=ddRank(out,data,raw,pass);
+      }else{
+        (supp?data.concat(supp):data).forEach(function(d){if(!pass(d))return;if(!t){out.push({d:d,s:0});return;}var m=match(d,t,raw);if(m)out.push({d:d,s:d.sup?m.s*.95:m.s,lab:m.lab,val:m.val,mi:m.mi});});
+        out=ddRank(out,data,raw,pass);
+      }
       var shown=out.slice(0,200), tl=raw.toLowerCase();
       res.innerHTML=shown.map(function(o,i){var d=o.d;if(!validSlug(d.s))return '';
         var why=(o.lab&&o.lab!=='generic')?'<span class="dd-why">'+escH(o.lab)+': '+hl(o.val,tl)+'</span>':'';
@@ -1787,7 +1808,20 @@ var catalogueKey=ddSearchKey();
       res.hidden=false; az.hidden=true; sq.setAttribute('aria-expanded',out.length?'true':'false'); active=-1;
       info.innerHTML=out.length?(out.length>200?'Showing the first 200 of '+out.length.toLocaleString('en-US')+' matches':out.length.toLocaleString('en-US')+(out.length===1?' match':' matches')):'No generic, brand, class, product or supplement matches. A product missing here may not be registered with the Food and Drug Administration (FDA) Philippines. '+'Check it on <a href="https://verification.fda.gov.ph" rel="noopener" target="_blank">verification.fda.gov.ph</a> using the name or the registration number on the label.';
       if(topic){
-        info.innerHTML='<span class="dd-topic">'+escH(topic.note)+'</span> '+out.length+' matches';
+        var controls='';
+        if(intent){
+          intent.chips.forEach(function(label,i){
+            if(!i||intent.chips.length===1){controls+='<strong>'+escH(label)+'</strong> ';return;}
+            var revised=intent.base+' '+intent.parts.filter(function(_,k){return k!==i-1;}).join(' ');
+            controls+='<button type="button" data-query="'+escH(revised.trim())+'" aria-label="Remove '+escH(label)+'">'+escH(label)+' ×</button> ';
+          });
+        }
+        if(intent&&intent.renal)controls+='<button type="button" data-kidney aria-pressed="'+F.k.checked+'">'+(F.k.checked?'Show all dosing statuses':'Has kidney dosing')+'</button> ';
+        info.innerHTML='<span class="dd-topic">'+controls+escH(topic.note)+'</span> '+(out.length>200?'Showing the first 200 of ':'')+out.length+' matches';
+        if(!out.length&&filtersOn())info.append(' Try clearing the filters.');
+      }else if(!out.length&&raw){
+        info.innerHTML='<span class="dd-topic">No matches. '+(filtersOn()?'Try clearing filters or ':'Try ')+
+          '<button type="button" data-query="analgesics ckd">Analgesics CKD</button> or <button type="button" data-query="antibiotics hd">Antibiotics HD</button>. Search by generic or brand for a specific product.</span>';
       }
     });
   }
