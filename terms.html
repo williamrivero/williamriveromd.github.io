@@ -30,7 +30,7 @@ var m=s.getItem('wgmr-theme-mode');if(['auto','light','dim','dark','epaper'].ind
 var t=m;if(m==='auto'){var h=new Date().getHours();t=matchMedia('(prefers-color-scheme: dark)').matches?'dark':(h>=6&&h<18?'light':(h>=18&&h<22?'dim':'dark'));}
 d.setAttribute('data-theme-mode',m);s.setItem('wgmr-dark',t==='dim'||t==='dark'?'1':'0');
 if(t==='dim'||t==='dark')d.setAttribute('data-theme','dark');
-d.setAttribute('data-dimg','it6s7l2 ia03f2q jwvn5j4 j6z7rhe');if(t==='dim'){d.setAttribute('data-shade','dim');if(document.readyState==='loading'){document.write('<link id="rc-dim-css" rel="stylesheet" href="'+C+'">');}else{var l=document.createElement('link');l.id='rc-dim-css';l.rel='stylesheet';l.href=C;document.head.appendChild(l);}}
+d.setAttribute('data-dimg','it6s7l2 ia03f2q irsbhsd jwvn5j4 j6z7rhe');if(t==='dim'){d.setAttribute('data-shade','dim');if(document.readyState==='loading'){document.write('<link id="rc-dim-css" rel="stylesheet" href="'+C+'">');}else{var l=document.createElement('link');l.id='rc-dim-css';l.rel='stylesheet';l.href=C;document.head.appendChild(l);}}
 if(t==='epaper'){d.setAttribute('data-shade','epaper');if(document.readyState==='loading'){document.write('<link id="rc-epaper-css" rel="stylesheet" href="'+P+'">');}else{var q=document.createElement('link');q.id='rc-epaper-css';q.rel='stylesheet';q.href=P;document.head.appendChild(q);}}
 }catch(e){}})();</script>
 <script src="/assets/theme.897237e59c.js" defer></script>
@@ -38,11 +38,11 @@ if(t==='epaper'){d.setAttribute('data-shade','epaper');if(document.readyState===
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Terms of Use · Renal Care Matters</title>
-<meta name="description" content="Terms of use for renalcarematters.com: what you may print and share, what needs permission, and how the guides, calculators, Drug Reference and Academy may be used.">
+<meta name="description" content="Terms of use for renalcarematters.com: education not medical care, clinical tools as decision support, data sources, the Academy, sharing handouts and videos, what you send us, and limits of liability.">
 <link rel="canonical" href="https://renalcarematters.com/terms">
 <meta property="og:type" content="website">
 <meta property="og:title" content="Terms of Use · Renal Care Matters">
-<meta property="og:description" content="What you may print and share from renalcarematters.com, and what needs permission.">
+<meta property="og:description" content="Terms of use for renalcarematters.com: education not medical care, clinical tools as decision support, data sources, the Academy, sharing handouts and videos, what you send us, and limits of liability.">
 <meta property="og:url" content="https://renalcarematters.com/terms">
 <meta property="og:image" content="https://renalcarematters.com/images/og/og-home-v2.jpg">
 <meta name="twitter:card" content="summary_large_image">
@@ -121,6 +121,27 @@ html[data-theme="dark"] .rc-appear .float-btn{background:#1a2535;color:#e2b95f;b
 </style>
 <link rel="stylesheet" href="/assets/title-gradient.css?v=3">
 <script defer src="/assets/title-gradient.js?v=3"></script>
+<style id="tm-draft-css">
+.tm-draft{border:2px dashed #b45309;background:#fff7ed;color:#7c2d12;border-radius:12px;padding:12px 16px;margin:0 0 22px;font-size:15.5px;line-height:1.55}
+.tm-review{border-left:4px solid #b45309;background:#fffbeb;color:#713f12;border-radius:0 10px 10px 0;padding:10px 14px;margin:14px 0;font-size:15px;line-height:1.55}
+html[data-theme="dark"] .tm-draft{background:#2b1d10;color:#fcd9b6;border-color:#f59e0b}
+html[data-theme="dark"] .tm-review{background:#271f0e;color:#fde7b0;border-color:#f59e0b}
+.tm-draft + .tm-summary{margin-top:0}
+.tm-emerg{margin:16px 0 0;padding:10px 14px;border-radius:10px;background:var(--soft);color:var(--text);font-size:15.5px}
+.tm-toc{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:16px 20px;margin:0 0 10px}
+.tm-wrap .tm-toc h2{font-size:17px;margin:0 0 8px;letter-spacing:.02em}
+.tm-toc ol{margin:0;padding-left:22px;columns:2;column-gap:28px}
+.tm-wrap .tm-toc li{font-size:15.5px;line-height:1.45;margin:3px 0;break-inside:avoid}
+@media (max-width:640px){.tm-toc ol{columns:1}}
+.tm-wrap h2[id]{scroll-margin-top:72px}
+.tm-table-wrap{overflow-x:auto;margin:10px 0 16px;border:1px solid var(--border);border-radius:12px}
+.tm-table{border-collapse:collapse;width:100%;font-size:15px;line-height:1.5;background:var(--card)}
+.tm-table th,.tm-table td{padding:10px 12px;border-bottom:1px solid var(--border);text-align:left;vertical-align:top;color:var(--text-mid)}
+.tm-table th{background:var(--soft);color:var(--text);font:700 14px/1.3 Inter,sans-serif}
+.tm-table tr:last-child td{border-bottom:0}
+.tm-table td:first-child{color:var(--text);font-weight:600}
+@media print{.tm-toc{display:none}}
+</style>
 </head>
 <body>
 <header class="site-header">
@@ -130,79 +151,201 @@ html[data-theme="dark"] .rc-appear .float-btn{background:#1a2535;color:#e2b95f;b
 
 <main id="main">
   <section class="tm-hero">
-    <span class="tm-eyebrow">Connect · Terms of use</span>
+    <span class="tm-eyebrow">Review · Terms of use</span>
     <h1>Terms of use</h1>
-    <p>Renal Care Matters is free to read and use. Here is what you may print and share, and what needs permission first.</p>
+    <p>Renal Care Matters is free to read and use. These terms explain what the site is for, what its tools can and cannot do, what you may share, and how we handle what you send us.</p>
   </section>
 
   <div class="tm-wrap">
+
     <section class="tm-summary" aria-labelledby="tm-short">
       <h2 id="tm-short">The short version</h2>
       <div class="tm-cols">
         <div class="tm-ok">
           <h3>You may</h3>
           <ul>
-            <li>Read, print and save any page for yourself or your family.</li>
-            <li>Print and hand out the guides and downloadable handouts to patients, unchanged and free of charge.</li>
-            <li>Link to any page from your own site, chat or social media.</li>
-            <li>Use the calculators, Drug Reference and Academy for your own care, work and study.</li>
+            <li>Read, print and save any page for yourself, your family or your patients.</li>
+            <li>Print and hand out the handouts and booklets free of charge, unchanged, with the credit left on.</li>
+            <li>Link to any page or video from your own site, chat or social media.</li>
+            <li>Use the tools, Academy, Atlas, Renal Rounds and Arcade for your own care, work and study.</li>
           </ul>
         </div>
         <div class="tm-no">
-          <h3>Please ask first before you</h3>
+          <h3>Please do not</h3>
           <ul>
-            <li>Post copies of guides, images or modules on another website, app or course platform.</li>
-            <li>Sell, edit, translate or repackage any of the content.</li>
-            <li>Remove the renalcarematters.com credit or watermark.</li>
-            <li>Use the content to train artificial intelligence (AI) models or in a commercial product.</li>
+            <li>Treat anything here as a diagnosis, a prescription or a reason to skip your doctor.</li>
+            <li>Type a patient's name, ID number or contact details into any form on the site.</li>
+            <li>Copy pages, images, videos or modules into another site, app or course, or sell them.</li>
+            <li>Use the content to train artificial intelligence (AI) models or to build a commercial product.</li>
           </ul>
         </div>
       </div>
+      <p class="tm-emerg"><strong>In an emergency</strong>, such as chest pain, trouble breathing, a missed dialysis session with swelling or weakness, or a potassium you were told is dangerous, go to the nearest emergency room. Do not wait for a page or a tool.</p>
     </section>
 
-    <h2>Who owns the content</h2>
-    <p>The guides, handouts, Academy modules, calculators, illustrations and the design of this site are &copy; 2026 Renal Care Matters (renalcarematters.com). All rights are reserved except as described on this page. Copyright protects this work from the moment it is created; no registration is needed.</p>
+    <nav class="tm-toc" aria-label="On this page">
+      <h2>On this page</h2>
+      <ol>
+        <li><a href="#scope">What these terms cover</a></li>
+        <li><a href="#medical">Education, not medical care</a></li>
+        <li><a href="#clinical-tools">Clinical tools are decision support</a></li>
+        <li><a href="#data-sources">Data sources, accuracy and "preliminary" figures</a></li>
+        <li><a href="#learning">Academy, certificates and games</a></li>
+        <li><a href="#your-data">What you type, upload or save</a></li>
+        <li><a href="#ownership">Who owns the content</a></li>
+        <li><a href="#sharing">Handouts, booklets, images and videos</a></li>
+        <li><a href="#third-party">Content from other sources</a></li>
+        <li><a href="#contributions">What you send us</a></li>
+        <li><a href="#acceptable-use">Fair use of the site</a></li>
+        <li><a href="#warranty">No warranty</a></li>
+        <li><a href="#liability">Limits of liability</a></li>
+        <li><a href="#indemnity">Your responsibility for misuse</a></li>
+        <li><a href="#changes">Changes, availability and saved copies</a></li>
+        <li><a href="#law">Governing law</a></li>
+        <li><a href="#contact">Permission, corrections and contact</a></li>
+      </ol>
+    </nav>
 
-    <h2>Printed handouts and downloads</h2>
-    <p>The downloadable patient handouts (PDF) are shared under the <a href="https://creativecommons.org/licenses/by-nc-nd/4.0/" rel="license noopener" target="_blank">Creative Commons Attribution-NonCommercial-NoDerivatives 4.0 International license (CC BY-NC-ND 4.0)</a>. In plain words: you may copy and share them in any medium, as long as you credit renalcarematters.com, do not charge for them, and do not change them.</p>
+    <h2 id="scope">1. What these terms cover</h2>
+    <p>These terms apply to renalcarematters.com and everything served from it, including the installable apps and the copies they save for offline use. By using the site you agree to them. If you do not agree, please do not use the site.</p>
+    <p>They cover, among others:</p>
+    <ul class="tm-scope">
+      <li><strong>Reading:</strong> the guides, handouts and booklets (including the Taglish, Tagalog, Cebuano and Kapampangan versions), Journal Club appraisals, explainer videos and How-to videos.</li>
+      <li><strong>Learning:</strong> Renal Care Academy and its app Schola, Emergency Readiness and its app Paratus, the physiology course, the Nephrology Visual Atlas, Renal Rounds and the Renal Arcade games, including live quiz rooms.</li>
+      <li><strong>Assessing:</strong> the Drug Reference and its app Dosis (including search by condition and the guideline-listed off-label group), Rx Check, the Interaction Analyzer, Med Scheduler, the calculators and their app Calculo, the Lab Interpreter, the CKD Nutrition Calculator and Meal Planner, the Recipe Analyzer, the Food Label Scanner and its app Cibus, and the Symptom Checker.</li>
+      <li><strong>Exploring:</strong> the Kidney Care Finder and its map, and the Kidney Health Observatory.</li>
+      <li><strong>Reviewing:</strong> the rating form, What visitors say, the Help page and its Report a problem form, the private feedback form on the author page, and certificate verification.</li>
+    </ul>
+    <p>"We," "us" and "our" mean Renal Care Matters and its author. "You" means anyone who uses the site.</p>
 
-    <p>Clinics may add their own details in the marked spaces of the renalcarematters.com flyer; the rest of the flyer must remain unchanged.</p>
+    <h2 id="medical">2. Education, not medical care</h2>
+    <p>Everything on this site is general education about the kidneys, dialysis, transplant and related conditions. It is written to help you understand and to prepare good questions. It is not medical advice for you as an individual.</p>
+    <ul>
+      <li><strong>No doctor–patient relationship.</strong> Reading a page, using a tool, sending a form or rating the site does not make you a patient of the author or of any clinic named on the site. A doctor–patient relationship starts only through a consultation that both of you agree to, in a clinic, hospital, dialysis unit or teleconsultation.</li>
+      <li><strong>Talk to your own care team first.</strong> Do not start, stop or change a medicine, a diet, a fluid limit or a dialysis prescription because of something you read or calculated here. Your nephrologist, primary-care doctor, pharmacist and dietitian know your full history.</li>
+      <li><strong>Not for emergencies.</strong> The site cannot see you, examine you or watch your results change. If you feel very unwell, go to the nearest emergency room.</li>
+      <li><strong>Medicine changes.</strong> Guidance is reviewed and dated, but new studies, drug labels and guidelines appear all the time. A page may be out of date by the time you read it.</li>
+    </ul>
 
-    <h2>Guides, Academy, calculators and Drug Reference</h2>
-    <p>These pages are free for individual use: patients, families, clinicians, students and staff may use them for their own care, work and learning. Clinics, hospitals and dialysis units are welcome to point patients and staff to them and to print guides for patients. Copying them into another website, app or learning platform, or offering them as your own course, needs written permission.</p>
+    <h2 id="clinical-tools">3. Clinical tools are decision support</h2>
+    <p>Many tools on this site are written for clinicians in the Philippines: nephrologists, internists, general practitioners, pharmacists, nurses, dietitians and nutritionists, and dialysis staff. Some are also open to patients and families.</p>
+    <p>These tools are <strong>recommendatory</strong>. They organize published information and do arithmetic. They do not replace the judgment of a licensed professional who knows the patient.</p>
+    <ul>
+      <li><strong>Drug Reference, Dosis, Rx Check, the Interaction Analyzer and Med Scheduler</strong> show dosing in kidney and liver disease, interactions, cautions and schedules taken from product labels, guidelines and published sources. Always check the current approved label (Philippine Food and Drug Administration (FDA) product information or the manufacturer's insert) and the patient's own situation before prescribing, dispensing or giving a medicine.</li>
+      <li><strong>Off-label listings.</strong> Where a guideline lists a medicine for a condition outside its approved label, Dosis may show it in a separate, labeled group. That listing reports what the guideline says. It is not a recommendation to use the medicine off label, and the prescriber remains responsible for that decision and for informed consent.</li>
+      <li><strong>Calculators</strong> (including Calculo) return estimates from published formulas. A formula can be wrong for a given patient (for example, extremes of body size, pregnancy, amputation, acute kidney injury or unstable creatinine). Sample data buttons fill example values only.</li>
+      <li><strong>The Lab Interpreter, the Nutrition Calculator and Meal Planner, the Recipe Analyzer, the Food Label Scanner (Cibus) and the Symptom Checker</strong> give general explanations, targets and flags. They can misread a photo, a PDF or a label, and food databases can be wrong. Check every value the tool read against the original report or pack.</li>
+      <li><strong>Prices and availability</strong> (price caps from the government price list and retail ranges from public pharmacy listings) are shown for planning only. Prices change, and the pharmacy's own price applies.</li>
+      <li><strong>Reporting reactions.</strong> The "If a reaction happens" box links to the Philippine FDA's own reporting channels. Reports go to the FDA, not to us.</li>
+    </ul>
+    <p>If you use a tool for a patient, you remain responsible for the decision, the prescription, the dose given and the record you keep, under the rules of your profession and your institution.</p>
 
-    <h2>Images</h2>
-    <p>Illustrations carry a renalcarematters.com credit. You may show them as part of a printed guide or on a screen with a patient. Please do not crop out the credit or reuse an image elsewhere without permission.</p>
+    <h2 id="data-sources">4. Data sources, accuracy and "preliminary" figures</h2>
+    <p>We name our sources on the page where the information appears and check them before publishing. Even so:</p>
+    <ul>
+      <li><strong>Kidney Care Finder.</strong> Listings of dialysis units, hospitals, laboratories, blood services, ambulances, pharmacies, PhilHealth (YAKAP, GAMOT) and TB-DOTS sites, nephrologists by region and similar places come from government lists (such as the Department of Health (DOH) licenses), professional societies and the places' own public pages. Hours, phone numbers, stations, accreditation and prices change. Call before you travel. A listing is not an endorsement, a referral or an accreditation, and we are not affiliated with the places listed unless a page says so. Weather and travel details are estimates from outside services.</li>
+      <li><strong>Kidney Health Observatory.</strong> Figures come from public sources such as the World Health Organization (WHO), the Philippine Statistics Authority (PSA), the DOH, PhilHealth, the Philippine Renal Disease Registry and published surveys, each linked to its source. We do not add figures that cannot be checked at the linked source. Figures marked <em>Preliminary</em> come from early releases, presentations or partial data and may change. Statistics describe populations, not any one person.</li>
+      <li><strong>Journal Club appraisals</strong> are the author's reading of published studies. They are opinion and teaching, not the study authors' conclusions or a guideline.</li>
+      <li><strong>Translations</strong> into Tagalog, Taglish, Cebuano and Kapampangan are written to be understood, not word for word. If a translation and the English page differ, the English page is the reference.</li>
+    </ul>
+    <p>If you find an error, please tell us (see <a href="#contact">Contact</a>). We correct errors as soon as we can.</p>
 
-    <h2>Content from other sources</h2>
-    <p>Some pages quote or summarize material owned by others, such as drug labels, guidelines and published studies, always with the source named. That material remains under its owners' terms. The radiology and biopsy images in the Nephrology Visual Atlas are real studies shared by others under open licenses (such as Creative Commons) or in the public domain; each keeps its own license, shown with its author and source beside the image, and our markers are drawn over it without changing the picture. Names of medicines, companies and organizations belong to their owners and appear only to identify them.</p>
+    <h2 id="learning">5. Academy, certificates and games</h2>
+    <ul>
+      <li><strong>Renal Care Academy, Schola, Emergency Readiness and Paratus</strong> offer free self-study. They are not a school, a license, a specialty board or a continuing professional development (CPD) program, and they are not accredited by the Professional Regulation Commission or any professional society unless a page says so.</li>
+      <li><strong>Certificates of completion</strong> show that the site issued a certificate after a passing result was reported from the learner's browser. They do not prove who took the examination or that it was taken without help, and they do not qualify anyone to perform a procedure. Employers and supervisors decide what training their staff need. Placement pre-test results never count as passing a module. We may revoke a certificate that was obtained by misuse.</li>
+      <li><strong>Study records and progress records</strong> are self-study summaries. They are not certificates.</li>
+      <li><strong>Renal Rounds cases</strong> are teaching cases. Any patient details in them are composites or invented; they describe no real person.</li>
+      <li><strong>Renal Arcade games</strong> teach through play. Scores, ranks and badges have no meaning outside the game. In live quiz rooms, the host is responsible for the room, and players should use a nickname, not their full name.</li>
+    </ul>
 
-    <h2>Our names</h2>
-    <p>&ldquo;Renal Care Matters,&rdquo; &ldquo;Dosis,&rdquo; &ldquo;Calculo&rdquo; and &ldquo;Schola,&rdquo; and their logos, identify this site and its apps. Please do not use them in a way that suggests we endorse or are connected with another product or service.</p>
+    <h2 id="your-data">6. What you type, upload or save</h2>
+    <p>Most tools work entirely inside your browser. Our <a href="/privacy">privacy notice</a> explains this in detail. In short:</p>
+    <ul>
+      <li><strong>Photos and PDFs you open in a tool</strong> (lab reports in the Lab Interpreter, prescriptions in Med Scheduler and Rx Check, food labels in the Food Label Scanner) are read on your own device. They are not uploaded to us.</li>
+      <li><strong>Values you type</strong> into calculators and tools stay on your device. Some tools keep drafts, settings, saved labels, notes, bookmarks, progress and an optional clinician name in your browser's storage so you can come back to them. Anyone who uses the same device and browser can see them. Clear them with the tool's Clear or Forget button or your browser's settings.</li>
+      <li><strong>A few features send information to a server,</strong> only when you choose to use them: rating the site, Report a problem, private feedback on the author's care, registering a certificate, sharing a food label to the Cibus database, joining a live Arcade room, looking up a product in Open Food Facts, and viewing weather on a Finder card (which sends that facility's map position, not yours). "Near me" in the Finder uses your location on your device to sort results; it is not sent to us.</li>
+      <li><strong>Calendar reminder files</strong> made by Med Scheduler are created on your device and contain no patient name.</li>
+    </ul>
+    <p><strong>Clinicians:</strong> if you use a tool with a patient's information, you are responsible for protecting it under the Data Privacy Act of 2012 (Republic Act No. 10173) and your institution's rules. Do not enter names, hospital numbers or other identifiers where they are not needed, and clear shared devices after use.</p>
 
-    <h2>Medical information</h2>
-    <p>Everything on this site is for education. It does not replace advice from your own doctor, and using it does not create a doctor&ndash;patient relationship. Always talk to your nephrologist or primary-care doctor before changing medicines, diet, dialysis or treatment. In an emergency, go to the nearest hospital.</p>
+    <h2 id="ownership">7. Who owns the content</h2>
+    <p>The text, guides, handouts, booklets, Academy modules, cases, games, calculators and their code, illustrations, figures, videos, narration, data compilations and the design of this site are © 2026 Renal Care Matters (renalcarematters.com), except where another owner is named. All rights are reserved except as these terms allow. Under the Intellectual Property Code of the Philippines (Republic Act No. 8293), copyright protects this work from the moment it is created; no registration is needed.</p>
+    <p>"Renal Care Matters" and its logo, "Dosis," "Calculo," "Schola," "Paratus," "Cibus," "Renal Rounds," "Renal Arcade" and "Kidney Health Observatory," and their logos, identify this site and its apps. Please do not use them in a way that suggests we endorse or are connected with another product, clinic or service.</p>
+    <p>No one may use the content of this site to train, fine-tune or test artificial intelligence models, or to build a dataset, without written permission. Search engines may index the site as usual.</p>
 
-    <h2>Reviews you send us</h2>
-    <p>When you rate the site, you allow us to show your star ratings in the site's averages and, after review, your public comment and the name you chose to show with it. Your note on what to improve stays private. We may decline or remove any review.</p>
+    <h2 id="sharing">8. Handouts, booklets, images and videos</h2>
+    <ul>
+      <li><strong>Handouts and booklets</strong> (PDF and printed) are shared under the Creative Commons Attribution-NonCommercial-NoDerivatives 4.0 International license (CC BY-NC-ND 4.0). You may copy and share them in any medium, as long as you credit renalcarematters.com, do not charge for them and do not change them.</li>
+      <li><strong>Prepare &amp; print.</strong> Clinics may add their own name, notes, logo and contact details in the spaces the Prepare &amp; print page provides, and print the result as a booklet. The rest of the handout must stay unchanged, and the renalcarematters.com credit must stay. You are responsible for anything you add, and you confirm you have the right to use any logo you add. Adding a clinic's details does not mean we endorse that clinic or that it endorses us.</li>
+      <li><strong>Guides, Academy, calculators and the Drug Reference</strong> are free for individual use. Clinics, hospitals and dialysis units are welcome to point patients and staff to them and to print guides for patients. Copying them into another website, app or learning platform, or offering them as your own course, needs written permission.</li>
+      <li><strong>Images</strong> carry a renalcarematters.com credit. You may show them with a printed guide or on a screen with a patient or a class. Please do not crop out the credit or reuse an image elsewhere without permission.</li>
+      <li><strong>Videos</strong> (explainers, How-to videos and Reels) may be shared by link or with the site's Share buttons. Please do not download and re-upload them, edit them or add them to another channel without permission.</li>
+    </ul>
 
-    <h2>Permission, corrections and takedowns</h2>
-    <p>To ask for permission, report an error, or tell us about a copy of our content posted elsewhere, email <a id="tm-mail" href="#">our team</a>. We read every message.</p>
+    <h2 id="third-party">9. Content from other sources</h2>
+    <p>Some pages quote or summarize material owned by others, such as drug labels, guidelines, government data and published studies, always with the source named. That material stays under its owners' terms. In particular:</p>
+    <ul>
+      <li>Radiology and biopsy images in the Atlas were shared by others under open licenses (such as Creative Commons) or are in the public domain; each keeps its license, shown with its author and source beside the image. Our markers are drawn over it without changing the picture.</li>
+      <li>Product information and pack photos from Open Food Facts are © Open Food Facts contributors, under the Open Database License and CC BY-SA.</li>
+      <li>Map data is © OpenStreetMap contributors (Open Database License). Weather comes from Open-Meteo.</li>
+      <li>The medical pronunciation list used by the Listen read-aloud voices includes data from Telnyx under CC BY 4.0.</li>
+      <li>Names of medicines, companies, hospitals, clinics, government agencies and organizations belong to their owners and appear only to identify them.</li>
+    </ul>
+    <p>Links to other websites are provided for convenience. We do not control those sites and are not responsible for their content, privacy practices or availability.</p>
 
-    <h2>Changes</h2>
-    <p>We may update these terms as the site grows; the date below shows the latest version. These terms are governed by the laws of the Philippines.</p>
-    <p class="tm-updated">Last updated: November 26, 2026</p>
+    <h2 id="contributions">10. What you send us</h2>
+    <p>When you rate the site, report a problem, give private feedback, share a food label or join a live Arcade room, you agree that:</p>
+    <ul>
+      <li>What you send is honest, is your own, and does not include anyone's health information, identification numbers or contact details (other than your own contact details when you ask for a reply).</li>
+      <li>We may use it to run and improve the site. For ratings, we may show your stars in the site's averages and, after review, your public comment and the name or role you chose to show. A comment is quoted on the About page only if you tick the permission box. Your note on what to improve stays private.</li>
+      <li>For a shared food label, we may show it to other readers once approved and, if you ticked the second box, add it to Open Food Facts under that project's open license.</li>
+      <li>Every submission is reviewed. We may decline, edit for privacy, or remove any submission, and we are not obliged to publish or answer it.</li>
+    </ul>
+
+    <h2 id="acceptable-use">11. Fair use of the site</h2>
+    <p>Please do not:</p>
+    <ul>
+      <li>Copy the site in bulk, scrape it, or overload it with automated requests, beyond normal search-engine indexing.</li>
+      <li>Try to break into, probe or disable the site, its forms or its databases, or get around its spam checks or rate limits.</li>
+      <li>Send false reviews, spam, advertising, abusive or unlawful content, or anything that infringes someone else's rights.</li>
+      <li>Impersonate another person, clinic or organization, or obtain a certificate in someone else's name.</li>
+      <li>Present this site's content as your own or as an official document of a hospital, society or government office.</li>
+    </ul>
+    <p>We may block access, remove content or revoke certificates when these terms are broken.</p>
+
+    <h2 id="warranty">12. No warranty</h2>
+    <p>The site and its tools are provided free, "as is" and "as available." To the extent the law allows, we make no promise that they are complete, accurate, current, free of errors or viruses, fit for a particular purpose, or always available. Offline apps may hold an older copy of a page until they update.</p>
+
+    <h2 id="liability">13. Limits of liability</h2>
+    <p>To the extent Philippine law allows, Renal Care Matters and its author are not liable for any loss or harm that results from using, or being unable to use, the site, its tools, its data or any linked site, including decisions about diagnosis, treatment, medicines, diet or dialysis made using it. Clinical decisions remain the responsibility of the treating professional and the patient.</p>
+    <p>Nothing in these terms limits liability that cannot be limited by law, such as liability for fraud or for acting in bad faith.</p>
+
+    <h2 id="indemnity">14. Your responsibility for misuse</h2>
+    <p>If you break these terms, for example by copying and selling our content, posting someone's health information in a form, or using a tool's output as if it were a prescription without your own professional review, you agree to be responsible for the claims and costs that result, including reasonable legal fees, to the extent the law allows.</p>
+
+    <h2 id="changes">15. Changes, availability and saved copies</h2>
+    <p>We may change these terms as the site grows. The date at the bottom shows the latest version, and What's new lists notable changes. Continuing to use the site after a change means you accept the new terms. We may also change, pause or remove any page, tool or app at any time. Copies saved for offline use (Schola, Paratus, Calculo, Dosis and Cibus) follow the terms in force when you use them.</p>
+
+    <h2 id="law">16. Governing law</h2>
+    <p>These terms are governed by the laws of the Republic of the Philippines. Any dispute will be brought before the proper courts of the Philippines.</p>
+
+    <h2 id="contact">17. Permission, corrections and contact</h2>
+    <p>To ask for permission, report an error, ask about your data, or tell us about a copy of our content posted elsewhere, email <a class="tm-mail" href="#">our team</a> or use <a href="/help#report">Report a problem</a>. We read every message. See also our <a href="/privacy">privacy notice</a>.</p>
+
+    <p class="tm-updated">Last updated: December 16, 2026 (replaces the November 26, 2026 version)</p>
   </div>
 </main>
 
-<footer class="tm-foot guide-footer">&copy; 2026 renalcarematters.com</footer>
+<footer class="tm-foot guide-footer">&copy; 2026 renalcarematters.com · <a href="/privacy">Privacy notice</a></footer>
 <script>
 (function () {
   // Address assembled at runtime so simple scrapers cannot harvest it.
-  var a = document.getElementById("tm-mail"); if (!a) return;
   var e = ["admin", "renalcarematters.com"].join("@");
-  a.href = "mailto:" + e + "?subject=" + encodeURIComponent("Renal Care Matters: permission or correction");
-  a.textContent = e;
+  document.querySelectorAll("a.tm-mail").forEach(function (a) {
+    a.href = "mailto:" + e + "?subject=" + encodeURIComponent("Renal Care Matters: permission or correction");
+    a.textContent = e;
+  });
 })();
 </script>
 <!-- APPEARANCE-BUTTON (theme.js cycles Auto / Light / Dim / Dark / E-paper) -->
