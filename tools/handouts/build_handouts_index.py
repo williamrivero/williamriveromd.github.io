@@ -330,7 +330,7 @@ def card(it, eager=False) -> str:
         tags.append('<li class="b-fill">Fillable</li>')
     if len(it["languages"]) > 1:
         tags.append(f'<li class="b-lang" title="{esc(", ".join(dict(LANGS)[x] for x in it["languages"]))}">'
-                    f'{" · ".join(LANG_SHORT[x] for x in it["languages"])}</li>')
+                    f'{"+".join(LANG_SHORT[x] for x in it["languages"] if x != "en")} card</li>')
     meta = []
     if it["pages"]:
         meta.append(f'{it["pages"]} page{"s" if it["pages"] != 1 else ""}')

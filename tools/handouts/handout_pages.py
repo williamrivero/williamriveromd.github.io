@@ -273,6 +273,10 @@ html[data-theme~="dark"] .hp-msg{background:#173b2b;color:#dff5e7;} html[data-th
 .hp-lsw a{display:inline-flex;align-items:center;min-height:36px;padding:0 14px;font:800 13px/1 Inter,system-ui,sans-serif;color:#0e4a50;text-decoration:none;background:rgba(255,255,255,.85);position:relative;}
 .hp-lsw a::before{content:"";position:absolute;inset:-5px 0;}
 .hp-lsw a[aria-current]{background:#0e4a50;color:#fff;}
+.hp-lsw-l{display:inline-flex;align-items:center;padding:0 10px 0 14px;font:700 12px/1 Inter,system-ui,sans-serif;letter-spacing:.06em;text-transform:uppercase;color:#0e4a50;background:rgba(255,255,255,.6);}
+html[data-theme~="dark"] .hp-lsw-l{color:#7fd6c4;background:transparent;}
+.hp-meta li.lc{background:transparent;border:1px solid rgba(61,52,38,.35);font-weight:600;}
+html[data-theme~="dark"] .hp-meta li.lc{background:transparent;border-color:rgba(228,220,203,.4);}
 .hp-lsw a:focus-visible{outline:3px solid #b8860b;outline-offset:-3px;}
 html[data-theme~="dark"] .hp-lsw{border-color:#7fd6c4;} html[data-theme~="dark"] .hp-lsw a{background:rgba(15,21,32,.6);color:#7fd6c4;}
 html[data-theme~="dark"] .hp-lsw a[aria-current]{background:#7fd6c4;color:#0f1520;}
@@ -300,7 +304,11 @@ def page(it, rows, cat_label, langs_name, months, bw, finish, bk_name, pdflib) -
     if it["fillable"]:
         meta.append('<li class="f">Fillable on screen</li>')
     if len(it["languages"]) > 1:
-        meta.append(f'<li>{" · ".join(langs_name[x] for x in it["languages"])}</li>')
+        other = [langs_name[x] for x in it["languages"] if x != "en"]
+        meta.append(f'<li class="lc" title="A small card inside the English PDF is also printed in these languages">'
+                    f'Includes a {", ".join(other)} card</li>' if len(other) == 1 else
+                    f'<li class="lc" title="A small card inside the English PDF is also printed in these languages">'
+                    f'Includes {", ".join(other)} cards</li>')
     if it["reviewed"]:
         r = it["reviewed"]
         meta.append(f"<li>Reviewed {months[r.month - 1]} {r.day}, {r.year}</li>")
@@ -335,6 +343,7 @@ def page(it, rows, cat_label, langs_name, months, bw, finish, bk_name, pdflib) -
     if other:
         en_href, tl_href = (path(other), path(it["slug"])) if tl_page else (path(it["slug"]), path(other))
         lsw = ('<div class="hp-lsw" role="group" aria-label="Language of this handout">'
+               '<span class="hp-lsw-l" aria-hidden="true">Read in</span>'
                f'<a href="{en_href}" lang="en" data-ho-lang="en"{" aria-current=\"page\"" if not tl_page else ""}>English</a>'
                f'<a href="{tl_href}" lang="tl" data-ho-lang="tl"{" aria-current=\"page\"" if tl_page else ""}>Taglish</a></div>'
                '<script>document.currentScript.previousElementSibling.addEventListener("click",function(e){var a=e.target.closest("a");'
