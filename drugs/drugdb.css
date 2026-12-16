@@ -3281,3 +3281,22 @@ dialog.ml-dialog{position:fixed;inset:0;margin:auto;padding:0;width:min(860px,95
 .dc-clearance button{width:auto;padding:6px 12px;cursor:pointer}
 html.drug-v2.dosis-reference body #dd-sinfo:has(.dd-topic){position:static;clip-path:none;width:auto;height:auto;overflow:visible;display:block;font-size:15px;line-height:1.5;color:var(--dv-teal-ink);padding:10px;background:var(--dv-teal-soft);border-radius:8px}
 ul.dd-results li:has(> a[role=option][aria-selected=true]){outline:2px solid var(--dv-teal,currentColor);outline-offset:-2px;background:var(--dv-teal-soft)}
+
+/* Clinical lookup controls share the index theme and wrap on narrow screens. */
+html.dosis-reference #dd-sinfo .dd-topic strong {display:block;font-size:16px}
+html.dosis-reference #dd-sinfo .dd-topic button {
+  min-height:40px;min-width:44px;margin:5px 0;padding:6px 10px;
+  color:var(--dv-teal-ink);background:var(--dv-card);border:1px solid var(--dv-teal-ink);
+  border-radius:9px;font:700 14px/1.35 Manrope,system-ui,sans-serif;cursor:pointer
+}
+html.dosis-reference #dd-sinfo .dd-topic button[aria-pressed=true] {box-shadow:inset 0 0 0 2px currentColor}
+html.dosis-reference #dd-sinfo .dd-topic button:focus-visible {outline:3px solid currentColor;outline-offset:2px}
+html.dosis-reference #dd-results [data-setting] {font-size:15px;line-height:1.5;color:var(--dv-ink);margin-block:4px}
+@media(max-width:700px){html.dosis-reference #dd-sinfo .dd-topic button{min-height:44px}}
+html.dosis-reference #dd-sinfo .dd-suggest {display:block;margin-top:6px}
+html.dosis-reference #dd-sinfo .dd-suggest:only-child {margin-top:0}
+html.dosis-reference #dd-sinfo .dd-suggest button {text-align:left;max-width:100%;overflow-wrap:anywhere}
+html.dosis-reference #dd-results .dd-scope {font-size:15px;line-height:1.5;color:var(--dv-ink);margin-block:5px}
+html.dosis-reference #dd-results a[role=option][aria-selected=true] {
+  outline:2px solid var(--dv-teal-ink);outline-offset:2px;border-radius:3px
+}

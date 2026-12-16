@@ -1,4 +1,4 @@
-window.dosisLookup={"scopes":{"acyclovir":{"confirm":true,"method":"adjusted","scope":"Indexed CrCl. Confirm the protocol accepts BSA-adjusted Cockcroft–Gault.","source":"renal"},"adefovir-dipivoxil":{"confirm":false,"method":"manual","scope":"The label specifies ideal or lean weight. Verify the exact weight method for this product.","source":"labels"},"afatinib":{"confirm":false,"method":"manual","scope":"The reference regimen specifies MDRD. Verify that method before applying its thresholds.","source":"labels"},"amlodipine-losartan":{"confirm":true,"method":"crcl","scope":"CrCl specified. Verify that the applicable protocol accepts Cockcroft–Gault.","source":"renal"},"amlodipine-perindopril":{"confirm":true,"method":"crcl","scope":"CrCl specified. Verify that the applicable protocol accepts Cockcroft–Gault.","source":"renal"},"ampicillin-sulbactam":{"confirm":false,"method":"manual","scope":"Check the original formula and indexing convention before applying these thresholds.","source":"renal"},"apixaban":{"confirm":false,"method":"criteria","scope":"Adult nonvalvular atrial fibrillation","source":"renal"},"apremilast":{"confirm":false,"method":"crcl","scope":"Adult reference label · Dosage and administration.","source":"labels"},"aspirin-clopidogrel":{"confirm":true,"method":"crcl","scope":"CrCl specified. Verify that the applicable protocol accepts Cockcroft–Gault.","source":"renal"},"avibactam-ceftazidime":{"confirm":false,"method":"crcl","scope":"Adult reference label · Dosage and administration.","source":"labels"},"aztreonam":{"confirm":false,"method":"manual","scope":"Check the original formula and indexing convention before applying these thresholds.","source":"renal"},"bemiparin":{"confirm":true,"method":"crcl","scope":"CrCl specified. Verify that the applicable protocol accepts Cockcroft–Gault.","source":"renal"},"betamethasone-levocetirizine":{"confirm":false,"method":"crcl","scope":"Check the specific product and table units.","source":"renal"},"bleomycin":{"confirm":false,"method":"crcl","scope":"Adult reference label · Dosage and administration.","source":"labels"},"brigatinib":{"confirm":false,"method":"crcl","scope":"Adult reference label · Dosage and administration.","source":"labels"},"canagliflozin":{"confirm":true,"method":"egfr","scope":"Adult reference label · Indexed eGFR. Confirm the equation for this indication.","source":"labels"},"capecitabine":{"confirm":false,"method":"crcl","scope":"Adult reference label · Dosage and administration.","source":"labels"},"carboplatin":{"confirm":false,"method":"calvert","scope":"Calvert formula","source":"labels"},"cefadroxil":{"confirm":true,"method":"adjusted","scope":"Indexed CrCl. Confirm the protocol accepts BSA-adjusted Cockcroft–Gault.","source":"renal"},"cefalexin":{"confirm":true,"method":"crcl","scope":"CrCl specified. Verify that the applicable protocol accepts Cockcroft–Gault.","source":"renal"},"cefixime":{"confirm":true,"method":"crcl","scope":"CrCl specified. Verify that the applicable protocol accepts Cockcroft–Gault.","source":"renal"},"cefoperazone-sulbactam":{"confirm":true,"method":"crcl","scope":"CrCl specified. Verify that the applicable protocol accepts Cockcroft–Gault.","source":"renal"},"ceftaroline-fosamil":{"confirm":false,"method":"crcl","scope":"Adult reference label · Dosage and administration.","source":"labels"},"ceftazidime":{"confirm":false,"method":"crcl","scope":"Check the specific product and table units.","source":"renal"},"ceftolozane-tazobactam":{"confirm":false,"method":"crcl","scope":"Adult reference label · Dosage and administration.","source":"labels"},"clarithromycin":{"confirm":true,"method":"crcl","scope":"CrCl specified. Verify that the applicable protocol accepts Cockcroft–Gault.","source":"renal"},"crizotinib":{"confirm":false,"method":"manual","scope":"The label specifies a modified equation. Verify the product instructions.","source":"labels"},"dapagliflozin-metformin":{"confirm":false,"method":"egfr","scope":"Indexed eGFR. The displayed CrCl bands use a different measure. Do not transfer this value.","source":"renal"},"dapagliflozin-saxagliptin":{"confirm":true,"method":"egfr","scope":"Adult reference label · Indexed eGFR. Confirm the equation for this indication.","source":"labels"},"denosumab":{"confirm":true,"method":"egfr","scope":"Adult reference label · Indexed eGFR. Confirm the equation for this indication.","source":"labels"},"desvenlafaxine":{"confirm":false,"method":"crcl","scope":"Adult reference label · Dosage and administration.","source":"labels"},"dexketoprofen":{"confirm":true,"method":"crcl","scope":"CrCl specified. Verify that the applicable protocol accepts Cockcroft–Gault.","source":"renal"},"domperidone":{"confirm":true,"method":"adjusted","scope":"Indexed CrCl. Confirm the protocol accepts BSA-adjusted Cockcroft–Gault.","source":"renal"},"empagliflozin-linagliptin":{"confirm":true,"method":"egfr","scope":"Adult reference label · Indexed eGFR. Confirm the equation for this indication.","source":"labels"},"empagliflozin-metformin":{"confirm":true,"method":"egfr","scope":"Adult reference label · Indexed eGFR. Confirm the equation for this indication.","source":"labels"},"enoxaparin":{"confirm":true,"method":"crcl","scope":"CrCl specified. Verify that the applicable protocol accepts Cockcroft–Gault.","source":"renal"},"ertapenem":{"confirm":false,"method":"manual","scope":"Check the original formula and indexing convention before applying these thresholds.","source":"renal"},"etoricoxib":{"confirm":true,"method":"crcl","scope":"CrCl specified. Verify that the applicable protocol accepts Cockcroft–Gault.","source":"renal"},"febuxostat":{"confirm":true,"method":"crcl","scope":"CrCl specified. Verify that the applicable protocol accepts Cockcroft–Gault.","source":"renal"},"fenofibric-acid":{"confirm":true,"method":"egfr","scope":"Adult reference label · Indexed eGFR. Confirm the equation for this indication.","source":"labels"},"finerenone":{"confirm":false,"method":"egfr","scope":"Check serum potassium together with eGFR before selecting a regimen. This estimate does not determine eligibility.","source":"renal"},"flucloxacillin":{"confirm":true,"method":"crcl","scope":"CrCl specified. Verify that the applicable protocol accepts Cockcroft–Gault.","source":"renal"},"fludarabine":{"confirm":false,"method":"crcl","scope":"Adult reference label · Dosage and administration.","source":"labels"},"glibenclamide-metformin":{"confirm":true,"method":"egfr","scope":"Adult reference label · Indexed eGFR. Confirm the equation for this indication.","source":"labels"},"glipizide-metformin":{"confirm":true,"method":"egfr","scope":"Adult reference label · Indexed eGFR. Confirm the equation for this indication.","source":"labels"},"hydrochlorothiazide-losartan":{"confirm":true,"method":"crcl","scope":"CrCl specified. Verify that the applicable protocol accepts Cockcroft–Gault.","source":"renal"},"imidapril":{"confirm":true,"method":"crcl","scope":"CrCl specified. Verify that the applicable protocol accepts Cockcroft–Gault.","source":"renal"},"lacosamide":{"confirm":false,"method":"crcl","scope":"Adult reference label · Dosage and administration.","source":"labels"},"lenalidomide":{"confirm":false,"method":"crcl","scope":"Adult reference label · Dosage and administration.","source":"labels"},"lenvatinib":{"confirm":false,"method":"crcl","scope":"Adult reference label · Use actual body weight.","source":"labels"},"lercanidipine":{"confirm":true,"method":"absolute","scope":"GFR in mL/min. Confirm use of absolute CKD-EPI before calculating.","source":"renal"},"levofloxacin":{"confirm":true,"method":"crcl","scope":"CrCl specified. Verify that the applicable protocol accepts Cockcroft–Gault.","source":"renal"},"linagliptin-metformin":{"confirm":true,"method":"egfr","scope":"Adult reference label · Indexed eGFR. Confirm the equation for this indication.","source":"labels"},"lorlatinib":{"confirm":false,"method":"crcl","scope":"Adult reference label · Dosage and administration.","source":"labels"},"meropenem-vaborbactam":{"confirm":false,"method":"manual","scope":"The reference regimen specifies MDRD. Verify that method before applying its thresholds.","source":"labels"},"metformin-sitagliptin":{"confirm":false,"method":"egfr","scope":"Indexed eGFR. The displayed CrCl bands use a different measure. Do not transfer this value.","source":"renal"},"metformin-vildagliptin":{"confirm":true,"method":"absolute","scope":"GFR in mL/min. Confirm use of absolute CKD-EPI before calculating.","source":"renal"},"methotrexate":{"confirm":false,"method":"crcl","scope":"US label clearance estimate only. Verify formulation and regimen independently.","source":"renal"},"mirabegron":{"confirm":false,"method":"manual","scope":"The reference regimen specifies MDRD. Verify that method before applying its thresholds.","source":"labels"},"naproxen":{"confirm":true,"method":"crcl","scope":"CrCl specified. Verify that the applicable protocol accepts Cockcroft–Gault.","source":"renal"},"nimesulide":{"confirm":true,"method":"crcl","scope":"CrCl specified. Verify that the applicable protocol accepts Cockcroft–Gault.","source":"renal"},"nirmatrelvir-ritonavir":{"confirm":true,"method":"egfr","scope":"The US Paxlovid table states eGFR in mL/min without specifying indexing. Use indexed eGFR here only if your protocol specifies it. Verify the regimen and interactions.","source":"labels"},"norfloxacin":{"confirm":true,"method":"adjusted","scope":"Indexed CrCl. Confirm the protocol accepts BSA-adjusted Cockcroft–Gault.","source":"renal"},"oxaliplatin":{"confirm":false,"method":"crcl","scope":"Adult reference label · Dosage and administration.","source":"labels"},"parecoxib":{"confirm":true,"method":"crcl","scope":"CrCl specified. Verify that the applicable protocol accepts Cockcroft–Gault.","source":"renal"},"pemetrexed":{"confirm":false,"method":"crcl","scope":"Adult reference label · Dosage and administration.","source":"labels"},"piperacillin-tazobactam":{"confirm":true,"method":"crcl","scope":"CrCl specified. Verify that the applicable protocol accepts Cockcroft–Gault.","source":"renal"},"spironolactone":{"confirm":false,"method":"egfr","scope":"Heart failure only.","source":"renal"},"sulfamethoxazole-trimethoprim":{"confirm":true,"method":"crcl","scope":"CrCl specified. Verify that the applicable protocol accepts Cockcroft–Gault.","source":"renal"},"sultamicillin":{"confirm":true,"method":"crcl","scope":"CrCl specified. Verify that the applicable protocol accepts Cockcroft–Gault.","source":"renal"},"teicoplanin":{"confirm":true,"method":"crcl","scope":"CrCl specified. Verify that the applicable protocol accepts Cockcroft–Gault.","source":"renal"},"tenofovir-disoproxil":{"confirm":true,"method":"crcl","scope":"Viread US label · Enter ideal (lean) weight. Calculation only. Kidney dosing guidance remains withheld.","source":"labels"},"tinzaparin":{"confirm":true,"method":"crcl","scope":"CrCl specified. Verify that the applicable protocol accepts Cockcroft–Gault.","source":"renal"},"tipiracil-trifluridine":{"confirm":false,"method":"crcl","scope":"Adult reference label · Dosage and administration.","source":"labels"},"tirofiban":{"confirm":false,"method":"crcl","scope":"Adult reference label · Use actual body weight.","source":"labels"},"tofacitinib":{"confirm":false,"method":"crcl","scope":"Adult reference label · Dosage and administration.","source":"labels"},"topotecan":{"confirm":false,"method":"manual","scope":"The label specifies ideal or lean weight. Verify the exact weight method for this product.","source":"labels"},"tramadol":{"confirm":true,"method":"crcl","scope":"CrCl specified. Verify that the applicable protocol accepts Cockcroft–Gault.","source":"renal"},"valacyclovir":{"confirm":true,"method":"crcl","scope":"CrCl specified. Verify that the applicable protocol accepts Cockcroft–Gault.","source":"renal"},"vildagliptin":{"confirm":true,"method":"crcl","scope":"CrCl specified. Verify that the applicable protocol accepts Cockcroft–Gault.","source":"renal"},"zoledronic-acid":{"confirm":false,"method":"crcl","scope":"Verify product and indication. For Reclast use actual body weight.","source":"renal"}},"tags":{"uti":["amoxicillin-clavulanic-acid","ampicillin","avibactam-ceftazidime","aztreonam","cefaclor","cefadroxil","cefazolin","cefepime","cefixime","cefotaxime","cefoxitin","cefpodoxime","ceftazidime","ceftolozane-tazobactam","ceftriaxone","cefuroxime","cilastatin-imipenem","ciprofloxacin","ertapenem","fosfomycin","levofloxacin","meropenem-vaborbactam","nitrofurantoin","sulfamethoxazole-trimethoprim"],"cystitis":["fosfomycin","ciprofloxacin","cefpodoxime"],"pyelo":["cefepime","levofloxacin","avibactam-ceftazidime","ceftolozane-tazobactam","meropenem-vaborbactam","ertapenem"],"complicated":["cefepime","levofloxacin","avibactam-ceftazidime","ceftolozane-tazobactam","meropenem-vaborbactam","ertapenem"],"uncomplicated":["fosfomycin","cefuroxime","cefpodoxime","ciprofloxacin","levofloxacin","cefixime"],"pneumonia":["cefepime","azithromycin","clarithromycin","levofloxacin","ceftaroline-fosamil","piperacillin-tazobactam","ertapenem"],"hypertension":["amlodipine","amlodipine-valsartan","losartan","lisinopril","valsartan","telmisartan","candesartan","hydrochlorothiazide","irbesartan","enalapril","nifedipine","ramipril"],"diabetes":["metformin","empagliflozin","dapagliflozin","sitagliptin","linagliptin","glimepiride","glipizide","canagliflozin","semaglutide"],"nsaid":["ibuprofen","naproxen","diclofenac","celecoxib","meloxicam","ketorolac","indomethacin","mefenamic-acid","piroxicam"]}};
+window.dosisLookup={"scopes":{"acyclovir":{"confirm":true,"method":"adjusted","scope":"Indexed CrCl. Confirm the protocol accepts BSA-adjusted Cockcroft–Gault.","source":"renal"},"adefovir-dipivoxil":{"confirm":false,"method":"manual","scope":"The label specifies ideal or lean weight. Verify the exact weight method for this product.","source":"labels"},"afatinib":{"confirm":false,"method":"manual","scope":"The reference regimen specifies MDRD. Verify that method before applying its thresholds.","source":"labels"},"amlodipine-losartan":{"confirm":true,"method":"crcl","scope":"CrCl specified. Verify that the applicable protocol accepts Cockcroft–Gault.","source":"renal"},"amlodipine-perindopril":{"confirm":true,"method":"crcl","scope":"CrCl specified. Verify that the applicable protocol accepts Cockcroft–Gault.","source":"renal"},"ampicillin-sulbactam":{"confirm":false,"method":"manual","scope":"Check the original formula and indexing convention before applying these thresholds.","source":"renal"},"apixaban":{"confirm":false,"method":"criteria","scope":"Adult nonvalvular atrial fibrillation","source":"renal"},"apremilast":{"confirm":false,"method":"crcl","scope":"Adult reference label · Dosage and administration.","source":"labels"},"aspirin-clopidogrel":{"confirm":true,"method":"crcl","scope":"CrCl specified. Verify that the applicable protocol accepts Cockcroft–Gault.","source":"renal"},"avibactam-ceftazidime":{"confirm":false,"method":"crcl","scope":"Adult reference label · Dosage and administration.","source":"labels"},"aztreonam":{"confirm":false,"method":"manual","scope":"Check the original formula and indexing convention before applying these thresholds.","source":"renal"},"bemiparin":{"confirm":true,"method":"crcl","scope":"CrCl specified. Verify that the applicable protocol accepts Cockcroft–Gault.","source":"renal"},"betamethasone-levocetirizine":{"confirm":false,"method":"crcl","scope":"Check the specific product and table units.","source":"renal"},"bleomycin":{"confirm":false,"method":"crcl","scope":"Adult reference label · Dosage and administration.","source":"labels"},"brigatinib":{"confirm":false,"method":"crcl","scope":"Adult reference label · Dosage and administration.","source":"labels"},"canagliflozin":{"confirm":true,"method":"egfr","scope":"Adult reference label · Indexed eGFR. Confirm the equation for this indication.","source":"labels"},"capecitabine":{"confirm":false,"method":"crcl","scope":"Adult reference label · Dosage and administration.","source":"labels"},"carboplatin":{"confirm":false,"method":"calvert","scope":"Calvert formula","source":"labels"},"cefadroxil":{"confirm":true,"method":"adjusted","scope":"Indexed CrCl. Confirm the protocol accepts BSA-adjusted Cockcroft–Gault.","source":"renal"},"cefalexin":{"confirm":true,"method":"crcl","scope":"CrCl specified. Verify that the applicable protocol accepts Cockcroft–Gault.","source":"renal"},"cefixime":{"confirm":true,"method":"crcl","scope":"CrCl specified. Verify that the applicable protocol accepts Cockcroft–Gault.","source":"renal"},"cefoperazone-sulbactam":{"confirm":true,"method":"crcl","scope":"CrCl specified. Verify that the applicable protocol accepts Cockcroft–Gault.","source":"renal"},"ceftaroline-fosamil":{"confirm":false,"method":"crcl","scope":"Adult reference label · Dosage and administration.","source":"labels"},"ceftazidime":{"confirm":false,"method":"crcl","scope":"Check the specific product and table units.","source":"renal"},"ceftolozane-tazobactam":{"confirm":false,"method":"crcl","scope":"Adult reference label · Dosage and administration.","source":"labels"},"clarithromycin":{"confirm":true,"method":"crcl","scope":"CrCl specified. Verify that the applicable protocol accepts Cockcroft–Gault.","source":"renal"},"crizotinib":{"confirm":false,"method":"manual","scope":"The label specifies a modified equation. Verify the product instructions.","source":"labels"},"dapagliflozin-metformin":{"confirm":false,"method":"egfr","scope":"Indexed eGFR. The displayed CrCl bands use a different measure. Do not transfer this value.","source":"renal"},"dapagliflozin-saxagliptin":{"confirm":true,"method":"egfr","scope":"Adult reference label · Indexed eGFR. Confirm the equation for this indication.","source":"labels"},"denosumab":{"confirm":true,"method":"egfr","scope":"Adult reference label · Indexed eGFR. Confirm the equation for this indication.","source":"labels"},"desvenlafaxine":{"confirm":false,"method":"crcl","scope":"Adult reference label · Dosage and administration.","source":"labels"},"dexketoprofen":{"confirm":true,"method":"crcl","scope":"CrCl specified. Verify that the applicable protocol accepts Cockcroft–Gault.","source":"renal"},"domperidone":{"confirm":true,"method":"adjusted","scope":"Indexed CrCl. Confirm the protocol accepts BSA-adjusted Cockcroft–Gault.","source":"renal"},"empagliflozin-linagliptin":{"confirm":true,"method":"egfr","scope":"Adult reference label · Indexed eGFR. Confirm the equation for this indication.","source":"labels"},"empagliflozin-metformin":{"confirm":true,"method":"egfr","scope":"Adult reference label · Indexed eGFR. Confirm the equation for this indication.","source":"labels"},"enoxaparin":{"confirm":true,"method":"crcl","scope":"CrCl specified. Verify that the applicable protocol accepts Cockcroft–Gault.","source":"renal"},"ertapenem":{"confirm":false,"method":"manual","scope":"Check the original formula and indexing convention before applying these thresholds.","source":"renal"},"etoricoxib":{"confirm":true,"method":"crcl","scope":"CrCl specified. Verify that the applicable protocol accepts Cockcroft–Gault.","source":"renal"},"febuxostat":{"confirm":true,"method":"crcl","scope":"CrCl specified. Verify that the applicable protocol accepts Cockcroft–Gault.","source":"renal"},"fenofibric-acid":{"confirm":true,"method":"egfr","scope":"Adult reference label · Indexed eGFR. Confirm the equation for this indication.","source":"labels"},"finerenone":{"confirm":false,"method":"egfr","scope":"Check serum potassium together with eGFR before selecting a regimen. This estimate does not determine eligibility.","source":"renal"},"flucloxacillin":{"confirm":true,"method":"crcl","scope":"CrCl specified. Verify that the applicable protocol accepts Cockcroft–Gault.","source":"renal"},"fludarabine":{"confirm":false,"method":"crcl","scope":"Adult reference label · Dosage and administration.","source":"labels"},"glibenclamide-metformin":{"confirm":true,"method":"egfr","scope":"Adult reference label · Indexed eGFR. Confirm the equation for this indication.","source":"labels"},"glipizide-metformin":{"confirm":true,"method":"egfr","scope":"Adult reference label · Indexed eGFR. Confirm the equation for this indication.","source":"labels"},"hydrochlorothiazide-losartan":{"confirm":true,"method":"crcl","scope":"CrCl specified. Verify that the applicable protocol accepts Cockcroft–Gault.","source":"renal"},"imidapril":{"confirm":true,"method":"crcl","scope":"CrCl specified. Verify that the applicable protocol accepts Cockcroft–Gault.","source":"renal"},"lacosamide":{"confirm":false,"method":"crcl","scope":"Adult reference label · Dosage and administration.","source":"labels"},"lenalidomide":{"confirm":false,"method":"crcl","scope":"Adult reference label · Dosage and administration.","source":"labels"},"lenvatinib":{"confirm":false,"method":"crcl","scope":"Adult reference label · Use actual body weight.","source":"labels"},"lercanidipine":{"confirm":true,"method":"absolute","scope":"GFR in mL/min. Confirm use of absolute CKD-EPI before calculating.","source":"renal"},"levofloxacin":{"confirm":true,"method":"crcl","scope":"CrCl specified. Verify that the applicable protocol accepts Cockcroft–Gault.","source":"renal"},"linagliptin-metformin":{"confirm":true,"method":"egfr","scope":"Adult reference label · Indexed eGFR. Confirm the equation for this indication.","source":"labels"},"lorlatinib":{"confirm":false,"method":"crcl","scope":"Adult reference label · Dosage and administration.","source":"labels"},"meropenem-vaborbactam":{"confirm":false,"method":"manual","scope":"The reference regimen specifies MDRD. Verify that method before applying its thresholds.","source":"labels"},"metformin-sitagliptin":{"confirm":false,"method":"egfr","scope":"Indexed eGFR. The displayed CrCl bands use a different measure. Do not transfer this value.","source":"renal"},"metformin-vildagliptin":{"confirm":true,"method":"absolute","scope":"GFR in mL/min. Confirm use of absolute CKD-EPI before calculating.","source":"renal"},"methotrexate":{"confirm":false,"method":"crcl","scope":"US label clearance estimate only. Verify formulation and regimen independently.","source":"renal"},"mirabegron":{"confirm":false,"method":"manual","scope":"The reference regimen specifies MDRD. Verify that method before applying its thresholds.","source":"labels"},"naproxen":{"confirm":true,"method":"crcl","scope":"CrCl specified. Verify that the applicable protocol accepts Cockcroft–Gault.","source":"renal"},"nimesulide":{"confirm":true,"method":"crcl","scope":"CrCl specified. Verify that the applicable protocol accepts Cockcroft–Gault.","source":"renal"},"nirmatrelvir-ritonavir":{"confirm":true,"method":"egfr","scope":"The US Paxlovid table states eGFR in mL/min without specifying indexing. Use indexed eGFR here only if your protocol specifies it. Verify the regimen and interactions.","source":"labels"},"norfloxacin":{"confirm":true,"method":"adjusted","scope":"Indexed CrCl. Confirm the protocol accepts BSA-adjusted Cockcroft–Gault.","source":"renal"},"oxaliplatin":{"confirm":false,"method":"crcl","scope":"Adult reference label · Dosage and administration.","source":"labels"},"parecoxib":{"confirm":true,"method":"crcl","scope":"CrCl specified. Verify that the applicable protocol accepts Cockcroft–Gault.","source":"renal"},"pemetrexed":{"confirm":false,"method":"crcl","scope":"Adult reference label · Dosage and administration.","source":"labels"},"piperacillin-tazobactam":{"confirm":true,"method":"crcl","scope":"CrCl specified. Verify that the applicable protocol accepts Cockcroft–Gault.","source":"renal"},"spironolactone":{"confirm":false,"method":"egfr","scope":"Heart failure only.","source":"renal"},"sulfamethoxazole-trimethoprim":{"confirm":true,"method":"crcl","scope":"CrCl specified. Verify that the applicable protocol accepts Cockcroft–Gault.","source":"renal"},"sultamicillin":{"confirm":true,"method":"crcl","scope":"CrCl specified. Verify that the applicable protocol accepts Cockcroft–Gault.","source":"renal"},"teicoplanin":{"confirm":true,"method":"crcl","scope":"CrCl specified. Verify that the applicable protocol accepts Cockcroft–Gault.","source":"renal"},"tenofovir-disoproxil":{"confirm":true,"method":"crcl","scope":"Viread US label · Enter ideal (lean) weight. Calculation only. Kidney dosing guidance remains withheld.","source":"labels"},"tinzaparin":{"confirm":true,"method":"crcl","scope":"CrCl specified. Verify that the applicable protocol accepts Cockcroft–Gault.","source":"renal"},"tipiracil-trifluridine":{"confirm":false,"method":"crcl","scope":"Adult reference label · Dosage and administration.","source":"labels"},"tirofiban":{"confirm":false,"method":"crcl","scope":"Adult reference label · Use actual body weight.","source":"labels"},"tofacitinib":{"confirm":false,"method":"crcl","scope":"Adult reference label · Dosage and administration.","source":"labels"},"topotecan":{"confirm":false,"method":"manual","scope":"The label specifies ideal or lean weight. Verify the exact weight method for this product.","source":"labels"},"tramadol":{"confirm":true,"method":"crcl","scope":"CrCl specified. Verify that the applicable protocol accepts Cockcroft–Gault.","source":"renal"},"valacyclovir":{"confirm":true,"method":"crcl","scope":"CrCl specified. Verify that the applicable protocol accepts Cockcroft–Gault.","source":"renal"},"vildagliptin":{"confirm":true,"method":"crcl","scope":"CrCl specified. Verify that the applicable protocol accepts Cockcroft–Gault.","source":"renal"},"zoledronic-acid":{"confirm":false,"method":"crcl","scope":"Verify product and indication. For Reclast use actual body weight.","source":"renal"}},"tags":{"hf":["dapagliflozin","empagliflozin","sacubitril-valsartan","finerenone"],"ckd":["dapagliflozin","empagliflozin","finerenone"],"nvaf":["apixaban","rivaroxaban","dabigatran-etexilate"],"gout":["allopurinol","febuxostat"],"uti":["amoxicillin-clavulanic-acid","ampicillin","avibactam-ceftazidime","aztreonam","cefaclor","cefadroxil","cefazolin","cefepime","cefixime","cefotaxime","cefoxitin","cefpodoxime","ceftazidime","ceftolozane-tazobactam","ceftriaxone","cefuroxime","cilastatin-imipenem","ciprofloxacin","ertapenem","fosfomycin","levofloxacin","meropenem-vaborbactam","nitrofurantoin","sulfamethoxazole-trimethoprim"],"cystitis":["fosfomycin","ciprofloxacin","cefpodoxime"],"pyelo":["cefepime","levofloxacin","avibactam-ceftazidime","ceftolozane-tazobactam","meropenem-vaborbactam","ertapenem"],"complicated":["cefepime","levofloxacin","avibactam-ceftazidime","ceftolozane-tazobactam","meropenem-vaborbactam","ertapenem"],"uncomplicated":["fosfomycin","cefuroxime","cefpodoxime","ciprofloxacin","levofloxacin","cefixime"],"pneumonia":["cefepime","azithromycin","clarithromycin","levofloxacin","ceftaroline-fosamil","piperacillin-tazobactam","ertapenem"],"hypertension":["amlodipine","amlodipine-valsartan","losartan","lisinopril","valsartan","telmisartan","candesartan","hydrochlorothiazide","irbesartan","enalapril","nifedipine","ramipril"],"diabetes":["metformin","empagliflozin","dapagliflozin","sitagliptin","linagliptin","glimepiride","glipizide","canagliflozin","semaglutide"],"nsaid":["ibuprofen","naproxen","diclofenac","celecoxib","meloxicam","ketorolac","indomethacin","mefenamic-acid","piroxicam"],"gerd":["omeprazole","famotidine","esomeprazole"],"osteoporosis":["alendronic-acid","risedronate","denosumab"],"phosphorus":["sevelamer"],"ckdanemia":["epoetin-alfa","methoxy-polyethylene-glycol-epoetin-beta"],"ironckd":["iron-sucrose"],"shpt":["cinacalcet","paricalcitol","calcifediol"],"nephropathy":["losartan","irbesartan"],"renaledema":["furosemide","bumetanide"]},"reasons":{"gerd":{"omeprazole":"Oral · Delayed-release capsules · symptomatic GERD · age 2 years and older","famotidine":"Oral · Pepcid tablets · symptomatic nonerosive GERD · weight 40 kg or more","esomeprazole":"Oral · Nexium · short-term symptom treatment · adults and ages 12–17"},"osteoporosis":{"alendronic-acid":"Oral · Fosamax · check treatment versus prevention criteria","risedronate":"Oral · Risedronate sodium tablets · check treatment versus prevention criteria","denosumab":"Subcutaneous · Prolia only · check fracture risk criteria"},"phosphorus":{"sevelamer":"Oral · Renvela · CKD on dialysis · age 6 years and older"},"ckdanemia":{"epoetin-alfa":"Intravenous / Subcutaneous · Epogen · anemia due to CKD, with or without dialysis","methoxy-polyethylene-glycol-epoetin-beta":"Intravenous · Mircera · adults with CKD, with or without dialysis. Ages 3 months–17 years only for conversion after hemoglobin stabilization on another ESA."},"ironckd":{"iron-sucrose":"Intravenous · Venofer · iron deficiency anemia in CKD"},"shpt":{"cinacalcet":"Oral · Sensipar · adults with CKD on dialysis only","paricalcitol":"Intravenous · Zemplar injection · CKD on dialysis, age 5 years and older","calcifediol":"Oral · Rayaldee · adults with CKD stages 3–4 and serum total 25-hydroxyvitamin D below 30 ng/mL. Excludes CKD stage 5 and dialysis."},"nephropathy":{"losartan":"Oral · Cozaar · type 2 diabetes, history of hypertension, elevated serum creatinine and proteinuria","irbesartan":"Oral · Avapro · type 2 diabetes with hypertension, elevated serum creatinine and proteinuria"},"renaledema":{"furosemide":"Intramuscular / Intravenous · Furosemide injection · edema associated with renal disease","bumetanide":"Oral · Bumex · edema associated with renal disease, including nephrotic syndrome"}}};
 /* Exact supported clinical phrases only. Never relax an unrecognised modifier. */
 function dosisTopic(raw){
   const tags=window.dosisLookup.tags;
@@ -7,13 +7,22 @@ function dosisTopic(raw){
   const kidney=/\b(?:kidney|renal|ckd|dialysis|safe|safest)\b/.test(text);
   const anti=/\b(?:anti ?inflammator(?:y|ies)|nsaids?)\b/.test(text);
   const caution='No kidney safety ranking. NSAIDs can cause kidney injury. Review kidney function, route, dose and interactions before use.';
+  if(anti && kidney && !/^(?:(?:kidney|renal) safe |safe )?(?:anti ?inflammator(?:y|ies)|nsaids?)(?: (?:in |for )?(?:(?:kidney|renal)(?: safe)?|ckd|dialysis))?$/.test(text))
+    return {slugs:[],label:'Unmatched qualifiers',note:'The full request could not be matched. '+caution,warning:true};
   if(anti && kidney)return {slugs:tags.nsaid,label:'NSAID precautions',note:caution,warning:true};
   if(anti && /^(?:anti ?inflammator(?:y|ies)|nsaids?)$/.test(text))return {slugs:tags.nsaid,label:'NSAID class',note:caution};
   const infection='Label matches only. Check infection site, susceptibility, population and kidney dosing. Results are alphabetical.';
   for(const [key,pattern,label] of [
-    ['uti',/^(?:utis?|urinary tract infections?)$/,'Urinary tract infection'],
-    ['uncomplicated',/^uncomplicated (?:utis?|urinary tract infections?)$/,'Uncomplicated UTI'],
-    ['complicated',/^(?:cuti|complicated (?:utis?|urinary tract infections?))$/,'Complicated UTI'],
+    ['gerd',/^(?:gerd|gord|gastro(?:e|oe)sophageal reflux disease|acid reflux)$/,'Gastroesophageal reflux disease'],
+    ['osteoporosis',/^osteoporosis$/,'Osteoporosis'],
+    ['phosphorus',/^(?:phosphate binders?|phosphorus control|phosphate control|hyperphosphat(?:e|ae)mia)$/,'Phosphorus control · CKD on dialysis'],
+    ['hf',/^(?:heart failure|hf)$/,'Heart failure'],
+    ['ckd',/^(?:chronic kidney disease|ckd)$/,'Chronic kidney disease'],
+    ['nvaf',/^(?:nvaf|non ?valvular atrial fibrillation|atrial fibrillation|afib|af)$/,'Nonvalvular atrial fibrillation only'],
+    ['gout',/^(?:gout|chronic gout)$/,'Gout · chronic management'],
+    ['uti',/^(?:utis?|urinary (?:tract )?infections?)$/,'Urinary tract infection'],
+    ['uncomplicated',/^uncomplicated (?:utis?|urinary (?:tract )?infections?)$/,'Uncomplicated UTI'],
+    ['complicated',/^(?:cuti|complicated (?:utis?|urinary (?:tract )?infections?))$/,'Complicated UTI'],
     ['cystitis',/^(?:cystitis|bladder infection)$/,'Cystitis'],
     ['pyelo',/^(?:pyelo(?:nephritis)?|kidney infection)$/,'Pyelonephritis'],
     ['pneumonia',/^pneumonia$/,'Pneumonia'],
@@ -21,9 +30,9 @@ function dosisTopic(raw){
     ['diabetes',/^(?:type (?:2|ii) diabetes|t2dm|dm2)$/,'Type 2 diabetes']
   ]){
     if(!pattern.test(condition))continue;
-    const chronic=key==='hypertension'||key==='diabetes';
+    const chronic=['gerd','osteoporosis','phosphorus','hypertension','diabetes','hf','ckd','nvaf','gout'].includes(key);
     if(chronic && /\b(?:antibiotics?|antibacterials?|abx)\b/.test(text))return null;
-    return {slugs:tags[key],label,note:chronic?'Selected label indications. Check the product and population.':infection};
+    return {key,slugs:tags[key]||[],label,note:chronic?'Selected label indications. Check the product and population.':infection};
   }
   if(/\b(?:kidney|renal) safe\b|\bsafe (?:for|in) (?:ckd|kidney)/.test(text))
     return {slugs:[],label:'Kidney precautions',note:'Safety depends on the patient and regimen. Search a medicine name to review its kidney guidance.',warning:true};
@@ -31,18 +40,75 @@ function dosisTopic(raw){
 }
 
 // Parse only complete supported phrases. Keep unmatched qualifiers in the query.
+// Keep CKD inside an indication. Only a final, explicit setting can narrow it.
+function dosisRenalTopic(text){
+  const suffix=text.match(/ (?:on |in |with )?(hd|ha?emodialysis|pd|peritoneal dialysis|dialysis|crrt|pirrt|ckd(?: stage)? g?[1-5][ab]?)$/);
+  const base=suffix?text.slice(0,suffix.index):text;
+  const query=base.replace(/^(?:medicines?|drugs?|meds?|treatment) for /,'');
+  const setting=suffix?.[1]||'';
+  const mode=/^(?:hd|ha?emodialysis)$/.test(setting)?'hd':/^(?:pd|peritoneal dialysis)$/.test(setting)?'pd':setting;
+  const groups=[
+    ['ckdanemia',/^(?:ckd ana?emia|renal ana?emia|ana?emia (?:of|in|due to) (?:ckd|chronic kidney disease))$/,'Anemia due to CKD'],
+    ['ironckd',/^(?:iron[ -]deficiency ana?emia|ida) (?:in |with )?(?:ckd|chronic kidney disease)$/,'Iron deficiency anemia in CKD'],
+    ['shpt',/^(?:shpt|secondary (?:hyperparathyroidism|hpt))(?: (?:in |with )?(?:ckd|chronic kidney disease))?$/,'Secondary hyperparathyroidism in CKD'],
+    ['nephropathy',/^(?:diabetic nephropathy|diabetic kidney disease|dkd)$/,'Diabetic nephropathy · selected type 2 diabetes indications'],
+    ['renaledema',/^(?:renal o?edema|o?edema (?:in|due to|associated with) renal disease)$/,'Edema associated with renal disease']
+  ];
+  const hit=groups.find(([,pattern])=>pattern.test(query));
+  if(!hit)return null;
+  const [key,,label]=hit;
+  let matches=window.dosisLookup.tags[key]||[];
+  let note='Selected label matches. Check the exact product, population and restrictions.';
+  if(key==='shpt'&&!setting)note='These labels cover different populations. Check CKD stage and dialysis status for each product.';
+  const dialysis=['hd','pd','dialysis'].includes(mode);
+  const compatible=key==='shpt' && /^ckd(?: stage)? g?(?:3[ab]?|4)$/.test(mode);
+  if(setting){
+    if(compatible)matches=matches.filter(s=>s==='calcifediol');
+    else if(dialysis && key==='shpt')matches=matches.filter(s=>s!=='calcifediol');
+    else if(!dialysis || !['ckdanemia','ironckd'].includes(key)){
+      note='This combination of indication and kidney setting has no verified search mapping. Check the individual label.';
+      matches=[];
+    }
+    if(matches.length&&dialysis)note='Check the individual label. Dialysis status does not establish suitability for a specific modality.';
+  }
+  return {key,label,base,parts:setting?[setting]:[],chips:setting?[label,setting.toUpperCase()]:[label],
+    modalities:['hd','pd'].includes(mode)?[mode]:[],slugs:new Set(matches),renal:!!setting,
+    supportedSettings:['shpt','ckdanemia','ironckd'].includes(key)?['HD','PD']:[],note,warning:!matches.length};
+}
+
 function dosisIntent(raw,data){
   const text=raw.toLowerCase().replace(/[?]+$/,'').replace(/\s+/g,' ').trim();
   const exact=(d,q)=>[d.n].concat(d.y||[],d.b||[],d.u||[]).some(x=>String(x).toLowerCase()===q);
   if(!text)return null;
+  const specific=dosisRenalTopic(text);
+  if(specific&&!data.some(d=>exact(d,text)))return specific;
+  // A CKD indication is different from a kidney context attached to another term.
+  if(/^(?:(?:medicines?|drugs?|meds?|treatment) for )?(?:ckd|chronic kidney disease)$/.test(text))return null;
   const parts=[];
-  let base=text.replace(/\b(?:chronic kidney disease|ckd(?: (?:stage )?g?[1-5][ab]?)?|esrd|eskd|aki|hd|pd|crrt|ha?emodialysis|peritoneal dialysis|dialysis|egfr ?\d{1,3}(?:\.\d+)?|\d{1,3}(?:\.\d+)? ?kg|nephrotoxic)\b/g,m=>{
+  let base=text.replace(/\b(?:chronic kidney disease|ckd(?: (?:stage )?g?[1-5][ab]?)?|esrd|eskd|aki|hd|pd|crrt|pirrt|ha?emodialysis|peritoneal dialysis|continuous renal replacement therapy|dialysis|egfr ?\d{1,3}(?:\.\d+)?|\d{1,3}(?:\.\d+)? ?kg|nephrotoxic)\b/g,m=>{
     parts.push(m);return ' ';
   }).replace(/\s+/g,' ').trim();
   const risk=parts.includes('nephrotoxic');
+  function unsupported(note){
+    return {label:'Check search terms',chips:['Check search terms'],parts:[],modalities:[],
+      note,warning:true,slugs:new Set()};
+  }
+  const modes=parts.filter(x=>/^(?:hd|pd|crrt|pirrt|ha?emodialysis|peritoneal dialysis|continuous renal replacement therapy|dialysis)$/.test(x));
+  if(modes.length>1)
+    return unsupported('Search one dialysis setting at a time.');
+  if(parts.some(x=>/^ckd.*[1245][ab]$/.test(x))||parts.filter(x=>x.startsWith('ckd')).length>1)
+    return unsupported('Check the CKD stage and enter one stage at a time.');
+  if(parts.some(x=>x.endsWith('kg')&&parseFloat(x)<=0))
+    return unsupported('Enter a positive weight. Search does not calculate a dose.');
+  if(parts.length && /\b(?:safe|safest)\b/.test(text) && !/\b(?:anti ?inflammator(?:y|ies)|nsaids?)\b/.test(text.replace(/-/g,' ')))
+    return unsupported('Search cannot establish kidney safety. Look up the medicine and review its individual precautions.');
   const renal=parts.some(x=>!x.endsWith('kg'));
   if(renal)base=base.replace(/^(?:what can i give for |safe |safest |for |in |on )/,'').replace(/ (?:for|in|on|with)$/,'');
   const groups=[
+    [/^(?:sglt[ -]?2(?:i| inhibitors?)?|gliflozins?)$/,'SGLT2 inhibitors',/\b(?:sglt[ -]?2|sodium[ -]glucose (?:co[ -]?)?transporter[ -]?2)\b/i],
+    [/^(?:acei|ace inhibitors?)$/,'ACE inhibitors',/\b(?:ace inhibitors?|angiotensin[ -]converting[ -]enzyme (?:\(ace\) )?inhibitors?)\b/i],
+    [/^(?:arbs?|angiotensin (?:ii |2 )?receptor blockers?)$/,'Angiotensin receptor blockers',/\b(?:arbs?|angiotensin[ -](?:ii|2)[ -]receptor[ -](?:blockers?|antagonists?))\b/i],
+    [/^dpp[ -]?4(?:i| inhibitors?)?$/,'DPP-4 inhibitors',/\b(?:dpp[ -]?4|dipeptidyl peptidase[ -]?4)\b/i],
     [/^(?:analgesics?|pain ?killers?|pain(?: relief| medications?| meds?)?|gamot sa sakit)$/,'Analgesics',/\b(?:analgesics?|nsaids?|non[- ]?steroidal anti[- ]?inflammatory)\b/i],
     [/^(?:antibiotics?|antibacterials?|abx)$/,'Antibiotics',/\b(?:anti[- ]?bacterials?)\b/i],
     [/^(?:antipyretics?|pampababa ng lagnat)$/,'Antipyretics',/\bantipyretics?\b/i],
@@ -52,10 +118,15 @@ function dosisIntent(raw,data){
   if(!group&&!parts.length)return null;
   if(data.some(d=>exact(d,text)))return null;
   const topic=!group&&dosisTopic(base);
+  if(topic?.key==='phosphorus' && parts.some(x=>!['hd','pd','dialysis','hemodialysis','haemodialysis','peritoneal dialysis'].includes(x)))
+    return unsupported('The indexed phosphorus indication requires dialysis. This setting has no verified search mapping.');
   let label,rows,note='';
   if(group){
     label=group[1];
-    rows=data.filter(d=>[d.c].concat(d.cl||[]).some(c=>group[2].test(c)));
+    rows=data.filter(d=>(d.cl?.length?d.cl:[d.c]).some(c=>group[2].test(c)));
+    note='Indexed class matches. Verify all ingredients.';
+    if(label==='Analgesics' && rows.some(d=>window.dosisLookup.tags.nsaid?.includes(d.s)))
+      note='Includes NSAIDs, which can cause kidney injury. Check the individual product and kidney guidance.';
   }else if(topic&&topic.slugs.length){
     label=topic.label;note=topic.note;
     rows=data.filter(d=>topic.slugs.includes(d.s));
@@ -66,11 +137,46 @@ function dosisIntent(raw,data){
     label=base;
   }
   if(risk)rows=rows.filter(d=>d.nx);
-  const names={hd:'Hemodialysis',pd:'Peritoneal dialysis',nephrotoxic:'Kidney injury risk'};
+  const names={pirrt:'PIRRT',hd:'Hemodialysis',pd:'Peritoneal dialysis',nephrotoxic:'Kidney injury risk'};
   const chips=[label,...parts.map(x=>names[x]||x.toUpperCase().replace('EGFR','eGFR').replace('KG','kg'))];
-  if(parts.length)note+=' No safety ranking or dose calculation. Check the monograph for patient-specific guidance.';
-  if(renal&&group)note+=' Single ingredients first, then combinations. Kidney dosing indicates available guidance only.';
-  return {label,slugs:new Set(rows.map(d=>d.s)),note:note.trim()||'Matches by drug class.',chips,base,renal,parts,group};
+  if(parts.length)note+=' No safety ranking or dose calculation.';
+  if(parts.some(x=>/^egfr|kg$|^ckd/.test(x)))note+=' Weight, eGFR and CKD stage do not filter these results.';
+  if(renal&&group)note+=' Kidney dosing indicates available guidance only.';
+  const settings={hd:'hd',hemodialysis:'hd',haemodialysis:'hd',pd:'pd','peritoneal dialysis':'pd',crrt:'crrt','continuous renal replacement therapy':'crrt',pirrt:'pirrt'};
+  const modalities=[...new Set(parts.map(x=>settings[x]).filter(Boolean))];
+  return {key:topic?.key,modalities,label,slugs:new Set(rows.map(d=>d.s)),note:note.trim()||'Matches by drug class.',chips,base,renal,parts,group};
+}
+
+// Only surface statuses already present in the medication review data.
+function dosisSettingText(record,setting){
+  const title=setting.toUpperCase()+' · ';
+  if(record?.pendingReview)return title+'Review pending';
+  const k=record?.kidney;
+  if(!k)return title+'No reviewed guidance';
+  const level=k.levels?.[setting];
+  const labels={avoid:'Avoid',adjust:'Adjust / caution',none:'No change',nodata:'NO DATA'};
+  const status=k.noData?.includes(setting)?'NO DATA':Object.hasOwn(labels,level)?labels[level]:'Status unverified';
+  return title+status+(record.scopeNote?' · '+record.scopeNote:'');
+}
+
+// Offer complete queries only. Never drop trailing qualifiers or auto-select.
+function dosisSuggestions(raw,topic){
+  const q=raw.trim().toLowerCase().replace(/\s+/g,' ');
+  if(q.length<3 || topic?.warning || topic?.parts?.length)return [];
+  if(/^(antibiotics?|abx)( for)?$/.test(q))
+    return ['Antibiotics for UTI','Antibiotics for pneumonia','Antibiotics for pyelonephritis'];
+  if(topic?.key==='uti' && !topic.parts?.length)
+    return ['Uncomplicated UTI','Complicated UTI'];
+  if(q==='ckd')return ['CKD anemia','Iron deficiency anemia in CKD'];
+  if(topic)return [];
+  const choices=['Anemia of CKD','Iron deficiency anemia in CKD','Secondary hyperparathyroidism',
+    'Diabetic nephropathy','Renal edema','Renal anemia','CKD anemia','Antibiotics for UTI','Antibiotics for pneumonia','Antibiotics for pyelonephritis',
+    'Urinary tract infection','Uncomplicated UTI','Complicated UTI','Cystitis','Bladder infection',
+    'Heart failure','High blood pressure','Hypertension','Atrial fibrillation','Type 2 diabetes',
+    'Chronic kidney disease','Gout','Osteoporosis','Acid reflux','Gastroesophageal reflux disease',
+    'GERD','Phosphate binders','Phosphorus control','Hyperphosphatemia',
+    'ACE inhibitors','Angiotensin receptor blockers','SGLT2 inhibitors','DPP-4 inhibitors'];
+  return choices.filter(x=>x.toLowerCase().startsWith(q)&&x.toLowerCase()!==q).slice(0,3);
 }
 
 /* Generated by generate_drug_pages.py — do not edit. */
@@ -357,8 +463,44 @@ var catalogueKey=ddSearchKey();
     sq.dispatchEvent(new Event('input',{bubbles:true}));
     sq.focus();
   });
+  info.addEventListener('keydown',function(event){
+    var group=event.target.closest('.dd-suggest');
+    if(!group)return;
+    var buttons=Array.from(group.querySelectorAll('button'));
+    var i=buttons.indexOf(event.target);
+    if(event.key==='Escape'||(event.key==='Tab'&&event.shiftKey&&i===0&&group.matches(':only-child'))){
+      event.preventDefault();event.stopPropagation();sq.focus();return;
+    }
+    if(event.key==='ArrowRight'||event.key==='ArrowLeft'){
+      event.preventDefault();
+      buttons[(i+(event.key==='ArrowRight'?1:-1)+buttons.length)%buttons.length].focus();
+    }
+  });
+  var lookupReview=null, lookupLoading=false, lookupFailed=false;
+  function loadLookupReview(){
+    if(lookupReview||lookupLoading||lookupFailed)return;
+    lookupLoading=true;
+    getJSON('/drugs/medication-review.json').then(function(payload){
+      if(!payload.records||!Object.keys(payload.records).length)throw Error('Missing review data');
+      lookupReview=payload.records;
+    }).catch(function(){lookupFailed=true;}).finally(function(){
+      lookupLoading=false;
+      if(view==='generic'&&res.querySelector('[data-setting]'))run();
+    });
+  }
+  info.addEventListener('click',function(e){
+    if(e.target.closest('[data-retry-lookup]')){lookupFailed=false;run();}
+  });
   function clearExternal(){document.getElementById('dc-external')?.remove();}
-  sq.addEventListener('input',clearExternal);
+  sq.addEventListener('input',function(){
+    clearExternal();
+    // Do not let an old topic button replace a newer query during debounce.
+    if(info.querySelector('.dd-topic')){
+      info.replaceChildren();
+      res.replaceChildren();
+      sq.removeAttribute('aria-activedescendant');
+    }
+  });
   window.addEventListener('pagehide',clearExternal);
   function run(){
     clearExternal();
@@ -371,6 +513,8 @@ var catalogueKey=ddSearchKey();
       if(sq.value.trim()!==raw||view!=='generic')return;
       var intent=dosisIntent(raw,data);
       var topic=intent||dosisTopic(raw),out=[];
+      var settings=intent?intent.modalities:[];
+      if(settings.length)loadLookupReview();
       if(intent){
         out=data.filter(function(d){return !d.mh&&pass(d)&&intent.slugs.has(d.s);})
           .map(function(d){
@@ -389,6 +533,15 @@ var catalogueKey=ddSearchKey();
       var shown=out.slice(0,200), tl=raw.toLowerCase();
       res.innerHTML=shown.map(function(o,i){var d=o.d;if(!validSlug(d.s))return '';
         var why=(o.lab&&o.lab!=='generic')?'<span class="dd-why">'+escH(o.lab)+': '+hl(o.val,tl)+'</span>':'';
+        var reason=topic&&window.dosisLookup.reasons[topic.key]?.[d.s];
+        if(reason)why+='<span class="dd-why dd-scope">'+escH(reason)+'</span>';
+        if(settings.length){
+          var statuses=settings.map(function(setting){
+            return lookupReview?dosisSettingText(lookupReview[d.s],setting):
+              setting.toUpperCase()+(lookupFailed?' · Data unavailable':' · Loading…');
+          });
+          why+='<span class="dd-why" data-setting><strong>'+escH(statuses.join(' / '))+'</strong></span>';
+        }
         if(d.sup){why=(o.lab&&o.lab!=='supplement')?'<span class="dd-why">'+escH(o.lab)+': '+hl(o.val,tl)+'</span>':'';
           return '<li role="option" id="dd-opt-'+i+'" aria-selected="false"><a href="supplements/'+(d.p?encodeURIComponent(d.s)+'.html':'view.html?b='+encodeURIComponent(d.s))+'">'+(o.lab==='supplement'?hl(d.n,tl):escH(d.n))+'</a>'+why+
           '<span class="dd-sub">'+escH((d.i||[]).length?(d.i||[]).slice(0,4).join(' · '):(d.u||''))+'</span><span class="dd-tags">'+chips(d)+'</span></li>';}
@@ -396,14 +549,18 @@ var catalogueKey=ddSearchKey();
           coBrands(d,o,d.m)+'<span class="dd-sub">Registered under a variant spelling of '+escH(d.mn)+'; opens the main monograph</span></li>';
         return '<li role="option" id="dd-opt-'+i+'" aria-selected="false"><a href="'+encodeURIComponent(d.s)+'.html">'+(o.lab==='generic'?hl(d.n,tl):escH(d.n))+'</a>'+why+coBrands(d,o,d.s)+
           '<span class="dd-sub">'+escH(d.c||'')+(validSlug(d.m)?' · Did you mean <a href="'+encodeURIComponent(d.m)+'.html">'+escH(d.mn)+'</a>?':'')+'</span><span class="dd-tags">'+chips(d)+'</span></li>';}).join('');
-      // A single-link result is itself the option. Keep its supporting detail
+      // Each destination gets a distinct keyboard option. Keep supporting detail
       // associated without nesting an interactive link inside an option.
       res.querySelectorAll('li[role=option]').forEach(function(row){
         var link=row.querySelector('a');
-        if(!link||row.querySelectorAll('a').length!==1)return;
+        if(!link)return;
         var id=row.id, descriptions=[];
         row.removeAttribute('id');row.removeAttribute('aria-selected');row.setAttribute('role','presentation');
-        link.id=id;link.setAttribute('role','option');link.setAttribute('aria-selected','false');
+        row.querySelectorAll('a').forEach(function(a,n){
+          a.id=n?id+'-alt-'+n:id;
+          a.setAttribute('role','option');
+          a.setAttribute('aria-selected','false');
+        });
         row.querySelectorAll('.dd-why,.dd-sub,.dd-tags').forEach(function(span,j){
           span.id=id+'-info-'+j;descriptions.push(span.id);
         });
@@ -420,15 +577,38 @@ var catalogueKey=ddSearchKey();
             controls+='<button type="button" data-query="'+escH(revised.trim())+'" aria-label="Remove '+escH(label)+'">'+escH(label)+' ×</button> ';
           });
         }
-        if(intent&&intent.renal)controls+='<button type="button" data-kidney aria-pressed="'+F.k.checked+'">'+(F.k.checked?'Show all dosing statuses':'Has kidney dosing')+'</button> ';
-        info.innerHTML='<span class="dd-topic">'+controls+escH(topic.note)+'</span> '+(out.length>200?'Showing the first 200 of ':'')+out.length+' matches';
+        if(!intent)controls+='<strong>'+escH(topic.label)+'</strong> ';
+        if(settings.length&&lookupFailed)controls+='<button type="button" data-retry-lookup>Retry kidney data</button> ';
+        if(!settings.length&&!topic.warning&&topic.label!=='Chronic kidney disease'&&topic.label!=='NSAID class'&&(!intent||!intent.renal)){
+          (topic.supportedSettings||(topic.key==='phosphorus'?['HD','PD']:['HD','PD','CRRT'])).forEach(function(m){
+            controls+='<button type="button" data-query="'+escH(raw.replace(/[?]+$/,'')+' '+m)+'" aria-label="Show '+m+' status">'+m+'</button> ';
+          });
+        }
+        if(!topic.warning)controls+='<button type="button" data-kidney aria-pressed="'+F.k.checked+'">'+(F.k.checked?'Show all dosing statuses':'Has kidney dosing')+'</button> ';
+        info.innerHTML='<span class="dd-topic">'+controls+'<br>'+escH(topic.note)+'</span> '+(out.length>200?'Showing the first 200 of ':'')+out.length+(out.length===1?' match':' matches');
         if(!out.length&&filtersOn())info.append(' Try clearing the filters.');
+      }else if(/^arb$/i.test(raw)){
+        info.innerHTML='<span class="dd-topic">Looking for the class? <button type="button" data-query="ARBs">Angiotensin receptor blockers</button></span>';
       }else if(!out.length&&window.DosisClearance?.external(raw)){
         info.textContent='';
         info.after(DosisClearance.externalPanel(DosisClearance.external(raw)));
+      }else if(!out.length&&/^ckd (?:stage )?g?[1-5][ab]?$/i.test(raw)){
+        info.innerHTML='<span class="dd-topic">Include a medicine or drug class with '+escH(raw)+'. The stage alone cannot determine suitability.</span>';
       }else if(!out.length&&raw){
-        info.innerHTML='<span class="dd-topic">No matches. '+(filtersOn()?'Try clearing filters or ':'Try ')+
-          '<button type="button" data-query="analgesics ckd">Analgesics CKD</button> or <button type="button" data-query="antibiotics hd">Antibiotics HD</button>. Search by generic or brand for a specific product.</span>';
+        info.innerHTML='<span class="dd-topic">'+(filtersOn()?'No matches with these filters.':'No match for the full query. Check the spelling or search by medicine name.')+'</span>';
+      }
+      var suggestions=dosisSuggestions(raw,topic);
+      if(suggestions.length&&!filtersOn()&&!out.some(function(o){
+        return [o.d.n,o.lab==='reg. no.'?o.val:''].concat(o.d.b||[]).some(function(v){return v&&v.toLowerCase()===raw.toLowerCase();});
+      })){
+        var options=document.createElement('span');
+        options.className='dd-topic dd-suggest';
+        options.setAttribute('role','group');
+        options.setAttribute('aria-label','Suggested searches');
+        options.innerHTML='<strong>'+(topic?'Refine search':'Suggested searches')+'</strong>'+
+          suggestions.map(function(q){return '<button type="button" data-query="'+escH(q)+'">'+escH(q)+'</button>';}).join(' ');
+        if(!topic&&!out.length)info.replaceChildren(options);
+        else info.append(options);
       }
     });
   }
@@ -528,6 +708,9 @@ var catalogueKey=ddSearchKey();
   sq.addEventListener('input',function(){active=-1;sq.removeAttribute('aria-activedescendant');clearTimeout(timer);timer=setTimeout(run,65);});
   sq.addEventListener('focus',load,{once:true});
   sq.addEventListener('keydown',function(e){
+    if(e.key==='Tab'&&!e.shiftKey&&info.querySelector('.dd-suggest:only-child button')){
+      e.preventDefault();info.querySelector('.dd-suggest button').focus();return;
+    }
     if(e.key==='ArrowDown'){e.preventDefault();setActive(active+1);}
     else if(e.key==='ArrowUp'){e.preventDefault();setActive(active-1);}
     else if(e.key==='Enter'&&active>=0){var o=res.querySelectorAll('[role=option]')[active];if(o){e.preventDefault();(o.matches('a')?o:o.querySelector('a')).click();}}
