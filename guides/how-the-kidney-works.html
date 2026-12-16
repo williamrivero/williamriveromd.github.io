@@ -443,7 +443,7 @@ const on={acei:false,sglt:false,nsaid:false,dehyd:false};
 function target(){
  const a=1+(on.dehyd&&!on.nsaid?.1:0)-(on.nsaid?.22:0)-(on.sglt?.15:0);
  const e=1+(on.acei?.22:0)-(on.dehyd&&!on.acei?.15:0);
- const P0=on.dehyd?.8:1,p=P0*2*a*a/(a*a+e*e),q=P0*2/(1/(a*a)+1/(e*e)),f=Math.max(.05,Math.min(1.2,(p-.3)/.7));
+ const P0=on.dehyd?.8:1,p=P0*2*a*a/(a*a+e*e),q=P0*2/(1/(a*a)+1/(e*e)),f=Math.max(.05,Math.min(1.2,1-(1-p)*.75));
  const risk=[on.acei,on.nsaid,on.dehyd].filter(Boolean).length>=2;
  let dip=0,sl=4;
  if(risk){dip=15;sl=4.6}else if(on.acei&&on.sglt){dip=5;sl=1.6}else if(on.sglt){dip=3;sl=2.1}else if(on.acei){dip=3;sl=2.9}
@@ -468,7 +468,7 @@ function drawStatic(){
  const lw=8*(.82+.18*cur.p);loopEls.forEach((e,i)=>e.setAttribute("stroke-width",(i%2?lw:lw+3).toFixed(1)));
  bsGlow.setAttribute("opacity",(.08+.22*cur.f).toFixed(2));
  tgf.setAttribute("opacity",cur.tg.toFixed(2));
- const lv=v=>v>1.05?"Higher":v>=.95?"Normal":v>=.84?"Slightly lower":v>=.7?"Lower":"Much lower";
+ const lv=v=>v>1.05?"Higher":v>=.95?"Normal":v>=.84?"Slightly lower":v>=.62?"Lower":"Much lower";
  [["p",cur.p],["q",cur.q],["f",cur.f]].forEach(([k,v])=>{document.getElementById("m-"+k).style.width=Math.min(100,60*v).toFixed(1)+"%";document.getElementById("l-"+k).textContent=lv(v)});
  drawCourse()}
 let last=0,tick=0,dash=0;
