@@ -106,7 +106,7 @@ MODULE = {'image_alt': 'A Filipino medical intern lays out an elderly farmer&rsq
                'the first day of severe AKI the true GFR may be close to zero while the equation still says 25. Kinetic eGFR (Module 2) helps; '
                'urine output and drug levels help more. As the kidney recovers, the opposite happens and doses that were right on day 3 become too low '
                'by day 7.</p>\n'
-               '<p><strong>Philippine practice.</strong> The site&rsquo;s Drug Index (<a href="../drugs/">Dosis</a>) shows the kidney dosing bands from '
+               '<p><strong>Philippine practice.</strong> The site&rsquo;s Drug Reference (<a href="../drugs/">Dosis</a>) shows the kidney dosing bands from '
                'United States labels in the measure the label uses, so a band written in creatinine clearance stays in creatinine clearance. Cystatin C '
                'is unavailable or costly in many provinces; when you cannot measure it, write which estimate you used and why.</p>\n'
                '{{key:Name the estimate next to every kidney-adjusted dose: eGFR, nonindexed eGFR or creatinine clearance. In AKI, write that no '

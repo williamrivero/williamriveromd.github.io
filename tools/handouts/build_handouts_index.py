@@ -610,7 +610,7 @@ def landing(rows) -> str:
 <p>Everything happens in your browser: the PDF and your notes are not uploaded, and nothing leaves your device. Nothing is kept unless you tick the option to keep a draft.</p></div>
 <div class="ho-box"><h3>From the handout to the guide</h3><ul>
 <li>The QR code on each handout opens its guide. Guides with a <b>Clinicians</b> tab carry the evidence, the references and the clinician summary.</li>
-<li>Check doses and kidney adjustments in the <a href="/drugs/">Drug Index</a>, combinations in the <a href="/drugs/interactions">Interaction checker</a>, and build a dosing timetable with the <a href="/drugs/med-scheduler">Med Scheduler</a>.</li>
+<li>Check doses and kidney adjustments in the <a href="/drugs/">Drug Reference</a>, combinations in the <a href="/drugs/interactions">Interaction checker</a>, and build a dosing timetable with the <a href="/drugs/med-scheduler">Med Scheduler</a>.</li>
 <li>Work out the numbers with the <a href="/guides/calculators">Calculators</a> (eGFR, fluid gains, potassium and phosphorus loads and more).</li></ul></div>
 </div></section>"""
 

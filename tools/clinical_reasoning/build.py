@@ -40,7 +40,7 @@ LINKS = {
 'urine':('/guides/unlocking-urine-electrolytes-clinician','Unlocking urine electrolytes'),
 'financial':('/guides/ckd-financial-stress','CKD and financial stress'),
 'finder':('/kidney-care/','Kidney Care Finder'),
-'drugs':('/drugs/','Drug Index'),
+'drugs':('/drugs/','Drug Reference'),
 'dialysis':('/guides/when-should-dialysis-start','When should dialysis start?'),
 'kfre':('/guides/calc-kfre','Kidney Failure Risk Equation'),
 'access':('/guides/hemodialysis-access-lifeline','Hemodialysis access: a lifeline that lasts')}

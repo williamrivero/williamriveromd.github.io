@@ -1,4 +1,4 @@
-"""SC/PWD discount calculator (Drug Index tool page): medicines and, since Dec 2 2026, medical services. Rules, sources, page body.
+"""SC/PWD discount calculator (Drug Reference tool page): medicines and, since Dec 2 2026, medical services. Rules, sources, page body.
 
 Services (research: jc-work/scpwd-services-research.md): doctors' and dentists' fees (VAT only if the professional is
 VAT-registered), laboratory/diagnostic tests, hemodialysis and hospital services (VAT-exempt, NIRC 109(1)(G)); hospital
@@ -580,7 +580,7 @@ def body() -> str:
 <div id="sc-medbox">
 <label class="sc-lab" for="sc-item">What is the item?</label>
 <select class="sc-in" id="sc-item" aria-describedby="sc-item-h">{items}</select>
-<span class="sc-hint" id="sc-item-h">Check the box: medicines carry an FDA registration number starting with DR or BR; food supplements carry an FR number and the line "No approved therapeutic claims." You can also search the product in the <a href="/drugs/">Drug Index</a> or the <a href="/drugs/supplements/">food supplements list</a>.</span>
+<span class="sc-hint" id="sc-item-h">Check the box: medicines carry an FDA registration number starting with DR or BR; food supplements carry an FR number and the line "No approved therapeutic claims." You can also search the product in the <a href="/drugs/">Drug Reference</a> or the <a href="/drugs/supplements/">food supplements list</a>.</span>
 <fieldset style="margin-top:16px"><legend>Does the store charge VAT?</legend><div class="sc-opts">
 {_opt("sv", "yes", "VAT-registered store", "Most drugstore chains; the receipt says VAT Reg. TIN", True)}{_opt("sv", "no", "Not VAT-registered", "Receipt says Non-VAT")}
 </div></fieldset>

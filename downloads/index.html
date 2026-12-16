@@ -30,7 +30,7 @@ var m=s.getItem('wgmr-theme-mode');if(['auto','light','dim','dark','epaper'].ind
 var t=m;if(m==='auto'){var h=new Date().getHours();t=matchMedia('(prefers-color-scheme: dark)').matches?'dark':(h>=6&&h<18?'light':(h>=18&&h<22?'dim':'dark'));}
 d.setAttribute('data-theme-mode',m);s.setItem('wgmr-dark',t==='dim'||t==='dark'?'1':'0');
 if(t==='dim'||t==='dark')d.setAttribute('data-theme','dark');
-d.setAttribute('data-dimg','inz014u iljybm4 io1kb2r id27h3z iv5cxiw jwvn5j4 j6z7rhe joa4zqd jlcuduy');if(t==='dim'){d.setAttribute('data-shade','dim');if(document.readyState==='loading'){document.write('<link id="rc-dim-css" rel="stylesheet" href="'+C+'">');}else{var l=document.createElement('link');l.id='rc-dim-css';l.rel='stylesheet';l.href=C;document.head.appendChild(l);}}
+d.setAttribute('data-dimg','inz014u iljybm4 io1kb2r id27h3z ihtd981 jwvn5j4 j6z7rhe joa4zqd jlcuduy');if(t==='dim'){d.setAttribute('data-shade','dim');if(document.readyState==='loading'){document.write('<link id="rc-dim-css" rel="stylesheet" href="'+C+'">');}else{var l=document.createElement('link');l.id='rc-dim-css';l.rel='stylesheet';l.href=C;document.head.appendChild(l);}}
 if(t==='epaper'){d.setAttribute('data-shade','epaper');if(document.readyState==='loading'){document.write('<link id="rc-epaper-css" rel="stylesheet" href="'+P+'">');}else{var q=document.createElement('link');q.id='rc-epaper-css';q.rel='stylesheet';q.href=P;document.head.appendChild(q);}}
 }catch(e){}})();</script>
 <script src="/assets/theme.897237e59c.js" defer></script>
@@ -298,7 +298,7 @@ html body .hl-scenarios.ho-sec .hl-eyebrow{font-size:11px!important;line-height:
 <body>
 <header class="site-header">
   <a href="https://renalcarematters.com" class="brand">EXPLORE</a>
-  <nav class="header-nav"><a href="/academy/">ACADEMY</a><a href="/guides/kidney-physiology">PHYSIOLOGY</a><a href="/atlas/">ATLAS</a><a href="/guides/">GUIDES</a><a href="/drugs/">DRUGS</a><a href="/guides/calculators">CALCULATORS</a><a href="/about">ABOUT</a></nav><script src="/assets/site-nav.7a7cd433d4.js"></script>
+  <nav class="header-nav"><a href="/academy/">ACADEMY</a><a href="/guides/kidney-physiology">PHYSIOLOGY</a><a href="/atlas/">ATLAS</a><a href="/guides/">GUIDES</a><a href="/drugs/">DRUGS</a><a href="/guides/calculators">CALCULATORS</a><a href="/about">ABOUT</a></nav><script src="/assets/site-nav.5f666d6834.js"></script>
 </header>
 <section class="w-hero ho-anim">
   <div class="hx-wash" aria-hidden="true"></div><div id="handout-landing" class="hl">
@@ -337,7 +337,7 @@ html[data-theme~="dark"] .xpl-t{color:var(--xpl-ac-d);}
 @media print{.xpl{display:none!important;}}
 #vid-lb{display:none;position:fixed;inset:0;z-index:100050;background:rgba(0,0,0,.93);flex-direction:column;align-items:center;justify-content:center;padding:20px 16px 16px;box-sizing:border-box;cursor:pointer;opacity:0;transition:opacity .22s ease;}
 #vid-lb.open{display:flex;} #vid-lb.shown{opacity:1;}
-#vid-lb .vlb-body{width:min(95vw,1280px,calc((100vh - 190px) * 16 / 9));cursor:default;transform-origin:0 0;}
+#vid-lb .vlb-body{width:min(95vw,1280px,calc((100svh - 190px) * 16 / 9));cursor:default;transform-origin:0 0;}
 #vid-lb video{display:block;width:100%;height:auto;aspect-ratio:16/9;background:#000;border-radius:8px;box-shadow:0 8px 48px rgba(0,0,0,.7);}
 #vid-lb .vlb-cap{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-top:0;padding:12px 16px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.13);border-top:none;border-radius:0 0 8px 8px;}
 #vid-lb .vlb-t{flex:1 1 200px;color:rgba(255,255,255,.92);font:700 15px/1.3 Inter,system-ui,sans-serif;}
@@ -347,7 +347,7 @@ html[data-theme~="dark"] .xpl-t{color:var(--xpl-ac-d);}
 #vid-lb .vlb-close:hover{background:rgba(255,255,255,.28);}
 #vid-lb .vlb-hint{margin:14px 0 0;color:rgba(255,255,255,.4);font:500 11px Inter,system-ui,sans-serif;text-align:center;letter-spacing:.02em;pointer-events:none;}
 @media (max-width:600px){#vid-lb{padding:64px 0 12px;justify-content:center;}#vid-lb .vlb-body{width:100vw;}#vid-lb video{border-radius:0;}#vid-lb .vlb-cap{border-radius:0;border-left:0;border-right:0;}}
-@media (max-height:500px) and (orientation:landscape){#vid-lb{padding:0;}#vid-lb .vlb-body{width:min(100vw,calc(100vh * 16 / 9));}#vid-lb video{border-radius:0;max-height:100svh;}#vid-lb .vlb-cap,#vid-lb .vlb-hint{display:none;}#vid-lb .vlb-close{top:8px;right:8px;}}
+@media (max-height:500px) and (orientation:landscape){#vid-lb{padding:0;}#vid-lb .vlb-body{width:min(100vw,calc(100svh * 16 / 9));}#vid-lb video{border-radius:0;max-height:100svh;}#vid-lb .vlb-cap,#vid-lb .vlb-hint{display:none;}#vid-lb .vlb-close{top:8px;right:8px;}}
 @media (prefers-reduced-motion:reduce){#vid-lb{transition:none;}.xpl-thumb img,.xpl-play{transition:none;}}
 @media print{#vid-lb{display:none!important;}}
 html.vlb-lock,html.vlb-lock body{overflow:hidden!important;}
@@ -467,7 +467,7 @@ if(st.cat||st.for||st.fill||st.lang||st.q){addEventListener('load',function(){if
 <p>Everything happens in your browser: the PDF and your notes are not uploaded, and nothing leaves your device. Nothing is kept unless you tick the option to keep a draft.</p></div>
 <div class="ho-box"><h3>From the handout to the guide</h3><ul>
 <li>The QR code on each handout opens its guide. Guides with a <b>Clinicians</b> tab carry the evidence, the references and the clinician summary.</li>
-<li>Check doses and kidney adjustments in the <a href="/drugs/">Drug Index</a>, combinations in the <a href="/drugs/interactions">Interaction checker</a>, and build a dosing timetable with the <a href="/drugs/med-scheduler">Med Scheduler</a>.</li>
+<li>Check doses and kidney adjustments in the <a href="/drugs/">Drug Reference</a>, combinations in the <a href="/drugs/interactions">Interaction checker</a>, and build a dosing timetable with the <a href="/drugs/med-scheduler">Med Scheduler</a>.</li>
 <li>Work out the numbers with the <a href="/guides/calculators">Calculators</a> (eGFR, fluid gains, potassium and phosphorus loads and more).</li></ul></div>
 </div></section>
 <section class="ho-sec" id="made" aria-labelledby="made-h"><h2 id="made-h">How these handouts are made</h2>

@@ -12,7 +12,7 @@
  *   References  ← cloned from the References accordion (.ref-section .ref-acc)
  *   Glossary    ← cloned from the Glossary accordion (.glossary-section)
  *   Share       ← rendered by share-buttons.js (window.rcmShare.renderGrid)
- *   On this page ← Drug Index pages only (Dec 2 2026): the page's own section list (nav.dd-toc),
+ *   On this page ← Drug Reference pages only (Dec 2 2026): the page's own section list (nav.dd-toc),
  *                 rebuilt on open; the current section is highlighted, a tap closes the drawer and jumps.
  *                 While the rail is on, the left .dd-toc column is hidden (drugdb.css does it pre-paint).
  *
@@ -165,9 +165,9 @@
 
   function init() {
     if (document.querySelector('.rcm-rail')) return;
-    if (document.documentElement.classList.contains('drug-v2')) return; // Drug Index redesign preview builds its own section rail
+    if (document.documentElement.classList.contains('drug-v2')) return; // Drug Reference redesign preview builds its own section rail
 
-    // Drug Index pages: their own "On this page" section list.
+    // Drug Reference pages: their own "On this page" section list.
     var tocNav = document.querySelector('nav.dd-toc');
     if (tocNav && !tocNav.querySelector('a[href^="#"]')) tocNav = null;
 

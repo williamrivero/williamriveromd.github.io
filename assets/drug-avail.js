@@ -41,7 +41,7 @@
       pnf: 'Listed in the Philippine National Formulary',
       price: 'Government reference price (DOH Drug Price Reference Index): ', priceNote: 'Not a pharmacy price.',
       stock: 'Registration does not mean it is in stock at every pharmacy; ask your pharmacist.',
-      index: 'See in the Drug Index', ix: 'Check interactions', verify: 'Check the FDA verification portal',
+      index: 'See in the Drug Reference', ix: 'Check interactions', verify: 'Check the FDA verification portal',
       asof: function (d) { return 'FDA Philippines data as of ' + d + '.'; }, close: 'Close', load: 'Loading…',
       fail: 'The details could not be loaded. Check your connection and try again.'
     },
@@ -60,7 +60,7 @@
       pnf: 'Kasama sa Philippine National Formulary',
       price: 'Presyong sanggunian ng gobyerno (DOH Drug Price Reference Index): ', priceNote: 'Hindi ito presyo sa botika.',
       stock: 'Ang pagiging rehistrado ay hindi nangangahulugang may stock nito sa bawat botika; magtanong sa inyong pharmacist.',
-      index: 'Tingnan sa Drug Index', ix: 'Suriin ang interaksyon ng mga gamot', verify: 'Suriin sa FDA verification portal',
+      index: 'Tingnan sa Drug Reference', ix: 'Suriin ang interaksyon ng mga gamot', verify: 'Suriin sa FDA verification portal',
       asof: function (d) { return 'Datos ng FDA Philippines hanggang ' + d + '.'; }, close: 'Isara', load: 'Naglo-load…',
       fail: 'Hindi ma-load ang detalye. Suriin ang inyong koneksyon at subukang muli.'
     },
@@ -79,7 +79,7 @@
       pnf: 'Apil sa Philippine National Formulary',
       price: 'Presyo nga reperensiya sa gobyerno (DOH Drug Price Reference Index): ', priceNote: 'Dili kini presyo sa botika.',
       stock: 'Ang pagkarehistrado wala magpasabot nga anaay stock niini sa matag botika; pangutan-a ang inyong pharmacist.',
-      index: 'Tan-awa sa Drug Index', ix: 'Susiha ang interaksyon sa mga tambal', verify: 'Susiha sa FDA verification portal',
+      index: 'Tan-awa sa Drug Reference', ix: 'Susiha ang interaksyon sa mga tambal', verify: 'Susiha sa FDA verification portal',
       asof: function (d) { return 'Datos sa FDA Philippines hangtod ' + d + '.'; }, close: 'Isira', load: 'Nag-load…',
       fail: 'Dili ma-load ang detalye. Susiha ang inyong koneksyon ug sulayi pag-usab.'
     },
@@ -98,7 +98,7 @@
       pnf: 'Kayabe ya king Philippine National Formulary',
       price: 'Government reference price (DOH Drug Price Reference Index): ', priceNote: 'E ini ing presyu king botika.',
       stock: 'Ing pamag-register e na kayulugan a atin stock king balang botika; kutnan yu ing pharmacist yu.',
-      index: 'Lawan king Drug Index', ix: 'I-check ing interactions da reng gamut', verify: 'I-check king FDA verification portal',
+      index: 'Lawan king Drug Reference', ix: 'I-check ing interactions da reng gamut', verify: 'I-check king FDA verification portal',
       asof: function (d) { return 'FDA Philippines data as of ' + d + '.'; }, close: 'Close', load: 'Loading…',
       fail: 'E ma-load ing details. I-check ye ing connection yu at i-try yu pasibayu.'
     }

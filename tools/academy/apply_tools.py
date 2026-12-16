@@ -10,12 +10,12 @@ page still works without JavaScript.
 This patcher:
   1. fingerprints assets/academy-tools.js as assets/academy-tools.<hash>.js (older copies pruned; _headers caches
      /assets/academy-tools.* and /assets/academy-kidney-doses.* immutable);
-  2. builds assets/academy-kidney-doses.<hash>.js (window.RCM_KDOSE) from the Drug Index's published, APPROVED kidney
+  2. builds assets/academy-kidney-doses.<hash>.js (window.RCM_KDOSE) from the Drug Reference's published, APPROVED kidney
      tiles (drugs/interactions.json "k", the same data the interaction checker shows) plus each drug's display name and
      Philippine brands (drugs/search-index.json). No clinical text is written here: bands are copied as published;
   3. writes the markers, tags both scripts on pages that have a tool, and removes everything from pages that no longer do.
 Run after every publish (publish_academy.py does, before build_schola.py, so the scripts join Schola's offline list),
-and after the Drug Index is regenerated (so newly approved kidney dosing reaches the modules).
+and after the Drug Reference is regenerated (so newly approved kidney dosing reaches the modules).
 
     python3 tools/academy/apply_tools.py             # apply
     python3 tools/academy/apply_tools.py --dry-run   # report only
@@ -36,7 +36,7 @@ DATA = ROOT / "data" / "academy-tools.json"
 NAME, KD = "academy-tools", "academy-kidney-doses"
 TOOLS = {"ktv": ("Dialysis adequacy (Kt/V and URR) in Calculo", "/guides/calc-dialysis-adequacy-ktv"),
          "sodium": ("Sodium correction rate in Calculo", "/guides/calc-sodium-correction-rate"),
-         "dose": ("Kidney dosing in the Dosis Drug Index", "/drugs/")}
+         "dose": ("Kidney dosing in the Dosis Drug Reference", "/drugs/")}
 BRANDS_MAX = 15
 
 TAG_RE = re.compile(r'\n?<script src="[^"]*assets/(?:' + NAME + "|" + KD + r')\.[0-9a-f]{10}\.js"[^>]*></script>')
@@ -69,7 +69,7 @@ def kidney_doses():
                 break
         d[slug] = {"n": e.get("n") or slug.replace("-", " ").capitalize(), "b": brands, "k": k[slug]}
     body = json.dumps({"v": 1, "d": d}, ensure_ascii=False, separators=(",", ":"))
-    return ("/* Renal Care Academy: reviewed kidney dosing from the Dosis Drug Index (drugs/interactions.json), "
+    return ("/* Renal Care Academy: reviewed kidney dosing from the Dosis Drug Reference (drugs/interactions.json), "
             "built by tools/academy/apply_tools.py. Do not edit. */\nwindow.RCM_KDOSE=" + body + ";\n").encode("utf-8"), len(d)
 
 

@@ -1,4 +1,4 @@
-"""Source-rendered RCM landing composition for the Drug Index.
+"""Source-rendered RCM landing composition for the Drug Reference.
 
 Counts use the index generator's imported registry and supplement records.
 No clinical recommendations or invented patient results appear in the preview.
@@ -34,20 +34,20 @@ def render(generics, products, classes, kidney, supplements, fsmp, fsdu):
     rx_panel = rx_render()
     return f'''<link rel="stylesheet" href="{asset('drugs-landing.css')}">
 <script defer src="{asset('drugs-landing.js')}"></script>
-<section id="rcm-drugs-landing" aria-label="Explore the Drug Index">
+<section id="rcm-drugs-landing" aria-label="Explore the Drug Reference">
 <div class="dl-hero"><div class="dl-copy"><p class="dl-eyebrow">REVIEW · FOR HEALTH PROFESSIONALS</p>
-<h1>Drug Index.<br><span>Clarity at every step.</span></h1>
+<h1>Drug Reference.<br><span>Clarity at every step.</span></h1>
 <div class="dl-explorer" aria-label="Explore prescribing tasks">
 <div class="dl-reel"><span class="dl-reel-label">EXPLORE</span><strong id="dl-task">Drug monographs</strong><span id="dl-position">1 / 6</span></div>
 <p id="dl-caption">{TASKS[0]['caption']}</p>
 <div class="dl-controls" hidden><button type="button" id="dl-prev" aria-label="Previous task">↑</button><button type="button" id="dl-next" aria-label="Next task">↓</button><span class="dl-progress" aria-hidden="true"><span></span></span><button type="button" id="dl-pause" aria-pressed="false">Pause motion</button></div>
 <a id="dl-action" href="#dd-index">Search monographs</a><span class="dd-hidden" id="dl-status" aria-live="polite"></span></div>
 <p class="dl-intro">Philippine drug records, prescribing information, and practical tools for your next medication review.</p>
-<div class="dl-actions"><a class="dl-primary" href="#dd-index">Search the Drug Index</a><a href="/watch/drug-index">How it works</a></div>
+<div class="dl-actions"><a class="dl-primary" href="#dd-index">Search the Drug Reference</a><a href="/watch/drug-index">How it works</a></div>
 <a class="dl-app" href="#dd-app" id="dd-app-cta"><strong>Install Dosis</strong> · <small>Download the index for offline use</small></a>
 </div>{rx_panel}</div>
 <div class="dl-counts"><h2>Inside the index</h2><div class="dl-tiles">{tiles}</div><p class="dl-coverage">Counts reflect the imported dataset, not a live registry check. Kidney-guidance entries are a subset of generic names. Categories are not additive. Medical nutrition: foods for special medical purposes (FSMP). <a href="/drugs/supplements/?cat=fsdu">Also browse {fsdu:,} special dietary food (FSDU) brands.</a></p></div>
-<nav class="dl-quick" aria-label="Drug Index destinations">{links}</nav>
+<nav class="dl-quick" aria-label="Drug Reference destinations">{links}</nav>
 </section>
 <script type="application/json" id="dl-data">{data}</script>'''
 

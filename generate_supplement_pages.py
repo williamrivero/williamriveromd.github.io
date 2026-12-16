@@ -10,7 +10,7 @@ Reads (under --data-dir, default data/drugs/):
 Writes (under --out-dir, default drugs/supplements/):
   <brand-slug>.html                one page per brand (all of its registrations)
   index.html                       searchable Food Supplements index
-  search-index.json                [{s, n, i[], co[], r[], cat[], f[], k?}], lazy-loaded here and by the Drug Index
+  search-index.json                [{s, n, i[], co[], r[], cat[], f[], k?}], lazy-loaded here and by the Drug Reference
   supp.css, supp.js                section styles and index search
 
 Foods for special medical purposes (FSMP, type "fsmp": renal formulas such as Nepro, Kidneypro, Fresubin Renal and
@@ -750,7 +750,7 @@ and labeling; a food supplement does not, and its content and quality are not ve
   <div class="container dd-hero-wide">
     <div class="hero-grid">
       <div class="hero-copy">
-        <div class="dd-crumb"><a href="/drugs/">Drug Index</a> › <a href="/drugs/supplements/">Food supplements</a></div>
+        <div class="dd-crumb"><a href="/drugs/">Drug Reference</a> › <a href="/drugs/supplements/">Food supplements</a></div>
         <div class="hero-tag">Drug Database · {hero_tag}</div>
         <h1>{esc(name)}</h1>
         <p class="hero-sub dd-classline">{esc(lead_ings) if lead_ings else ("Ingredients not itemized in the FDA record." if dom == "supplement" else "Composition not stated in the FDA record.")}</p>
@@ -784,7 +784,7 @@ def viewer_page(sctx: "SCtx", static=()) -> str:
     split = ",".join(sorted({x[0] for x in shards if len(x) == 2}))
     canonical = f"{SITE}/drugs/supplements/view"
     jsonld = json.dumps({"@context": "https://schema.org", "@type": "WebPage", "@id": canonical, "url": canonical,
-                         "name": "Food supplement · Drug Index", "inLanguage": "en"}).replace("</", "<\\/")
+                         "name": "Food supplement · Drug Reference", "inLanguage": "en"}).replace("</", "<\\/")
     page = (supp_head("Food supplement · Renal Care Matters",
                       "FDA Philippines food registration: ingredients or registered use, FR number, company and validity.", canonical, jsonld)
             .replace('<meta name="robots" content="index, follow">', '<meta name="robots" content="noindex,follow">'))
@@ -793,7 +793,7 @@ def viewer_page(sctx: "SCtx", static=()) -> str:
   <div class="container dd-hero-wide">
     <div class="hero-grid">
       <div class="hero-copy">
-        <div class="dd-crumb"><a href="/drugs/">Drug Index</a> › <a href="/drugs/supplements/">Food supplements</a></div>
+        <div class="dd-crumb"><a href="/drugs/">Drug Reference</a> › <a href="/drugs/supplements/">Food supplements</a></div>
         <div class="hero-tag" id="dsv-tag">Drug Database · Food supplement</div>
         <h1 id="dsv-name">Food supplement</h1>
         <p class="hero-sub dd-classline" id="dsv-ings"></p>
@@ -889,16 +889,16 @@ def index_page(entries: list[dict], sctx: SCtx) -> str:
         for l in letters)
     canonical = f"{SITE}/drugs/supplements/"
     jsonld = json.dumps({"@context": "https://schema.org", "@type": "CollectionPage", "@id": canonical, "url": canonical,
-                         "name": "Food supplements · Drug Index", "dateModified": "__ISO__", "inLanguage": "en",
+                         "name": "Food supplements · Drug Reference", "dateModified": "__ISO__", "inLanguage": "en",
                          "publisher": {"@type": "Organization", "name": "Renal Care Matters", "url": SITE}}).replace("</", "<\\/")
     desc = (f"Search {len(entries):,} food-supplement and medical-nutrition (FSMP) brands ({n_regs:,} current FDA Philippines registrations) "
             "by brand, ingredient, company or FR number, with renal nutrition formulas and kidney-marketed products flagged.")
-    return (supp_head("Food supplements & medical nutrition · Drug Index · Renal Care Matters", desc, canonical, jsonld)
+    return (supp_head("Food supplements & medical nutrition · Drug Reference · Renal Care Matters", desc, canonical, jsonld)
             + '<body class="physician-mode single-mode dd-index-page">\n' + header(True) + f"""
 <section class="hero">
   <div class="container dd-hero-wide">
     <div class="hero-grid"><div class="hero-copy">
-        <div class="dd-crumb"><a href="/drugs/">Drug Index</a></div>
+        <div class="dd-crumb"><a href="/drugs/">Drug Reference</a></div>
         <div class="hero-tag">Drug Database · Food supplements</div>
         <h1>Food supplements &amp; medical nutrition</h1>
         <p class="hero-sub">Products registered with the Food and Drug Administration (FDA) Philippines as food supplements or as foods for

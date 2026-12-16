@@ -104,7 +104,7 @@
     function close() { list.hidden = true; input.setAttribute('aria-expanded', 'false'); act = -1; }
     function paint() {
       results(input.value).then(function (m) {
-        if (!m.length) { list.innerHTML = nrm(input.value).length >= 2 ? '<li class="rxc-none">' + (mode === 'herb' ? 'Not found. Try another name, or the main ingredient.' : mode === 'all' ? 'Not found in the Drug Index, the herbs list or the supplement registrations. Check the spelling, or try the generic name or main ingredient.' : 'Not in the Drug Index. Check the spelling or try the generic name.') + '</li>' : ''; list.hidden = !list.innerHTML; input.setAttribute('aria-expanded', list.hidden ? 'false' : 'true'); return; }
+        if (!m.length) { list.innerHTML = nrm(input.value).length >= 2 ? '<li class="rxc-none">' + (mode === 'herb' ? 'Not found. Try another name, or the main ingredient.' : mode === 'all' ? 'Not found in the Drug Reference, the herbs list or the supplement registrations. Check the spelling, or try the generic name or main ingredient.' : 'Not in the Drug Reference. Check the spelling or try the generic name.') + '</li>' : ''; list.hidden = !list.innerHTML; input.setAttribute('aria-expanded', list.hidden ? 'false' : 'true'); return; }
         list.innerHTML = m.map(function (o, i) {
           return '<li role="option" id="' + list.id + '-o' + i + '" aria-selected="false" data-s="' + esc(o.s) + '">' +
             (o.via ? '<strong>' + esc(o.via) + '</strong> <span>→ ' + esc(o.lab) + '</span>' : '<strong>' + esc(o.lab) + '</strong>') +
@@ -621,7 +621,7 @@
         }).join('') + '</ul>';
         txt.push('', 'Interactions (' + hits.length + '):'); hits.forEach(function (x) { var r = IX.rows[x.i]; txt.push('- ' + name(x.a) + ' + ' + name(x.b) + ': ' + (GR[r[1]] || GR.adjust)[0] + ' — ' + r[3]); });
       } else h += '<p class="rxc-hint">No interaction between these medicines in the reviewed interaction lists. No result does not mean no interaction.</p>';
-      h += '<p class="rxc-hint">Interactions come from the reviewed lists in each <a href="/drugs/">Drug Index</a> monograph (the same data as the <a href="/drugs/interactions?d=' + all.map(encodeURIComponent).join(',') + '">Interaction Analyzer</a>). A medicine with no reviewed list is checked only through the other medicines\' lists.</p></details>';
+      h += '<p class="rxc-hint">Interactions come from the reviewed lists in each <a href="/drugs/">Drug Reference</a> monograph (the same data as the <a href="/drugs/interactions?d=' + all.map(encodeURIComponent).join(',') + '">Interaction Analyzer</a>). A medicine with no reviewed list is checked only through the other medicines\' lists.</p></details>';
     } else if (all.length > 1) h += '<p class="rxc-hint">' + (IX && IX.failed ? 'Interaction data could not load.' : 'Loading interactions…') + '</p>';
 
     /* per-medicine cards (folded) */
@@ -1070,7 +1070,7 @@
     box._rows = R;
   }
   /* The adjusted prescription goes to browser storage on this device (localStorage, so any tab or the installed
-     Drug Index app can read it, plus sessionStorage); the Med Scheduler reads it once, then deletes it, and ignores
+     Drug Reference app can read it, plus sessionStorage); the Med Scheduler reads it once, then deletes it, and ignores
      it after 2 hours. Nothing is uploaded. */
   /* the hand-off waits for a settled adult age (and no open patient-detail differences) */
   function sendGate() { return patientGate(LAST ? LAST.k : null); }

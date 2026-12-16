@@ -26,7 +26,7 @@ def compose(page):
     css, js = asset_urls()
     page = page.replace('</head>', f'<link rel="stylesheet" href="{css}">\n<script src="{js}" defer></script>\n</head>', 1)
     page = page.replace('content="https://renalcarematters.com/images/og/og-drug-index.jpg"', 'content="https://renalcarematters.com/images/og/med-scheduler-landing.jpg"')
-    page = page.replace('Drug Index · Philippine drug records, with kidney dosing · renalcarematters.com', 'Med Scheduler · One clear daily timetable · Renal Care Matters')
+    page = page.replace('Drug Reference · Philippine drug records, with kidney dosing · renalcarematters.com', 'Med Scheduler · One clear daily timetable · Renal Care Matters')
     # Stable in-page destinations without changing any scheduler IDs or handlers.
     page = page.replace('<legend>Dialysis</legend>', '<legend id="msl-dialysis">Dialysis</legend>')
     if 'id="msl-dialysis"' not in page:

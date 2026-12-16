@@ -17,7 +17,7 @@ Reads (all under --data-dir, default data/drugs/):
 
 Writes (under --out-dir, default drugs/):
   <slug>.html              one clinician page per generic
-  index.html               Drug Index (A–Z filter + client-side brand/generic search)
+  index.html               Drug Reference (A–Z filter + client-side brand/generic search)
   search-index.json        compact search index: [{"s": slug, "n": name, "b": [brands], "c": category}]
   drugdb.css               MASTER_CSS (from patch_master_css.py) + drug-page CSS
   drugdb.js                shared page JS (theme toggle, product-table filter/sort, index search)
@@ -423,7 +423,7 @@ table.dd-table { width: 100%; border-collapse: collapse; font-size: 13.5px; }
   font-size: 14px; color: var(--text-muted); }
 .dd-renal-table td:first-child { font-weight: 600; color: var(--text); white-space: nowrap; }
 .dd-pharm { display: flex; flex-wrap: wrap; gap: 4px 0; margin: 10px 0 4px; }
-/* Browse-by segmented control (Drug Index) */
+/* Browse-by segmented control (Drug Reference) */
 .dd-browse-wrap { display: flex; align-items: center; gap: 10px; margin: 18px 0 4px; min-width: 0; }
 .dd-browse-l { font-family: 'Inter', sans-serif; font-size: 12px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase;
   color: var(--text-muted); white-space: nowrap; }
@@ -1331,7 +1331,7 @@ html[data-theme="dark"] .dd-tool-ms { background: linear-gradient(135deg, #2f3f9
 @media (prefers-reduced-motion: reduce) { .dd-tool, .dd-tool-arr { transition: none; } .dd-tool:hover { transform: none; } }
 @media print { .dd-tools { display: none !important; } }
 
-/* Installable app + offline panel: a left drawer on every Drug Index page (Nov 28 2026), like Schola, Paratus and Calculo */
+/* Installable app + offline panel: a left drawer on every Drug Reference page (Nov 28 2026), like Schola, Paratus and Calculo */
 .dd-app { position: fixed; z-index: 100001; top: 0; left: 0; bottom: 0; margin: 0; width: min(460px, 94vw); box-sizing: border-box;
   overflow-y: auto; overscroll-behavior: contain; padding: 20px 22px calc(24px + env(safe-area-inset-bottom, 0px));
   border: 0; border-right: 1px solid var(--border); border-radius: 0 16px 16px 0; background: var(--white); color: var(--text);
@@ -1386,10 +1386,10 @@ html[data-theme="dark"] .dd-app-card p { color: #c9d2e0; }
 
 
 DRUG_CSS += r"""
-/* ── Sticky Drug Index bar (PREVIEW, Dec 2 2026): opt-in, see the DNAV block in DRUG_JS. Drawn by JS only when the flag is on.
+/* ── Sticky Drug Reference bar (PREVIEW, Dec 2 2026): opt-in, see the DNAV block in DRUG_JS. Drawn by JS only when the flag is on.
    Built from the site's general components, not a bespoke look (Dr. Rivero, Dec 2 2026: "I want the designs to be cohesive"):
    the bar IS a .nav-strip (MASTER_CSS: white strip, 1px border, no shadow; dark #141c2a), its links are .nav-pill, the search field
-   shares the Drug Index's own field rule (.dd-toolbar input / .dd-search input, above) and the results are the index's own
+   shares the Drug Reference's own field rule (.dd-toolbar input / .dd-search input, above) and the results are the index's own
    ul.dd-results.dd-list rows (mark.dd-hl, .dd-why, .dd-sub). The rules below only make the strip fixed under the header, place it
    on the page frame (--rc-edge, the header's own padding) and size its boxes so nothing moves while scrolling. ── */
 :root { --dn-h: 61px; }
@@ -1424,7 +1424,7 @@ html.dn-show .nav-strip.dn-bar { transform: none; opacity: 1; visibility: visibl
 .dn-pop .dd-why, .dn-pop .dd-sub { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .dn-pop .dd-note { margin: 10px; }
 html[data-theme="dark"] .dn-pop { background: #1a2535; border-color: #2a3548; box-shadow: 0 10px 24px rgba(0,0,0,.5); }
-/* the stuck section bars sit under the Drug Index bar while it shows (sticky top changes only while they are still in the flow) */
+/* the stuck section bars sit under the Drug Reference bar while it shows (sticky top changes only while they are still in the flow) */
 html.dn-show .nav-strip.dd-pills { top: calc(var(--dn-top, 56px) + var(--dn-h)) !important; }
 html.dn-show .dd-toc { top: calc(72px + var(--dn-h)); max-height: calc(100vh - 90px - var(--dn-h)); }
 @media (max-width: 1099px) { .dn-az { flex-basis: 210px; } }
@@ -1455,7 +1455,7 @@ html.dn-show .dd-toc { top: calc(72px + var(--dn-h)); max-height: calc(100vh - 9
 @media (min-width: 1024px) and (scripting: enabled) {
   html:not(.drug-v2) .dd-layout:has(> .dd-toc) { grid-template-columns: minmax(0, 1fr); }
   html:not(.drug-v2) .dd-toc { display: none; }
-  /* a jump to a section (rail list, deep link) lands below the header AND the sticky Drug Index bar, not under it */
+  /* a jump to a section (rail list, deep link) lands below the header AND the sticky Drug Reference bar, not under it */
   html:not(.drug-v2) .dd-layout:has(> .dd-toc) .dd-sec { scroll-margin-top: calc(var(--dn-top, 56px) + var(--dn-h)); }
 }
 """
@@ -1522,7 +1522,7 @@ function ddURL(u){if(typeof u!=='string'||!u.trim()||/(^|[/])(null|undefined|non
   if(!ddDataMap)ddDataMap=fetch('/drugs/data-v.json').then(function(r){return r.ok?r.json():{};}).catch(function(){return {};});
   return ddDataMap.then(function(m){return (m&&m[p])||u;});}
 function ddFetch(u,o){return ddURL(u).then(function(x){return fetch(x,o);});}
-/* Drug Index hero: next weekly update (Mondays from 01:47 Asia/Manila = Sunday 17:47 UTC; the CI schedule) */
+/* Drug Reference hero: next weekly update (Mondays from 01:47 Asia/Manila = Sunday 17:47 UTC; the CI schedule) */
 (function(){var el=document.getElementById('dd-next-upd');if(!el)return;try{
   var now=new Date(),d=new Date(Date.UTC(now.getUTCFullYear(),now.getUTCMonth(),now.getUTCDate(),17,47,0));
   d.setUTCDate(d.getUTCDate()+((7-d.getUTCDay())%7));if(d<=now)d.setUTCDate(d.getUTCDate()+7);
@@ -1620,7 +1620,7 @@ if(tbl){
   });
   if(sortSel)sortSel.addEventListener('change',function(){var v=sortSel.value.split(':');sortBy(+v[0],+v[1]);});
   filter();
-  /* ?brand=<name> (from the Drug Index brand view): filter the products table to that brand */
+  /* ?brand=<name> (from the Drug Reference brand view): filter the products table to that brand */
   try{var qb=new URLSearchParams(location.search).get('brand');
     if(qb&&q){q.value=qb;var acc0=document.getElementById('dd-prod-acc');if(acc0)acc0.open=true;filter();
       var sec0=document.getElementById('products');if(sec0)setTimeout(function(){sec0.scrollIntoView({block:'start'});},0);}}catch(e){}
@@ -1658,7 +1658,7 @@ var cq=document.getElementById('dd-cq');
 if(cq){var cl=document.querySelectorAll('#dd-catlist li');cq.addEventListener('input',function(){var t=norm(cq.value);
   Array.prototype.forEach.call(cl,function(li){li.hidden=!!t&&norm(li.getAttribute('data-n')).indexOf(t)<0;});});}
 
-/* ── Drug Index: faceted instant search (ARIA combobox) over search-index.json (+ lazy search-extra.json) ── */
+/* ── Drug Reference: faceted instant search (ARIA combobox) over search-index.json (+ lazy search-extra.json) ── */
 var idx=document.getElementById('dd-index');
 if(idx){
   var az=document.getElementById('dd-az'), alpha=document.getElementById('dd-alpha'), letters=Array.prototype.slice.call(document.querySelectorAll('.dd-letter'));
@@ -2032,13 +2032,13 @@ var SAVED='rcm-drugs-saved',KEY='wgmr-drug-offline',deferred=null;
 function net(){document.documentElement.classList.toggle('dd-offline',navigator.onLine===false);}
 window.addEventListener('online',net);window.addEventListener('offline',net);net();
 function standalone(){return (window.matchMedia&&matchMedia('(display-mode: standalone)').matches)||navigator.standalone===true;}
-/* Installed app has no browser toolbar: add Back / Drug Index / Search */
+/* Installed app has no browser toolbar: add Back / Drug Reference / Search */
 if(standalone()&&!document.querySelector('.dd-appbar')){
   document.documentElement.classList.add('dd-standalone');
   var onIndex=location.pathname==='/drugs/'||location.pathname==='/drugs/index.html';
   var bar=document.createElement('nav');bar.className='dd-appbar no-print';bar.setAttribute('aria-label','App navigation');
   bar.innerHTML='<button type="button" data-ab="back" aria-label="Back"><svg viewBox="0 0 24 24" aria-hidden="true"><polyline points="15 18 9 12 15 6"/></svg><span>Back</span></button>'
-   +'<a href="/drugs/" data-ab="home"'+(onIndex?' aria-current="page"':'')+'><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/></svg><span>Drug Index</span></a>'
+   +'<a href="/drugs/" data-ab="home"'+(onIndex?' aria-current="page"':'')+'><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/></svg><span>Drug Reference</span></a>'
    +'<a href="/drugs/#search" data-ab="search"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg><span>Search</span></a>';
   document.body.appendChild(bar);
   bar.querySelector('[data-ab="back"]').addEventListener('click',function(){
@@ -2052,18 +2052,18 @@ var ICON='/images/app/dosis-192.png',tabEl=null;
 function drawer(){
   var old=document.getElementById('dd-app');if(old)old.parentNode.removeChild(old);
   var b=document.createElement('aside');b.className='dd-app no-print';b.id='dd-app';b.setAttribute('aria-labelledby','dd-app-h');b.setAttribute('aria-hidden','true');
-  b.innerHTML='<h2 id="dd-app-h"><img src="'+ICON+'" alt="">Dosis: the Drug Index as an app<button type="button" class="dd-app-x" aria-label="Close">&times;</button></h2>'
-   +'<p class="dd-app-lead">Dosis keeps the Drug Index on this device: install it like an app, and download it once so every drug page opens where there is no signal (wards, basements, the dialysis unit).</p>'
+  b.innerHTML='<h2 id="dd-app-h"><img src="'+ICON+'" alt="">Dosis: the Drug Reference as an app<button type="button" class="dd-app-x" aria-label="Close">&times;</button></h2>'
+   +'<p class="dd-app-lead">Dosis keeps the Drug Reference on this device: install it like an app, and download it once so every drug page opens where there is no signal (wards, basements, the dialysis unit).</p>'
    +'<div class="dd-app-grid"><div class="dd-app-card"><h3>Install on your phone or computer</h3>'
    +'<p data-app="hint">Add Dosis to your home screen from your browser menu (<strong>Install app</strong> or <strong>Add to Home Screen</strong>). It opens full screen, like an app.</p>'
    +'<button type="button" class="dd-btn" data-app="install" hidden>Install the app</button>'
    +'<ol class="dd-app-ios" data-app="iossteps" hidden><li>In <strong>Safari</strong>, tap the <strong>&#8801;</strong> icon at the left end of the address bar (iPad) or the <strong>&#8943;</strong> button (iPhone). On versions before iOS 26, tap the <strong>Share</strong> button (a square with an arrow pointing up) and skip to step 3.</li>'
    +'<li>Tap <strong>Share</strong>.</li><li>Tap <strong>Add to Home Screen</strong>. If you don\'t see it, scroll down or tap <strong>View More</strong>.</li>'
    +'<li>Keep <strong>Open as Web App</strong> switched on, then tap <strong>Add</strong>.</li>'
-   +'<li>Open <strong>Dosis</strong> from your Home Screen, tap the <strong>Dosis</strong> button on the left, then <strong>Download the complete Drug Index</strong>. Download inside the Home Screen app, not in a Safari tab: the two keep separate storage, and only the app\'s copy works offline.</li></ol></div>'
+   +'<li>Open <strong>Dosis</strong> from your Home Screen, tap the <strong>Dosis</strong> button on the left, then <strong>Download the complete Drug Reference</strong>. Download inside the Home Screen app, not in a Safari tab: the two keep separate storage, and only the app\'s copy works offline.</li></ol></div>'
    +'<div class="dd-app-card" data-app="off"><h3>Offline use</h3>'
-   +'<p>Once loaded, search and the browse lists work without signal, and every drug page you open is kept on this device. For reliable use where there is no signal, download the complete Drug Index once:</p>'
-   +'<div class="dd-app-opt"><button type="button" class="dd-btn" data-app="dl">Download the complete Drug Index</button>'
+   +'<p>Once loaded, search and the browse lists work without signal, and every drug page you open is kept on this device. For reliable use where there is no signal, download the complete Drug Reference once:</p>'
+   +'<div class="dd-app-opt"><button type="button" class="dd-btn" data-app="dl">Download the complete Drug Reference</button>'
    +'<span class="dd-app-meta" data-app="meta">Every drug, drug class and supplement page</span></div>'
    +'<p class="dd-app-warn" data-app="iosnote" hidden><strong>iPhone and iPad:</strong> add Dosis to your Home Screen first, then open it from there and download. Safari and the Home Screen app keep separate storage, so pages downloaded in a Safari tab do not carry over, and Safari may clear them after a week without a visit. The Home Screen app keeps them.</p>'
    +'<p class="dd-note" data-app="status" aria-live="polite"></p><progress data-app="bar" max="1" value="0" hidden></progress>'
@@ -2071,7 +2071,7 @@ function drawer(){
    +'<p class="dd-note">Use Wi-Fi for the full set and keep this page open while it downloads. If it stops, tap the button again: pages already saved are kept. Updates download only the pages that changed. Saved pages also refresh each time you open them online; check a page\'s &ldquo;Last updated&rdquo; date before relying on it offline, and verify doses against the current Philippine package insert.</p></div></div>';
   var sc=document.createElement('div');sc.className='dd-app-scrim no-print';
   var tb=document.createElement('button');tb.type='button';tb.className='dd-app-tab no-print';tabEl=tb;
-  tb.setAttribute('aria-label','Open Dosis: install the Drug Index app and download it for use without signal');tb.setAttribute('aria-controls','dd-app');tb.setAttribute('aria-expanded','false');
+  tb.setAttribute('aria-label','Open Dosis: install the Drug Reference app and download it for use without signal');tb.setAttribute('aria-controls','dd-app');tb.setAttribute('aria-expanded','false');
   tb.innerHTML='<img src="'+ICON+'" alt="" width="26" height="26"><span>Dosis</span>';
   document.body.appendChild(sc);document.body.appendChild(b);document.body.appendChild(tb);
   function op(){b.classList.add('dd-open');sc.classList.add('dd-open');b.setAttribute('aria-hidden','false');tb.setAttribute('aria-expanded','true');b.querySelector('.dd-app-x').focus();}
@@ -2108,7 +2108,7 @@ q('install').addEventListener('click',function(){if(!deferred)return;deferred.pr
 
 var dl=q('dl'),rm=q('rm'),st=q('status'),bar=q('bar');
 if(!('caches' in window)||!('serviceWorker' in navigator)){q('off').hidden=true;return;}
-var MAN='/drugs/offline-manifest.json',busy=false,cur=null,LABEL='Download the complete Drug Index';
+var MAN='/drugs/offline-manifest.json',busy=false,cur=null,LABEL='Download the complete Drug Reference';
 function rec(){try{var r=JSON.parse(localStorage.getItem(KEY)||'null');return r&&r.v===3?r:null;}catch(e){return null;}}
 function setRec(r){try{localStorage.setItem(KEY,JSON.stringify(r));}catch(e){}}
 function fmtDate(ms){try{return new Date(ms).toLocaleDateString('en-US',{year:'numeric',month:'long',day:'numeric'});}catch(e){return '';}}
@@ -2118,10 +2118,10 @@ function status(){
   var r=rec();dl.disabled=busy;rm.disabled=busy;dl.textContent=LABEL;
   if(!r){st.textContent='Not downloaded on this device yet.';rm.hidden=true;return;}
   rm.hidden=false;
-  var msg=r.done?'The complete Drug Index is saved on this device ('+num(r.n)+' pages, '+fmtDate(r.at)+').'
+  var msg=r.done?'The complete Drug Reference is saved on this device ('+num(r.n)+' pages, '+fmtDate(r.at)+').'
                :'Download interrupted at '+num(r.n)+' of '+num(r.total)+' pages. Tap the button again to resume.';
   if(!r.done)dl.textContent='Resume download';
-  else if(cur&&cur.h!==r.h){msg+=' Updates are available.';dl.textContent='Update the Drug Index';}
+  else if(cur&&cur.h!==r.h){msg+=' Updates are available.';dl.textContent='Update the Drug Reference';}
   else if(cur)dl.textContent='Up to date · check again';
   st.textContent=msg;
   if(navigator.storage&&navigator.storage.estimate)navigator.storage.estimate().then(function(x){
@@ -2204,11 +2204,11 @@ function run(){
 dl.addEventListener('click',run);
 var cta=document.getElementById('dd-app-cta');
 if(cta&&standalone()){var rr=rec();if(rr&&rr.done)cta.hidden=true;else{cta.querySelector('strong').textContent='Set up offline use';
-  cta.querySelector('small').textContent='Download the complete Drug Index once';}}
+  cta.querySelector('small').textContent='Download the complete Drug Reference once';}}
 /* In the installed app, prompt until offline use is set up */
 if(standalone()){var r0=rec();if(!r0||!r0.done){var main=document.getElementById('dd-index');
   if(main){var nb=document.createElement('div');nb.className='dd-app-warn dd-app-setup';
-    nb.innerHTML='<strong>Offline use is not set up yet.</strong> Download the complete Drug Index once so every page opens without signal. <a href="#dd-app">Set up offline use</a>';
+    nb.innerHTML='<strong>Offline use is not set up yet.</strong> Download the complete Drug Reference once so every page opens without signal. <a href="#dd-app">Set up offline use</a>';
     main.insertBefore(nb,main.firstChild);}}}
 rm.addEventListener('click',function(){if(busy)return;caches.delete(SAVED).then(function(){try{localStorage.removeItem(KEY);}catch(e){}status();});});
 })();
@@ -2647,7 +2647,7 @@ load().then(function(){restoreRoutine();paintHD();
   },fromList);
   window.addEventListener('pageshow',function(e){if(e.persisted)hxCheck(false);});
   document.addEventListener('visibilitychange',function(){if(document.visibilityState==='visible')hxCheck(false);});
-}).catch(function(){$('ms-out').innerHTML='<p class="dd-note">The scheduler could not load its data. Check the connection, or open the Drug Index app once while online.</p>';});
+}).catch(function(){$('ms-out').innerHTML='<p class="dd-note">The scheduler could not load its data. Check the connection, or open the Drug Reference app once while online.</p>';});
 })();
 """
 
@@ -2859,12 +2859,12 @@ load().then(function(){
   if(!k){var p=rd('wgmr-rx-patient',{}),e=parseFloat(p&&p.egfr);if(e>0)k=e>=60?'ge60':e>=30?'30_59':e>=15?'15_29':'lt15';}
   if(k&&kf.querySelector('option[value="'+k+'"]'))kf.value=k;
   update();
-}).catch(function(){out.innerHTML='<p class="dd-note">The checker could not load its data. Check the connection, or open the Drug Index app once while online.</p>';});
+}).catch(function(){out.innerHTML='<p class="dd-note">The checker could not load its data. Check the connection, or open the Drug Reference app once while online.</p>';});
 })();
 """
 
 DRUG_JS += r"""
-/* ── Sticky Drug Index bar (Dec 2 2026, Dr. Rivero; default for everyone): back to the index, the current drug and section, search,
+/* ── Sticky Drug Reference bar (Dec 2 2026, Dr. Rivero; default for everyone): back to the index, the current drug and section, search,
    A–Z neighbors. On by default (DNAV_DEFAULT=1); ?nav=0 turns it off for the tab (debugging only, never linked).
    Monographs, drug-class pages and
    supplement brand pages; never the index, the checker or the scheduler; stands down under the v2 redesign preview.
@@ -2891,24 +2891,24 @@ function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){retur
 function norm(s){return (s||'').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^a-z0-9]+/g,' ').trim();}
 var name='';Array.prototype.forEach.call(h1.childNodes,function(n){if(n.nodeType===3)name+=n.nodeValue;});
 name=name.replace(/\s+/g,' ').trim()||h1.textContent.replace(/\s+/g,' ').trim();
-var home=kind==='supp'?{u:'/drugs/supplements/',t:'Supplements',a:'Back to Supplements'}:{u:'/drugs/',t:'Drug Index',a:'Back to Drug Index'};
+var home=kind==='supp'?{u:'/drugs/supplements/',t:'Supplements',a:'Back to Supplements'}:{u:'/drugs/',t:'Drug Reference',a:'Back to Drug Reference'};
 var IDX=kind==='supp'?/^\/drugs\/supplements\/(index(\.html)?)?$/:/^\/drugs\/(index(\.html)?|index-preview(\.html)?)?$/;
 var fromIdx=false;try{var r=document.referrer&&new URL(document.referrer);fromIdx=!!(r&&r.origin===location.origin&&IDX.test(r.pathname)&&history.length>1);}catch(e){}
 var CHEV_L='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="15 18 9 12 15 6"/></svg>';
 var CHEV_R='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 18 15 12 9 6"/></svg>';
 var LENS='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>';
 var bar=document.createElement('div');bar.className='nav-strip dn-bar no-print';bar.id='dn-bar';
-bar.setAttribute('role','navigation');bar.setAttribute('aria-label','Drug Index navigation');
+bar.setAttribute('role','navigation');bar.setAttribute('aria-label','Drug Reference navigation');
 bar.innerHTML='<div class="dn-in">'
  +'<a class="nav-pill dn-back" href="'+home.u+'" aria-label="'+home.a+'">'+CHEV_L+'<span class="dn-back-t">'+home.t+'</span></a>'
  +'<span class="dn-div" aria-hidden="true"></span>'
  +'<div class="dn-cur"><span class="dd-hidden">Current page: </span><strong class="dn-name">'+esc(name)+'</strong><span class="dn-sep" aria-hidden="true" hidden> · </span><span class="dn-sec"></span></div>'
- +'<div class="dn-search" role="search"><label class="dd-hidden" for="dn-q">Search the Drug Index</label>'
- +'<input id="dn-q" class="dn-q" type="search" aria-keyshortcuts="/" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="dn-res" aria-describedby="dn-st" placeholder="Search the Drug Index" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="go">'
+ +'<div class="dn-search" role="search"><label class="dd-hidden" for="dn-q">Search the Drug Reference</label>'
+ +'<input id="dn-q" class="dn-q" type="search" aria-keyshortcuts="/" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="dn-res" aria-describedby="dn-st" placeholder="Search the Drug Reference" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="go">'
  +'<button type="button" class="nav-pill dn-x" aria-label="Close search">&times;</button>'
  +'<div class="dn-pop" hidden><ul id="dn-res" class="dd-results dd-list" role="listbox" aria-label="Search results"></ul><p class="dd-note" hidden></p></div>'
  +'<span id="dn-st" class="dd-hidden" aria-live="polite"></span></div>'
- +'<button type="button" class="nav-pill dn-sbtn" aria-label="Search the Drug Index" aria-expanded="false">'+LENS+'</button>'
+ +'<button type="button" class="nav-pill dn-sbtn" aria-label="Search the Drug Reference" aria-expanded="false">'+LENS+'</button>'
  +(kind==='drug'?'<div class="dn-az" role="group" aria-label="A to Z"><a class="nav-pill dn-prev" rel="prev" hidden>'+CHEV_L+'<span></span></a><a class="nav-pill dn-next" rel="next" hidden><span></span>'+CHEV_R+'</a></div>':'')
  +'</div>';
 document.body.appendChild(bar);
@@ -2960,7 +2960,7 @@ function loadAZ(){if(azDone||kind!=='drug')return;azDone=true;
 function link(a,e,w){if(!a||!e||!validSlug(e[0]))return;a.href='/drugs/'+encodeURIComponent(e[0])+'.html';a.querySelector('span').textContent=e[1];
   a.setAttribute('aria-label',w+' in A to Z: '+e[1]);a.title=w+': '+e[1];a.hidden=false;}
 
-/* search: the Drug Index's own data and matching (generic, other names, ingredient, brand, US brand, class, company, supplements) */
+/* search: the Drug Reference's own data and matching (generic, other names, ingredient, brand, US brand, class, company, supplements) */
 var data=null,extra=null,supp=null,loading=null,active=-1,hits=[];
 function getJSON(u){return ddFetch(u).then(function(r){if(!r.ok)throw new Error(r.status);return r.json();});}
 function load(){if(!loading)loading=getJSON('/drugs/search-index.json').then(function(j){data=j.filter(function(d){return d&&validSlug(d.s);}).map(function(d){d.nn=norm(d.n);return d;});
@@ -3453,7 +3453,7 @@ def head(title, desc, canonical, jsonld, content_hash, keywords="", robots="inde
 <meta property="og:image" content="{OG_IMAGE}">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="Drug Index · Philippine drug records, with kidney dosing · renalcarematters.com">
+<meta property="og:image:alt" content="Drug Reference · Philippine drug records, with kidney dosing · renalcarematters.com">
 <meta property="og:locale" content="en_PH">
 <meta property="article:modified_time" content="__ISO__">
 <meta name="twitter:card" content="summary_large_image">
@@ -3537,7 +3537,7 @@ APP_HEAD = (APP_MARK + '\n<meta name="mobile-web-app-capable" content="yes">\n'
 
 # ═════════════════════════════════════════════════════════════════════════════
 # Redesign PREVIEW (Dec 1 2026, Dr. Rivero approved an opt-in preview): the calculator redesign's UI applied to the
-# Drug Index, the interaction checker, the Med Scheduler and the monographs. Nothing changes for normal visitors:
+# Drug Reference, the interaction checker, the Med Scheduler and the monographs. Nothing changes for normal visitors:
 # a tiny pre-paint script puts `drug-v2` on <html> only after an opt-in (?v2=1 for this browser tab, or opening
 # /drugs/index-preview, which remembers it in localStorage rcm-drug-v2 = "1"; ?v2=0 or "Exit preview" clears it),
 # and only then loads the fingerprinted assets/drug-v2.<hash>.css|js (sources: assets/dosis-v2.css|js). Every page
@@ -3576,7 +3576,7 @@ V2_PREVIEW_OPTIN = "<script>try{localStorage.setItem('rcm-drug-v2','1');}catch(e
 
 APP_MANIFEST = {
     "id": "/drugs/",
-    "name": "Dosis · Drug Index",
+    "name": "Dosis · Drug Reference",
     "short_name": "Dosis",
     "description": "Philippine-registered drugs with kidney dosing and US FDA prescribing information, for health professionals.",
     "start_url": "/drugs/",
@@ -3603,7 +3603,7 @@ APP_MANIFEST = {
     ],
 }
 
-SW_JS = r"""/* Generated by generate_drug_pages.py; do not edit. Offline support for Dosis, the Drug Index app (/drugs/). */
+SW_JS = r"""/* Generated by generate_drug_pages.py; do not edit. Offline support for Dosis, the Drug Reference app (/drugs/). */
 'use strict';
 function validSlug(s){return typeof s==='string'&&/^[a-z0-9][a-z0-9-]*$/.test(s)&&!/^(null|undefined|none)$/i.test(s);}
 var V='__V__';
@@ -3652,7 +3652,7 @@ self.addEventListener('activate',function(e){
 function keep(e,p){try{e.waitUntil(p);}catch(x){}return p;}   // Safari: never throw if the event already settled
 function offline(){return caches.match(pageKey('/drugs/offline')).then(function(h){return h||new Response(
   '<!DOCTYPE html><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>Offline</title>'
-  +'<p style="font-family:sans-serif;padding:24px">You are offline, and this page has not been saved on this device. <a href="/drugs/">Drug Index</a></p>',
+  +'<p style="font-family:sans-serif;padding:24px">You are offline, and this page has not been saved on this device. <a href="/drugs/">Drug Reference</a></p>',
   {status:503,headers:{'Content-Type':'text/html; charset=utf-8'}});});}
 function store(key,res){                 // refresh the copy wherever it lives; new pages go to the rolling cache
   return caches.open(SHELL).then(function(s){return s.match(key).then(function(h){if(h)return s.put(key,res);
@@ -3855,19 +3855,19 @@ def offline_sizes(man: dict) -> dict:
 def offline_page() -> str:
     canonical = f"{SITE}/drugs/offline"
     jsonld = json.dumps({"@context": "https://schema.org", "@type": "WebPage", "@id": canonical, "url": canonical,
-                         "name": "Offline · Drug Index", "inLanguage": "en"})
-    return (head("Offline · Drug Index · Renal Care Matters", "This page is not saved on this device yet.", canonical, jsonld,
+                         "name": "Offline · Drug Reference", "inLanguage": "en"})
+    return (head("Offline · Drug Reference · Renal Care Matters", "This page is not saved on this device yet.", canonical, jsonld,
                  "__HASH__", robots="noindex, nofollow")
             + '<body class="physician-mode single-mode">\n' + header(True) + """
 <section class="hero"><div class="container dd-hero-wide"><div class="hero-grid"><div class="hero-copy">
-<div class="hero-tag">Drug Index · Offline</div>
+<div class="hero-tag">Drug Reference · Offline</div>
 <h1>You are offline</h1>
 <p class="hero-sub">This page has not been saved on this device yet. Pages you have opened before, and any you downloaded for offline use,
 are listed below.</p>
 </div></div></div></section>
 <main class="container dd-wide">
 <p><button type="button" class="dd-btn" onclick="location.reload()">Try again</button>
-<a class="dd-btn dd-btn-ghost" href="/drugs/">Drug Index</a></p>
+<a class="dd-btn dd-btn-ghost" href="/drugs/">Drug Reference</a></p>
 <h2 class="dd-off-h">Saved on this device</h2>
 <p class="dd-note" id="dd-off-n">Checking saved pages&hellip;</p>
 <ul class="dd-list" id="dd-off-list"></ul>
@@ -3884,11 +3884,11 @@ fetch('/drugs/search-index.json').then(function(r){return r.json();}).then(funct
     if(!m||seen[p]||m[1]==='offline'||m[1]==='view'||m[1]==='index')return;seen[p]=1;
     var t=(!/supplements/.test(p)&&names[m[1]])||m[1].replace(/-/g,' ');items.push({p:p,t:t.charAt(0).toUpperCase()+t.slice(1),s:p.indexOf('/supplements/')>0});});});
   items.sort(function(a,b){return a.t.localeCompare(b.t);});
-  N.textContent=items.length?items.length+' page'+(items.length===1?'':'s')+' available offline.':'No drug pages are saved yet. Open the Drug Index while online to save pages as you browse.';
+  N.textContent=items.length?items.length+' page'+(items.length===1?'':'s')+' available offline.':'No drug pages are saved yet. Open the Drug Reference while online to save pages as you browse.';
   if(!dl){var w=document.createElement('p');w.className='dd-app-warn';
     w.innerHTML='<strong>No downloads in '+(app?'this app':'this browser')+' yet.</strong> '+(ios&&app
-      ?'On iPhone and iPad, the Home Screen app keeps its own storage: pages downloaded in a Safari tab do not carry over. Connect to the internet, open Dosis from your Home Screen, go to <strong>Dosis: use the Drug Index as an app</strong> and tap <strong>Download the complete Drug Index</strong>.'
-      :'Connect to the internet, open the Drug Index and tap <strong>Download the complete Drug Index</strong> under <strong>Dosis: use the Drug Index as an app</strong>.');
+      ?'On iPhone and iPad, the Home Screen app keeps its own storage: pages downloaded in a Safari tab do not carry over. Connect to the internet, open Dosis from your Home Screen, go to <strong>Dosis: use the Drug Reference as an app</strong> and tap <strong>Download the complete Drug Reference</strong>.'
+      :'Connect to the internet, open the Drug Reference and tap <strong>Download the complete Drug Reference</strong> under <strong>Dosis: use the Drug Reference as an app</strong>.');
     N.parentNode.insertBefore(w,N);}
   items.forEach(function(it){if(!it||typeof it.p!=='string'||!it.p||/(^|\\/)(null|undefined|none)([.#?\\/]|$)/i.test(it.p))return;var li=document.createElement('li'),a=document.createElement('a');a.href=it.p;a.textContent=it.t+(it.s?' (supplement)':'');li.appendChild(a);L.appendChild(li);});
 }).catch(function(){N.textContent='Could not read saved pages.';});})();
@@ -5288,7 +5288,7 @@ COMPANY_FIELDS = ("manufacturer", "distributor", "importer")
 
 
 def company_brands(products, generic_name: str, brands: list[str], regnos: list[str]) -> tuple[list[str], list[list[int]]]:
-    """(companies, brand refs per company) for the Drug Index search-extra file, so a search by company name
+    """(companies, brand refs per company) for the Drug Reference search-extra file, so a search by company name
     (manufacturer, distributor or importer) can list that company's brands under each generic.
     companies ("m"): every manufacturer, distributor and importer (case-insensitive dedupe, A-Z).
     refs ("mb"): index-aligned with companies. A ref i >= 0 points into the core record's brand list "b"
@@ -5702,7 +5702,7 @@ def registry_hub_page(slug, g, ctx):
     body = (head(title, item.get("note", ""), canonical,
                  json.dumps({"@context":"https://schema.org","@type":"CollectionPage","name":title,"url":canonical}),
                  "__HASH__", robots="noindex, follow") + '<body class="physician-mode single-mode dd-mono">' + header(False)
-            + '<main class="container"><section class="dd-sec"><div class="dd-crumb"><a href="/drugs/">Drug Index</a></div>'
+            + '<main class="container"><section class="dd-sec"><div class="dd-crumb"><a href="/drugs/">Drug Reference</a></div>'
             + f'<h1>{esc(title)}</h1><p class="dd-note">{esc(item.get("reference_label") or "Historical registry heading")}</p>'
             + f'<p>{esc(item.get("note", ""))}</p><h2>{esc(item.get("heading") or "Select the exact ingredient")}</h2>'
             + '<ul class="dd-uselist">' + "".join(links) + '</ul>'
@@ -6208,7 +6208,7 @@ def page_for(slug: str, g: dict, ctx: Ctx) -> tuple[str, dict, dict]:
   <div class="container dd-hero-wide">
     <div class="hero-grid">
       <div class="hero-copy">
-        <div class="dd-crumb"><a href="/drugs/">Drug Index</a>{f' › <a href="/drugs/category/{cat_slug(cat)}.html">{esc(cat)}</a>' if cat else ''}</div>
+        <div class="dd-crumb"><a href="/drugs/">Drug Reference</a>{f' › <a href="/drugs/category/{cat_slug(cat)}.html">{esc(cat)}</a>' if cat else ''}</div>
         <div class="hero-tag">Drug Database · Clinicians</div>
         <h1>{esc(name)}</h1>
         {aka_html}
@@ -6296,7 +6296,7 @@ def category_groups(entries) -> dict[str, list[dict]]:
 
 
 # ═════════════════════════════════════════════════════════════════════════════
-# "Browse by" views on the Drug Index (lazy JSON: browse.json + browse-brands.json)
+# "Browse by" views on the Drug Reference (lazy JSON: browse.json + browse-brands.json)
 # ═════════════════════════════════════════════════════════════════════════════
 def _load_areas():
     import importlib.util
@@ -6509,7 +6509,7 @@ def pn_partof(slug: str, ctx: "Ctx") -> str:
     if slug not in pn_index(ctx)["slugs"]:
         return ""
     return ('<p class="dd-partof">Part of: <a href="/drugs/?view=pn">Parenteral nutrition products</a> '
-            '<span class="dd-sub-inline">(Drug Index, by product type)</span></p>')
+            '<span class="dd-sub-inline">(Drug Reference, by product type)</span></p>')
 
 
 def browse_data(entries: list[dict], groups: dict, ctx: Ctx) -> tuple[dict, dict]:
@@ -6617,12 +6617,12 @@ def index_page(entries: list[dict], ctx: Ctx, n_cats: int, off: dict | None = No
     oa = off or {"n": 0, "drugs": 0, "store": 5, "dl": 5}
     canonical = f"{SITE}/drugs/"
     jsonld = json.dumps({"@context": "https://schema.org", "@type": "CollectionPage", "@id": canonical, "url": canonical,
-                         "name": "Drug Index · Renal Care Matters", "dateModified": "__ISO__", "inLanguage": "en",
+                         "name": "Drug Reference · Renal Care Matters", "dateModified": "__ISO__", "inLanguage": "en",
                          "audience": {"@type": "MedicalAudience", "audienceType": "Clinician"},
                          "publisher": {"@type": "Organization", "name": "Renal Care Matters", "url": SITE}}).replace("</", "<\\/")
     desc = (f"Search {len(entries):,} generics and {n_products:,} FDA Philippines-registered drug products by brand, generic, class, "
             "indication, manufacturer or registration number, with kidney dosing and US FDA prescribing information.")
-    page = (head("Drug Index · Renal Care Matters", desc, canonical, jsonld, "__HASH__")
+    page = (head("Drug Reference · Renal Care Matters", desc, canonical, jsonld, "__HASH__")
             + '<body class="physician-mode single-mode dd-index-page">\n' + header(True) + f"""
 <section class="hero">
   <div class="container dd-hero-wide">
@@ -6638,7 +6638,7 @@ Search by brand, generic, class, indication, manufacturer or registration number
         </nav>
         <div class="dd-chips"><span class="dd-chip">{len(entries):,} generics</span><span class="dd-chip">{n_products:,} PH products</span>
 <a class="dd-chip" href="/drugs/category/">Browse {n_cats:,} drug classes</a>{supp_chip}</div>
-        <a class="dd-app-cta no-print" href="#dd-app" id="dd-app-cta"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="2" width="12" height="20" rx="2.5"/><path d="M12 7v7"/><path d="m9 11 3 3 3-3"/><path d="M10.5 18.5h3"/></svg><span class="dd-app-cta-t"><strong>Install Dosis, the Drug Index app</strong><small>Works offline, even with no signal</small></span><svg class="dd-app-cta-arr" viewBox="0 0 24 24" aria-hidden="true"><polyline points="9 18 15 12 9 6"/></svg></a>
+        <a class="dd-app-cta no-print" href="#dd-app" id="dd-app-cta"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="2" width="12" height="20" rx="2.5"/><path d="M12 7v7"/><path d="m9 11 3 3 3-3"/><path d="M10.5 18.5h3"/></svg><span class="dd-app-cta-t"><strong>Install Dosis, the Drug Reference app</strong><small>Works offline, even with no signal</small></span><svg class="dd-app-cta-arr" viewBox="0 0 24 24" aria-hidden="true"><polyline points="9 18 15 12 9 6"/></svg></a>
         <div class="hero-meta"><span><strong>Last updated:</strong> <time class="dd-meta-time" datetime="__ISO__">__DATE__</time></span>
         <p class="dd-sched"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2.5"/><path d="M3 10h18M8 3v4M16 3v4"/><path d="m9.5 15 2 2 3.5-3.5"/></svg>
 <span><strong>Updated weekly:</strong> every Monday morning, Philippine time. US and EU label text is refreshed and every page is rebuilt. This schedule does not establish a fresh Philippine registry check.<span class="dd-sched-next" hidden> Next update: <time id="dd-next-upd"></time>.</span></span></p></div>
@@ -6696,13 +6696,13 @@ def category_page(cat: str, items: list[dict]) -> str:
     slug = cat_slug(cat)
     canonical = f"{SITE}/drugs/category/{slug}"
     jsonld = json.dumps({"@context": "https://schema.org", "@type": "CollectionPage", "@id": canonical, "url": canonical,
-                         "name": f"{cat} · Drug Index", "dateModified": "__ISO__", "inLanguage": "en"}, ensure_ascii=False).replace("</", "<\\/")
+                         "name": f"{cat} · Drug Reference", "dateModified": "__ISO__", "inLanguage": "en"}, ensure_ascii=False).replace("</", "<\\/")
     lis = "".join(_entry_li(e, "/drugs/") for e in sorted(items, key=lambda e: e["n"].lower()))
     return (head(f"{cat}: drugs in this class · Renal Care Matters", f"{len(items)} generics in the class {cat}, with Philippine brands, kidney dosing and US FDA label text.",
                  canonical, jsonld, "__HASH__")
             + '<body class="physician-mode single-mode">\n' + header(True) + f"""
 <section class="hero"><div class="container dd-hero-wide"><div class="hero-grid"><div class="hero-copy">
-<div class="dd-crumb"><a href="/drugs/">Drug Index</a> › <a href="/drugs/category/">Drug classes</a></div>
+<div class="dd-crumb"><a href="/drugs/">Drug Reference</a> › <a href="/drugs/category/">Drug classes</a></div>
 <div class="hero-tag">Drug class</div>
 <h1>{esc(cat)}</h1>
 <p class="hero-sub">{len(items):,} generic{'s' if len(items) != 1 else ''} in this class. Class names come from the US FDA established
@@ -6765,7 +6765,7 @@ def interactions_data(ctx: "Ctx", entries: list[dict]) -> tuple[dict, dict]:
 def interactions_page(n_owners: int, n_rows: int) -> str:
     canonical = f"{SITE}/drugs/interactions"
     jsonld = json.dumps({"@context": "https://schema.org", "@type": "WebApplication", "@id": canonical, "url": canonical,
-                         "name": "Interaction checker · Drug Index", "applicationCategory": "HealthApplication",
+                         "name": "Interaction checker · Drug Reference", "applicationCategory": "HealthApplication",
                          "dateModified": "__ISO__", "inLanguage": "en",
                          "audience": {"@type": "MedicalAudience", "audienceType": "Clinician"}}).replace("</", "<\\/")
     kopts = "".join(f'<option value="{v}">{l}</option>' for v, l in (
@@ -6781,7 +6781,7 @@ def interactions_page(n_owners: int, n_rows: int) -> str:
                 '<meta name="robots" content="index, follow">\n<script>if(location.search){var rm=document.querySelector(\'meta[name=robots]\');if(rm)rm.setAttribute(\'content\',\'noindex, follow\');}</script>', 1)
             + '<body class="physician-mode single-mode dd-index-page dd-ix-page">\n' + header(True) + f"""
 <section class="hero"><div class="container dd-hero-wide"><div class="hero-grid"><div class="hero-copy">
-<div class="dd-crumb"><a href="/drugs/">Drug Index</a> · <a href="/drugs/med-scheduler.html">Med Scheduler</a> · <a href="/drugs/scpwd-calculator.html">SC/PWD discount</a></div>
+<div class="dd-crumb"><a href="/drugs/">Drug Reference</a> · <a href="/drugs/med-scheduler.html">Med Scheduler</a> · <a href="/drugs/scpwd-calculator.html">SC/PWD discount</a></div>
 <div class="hero-tag">Drug Database · Clinicians</div>
 <h1>Interaction checker</h1>
 <p class="hero-sub">Add the medicines a patient takes, by Philippine brand or generic name. The checker grades each interaction, flags kidney risks, and shows kidney dosing for the patient's kidney function.</p>
@@ -6878,7 +6878,7 @@ def scpwd_page() -> str:
     (inline, so drugdb.css/js and every drug page stay unchanged)."""
     canonical = f"{SITE}/drugs/scpwd-calculator"
     jsonld = json.dumps({"@context": "https://schema.org", "@type": "WebApplication", "@id": canonical, "url": canonical,
-                         "name": "Senior citizen and PWD discount calculator: medicines and medical services · Drug Index",
+                         "name": "Senior citizen and PWD discount calculator: medicines and medical services · Drug Reference",
                          "applicationCategory": "HealthApplication", "dateModified": "__ISO__", "inLanguage": "en",
                          "audience": {"@type": "Audience", "audienceType": "Patients, care partners and pharmacists"}}).replace("</", "<\\/")
     from build_calc_app import patch_ui, ui_assets
@@ -6890,9 +6890,9 @@ def scpwd_page() -> str:
                  "off. With the rules, what to bring, and sources.", canonical, jsonld, "__HASH__").replace(LEGACY, current_block(rel="drugs/scpwd-calculator.html")), ui_assets())
             + '<body class="physician-mode single-mode dd-index-page sc-page" data-calc-app-link="/guides/calculators.html#calc-app">\n' + header(True) + """
 <section class="hero"><div class="container dd-hero-wide"><div class="hero-grid"><div class="hero-copy">
-<div class="dd-crumb"><a href="/drugs/">Drug Index</a> · <a href="/drugs/interactions.html">Interaction checker</a> · <a href="/drugs/med-scheduler.html">Med Scheduler</a></div>
+<div class="dd-crumb"><a href="/drugs/">Drug Reference</a> · <a href="/drugs/interactions.html">Interaction checker</a> · <a href="/drugs/med-scheduler.html">Med Scheduler</a></div>
 <div class="hero-tag">Clinical calculator · Patients and pharmacists</div>
-<p><a class="hero-xlink" href="/guides/calculators.html">All calculators</a> · <a class="hero-xlink" href="/drugs/">Drug Index</a></p>
+<p><a class="hero-xlink" href="/guides/calculators.html">All calculators</a> · <a class="hero-xlink" href="/drugs/">Drug Reference</a></p>
 <h1>SC/PWD discount calculator</h1>
 <p class="hero-sub">Senior citizens and persons with disability get 20% off, and pay no VAT, on medicines and on medical services: doctors’ fees, lab tests, dental care, dialysis and hospital bills. Enter the price to see what to pay, step by step, with the rule behind each step.</p>
 <div class="hero-meta"><span><strong>Last updated:</strong> <time class="dd-meta-time" datetime="__ISO__">__DATE__</time></span></div>
@@ -6903,7 +6903,7 @@ def scpwd_page() -> str:
 def scheduler_page() -> str:
     canonical = f"{SITE}/drugs/med-scheduler"
     jsonld = json.dumps({"@context": "https://schema.org", "@type": "WebApplication", "@id": canonical, "url": canonical,
-                         "name": "Med Scheduler · Drug Index", "applicationCategory": "HealthApplication",
+                         "name": "Med Scheduler · Drug Reference", "applicationCategory": "HealthApplication",
                          "dateModified": "__ISO__", "inLanguage": "en",
                          "audience": {"@type": "MedicalAudience", "audienceType": "Clinician"}}).replace("</", "<\\/")
     days = "".join(f'<label class="dd-ms-day"><input type="checkbox" value="{i}" data-hdday> {d}</label>'
@@ -6913,7 +6913,7 @@ def scheduler_page() -> str:
                  "rule taken from the US label. For clinicians; prints a simple patient sheet.", canonical, jsonld, "__HASH__")
             + '<body class="physician-mode single-mode dd-index-page dd-ms-page">\n' + header(True) + f"""
 <section class="hero no-print"><div class="container dd-hero-wide"><div class="hero-grid"><div class="hero-copy">
-<div class="dd-crumb"><a href="/drugs/">Drug Index</a> · <a href="/drugs/interactions.html">Interaction checker</a> · <a href="/drugs/scpwd-calculator.html">SC/PWD discount</a></div>
+<div class="dd-crumb"><a href="/drugs/">Drug Reference</a> · <a href="/drugs/interactions.html">Interaction checker</a> · <a href="/drugs/scpwd-calculator.html">SC/PWD discount</a></div>
 <div class="hero-tag">Drug Database · Clinicians</div>
 <h1>Med Scheduler</h1>
 <p class="hero-sub">Set the patient's day (meals, bedtime, dialysis), add the medicines, and get a timetable for dialysis and non-dialysis days that respects food rules and dose spacing. Print a simple sheet for the patient.</p>
@@ -7018,13 +7018,13 @@ def scheduler_page() -> str:
 def category_index_page(groups: dict[str, list[dict]]) -> str:
     canonical = f"{SITE}/drugs/category/"
     jsonld = json.dumps({"@context": "https://schema.org", "@type": "CollectionPage", "@id": canonical, "url": canonical,
-                         "name": "Drug classes · Drug Index", "dateModified": "__ISO__", "inLanguage": "en"}).replace("</", "<\\/")
+                         "name": "Drug classes · Drug Reference", "dateModified": "__ISO__", "inLanguage": "en"}).replace("</", "<\\/")
     lis = "".join(f'<li data-n="{esc(c.lower())}"><a href="{cat_slug(c)}.html">{esc(c)}</a> <span class="dd-sub">{len(v):,} generic{"s" if len(v) != 1 else ""}</span></li>'
                   for c, v in sorted(groups.items(), key=lambda kv: kv[0].lower()))
     return (head("Drug classes · Renal Care Matters", f"Browse {len(groups):,} drug classes in the Philippine drug index.", canonical, jsonld, "__HASH__")
             + '<body class="physician-mode single-mode dd-index-page">\n' + header(True) + f"""
 <section class="hero"><div class="container dd-hero-wide"><div class="hero-grid"><div class="hero-copy">
-<div class="dd-crumb"><a href="/drugs/">Drug Index</a></div>
+<div class="dd-crumb"><a href="/drugs/">Drug Reference</a></div>
 <div class="hero-tag">Drug Database · Clinicians</div>
 <h1>Browse by drug class</h1>
 <p class="hero-sub">{len(groups):,} classes. US FDA established pharmacologic class when a US label is available, otherwise the FDA Philippines category.</p>
@@ -7279,7 +7279,7 @@ def main():
     groups = category_groups(entries)
     write_if_changed(out_dir / "search-index.json", json.dumps(entries, ensure_ascii=False, separators=(",", ":")), a.dry_run)
     write_if_changed(out_dir / "search-extra.json", json.dumps(extras, ensure_ascii=False, separators=(",", ":")), a.dry_run)
-    # Dec 2 2026: A-Z neighbors for the sticky Drug Index bar (preview): [slug, name] in the index's Generic name A-Z
+    # Dec 2 2026: A-Z neighbors for the sticky Drug Reference bar (preview): [slug, name] in the index's Generic name A-Z
     # order (letter group, then name), variant spellings left out. Fetched by the bar, so pages carry no extra markup.
     az = [[e["s"], e["n"]] for e in sorted(entries, key=lambda e: (letter_of(e["n"]), e["n"].lower()))
           if not (e.get("m") and e.get("mh"))]

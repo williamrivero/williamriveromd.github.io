@@ -1,4 +1,4 @@
-"""Imploded view for the Drug Index hero (Dec 7 2026, Dr. Rivero: "right panel hero animation let's use the opposite of
+"""Imploded view for the Drug Reference hero (Dec 7 2026, Dr. Rivero: "right panel hero animation let's use the opposite of
 exploded view, imploded view of a medical prescription, as if the prescription is being put together").
 
 Replaces the hero's right panel (the rotating "Task preview" cards) on drugs/index.html with a sample prescription pad.

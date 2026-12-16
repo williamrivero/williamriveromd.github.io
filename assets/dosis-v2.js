@@ -1,4 +1,4 @@
-/* Drug Index redesign PREVIEW (Dec 1 2026). Source file: generate_drug_pages.py fingerprints it as
+/* Drug Reference redesign PREVIEW (Dec 1 2026). Source file: generate_drug_pages.py fingerprints it as
    assets/drug-v2.<hash>.js; the pre-paint head script loads it ONLY when <html> carries `drug-v2` (opt-in).
    It rearranges the page that drugdb.js already wired up: elements are MOVED (never copied or reworded), so every
    search, filter, view, interaction grade, kidney check and schedule keeps working exactly as on the normal page.
@@ -51,7 +51,7 @@
     if (H.classList.contains("dosis-reference")) return;
     var hdr = qs('header.site-header');
     var b = el('div', { 'class': 'dv-banner', role: 'note' },
-      '<span><strong>Preview:</strong> the redesigned Drug Index<span class="dv-bl">. Nothing has changed for other visitors</span>.</span>' +
+      '<span><strong>Preview:</strong> the redesigned Drug Reference<span class="dv-bl">. Nothing has changed for other visitors</span>.</span>' +
       '<button type="button" id="dv-exit">Exit preview</button>');
     if (hdr && hdr.parentNode) hdr.parentNode.insertBefore(b, hdr.nextSibling); else document.body.insertBefore(b, document.body.firstChild);
     $('dv-exit').addEventListener('click', function () {
@@ -62,7 +62,7 @@
       location.href = u.pathname + (u.searchParams.toString() ? '?' + u.searchParams.toString() : '') + u.hash;
     });
   })();
-  /* keep the preview when following links inside the Drug Index from a ?v2=1 page in this tab (sessionStorage does it) */
+  /* keep the preview when following links inside the Drug Reference from a ?v2=1 page in this tab (sessionStorage does it) */
 
   /* ── shared: sheets with a scrim, Esc and focus return ── */
   var scrim = el('div', { 'class': 'dv-scrim', hidden: '' });
@@ -117,7 +117,7 @@
     }
   } catch (err) { if (window.console) console.error('drug-v2', err); }
 
-  /* ═════════════ Drug Index home ═════════════ */
+  /* ═════════════ Drug Reference home ═════════════ */
   function initIndex() {
     var idx = $('dd-index'), hero = qs('section.hero'), copy = hero && qs('.hero-copy', hero);
     var sq = $('dd-sq'), res = $('dd-results'), info = $('dd-sinfo'), az = $('dd-az'), vbox = $('dd-view');
@@ -288,7 +288,7 @@
     var wrap = qs('.dd-browse-wrap', idx); if (wrap) wrap.remove();
 
     /* about: the rest of the hero (full intro, counts, update schedule, video) below the library */
-    var about = el('section', { 'class': 'dv-about', 'aria-labelledby': 'dv-about-h' }, '<h2 id="dv-about-h">About the Drug Index</h2>');
+    var about = el('section', { 'class': 'dv-about', 'aria-labelledby': 'dv-about-h' }, '<h2 id="dv-about-h">About the Drug Reference</h2>');
     var ag = el('div', { 'class': 'dv-about-grid' });
     if (fullSub) { fullSub.removeAttribute('id'); ag.appendChild(fullSub); }
     ['.dd-chips', '.hero-meta', '.xpl', 'style#xpl-css'].forEach(function (s) { var n = qs(s, copy); if (n) ag.appendChild(n); });
@@ -307,7 +307,7 @@
     function recount() {
       if (pend) return; pend = requestAnimationFrame(function () {
         pend = 0;
-        var v = curView(), t = TITLES[v] || 'Drug Index', n, noun = NOUN[v] || ['entry', 'entries'];
+        var v = curView(), t = TITLES[v] || 'Drug Reference', n, noun = NOUN[v] || ['entry', 'entries'];
         idx.setAttribute('data-dv-v', v);
         $('dv-title').querySelector('.dv-dot').parentNode.setAttribute('data-v', v);
         if (!res.hidden && v === 'generic') {
@@ -365,7 +365,7 @@
       '<button type="button" class="dv-chip dv-teal" id="dv-learn-btn" aria-controls="dv-learn" aria-expanded="false">' + ICON.book + 'Learn</button>' +
       (xpl ? '<button type="button" class="dv-chip" id="dv-video-btn" aria-controls="dv-learn" aria-expanded="false">' + ICON.play + 'Video</button>' : '') +
       '<a class="dv-chip" href="' + other[0] + '">' + other[1] + other[2] + '</a>' +
-      '<a class="dv-chip dv-hide-phone" href="/drugs/">' + ICON.home + 'Drug Index</a>');
+      '<a class="dv-chip dv-hide-phone" href="/drugs/">' + ICON.home + 'Drug Reference</a>');
     var meta = qs('.hero-meta', copy);
     (meta || qs('h1', copy)).insertAdjacentElement('afterend', chips);
 

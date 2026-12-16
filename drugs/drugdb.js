@@ -227,7 +227,7 @@ function ddURL(u){if(typeof u!=='string'||!u.trim()||/(^|[/])(null|undefined|non
   if(!ddDataMap)ddDataMap=fetch('/drugs/data-v.json').then(function(r){return r.ok?r.json():{};}).catch(function(){return {};});
   return ddDataMap.then(function(m){return (m&&m[p])||u;});}
 function ddFetch(u,o){return ddURL(u).then(function(x){return fetch(x,o);});}
-/* Drug Index hero: next weekly update (Mondays from 01:47 Asia/Manila = Sunday 17:47 UTC; the CI schedule) */
+/* Drug Reference hero: next weekly update (Mondays from 01:47 Asia/Manila = Sunday 17:47 UTC; the CI schedule) */
 (function(){var el=document.getElementById('dd-next-upd');if(!el)return;try{
   var now=new Date(),d=new Date(Date.UTC(now.getUTCFullYear(),now.getUTCMonth(),now.getUTCDate(),17,47,0));
   d.setUTCDate(d.getUTCDate()+((7-d.getUTCDay())%7));if(d<=now)d.setUTCDate(d.getUTCDate()+7);
@@ -325,7 +325,7 @@ if(tbl){
   });
   if(sortSel)sortSel.addEventListener('change',function(){var v=sortSel.value.split(':');sortBy(+v[0],+v[1]);});
   filter();
-  /* ?brand=<name> (from the Drug Index brand view): filter the products table to that brand */
+  /* ?brand=<name> (from the Drug Reference brand view): filter the products table to that brand */
   try{var qb=new URLSearchParams(location.search).get('brand');
     if(qb&&q){q.value=qb;var acc0=document.getElementById('dd-prod-acc');if(acc0)acc0.open=true;filter();
       var sec0=document.getElementById('products');if(sec0)setTimeout(function(){sec0.scrollIntoView({block:'start'});},0);}}catch(e){}
@@ -363,7 +363,7 @@ var cq=document.getElementById('dd-cq');
 if(cq){var cl=document.querySelectorAll('#dd-catlist li');cq.addEventListener('input',function(){var t=norm(cq.value);
   Array.prototype.forEach.call(cl,function(li){li.hidden=!!t&&norm(li.getAttribute('data-n')).indexOf(t)<0;});});}
 
-/* ── Drug Index: faceted instant search (ARIA combobox) over search-index.json (+ lazy search-extra.json) ── */
+/* ── Drug Reference: faceted instant search (ARIA combobox) over search-index.json (+ lazy search-extra.json) ── */
 var idx=document.getElementById('dd-index');
 if(idx){
   var az=document.getElementById('dd-az'), alpha=document.getElementById('dd-alpha'), letters=Array.prototype.slice.call(document.querySelectorAll('.dd-letter'));
@@ -737,13 +737,13 @@ var SAVED='rcm-drugs-saved',KEY='wgmr-drug-offline',deferred=null;
 function net(){document.documentElement.classList.toggle('dd-offline',navigator.onLine===false);}
 window.addEventListener('online',net);window.addEventListener('offline',net);net();
 function standalone(){return (window.matchMedia&&matchMedia('(display-mode: standalone)').matches)||navigator.standalone===true;}
-/* Installed app has no browser toolbar: add Back / Drug Index / Search */
+/* Installed app has no browser toolbar: add Back / Drug Reference / Search */
 if(standalone()&&!document.querySelector('.dd-appbar')){
   document.documentElement.classList.add('dd-standalone');
   var onIndex=location.pathname==='/drugs/'||location.pathname==='/drugs/index.html';
   var bar=document.createElement('nav');bar.className='dd-appbar no-print';bar.setAttribute('aria-label','App navigation');
   bar.innerHTML='<button type="button" data-ab="back" aria-label="Back"><svg viewBox="0 0 24 24" aria-hidden="true"><polyline points="15 18 9 12 15 6"/></svg><span>Back</span></button>'
-   +'<a href="/drugs/" data-ab="home"'+(onIndex?' aria-current="page"':'')+'><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/></svg><span>Drug Index</span></a>'
+   +'<a href="/drugs/" data-ab="home"'+(onIndex?' aria-current="page"':'')+'><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/></svg><span>Drug Reference</span></a>'
    +'<a href="/drugs/#search" data-ab="search"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg><span>Search</span></a>';
   document.body.appendChild(bar);
   bar.querySelector('[data-ab="back"]').addEventListener('click',function(){
@@ -757,18 +757,18 @@ var ICON='/images/app/dosis-192.png',tabEl=null;
 function drawer(){
   var old=document.getElementById('dd-app');if(old)old.parentNode.removeChild(old);
   var b=document.createElement('aside');b.className='dd-app no-print';b.id='dd-app';b.setAttribute('aria-labelledby','dd-app-h');b.setAttribute('aria-hidden','true');
-  b.innerHTML='<h2 id="dd-app-h"><img src="'+ICON+'" alt="">Dosis: the Drug Index as an app<button type="button" class="dd-app-x" aria-label="Close">&times;</button></h2>'
-   +'<p class="dd-app-lead">Dosis keeps the Drug Index on this device: install it like an app, and download it once so every drug page opens where there is no signal (wards, basements, the dialysis unit).</p>'
+  b.innerHTML='<h2 id="dd-app-h"><img src="'+ICON+'" alt="">Dosis: the Drug Reference as an app<button type="button" class="dd-app-x" aria-label="Close">&times;</button></h2>'
+   +'<p class="dd-app-lead">Dosis keeps the Drug Reference on this device: install it like an app, and download it once so every drug page opens where there is no signal (wards, basements, the dialysis unit).</p>'
    +'<div class="dd-app-grid"><div class="dd-app-card"><h3>Install on your phone or computer</h3>'
    +'<p data-app="hint">Add Dosis to your home screen from your browser menu (<strong>Install app</strong> or <strong>Add to Home Screen</strong>). It opens full screen, like an app.</p>'
    +'<button type="button" class="dd-btn" data-app="install" hidden>Install the app</button>'
    +'<ol class="dd-app-ios" data-app="iossteps" hidden><li>In <strong>Safari</strong>, tap the <strong>&#8801;</strong> icon at the left end of the address bar (iPad) or the <strong>&#8943;</strong> button (iPhone). On versions before iOS 26, tap the <strong>Share</strong> button (a square with an arrow pointing up) and skip to step 3.</li>'
    +'<li>Tap <strong>Share</strong>.</li><li>Tap <strong>Add to Home Screen</strong>. If you don\'t see it, scroll down or tap <strong>View More</strong>.</li>'
    +'<li>Keep <strong>Open as Web App</strong> switched on, then tap <strong>Add</strong>.</li>'
-   +'<li>Open <strong>Dosis</strong> from your Home Screen, tap the <strong>Dosis</strong> button on the left, then <strong>Download the complete Drug Index</strong>. Download inside the Home Screen app, not in a Safari tab: the two keep separate storage, and only the app\'s copy works offline.</li></ol></div>'
+   +'<li>Open <strong>Dosis</strong> from your Home Screen, tap the <strong>Dosis</strong> button on the left, then <strong>Download the complete Drug Reference</strong>. Download inside the Home Screen app, not in a Safari tab: the two keep separate storage, and only the app\'s copy works offline.</li></ol></div>'
    +'<div class="dd-app-card" data-app="off"><h3>Offline use</h3>'
-   +'<p>Once loaded, search and the browse lists work without signal, and every drug page you open is kept on this device. For reliable use where there is no signal, download the complete Drug Index once:</p>'
-   +'<div class="dd-app-opt"><button type="button" class="dd-btn" data-app="dl">Download the complete Drug Index</button>'
+   +'<p>Once loaded, search and the browse lists work without signal, and every drug page you open is kept on this device. For reliable use where there is no signal, download the complete Drug Reference once:</p>'
+   +'<div class="dd-app-opt"><button type="button" class="dd-btn" data-app="dl">Download the complete Drug Reference</button>'
    +'<span class="dd-app-meta" data-app="meta">Every drug, drug class and supplement page</span></div>'
    +'<p class="dd-app-warn" data-app="iosnote" hidden><strong>iPhone and iPad:</strong> add Dosis to your Home Screen first, then open it from there and download. Safari and the Home Screen app keep separate storage, so pages downloaded in a Safari tab do not carry over, and Safari may clear them after a week without a visit. The Home Screen app keeps them.</p>'
    +'<p class="dd-note" data-app="status" aria-live="polite"></p><progress data-app="bar" max="1" value="0" hidden></progress>'
@@ -776,7 +776,7 @@ function drawer(){
    +'<p class="dd-note">Use Wi-Fi for the full set and keep this page open while it downloads. If it stops, tap the button again: pages already saved are kept. Updates download only the pages that changed. Saved pages also refresh each time you open them online; check a page\'s &ldquo;Last updated&rdquo; date before relying on it offline, and verify doses against the current Philippine package insert.</p></div></div>';
   var sc=document.createElement('div');sc.className='dd-app-scrim no-print';
   var tb=document.createElement('button');tb.type='button';tb.className='dd-app-tab no-print';tabEl=tb;
-  tb.setAttribute('aria-label','Open Dosis: install the Drug Index app and download it for use without signal');tb.setAttribute('aria-controls','dd-app');tb.setAttribute('aria-expanded','false');
+  tb.setAttribute('aria-label','Open Dosis: install the Drug Reference app and download it for use without signal');tb.setAttribute('aria-controls','dd-app');tb.setAttribute('aria-expanded','false');
   tb.innerHTML='<img src="'+ICON+'" alt="" width="26" height="26"><span>Dosis</span>';
   document.body.appendChild(sc);document.body.appendChild(b);document.body.appendChild(tb);
   function op(){b.classList.add('dd-open');sc.classList.add('dd-open');b.setAttribute('aria-hidden','false');tb.setAttribute('aria-expanded','true');b.querySelector('.dd-app-x').focus();}
@@ -813,7 +813,7 @@ q('install').addEventListener('click',function(){if(!deferred)return;deferred.pr
 
 var dl=q('dl'),rm=q('rm'),st=q('status'),bar=q('bar');
 if(!('caches' in window)||!('serviceWorker' in navigator)){q('off').hidden=true;return;}
-var MAN='/drugs/offline-manifest.json',busy=false,cur=null,LABEL='Download the complete Drug Index';
+var MAN='/drugs/offline-manifest.json',busy=false,cur=null,LABEL='Download the complete Drug Reference';
 function rec(){try{var r=JSON.parse(localStorage.getItem(KEY)||'null');return r&&r.v===3?r:null;}catch(e){return null;}}
 function setRec(r){try{localStorage.setItem(KEY,JSON.stringify(r));}catch(e){}}
 function fmtDate(ms){try{return new Date(ms).toLocaleDateString('en-US',{year:'numeric',month:'long',day:'numeric'});}catch(e){return '';}}
@@ -823,10 +823,10 @@ function status(){
   var r=rec();dl.disabled=busy;rm.disabled=busy;dl.textContent=LABEL;
   if(!r){st.textContent='Not downloaded on this device yet.';rm.hidden=true;return;}
   rm.hidden=false;
-  var msg=r.done?'The complete Drug Index is saved on this device ('+num(r.n)+' pages, '+fmtDate(r.at)+').'
+  var msg=r.done?'The complete Drug Reference is saved on this device ('+num(r.n)+' pages, '+fmtDate(r.at)+').'
                :'Download interrupted at '+num(r.n)+' of '+num(r.total)+' pages. Tap the button again to resume.';
   if(!r.done)dl.textContent='Resume download';
-  else if(cur&&cur.h!==r.h){msg+=' Updates are available.';dl.textContent='Update the Drug Index';}
+  else if(cur&&cur.h!==r.h){msg+=' Updates are available.';dl.textContent='Update the Drug Reference';}
   else if(cur)dl.textContent='Up to date · check again';
   st.textContent=msg;
   if(navigator.storage&&navigator.storage.estimate)navigator.storage.estimate().then(function(x){
@@ -909,11 +909,11 @@ function run(){
 dl.addEventListener('click',run);
 var cta=document.getElementById('dd-app-cta');
 if(cta&&standalone()){var rr=rec();if(rr&&rr.done)cta.hidden=true;else{cta.querySelector('strong').textContent='Set up offline use';
-  cta.querySelector('small').textContent='Download the complete Drug Index once';}}
+  cta.querySelector('small').textContent='Download the complete Drug Reference once';}}
 /* In the installed app, prompt until offline use is set up */
 if(standalone()){var r0=rec();if(!r0||!r0.done){var main=document.getElementById('dd-index');
   if(main){var nb=document.createElement('div');nb.className='dd-app-warn dd-app-setup';
-    nb.innerHTML='<strong>Offline use is not set up yet.</strong> Download the complete Drug Index once so every page opens without signal. <a href="#dd-app">Set up offline use</a>';
+    nb.innerHTML='<strong>Offline use is not set up yet.</strong> Download the complete Drug Reference once so every page opens without signal. <a href="#dd-app">Set up offline use</a>';
     main.insertBefore(nb,main.firstChild);}}}
 rm.addEventListener('click',function(){if(busy)return;caches.delete(SAVED).then(function(){try{localStorage.removeItem(KEY);}catch(e){}status();});});
 })();
@@ -1349,7 +1349,7 @@ load().then(function(){restoreRoutine();paintHD();
   },fromList);
   window.addEventListener('pageshow',function(e){if(e.persisted)hxCheck(false);});
   document.addEventListener('visibilitychange',function(){if(document.visibilityState==='visible')hxCheck(false);});
-}).catch(function(){$('ms-out').innerHTML='<p class="dd-note">The scheduler could not load its data. Check the connection, or open the Drug Index app once while online.</p>';});
+}).catch(function(){$('ms-out').innerHTML='<p class="dd-note">The scheduler could not load its data. Check the connection, or open the Drug Reference app once while online.</p>';});
 })();
 
 (function(){
@@ -1558,10 +1558,10 @@ load().then(function(){
   if(!k){var p=rd('wgmr-rx-patient',{}),e=parseFloat(p&&p.egfr);if(e>0)k=e>=60?'ge60':e>=30?'30_59':e>=15?'15_29':'lt15';}
   if(k&&kf.querySelector('option[value="'+k+'"]'))kf.value=k;
   update();
-}).catch(function(){out.innerHTML='<p class="dd-note">The checker could not load its data. Check the connection, or open the Drug Index app once while online.</p>';});
+}).catch(function(){out.innerHTML='<p class="dd-note">The checker could not load its data. Check the connection, or open the Drug Reference app once while online.</p>';});
 })();
 
-/* ── Sticky Drug Index bar (Dec 2 2026, Dr. Rivero; default for everyone): back to the index, the current drug and section, search,
+/* ── Sticky Drug Reference bar (Dec 2 2026, Dr. Rivero; default for everyone): back to the index, the current drug and section, search,
    A–Z neighbors. On by default (DNAV_DEFAULT=1); ?nav=0 turns it off for the tab (debugging only, never linked).
    Monographs, drug-class pages and
    supplement brand pages; never the index, the checker or the scheduler; stands down under the v2 redesign preview.
@@ -1588,24 +1588,24 @@ function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){retur
 function norm(s){return (s||'').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^a-z0-9]+/g,' ').trim();}
 var name='';Array.prototype.forEach.call(h1.childNodes,function(n){if(n.nodeType===3)name+=n.nodeValue;});
 name=name.replace(/\s+/g,' ').trim()||h1.textContent.replace(/\s+/g,' ').trim();
-var home=kind==='supp'?{u:'/drugs/supplements/',t:'Supplements',a:'Back to Supplements'}:{u:'/drugs/',t:'Drug Index',a:'Back to Drug Index'};
+var home=kind==='supp'?{u:'/drugs/supplements/',t:'Supplements',a:'Back to Supplements'}:{u:'/drugs/',t:'Drug Reference',a:'Back to Drug Reference'};
 var IDX=kind==='supp'?/^\/drugs\/supplements\/(index(\.html)?)?$/:/^\/drugs\/(index(\.html)?|index-preview(\.html)?)?$/;
 var fromIdx=false;try{var r=document.referrer&&new URL(document.referrer);fromIdx=!!(r&&r.origin===location.origin&&IDX.test(r.pathname)&&history.length>1);}catch(e){}
 var CHEV_L='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="15 18 9 12 15 6"/></svg>';
 var CHEV_R='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 18 15 12 9 6"/></svg>';
 var LENS='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>';
 var bar=document.createElement('div');bar.className='nav-strip dn-bar no-print';bar.id='dn-bar';
-bar.setAttribute('role','navigation');bar.setAttribute('aria-label','Drug Index navigation');
+bar.setAttribute('role','navigation');bar.setAttribute('aria-label','Drug Reference navigation');
 bar.innerHTML='<div class="dn-in">'
  +'<a class="nav-pill dn-back" href="'+home.u+'" aria-label="'+home.a+'">'+CHEV_L+'<span class="dn-back-t">'+home.t+'</span></a>'
  +'<span class="dn-div" aria-hidden="true"></span>'
  +'<div class="dn-cur"><span class="dd-hidden">Current page: </span><strong class="dn-name">'+esc(name)+'</strong><span class="dn-sep" aria-hidden="true" hidden> · </span><span class="dn-sec"></span></div>'
- +'<div class="dn-search" role="search"><label class="dd-hidden" for="dn-q">Search the Drug Index</label>'
- +'<input id="dn-q" class="dn-q" type="search" aria-keyshortcuts="/" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="dn-res" aria-describedby="dn-st" placeholder="Search the Drug Index" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="go">'
+ +'<div class="dn-search" role="search"><label class="dd-hidden" for="dn-q">Search the Drug Reference</label>'
+ +'<input id="dn-q" class="dn-q" type="search" aria-keyshortcuts="/" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="dn-res" aria-describedby="dn-st" placeholder="Search the Drug Reference" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="go">'
  +'<button type="button" class="nav-pill dn-x" aria-label="Close search">&times;</button>'
  +'<div class="dn-pop" hidden><ul id="dn-res" class="dd-results dd-list" role="listbox" aria-label="Search results"></ul><p class="dd-note" hidden></p></div>'
  +'<span id="dn-st" class="dd-hidden" aria-live="polite"></span></div>'
- +'<button type="button" class="nav-pill dn-sbtn" aria-label="Search the Drug Index" aria-expanded="false">'+LENS+'</button>'
+ +'<button type="button" class="nav-pill dn-sbtn" aria-label="Search the Drug Reference" aria-expanded="false">'+LENS+'</button>'
  +(kind==='drug'?'<div class="dn-az" role="group" aria-label="A to Z"><a class="nav-pill dn-prev" rel="prev" hidden>'+CHEV_L+'<span></span></a><a class="nav-pill dn-next" rel="next" hidden><span></span>'+CHEV_R+'</a></div>':'')
  +'</div>';
 document.body.appendChild(bar);
@@ -1657,7 +1657,7 @@ function loadAZ(){if(azDone||kind!=='drug')return;azDone=true;
 function link(a,e,w){if(!a||!e||!validSlug(e[0]))return;a.href='/drugs/'+encodeURIComponent(e[0])+'.html';a.querySelector('span').textContent=e[1];
   a.setAttribute('aria-label',w+' in A to Z: '+e[1]);a.title=w+': '+e[1];a.hidden=false;}
 
-/* search: the Drug Index's own data and matching (generic, other names, ingredient, brand, US brand, class, company, supplements) */
+/* search: the Drug Reference's own data and matching (generic, other names, ingredient, brand, US brand, class, company, supplements) */
 var data=null,extra=null,supp=null,loading=null,active=-1,hits=[];
 function getJSON(u){return ddFetch(u).then(function(r){if(!r.ok)throw new Error(r.status);return r.json();});}
 function load(){if(!loading)loading=getJSON('/drugs/search-index.json').then(function(j){data=j.filter(function(d){return d&&validSlug(d.s);}).map(function(d){d.nn=norm(d.n);return d;});

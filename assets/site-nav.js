@@ -33,7 +33,7 @@
   var PHONE = "(max-width: 640px)";
   // Icon tiles in category colors (Dr. Rivero chose this style, Nov 26 2026).
   // Groups (Dr. Rivero, Nov 28 2026): HOME · LEARN (Academy with its tracks, Physiology, Atlas, Emergency Readiness with 4 links) ·
-  // BROADEN (Guides, curated topics: New, Updated and one link per audience) · ASSESS (Drug Index: Monographs,
+  // BROADEN (Guides, curated topics: New, Updated and one link per audience) · ASSESS (Drug Reference: Monographs,
   // Interaction Analyzer, Med Scheduler; Calculators; renamed from REVIEW Dec 8 2026) · EXPLORE (Handouts, moved here Dec 8 2026) · REVIEW (new Dec 8 2026: About, What's new = /updates, Feedback = /review, Help; How-to videos = /watch/, moved from Explore Dec 13 2026).
   // Colors: Learn teal, Broaden purple, Assess orange; Orient/Connect gold.
   var ITEMS = {
@@ -48,7 +48,7 @@
     rxcheck:     { label: "Renal Rx Check", hint: "Renal dose & safety before you prescribe", icon: '<path d="M7 3.5h7.5L19 8v12.5H7z"/><path d="M14.5 3.5V8H19"/><path d="m10 14 2.2 2.2L16.5 12"/>' },   // Renal Rx Check (Dec 7 2026)
     labs:        { label: "Lab Interpreter", hint: "Read a lab report: typed values, PDF or photo", icon: '<path d="M9 3h6"/><path d="M10 3v6.2L4.8 18a2 2 0 0 0 1.7 3h11a2 2 0 0 0 1.7-3L14 9.2V3"/><path d="M7.5 15h9"/>' },   // Dec 8 2026
     nutrition:   { label: "Nutrition Tools", hint: "Diet prescription, recipes and food labels", icon: '<path d="M12 7c-1.5-2.5-6-2.5-7 1.5-.9 3.6 1.6 9.5 4.6 11.3 1 .6 1.6.2 2.4.2s1.4.4 2.4-.2c3-1.8 5.5-7.7 4.6-11.3C18 4.5 13.5 4.5 12 7z"/><path d="M12 7c0-2 1-3.5 3-4"/>' },   // Dec 8 2026
-    drugs:       { label: "Drug Index",  hint: "Philippine drug monographs",               icon: '<path d="M10.4 3.9a5 5 0 0 1 7.1 7.1l-6.9 6.9a5 5 0 0 1-7.1-7.1z"/><path d="m7 7.3 6.9 6.9"/>' },
+    drugs:       { label: "Drug Reference",  hint: "Philippine drug monographs",               icon: '<path d="M10.4 3.9a5 5 0 0 1 7.1 7.1l-6.9 6.9a5 5 0 0 1-7.1-7.1z"/><path d="m7 7.3 6.9 6.9"/>' },
     academy:     { label: "Academy",     hint: "Training for every role in kidney care", icon: '<path d="m2.5 9 9.5-4.8L21.5 9 12 13.8z"/><path d="M6.5 11.2v4.6c0 1.5 2.5 3 5.5 3s5.5-1.5 5.5-3v-4.6"/><path d="M21.5 9v5.5"/>' },
     arcade:      { label: "Renal Arcade", hint: "Three one-hand games with kidney learning", icon: '<rect x="3" y="6" width="18" height="13" rx="4"/><path d="M7 10v5M4.5 12.5h5M15.5 11h.01M18 14h.01"/>' },
     locator:     { label: "Kidney Care Finder", hint: "Find facilities, services and assistance near you", icon: '<path d="M3.2 14.4c1.8-1.3 4-1.7 6-1.2l3.3.9c.9.3 1.2 1.3.5 1.9-.4.4-1.1.5-1.7.3l-2.4-.6"/><path d="M3.6 19c2.9 1.4 6.7 1.3 9.4-.3l6.6-4.2c.7-.5.9-1.5.3-2.1-.5-.5-1.2-.5-1.8-.2l-3.3 2"/><path d="M13.07 3.37C11.65 2.99 10.33 4.42 9.82 6.32C9.31 8.22 9.74 10.11 11.16 10.5C12.27 10.79 13.39 10.41 13.63 9.54C13.84 8.75 13.07 8.12 13.31 7.25C13.54 6.38 14.52 6.22 14.73 5.42C14.96 4.55 14.18 3.66 13.07 3.37Z"/>' },
@@ -366,7 +366,7 @@
         BODY = "clamp(17px, .3vw + 16px, 18px)", LEAD = "clamp(17px, .4vw + 15.5px, 19px)";
     var S = "main :is(section,.section,article)";
     // hub and landing pages for the section-title style: section landing pages (L), Atlas pages (A), and the hubs that are
-    // built as content pages (Observatory, Renal Rounds, Drug Index, Atlas home). Kidney Care already has the style in its own CSS.
+    // built as content pages (Observatory, Renal Rounds, Drug Reference, Atlas home). Kidney Care already has the style in its own CSS.
     function secTitleCss(S) {
       var R = "https://renalcarematters.com/";
       var HUB = ":is(" + L + "," + A + ",html:is(:has(link[rel=canonical][href=\"" + R + "health-statistics\"])," +
@@ -1003,7 +1003,7 @@
   var HANDOUT_LINKS = [["/downloads/?cat=diet", "Diet & nutrition", "#ecd08a"], ["/downloads/?cat=dialysis", "Dialysis", "#5ec2c6"],
     ["/downloads/?cat=medicines", "Medicines & safety", "#f08cb5"], ["/downloads/?cat=logs", "Logs & trackers", "#7fd39a"],
     ["/downloads/?cat=emergencies", "Emergencies", "#f0938a"]];
-  // Drug Index tools
+  // Drug Reference tools
   // Most-used calculators (Dr. Rivero, Dec 3 2026); the Calculators card opens the full index.
   var K1 = "#5ec2c6", K2 = "#f2a36b";
   var CALC_LINKS = [["/guides/calc-egfr-ckd-epi", "eGFR (CKD-EPI 2021)", K1],
@@ -1396,7 +1396,7 @@
       academy: "#0e7490", journal: "#6b46c1", pages: "#1f3864" };
     var LIMIT = { drugs: 5, academy: 4 };
     var QUICK = [["Guides", "/guides/", "guides"], ["Handouts & Booklets", "/downloads/", "handouts"], ["Calculators", "/guides/calculators", "tools"],
-      ["Drug Index", "/drugs/", "drugs"], ["How-to videos", "/watch/", "videos"], ["Academy", "/academy/", "academy"], ["Journal Club", "/journal-club/", "journal"]];
+      ["Drug Reference", "/drugs/", "drugs"], ["How-to videos", "/watch/", "videos"], ["Academy", "/academy/", "academy"], ["Journal Club", "/journal-club/", "journal"]];
     var ov = null, inp, res, data = null, loading = null, items = [], sel = -1, lastFocus = null, expanded = {}, rq = 0;
 
     function fold(s) { return (s || "").toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/[’']/g, ""); }

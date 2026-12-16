@@ -55,7 +55,7 @@
     if (/^\/guides\/nephrology-atlas|^\/atlas\//.test(p)) return "Atlas";
     if (/^\/guides\/?$/.test(p)) return "Guides";
     if (/^\/guides\//.test(p)) return "Guide";
-    if (/^\/drugs\//.test(p)) return "Drug Index";
+    if (/^\/drugs\//.test(p)) return "Drug Reference";
     if (/^\/academy\/|^\/paratus\//.test(p)) return "Academy";
     if (/^\/watch\//.test(p)) return "Video";
     if (/^\/downloads\//.test(p)) return "Handout";
@@ -517,7 +517,7 @@
   function tabBar() {
     if (H.classList.contains("calc-v2") || D.querySelector(".cv-bbar,.calc-nav-pill,.sch-bar,.pa-bar,.ca-bar") || D.getElementById("why-free")) return;
     var tools = null, a2 = null;
-    var TOOLS = [["/guides/calculators", "Calculators", "More than 250 clinical calculators"], ["/drugs/", "Drug Index", "Philippine medicines, kidney dosing"],
+    var TOOLS = [["/guides/calculators", "Calculators", "More than 250 clinical calculators"], ["/drugs/", "Drug Reference", "Philippine medicines, kidney dosing"],
       ["/drugs/interactions", "Interaction Analyzer", "Check a prescription for interactions"], ["/guides/lab-interpreter-guide", "Lab Interpreter", "What your lab numbers mean"],
       ["/guides/calculators#nutrition", "Nutrition Tools", "Diet prescription, recipes, food labels"], ["/guides/symptom-checker", "Symptom Checker", "When should you worry?"],
       ["/kidney-care/", "Kidney Care Finder", "Dialysis and kidney care near you"]];

@@ -219,7 +219,7 @@ def page(entries: list) -> str:
             + '<p class="up-note">Spotted something that needs fixing? Every guide has a "Report a correction" link under its '
               'Share panel, or tell us on the <a href="/review">Feedback</a> page.</p></main>')
     url, img = f"{SITE}/updates", f"{SITE}/images/og/updates.jpg"
-    desc = "New features and changes on renalcarematters.com: courses, guides, the Atlas, the Academy, the Drug Index and the calculators."
+    desc = "New features and changes on renalcarematters.com: courses, guides, the Atlas, the Academy, the Drug Reference and the calculators."
     jsonld = json.dumps({"@context": "https://schema.org", "@type": "CollectionPage", "name": "What's new", "description": desc,
                          "url": url, "dateModified": latest.isoformat(),
                          "mainEntity": {"@type": "ItemList", "itemListElement": [

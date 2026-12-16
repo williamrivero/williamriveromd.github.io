@@ -34,7 +34,7 @@ for (const value of ['/drugs/insulin.html?brand=Example#products', 'module.html#
 
     def test_data_fetch_does_not_request_null(self):
         import generate_drug_pages as drug
-        core = drug.DRUG_JS.split('/* Drug Index hero:')[0]
+        core = drug.DRUG_JS.split('/* Drug Reference hero:')[0]
         program = core + """
 const assert = require('assert'); const calls = [];
 global.fetch = async u => { calls.push(u); return {ok:true,json:async()=>({})}; };

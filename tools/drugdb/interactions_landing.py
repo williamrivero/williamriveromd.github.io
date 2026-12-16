@@ -36,7 +36,7 @@ def compose(page, owners, rows):
 <p class="dl-intro">The RCM Interaction checker brings graded medicine pairs, kidney risks, and kidney dosing into one medication review.</p><div class="dl-actions"><a class="dl-primary" href="#dd-ix">Check medicines</a><a href="#dd-ix-about-h">How results are graded</a></div>{card}<p class="ix-context">Your kidney-function selection stays in the checker below.</p></div>
 <div class="dl-visual"><div class="dl-visual-top"><img src="/brand/care-loop-v2/master/rcm-horizontal-reverse.svg" alt="Renal Care Matters" width="190" height="50"><span>WORKFLOW PREVIEW</span></div>{panels}<div class="dl-visual-bottom"><span>Add</span><span>Review</span><span>Verify</span></div></div></div>
 <div class="dl-counts"><h2>Inside the checker</h2><div class="dl-tiles">{tiles}</div><p class="dl-coverage">Counts come from the checker’s reviewed dataset. Source rows are not unique drug pairs. <strong>No result does not mean no interaction.</strong> Check the full prescribing information.</p></div>
-<nav class="dl-quick" aria-label="Medication review tools"><a href="/drugs/">Drug Index</a><a href="#dd-ix-ta">Import a prescription</a><a href="/drugs/med-scheduler">Med Scheduler</a><a href="/drugs/scpwd-calculator">SC/PWD discount</a></nav></section>
+<nav class="dl-quick" aria-label="Medication review tools"><a href="/drugs/">Drug Reference</a><a href="#dd-ix-ta">Import a prescription</a><a href="/drugs/med-scheduler">Med Scheduler</a><a href="/drugs/scpwd-calculator">SC/PWD discount</a></nav></section>
 <script type="application/json" id="dl-data">{data}</script>
 <details class="dl-context"><summary>Last updated</summary>{meta}</details>'''
     page=page[:start]+landing+page[end:]

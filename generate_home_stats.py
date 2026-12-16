@@ -5,7 +5,7 @@ Writes the block between <!-- HOME-PROOF-START --> and <!-- HOME-PROOF-END --> a
 "Why you can trust it" section of index.html. Every number is counted from the site itself:
 
   references   <li> items in every guide/calculator References accordion (guides/*.html)
-  drug index   generic medicine pages and PH FDA product registrations (the Drug Index source count tiles)
+  drug index   generic medicine pages and PH FDA product registrations (the Drug Reference source count tiles)
   academy      tracks and subtracks (Academy course directory), published course modules, and quiz/exam questions
                (.nc-q items in academy module pages and final-exam banks)
   freshness    guides first published, or modified (JSON-LD dateModified), in the current Manila month
@@ -45,7 +45,7 @@ def drug_count(html, key, legacy_label):
     legacy = re.search(r'class="dd-chip">([\d,]+) ' + re.escape(legacy_label), html)
     if legacy:
         return num(legacy.group(1))
-    raise ValueError(f"Drug Index source total missing: {key}")
+    raise ValueError(f"Drug Reference source total missing: {key}")
 
 
 def academy_counts(academy):
@@ -92,7 +92,7 @@ def block(c):
         + (f'<div class="hp-sub">{sub}</div>' if sub else "") + "</div>")
     cells = [
         cell(f(c["refs"]), "references cited", "in the guides and calculators"),
-        cell(f(c["generics"]), "medicines in the Drug Index", f'{f(c["products"])} FDA Philippines product registrations'),
+        cell(f(c["generics"]), "medicines in the Drug Reference", f'{f(c["products"])} FDA Philippines product registrations'),
         cell(f(c["modules"]), "Renal Care Academy modules",
              f'{c["tracks"]} tracks · {c["subtracks"]} subtracks · {f(c["questions"])} quiz and exam questions'),
         cell(f(c["fresh"]), f'guides added or updated in {c["month"]}', "kept current as guidelines change"),
@@ -171,7 +171,7 @@ def letter_block(c):
                 digits.append(ch)
         return f'<span class="letter-stat-number" role="img" aria-label="{n:,}"><span aria-hidden="true">' + "".join(digits) + '</span></span>'
     cells = [(c["refs"], "references cited", "in the guides and calculators"),
-             (c["generics"], "medicines in the Drug Index", f'{c["products"]:,} FDA Philippines product registrations'),
+             (c["generics"], "medicines in the Drug Reference", f'{c["products"]:,} FDA Philippines product registrations'),
              (c["modules"], "Renal Care Academy modules", "free training for every role"),
              (4, "languages", "English, Tagalog, Cebuano, Kapampangan")]
     return '<!-- WHY-LETTER-PROOF-START -->\n<section class="letter-proof" aria-label="By the numbers">' + "".join(

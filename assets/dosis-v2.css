@@ -1,4 +1,4 @@
-/* Drug Index redesign PREVIEW (Dec 1 2026). Source file: generate_drug_pages.py fingerprints it as
+/* Drug Reference redesign PREVIEW (Dec 1 2026). Source file: generate_drug_pages.py fingerprints it as
    assets/drug-v2.<hash>.css and loads it ONLY when <html> carries `drug-v2` (opt-in: ?v2=1 or /drugs/index-preview).
    Same language as the calculator redesign: navy ink and header, indigo #4f46e5 for navigation, teal #1a6b72 for tools
    and results, neutral surfaces, one color dot per group. Dark rules use [data-theme~="dark"] so the generated Dim
@@ -62,7 +62,7 @@ html.drug-v2 .dd-crumb a { color: var(--dv-ind-ink) !important; font-weight: 700
 html[data-theme~="dark"] .dv-chip.dv-primary, html[data-theme~="dark"] .dv-chip.dv-primary:hover { background: #a5b4fc; border-color: #a5b4fc; color: #11163a !important; }
 .dv-chip.dv-teal { background: var(--dv-teal-soft); border-color: color-mix(in srgb, var(--dv-teal) 45%, transparent); color: var(--dv-teal-ink) !important; }
 
-/* ═════════════ Drug Index home ═════════════ */
+/* ═════════════ Drug Reference home ═════════════ */
 html.drug-v2 #dd-index { max-width: 1240px; }
 html.drug-v2 .dd-index-page .hero .dd-tools, html.drug-v2 .dd-index-page .hero .dd-app-cta { display: none !important; }
 /* hero search */
@@ -211,7 +211,7 @@ html.drug-v2 #dd-index.dv-list details.dd-vg ul.dd-list { border: 0; border-radi
 }
 html.drug-v2 .dd-index-page .disclaimer { margin-top: 20px; }
 
-/* "About the Drug Index" below the library */
+/* "About the Drug Reference" below the library */
 .dv-about { margin: 28px 0 8px; padding: 22px 0 0; border-top: 1px solid var(--dv-line); }
 .dv-about > h2:not(#_):not(#_) { font: 800 22px/1.2 Inter, system-ui, sans-serif !important; margin: 0 0 12px !important; color: var(--dv-ink) !important; }
 .dv-about-grid { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); column-gap: 28px; align-items: start; }

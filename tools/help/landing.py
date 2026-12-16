@@ -26,7 +26,7 @@ CARDS=[
 ('focus','In the guides','Focus mode','Press <kbd>F</kbd> or the round Focus button to hide everything but the text, with a progress bar and minutes left.',None,'/guides/understanding-ckd','Read in Focus mode'),
 ('tabs','In the guides','Two versions of many guides','Many guides have a Patients &amp; Families tab and a Clinicians tab, the same topic in plain words or in clinical detail.',None,'/guides/','Browse the guides'),
 ('sample','In the calculators','Sample data','Not sure what to type? The Sample data button fills a calculator with example values so you can see how it works. Clear sample puts it back.',None,'/guides/calculators','Open the calculators'),
-('offline','Works without signal','Install the apps','The calculators (Calculo), Drug Index (Dosis), Academy (Schola), Emergency Readiness (Paratus) and Atlas (Imago) can be installed and saved for offline use.',None,'/drugs/#dd-app','Get Dosis, for example'),
+('offline','Works without signal','Install the apps','The calculators (Calculo), Drug Reference (Dosis), Academy (Schola), Emergency Readiness (Paratus) and Atlas (Imago) can be installed and saved for offline use.',None,'/drugs/#dd-app','Get Dosis, for example'),
 ('lab','For patients and clinicians','Read a lab report from a photo','The Lab Interpreter reads a PDF or a photo of a lab report on your own device and explains each value. Check the values it read before you rely on them.',None,'/guides/lab-interpreter-guide','Open the Lab Interpreter'),
 ('camera','For clinicians','Prescription to schedule','Drop a prescription PDF or photo into the Med Scheduler. It lists the medicines for you to check, then builds a daily timetable you can print.',None,'/drugs/med-scheduler','Open the Med Scheduler'),
 ]

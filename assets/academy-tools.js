@@ -7,7 +7,7 @@
  *           infusate (150 mL 3% bolus; volume of 3% saline for the planned rise) checked against the correction
  *           limits the module teaches (data-opts "limits").
  *   dose    Kidney function (Cockcroft–Gault CrCl, CKD-EPI 2021 eGFR, as on the Calculo pages) and the APPROVED
- *           Dosis kidney-dosing tiles for that function or dialysis modality, quoted as published in the Drug Index
+ *           Dosis kidney-dosing tiles for that function or dialysis modality, quoted as published in the Drug Reference
  *           (window.RCM_KDOSE, built by tools/academy/apply_tools.py from drugs/interactions.json).
  * Markup: <form class="rcm-tool" data-tool="ktv|sodium|dose" data-opts='{...}'> written by apply_tools.py from
  * data/academy-tools.json. A <form>, so Listen (read aloud) skips it. Nothing is stored or sent anywhere.
@@ -214,7 +214,7 @@
       (r.b || []).forEach(function (b) { names.push({ s: s, t: b, n: b.toLowerCase(), kind: r.n }); });
     });
     form.innerHTML = head(form, o.title || "Try it: kidney function and drug dosing", "Dosis",
-      "Estimate kidney function, then look up a medicine's reviewed kidney dosing from the Dosis Drug Index.", o.intro) +
+      "Estimate kidney function, then look up a medicine's reviewed kidney dosing from the Dosis Drug Reference.", o.intro) +
       '<div class="rt-grid">' +
       '<div class="rt-f"><label for="' + p + 'm">Kidney replacement</label><select id="' + p + 'm">' +
       '<option value="">None (not on dialysis)</option><option value="hd">Hemodialysis</option><option value="pd">Peritoneal dialysis</option>' +
@@ -237,7 +237,7 @@
       "<p>CrCl = (140 − age) × weight × (0.85 if female) ÷ (72 × creatinine in mg/dL), with actual body weight; µmol/L is divided by 88.4. " +
       "eGFR = CKD-EPI 2021 (race-free). Each band, and the label's own measure (CrCl or eGFR), is quoted from the medicine's Dosis page, where " +
       "kidney dosing appears only after review (" + Object.keys(D.d).length + " medicines so far). A medicine missing here is not necessarily safe in kidney disease.</p></details>" +
-      'Full tools: <a href="/guides/calc-cockcroft-gault">Cockcroft–Gault in Calculo</a> (ideal or adjusted weight) · <a href="/drugs/">Dosis Drug Index</a>. ' + SAFETY + "</div>";
+      'Full tools: <a href="/guides/calc-cockcroft-gault">Cockcroft–Gault in Calculo</a> (ideal or adjusted weight) · <a href="/drugs/">Dosis Drug Reference</a>. ' + SAFETY + "</div>";
     var $ = function (s) { return form.querySelector("#" + p + s); }, res = form.querySelector(".rt-res"), list = $("list");
     var unit = "mg", chosen = null, typedCrcl = false, typedEgfr = false, act = -1, shown = [];
 
@@ -294,7 +294,7 @@
       var gen = function (a, b) { return (a.kind ? 1 : 0) - (b.kind ? 1 : 0) || a.t.length - b.t.length; };
       shown = starts.sort(gen).concat(has.sort(gen)).slice(0, 12);
       if (!shown.length) {
-        list.innerHTML = '<li aria-disabled="true">No reviewed kidney dosing for “' + esc($("q").value.trim()) + '” yet. <a href="/drugs/">Search the Dosis Drug Index</a></li>';
+        list.innerHTML = '<li aria-disabled="true">No reviewed kidney dosing for “' + esc($("q").value.trim()) + '” yet. <a href="/drugs/">Search the Dosis Drug Reference</a></li>';
       } else {
         list.innerHTML = shown.map(function (h, i) {
           return '<li role="option" id="' + p + "o" + i + '" data-i="' + i + '">' + esc(h.t) + (h.kind ? "<small>" + esc(h.kind) + "</small>" : "") + "</li>";
