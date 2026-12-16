@@ -1,5 +1,5 @@
 {
- "_about": "Handouts landing page (/downloads/) overrides, per slug (the PDF file name without .pdf). Built by tools/handouts/build_handouts_index.py. category: diet, dialysis, medicines, logs, emergencies, transplant, staff. audience: patients (patients and caregivers), clinicians, staff (dialysis staff). published: shown on /downloads/ (default: true only for handouts that have a tile in the Downloads section of guides/index.html; new handouts stay false until Dr. Rivero signs them off). featured: shown in 'Featured this season'. Optional: title, desc, guide, languages, share (the one-line caption sent with Share; default: the description up to its first colon). added: date the handout first went live (YYYY-MM-DD, Manila); the newest 12 with a date fill the 'Latest Handouts & Booklets' strip.",
+ "_about": "Handouts landing page (/downloads/) overrides, per slug (the PDF file name without .pdf). Built by tools/handouts/build_handouts_index.py. category (required): basics, conditions, diet, medicines, dialysis, logs, emergencies, support, comics, staff (see CATS in the builder; logs = blank logs and trackers only). audience: patients (patients and caregivers), clinicians, staff (dialysis staff). published: shown on /downloads/ (default: true only for handouts that have a tile in the Downloads section of guides/index.html; new handouts stay false until Dr. Rivero signs them off). featured: shown in 'Featured this season'. Optional: title, desc, guide, languages, share (the one-line caption sent with Share; default: the description up to its first colon). added: date the handout first went live (YYYY-MM-DD, Manila); the newest 12 with a date fill the 'Latest Handouts & Booklets' strip.",
  "handouts": {
   "reliever-orientation-checklist": {
    "category": "staff",
@@ -32,7 +32,7 @@
    "published": true
   },
   "aki-akd-90-day-recovery-planner": {
-   "category": "logs",
+   "category": "conditions",
    "audience": [
     "patients",
     "clinicians"
@@ -181,7 +181,7 @@
    }
   },
   "psn-hd-endorsement-form": {
-   "category": "dialysis",
+   "category": "support",
    "audience": [
     "clinicians",
     "staff"
@@ -189,7 +189,7 @@
    "published": true
   },
   "rcm-lab-to-action-guide": {
-   "category": "logs",
+   "category": "basics",
    "audience": [
     "patients",
     "clinicians"
@@ -328,7 +328,7 @@
    }
   },
   "rcm-pd-exchange-exit-site-log": {
-   "category": "dialysis",
+   "category": "logs",
    "audience": [
     "patients"
    ],
@@ -379,7 +379,7 @@
    }
   },
   "rcm-philhealth-dialysis-transplant-benefits": {
-   "category": "transplant",
+   "category": "support",
    "audience": [
     "patients"
    ],
@@ -391,7 +391,7 @@
    }
   },
   "rcm-pre-transplant-workup-checklist": {
-   "category": "transplant",
+   "category": "dialysis",
    "audience": [
     "patients"
    ],
@@ -403,7 +403,7 @@
    }
   },
   "rcm-kidney-stone-prevention": {
-   "category": "diet",
+   "category": "conditions",
    "audience": [
     "patients"
    ],
@@ -415,7 +415,7 @@
    }
   },
   "rcm-pregnancy-and-ckd": {
-   "category": "medicines",
+   "category": "conditions",
    "audience": [
     "patients"
    ],
@@ -462,7 +462,7 @@
    "guide": null
   },
   "rcm-kidney-donation-philippines": {
-   "category": "transplant",
+   "category": "dialysis",
    "audience": [
     "patients"
    ],
@@ -476,7 +476,7 @@
    }
   },
   "rcm-kidney-transplant-philippines": {
-   "category": "transplant",
+   "category": "dialysis",
    "audience": [
     "patients"
    ],
@@ -516,7 +516,7 @@
    }
   },
   "rcm-ckd-bone-loss-height-loss": {
-   "category": "dialysis",
+   "category": "conditions",
    "audience": [
     "patients"
    ],
@@ -555,7 +555,7 @@
    }
   },
   "rcm-ckd-what-now": {
-   "category": "medicines",
+   "category": "basics",
    "audience": [
     "patients"
    ],
@@ -621,7 +621,7 @@
    }
   },
   "rcm-living-well-kidney-symptoms": {
-   "category": "dialysis",
+   "category": "conditions",
    "audience": [
     "patients"
    ],
@@ -647,6 +647,11 @@
    }
   },
   "rcm-ckd-top5-mistakes-checklist": {
+   "category": "basics",
+   "audience": [
+    "patients"
+   ],
+   "published": true,
    "taglish": {
     "title": "Top 5 na Pagkakamali ng mga CKD Patient",
     "desc": "Limang karaniwang pagkakamali sa CKD at paano ito maiiwasan: gamot araw-araw, tamang protein para sa stage mo, walang NSAIDs o herbal na cleanse nang walang clearance, buong dialysis session, at bawat follow-up at lab test.",
@@ -654,6 +659,11 @@
    }
   },
   "rcm-know-your-ckd-stage": {
+   "category": "basics",
+   "audience": [
+    "patients"
+   ],
+   "published": true,
    "taglish": {
     "title": "Alamin ang Stage ng CKD Mo",
     "desc": "Ang KDIGO 2024 chart ng chronic kidney disease ayon sa eGFR at urine albumin, ipinaliwanag sa simpleng salita, may fillable record para mahanap ang sarili mong stage at kulay ng risk, at isang box para sa clinician mo.",
@@ -661,6 +671,11 @@
    }
   },
   "rcm-epo-home-injection": {
+   "category": "medicines",
+   "audience": [
+    "patients"
+   ],
+   "published": true,
    "taglish": {
     "title": "Paano Magturok ng Epoetin (EPO) sa Bahay",
     "desc": "Hakbang-hakbang na pagturok ng epoetin (erythropoiesis-stimulating agent, ESA) sa bahay para sa anemia ng kidney disease: ang mga uri ng ESA sa Drug Index, mga hakbang sa prefilled syringe, saan magturok, pag-iimbak at pagbiyahe, side effects, pag-check ng blood pressure, fill-in na schedule, injection log at clinician box (KDIGO 2026).",
@@ -668,6 +683,11 @@
    }
   },
   "rcm-insulin-injection-guide": {
+   "category": "medicines",
+   "audience": [
+    "patients"
+   ],
+   "published": true,
    "taglish": {
     "title": "Paano Magturok ng Insulin: Pen at Syringe",
     "desc": "Hakbang-hakbang na pagturok ng insulin gamit ang pen o vial at syringe: priming, mga lugar at pagpapalit-palit, mga bukol, haba ng needle, oras ayon sa type ng insulin mula sa U.S. labels, paghahalo ng NPH at regular, pag-iimbak sa init ng Pilipinas, low blood sugar at ang 15-15 rule, sick days at dialysis days, pagtatapon ng sharps, pagbiyahe, fill-in na insulin plan, log at clinician box.",
@@ -687,7 +707,7 @@
    }
   },
   "rcm-my-kidney-care-plan": {
-   "category": "logs",
+   "category": "basics",
    "audience": [
     "patients",
     "clinicians"
@@ -701,7 +721,7 @@
    }
   },
   "rcm-lupus-and-my-kidneys": {
-   "category": "medicines",
+   "category": "conditions",
    "audience": [
     "patients"
    ],
@@ -714,7 +734,7 @@
    }
   },
   "rcm-kidney-biopsy-guide": {
-   "category": "medicines",
+   "category": "conditions",
    "audience": [
     "patients"
    ],
@@ -727,7 +747,7 @@
    }
   },
   "rcm-how-much-can-i-drink": {
-   "category": "dialysis",
+   "category": "diet",
    "audience": [
     "patients"
    ],
@@ -740,7 +760,7 @@
    }
   },
   "rcm-caring-for-someone-with-kidney-disease": {
-   "category": "dialysis",
+   "category": "support",
    "audience": [
     "patients"
    ],
@@ -753,7 +773,7 @@
    }
   },
   "rcm-kidney-transplant-first-100-days": {
-   "category": "transplant",
+   "category": "dialysis",
    "audience": [
     "patients"
    ],
@@ -766,7 +786,7 @@
    }
   },
   "rcm-anemia-why-am-i-tired": {
-   "category": "medicines",
+   "category": "conditions",
    "audience": [
     "patients"
    ],
@@ -823,7 +843,7 @@
    "share": "Bato Goes to Dialysis: a free kids' comic about classmates on dialysis and how to be a kidney friend, to read and print with children."
   },
   "rcm-explaining-dialysis-to-your-employer": {
-   "category": "dialysis",
+   "category": "support",
    "audience": [
     "patients"
    ],
@@ -836,7 +856,7 @@
    }
   },
   "rcm-back-to-work-on-dialysis": {
-   "category": "dialysis",
+   "category": "support",
    "audience": [
     "patients"
    ],
@@ -849,7 +869,7 @@
    }
   },
   "rcm-high-blood-pressure-and-my-kidneys": {
-   "category": "medicines",
+   "category": "conditions",
    "audience": [
     "patients"
    ],
@@ -857,7 +877,7 @@
    "added": "2026-12-17"
   },
   "rcm-financial-help-kidney-care": {
-   "category": "dialysis",
+   "category": "support",
    "audience": [
     "patients"
    ],
@@ -905,7 +925,7 @@
    "added": "2026-12-17"
   },
   "rcm-living-with-one-kidney": {
-   "category": "medicines",
+   "category": "conditions",
    "audience": [
     "patients"
    ],
@@ -913,7 +933,7 @@
    "added": "2026-12-17"
   },
   "rcm-living-with-pkd": {
-   "category": "medicines",
+   "category": "conditions",
    "audience": [
     "patients"
    ],
@@ -921,7 +941,7 @@
    "added": "2026-12-17"
   },
   "rcm-blood-in-my-urine": {
-   "category": "medicines",
+   "category": "conditions",
    "audience": [
     "patients"
    ],
@@ -929,7 +949,7 @@
    "added": "2026-12-17"
   },
   "rcm-recurrent-uti-prevention": {
-   "category": "medicines",
+   "category": "conditions",
    "audience": [
     "patients"
    ],

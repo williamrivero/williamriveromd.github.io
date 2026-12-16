@@ -62,13 +62,15 @@ BOOKLET_MIN = 3                                    # fewer pages gain nothing fr
 PDFJS = "/assets/vendor/pdfjs-4.10.38"
 PDFLIB = "/assets/vendor/pdf-lib-1.17.1/pdf-lib.min.js"
 
-CATS = [  # key, label, one line
-    ("diet", "Diet & nutrition", "Food guides, swaps and meal plans built around Filipino kitchens."),
-    ("dialysis", "Dialysis & access", "Hemodialysis, peritoneal dialysis, the access and travel."),
-    ("medicines", "Medicines & safety", "Medicines, supplements, vaccines and what to avoid."),
-    ("logs", "Logs & trackers", "Fill-in logs, planners and records to bring to every visit."),
+CATS = [  # key, label, one line. Dec 16 2026 (William): filed from a patient's point of view; Logs holds only blank logs.
+    ("basics", "Start here: CKD basics", "New to kidney disease? Your first-visit roadmap, your CKD stage, your lab results, your care plan and the common mistakes to avoid."),
+    ("conditions", "Kidney conditions & tests", "Specific conditions and complications, and what to expect from a test: anemia, lupus, stones, bones, pregnancy, symptoms, a biopsy, recovery after AKI."),
+    ("diet", "Diet & nutrition", "Food guides, swaps, meal plans and fluid limits built around Filipino kitchens, plus staying active."),
+    ("medicines", "Medicines & safety", "Medicines, home injections (EPO, insulin), supplements, vaccines and what to avoid."),
+    ("dialysis", "Dialysis & transplant", "Choosing a treatment, hemodialysis, peritoneal dialysis, the access, travel, and kidney transplant and donation."),
+    ("logs", "Logs & trackers", "Blank logs and records to fill in at home and bring to every visit."),
     ("emergencies", "Emergencies & disasters", "What to do when dialysis is missed, a typhoon hits or a warning sign appears."),
-    ("transplant", "Transplant & coverage", "Getting ready for a transplant, and PhilHealth benefits."),
+    ("support", "Work, money & family", "PhilHealth and coverage forms, going back to work, talking to your employer, and caring for a family member."),
     ("comics", "Comics for kids and families", "Illustrated Bato and Friends comics to read with children: what is happening in the body, and what helps."),
     ("staff", "Staff & quality", "Forms and references for dialysis units: quality, surveys, codes and vaccines."),
 ]
@@ -215,7 +217,7 @@ def items():
         it["published"] = bool(o.get("published", t["on_index"]))
         it["featured"] = bool(o.get("featured", False))
         it["added"] = dt.date.fromisoformat(o["added"]) if o.get("added") else None
-        it["category"] = o.get("category", "logs")
+        it["category"] = o.get("category")   # Dec 16 2026: no default (a missing one used to land in Logs & trackers)
         assert it["category"] in CAT_LABEL, f"{t['slug']}: unknown category {it['category']!r}"
         it["audience"] = o.get("audience") or audience_from_tags(t["tags"])
         for a in it["audience"]:
@@ -611,6 +613,7 @@ document.addEventListener('pointerdown',function(e){dds.forEach(function(d){if(!
 document.addEventListener('keydown',function(e){if(e.key==='Escape'){dds.forEach(function(d){if(!d.p.hidden)shut(d,true);});shutF(true);}});
 document.addEventListener('focusin',function(e){dds.forEach(function(d){if(!d.el.contains(e.target))shut(d);});if(tl&&!tl.contains(e.target))shutF();});
 try{var u=new URLSearchParams(location.search);Object.keys(st).forEach(function(k){st[k]=(u.get(k)||'').trim();});}catch(e){}
+if(st.cat==='transplant')st.cat='dialysis';  /* Dec 16 2026: Transplant merged into Dialysis & transplant; old links keep working */
 if(q)q.value=st.q;
 function apply(push){
  var words=st.q.toLowerCase().split(/\s+/).filter(Boolean),n=0;
