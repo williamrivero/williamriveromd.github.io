@@ -13,7 +13,12 @@
    flip-on-short-edge. Printers that only flip on the long edge (or ignore the setting for landscape) print the backs upside
    down, so the "Long edge" choice turns every back side 180 degrees. The choice is remembered (localStorage rcm-booklet-flip).
 
-   window.rcmBooklet.order(n) and .impose(bytes, {paper}) are exposed for tests. */
+   window.rcmBooklet.order(n) and .impose(bytes, {paper}) are exposed for tests.
+
+   Prepare & print (Dec 16 2026, Dr. Rivero: "When the user presses print in the top toolbar, can we also have the option for
+   booklet printing/saving come up?"): window.rcmBooklet.open({title, slug, pages, getBytes, opener}) opens the same dialog
+   for the copy being prepared. getBytes() returns a promise of that PDF (filled boxes, marks, notes page, clinic logo), so the
+   "use my own copy" picker is hidden there. */
 (function () {
   "use strict";
   var SCRIPT = document.currentScript;
@@ -123,7 +128,7 @@
     });
   }
 
-  window.rcmBooklet = { order: order, impose: impose, paper: PAPER };
+  window.rcmBooklet = { order: order, impose: impose, paper: PAPER, open: function (o) { openWith(o || {}); } };
 
   /* ------------------------------------------------------------------ dialog */
   var dlg, cur = null, lastUrl = null, opener = null;
@@ -164,6 +169,9 @@
     '#hb-dlg .hb-own summary::-webkit-details-marker{display:none;}' +
     '#hb-dlg .hb-own summary::before{content:"";flex:none;width:9px;height:9px;border:solid currentColor;border-width:0 2.5px 2.5px 0;transform:rotate(-45deg);transition:transform .15s;}' +
     '#hb-dlg .hb-own[open] summary::before{transform:rotate(45deg);}' +
+    '#hb-dlg .hb-own[hidden],#hb-dlg .hb-prep[hidden]{display:none;}' +
+    '#hb-dlg .hb-prep{margin:0 0 16px;padding:10px 12px;border-radius:12px;border:1px solid rgba(146,113,10,.45);background:#fff8e6;color:#4a3500;font-size:14px;line-height:1.5;}' +
+    'html[data-theme~="dark"] #hb-dlg .hb-prep{background:rgba(243,210,122,.1);border-color:rgba(243,210,122,.45);color:#f3e2b0;}' +
     '#hb-dlg .hb-own p{margin:0 14px 10px;}' +
     '#hb-dlg .hb-own input[type=file]{display:block;width:calc(100% - 28px);margin:0 14px 14px;font-size:14.5px;color:var(--text-mid,#3d4a5c);}' +
     '#hb-dlg .hb-own input[type=file]::file-selector-button{min-height:44px;margin-right:12px;padding:10px 16px;border-radius:999px;border:2px solid rgba(146,113,10,.45);background:transparent;color:#5c3f00;font:700 14.5px/1 Inter,system-ui,sans-serif;cursor:pointer;}' +
@@ -211,6 +219,7 @@
       '<li>Keep the sheets in the order they come out, <b>fold the stack in half</b>, and staple twice on the fold. The small marks at the top and bottom edge show where to fold.</li>' +
       '<li>No two-sided printer? Print the <b>odd pages</b>, put the stack back in the tray, then print the <b>even pages</b>. Try one sheet first to check which way to load it.</li></ol>' +
       '<p class="hb-note" id="hb-note"></p>' +
+      '<p class="hb-prep" id="hb-prep" hidden></p>' +
       '<details class="hb-own"><summary>Filled it in? Make the booklet from your own copy</summary>' +
       '<p>Choose the copy of this handout you filled in and saved on this device. It stays on your device: nothing is uploaded.</p>' +
       '<input type="file" id="hb-file" accept="application/pdf,.pdf"></details>' +
@@ -256,10 +265,18 @@
   }
 
   function open(btn) {
+    openWith({ opener: btn, pdf: btn.getAttribute("data-pdf"), title: btn.getAttribute("data-title"),
+               slug: btn.getAttribute("data-slug"), pages: parseInt(btn.getAttribute("data-pages"), 10) });
+  }
+  function openWith(o) {
     if (!dlg) build();
-    opener = btn;
-    cur = { pdf: btn.getAttribute("data-pdf"), title: btn.getAttribute("data-title") || "Handout",
-            slug: btn.getAttribute("data-slug") || "handout", pages: parseInt(btn.getAttribute("data-pages"), 10) || 4 };
+    opener = o.opener || null;
+    cur = { pdf: o.pdf, getBytes: typeof o.getBytes === "function" ? o.getBytes : null, title: o.title || "Handout",
+            slug: o.slug || "handout", pages: o.pages || 4 };
+    var prep = dlg.querySelector("#hb-prep");
+    prep.hidden = !cur.getBytes;
+    prep.textContent = cur.getBytes ? (o.note || "Made from the copy you are preparing: your filled-in boxes, marks and chosen pages are included.") : "";
+    dlg.querySelector(".hb-own").hidden = !!cur.getBytes;
     dlg.querySelector("#hb-h").textContent = cur.title;
     dlg.querySelector("#hb-file").value = "";
     reset();
@@ -272,7 +289,8 @@
     var paper = paperNow(), flip = flipNow();
     btn.disabled = true;
     st.textContent = "Making the booklet…";
-    var src = file ? file.arrayBuffer() : fetch(cur.pdf).then(function (r) { if (!r.ok) throw new Error("HTTP " + r.status); return r.arrayBuffer(); });
+    if (cur.getBytes) file = null;
+    var src = cur.getBytes ? cur.getBytes() : file ? file.arrayBuffer() : fetch(cur.pdf).then(function (r) { if (!r.ok) throw new Error("HTTP " + r.status); return r.arrayBuffer(); });
     src.then(function (bytes) { return impose(bytes, { paper: paper, flip: flip, title: cur.title }); })
       .then(function (res) {
         if (lastUrl) URL.revokeObjectURL(lastUrl);

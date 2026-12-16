@@ -723,6 +723,7 @@ def prepare_page(rows) -> str:
 </main>"""
     tail = (f'<script type="application/json" id="hp-config">{cfg}</script>\n'
             f'<script defer src="/assets/{js_name()}"></script>\n'
+            f'<script defer src="/assets/{bk_name()}" data-pdflib="{PDFLIB}"></script>\n'
             '<script defer src="/assets/patient-profile.js?v=1"></script>')
     return finish(bw.shell("downloads/prepare.html", meta, css, body, tail), "downloads/prepare.html", hero=False)
 
@@ -827,6 +828,23 @@ input[type=checkbox].hp-f{accent-color:#1d4ed8;background:none;}
  .hp-b.hp-ico{min-width:44px;min-height:44px;}.hp-out .hp-b{min-height:44px;padding:6px 10px;}.hp-opts{margin-top:6px;padding-top:6px;}}
 @media (max-width:400px){.hp-out .hp-b{padding:6px 8px;font-size:12.5px;}.hp-out .hp-b svg{display:none;}.hp-out #hp-print svg{display:inline;}}
 @media print{.hp-bar,.hp-side,.hp-thumbs,.hp-hero,.site-header,.float-controls,footer{display:none!important;}}
+/* Dec 16 2026: clinic logo status under the Clinic box, its preview on the page, and the Print / Save PDF menu
+   (full pages or a folded booklet). Menu items are 56 px touch targets. */
+.hp-clogo-st{margin:6px 0 2px;font-size:13px;line-height:1.45;color:var(--text-mid);}
+.hp-clogo-st.on{display:flex;gap:10px;align-items:center;padding:8px 10px;border-radius:10px;background:#eef8f1;border:1px solid #9fd3b1;color:#1d4d32;}
+html[data-theme~="dark"] .hp-clogo-st.on{background:rgba(134,239,172,.1);border-color:rgba(134,239,172,.35);color:#c9f5d7;}
+.hp-clogo-st img{width:38px;height:38px;object-fit:contain;flex:none;background:#fff;border-radius:50%;}
+.hp-clogo{position:absolute;z-index:4;pointer-events:none;object-fit:contain;outline:1.5px dashed rgba(29,78,216,.55);outline-offset:3px;border-radius:4px;}
+.hp-menu{position:fixed;z-index:1000;display:flex;flex-direction:column;gap:4px;padding:6px;background:var(--card);border:1px solid var(--border);border-radius:14px;box-shadow:0 14px 40px rgba(15,30,46,.22);}
+.hp-menu[hidden]{display:none;}
+.hp-menu button{display:flex;gap:12px;align-items:center;width:100%;min-height:56px;padding:8px 12px;border:0;border-radius:10px;background:transparent;color:var(--text);text-align:left;cursor:pointer;font:inherit;}
+.hp-menu button:hover:not(:disabled),.hp-menu button:focus-visible{background:var(--soft);}
+.hp-menu button:focus-visible{outline:3px solid #b8860b;outline-offset:-1px;}
+.hp-menu button:disabled{opacity:.55;cursor:default;}
+.hp-menu svg{width:22px;height:22px;flex:none;fill:none;stroke:#6b4a00;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;}
+html[data-theme~="dark"] .hp-menu svg{stroke:#f3d27a;}
+.hp-menu b{display:block;font:700 15px/1.25 Inter,system-ui,sans-serif;}
+.hp-menu small{display:block;margin-top:2px;font-size:13px;line-height:1.35;color:var(--text-mid);}
 </style>"""
 
 

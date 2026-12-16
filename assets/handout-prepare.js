@@ -8,7 +8,14 @@
    - The "renalcarematters.com" credit lines on each page (found in the page text) are protected: notes and stamps are
      moved off them, and pen or highlighter strokes are cut where they cross them.
    - Storage (localStorage, opt-in only): wgmr-ms-clinician {version, clinician, clinic, contact}, shared with Med Scheduler;
-     rcm-hp-draft:<slug> (fields, marks, notes, pages) when "Keep this draft on this device" is ticked. */
+     rcm-hp-draft:<slug> (fields, marks, notes, pages) when "Keep this draft on this device" is ticked.
+   - Clinic logo (Dec 16 2026, Dr. Rivero: "if sjbdc, sjrc, rcuona, etc. are put there then the logo will be stamped on the
+     pdf", like the Lab Interpreter): a known clinic typed in the Clinic box stamps that clinic's seal at the top right of
+     the first printed page, in a spot clear of the page's text and fill-in boxes, and on the Clinician notes page, where a
+     short code prints as the clinic's full name. Unknown text prints as typed, with no logo. Add clinics to CLINICS.
+   - Print and Save PDF (Dec 16 2026, Dr. Rivero: "when the user presses print ... also have the option for booklet
+     printing/saving come up"): on portrait handouts each opens a small menu, full pages or a folded booklet; the booklet
+     choice opens the Print booklet dialog (assets/handout-booklet.js) with this prepared copy. */
 (function () {
   "use strict";
   var cfgEl = document.getElementById("hp-config");
@@ -38,6 +45,22 @@
   var STAMPS = [["foryou", "For you"], ["important", "Important"], ["check", "Check mark"], ["ask", "Ask us about this"],
     ["circle", "Circle"], ["arrow", "Arrow"]];
   var STAMP_SIZE = { foryou: [80, 24], important: [92, 24], ask: [140, 24], check: [28, 28], circle: [70, 40], arrow: [64, 28] };
+  // Clinic logos: same files and short codes as the Lab Interpreter and the CKD Nutrition Calculator. Keys are matched
+  // after lower-casing and dropping spaces and punctuation, so "SJBDC", "sj bdc", "RCU/ONA" and "RCU-ONA" all match.
+  var CLINICS = [
+    { id: "sjbdc", name: "St. John Biocare & Dialysis Center", logo: "/images/sjbdc-logo.webp",
+      keys: ["sjbdc", "stjohnbiocaredialysiscenter", "stjohnbiocareanddialysiscenter", "stjohnbiocare", "sjbdcfoundation"] },
+    { id: "sjrc", name: "St. Josef Renal Care", logo: "/images/sjrc-logo.webp",
+      keys: ["sjrc", "stjosefrenalcare", "stjosefrenalcarefoundation", "sjrcf"] },
+    { id: "rcuona", name: "Renal Care Unit, ONA \u2013 RLMMC", logo: "/images/rcuona-logo.webp",
+      keys: ["rcuona", "onarcu", "rcu", "renalcareunitona", "renalcareunitonarlmmc", "renalcareunit", "rcuonarlmmc"] }
+  ];
+  function clinicKey(v) { return String(v || "").toLowerCase().replace(/&/g, "and").replace(/[^a-z0-9]/g, ""); }
+  function clinicFor(v) {
+    var k = clinicKey(v); if (!k) return null;
+    for (var i = 0; i < CLINICS.length; i++) if (CLINICS[i].keys.indexOf(k) >= 0 || clinicKey(CLINICS[i].name) === k) return CLINICS[i];
+    return null;
+  }
   var TARGETS = [["bp", "Blood pressure"], ["weight", "Weight"], ["fluid", "Fluid allowance"], ["k", "Potassium"],
     ["phos", "Phosphorus"], ["na", "Sodium"], ["a1c", "HbA1c"]];
 
@@ -69,7 +92,8 @@
     print: '<path d="M6 9V3h12v6"/><rect x="3" y="9" width="18" height="8" rx="2"/><path d="M7 14h10v7H7z"/>',
     save: '<path d="M12 4v11M7 10l5 5 5-5M5 20h14"/>',
     share: '<circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 13.5l6.8 4M15.4 6.5l-6.8 4"/>',
-    bold: '<path d="M7 4h6a4 4 0 0 1 0 8H7zM7 12h7a4 4 0 0 1 0 8H7z"/>'
+    bold: '<path d="M7 4h6a4 4 0 0 1 0 8H7zM7 12h7a4 4 0 0 1 0 8H7z"/>',
+    book: '<path d="M12 6c-2-1.5-5-2-8-2v14c3 0 6 .5 8 2 2-1.5 5-2 8-2V4c-3 0-6 .5-8 2zm0 0v14"/>'
   };
   function ic(n) { return '<svg viewBox="0 0 24 24" aria-hidden="true">' + ICONS[n] + "</svg>"; }
 
@@ -134,7 +158,8 @@
       '<div><label for="hp-n-next">Next visit</label><input type="text" id="hp-n-next" data-n="next" autocomplete="off"></div></div>' +
       '<p class="small" id="hp-date-show"></p><button type="button" class="hp-b" id="hp-today" style="min-height:32px">Use today&rsquo;s date</button>' +
       '<label for="hp-n-clin">Clinician&rsquo;s name</label><input type="text" id="hp-n-clin" data-n="clin" autocomplete="off">' +
-      '<label for="hp-n-clinic">Clinic</label><input type="text" id="hp-n-clinic" data-n="clinic" autocomplete="off">' +
+      '<label for="hp-n-clinic">Clinic</label><input type="text" id="hp-n-clinic" data-n="clinic" autocomplete="off" aria-describedby="hp-clinic-logo">' +
+      '<div class="hp-clogo-st" id="hp-clinic-logo" role="status" aria-live="polite"></div>' +
       '<h3 style="margin-top:12px">Your targets</h3><div class="row2">' + t + "</div>" +
       '<label for="hp-n-meds">Medicines to note</label><textarea id="hp-n-meds" data-n="meds"></textarea>' +
       '<label for="hp-n-other">Other notes</label><textarea id="hp-n-other" data-n="other"></textarea>' +
@@ -256,6 +281,7 @@
     annots.forEach(function (a) {
       if (a.subtype !== "Widget" || !a.fieldName || a.hidden) return;
       var r = a.rect, x = Math.min(r[0], r[2]) - P.x0, y = (P.y0 + P.h) - Math.max(r[1], r[3]), w = Math.abs(r[2] - r[0]), h = Math.abs(r[3] - r[1]);
+      (P.wr = P.wr || []).push([x, y, w, h]);
       var name = a.fieldName, f, fs = Math.max(7, Math.min(11, h * 0.62));
       if (a.fieldType === "Tx") {
         f = a.multiLine ? el("textarea") : el("input", { type: "text" });
@@ -473,18 +499,20 @@
   // ------------------------------------------------------------------ clinician notes, storage
   function notesInputs() { return [].slice.call(document.querySelectorAll("#hp-side [data-n]")); }
   function readNotes() { var o = {}; notesInputs().forEach(function (i) { o[i.getAttribute("data-n")] = i.value; }); return o; }
-  function writeNotes(o) { notesInputs().forEach(function (i) { var k = i.getAttribute("data-n"); i.value = o && o[k] != null ? o[k] : ""; }); showDate(); }
+  function writeNotes(o) { notesInputs().forEach(function (i) { var k = i.getAttribute("data-n"); i.value = o && o[k] != null ? o[k] : ""; }); showDate(); if (pages.length) showClinicLogo(); }
   function showDate() { var d = $("#hp-n-date").value; $("#hp-date-show").textContent = d ? "Prints as " + fmtDate(d) : ""; }
-  function anyNotes() { var o = readNotes(); return Object.keys(o).some(function (k) { return o[k].trim(); }); }
+  // The Clinic box alone (typed for its logo) does not switch the notes page on.
+  function anyNotes() { var o = readNotes(); return Object.keys(o).some(function (k) { return k !== "clinic" && o[k].trim(); }); }
   notesInputs().forEach(function (i) {
     i.addEventListener("input", function () {
       S.notes = readNotes(); showDate();
       if (anyNotes() && !S.notesTouched) { $("#hp-notes-on").checked = true; S.notesOn = true; }
       if ($("#hp-remember").checked && (i.id === "hp-n-clin" || i.id === "hp-n-clinic")) saveClinician();
+      if (i.id === "hp-n-clinic") showClinicLogo();
       changed();
     });
   });
-  $("#hp-notes-on").addEventListener("change", function (e) { S.notesOn = e.target.checked; S.notesTouched = true; changed(); });
+  $("#hp-notes-on").addEventListener("change", function (e) { S.notesOn = e.target.checked; S.notesTouched = true; changed(); showClinicLogo(); });
   $("#hp-today").addEventListener("click", function () { $("#hp-n-date").value = todayIso(); S.notes = readNotes(); showDate(); changed(); });
   var clinicianKey = "wgmr-ms-clinician";
   function clinicianProfile() {
@@ -619,12 +647,16 @@
         tc.addEventListener("click", function () { P.div.scrollIntoView({ behavior: "smooth", block: "start" }); });
         lab.querySelector("input").addEventListener("change", function (e) {
           if (e.target.checked) delete S.off[P.i]; else S.off[P.i] = 1;
-          th.classList.toggle("off", !e.target.checked); P.div.classList.toggle("off", !e.target.checked); changed();
+          th.classList.toggle("off", !e.target.checked); P.div.classList.toggle("off", !e.target.checked); changed(); showClinicLogo();
           var n = pages.length - Object.keys(S.off).length; status(n + " of " + pages.length + " pages will be printed.");
         });
         return Promise.all([pg.getAnnotations({ intent: "display" }), pg.getTextContent()]).then(function (res) {
           addFields(P, res[0]);
           res[1].items.forEach(function (t) {
+            if (t.str && t.str.trim()) {
+              var th_ = t.height || Math.abs(t.transform[3]) || 8;
+              (P.txt = P.txt || []).push([t.transform[4] - P.x0, (P.y0 + P.h) - t.transform[5] - th_, t.width, th_ * 1.25]);
+            }
             if (!/renalcarematters\.com/i.test(t.str)) return;
             var fh = t.height || Math.abs(t.transform[3]) || 8;
             P.prot.push([t.transform[4] - P.x0 - 2, (P.y0 + P.h) - t.transform[5] - fh - 1, t.width + 4, fh + 4]);
@@ -646,6 +678,7 @@
         es.forEach(function (e) { if (e.isIntersecting) { var P = pages.filter(function (p) { return p.th === e.target; })[0]; if (P && !P.thumbed) { P.thumbed = true; thumb(P); } } });
       }, { root: thumbs.scrollHeight > thumbs.clientHeight ? thumbs : null, rootMargin: "300px" });
       pages.forEach(function (P) { io2.observe(P.th); });
+      showClinicLogo();
       var nf = Object.keys(fieldsMeta).length;
       status(pages.length + " page" + (pages.length === 1 ? "" : "s") + (nf ? " · " + nf + " fill-in boxes" : "") + ". Ready." + (draft ? " Your saved draft was restored." : ""));
       if (navigator.canShare && window.File) {
@@ -660,6 +693,115 @@
     var vp = P.pg.getViewport({ scale: 220 / P.w });
     P.tc.width = Math.round(vp.width); P.tc.height = Math.round(vp.height);
     P.pg.render({ canvasContext: P.tc.getContext("2d"), viewport: vp }).promise.catch(function () {});
+  }
+
+  // ------------------------------------------------------------------ clinic logo
+  var logoCache = {};
+  function loadLogo(c) {        // -> Promise of {url (PNG data URL), w, h}, transparent edges trimmed, at most 320 px
+    if (!c) return Promise.resolve(null);
+    if (logoCache[c.id]) return logoCache[c.id];
+    logoCache[c.id] = new Promise(function (ok) {
+      var img = new Image();
+      img.onload = function () {
+        try {
+          var W = img.naturalWidth, Hh = img.naturalHeight, cv = document.createElement("canvas"); cv.width = W; cv.height = Hh;
+          var cx = cv.getContext("2d"); cx.drawImage(img, 0, 0);
+          var d = cx.getImageData(0, 0, W, Hh).data, x0 = W, y0 = Hh, x1 = -1, y1 = -1;
+          for (var y = 0; y < Hh; y += 2) for (var x = 0; x < W; x += 2) if (d[(y * W + x) * 4 + 3] > 24) {
+            if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y;
+          }
+          if (x1 < 0) { x0 = 0; y0 = 0; x1 = W - 1; y1 = Hh - 1; }
+          var cw = x1 - x0 + 2, ch = y1 - y0 + 2, k = Math.min(1, 320 / Math.max(cw, ch));
+          var out = document.createElement("canvas"); out.width = Math.round(cw * k); out.height = Math.round(ch * k);
+          var ox = out.getContext("2d"); ox.imageSmoothingQuality = "high"; ox.drawImage(cv, x0, y0, cw, ch, 0, 0, out.width, out.height);
+          ok({ url: out.toDataURL("image/png"), w: out.width, h: out.height });
+        } catch (e) { ok(null); }
+      };
+      img.onerror = function () { delete logoCache[c.id]; ok(null); };
+      img.src = c.logo;
+    });
+    return logoCache[c.id];
+  }
+  function firstOn() { for (var i = 0; i < pages.length; i++) if (!S.off[i]) return pages[i]; return null; }
+  // Seal size and spot (PDF points, top-left origin): the highest clear spot at the right edge, else the top-most, then
+  // right-most clear spot in the top right of the page,
+  // clear of text, fill-in boxes, the credit line and anything drawn there (pictures, rules, the page's own logo), on one
+  // plain background color, found on a small white-background render of the page. Falls back to the top right corner on a white card.
+  function pageMask(P) {
+    if (P.maskP) return P.maskP;
+    P.maskP = Promise.resolve().then(function () {
+      var vp = P.pg.getViewport({ scale: 1 }), cv = document.createElement("canvas");
+      cv.width = Math.ceil(vp.width); cv.height = Math.ceil(vp.height);
+      var cx = cv.getContext("2d"); cx.fillStyle = "#fff"; cx.fillRect(0, 0, cv.width, cv.height);
+      return P.pg.render({ canvasContext: cx, viewport: vp, annotationMode: pdfjsLib.AnnotationMode.ENABLE_FORMS }).promise.then(function () {
+        P.mask = { w: cv.width, h: cv.height, d: cx.getImageData(0, 0, cv.width, cv.height).data };
+      });
+    }).catch(function () { P.mask = null; });
+    return P.maskP;
+  }
+  function logoBox(P, lg) {
+    var pad = 5, busy = (P.txt || []).concat(P.wr || [], P.prot || []), M = P.mask, hgt, wid;
+    function size(k) {
+      hgt = Math.max(40, Math.min(56, P.w * 0.08)) * k; wid = hgt * lg.w / lg.h;
+      if (wid > hgt * 1.7) { wid = hgt * 1.7; hgt = wid * lg.h / lg.w; }
+    }
+    function clear(x, y) {
+      if (x < 12 || y < 12 || x + wid > P.w - 12 || y + hgt > P.h - 12) return false;
+      for (var i = 0; i < busy.length; i++) {
+        var q = busy[i];
+        if (x - pad < q[0] + q[2] && x + wid + pad > q[0] && y - pad < q[1] + q[3] && y + hgt + pad > q[1]) return false;
+      }
+      if (M) {
+        var x0 = Math.max(0, Math.floor(x - pad)), x1 = Math.min(M.w - 1, Math.ceil(x + wid + pad)),
+            y0 = Math.max(0, Math.floor(y - pad)), y1 = Math.min(M.h - 1, Math.ceil(y + hgt + pad));
+        // one plain background color under the seal (white paper or a flat colored band), nothing drawn on it
+        var r0 = (y0 * M.w + x0) * 4, R = M.d[r0], G = M.d[r0 + 1], B = M.d[r0 + 2];
+        for (var yy = y0; yy <= y1; yy += 2) for (var xx = x0; xx <= x1; xx += 2) {
+          var o = (yy * M.w + xx) * 4;
+          if (Math.abs(M.d[o] - R) > 12 || Math.abs(M.d[o + 1] - G) > 12 || Math.abs(M.d[o + 2] - B) > 12) return false;
+        }
+      }
+      return true;
+    }
+    function box(x, y) { return { x: x, y: y, w: wid, h: hgt }; }
+    var x, y, k, xr;
+    size(1); xr = P.w - 24 - wid;
+    for (y = 18; y <= 110; y += 3) if (clear(xr, y)) return box(xr, y);           // the right edge first
+    for (y = 18; y <= Math.min(170, P.h * 0.22); y += 3)                           // then the top right
+      for (x = xr; x >= P.w * 0.55; x -= 6) if (clear(x, y)) return box(x, y);
+    for (k = 1; k >= 0.7; k -= 0.15) {                                             // then a smaller seal, wider search:
+      size(k); xr = P.w - 24 - wid;                                                // top third, then the bottom strip
+      for (y = 14; y <= P.h * 0.3; y += 3) for (x = xr; x >= P.w * 0.3; x -= 6) if (clear(x, y)) return box(x, y);
+      for (y = P.h - 24 - hgt; y >= P.h * 0.8; y -= 3) for (x = xr; x >= P.w * 0.3; x -= 6) if (clear(x, y)) return box(x, y);
+    }
+    size(1); xr = P.w - 24 - wid;
+    var b = box(xr, 18); b.tight = true; return b;
+  }
+  var logoReq = 0;
+  function showClinicLogo() {
+    var c = clinicFor($("#hp-n-clinic").value), st = $("#hp-clinic-logo"), my = ++logoReq;
+    document.querySelectorAll(".hp-clogo").forEach(function (n) { n.remove(); });
+    if (!c) {
+      st.innerHTML = $("#hp-n-clinic").value.trim()
+        ? "No logo for this clinic name; it prints as typed. Logos: <b>SJBDC</b>, <b>SJRC</b>, <b>RCU ONA</b>."
+        : "Type <b>SJBDC</b>, <b>SJRC</b> or <b>RCU ONA</b> to stamp that clinic&rsquo;s logo on the printout.";
+      st.classList.remove("on"); return;
+    }
+    var P0 = firstOn();
+    Promise.all([loadLogo(c), P0 ? pageMask(P0) : null]).then(function (r) {
+      var lg = r[0];
+      if (my !== logoReq) return;
+      if (!lg) { st.textContent = "The " + c.name + " logo could not be loaded. Check your connection and type the clinic again."; st.classList.remove("on"); return; }
+      var P = firstOn();
+      st.innerHTML = '<img src="' + lg.url + '" alt=""><span><b>' + c.name + "</b> logo will be stamped on " +
+        (P ? "page " + (P.i + 1) : "the first page") + (S.notesOn ? " and the Clinician notes page" : "") + ".</span>";
+      st.classList.add("on");
+      if (!P) return;
+      var b = logoBox(P, lg), n = el("img", { class: "hp-clogo", src: lg.url, alt: c.name + " logo (will be printed)" });
+      n.style.left = "calc(var(--k) * " + b.x.toFixed(1) + "px)"; n.style.top = "calc(var(--k) * " + b.y.toFixed(1) + "px)";
+      n.style.width = "calc(var(--k) * " + b.w.toFixed(1) + "px)"; n.style.height = "calc(var(--k) * " + b.h.toFixed(1) + "px)";
+      P.div.appendChild(n);
+    });
   }
 
   // ------------------------------------------------------------------ output
@@ -685,10 +827,14 @@
   }
 
   function build() {
-    return lib().then(function (L) {
+    var clinic = clinicFor((readNotes().clinic || ""));
+    var P0 = clinic && firstOn();
+    return Promise.all([lib(), loadLogo(clinic), P0 ? pageMask(P0) : null]).then(function (r0) {
+      var L = r0[0], logo = r0[1];
       return L.PDFDocument.load(bytes.slice(0), { ignoreEncryption: true, updateMetadata: false }).then(function (doc) {
-        return Promise.all([doc.embedFont(L.StandardFonts.Helvetica), doc.embedFont(L.StandardFonts.HelveticaBold)]).then(function (F) {
-          var helv = F[0], bold = F[1];
+        return Promise.all([doc.embedFont(L.StandardFonts.Helvetica), doc.embedFont(L.StandardFonts.HelveticaBold),
+          logo ? doc.embedPng(logo.url) : null]).then(function (F) {
+          var helv = F[0], bold = F[1], seal = F[2];
           // 1) form fields, then flatten so the printout shows the values
           try {
             var form = doc.getForm();
@@ -737,8 +883,15 @@
               }
             }
           });
+          // 2b) clinic logo on the first printed page
+          var P1 = seal && firstOn();
+          if (P1) {
+            var lb = logoBox(P1, logo), pg1 = doc.getPages()[P1.i];
+            if (lb.tight) pg1.drawRectangle({ x: P1.x0 + lb.x - 3, y: P1.y0 + P1.h - lb.y - lb.h - 3, width: lb.w + 6, height: lb.h + 6, color: L.rgb(1, 1, 1) });
+            pg1.drawImage(seal, { x: P1.x0 + lb.x, y: P1.y0 + P1.h - lb.y - lb.h, width: lb.w, height: lb.h });
+          }
           // 3) Clinician notes page
-          if (S.notesOn) notesPage(L, doc, helv, bold);
+          if (S.notesOn) notesPage(L, doc, helv, bold, seal ? { img: seal, w: logo.w, h: logo.h, name: clinic.name } : null);
           // 4) drop the unticked pages (from the end, so indexes stay valid)
           Object.keys(S.off).map(Number).sort(function (a, b) { return b - a; }).forEach(function (i) { if (i < doc.getPageCount()) doc.removePage(i); });
           if (!doc.getPageCount()) throw new Error("Choose at least one page.");
@@ -748,11 +901,16 @@
       });
     });
   }
-  function notesPage(L, doc, helv, bold) {
+  function notesPage(L, doc, helv, bold, seal) {
     var last = pages[pages.length - 1], W = last ? last.w : 595.28, Hh = last ? last.h : 841.89;
     var pg = doc.addPage([W, Hh]), n = readNotes(), m = 48, y = Hh - m, ink = L.rgb(0.12, 0.16, 0.22), rule = L.rgb(0.75, 0.72, 0.62), gold = L.rgb(0.57, 0.44, 0.04);
     function txt(s, x, yy, size, f, c) { pg.drawText(safe(f || helv, s), { x: x, y: yy, size: size || 10.5, font: f || helv, color: c || ink }); }
     pg.drawRectangle({ x: 0, y: Hh - 10, width: W, height: 10, color: gold });
+    if (seal) {                       // clinic seal top right; a typed short code prints as the clinic's full name
+      var sh = 58, sw_ = Math.min(sh * seal.w / seal.h, 100); sh = sw_ * seal.h / seal.w;
+      pg.drawImage(seal.img, { x: W - m - sw_, y: Hh - m - sh + 6, width: sw_, height: sh });
+      if (clinicKey(n.clinic) !== clinicKey(seal.name)) n.clinic = seal.name;
+    }
     txt("Clinician notes", m, y - 18, 22, bold); y -= 30;
     txt("For: " + H.t, m, y - 12, 10.5, helv, L.rgb(0.3, 0.33, 0.38)); y -= 30;
     function row(label, val, wFrac, x0) {
@@ -797,7 +955,7 @@
   function busy(on, msg) { ["#hp-print", "#hp-save", "#hp-share"].forEach(function (s) { $(s).disabled = on; }); if (msg) status(msg); }
   var isIOS = /iP(ad|hone|od)/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
 
-  $("#hp-save").addEventListener("click", function () {
+  function doSave() {
     if (!bytes) return; busy(true, "Preparing the PDF…");
     build().then(function (out) {
       var url = URL.createObjectURL(new Blob([out], { type: "application/pdf" }));
@@ -805,8 +963,8 @@
       setTimeout(function () { URL.revokeObjectURL(url); }, 60000);
       busy(false, "Saved as " + fname() + ".");
     }).catch(function (e) { busy(false); status("Could not make the PDF: " + (e && e.message || e), true); });
-  });
-  $("#hp-print").addEventListener("click", function () {
+  }
+  function doPrint() {
     if (!bytes) return;
     var win = isIOS ? window.open("", "_blank") : null;      // opened inside the tap, filled when the PDF is ready
     busy(true, "Preparing the PDF for printing…");
@@ -825,6 +983,63 @@
       };
       fr.src = url; document.body.appendChild(fr);
     }).catch(function (e) { if (win) win.close(); busy(false); status("Could not make the PDF: " + (e && e.message || e), true); });
+  }
+
+  // Print / Save PDF menu: full pages or a folded booklet (portrait handouts; booklets need 3+ printed pages, as on /downloads/)
+  function outCount() { return pages.length - Object.keys(S.off).length + (S.notesOn ? 1 : 0); }
+  function canBooklet() { return pages.length && pages[0].h > pages[0].w && window.rcmBooklet && window.rcmBooklet.open; }
+  function openBooklet(btn) {
+    var c = clinicFor(readNotes().clinic || "");
+    window.rcmBooklet.open({ title: H.t, slug: slug, pages: outCount(), opener: btn, getBytes: build,
+      note: "Made from the copy you are preparing: your filled-in boxes, marks, chosen pages" + (S.notesOn ? ", the Clinician notes page" : "") +
+        (c ? " and the " + c.name + " logo" : "") + " are included." });
+  }
+  var menu = null, menuFor = null;
+  function closeMenu(refocus) {
+    if (!menu || menu.hidden) return;
+    menu.hidden = true; if (menuFor) { menuFor.setAttribute("aria-expanded", "false"); if (refocus) menuFor.focus(); }
+  }
+  function openMenu(btn, kind) {
+    if (!bytes) return;
+    if (!canBooklet()) { if (kind === "print") doPrint(); else doSave(); return; }
+    if (!menu) {
+      menu = el("div", { id: "hp-menu", class: "hp-menu", role: "menu" }); menu.hidden = true; document.body.appendChild(menu);
+      menu.addEventListener("click", function (e) {
+        var b = e.target.closest("[data-act]"); if (!b || b.disabled) return;
+        var act = b.getAttribute("data-act"), from = menuFor; closeMenu(false);
+        if (act === "print") doPrint(); else if (act === "save") doSave(); else openBooklet(from);
+      });
+      menu.addEventListener("keydown", function (e) {
+        var its = [].slice.call(menu.querySelectorAll("[data-act]:not([disabled])")), i = its.indexOf(document.activeElement);
+        if (e.key === "Escape") { e.preventDefault(); closeMenu(true); }
+        else if (e.key === "ArrowDown" || e.key === "ArrowUp") { e.preventDefault(); its[(i + (e.key === "ArrowDown" ? 1 : its.length - 1)) % its.length].focus(); }
+        else if (e.key === "Tab") closeMenu(false);
+      });
+      document.addEventListener("pointerdown", function (e) { if (menu && !menu.hidden && !menu.contains(e.target) && !(menuFor && menuFor.contains(e.target))) closeMenu(false); });
+      window.addEventListener("resize", function () { closeMenu(false); });
+      window.addEventListener("scroll", function () { if (menu && !menu.hidden) place(); }, { passive: true });
+    }
+    if (!menu.hidden && menuFor === btn) { closeMenu(true); return; }
+    var n = outCount(), ok = n >= 3, bk = ok ? "Two pages on each side of " + "A4 or Letter, fold and staple" : "Needs 3 or more pages (" + n + " chosen)";
+    menu.innerHTML = kind === "print"
+      ? '<button type="button" role="menuitem" data-act="print">' + ic("print") + "<span><b>Print full pages</b><small>One handout page per sheet, " + n + " page" + (n === 1 ? "" : "s") + "</small></span></button>" +
+        '<button type="button" role="menuitem" data-act="booklet"' + (ok ? "" : " disabled") + ">" + ic("book") + "<span><b>Print as a booklet</b><small>" + bk + "</small></span></button>"
+      : '<button type="button" role="menuitem" data-act="save">' + ic("save") + "<span><b>Save full-size PDF</b><small>The handout as you prepared it</small></span></button>" +
+        '<button type="button" role="menuitem" data-act="booklet"' + (ok ? "" : " disabled") + ">" + ic("book") + "<span><b>Save as a booklet PDF</b><small>" + bk + "</small></span></button>";
+    if (menuFor && menuFor !== btn) menuFor.setAttribute("aria-expanded", "false");
+    menuFor = btn; btn.setAttribute("aria-expanded", "true"); menu.setAttribute("aria-label", kind === "print" ? "Print options" : "Save options");
+    menu.hidden = false; place();
+    menu.querySelector("[data-act]").focus();
+  }
+  function place() {
+    var r = menuFor.getBoundingClientRect(), mw = Math.min(340, window.innerWidth - 16);
+    menu.style.width = mw + "px";
+    menu.style.left = Math.max(8, Math.min(r.right - mw, window.innerWidth - mw - 8)) + "px";
+    menu.style.top = (r.bottom + 6) + "px";
+  }
+  ["#hp-print", "#hp-save"].forEach(function (id) {
+    var b = $(id); b.setAttribute("aria-haspopup", "menu"); b.setAttribute("aria-expanded", "false");
+    b.addEventListener("click", function () { openMenu(b, id === "#hp-print" ? "print" : "save"); });
   });
   $("#hp-share").addEventListener("click", function () {
     if (!bytes) return; var t0 = Date.now(); busy(true, "Preparing the PDF…");
@@ -848,5 +1063,5 @@
   });
 
   // test hook (headless checks): window.__hp exposes the state, never used by the page itself
-  window.__hp = { S: S, pages: pages, build: build };
+  window.__hp = { S: S, pages: pages, build: build, clinicFor: clinicFor, logoBox: logoBox };
 })();
