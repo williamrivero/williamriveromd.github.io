@@ -33,6 +33,10 @@ def scopes():
 # Require both a curated candidate and a matching indication. Exclude PK, adverse
 # events and warnings. Subtypes are deliberately narrower than the parent topic.
 GROUPS = {
+    'hf': (r'\bwith (?:chronic )?heart failure\b','dapagliflozin empagliflozin sacubitril-valsartan finerenone'),
+    'ckd': (r'\bwith chronic kidney disease\b','dapagliflozin empagliflozin finerenone'),
+    'nvaf': (r'\bnon[- ]?valvular atrial fibrillation\b','apixaban rivaroxaban dabigatran-etexilate'),
+    'gout': (r'\bgout\b','allopurinol febuxostat'),
     'uti': (r'\burinary tract infections?\b', 'amoxicillin-clavulanic-acid ampicillin avibactam-ceftazidime aztreonam cefaclor cefadroxil cefazolin cefepime cefixime cefotaxime cefoxitin cefpodoxime ceftazidime ceftolozane-tazobactam ceftriaxone cefuroxime cilastatin-imipenem ciprofloxacin ertapenem fosfomycin levofloxacin meropenem-vaborbactam nitrofurantoin sulfamethoxazole-trimethoprim'),
     'cystitis': (r'\bcystitis\b','fosfomycin ciprofloxacin cefpodoxime'),
     'pyelo': (r'\bpyelonephritis\b','cefepime levofloxacin avibactam-ceftazidime ceftolozane-tazobactam meropenem-vaborbactam ertapenem'),
@@ -44,6 +48,22 @@ GROUPS = {
     'nsaid': (r'\b(?:arthritis|pain|osteoarthritis)\b','ibuprofen naproxen diclofenac celecoxib meloxicam ketorolac indomethacin mefenamic-acid piroxicam'),
 }
 
+def scoped_matches():
+    """Hold a match for recheck if the product, route or indication changes."""
+    candidates = json.loads(Path(__file__).with_name('lookup_scopes.json').read_text())
+    for row in candidates:
+        path = DATA / 'labels' / (row['slug'] + '.json')
+        if not path.exists():
+            continue
+        record = json.loads(path.read_text())
+        label = record.get('label', {})
+        text = record.get('sections', {}).get(row['section']) or ''
+        if (label.get('set_id') == row['set_id'] and label.get('version') == row['version']
+                and label.get('route') == row['route'].split(' / ')
+                and hashlib.sha256(text.encode()).hexdigest() == row['sha256']):
+            yield row
+
+
 def tags():
     result = {}
     for topic,(pattern,slugs) in GROUPS.items():
@@ -54,7 +74,13 @@ def tags():
             section = json.loads(path.read_text())['sections'].get('indications_and_usage') or ''
             if re.search(pattern,section,re.I):
                 result.setdefault(topic,[]).append(slug)
+    for row in scoped_matches():
+        result.setdefault(row['topic'], []).append(row['slug'])
     return result
 
+
 def script():
-    return 'window.dosisLookup='+json.dumps(dict(scopes=scopes(),tags=tags()),ensure_ascii=False,separators=(',',':'))+';\n'
+    reasons = {}
+    for row in scoped_matches():
+        reasons.setdefault(row['topic'], {})[row['slug']] = row['route'].title() + ' · ' + row['scope']
+    return 'window.dosisLookup='+json.dumps(dict(scopes=scopes(),tags=tags(),reasons=reasons),ensure_ascii=False,separators=(',',':'))+';\n'
