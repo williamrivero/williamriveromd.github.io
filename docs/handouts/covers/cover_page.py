@@ -668,6 +668,38 @@ COVERS = {
             ('Who should not fast?', 'Dialysis, insulin or sulfonylureas, and others without a plan.'),
             ('How do I try it safely?', 'Start with 12 hours overnight, water and protein.')],
     warn=('Never skip or change a dose on your own.', 'On insulin, sulfonylureas or SGLT2 inhibitors, plan any fast with your doctor first.')),
+ 'rcm-ckd-top5-mistakes-checklist': dict(
+    strip='Top 5 CKD Mistakes Checklist', tag='Patient checklist · Living with CKD', accent='#1a6b72',
+    title='Top 5 Mistakes<br><em>CKD Patients Make</em>',
+    sub='And how to avoid them. These are not failures of character: they are gaps in information. Every one is common, understandable and preventable.',
+    alt='Editorial cartoon: on a sunny dry-season afternoon a grandfather on a bamboo ladder patches one of five small gaps in his nipa roof, his wife hands up fresh nipa and his granddaughter, a nursing student, steadies the ladder holding a checklist of five tick boxes, while rain clouds gather far away.',
+    caption='Five small gaps. You won’t notice them until the rain comes.',
+    story=['Mang Dado, 62, a retired tricycle driver from Pampanga, has kidney disease. His <b>losartan</b> made him feel nothing at all, so when he felt fine he stopped it. When his knees ached he took mefenamic acid, and he skipped his checkup because he “felt okay.”',
+           'Those are the gaps in the roof. On a dry day they let nothing in: <b>CKD is silent</b>. His granddaughter Liza, a nursing student, sat down with him and the checklist. Feeling well, she told him, means the medicine is <b>working, not that it can be stopped</b>.',
+           'Today Dado takes every medicine every day, uses <b>paracetamol</b> for pain, has <b>confirmed his protein target</b> with his nephrologist, and his next appointment is booked. The checklist hangs on the fridge door.'],
+    inside=[('Feeling fine?', 'why that is no reason to stop a medicine.'),
+            ('How much protein?', 'lower before dialysis, higher on it.'),
+            ('Pain or fever?', 'paracetamol first; no NSAIDs or herbal cleanses.'),
+            ('My plan:', 'medicines, protein target, unit phone, next visit.')],
+    warn=('Never stop a medicine on your own.', 'Ask your doctor first.')),
+ 'rcm-ckd-top5-mistakes-checklist-tl': dict(
+    img='rcm-ckd-top5-mistakes-checklist',
+    ui=dict(story='Ang kuwento sa likod ng larawan', inside='Nasa loob ng guide na ito',
+            note='Pinagsamang kuwento mula sa mga karaniwang kaso; imbento ang mga pangalan.',
+            ftr='Para sa edukasyon lamang. Hindi nito pinapalitan ang payo ng sarili mong doktor o care team.'),
+    strip='Top 5 CKD Mistakes Checklist (Taglish)', tag='Patient checklist · Buhay na may CKD', accent='#1a6b72',
+    title='Top 5 na Pagkakamali<br><em>ng mga CKD Patient</em>',
+    sub='At paano ito maiiwasan. Hindi ito tungkol sa ugali o pagiging pabaya: kulang lang sa impormasyon. Karaniwan ang bawat isa, naiintindihan, at puwedeng maiwasan.',
+    alt='Editorial cartoon: on a sunny dry-season afternoon a grandfather on a bamboo ladder patches one of five small gaps in his nipa roof, his wife hands up fresh nipa and his granddaughter, a nursing student, steadies the ladder holding a checklist of five tick boxes, while rain clouds gather far away.',
+    caption='Limang maliit na butas. Hindi mo mapapansin hangga’t hindi umuulan.',
+    story=['Si Mang Dado, 62, retiradong tricycle driver taga-Pampanga, ay may sakit sa kidney. Wala siyang naramdaman sa <b>losartan</b> niya, kaya nang gumaan ang pakiramdam niya, itinigil niya. Nang sumakit ang tuhod niya, uminom siya ng mefenamic acid, at hindi siya nagpa-checkup kasi “okay naman ako.”',
+           'Iyan ang mga butas sa bubong. Kapag tag-init, walang pumapasok: <b>tahimik ang CKD</b>. Umupo kasama niya ang apo niyang si Liza, nursing student, hawak ang checklist. Kapag maayos ang pakiramdam, sabi niya, ibig sabihin <b>gumagana ang gamot, hindi puwede nang itigil</b>.',
+           'Ngayon, iniinom na ni Dado ang lahat ng gamot araw-araw, <b>paracetamol</b> ang gamit niya sa sakit, <b>nakumpirma na niya ang protein target</b> niya sa nephrologist, at naka-book na ang susunod niyang appointment. Nakadikit ang checklist sa ref.'],
+    inside=[('Maayos ang pakiramdam?', 'bakit hindi iyon dahilan para itigil ang gamot.'),
+            ('Gaano karaming protein?', 'mas mababa bago mag-dialysis, mas mataas kapag naka-dialysis.'),
+            ('May sakit o lagnat?', 'paracetamol muna; walang NSAIDs o herbal na cleanse.'),
+            ('Ang plano ko:', 'gamot, protein target, phone ng unit, susunod na visit.')],
+    warn=('Huwag itigil ang kahit anong gamot nang mag-isa.', 'Magtanong muna sa doktor mo.')),
 }
 
 
@@ -675,6 +707,10 @@ COVERS = {
 def cover_html(slug, src):
     c = COVERS[slug]
     a = c['accent']
+    u = dict(story='The story behind the picture', inside='Inside this guide',
+             note='A composite story based on common cases; names are invented.',
+             ftr='For educational use only. This handout does not replace advice from your own doctor or care team.')
+    u.update(c.get('ui', {}))
     story = ''.join('<p>%s</p>' % s for s in c['story'])
     inside = ''.join('<div class="cv-it"><span style="background:%s">%d</span><b>%s</b> %s</div>' % (a, i, q, t)
                      for i, (q, t) in enumerate(c['inside'], 1))
@@ -684,13 +720,14 @@ def cover_html(slug, src):
             '<div class="cv-title">%s</div><div class="cv-sub">%s</div></div>'
             '<div class="cv-imgwrap"><img class="cv-img" src="%s" alt="%s"><div class="cv-credit">© renalcarematters.com</div></div>'
             '<div class="cv-cap">“%s”</div><div class="cv-rule"></div>'
-            '<table class="cv-two"><tr><td class="cv-story"><div class="cv-inl">The story behind the picture</div>%s'
-            '<div class="cv-note">A composite story based on common cases; names are invented.</div></td>'
-            '<td class="cv-inside"><div class="cv-inl">Inside this guide</div>%s'
+            '<table class="cv-two"><tr><td class="cv-story"><div class="cv-inl">%s</div>%s'
+            '<div class="cv-note">%s</div></td>'
+            '<td class="cv-inside"><div class="cv-inl">%s</div>%s'
             '<div class="cv-sale"><b>%s</b> %s</div></td></tr></table>'
-            '<div class="cv-ftr">For educational use only. This handout does not replace advice from your own doctor or care team. <span>renalcarematters.com</span></div>'
+            '<div class="cv-ftr">%s <span>renalcarematters.com</span></div>'
             '</div>\n' % (c['strip'], a, c['tag'], c['title'].replace('<em>', '<em style="color:%s">' % a), c['sub'],
-                          src, H.escape(c['alt']), c['caption'], story, inside, c['warn'][0], c['warn'][1])
+                          src, H.escape(c['alt']), c['caption'], u['story'], story, u['note'], u['inside'], inside,
+                          c['warn'][0], c['warn'][1], u['ftr'])
             + END + '\n')
 
 
@@ -736,7 +773,7 @@ def main(argv):
         out = Path(argv[argv.index('--preview') + 1])
         slugs = [a for a in argv if not a.startswith('-') and a in COVERS] or list(COVERS)
         for s in slugs:
-            img = IMG / ('cover-%s.jpg' % s)
+            img = IMG / ('cover-%s.jpg' % COVERS[s].get('img', s))
             tmp = DL / ('_preview-cover-%s.html' % s)
             tmp.write_text(inject((DL / (s + '.html')).read_text(encoding='utf-8'), s, '../images/handouts/covers/' + img.name), encoding='utf-8')
             render(tmp, out / ('preview-%s-with-cover.pdf' % s))
@@ -746,7 +783,7 @@ def main(argv):
         slugs = [a for a in argv if not a.startswith('-') and a in COVERS] or list(COVERS)
         for s in slugs:
             p = DL / (s + '.html')
-            p.write_text(inject(p.read_text(encoding='utf-8'), s, '../images/handouts/covers/cover-%s.jpg' % s), encoding='utf-8')
+            p.write_text(inject(p.read_text(encoding='utf-8'), s, '../images/handouts/covers/cover-%s.jpg' % COVERS[s].get('img', s)), encoding='utf-8')
             subprocess.run([sys.executable, str(ROOT / 'build_companion_pdfs.py'), s], check=True, cwd=ROOT, stdout=subprocess.DEVNULL)
             print('applied', s)
     else:

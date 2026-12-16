@@ -165,6 +165,13 @@ html[data-theme~="dark"] .hp-msg{background:#173b2b;color:#dff5e7;} html[data-th
 .hp-more a{display:flex;gap:12px;align-items:center;background:var(--card);border:1px solid var(--border);border-radius:14px;padding:10px;text-decoration:none;color:var(--text);font:700 14.5px/1.35 Inter,system-ui,sans-serif;}
 .hp-more a:hover{transform:translateY(-2px);box-shadow:0 6px 18px rgba(15,30,46,.1);}
 .hp-more img{width:54px;height:76px;object-fit:cover;object-position:50% 0;border-radius:4px;border:1px solid var(--border);background:#fff;flex:none;}
+.hp-lsw{display:inline-flex;margin:0 0 14px 10px;border:1.5px solid #1a6b72;border-radius:999px;overflow:hidden;vertical-align:top;}
+.hp-lsw a{display:inline-flex;align-items:center;min-height:36px;padding:0 14px;font:800 13px/1 Inter,system-ui,sans-serif;color:#0e4a50;text-decoration:none;background:rgba(255,255,255,.85);position:relative;}
+.hp-lsw a::before{content:"";position:absolute;inset:-5px 0;}
+.hp-lsw a[aria-current]{background:#0e4a50;color:#fff;}
+.hp-lsw a:focus-visible{outline:3px solid #b8860b;outline-offset:-3px;}
+html[data-theme~="dark"] .hp-lsw{border-color:#7fd6c4;} html[data-theme~="dark"] .hp-lsw a{background:rgba(15,21,32,.6);color:#7fd6c4;}
+html[data-theme~="dark"] .hp-lsw a[aria-current]{background:#7fd6c4;color:#0f1520;}
 .hs-toast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:#1e2a38;color:#fff;font:700 14px/1.3 Inter,system-ui,sans-serif;padding:11px 16px;border-radius:10px;z-index:1000;box-shadow:0 6px 18px rgba(0,0,0,.25);}
 @media (max-width:820px){.hp-in{grid-template-columns:1fr;padding-top:24px;}.hp-cover{max-width:250px;}.hp-send{grid-template-columns:1fr;}.hp-qr{width:auto;}}
 @media (max-width:640px){.hp-btn{flex:1 1 calc(50% - 10px);justify-content:center;padding:11px 12px;}.hp-btn.main{flex-basis:100%;}}
@@ -181,7 +188,7 @@ html[data-theme~="dark"] .hp-msg{background:#173b2b;color:#dff5e7;} html[data-th
 <section class="hp-hero"><div class="hp-in"><div class="hp-copy">
 <nav class="hp-crumb" aria-label="Breadcrumb"><a href="/downloads/">Handouts &amp; Booklets</a><span aria-hidden="true">›</span><a href="/downloads/?cat=dialysis#browse">Dialysis &amp; access</a></nav>
 <p class="hp-tag">Free booklet · Dialysis &amp; access</p>
-<h1>Caring for My Dialysis Catheter</h1>
+<div class="hp-lsw" role="group" aria-label="Language of this handout"><a href="/handouts/dialysis-catheter-care" lang="en" data-ho-lang="en" aria-current="page">English</a><a href="/handouts/dialysis-catheter-care-tl" lang="tl" data-ho-lang="tl">Taglish</a></div><script>document.currentScript.previousElementSibling.addEventListener("click",function(e){var a=e.target.closest("a");if(a)try{localStorage.setItem("rcm-ho-lang",a.getAttribute("data-ho-lang"));}catch(_){}});</script><h1>Caring for My Dialysis Catheter</h1>
 <p class="hp-lead">A plain-language care card for Filipino patients on hemodialysis with a catheter.</p>
 <ul class="hp-meta" aria-label="Details"><li>8 pages</li><li>PDF · A4</li><li class="f">Fillable on screen</li><li>Reviewed December 11, 2026</li></ul>
 <div class="hp-btns"><a class="hp-btn main" href="/downloads/rcm-dialysis-catheter-care.pdf" download type="application/pdf"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg>Download the PDF</a><button type="button" class="hp-btn sh hs-native" data-share-url="https://renalcarematters.com/handouts/dialysis-catheter-care" data-share-title="Caring for My Dialysis Catheter" data-share-text="A plain-language care card for Filipino patients on hemodialysis with a catheter."><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 13.5l6.8 4M15.4 6.5l-6.8 4"/></svg>Share this booklet</button><button type="button" class="hp-btn ho-bk" data-pdf="/downloads/rcm-dialysis-catheter-care.pdf" data-slug="rcm-dialysis-catheter-care" data-title="Caring for My Dialysis Catheter" data-pages="8" aria-haspopup="dialog"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v15"/><path d="M12 5C9.5 3.6 6.5 3.2 3 3.5v15c3.5-.3 6.5.1 9 1.5 2.5-1.4 5.5-1.8 9-1.5v-15c-3.5-.3-6.5.1-9 1.5z"/></svg>Print as a booklet</button><a class="hp-btn" href="/downloads/prepare?h=rcm-dialysis-catheter-care"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20l4.5-1 10-10a2.1 2.1 0 0 0-3-3l-10 10z"/><path d="M14 6.5l3 3"/></svg>Prepare &amp; print</a></div>

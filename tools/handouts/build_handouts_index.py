@@ -242,8 +242,25 @@ def items():
         thumb = REPO / "images" / "downloads" / f"{name}.webp"
         it["thumb_file"], it["thumb_src"] = thumb, (pdf if is_pdf and pdf.exists() else None)
         it["thumb"] = f"/images/downloads/{name}.webp"
+        it["tl"] = tl_row(it, o.get("taglish"), name) if is_pdf and pdf.exists() else None
         rows.append(it)
     return rows
+
+
+def tl_row(it, tlo, name):
+    """Dec 16 2026 (William): conversational Taglish copy of a handout, shown through a Taglish pill on the same tile
+    and an EN | Taglish switch on the share page. Needs a "taglish" entry in data/handouts.json AND downloads/<slug>-tl.pdf."""
+    tpdf = DL / f"{it['slug']}-tl.pdf"
+    if not tlo or not tpdf.exists():
+        return None
+    r = dict(it)
+    pages, fill = pdf_info(tpdf)
+    r.update(slug=it["slug"] + "-tl", tl_of=it["slug"], tl=None, title=tlo["title"], desc=tlo["desc"], share=tlo.get("share"),
+             teaser="", languages=["tl"], pdf=f"/downloads/{it['slug']}-tl.pdf", pages=pages, fillable=fill,
+             booklet=bool(pages >= BOOKLET_MIN and portrait(tpdf)), html=None, landing=hp.path(it["slug"] + "-tl"),
+             thumb_file=REPO / "images" / "downloads" / f"{name}-tl.webp", thumb_src=tpdf,
+             thumb=f"/images/downloads/{name}-tl.webp")
+    return r
 
 
 REFRESH = "--refresh-thumbs" in sys.argv   # Dec 1 2026: rebuild every first-page thumbnail from the current PDF
@@ -296,6 +313,14 @@ ICON = {
 }
 
 
+def tile_json(r) -> str:
+    """What the Taglish pill swaps on a tile (TL_JS): title, description, cover, page, PDF, prepare, booklet, share."""
+    w, h = r["thumb_wh"]
+    return json.dumps({"t": r["title"], "d": r["desc"], "img": r["thumb"], "w": w, "h": h, "href": r["landing"],
+                       "pdf": r["pdf"], "slug": r["slug"], "pages": r["pages"], "bk": bool(r["booklet"]),
+                       "su": SITE + r["landing"], "st": hp.caption(r)}, ensure_ascii=False, separators=(",", ":"))
+
+
 def card(it, eager=False) -> str:
     """One handout tile. Every tile has the same rows (Dec 11 2026, William: "too large with uneven content"):
     cover strip, title (2 lines), description (2 lines), language/fillable tags, one meta line, one row of
@@ -337,8 +362,17 @@ def card(it, eager=False) -> str:
     if it["html"]:
         links.append(f'<a href="{esc(it["html"])}">View online</a>')
     q = " ".join([it["title"], it["desc"], it["keywords"], CAT_LABEL[it["category"]]]).lower()
+    langs, alt = list(it["languages"]), ""
+    tl = it.get("tl")
+    if tl:
+        q += " taglish tagalog " + " ".join([tl["title"], tl["desc"]]).lower()
+        if "tl" not in langs:
+            langs.append("tl")
+        alt = f' data-en="{esc(tile_json(it))}" data-tl="{esc(tile_json(tl))}"'
+        tags.insert(0, '<li class="b-tl"><button type="button" class="ho-tlpill" aria-pressed="false" '
+                       f'title="Show this handout in Taglish" aria-label="Taglish version of {esc(it["title"])}">Taglish</button></li>')
     return (f'<article class="ho-card" data-cat="{it["category"]}" data-for="{" ".join(it["audience"])}" '
-            f'data-fill="{1 if it["fillable"] else 0}" data-lang="{" ".join(it["languages"])}" data-q="{esc(re.sub(r"\s+", " ", q))}">'
+            f'data-fill="{1 if it["fillable"] else 0}" data-lang="{" ".join(langs)}" data-q="{esc(re.sub(r"\s+", " ", q))}"{alt}>'
             f'{thumb}<button type="button" class="ho-share" data-share-url="{SITE}{esc(it["landing"])}" '
             f'data-share-title="{esc(it["title"])}" data-share-text="{esc(hp.caption(it))}" '
             f'aria-label="Share {esc(it["title"])}" title="Share this handout (sends its page, not the PDF)">{ICON["share"]}</button>'
@@ -436,6 +470,16 @@ html[data-theme~="dark"] .ho-body h3 a{color:#fff;}
 .ho-badges .b-fill{background:#dcfce7;color:#14532d;} .ho-badges .b-lang{background:#e0e7ff;color:#312e81;}
 html[data-theme~="dark"] .ho-badges .b-fill{background:#14532d;color:#bbf7d0;}
 html[data-theme~="dark"] .ho-badges .b-lang{background:#312e81;color:#e0e7ff;}
+.ho-badges .b-tl{padding:0;background:none;pointer-events:auto;}
+.ho-tlpill{display:inline-flex;align-items:center;gap:5px;min-height:28px;padding:0 11px;border-radius:999px;border:1.5px solid #1a6b72;background:#fff;color:#0e4a50;font:800 12px/1 Inter,system-ui,sans-serif;letter-spacing:.02em;cursor:pointer;position:relative;}
+.ho-tlpill::before{content:"";position:absolute;inset:-9px -4px;}
+.ho-tlpill::after{content:"";width:7px;height:7px;border-radius:50%;border:1.5px solid currentColor;}
+.ho-tlpill[aria-pressed="true"]{background:#0e4a50;border-color:#0e4a50;color:#fff;}
+.ho-tlpill[aria-pressed="true"]::after{background:#7fd6c4;border-color:#7fd6c4;}
+.ho-tlpill:focus-visible{outline:3px solid #b8860b;outline-offset:2px;}
+html[data-theme~="dark"] .ho-tlpill{background:transparent;border-color:#7fd6c4;color:#7fd6c4;}
+html[data-theme~="dark"] .ho-tlpill[aria-pressed="true"]{background:#7fd6c4;border-color:#7fd6c4;color:#0f1520;}
+html[data-theme~="dark"] .ho-tlpill[aria-pressed="true"]::after{background:#0f1520;border-color:#0f1520;}
 .ho-meta{margin:0 0 9px;font:600 12.5px/1.3 Inter,system-ui,sans-serif;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
 .ho-acts{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:auto;position:relative;z-index:1;}
 .ho-btn{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-height:48px;padding:6px 4px;border-radius:10px;font:700 12px/1.1 Inter,system-ui,sans-serif;text-decoration:none;text-align:center;}
@@ -527,6 +571,31 @@ var tm;if(q)q.addEventListener('input',function(){clearTimeout(tm);tm=setTimeout
 var f=document.getElementById('ho-form');if(f)f.addEventListener('submit',function(e){e.preventDefault();st.q=q.value.trim();apply(true);});
 apply(false);
 if(st.cat||st.for||st.fill||st.lang||st.q){addEventListener('load',function(){if(!location.hash)root.scrollIntoView({block:'start'});});}
+})();</script>"""
+
+
+# Dec 16 2026 (William): a "Taglish" pill on tiles that have a Taglish copy. Tapping it switches that tile (cover, title,
+# description, page link, Download, Prepare, Booklet, Share) to the Taglish PDF; the choice is remembered on this device
+# (localStorage rcm-ho-lang) and applied to every such tile. Tiles without a Taglish copy have no pill.
+TL_JS = r"""<script id="ho-tl-js">(function(){
+var K='rcm-ho-lang',cards=[].slice.call(document.querySelectorAll('.ho-card[data-tl]'));if(!cards.length)return;
+function set(c,lang){var d;try{d=JSON.parse(c.getAttribute(lang==='tl'?'data-tl':'data-en'));}catch(e){return;}
+ var im=c.querySelector('.ho-thumb img');if(im){im.src=d.img;im.width=d.w;im.height=d.h;}
+ c.querySelectorAll('.ho-thumb,.ho-body h3 a').forEach(function(a){a.href=d.href;});
+ var h=c.querySelector('.ho-body h3 a');if(h)h.textContent=d.t;
+ var p=c.querySelector('.ho-desc');if(p){p.textContent=d.d;p.title=d.d;}
+ var m=c.querySelector('.ho-btn-main[type="application/pdf"]');if(m)m.href=d.pdf;
+ c.querySelectorAll('a.ho-btn[href^="/downloads/prepare"]').forEach(function(a){a.href='/downloads/prepare?h='+encodeURIComponent(d.slug);});
+ var b=c.querySelector('.ho-bk');if(b){b.hidden=!d.bk;b.setAttribute('data-pdf',d.pdf);b.setAttribute('data-slug',d.slug);b.setAttribute('data-title',d.t);b.setAttribute('data-pages',d.pages);}
+ var s=c.querySelector('.ho-share');if(s){s.setAttribute('data-share-url',d.su);s.setAttribute('data-share-title',d.t);s.setAttribute('data-share-text',d.st);s.setAttribute('aria-label','Share '+d.t);}
+ var mt=c.querySelector('.ho-meta');if(mt&&d.pages){mt.textContent=mt.textContent.replace(/^\d+ pages?/,d.pages+' page'+(d.pages===1?'':'s'));}
+ var pl=c.querySelector('.ho-tlpill');if(pl){pl.setAttribute('aria-pressed',String(lang==='tl'));pl.title=lang==='tl'?'Showing Taglish. Tap to show English':'Show this handout in Taglish';}
+ c.setAttribute('lang',lang==='tl'?'tl':'en');}
+function all(lang){cards.forEach(function(c){set(c,lang);});}
+var cur='en';try{cur=localStorage.getItem(K)==='tl'?'tl':'en';}catch(e){}
+if(cur==='tl')all('tl');
+document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('.ho-tlpill');if(!b)return;e.preventDefault();
+ cur=b.getAttribute('aria-pressed')==='true'?'en':'tl';try{localStorage.setItem(K,cur);}catch(_){}all(cur);});
 })();</script>"""
 
 
@@ -628,7 +697,7 @@ def landing(rows) -> str:
 <a href="/watch/"><b>How-to videos</b><span>Short cartoon explainers for the tools on this site.</span></a>
 </div></section>"""
 
-    body = hero + '\n<main class="w-main">\n' + "\n".join([scenarios, late, feat, browse, FILTER_JS, how, clin, made, related]) + "\n</main>"
+    body = hero + '\n<main class="w-main">\n' + "\n".join([scenarios, late, feat, browse, FILTER_JS, TL_JS, how, clin, made, related]) + "\n</main>"
 
     url, img = f"{SITE}/downloads/", f"{SITE}/images/og/handouts.jpg"
     desc = (f"{len(pub)} free printable kidney-care handouts and booklets: Filipino food guides, logs and trackers, emergency plans and "
@@ -700,7 +769,7 @@ def prepare_page(rows) -> str:
     catalog = {r["slug"]: {"t": r["title"], "pdf": r["pdf"], "lang": r["languages"], "pub": r["published"],
                            "guide": r["guide"]}
                for r in rows if r["pdf"] and not r.get("missing")}
-    pub = sorted((r for r in rows if r["published"] and r["pdf"] and not r.get("missing")), key=lambda r: r["title"].lower())
+    pub = sorted((r for r in rows if r["published"] and r["pdf"] and not r.get("missing") and not r.get("tl_of")), key=lambda r: r["title"].lower())
     pick = "".join(f'<li><a href="/downloads/prepare?h={esc(r["slug"])}">{esc(r["title"])}</a></li>' for r in pub)
     cfg = json.dumps({"pdfjs": PDFJS + "/pdf.min.mjs", "worker": PDFJS + "/pdf.worker.min.mjs", "pdflib": PDFLIB,
                       "handouts": catalog}, ensure_ascii=False).replace("</", "<\\/")
@@ -742,7 +811,7 @@ html[data-theme~="dark"] .hp-hero .w-tag{color:#f3d27a;background:rgba(243,210,1
 .hp-msg{padding:14px 16px;border-radius:12px;background:var(--card);border:1px solid var(--border);}
 .hp-err{color:#b42318;} html[data-theme~="dark"] .hp-err{color:#fca5a5;}
 .hp-bar{position:sticky;top:56px;z-index:30;padding:8px;margin:12px 0 0;background:var(--card);border:1px solid var(--border);border-radius:14px;box-shadow:0 4px 14px rgba(15,30,46,.08);}
-/* Dec 9 2026 (Dr. Rivero: "the buttons and tools above the PDF can be laid out better"): one row in three groups,
+/* Dec 9 2026 (Renal Care Matters: "the buttons and tools above the PDF can be laid out better"): one row in three groups,
    mark-up tools in a segmented tray | undo, redo | Print, Save PDF, Share pushed right; tool options on their own line below. */
 .hp-row{display:flex;align-items:center;gap:10px;}
 .hp-bar .grp{display:flex;align-items:center;gap:2px;}
@@ -885,13 +954,14 @@ def og_card() -> bytes:
 def main() -> int:
     check = "--check" in sys.argv
     rows = items()
-    thumbs = ensure_thumbs(rows, check)
+    tls = [r["tl"] for r in rows if r.get("tl")]
+    thumbs = ensure_thumbs(rows + tls, check)
     out = {DL / "index.html": landing(rows).encode("utf-8"),
-           DL / "prepare.html": prepare_page(rows).encode("utf-8"),
+           DL / "prepare.html": prepare_page(rows + tls).encode("utf-8"),
            REPO / "assets" / js_name(): JS_SRC.read_bytes(),
            REPO / "assets" / bk_name(): BK_SRC.read_bytes(),
            REPO / "images" / "og" / "handouts.jpg": og_card()}
-    pages, page_imgs, old_pages = hp.build(rows, CAT_LABEL, dict(LANGS), MONTHS, bw, finish, bk_name(), PDFLIB, check)
+    pages, page_imgs, old_pages = hp.build(rows + tls, CAT_LABEL, dict(LANGS), MONTHS, bw, finish, bk_name(), PDFLIB, check)
     out.update(pages)
     thumbs = thumbs + page_imgs
     stale = [p for p, b in out.items() if not p.exists() or p.read_bytes() != b]

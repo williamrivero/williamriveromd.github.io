@@ -269,6 +269,13 @@ html[data-theme~="dark"] .hp-msg{background:#173b2b;color:#dff5e7;} html[data-th
 .hp-more a{display:flex;gap:12px;align-items:center;background:var(--card);border:1px solid var(--border);border-radius:14px;padding:10px;text-decoration:none;color:var(--text);font:700 14.5px/1.35 Inter,system-ui,sans-serif;}
 .hp-more a:hover{transform:translateY(-2px);box-shadow:0 6px 18px rgba(15,30,46,.1);}
 .hp-more img{width:54px;height:76px;object-fit:cover;object-position:50% 0;border-radius:4px;border:1px solid var(--border);background:#fff;flex:none;}
+.hp-lsw{display:inline-flex;margin:0 0 14px 10px;border:1.5px solid #1a6b72;border-radius:999px;overflow:hidden;vertical-align:top;}
+.hp-lsw a{display:inline-flex;align-items:center;min-height:36px;padding:0 14px;font:800 13px/1 Inter,system-ui,sans-serif;color:#0e4a50;text-decoration:none;background:rgba(255,255,255,.85);position:relative;}
+.hp-lsw a::before{content:"";position:absolute;inset:-5px 0;}
+.hp-lsw a[aria-current]{background:#0e4a50;color:#fff;}
+.hp-lsw a:focus-visible{outline:3px solid #b8860b;outline-offset:-3px;}
+html[data-theme~="dark"] .hp-lsw{border-color:#7fd6c4;} html[data-theme~="dark"] .hp-lsw a{background:rgba(15,21,32,.6);color:#7fd6c4;}
+html[data-theme~="dark"] .hp-lsw a[aria-current]{background:#7fd6c4;color:#0f1520;}
 .hs-toast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:#1e2a38;color:#fff;font:700 14px/1.3 Inter,system-ui,sans-serif;padding:11px 16px;border-radius:10px;z-index:1000;box-shadow:0 6px 18px rgba(0,0,0,.25);}
 @media (max-width:820px){.hp-in{grid-template-columns:1fr;padding-top:24px;}.hp-cover{max-width:250px;}.hp-send{grid-template-columns:1fr;}.hp-qr{width:auto;}}
 @media (max-width:640px){.hp-btn{flex:1 1 calc(50% - 10px);justify-content:center;padding:11px 12px;}.hp-btn.main{flex-basis:100%;}}
@@ -317,17 +324,32 @@ def page(it, rows, cat_label, langs_name, months, bw, finish, bk_name, pdflib) -
     if it["html"]:
         links.append(f'<a href="{esc(it["html"])}">Read it as a web page</a>')
     cat = it["category"]
+    tl_page = bool(it.get("tl_of"))
+    if tl_page:   # Dec 16 2026: Taglish copy of a handout; hero buttons in Taglish
+        L = dict(dl="I-download ang PDF", sh=f"I-share ang {kind} na ito", bk="I-print bilang booklet", pr="Ihanda at i-print",
+                 tag=f"Libreng {kind} · Taglish", tap="I-tap ang cover para buksan ang PDF")
+        btns = [b.replace("Download the PDF", L["dl"]).replace(f"Share this {kind}", L["sh"])
+                 .replace("Print as a booklet", L["bk"]).replace("Prepare &amp; print", L["pr"]) for b in btns]
+    lsw = ""
+    other = it.get("tl_of") or (it["tl"]["slug"] if it.get("tl") else None)
+    if other:
+        en_href, tl_href = (path(other), path(it["slug"])) if tl_page else (path(it["slug"]), path(other))
+        lsw = ('<div class="hp-lsw" role="group" aria-label="Language of this handout">'
+               f'<a href="{en_href}" lang="en" data-ho-lang="en"{" aria-current=\"page\"" if not tl_page else ""}>English</a>'
+               f'<a href="{tl_href}" lang="tl" data-ho-lang="tl"{" aria-current=\"page\"" if tl_page else ""}>Taglish</a></div>'
+               '<script>document.currentScript.previousElementSibling.addEventListener("click",function(e){var a=e.target.closest("a");'
+               'if(a)try{localStorage.setItem("rcm-ho-lang",a.getAttribute("data-ho-lang"));}catch(_){}});</script>')
     hero = f"""<section class="hp-hero"><div class="hp-in"><div class="hp-copy">
 <nav class="hp-crumb" aria-label="Breadcrumb"><a href="/downloads/">Handouts &amp; Booklets</a><span aria-hidden="true">›</span><a href="/downloads/?cat={cat}#browse">{esc(cat_label[cat])}</a></nav>
-<p class="hp-tag">Free {kind} · {esc(cat_label[cat])}</p>
-<h1>{esc(it["title"])}</h1>
-<p class="hp-lead">{esc(cap)}</p>
+<p class="hp-tag">{L["tag"] if tl_page else f"Free {kind} · {esc(cat_label[cat])}"}</p>
+{lsw}<h1{' lang="tl"' if tl_page else ""}>{esc(it["title"])}</h1>
+<p class="hp-lead"{' lang="tl"' if tl_page else ""}>{esc(cap)}</p>
 <ul class="hp-meta" aria-label="Details">{"".join(meta)}</ul>
 <div class="hp-btns">{"".join(btns)}</div>
 <p class="hp-links">{" · ".join(links)}</p>
 </div>
 <figure class="hp-cover"><a href="{esc(open_href)}"{blank} aria-label="Open {esc(it["title"])}"><img src="{esc(img)}" width="{w}" height="{h}" alt="First page of {esc(it["title"])}" fetchpriority="high"></a>
-<figcaption>Tap the cover to open the {"PDF" if it["pdf"] else "form"}</figcaption></figure>
+<figcaption>{L["tap"] if tl_page else f"Tap the cover to open the {chr(80)+chr(68)+chr(70) if it[chr(112)+chr(100)+chr(102)] else chr(102)+chr(111)+chr(114)+chr(109)}"}</figcaption></figure>
 </div></section>"""
 
     send = f"""<section class="hp-sec" id="send" aria-labelledby="send-h"><h2 id="send-h">Send it to a patient or family</h2>
@@ -347,7 +369,8 @@ def page(it, rows, cat_label, langs_name, months, bw, finish, bk_name, pdflib) -
 
     note = """<section class="hp-sec"><p class="hp-note"><b>Education, not personal medical advice.</b> Your own targets (blood pressure, weight, fluid allowance, potassium, phosphorus and the rest) are left as write-in blanks on purpose: ask your care team for yours. Free to print and share unchanged, with the credit &ldquo;&copy; renalcarematters.com&rdquo; (CC BY-NC-ND 4.0).</p></section>"""
 
-    same = [r for r in rows if r["published"] and r["category"] == cat and r["slug"] != it["slug"]]
+    same = [r for r in rows if r["published"] and r["category"] == cat and r["slug"] != it["slug"] and not r.get("tl_of")
+            and r["slug"] != it.get("tl_of")]
     same.sort(key=lambda r: (r.get("added") is None, -(r["added"].toordinal() if r.get("added") else 0), r["title"].lower()))
     more = ""
     if same:
@@ -358,7 +381,7 @@ def page(it, rows, cat_label, langs_name, months, bw, finish, bk_name, pdflib) -
     body = hero + '\n<main class="hp-main">\n' + "\n".join([inside, send, note, more]) + "\n</main>"
     desc = cap if len(cap) > 60 else it["desc"]
     jsonld = json.dumps({"@context": "https://schema.org", "@type": "WebPage", "name": it["title"], "url": url,
-                         "description": it["desc"], "inLanguage": "en",
+                         "description": it["desc"], "inLanguage": "tl" if it.get("tl_of") else "en",
                          "isPartOf": {"@type": "CollectionPage", "name": "Handouts & Booklets", "url": site + "/downloads/"},
                          "breadcrumb": {"@type": "BreadcrumbList", "itemListElement": [
                              {"@type": "ListItem", "position": 1, "name": "Handouts & Booklets", "item": site + "/downloads/"},
