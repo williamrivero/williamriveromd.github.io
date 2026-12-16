@@ -156,6 +156,27 @@ body{margin:0;background:light-dark(#ffffff,#150b0d);overflow-x:clip}
 .kx .cell figcaption{font-size:13px;color:#5e4a4d;padding:6px 12px 8px;background:#fff}
 .kx .cell.big{position:fixed;inset:2vh 2vw;z-index:10001;display:flex;flex-direction:column;justify-content:center;background:#fff;box-shadow:0 0 0 100vmax rgba(0,0,0,.55)}
 .kx .cell.big img{max-height:88vh;object-fit:contain;cursor:zoom-out}
+.kx .gs-fig{position:relative;background:#fbf3ec;border:1px solid var(--line);border-radius:18px;overflow:hidden}
+.kx .gs-fig svg{display:block;width:100%;height:auto}
+.kx .gs-bar{display:flex;justify-content:flex-end;margin-top:8px}
+.kx .gs-pause{min-height:44px;padding:6px 16px;border-radius:999px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);font:700 13.5px/1 Manrope,system-ui,sans-serif;cursor:pointer}
+.kx .gs-pause:focus-visible{outline:3px solid var(--amb);outline-offset:2px}
+.kx .gm{display:grid;gap:8px;margin-top:14px}
+.kx .gm-row{display:grid;grid-template-columns:10.5em minmax(0,1fr) 7.5em;gap:10px;align-items:center;font-size:14.5px}
+.kx .gm-row span{color:var(--mute);font-weight:600}
+.kx .gm-row b{font-size:14px;color:var(--ink);text-align:right}
+.kx .gm .t{height:14px;border-radius:999px;background:var(--line);overflow:hidden}
+.kx .gm .f{height:100%;width:60%;background:var(--red);border-radius:999px}
+@media(max-width:520px){.kx .gm-row{grid-template-columns:minmax(0,1fr) 7em;row-gap:3px}.kx .gm-row .t{grid-column:1/-1;grid-row:2}}
+.kx .gs-course{margin:10px 0 0;padding:10px 12px 8px;border:1px solid var(--line);border-radius:12px;background:var(--card)}
+.kx .gs-course svg{display:block;width:100%;height:auto}
+.kx .gs-course figcaption{font-size:14.5px;color:var(--ink);margin-top:4px}
+.kx .gs-course .ax{stroke:var(--mute);stroke-width:1;fill:none;opacity:.6}
+.kx .gs-course .ref{stroke:var(--mute);stroke-width:2;stroke-dasharray:5 4;fill:none}
+.kx .gs-course .cur{stroke:var(--red);stroke-width:3;fill:none;stroke-linecap:round;stroke-linejoin:round}
+.kx .gs-course text{fill:var(--mute);font:600 11px Manrope,system-ui,sans-serif}
+@media(max-width:860px){.kx .sim{row-gap:0}.kx .sim>div{display:contents}.kx .sim>div>*{order:5}.kx .sim>div:first-child>h2,.kx .sim>div:first-child>p{order:0}.kx .sim>div>.gs-fig{order:1;margin-top:6px}.kx .sim>div>.gs-bar{order:2}.kx #toggles{order:3;margin-top:8px}} /* phones: drawing, then switches, then readouts */
+.kx .sim{align-items:start}
 .kx-foot{text-align:center;color:light-dark(#5e4a4d,#c4adaa);font-size:13px;padding:26px 16px 40px;border-top:1px solid light-dark(#ead6d3,#3a2226)}
 </style>
 <style id="rc-appear-css">
@@ -214,22 +235,25 @@ html[data-theme="dark"] .rc-appear .float-btn{background:#1a2535;color:#e2b95f;b
 <div class="wrap sim">
 <div>
 <h2>Glomerular pressure is set by two valves</h2>
-<p>Filtration depends on the pressure inside the glomerular capillaries. The afferent arteriole lets blood in; the efferent arteriole holds it back. Prostaglandins keep the afferent open, angiotensin II keeps the efferent tight, and tubuloglomerular feedback from the macula densa constricts the afferent when too much sodium reaches the distal tubule.</p>
-<p>Switch on the drugs to see how each one moves the valves.</p>
+<p>Filtration depends on the pressure inside the glomerular capillaries. Both arterioles meet the glomerulus at the same spot, the vascular pole. The afferent arteriole lets blood in; the efferent arteriole holds it back. Prostaglandins keep the afferent open, angiotensin II keeps the efferent tight, and the macula densa, sitting in the angle between the two, constricts the afferent when too much sodium reaches the distal tubule (tubuloglomerular feedback).</p>
+<p>Switch on a drug, or dehydration, to see how each one moves the valves.</p>
 <div id="toggles"></div>
 </div>
 <div>
-<svg id="valve" viewBox="0 0 360 230" role="img" aria-label="Afferent and efferent arterioles around a glomerulus, widths change with the selected drugs">
-<path id="va" d="M0 130 L130 115" stroke="#c0392b" stroke-linecap="round" fill="none"/>
-<path id="ve" d="M230 115 L360 130" stroke="#b03a64" stroke-linecap="round" fill="none"/>
-<circle cx="180" cy="115" r="58" fill="var(--card)" stroke="var(--amb)" stroke-width="3"/>
-<circle id="vg" cx="180" cy="115" r="34" fill="#c0392b" opacity=".85"/>
-<text x="16" y="168" font-size="14" fill="var(--mute)" font-weight="700">Afferent</text>
-<text x="344" y="168" font-size="14" fill="var(--mute)" font-weight="700" text-anchor="end">Efferent</text>
-<text x="180" y="210" font-size="14" fill="var(--mute)" text-anchor="middle">Glomerular capillary pressure</text>
-</svg>
-<div class="meter"><div class="t"><div class="f" id="mf" style="width:60%"></div></div></div>
-<p id="verdict"></p>
+<div class="gs-fig">
+<svg id="glomsim" viewBox="0 0 480 480" role="img" aria-labelledby="gs-title gs-desc"><title id="gs-title">Animated glomerulus: afferent and efferent arterioles at one vascular pole, capillary tuft in Bowman's capsule, macula densa and proximal tubule</title><desc id="gs-desc">Red cells flow in through the afferent arteriole, around the capillary loops and out through the efferent arteriole. Filtrate leaves the capillaries into Bowman's space and drains into the proximal tubule. Arteriole widths, flow speed and filtrate rate change with the selected drugs.</desc></svg>
+</div>
+<div class="gs-bar"><button type="button" class="gs-pause" id="gs-pause" aria-pressed="false">Pause motion</button></div>
+<div class="gm" aria-live="polite">
+<div class="gm-row"><span>Glomerular pressure</span><div class="t"><div class="f" id="m-p"></div></div><b id="l-p">Normal</b></div>
+<div class="gm-row"><span>Kidney plasma flow</span><div class="t"><div class="f" id="m-q"></div></div><b id="l-q">Normal</b></div>
+<div class="gm-row"><span>Filtration (GFR)</span><div class="t"><div class="f" id="m-f"></div></div><b id="l-f">Normal</b></div>
+</div>
+<p id="verdict" aria-live="polite"></p>
+<figure class="gs-course">
+<svg id="gs-egfr" viewBox="0 0 460 128" role="img" aria-labelledby="gs-ct"><title id="gs-ct">Expected eGFR course in chronic kidney disease over three years with the current selection</title></svg>
+<figcaption id="gs-cap"></figcaption>
+</figure>
 <p class="note">Directional illustration of hemodynamics, not a quantitative model.</p>
 </div>
 </div>
@@ -328,28 +352,6 @@ if(!reduce){
 const B=[["Proximal tubule",65,"Acetazolamide, SGLT2 inhibitors (weak natriuresis)"],["Thick ascending limb",25,"Loop diuretics"],["Distal convoluted tubule",6,"Thiazides"],["Collecting duct",3,"Amiloride, MR antagonists"]];
 document.getElementById("bars").innerHTML=B.map(b=>`<div class="bar"><div><b>${b[0]}</b><small>${b[2]}</small></div><div class="t"><div class="f" style="width:${Math.max(b[1],9)}%">${b[1]}%</div></div></div>`).join("");
 
-const D=[["acei","ACE inhibitor or ARB","Relaxes the efferent arteriole",0,0.22],["sglt","SGLT2 inhibitor","Constricts the afferent via feedback",-0.15,0],["nsaid","NSAID","Removes prostaglandin dilation of the afferent",-0.22,0]];
-const on={acei:false,sglt:false,nsaid:false};
-document.getElementById("toggles").innerHTML=D.map(d=>`<button type="button" class="tog" id="t-${d[0]}" data-k="${d[0]}" aria-pressed="false"><i></i><div><span>${d[1]}</span><small>${d[2]}</small></div></button>`).join("");
-function sim(){
- let a=1,e=1;D.forEach(d=>{if(on[d[0]]){a+=d[3];e+=d[4]}});
- const p=2*(a*a)/(a*a+e*e);
- document.getElementById("va").setAttribute("stroke-width",(16*a).toFixed(1));
- document.getElementById("ve").setAttribute("stroke-width",(16*e).toFixed(1));
- document.getElementById("vg").setAttribute("r",(34*Math.sqrt(p)).toFixed(1));
- document.getElementById("mf").style.width=Math.round(60*p)+"%";
- let v="Baseline: autoregulation keeps glomerular pressure and GFR steady across a wide range of blood pressure.";
- const n=Object.values(on).filter(Boolean).length;
- if(on.acei&&on.nsaid)v="Both valves now work against filtration. Add a diuretic or dehydration and this is the classic triple whammy for acute kidney injury.";
- else if(on.acei&&on.sglt)v="Lower pressure from both ends: an expected small early dip in eGFR, and long-term protection from hyperfiltration injury. This is the evidence-based pairing.";
- else if(on.acei)v="Efferent relaxation lowers glomerular pressure and proteinuria. A creatinine rise up to about 30% is expected and acceptable.";
- else if(on.sglt)v="Afferent constriction restores normal feedback and ends hyperfiltration; eGFR dips early, then declines more slowly.";
- else if(on.nsaid)v="Harmless in a healthy, well-filled kidney. Risky when GFR depends on prostaglandins: volume depletion, heart failure, cirrhosis or CKD.";
- if(n===3)v="All three together: glomerular pressure is at its lowest. Avoid adding the NSAID to this pair, especially when the patient is sick or volume-depleted (sick-day rules).";
- document.getElementById("verdict").textContent=v;
-}
-document.getElementById("toggles").addEventListener("click",ev=>{const b=ev.target.closest(".tog");if(!b)return;on[b.dataset.k]=!on[b.dataset.k];b.setAttribute("aria-pressed",on[b.dataset.k]);sim()});
-sim();
 
 const L=[["Heart","Volume and blood pressure","Sodium balance sets extracellular volume; renin-angiotensin-aldosterone links kidney perfusion to vascular tone. Failing hearts congest kidneys and failing kidneys load hearts: the cardiorenal syndromes. Cardiovascular death outpaces dialysis in CKD."],
 ["Blood","Erythropoietin","Peritubular interstitial cells sense hypoxia through HIF and make erythropoietin. Lost cells mean the anemia of CKD, treated with ESAs, iron, or HIF-prolyl hydroxylase inhibitors."],
@@ -358,6 +360,179 @@ const L=[["Heart","Volume and blood pressure","Sodium balance sets extracellular
 ["Metabolism","Glucose and insulin","Kidneys make roughly a fifth of glucose released during fasting and clear a large share of insulin. Advanced CKD brings hypoglycemia on insulin and sulfonylureas."],
 ["Drugs and toxins","Filtration and secretion","Water-soluble drugs and uremic solutes leave by filtration and tubular secretion. Dose by eGFR, and remember that secretion inhibitors raise creatinine without harming filtration."]];
 document.getElementById("links").innerHTML=L.map(l=>`<div class="link"><h3>${l[0]}</h3><p><em>${l[1]}.</em> ${l[2]}</p></div>`).join("");
+}
+{ /* Glomerulus simulator: afferent + efferent at one vascular pole, animated flow and filtrate */
+const NS="http://www.w3.org/2000/svg",svg=document.getElementById("glomsim");
+const mk=(t,a,p)=>{const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);(p||svg).appendChild(e);return e};
+const RM=matchMedia("(prefers-reduced-motion: reduce)");
+/* geometry helpers */
+const cubic=(p0,c1,c2,p3,n)=>{const o=[];for(let i=0;i<=n;i++){const t=i/n,u=1-t;o.push([u*u*u*p0[0]+3*u*u*t*c1[0]+3*u*t*t*c2[0]+t*t*t*p3[0],u*u*u*p0[1]+3*u*u*t*c1[1]+3*u*t*t*c2[1]+t*t*t*p3[1]])}return o};
+const cr=(P,n)=>{const o=[];for(let i=0;i<P.length-1;i++){const p0=P[i-1]||P[i],p1=P[i],p2=P[i+1],p3=P[i+2]||p2;for(let j=(i?1:0);j<=n;j++){const t=j/n,t2=t*t,t3=t2*t;o.push([0,1].map(k=>.5*(2*p1[k]+(-p0[k]+p2[k])*t+(2*p0[k]-5*p1[k]+4*p2[k]-p3[k])*t2+(-p0[k]+3*p1[k]-3*p2[k]+p3[k])*t3)))}}return o};
+const dOf=pts=>"M"+pts.map(p=>p[0].toFixed(1)+" "+p[1].toFixed(1)).join("L");
+const route=pts=>{const L=[0];for(let i=1;i<pts.length;i++)L.push(L[i-1]+Math.hypot(pts[i][0]-pts[i-1][0],pts[i][1]-pts[i-1][1]));const N=pts.map((p,i)=>{const a=pts[Math.max(0,i-1)],b=pts[Math.min(pts.length-1,i+1)],dx=b[0]-a[0],dy=b[1]-a[1],m=Math.hypot(dx,dy)||1;return[-dy/m,dx/m]});return{pts,L,N,len:L[L.length-1]}};
+const at=(r,s)=>{let lo=0,hi=r.L.length-1;while(hi-lo>1){const m=(lo+hi)>>1;if(r.L[m]<s)lo=m;else hi=m}const f=(s-r.L[lo])/((r.L[hi]-r.L[lo])||1),a=r.pts[lo],b=r.pts[hi];return[a[0]+(b[0]-a[0])*f,a[1]+(b[1]-a[1])*f,r.N[lo]]};
+const C=[240,300],RO=118,RI=106,UA=62*Math.PI/180;
+const pol=(r,a)=>[C[0]+r*Math.cos(a),C[1]+r*Math.sin(a)];
+/* defs */
+const defs=mk("defs",{});
+defs.innerHTML=`<radialGradient id="gs-rbc"><stop offset="0" stop-color="#e0565a"/><stop offset=".55" stop-color="#b3121f"/><stop offset="1" stop-color="#7c0b14"/></radialGradient>
+<radialGradient id="gs-bs" cx=".5" cy=".55" r=".6"><stop offset="0" stop-color="#fbf0cf"/><stop offset="1" stop-color="#f1dca6"/></radialGradient>
+<filter id="gs-tex" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency=".9" numOctaves="2" seed="7"/><feColorMatrix values="0 0 0 0 .62  0 0 0 0 .32  0 0 0 0 .3  0 0 0 .07 0"/></filter>
+<marker id="gs-ah" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#6b3fa0"/></marker>`;
+mk("rect",{x:0,y:0,width:480,height:480,fill:"#f8e9e2"});
+mk("rect",{x:0,y:0,width:480,height:480,filter:"url(#gs-tex)"});
+/* vessel and tubule centerlines */
+const AFF=cubic([-6,74],[92,80],[178,104],[224,186],60), EFF=cubic([256,186],[302,104],[388,80],[486,74],60);
+const DT=cr([[96,132],[170,140],[240,146],[310,140],[384,132]],14);
+const U=pol(RO,UA), PCT=cr([U,pol(RO+30,UA+.05),[336,458],[372,446],[392,414],[420,398],[448,418],[462,452],[470,492]],14);
+/* layers */
+const gTub=mk("g",{}),gCap=mk("g",{}),gTuft=mk("g",{}),gArt=mk("g",{}),gMd=mk("g",{}),gPart=mk("g",{}),gLab=mk("g",{"font-family":"Manrope,system-ui,sans-serif","pointer-events":"none"});
+/* proximal tubule */
+const tube=(pts,w,c1,c2,c3,p)=>{const d=dOf(pts);mk("path",{d,stroke:c1,"stroke-width":w+5,fill:"none","stroke-linecap":"butt"},p);mk("path",{d,stroke:c2,"stroke-width":w,fill:"none"},p);mk("path",{d,stroke:c3,"stroke-width":w*.42,fill:"none"},p)};
+tube(PCT,24,"#9a6f1e","#e2b04f","#f7e2a8",gTub);
+mk("path",{d:dOf(PCT),stroke:"#fff6d8","stroke-width":13,fill:"none","stroke-dasharray":"1 2.2",opacity:.8},gTub);
+/* distal tubule (behind arterioles) with cut ends */
+tube(DT,24,"#5d7f6a","#9cc3a8","#d7ebdc",gTub);
+[[96,132],[384,132]].forEach(p=>mk("ellipse",{cx:p[0],cy:p[1],rx:6,ry:13.5,fill:"#4b6b57",stroke:"#3d5848","stroke-width":1.5},gTub));
+/* Bowman's capsule: space + parietal wall with two gaps (vascular pole up, urinary pole down-right) */
+mk("circle",{cx:C[0],cy:C[1],r:RO-4,fill:"url(#gs-bs)"},gCap);
+const bsGlow=mk("circle",{cx:C[0],cy:C[1],r:RO-8,fill:"#f2c94c",opacity:.18},gCap);
+const arc=(a0,a1,r)=>{const p0=pol(r,a0),p1=pol(r,a1);return`M${p0[0].toFixed(1)} ${p0[1].toFixed(1)}A${r} ${r} 0 ${Math.abs(a1-a0)>Math.PI?1:0} 1 ${p1[0].toFixed(1)} ${p1[1].toFixed(1)}`};
+const R=Math.PI/180;
+[[-66*R,52*R],[72*R,246*R]].forEach(([a0,a1])=>{const d=arc(a0,a1,RO);mk("path",{d,stroke:"#9a6f1e","stroke-width":15,fill:"none","stroke-linecap":"round"},gCap);mk("path",{d,stroke:"#d9ae58","stroke-width":10,fill:"none","stroke-linecap":"round"},gCap);mk("path",{d,stroke:"#f2d896","stroke-width":3,fill:"none",opacity:.8},gCap)});
+/* capillary tuft: lobular loops from afferent end to efferent end */
+const A1=[227,204],E1=[253,204],PM=[240,206],T=[240,304];
+const lobes=[[200,44],[155,58],[112,62],[68,62],[25,58],[-20,44]].map(([deg,r])=>[T[0]+r*Math.cos(deg*R),T[1]+r*Math.sin(deg*R),deg]);
+const loops=lobes.map(([lx,ly],i)=>{const dx=lx-PM[0],dy=ly-PM[1],m=Math.hypot(dx,dy),ux=dx/m,uy=dy/m,nx=-uy,ny=ux,rl=25;
+ const back=Math.atan2(-uy,-ux),pts=[A1,[PM[0]+dx*.45-nx*9,PM[1]+dy*.45-ny*9]];
+ for(let k=0;k<=14;k++){const a=back-0.7-k*(2*Math.PI-1.4)/14;pts.push([lx+rl*Math.cos(a),ly+rl*Math.sin(a)])}
+ pts.push([PM[0]+dx*.45+nx*9,PM[1]+dy*.45+ny*9],E1);
+ let s=cr(pts,8);s=s.map((p,j)=>{const q=s[Math.min(s.length-1,j+1)],o=s[Math.max(0,j-1)],tx=q[0]-o[0],ty=q[1]-o[1],tm=Math.hypot(tx,ty)||1,w=1.3*Math.sin(j*.8)*Math.min(1,j/6,(s.length-1-j)/6);return[p[0]-ty/tm*w,p[1]+tx/tm*w]});
+ return s});
+mk("circle",{cx:T[0],cy:T[1]-10,r:34,fill:"#e8cdb4",opacity:.55},gTuft);
+const loopEls=[];
+[0,5,1,4,2,3].forEach(i=>{const d=dOf(loops[i]),g=mk("g",{},gTuft);loopEls.push(mk("path",{d,stroke:"#7c1d22","stroke-width":11,fill:"none","stroke-linejoin":"round"},g),mk("path",{d,stroke:"#c8443c","stroke-width":8,fill:"none","stroke-linejoin":"round"},g));mk("path",{d,stroke:"#ee9a8a","stroke-width":2,fill:"none",opacity:.55},g)});
+/* podocytes on the outside of the loops */
+lobes.forEach(([lx,ly],i)=>{[0,1,2].forEach(k=>{const a=(lobes[i][2]+(k-1)*55)*R,p=[lx+31*Math.cos(a),ly+31*Math.sin(a)];if(Math.hypot(p[0]-C[0],p[1]-C[1])>RI-6)return;mk("ellipse",{cx:p[0],cy:p[1],rx:5.2,ry:3.6,transform:`rotate(${(a/R+90).toFixed(0)} ${p[0].toFixed(1)} ${p[1].toFixed(1)})`,fill:"#c7b3d6",stroke:"#7d5d99","stroke-width":.8},gTuft);mk("circle",{cx:p[0],cy:p[1],r:1.8,fill:"#5e3f80"},gTuft)})});
+/* arterioles: wall, smooth muscle bands, lumen, sheen */
+const art=(pts,col)=>{const d=dOf(pts);return[mk("path",{d,stroke:col[0],fill:"none"},gArt),mk("path",{d,stroke:col[1],fill:"none","stroke-dasharray":"1.4 2.6"},gArt),mk("path",{d,stroke:col[2],fill:"none"},gArt),mk("path",{d,stroke:col[3],fill:"none",opacity:.5},gArt)]};
+const aEl=art(AFF,["#6e1219","#9b2a30","#c73a35","#f09080"]),eEl=art(EFF,["#5e1426","#8f2a46","#b23a52","#e48a9a"]);
+/* granular (renin) cells on the afferent wall near the pole, lacis cells, macula densa plaque */
+[[214,166],[209,157],[218,175]].forEach(p=>mk("circle",{cx:p[0],cy:p[1],r:3.2,fill:"#d9a0b8",stroke:"#8a4a6a","stroke-width":.8},gMd));
+[[232,166],[240,170],[248,166],[236,176],[244,176]].forEach(p=>{mk("ellipse",{cx:p[0],cy:p[1],rx:4,ry:3,fill:"#b9d3cf",stroke:"#5f8b86","stroke-width":.8},gMd);mk("circle",{cx:p[0],cy:p[1],r:1.3,fill:"#4b6f6b"},gMd)});
+for(let k=0;k<7;k++){const x=222+k*6;mk("ellipse",{cx:x,cy:154,rx:2.6,ry:4.6,fill:"#5b3a8a",stroke:"#3d2463","stroke-width":.6},gMd)}
+const tgf=mk("path",{d:"M218 158 C200 156 196 166 206 178",stroke:"#7b3fc4","stroke-width":3,fill:"none","stroke-dasharray":"4 4","marker-end":"url(#gs-ah)",opacity:0},gMd);
+/* labels */
+const lab=(x,y,t,o={})=>{const e=mk("text",Object.assign({x,y,"font-size":15,"font-weight":800,fill:"#3a2a2c",stroke:"#fbf3ec","stroke-width":4,"paint-order":"stroke","stroke-linejoin":"round"},o),gLab);e.textContent=t;return e};
+const lead=(x1,y1,x2,y2)=>{mk("path",{d:`M${x1} ${y1}L${x2} ${y2}`,stroke:"#3a2a2c","stroke-width":1.1},gLab);mk("circle",{cx:x2,cy:y2,r:2.6,fill:"#3a2a2c"},gLab)};
+lab(12,30,"Afferent arteriole");const aS=lab(12,48,"",{"font-size":13,"font-weight":700,fill:"#8c1c2b"});
+lab(468,30,"Efferent arteriole",{"text-anchor":"end"});const eS=lab(468,48,"",{"font-size":13,"font-weight":700,fill:"#8c1c2b","text-anchor":"end"});
+lab(240,112,"Macula densa",{"text-anchor":"middle"});lead(240,118,240,151);
+lab(12,176,"Distal tubule");lead(60,164,96,140);
+lab(12,212,"Bowman's space");lead(132,220,162,262);
+lab(12,250,"Capillary loops");lead(130,262,188,292);
+lab(12,268,"(glomerular tuft)",{"font-size":13,"font-weight":700});
+lab(300,474,"Proximal tubule",{"text-anchor":"end"});lead(300,468,332,452);
+const leg=mk("g",{transform:"translate(12 392)"},gLab);
+[["url(#gs-rbc)","Red cells",0],["#f3cf63","Filtrate",18],["#2f8a4a","Sodium chloride",36]].forEach(([f,t,y])=>{mk("circle",{cx:6,cy:y,r:5,fill:f,stroke:"#5a3a20","stroke-width":.6},leg);const e=mk("text",{x:16,y:y+4.5,"font-size":12.5,"font-weight":700,fill:"#3a2a2c"},leg);e.textContent=t});
+/* routes for particles */
+const ROUTES=loops.map(l=>route([...AFF,...l,...EFF])),aLen=route(AFF).len,eLen=route(EFF).len;
+const rD=route(DT),rP=route(PCT);
+/* state model (directional) */
+const on={acei:false,sglt:false,nsaid:false,dehyd:false};
+function target(){
+ const a=1+(on.dehyd&&!on.nsaid?.1:0)-(on.nsaid?.22:0)-(on.sglt?.15:0);
+ const e=1+(on.acei?.22:0)-(on.dehyd&&!on.acei?.15:0);
+ const P0=on.dehyd?.8:1,p=P0*2*a*a/(a*a+e*e),q=P0*2/(1/(a*a)+1/(e*e)),f=Math.max(.05,Math.min(1.2,(p-.3)/.7));
+ const risk=[on.acei,on.nsaid,on.dehyd].filter(Boolean).length>=2;
+ let dip=0,sl=4;
+ if(risk){dip=15;sl=4.6}else if(on.acei&&on.sglt){dip=5;sl=1.6}else if(on.sglt){dip=3;sl=2.1}else if(on.acei){dip=3;sl=2.9}
+ if(!risk&&on.nsaid){dip+=2;sl+=.5}
+ return{a,e,p,q,f,dip,sl,na:on.sglt?1:0,tg:on.sglt?1:0}}
+let cur=target(),from=cur,to=cur,t0=0,DUR=1100;
+const ease=t=>t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2;
+function lerp(){const k=Math.min(1,(performance.now()-t0)/(RM.matches?1:DUR)),z=ease(k),o={};for(const n in to)o[n]=from[n]+(to[n]-from[n])*z;cur=o;return k<1}
+/* particles */
+const rbcs=Array.from({length:54},(_,i)=>({r:i%ROUTES.length,s:Math.random()*ROUTES[i%ROUTES.length].len,k:Math.random()*2-1,el:mk("circle",{r:3.3,fill:"url(#gs-rbc)",stroke:"#6e0b12","stroke-width":.5},gPart)}));
+const salt=Array.from({length:22},(_,i)=>({s:i/22*rD.len,k:Math.random()*2-1,el:mk("circle",{r:2.2,fill:"#2f8a4a"},gPart)}));
+const fil=[],FMAX=60;
+const fPool=Array.from({length:FMAX},()=>mk("circle",{r:2.5,fill:"#f3cf63",stroke:"#a77a14","stroke-width":.6,opacity:0},gPart));
+let spawnAcc=0;
+function spawn(){const el=fPool.find(e=>!e._u);if(!el)return;el._u=1;const i=Math.floor(Math.random()*loops.length),l=loops[i],p=l[8+Math.floor(Math.random()*(l.length-16))];
+ const a0=Math.atan2(p[1]-C[1],p[0]-C[0]);fil.push({el,ph:0,p0:p,a:a0,s:0,d:Math.random()*2-1})}
+const wrapA=a=>{while(a<=-Math.PI/2)a+=2*Math.PI;while(a>3*Math.PI/2)a-=2*Math.PI;return a};
+/* drawing */
+function drawStatic(){
+ const wa=24*(1+(cur.a-1)*1.8),we=17*(1+(cur.e-1)*1.8);
+ [[aEl,wa],[eEl,we]].forEach(([E,w])=>{E[0].setAttribute("stroke-width",(w+7).toFixed(1));E[1].setAttribute("stroke-width",(w+5).toFixed(1));E[2].setAttribute("stroke-width",w.toFixed(1));E[3].setAttribute("stroke-width",(w*.28).toFixed(1))});
+ const lw=8*(.82+.18*cur.p);loopEls.forEach((e,i)=>e.setAttribute("stroke-width",(i%2?lw:lw+3).toFixed(1)));
+ bsGlow.setAttribute("opacity",(.08+.22*cur.f).toFixed(2));
+ tgf.setAttribute("opacity",cur.tg.toFixed(2));
+ const lv=v=>v>1.05?"Higher":v>=.95?"Normal":v>=.84?"Slightly lower":v>=.7?"Lower":"Much lower";
+ [["p",cur.p],["q",cur.q],["f",cur.f]].forEach(([k,v])=>{document.getElementById("m-"+k).style.width=Math.min(100,60*v).toFixed(1)+"%";document.getElementById("l-"+k).textContent=lv(v)});
+ drawCourse()}
+let last=0,tick=0,dash=0;
+function step(dt){
+ const v=70*cur.q;
+ rbcs.forEach(b=>{const r=ROUTES[b.r],inA=b.s<aLen,inE=b.s>r.len-eLen;b.s+=dt*v*(inA||inE?1:.55);if(b.s>r.len){b.s-=r.len;b.r=Math.floor(Math.random()*ROUTES.length);b.k=Math.random()*2-1}
+  const P=at(ROUTES[b.r],b.s),w=inA?24*(1+(cur.a-1)*1.8):inE?17*(1+(cur.e-1)*1.8):0,o=w?b.k*Math.max(0,w/2-4):0;b.el.setAttribute("cx",(P[0]+P[2][0]*o).toFixed(1));b.el.setAttribute("cy",(P[1]+P[2][1]*o).toFixed(1))});
+ salt.forEach(n=>{n.s=(n.s+dt*(26+22*cur.na))%rD.len;const P=at(rD,n.s),vis=n.k<(cur.na>.5?1:.1)?1:0;n.el.setAttribute("cx",P[0].toFixed(1));n.el.setAttribute("cy",(P[1]+P[2][1]*n.k*6).toFixed(1));n.el.setAttribute("opacity",vis)});
+ spawnAcc+=dt*16*cur.f;while(spawnAcc>1){spawnAcc--;spawn()}
+ for(let i=fil.length-1;i>=0;i--){const f=fil[i];let x,y;
+  if(f.ph===0){f.s+=dt*.9;const tgt=pol(RI-12,f.a),k=Math.min(1,f.s);x=f.p0[0]+(tgt[0]-f.p0[0])*k;y=f.p0[1]+(tgt[1]-f.p0[1])*k;if(f.s>=1){f.ph=1;f.a=wrapA(f.a)}}
+  else if(f.ph===1){const d=UA-f.a,stp=dt*.75;f.a+=Math.sign(d)*Math.min(Math.abs(d),stp);const p=pol(RI-12+f.d*4,f.a);x=p[0];y=p[1];if(Math.abs(UA-f.a)<.01){f.ph=2;f.s=0}}
+  else{f.s+=dt*48;if(f.s>rP.len){f.el._u=0;f.el.setAttribute("opacity",0);fil.splice(i,1);continue}const P=at(rP,f.s);x=P[0]+P[2][0]*f.d*5;y=P[1]+P[2][1]*f.d*5}
+  f.el.setAttribute("cx",x.toFixed(1));f.el.setAttribute("cy",y.toFixed(1));f.el.setAttribute("opacity",.95)}
+ dash=(dash-dt*14)%16;tgf.setAttribute("stroke-dashoffset",dash.toFixed(1))}
+let running=false,visible=true,paused=RM.matches,raf=0;
+function frame(now){raf=0;const dt=Math.min(.05,(now-(last||now))/1000);last=now;const moving=lerp();drawStatic();if(!paused)step(dt);if((!paused||moving)&&visible&&!document.hidden)raf=requestAnimationFrame(frame);else last=0}
+function kick(){if(!raf&&visible&&!document.hidden)raf=requestAnimationFrame(frame)}
+/* warm up so particles are spread along the routes, then draw once */
+const pb=document.getElementById("gs-pause");
+function setPaused(v){paused=v;pb.setAttribute("aria-pressed",v);pb.textContent=v?"Play motion":"Pause motion";kick()}
+pb.addEventListener("click",()=>setPaused(!paused));setPaused(paused);
+RM.addEventListener&&RM.addEventListener("change",e=>setPaused(e.matches));
+if("IntersectionObserver"in window)new IntersectionObserver(es=>{visible=es[0].isIntersecting;kick()}).observe(svg);
+document.addEventListener("visibilitychange",kick);
+/* eGFR course chart */
+const cs=document.getElementById("gs-egfr"),cm=(t,a,p)=>{const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);(p||cs).appendChild(e);return e};
+const X=t=>40+t/3*400,Y=g=>8+(66-g)/(66-28)*92;
+cm("path",{class:"ax",d:`M40 8V100H440`});
+[["eGFR",4,14,"start"],["Start",40,118,"middle"],["1 year",X(1),118,"middle"],["2 years",X(2),118,"middle"],["3 years",X(3),118,"end"]].forEach(([s,x,y,a])=>{const e=cm("text",{x,y,"text-anchor":a});e.textContent=s});
+const TS=[0,.04,.08,.15,.3,.5,1,1.5,2,2.5,3];
+const yc=(dip,sl)=>TS.map(t=>[X(t),Y(62-dip*Math.min(1,t/.08)-sl*t)]);
+cm("path",{class:"ref",d:dOf(yc(0,4))});
+const cl=cm("path",{class:"cur",d:dOf(yc(0,4))});
+const lg=cm("g",{transform:"translate(318 16)"});cm("path",{class:"ref",d:"M0 0H22"},lg);cm("text",{x:28,y:4},lg).textContent="no treatment";cm("path",{class:"cur",d:"M0 16H22"},lg);cm("text",{x:28,y:20},lg).textContent="your selection";
+const cap=document.getElementById("gs-cap");
+function drawCourse(){cl.setAttribute("d",dOf(yc(cur.dip,cur.sl)))}
+function caption(){const risk=[on.acei,on.nsaid,on.dehyd].filter(Boolean).length>=2;
+ cap.textContent=risk?"Warning: here a rising creatinine signals acute kidney injury, not a benign dip. Stop the NSAID, correct volume and hold the ACE inhibitor or ARB until the patient recovers."
+ :(on.acei||on.sglt)?"Expected early dip: creatinine may rise up to about 30% in the first weeks as glomerular pressure falls. Keep the drug unless the rise is larger or keeps climbing; the slower decline afterward is the kidney protection."
+ :on.nsaid?"No protective dip here: an NSAID lowers filtration without slowing the long-term decline."
+ :"In CKD, eGFR drifts down over the years. Drugs that lower glomerular pressure trade a small early dip for a slower decline."}
+/* toggles */
+const D=[["acei","ACE inhibitor or ARB","Relaxes the efferent arteriole"],["sglt","SGLT2 inhibitor","Constricts the afferent via feedback"],["nsaid","NSAID","Removes prostaglandin dilation of the afferent"],["dehyd","Diuretic or dehydration","Less blood reaches the kidney"]];
+document.getElementById("toggles").innerHTML=D.map(d=>`<button type="button" class="tog" id="t-${d[0]}" data-k="${d[0]}" aria-pressed="false"><i></i><div><span>${d[1]}</span><small>${d[2]}</small></div></button>`).join("");
+function verdict(){const{acei,sglt,nsaid,dehyd}=on;let v;
+ if(acei&&nsaid&&dehyd)v="Triple whammy: an ACE inhibitor or ARB, an NSAID and a diuretic or dehydration. Less blood arrives, the afferent cannot open and the efferent cannot hold pressure. This is a classic cause of acute kidney injury. Stop the NSAID and pause the ACE inhibitor or ARB, SGLT2 inhibitor and diuretic while the patient is sick (sick-day rules).";
+ else if(acei&&nsaid)v="Both valves now work against filtration: the afferent cannot open and the efferent cannot hold pressure. Add a diuretic or dehydration and this becomes the triple whammy for acute kidney injury.";
+ else if(acei&&dehyd)v="Volume depletion on an ACE inhibitor or ARB: the efferent can no longer tighten to defend glomerular pressure, so GFR falls. Hold it during vomiting, diarrhea or poor intake (sick-day rules). Add an NSAID and this is the triple whammy.";
+ else if(nsaid&&dehyd)v="Volume depletion plus an NSAID: the afferent loses the prostaglandins that hold it open when perfusion falls, so GFR drops. Add an ACE inhibitor or ARB and this is the triple whammy.";
+ else if(sglt&&nsaid)v="Two afferent constrictors stack and glomerular pressure falls further. Avoid NSAIDs in CKD, more so on an SGLT2 inhibitor.";
+ else if(dehyd)v="Less blood reaches the kidney, yet autoregulation holds glomerular pressure: prostaglandins open the afferent and angiotensin II tightens the efferent. This is exactly the defense that ACE inhibitors, ARBs and NSAIDs take away."+(sglt?" An SGLT2 inhibitor adds to volume loss, so pause it on sick days.":"");
+ else if(acei&&sglt)v="Lower pressure from both ends: an expected small early dip in eGFR, and long-term protection from hyperfiltration injury. This is the evidence-based pairing.";
+ else if(acei)v="Efferent relaxation lowers glomerular pressure and proteinuria. A creatinine rise up to about 30% is expected and acceptable.";
+ else if(sglt)v="More sodium reaches the macula densa, feedback constricts the afferent and hyperfiltration ends; eGFR dips early, then declines more slowly.";
+ else if(nsaid)v="Harmless in a healthy, well-filled kidney. Risky when GFR depends on prostaglandins: volume depletion, heart failure, cirrhosis or CKD.";
+ else v="Baseline: autoregulation keeps glomerular pressure and GFR steady across a wide range of blood pressure.";
+ document.getElementById("verdict").textContent=v;
+ aS.textContent=nsaid||sglt?(nsaid&&sglt?"Narrowed: NSAID + feedback":nsaid?"Narrowed: prostaglandins blocked":"Narrowed: macula densa feedback"):dehyd?"Opened by prostaglandins":"Normal tone";
+ eS.textContent=acei?"Relaxed: angiotensin II blocked":dehyd?"Tightened by angiotensin II":"Normal tone";
+ caption()}
+document.getElementById("toggles").addEventListener("click",ev=>{const b=ev.target.closest(".tog");if(!b)return;on[b.dataset.k]=!on[b.dataset.k];b.setAttribute("aria-pressed",on[b.dataset.k]);from=Object.assign({},cur);to=target();t0=performance.now();verdict();kick()});
+verdict();
+for(let i=0;i<240;i++)step(1/30);drawStatic();
 }
 </script>
 <!-- APPEARANCE-BUTTON (theme.js cycles Auto / Light / Dim / Dark / E-paper) -->
