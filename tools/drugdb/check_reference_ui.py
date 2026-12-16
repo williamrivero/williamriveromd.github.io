@@ -37,11 +37,22 @@ def check(browser, base, width):
     search = page.locator("#dd-sq")
     first = page.locator("#dd-results li").first
     expect(page.locator(".dv-layout")).to_be_hidden()
+    tiles = page.locator(".dr-resources a")
+    expect(tiles).to_have_count(6)
+    expect(tiles.last).to_be_visible()
+    assert tiles.evaluate_all("links => links.map(a => a.pathname)") == [
+        "/drugs/rx-check", "/drugs/interactions", "/guides/calc-egfr-ckd-epi",
+        "/guides/medication-operational-guide", "/guides/nsaid-kidney-injury",
+        "/journal-club/ten-myths-egfr",
+    ]
     search.fill("apixaban")
+    expect(tiles.first).to_be_hidden()
     expect(first).to_contain_text("Apixaban")
     search.fill("")
     expect(page.locator(".dv-layout")).to_be_hidden()
+    expect(tiles.first).to_be_visible()
     page.locator(".dr-browse").click()
+    expect(tiles.first).to_be_hidden()
     expect(page.locator(".dv-layout")).to_be_visible()
     assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
     if width < 600:

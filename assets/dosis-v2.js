@@ -1119,6 +1119,33 @@
     show(location.hash,true);
   }
 
+  function homeResources(){
+    var items=[
+      ["/drugs/rx-check", "Renal Rx Check", "Review medicines against kidney function.", "M8 4h8v4H8z M6 6H4v15h16V6h-2 M8 14l3 3 5-6"],
+      ["/drugs/interactions", "Interactions", "Check a combination of medicines.", "M3 6h4c5 0 5 12 10 12h4m-3-3 3 3-3 3M3 18h4c2 0 3-2 4-4m2-4c1-2 2-4 4-4h4m-3-3 3 3-3 3"],
+      ["/guides/calc-egfr-ckd-epi", "eGFR calculator", "Estimate GFR with CKD-EPI 2021.", "M5 2h14v20H5zM8 6h8v3H8zM8 13h1m3 0h1m3 0h.1M8 17h1m3 0h1m3 0h.1"],
+      ["/guides/medication-operational-guide", "CKD prescribing", "Start medicines and adjust doses in CKD.", "M12 6Q7 3 2 5v15q5-2 10 1 5-3 10-1V5q-5-2-10 1v15"],
+      ["/guides/nsaid-kidney-injury", "NSAIDs and kidneys", "Recognize and reduce kidney injury risk.", "M12 2l8 3v6c0 5-4 9-8 11-4-2-8-6-8-11V5zM12 7v6m0 3v.2"],
+      ["/journal-club/ten-myths-egfr", "Ten myths about eGFR", "Choose the kidney estimate for dosing.", "M5 3h14v18H5zM9 7h6m-6 5h6m-6 4h4"]
+    ];
+    var resources=el('div',{'class':'dr-resources no-print'});
+    function icon(path){
+      return '<svg aria-hidden="true" viewBox="0 0 24 24"><path d="'+path+'"/></svg>';
+    }
+    ['Clinical tools','Prescribing guides'].forEach(function(title,i){
+      var group=el('section',{'class':'dr-resource-group'});
+      group.append(el('h2',{},title));
+      var grid=el('div',{'class':'dr-resource-grid'});
+      items.slice(i*3,i*3+3).forEach(function(item){
+        grid.append(el('a',{href:item[0]},'<span class="dr-symbols">'+icon(item[3])+icon('M9 5l7 7-7 7')+
+          '</span><strong>'+esc(item[1])+'</strong><span class="dr-description">'+esc(item[2])+'</span>'));
+      });
+      group.append(grid);
+      resources.append(group);
+    });
+    return resources;
+  }
+
   function searchHome(){
     var dock=qs('.dv-search-dock'),index=$('dd-index'),hero=qs('section.hero'),q=$('dd-sq');
     var title=qs('h1',hero),chips=qs('.dv-chips'),shelf=qs('.dv-quick');
@@ -1133,7 +1160,7 @@
     links.append(browse);
     if(list)links.append(list);
     if(tools)links.append(tools);
-    dock.after(links);
+    dock.after(links,homeResources());
     // Keep installation and supplementary resources available below the index.
     index.append(chips);
     hero.hidden=true;
