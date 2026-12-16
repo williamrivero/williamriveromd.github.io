@@ -1833,10 +1833,10 @@ var catalogueKey=ddSearchKey();
       var shown=out.slice(0,200), tl=raw.toLowerCase();
       var firstListed=shown.findIndex(function(o){return o.g;});
       res.innerHTML=shown.map(function(o,i){var d=o.d;if(!validSlug(d.s))return '';
-        var head=i===firstListed?'<li role="presentation" class="dd-group"><strong>Not on label · guideline-listed</strong> Named in a public guideline, not in this medicine\'s label indications. Pending clinical review.</li>':'';
+        var head=i===firstListed?'<li role="presentation" class="dd-group"><strong>Not on label · guideline-listed</strong> Named in a public guideline, not in this medicine\'s label indications. Each card shows its review status.</li>':'';
         if(o.g)return head+'<li role="option" id="dd-opt-'+i+'" aria-selected="false"><a href="'+encodeURIComponent(d.s)+'.html">'+escH(d.n)+'</a>'+
           '<span class="dd-why dd-guide">Not on label · guideline-listed · '+escH(o.g.guideline)+', '+escH(String(o.g.year))+'</span>'+
-          '<span class="dd-why dd-scope">'+escH(o.g.scope)+' · Pending clinical review · <a href="'+escH(o.g.url)+'" rel="noopener" target="_blank">Source</a></span>'+
+          '<span class="dd-why dd-scope">'+escH(o.g.scope)+' · '+(o.g.review==='signed'?'Clinically reviewed '+escH(o.g.reviewed||''):'Pending clinical review')+' · <a href="'+escH(o.g.url)+'" rel="noopener" target="_blank">Source</a></span>'+
           '<span class="dd-sub">'+escH(d.c||'')+'</span><span class="dd-tags">'+chips(d)+'</span></li>';
         var why=(o.lab&&o.lab!=='generic')?'<span class="dd-why">'+escH(o.lab)+': '+hl(o.val,tl)+'</span>':'';
         var reason=topic&&window.dosisLookup.reasons[topic.key]?.[d.s];

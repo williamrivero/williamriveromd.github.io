@@ -98,5 +98,5 @@ def script():
     guidelines = {}
     for row in json.loads((Path(__file__).with_name('guideline_scopes.json')).read_text()):
         if row['slug'] not in labelled.get(row['topic'], []):
-            guidelines.setdefault(row['topic'], {})[row['slug']] = {k: row[k] for k in ('guideline', 'year', 'url', 'scope', 'review')}
+            guidelines.setdefault(row['topic'], {})[row['slug']] = {k: row.get(k) for k in ('guideline', 'year', 'url', 'scope', 'review', 'reviewed')}
     return 'window.dosisLookup='+json.dumps(dict(scopes=scopes(),tags=labelled,reasons=reasons,guidelines=guidelines),ensure_ascii=False,separators=(',',':'))+';\n'
