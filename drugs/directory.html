@@ -1,0 +1,948 @@
+<!doctype html>
+<html lang="en">
+  <link rel="canonical" href="https://renalcarematters.com/drugs/directory" />
+  <meta charset="utf-8" /><meta
+    name="viewport"
+    content="width=device-width,initial-scale=1"
+  /><title>Dosis · Browse medicines</title>
+  <style>
+    @font-face {
+      font-family: Manrope;
+      src: url(/assets/Manrope.ttf);
+    }
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      margin: 0;
+      background: #f5f8fa;
+      color: #193350;
+      font:
+        15px/1.5 Manrope,
+        sans-serif;
+    }
+    header {
+      position: sticky;
+      top: 0;
+      background: #163452;
+      z-index: 3;
+      color: white;
+    }
+    header div,
+    main {
+      width: min(1220px, 94%);
+      margin: auto;
+    }
+    header div,
+    .line,
+    button,
+    a {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    header div {
+      height: 78px;
+      justify-content: space-between;
+    }
+    button,
+    a {
+      border: none;
+      background: none;
+      color: inherit;
+      cursor: pointer;
+      text-align: left;
+      font: inherit;
+      font-weight: 700;
+      padding: 0;
+      text-decoration: none;
+    }
+    img {
+      width: 38px;
+      border-radius: 11px;
+    }
+    header a:first-child {
+      font-size: 24px;
+      letter-spacing: -1px;
+    }
+    input {
+      width: min(620px, 60%);
+      padding: 13px 17px;
+      border-radius: 10px;
+      border: none;
+      font: inherit;
+      color: #183350;
+    }
+    small,
+    p {
+      color: #50667a;
+      font-size: 14px;
+      font-weight: 500;
+      margin: 4px 0;
+    }
+    header small {
+      color: #c1e8e7;
+    }
+    nav {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      flex-wrap: wrap;
+      margin: 24px 0;
+      font-size: 14px;
+      color: #006f70;
+    }
+    nav span {
+      color: #66798b;
+    }
+    h1,
+    h2,
+    h3 {
+      margin: 0;
+      line-height: 1.25;
+      letter-spacing: -0.035em;
+    }
+    h1 {
+      font-size: clamp(25px, 3vw, 36px);
+    }
+    h2 {
+      font-size: 23px;
+    }
+    h3 {
+      font-size: 17px;
+    }
+    .line {
+      justify-content: space-between;
+      margin-bottom: 21px;
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 14px;
+    }
+    .tile,
+    .panel,
+    aside {
+      background: white;
+      border: 1px solid #dce5eb;
+      border-radius: 15px;
+      overflow: hidden;
+    }
+    .tile,
+    .row {
+      width: 100%;
+      padding: 20px;
+      min-height: 94px;
+      font-size: 16px;
+    }
+    .tile:hover,
+    .row:hover,
+    .active {
+      background: #edf9f7;
+      color: #006964;
+    }
+    .tile:hover {
+      border-color: #71bdb8;
+    }
+    .tile span,
+    .row span {
+      flex: 1;
+      overflow-wrap: anywhere;
+    }
+    small {
+      display: block;
+      font-size: 13px;
+    }
+    i {
+      font-style: normal;
+      font-size: 23px;
+      color: #628190;
+    }
+    svg {
+      padding: 11px;
+      width: 48px;
+      height: 48px;
+      border-radius: 14px;
+      flex-shrink: 0;
+      background: #dff6f1;
+      color: #087872;
+    }
+    .tile:nth-child(3n + 2) svg {
+      background: #e8efff;
+      color: #3863ae;
+    }
+    .tile:nth-child(3n) svg {
+      background: #f0ebff;
+      color: #7051a1;
+    }
+    .layout {
+      display: grid;
+      grid-template-columns: 245px minmax(0, 1fr);
+      gap: 22px;
+      align-items: start;
+    }
+    .split {
+      grid-template-columns: 230px minmax(0, 1fr) 320px;
+    }
+    aside {
+      padding: 19px;
+      position: sticky;
+      top: 96px;
+      max-height: calc(100vh - 115px);
+      overflow: auto;
+    }
+    aside button {
+      width: 100%;
+      padding: 10px;
+      border-radius: 8px;
+      font-size: 14px;
+    }
+    aside button:hover {
+      background: #edf9f7;
+    }
+    b {
+      display: block;
+      font-size: 12px;
+      letter-spacing: 0.09em;
+      text-transform: uppercase;
+      color: #08746e;
+      margin: 5px 0 12px;
+    }
+    .row {
+      min-height: 71px;
+      padding: 14px 20px;
+    }
+    .row + .row {
+      border-top: 1px solid #e0e9ec;
+    }
+    .active {
+      box-shadow: inset 4px 0 #008b82;
+    }
+    .filters {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      margin: 17px 0;
+    }
+    .filters button,
+    .pilot {
+      padding: 9px 14px;
+      border-radius: 25px;
+      background: white;
+      border: 1px solid #c9dade;
+      font-size: 14px;
+      color: #006866;
+    }
+    .filters .on,
+    a {
+      background: #006d69;
+      color: white;
+    }
+    .pilot {
+      white-space: nowrap;
+    }
+    em {
+      font: 700 12px Manrope;
+      color: #06645e;
+      background: #dcf5ef;
+      border-radius: 6px;
+      padding: 4px 7px;
+    }
+    .preview {
+      overflow-wrap: anywhere;
+    }
+    .preview h3 {
+      margin-top: 20px;
+      font-size: 15px;
+    }
+    .preview button {
+      color: #006e6d;
+      padding-left: 0;
+    }
+    a {
+      border-radius: 10px;
+      margin-top: 22px;
+      justify-content: center;
+      padding: 12px;
+    }
+    footer {
+      padding: 30px 0;
+      color: #53697b;
+      font-size: 13px;
+    }
+    @media (max-width: 1050px) {
+      .grid {
+        grid-template-columns: 1fr 1fr;
+      }
+      .split {
+        grid-template-columns: minmax(0, 1fr) 280px;
+      }
+      .split .rail {
+        display: none;
+      }
+    }
+    @media (max-width: 720px) {
+      header small,
+      .rail,
+      .split section {
+        display: none;
+      }
+      .layout {
+        display: block;
+      }
+      header div {
+        height: 66px;
+      }
+      header a:first-child {
+        font-size: 18px;
+        gap: 5px;
+      }
+      img {
+        width: 29px;
+      }
+      input {
+        flex: 1;
+        min-width: 0;
+        padding: 11px;
+        font-size: 16px;
+      }
+      .tile {
+        display: grid;
+        grid-template-columns: 1fr auto;
+        align-content: start;
+        gap: 7px;
+        padding: 13px;
+        font-size: 14px;
+      }
+      .tile span {
+        grid-column: 1/3;
+        grid-row: 2;
+      }
+      .tile i {
+        grid-column: 2;
+        grid-row: 1;
+      }
+      svg {
+        width: 38px;
+        height: 38px;
+        padding: 8px;
+      }
+      .grid {
+        gap: 9px;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+      .line {
+        align-items: start;
+        flex-direction: column;
+        gap: 7px;
+      }
+      .row {
+        padding: 13px;
+        flex-wrap: wrap;
+        font-size: 15px;
+      }
+      .row span {
+        min-width: 48%;
+      }
+      .filters button {
+        padding: 8px 10px;
+        font-size: 13px;
+      }
+      aside {
+        max-height: none;
+        position: static;
+      }
+      nav {
+        margin: 14px 0;
+        gap: 6px;
+      }
+      .preview {
+        padding: 19px;
+      }
+    }
+    header a {
+      background: none;
+      padding: 0;
+      margin: 0;
+      white-space: nowrap;
+    }
+    @media (max-width: 720px) {
+      header a:last-child {
+        font-size: 12px;
+      }
+      header div {
+        gap: 7px;
+      }
+    }
+    @media (prefers-color-scheme: dark) {
+      body {
+        background: #101c2a;
+        color: #eff7ff;
+      }
+      .tile,
+      .panel,
+      aside,
+      .filters button,
+      .pilot {
+        background: #1c3044;
+        border-color: #38536a;
+        color: #dcefff;
+      }
+      small,
+      p,
+      footer,
+      i,
+      nav span {
+        color: #bcd0de;
+      }
+      nav,
+      b,
+      .preview button {
+        color: #81e6d9;
+      }
+      .tile:hover,
+      .row:hover,
+      .active,
+      aside button:hover,
+      .filters .on {
+        background: #145551;
+        color: white;
+      }
+      .row + .row {
+        border-color: #395066;
+      }
+    }
+    main {
+      overflow-wrap: anywhere;
+    }
+    #findGroup {
+      width: 100%;
+      border: 1px solid #859cae;
+      margin: 14px 0;
+    }
+    [hidden] {
+      display: none !important;
+    }
+  </style>
+  <header>
+    <div>
+      <a href="/drugs/" aria-label="Dosis search home"
+        ><img alt="" src="/brand/care-loop-v2/apps/dosis-64.png" />Dosis</a
+      ><input
+        type="search"
+        aria-label="Search medicines, brands, classes or registration numbers"
+        placeholder="Medicine, brand, class or registration"
+      /><a href="/drugs/#dd-index">All filters</a>
+    </div>
+  </header>
+  <main>Loading directory…</main>
+  <script>
+    async function directory() {
+      const read = async (url) => {
+        const r = await fetch(url);
+        if (!r.ok) throw Error(url);
+        return r.json();
+      };
+      const [catalog, records, sourceClasses] = await Promise.all([
+        read("/drugs/browse.json"),
+        read("/drugs/search-index.json"),
+        read("/drugs/directory-classes.json"),
+      ]);
+      const index = new Map(records.map((d) => [d.s, d]));
+      const tree = Object.create(null),
+        data = Object.create(null);
+      // Only exact ingredient strings are cross-linked. Never infer a class from a name fragment.
+      const ingredientKey = "By ingredient";
+      const ingredients = Object.create(null);
+      const normalize = (value) =>
+        value.trim().replace(/\s+/g, " ").toLowerCase();
+      const related = [
+        [
+          "Angiotensin receptor blockers",
+          new Set([
+            "losartan",
+            "valsartan",
+            "telmisartan",
+            "irbesartan",
+            "olmesartan",
+            "candesartan",
+          ]),
+        ],
+        ["Thiazide diuretics", new Set(["hydrochlorothiazide"])],
+      ];
+      for (const [area, indices] of catalog.area) {
+        const groups = (tree[area] = Object.create(null));
+        for (const indexId of indices) {
+          const slug = catalog.g[indexId],
+            record = index.get(slug);
+          if (!record) throw Error("Catalogue mismatch");
+          const { n, f = [], b = [], i = [], k } = record;
+          const c =
+            sourceClasses[slug] || record.c?.trim() || "Pending classification";
+          data[slug] = { n, c, f, b, i, k, area };
+          if (area === "Anti-infectives" && /cephalosporin/i.test(c)) {
+            ((groups.Antibacterials ??= Object.create(null)).Cephalosporins ??=
+              []).push(slug);
+          } else if (area === "Anti-infectives" && /^antibacterial/i.test(c)) {
+            ((groups.Antibacterials ??= Object.create(null))[c] ??= []).push(
+              slug,
+            );
+          } else {
+            const matches =
+              area === "Cardiovascular & renal"
+                ? related.filter(([, names]) =>
+                    (i.length ? i : [slug]).some((v) =>
+                      names.has(v.toLowerCase()),
+                    ),
+                  )
+                : [];
+            for (const label of matches.length ? matches.map((m) => m[0]) : [c])
+              (groups[label] ??= []).push(slug);
+          }
+        }
+        tree[area] = Object.fromEntries(
+          Object.entries(groups).sort(([a], [b]) => a.localeCompare(b)),
+        );
+      }
+      // Map aliases for discovery only. Always link to the source of the match.
+      const aliases = new Map();
+      for (const record of records) {
+        if (!record.mh || !data[record.m]) continue;
+        if (!aliases.has(record.m)) aliases.set(record.m, []);
+        aliases.get(record.m).push(record);
+      }
+      const registration = new Map();
+      let registrationState = "idle";
+      async function loadNumbers() {
+        registrationState = "loading";
+        try {
+          const extra = await read("/drugs/search-extra.json");
+          for (const { s, r } of extra) {
+            const record = index.get(s);
+            if (record)
+              for (const number of r || [])
+                registration.set(normalize(number), record);
+          }
+          registrationState = "ready";
+        } catch {
+          registrationState = "failed";
+        }
+        if (/\d/.test(q.value)) draw();
+      }
+      // Capture the primary areas first so ingredient routes don't inflate area counts.
+      const areas = Object.keys(tree);
+      for (const [slug, d] of Object.entries(data)) {
+        d.links = [
+          ...new Set(
+            d.i
+              .map(normalize)
+              .filter(
+                (key) =>
+                  key &&
+                  !/\b(contains?|per kit|tablets?|capsules?|ampoules?|vials?|sachets?|hci)\b/i.test(
+                    key,
+                  ),
+              ),
+          ),
+        ];
+        for (const key of d.links) {
+          (ingredients[key] ??= []).push(slug);
+        }
+      }
+      for (const [slug, d] of Object.entries(data)) {
+        const same = ingredients[normalize(d.n)];
+        if (!d.i.length && same) same.push(slug);
+      }
+      tree[ingredientKey] = Object.fromEntries(
+        Object.entries(ingredients).sort(([a], [b]) => a.localeCompare(b)),
+      );
+      const main = document.querySelector("main"),
+        q = document.querySelector("input");
+      const icons = [
+        "M12 21L3 12C-3 4 7 0 12 7C17 0 27 4 21 12Z M4 12H9L11 9L13 15L15 12H20",
+        "M12 2Q28 21 12 22Q-4 21 12 2 M8 15Q8 18 11 18",
+        "M4 12L12 4A5.66 5.66 0 0 1 20 12L12 20A5.66 5.66 0 0 1 4 12ZM8 8L16 16",
+        "M14 2L4 14H11L10 22L20 9H13Z",
+        "M12 2V11L8 15M12 11L16 15M9 7Q4 5 2 19Q4 23 10 18V7ZM15 7Q20 5 22 19Q20 23 14 18V7Z",
+        "M8 2V8Q8 14 3 17V22H7Q7 18 12 19Q22 21 21 11Q20 4 14 8Q11 10 12 2",
+        "M12 5C9 0 4 4 5 8C0 11 3 16 5 16C4 21 10 23 12 19C14 23 20 21 19 16C23 14 23 9 19 8C20 4 15 0 12 5V19M5 8L8 10M19 16L16 14",
+        "M12 2L21 6V12Q21 18 12 22Q3 18 3 12V6ZM8 12L11 15L16 9",
+        "M12 2Q28 21 12 22Q-4 21 12 2 M9 14H15M12 11V17",
+        "M3 5H21V19H3ZM8 12H16M12 8V16",
+      ];
+      const esc = (x) =>
+        String(x)
+          .replaceAll("&", "&amp;")
+          .replaceAll("<", "&lt;")
+          .replaceAll('"', "&quot;");
+      const ids = (x) =>
+        Array.isArray(x) ? x : [...new Set(Object.values(x).flatMap(ids))];
+      let path = [],
+        sel = "",
+        filter = 0;
+      function btn(attr, label, cls = "") {
+        return (
+          '<button class="' + cls + '" data-' + attr + ">" + label + "</button>"
+        );
+      }
+      const jump = (p, label, cls) =>
+        btn('path="' + esc(JSON.stringify(p)) + '"', label, cls);
+      const arrow = '<i aria-hidden="true">›</i>';
+      function draw() {
+        let term = normalize(q.value),
+          node = path.reduce((x, k) => x[k], tree),
+          list = term || Array.isArray(node);
+        let nav =
+          jump([], "Browse") +
+          path
+            .map((k, i) => arrow + jump(path.slice(0, i + 1), esc(k)))
+            .join("") +
+          (term ? arrow + "Search results" : "") +
+          (sel ? arrow + btn("close", "Back to list") : "");
+        let body = "";
+        if (!term && !path.length) {
+          body =
+            "<div class=line><div><h1>Browse by therapeutic area</h1><p>" +
+            Object.keys(data).length.toLocaleString("en") +
+            " primary medicines · " +
+            records.filter((r) => r.mh).length +
+            " variant names · " +
+            areas.length +
+            " areas" +
+            "</p></div>" +
+            jump([ingredientKey], "Browse by ingredient →", "pilot") +
+            "</div><div class=grid>" +
+            areas
+              .map((k, i) =>
+                jump(
+                  [k],
+                  '<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round"><path d="' +
+                    icons[Math.min(i, 9)] +
+                    '"/></svg><span>' +
+                    esc(k) +
+                    "<small>" +
+                    ids(tree[k]).length +
+                    " medicines</small></span>" +
+                    arrow,
+                  "tile",
+                ),
+              )
+              .join("") +
+            "</div>";
+        } else {
+          const numberQuery = /\d/.test(term);
+          if (numberQuery && registrationState === "idle") loadNumbers();
+          const registered = registration.get(term);
+          const hits = new Map();
+          function match(s) {
+            if (!term) return true;
+            const d = data[s];
+            if (registered) {
+              if ((registered.mh ? registered.m : registered.s) !== s)
+                return false;
+              hits.set(s, [
+                {
+                  s: registered.s,
+                  label: term.toUpperCase() + " · " + registered.n,
+                },
+              ]);
+              return true;
+            }
+            const matches = [];
+            for (const record of [index.get(s), ...(aliases.get(s) || [])]) {
+              const name = [record.n, ...(record.b || [])].find(
+                (v) => normalize(v) === term,
+              );
+              const label =
+                name ||
+                [record.n, ...(record.b || [])].find((v) =>
+                  normalize(v).includes(term),
+                );
+              if (label && (record.s !== s || label !== record.n))
+                matches.push({ s: record.s, label, exact: !!name });
+            }
+            if (matches.length)
+              hits.set(
+                s,
+                matches.sort((a, b) => Number(b.exact) - Number(a.exact)),
+              );
+            return (
+              matches.length ||
+              [d.n, d.c, ...d.i].some((v) => normalize(v).includes(term))
+            );
+          }
+          const rank = (s) =>
+            normalize(data[s].n) === term ? 0 : hits.get(s)?.[0]?.exact ? 1 : 2;
+          let rows = ids(node)
+            .filter(match)
+            .filter(
+              (s) =>
+                !filter || (filter === 1 ? data[s].k : data[s].i.length > 1),
+            )
+            .sort(
+              (a, b) => rank(a) - rank(b) || data[a].n.localeCompare(data[b].n),
+            );
+          let rail =
+            "<aside class=rail>" +
+            jump(
+              [ingredientKey],
+              ingredientKey,
+              path[0] === ingredientKey ? "active" : "",
+            ) +
+            "<b>Therapeutic areas</b>" +
+            areas
+              .map((k) => jump([k], esc(k), path[0] === k ? "active" : ""))
+              .join("") +
+            "</aside>";
+          let content =
+            "<h1>" +
+            (term ? "Search results" : esc(path.at(-1))) +
+            "</h1><p role=status>" +
+            rows.length +
+            " " +
+            (rows.length === 1 ? "medicine" : "medicines") +
+            (list ? "" : " · " + Object.keys(node).length + " groups") +
+            "</p>";
+          if (numberQuery && registrationState !== "ready")
+            content +=
+              '<p role="status">' +
+              (registrationState === "failed"
+                ? "Registration search unavailable. Use All filters to retry."
+                : "Checking registration numbers…") +
+              "</p>";
+          if (list)
+            content +=
+              "<div class=filters>" +
+              ["All", "Kidney dosing", "Combinations"]
+                .map((k, i) =>
+                  btn(
+                    'filter="' + i + '" aria-pressed="' + (filter === i) + '"',
+                    k,
+                    filter === i ? "on" : "",
+                  ),
+                )
+                .join("") +
+              "</div>";
+          else
+            content +=
+              Object.keys(node).length > 10
+                ? '<input id="findGroup" type="search" aria-label="Filter groups" placeholder="Filter these groups"><small id="found" role="status"></small>'
+                : "<br>";
+          content +=
+            "<div class=panel>" +
+            (list
+              ? rows
+                  .map((s) => {
+                    let d = data[s];
+                    return btn(
+                      'id="' + esc(s) + '"',
+                      "<span>" +
+                        esc(d.n) +
+                        "<small>" +
+                        esc(
+                          hits.has(s)
+                            ? "Matched " + hits.get(s)[0].label
+                            : d.f.join(" · ") || d.c,
+                        ) +
+                        "</small></span>" +
+                        (d.k ? "<em>Kidney dosing</em>" : "") +
+                        arrow,
+                      sel === s ? "row active" : "row",
+                    );
+                  })
+                  .join("") ||
+                "<div class=row>No matches. Try a different name or filter.</div>"
+              : Object.keys(node)
+                  .map((k) =>
+                    jump(
+                      [...path, k],
+                      "<span>" +
+                        esc(k) +
+                        "<small>" +
+                        esc(
+                          ids(node[k])
+                            .slice(0, 3)
+                            .map((s) => data[s].n)
+                            .join(", "),
+                        ) +
+                        "</small></span>" +
+                        ids(node[k]).length +
+                        arrow,
+                      "row",
+                    ),
+                  )
+                  .join("")) +
+            "</div>";
+          let detail = "";
+          if (sel) {
+            let d = data[sel],
+              area = d.area;
+            detail =
+              "<aside class=preview><b>Medicine preview</b><h2>" +
+              esc(d.n) +
+              "</h2><p>" +
+              esc(d.c) +
+              "</p>" +
+              (hits.has(sel)
+                ? "<h3>Matching records</h3>" +
+                  hits
+                    .get(sel)
+                    .map(
+                      (hit) =>
+                        '<a target="_blank" rel="noopener" href="/drugs/' +
+                        encodeURIComponent(hit.s) +
+                        '.html#products">' +
+                        esc(hit.label) +
+                        " ↗</a>",
+                    )
+                    .join("")
+                : "") +
+              (d.links.length
+                ? "<h3>Browse by ingredient</h3>" +
+                  d.links
+                    .map((v) =>
+                      jump([ingredientKey, normalize(v)], esc(v) + " ›"),
+                    )
+                    .join("")
+                : "") +
+              "<h3>Dosage forms</h3><p>" +
+              esc(d.f.join(", ") || "Unavailable") +
+              "</p>" +
+              (d.b.length
+                ? "<h3>Brand examples</h3><p>" +
+                  esc(d.b.slice(0, 4).join(", ")) +
+                  "</p>"
+                : "") +
+              "<h3>Browse related groups</h3>" +
+              Object.keys(tree[area])
+                .filter((k) => ids(tree[area][k]).includes(sel))
+                .flatMap((k) =>
+                  Array.isArray(tree[area][k])
+                    ? [jump([area, k], esc(k) + " ›")]
+                    : Object.entries(tree[area][k])
+                        .filter(([, group]) => group.includes(sel))
+                        .map(([label]) =>
+                          jump([area, k, label], esc(label) + " ›"),
+                        ),
+                )
+                .join("") +
+              '<a target=_blank rel=noopener href="/drugs/' +
+              encodeURIComponent(sel) +
+              '.html">Open monograph ↗</a></aside>';
+          }
+          body =
+            '<div class="layout ' +
+            (sel ? "split" : "") +
+            '">' +
+            rail +
+            "<section>" +
+            content +
+            "</section>" +
+            detail +
+            "</div>";
+        }
+        main.innerHTML =
+          "<nav>" +
+          nav +
+          "</nav>" +
+          body +
+          "<footer>Dosis · Groups may be incomplete. Check the individual monograph.</footer>";
+      }
+      function update(push = true) {
+        history[push ? "pushState" : "replaceState"](
+          { path, sel, filter, value: q.value },
+          "",
+        );
+        draw();
+        if (
+          sel &&
+          innerWidth > 720 &&
+          document.querySelector(".row.active").getBoundingClientRect().bottom +
+            scrollY >
+            innerHeight
+        )
+          document
+            .querySelector(".row.active")
+            ?.scrollIntoView({ block: "center" });
+        else scrollTo(0, 0);
+      }
+      document.addEventListener("input", (e) => {
+        if (e.target.id !== "findGroup") return;
+        const term = normalize(e.target.value);
+        const panel = main.querySelector(".panel");
+        if (panel.promoted) {
+          const { row, next } = panel.promoted;
+          panel.insertBefore(row, next);
+          panel.promoted = null;
+        }
+        let count = 0,
+          exact;
+        for (const row of panel.children) {
+          const label = normalize(JSON.parse(row.dataset.path).at(-1));
+          row.hidden = !label.includes(term);
+          if (!row.hidden) count++;
+          if (label === term) exact = row;
+        }
+        if (exact) {
+          panel.promoted = { row: exact, next: exact.nextSibling };
+          panel.prepend(exact);
+        }
+        document.getElementById("found").textContent = term
+          ? count + " matching groups"
+          : "";
+      });
+      document.onclick = (e) => {
+        let el = e.target.closest("button");
+        if (!el) return;
+        let a = el.dataset;
+        if ("close" in a) {
+          let old = sel;
+          sel = "";
+          update();
+          document
+            .querySelector('[data-id="' + old + '"]')
+            ?.scrollIntoView({ block: "center" });
+          return;
+        }
+        sel = "";
+        if (a.id) sel = a.id;
+        else if (a.filter) filter = +a.filter;
+        else if (!("close" in a)) {
+          path = JSON.parse(a.path || "[]");
+          q.value = "";
+          filter = 0;
+        }
+        update();
+      };
+      q.oninput = () => {
+        let first = path.length || sel;
+        path = [];
+        filter = 0;
+        sel = "";
+        update(!!first);
+      };
+      onpopstate = (e) => {
+        if (e.state) {
+          ({ path, sel, filter } = e.state);
+          q.value = e.state.value;
+          draw();
+        }
+      };
+      document.onkeydown = (e) => {
+        if (e.key === "/" && document.activeElement !== q) {
+          e.preventDefault();
+          q.focus();
+        }
+        if (e.key === "Escape" && sel) {
+          sel = "";
+          update();
+        }
+      };
+      update(false);
+    }
+    directory().catch(() => {
+      document.querySelector("main").innerHTML =
+        '<p>Directory unavailable.</p><a href="/drugs/#dd-index">Use the full index</a>';
+    });
+  </script>
+</html>

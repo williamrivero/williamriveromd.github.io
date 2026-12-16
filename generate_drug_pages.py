@@ -3533,7 +3533,7 @@ var V='__V__';
 var SHELL='rcm-drugs-shell-'+V,PAGES='rcm-drugs-pages',SAVED='rcm-drugs-saved',DATA='rcm-drugs-data',ASSETS='rcm-drugs-assets';
 var SHELL_URLS=__SHELL__;            // must all load, or the install is retried later
 var OPTIONAL_SHELL=__OPTIONAL__;     // nice to have offline
-var CORE_PAGES=['/drugs/','/drugs/offline','/drugs/supplements/','/drugs/interactions','/drugs/med-scheduler','/drugs/scpwd-calculator'];
+var CORE_PAGES=['/drugs/','/drugs/directory.html','/drugs/offline','/drugs/supplements/','/drugs/interactions','/drugs/med-scheduler','/drugs/scpwd-calculator'];
 var DATA_URLS=__DATA__;
 var DMAP=__DMAP__;                  // data file name -> its current fingerprinted copy (/drugs/data/<name>.<hash>.json)
 var ASSET_URLS=__ASSETS__;
@@ -3692,7 +3692,7 @@ def build_sw() -> str:
     from tools.drugdb.scheduler_landing import asset_urls as scheduler_assets
     assets += scheduler_assets() + ["/assets/rcm-hero-effects.js?v=7-master", "/assets/rcm-hero-effects.css?v=4-master", "/assets/title-gradient.css?v=3", "/assets/title-gradient.js?v=3", "/brand/care-loop-v2/apps/dosis-180.png"]
     assets += asset_urls() + ["/brand/care-loop-v2/master/rcm-horizontal-reverse.svg"]
-    assets += ["/assets/Manrope.ttf"] + v2 + [entry[0] for entry in ui_assets().values()]
+    assets += ["/brand/care-loop-v2/apps/dosis-64.png", "/assets/Manrope.ttf"] + v2 + [entry[0] for entry in ui_assets().values()]
     js = (SW_JS.replace("__RAIL__", json.dumps(rail_url())).replace("__V2__", json.dumps(v2 or ["", ""])).replace("__SHELL__", json.dumps(shell)).replace("__OPTIONAL__", json.dumps(optional))
           .replace("__DATA__", json.dumps(data)).replace("__DMAP__", json.dumps(_DATA_MAP, sort_keys=True)).replace("__ASSETS__", json.dumps(assets)))
     v = hashlib.sha1((js + offline_page()).encode("utf-8")).hexdigest()[:10]   # new offline page -> new worker
@@ -3707,7 +3707,7 @@ def build_sw() -> str:
 # drugdb.js resolves them through the map, the worker serves old names from the current copy (saved pages, offline), and
 # the offline download lists the copies. The plain files are still written for older scripts and other tools.
 DATA_FILES = ("medication-review.json", "search-index.json", "search-extra.json", "az.json", "interactions.json", "med-scheduler.json",
-              "browse.json", "browse-brands.json", "supplements/search-index.json")
+              "browse.json", "directory-classes.json", "browse-brands.json", "supplements/search-index.json")
 _DATA_MAP: dict = {}
 
 
@@ -6189,6 +6189,17 @@ def _entry_li(e: dict, prefix: str = "") -> str:
             + (KIDNEY_BADGE if e.get("k") else "") + (f'<span class="dd-sub">{esc(sub)}</span>' if sub else "") + did + "</li>")
 
 
+def directory_classes(entries):
+    """Keep distinct class identities when legacy category URLs truncate a name."""
+    buckets = defaultdict(set)
+    for e in entries:
+        if e.get("c"):
+            key = re.sub(r"[^a-z0-9]+", "-", e["c"].lower()).strip("-")
+            buckets[cat_slug(e["c"])].add(key)
+    return {e["s"]: e["c"] for e in entries
+            if e.get("c") and len(buckets[cat_slug(e["c"])]) > 1}
+
+
 def category_groups(entries) -> dict[str, list[dict]]:
     """Group by class slug; every entry's "c" is rewritten to the group's most common spelling."""
     by: dict[str, list[dict]] = defaultdict(list)
@@ -7147,6 +7158,8 @@ def main():
         extras.append(x)
 
     entries.sort(key=lambda e: e["n"].lower())
+    write_if_changed(out_dir / "directory-classes.json",
+                     json.dumps(directory_classes(entries), ensure_ascii=False, sort_keys=True, indent=2), a.dry_run)
     groups = category_groups(entries)
     write_if_changed(out_dir / "search-index.json", json.dumps(entries, ensure_ascii=False, separators=(",", ":")), a.dry_run)
     write_if_changed(out_dir / "search-extra.json", json.dumps(extras, ensure_ascii=False, separators=(",", ":")), a.dry_run)

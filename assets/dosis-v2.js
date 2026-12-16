@@ -608,6 +608,10 @@
         var item=$(a.hash.slice(1));
         if(!item)return;
         e.preventDefault();
+        qsa('a',choices).forEach(function(link){
+          if(link===a)link.setAttribute('aria-current','true');
+          else link.removeAttribute('aria-current');
+        });
         preview.replaceChildren();
         var dose=item.cloneNode(true);dose.removeAttribute('id');
         var box=el('ul',{'class':'dd-uselist'});box.appendChild(dose);preview.appendChild(box);
@@ -701,7 +705,8 @@
   // Organize the existing sections without rewriting or fragmenting clinical text.
   function readingView(main,toc) {
     var groups=[
-      ['essentials','Prescribing essentials',['use','component-info','drug-class','contraindications','dosing-adult','kidney-dosing','kidney-injury','pn-kidney-notes','warnings','interactions','monitoring','adverse-reactions','overdose']],
+      ['essentials','Prescribing essentials',['use','component-info','drug-class','contraindications','dosing-adult','kidney-dosing','kidney-injury','pn-kidney-notes']],
+      ['safety','Safety and monitoring',['warnings','interactions','monitoring','adverse-reactions','overdose']],
       ['practice','Administration and special populations',['formulations','administration','dosing-hepatic','dosing-pediatric','dosing-older','pregnancy','breastfeeding']],
       ['local','Philippine products',['dosage-forms','products','formulary']],
       ['science','Pharmacology and evidence',['mechanism','pharmacodynamics','pharmacokinetics','evidence']],
@@ -709,13 +714,13 @@
     ];
     var sections=qsa(':scope > section.dd-sec',main);
     var known=groups.flatMap(function(g){return g[2];});
-    sections.forEach(function(s){if(!known.includes(s.id))groups[1][2].push(s.id);});
+    sections.forEach(function(s){if(!known.includes(s.id))groups.find(function(g){return g[0]==='practice';})[2].push(s.id);});
     var jump=el('nav',{'class':'dr-topics no-print','aria-label':'Clinical topics'});
     var tocList=qs('ol',toc);
     groups.forEach(function(g){
       var nodes=g[2].map($).filter(function(x){return x && sections.includes(x);});
       if(!nodes.length)return;
-      var label=el('div',{'class':'dr-tier',id:'dr-'+g[0]},esc(g[1]));
+      var label=el('div',{'class':'dr-tier',role:'heading','aria-level':'2',id:'dr-'+g[0]},esc(g[1]));
       main.appendChild(label);
       jump.appendChild(el('a',{href:'#'+label.id},esc(g[1])));
       var head=el('li',{'class':'dr-toc-title'},esc(g[1]));
@@ -895,6 +900,33 @@
     if(!hero||!layout||!overview||!main||!modes||!chips)return;
     H.classList.add('dr-reader');
     sectionRows(main,modes);
+    // Reuse the existing modality links, including the record's NO DATA text.
+    // Keep a single calculator so inputs persist when switching reading modes.
+    var renal=$('kidney-dosing'), headingLink=qs('.dc-heading a[href="#kidney-dosing"]',overview);
+    if(renal && headingLink){
+      var shortcuts=el('nav',{'class':'dr-klinks no-print','aria-label':'Kidney shortcuts'});
+      var row=headingLink.closest('.dc-line');
+      row.lastElementChild.append(shortcuts);
+      qsa('.dc-settings a',renal).forEach(function(link){
+        var copy=link.cloneNode(true);
+        if(/NO DATA/.test(copy.textContent))copy.classList.add('dr-gap');
+        shortcuts.append(copy);
+      });
+      function attachCheck(){
+        var check=qs('.dc-clearance',renal);
+        if(!check)return false;
+        if(!check.id)check.id='kidney-check';
+        check.tabIndex=-1;
+        var link=el('a',{href:'#'+check.id},'Open kidney check');
+        shortcuts.prepend(link);
+        if(location.hash===link.hash)link.click();
+        return true;
+      }
+      if(!attachCheck()){
+        var observer=new MutationObserver(function(){if(attachCheck())observer.disconnect();});
+        observer.observe(renal,{childList:true,subtree:true});
+      }
+    }
     var heading=qs('h1',hero), brands=qs('.dd-brands',hero),record=qs('.dc-record',hero);
     var list=qs('.ml-launch'),quick=qs('.dosis-links',hero);
     var info=el('aside',{'class':'dr-actions','aria-label':'Medicine actions'});
@@ -1020,58 +1052,79 @@
       'dosing-hepatic':'Hepatic impairment','dosing-older':'Older adults',formulations:'Formulations and prescribing information',
       warnings:'Warnings and precautions',formulary:'Formulary and prices'
     };
-    var guide={
-      'dosing-adult':'Check the reference label for the applicable formulation.',
-      'dosing-pediatric':'Age, formulation and dosing information',
-      'dosing-older':'Geriatric use in the reference label',
-      'dosing-hepatic':'Hepatic impairment information from the source record',
-      pregnancy:'Pregnancy information in the reference label',
-      breastfeeding:'Lactation information in the reference label',
-      administration:'Directions for preparing and giving the medicine',
-      warnings:'Read the prescribing precautions before use.',
-      interactions:'See the interaction information for this formulation.',
-      'adverse-reactions':'Reported reactions and safety information',
-      pharmacodynamics:'Pharmacodynamic properties in the reference label',
-      pharmacokinetics:'Absorption, distribution, metabolism and elimination',
-      overdose:'Overdose information in the reference label'
-    };
+    function count(n,unit){return n+' '+unit+(n===1?'':'s');}
+    // Keep complete entries. Avoid clipping a condition or exception to fit a row.
+    function compact(values,limit){
+      var unique=Array.from(new Set(values.filter(Boolean)));
+      var out=[];
+      for(var value of unique){
+        if(out.concat(value).join(' · ').length>limit)break;
+        out.push(value);
+      }
+      if(!out.length)return '';
+      if(out.length<unique.length)out.push((unique.length-out.length)+' more');
+      return out.join(' · ');
+    }
     function text(node){return node?node.textContent.replace(/\s+/g,' ').trim():'';}
     function preview(s){
       var id=s.id;
       var list=qs(':scope > .dd-uselist',s);
       var items=list?qsa(':scope > li',list):[];
       if(id==='dosing-adult' && items.length){
-        return items.map(function(li){return text(qs('strong',li)).replace(/:$/,'');}).filter(Boolean).join(' · ')||'Choose the relevant indication and formulation.';
+        var total=qsa('#clinical-overview .dc-choices a').length;
+        return total?count(total,'regimen')+' · Full dosing instructions and notes':'';
       }
       if(id==='kidney-dosing'){
-        return text(qs('.dd-kbasis',s))||text(qs('.dd-kidney-pending',s))||text(qs('.dd-kidney-sum',s));
+        return text(qs('.dd-kidney-pending',s))||text(qs('.dd-kbasis',s))||text(qs('.dd-kidney-sum',s));
       }
       if(id==='formulations'){
         var groups=qsa('.dd-formulation',s);
-        if(groups.length)return groups.length+' formulation '+(groups.length===1?'group':'groups')+' · Check route, strength and label coverage';
+        if(groups.length)return count(groups.length,'formulation group')+' · Route, strength and label coverage';
       }
       if(id==='dosage-forms'){
         var products=qsa('#dd-products tbody tr',s).length;
-        if(products)return products+' registrations · '+items.map(function(x){return text(qs('strong',x));}).slice(0,4).join(' · ');
+        var forms=compact(items.map(function(x){return text(qs('strong',x)).replace(/:$/,'');}),100);
+        return [products?count(products,'registration'):'',forms].filter(Boolean).join(' · ');
       }
       if(id==='formulary'){
         var prices=qsa('.dd-retail tbody tr',s).length;
-        if(prices)return prices+' retail '+(prices===1?'range':'ranges')+' · Philippine pricing and coverage';
+        return prices?count(prices,'retail range'):'';
       }
-      if(id==='references')return qsa('.dd-refs > li',s).length? qsa('.dd-refs > li',s).length+' source records · View citations and review history':'View label and registry sources';
-      if(items.length && id!=='dosage-forms'){
-        var names=items.map(text).filter(Boolean),value=names.join(' · ');
-        if(value.length<=240||id==='contraindications')return value;
-        if(id==='use' && names[0].length<=165)return names[0]+' · '+(names.length-1)+' more';
-        return names.length+' entries · See the complete section';
+      if(id==='references'){
+        var refs=qsa('.dd-refs > li',s).length;
+        return refs?count(refs,'source record')+' · Review history':'';
+      }
+      if(id==='related-guides'){
+        var guides=qsa('.dd-rg-t',s).map(text);
+        return compact(guides,110)||(guides.length?count(guides.length,'related resource'):'');
+      }
+      if(id==='monitoring' && items.length){
+        return count(items.length,'monitoring item');
+      }
+      if(items.length){
+        var value=items.map(text).join(' · ');
+        if(id==='contraindications'||(value.length<=210&&!/…|\.\.\./.test(value)))return value;
+        if(id==='use')return items.length+(items.length===1?' indication entry':' indication entries');
+        return items.length===1?'':items.length+' entries';
       }
       var rows=qsa('table.dd-ix tbody tr',s);
-      if(rows.length)return rows.length+' interaction entries · '+rows.slice(0,3).map(function(row){return text(row.cells[0]);}).filter(function(v){return v.length<64;}).join(' · ');
-      var parts=qsa(':scope > .dd-twocol h3,:scope > .dd-labgroup > details > summary,:scope > .dd-kgrid dt,:scope > .table-wrap tbody tr th:first-child',s).map(text).filter(function(t){return t && t.length<70;});
-      if(parts.length)return parts.slice(0,4).join(' · ');
+      if(rows.length){
+        var drugs=compact(rows.map(function(row){return text(row.cells[0]);}),110);
+        return rows.length+(rows.length===1?' interaction entry':' interaction entries')+(drugs?' · '+drugs:'');
+      }
+      var topics=qsa(':scope > .dd-labgroup > details > summary',s);
+      if(topics.length)return count(topics.length,'label subsection');
+      if(id==='adverse-reactions'){
+        var cols=qsa(':scope > .dd-twocol > div',s);
+        if(cols.length)return cols.map(function(col){
+          return text(qs('h3',col))+' ('+qsa('li',col).length+')';
+        }).join(' · ');
+      }
+      var parts=qsa(':scope > .dd-kgrid dt,:scope > .table-wrap tbody tr th:first-child',s).map(text);
+      if(parts.length)return compact(parts,125);
       var para=text(qs(':scope > p:not(.dd-note)',s));
       if(para && para.length<=200 && !/\.\.\.|…/.test(para))return para;
-      return guide[id]||text(qs(':scope > .dd-src',s))||'View details and source information';
+      return '';
     }
     var all=qsa(':scope > section.dd-sec[id]',main),controls=new Map();
     function set(s,on){
@@ -1088,6 +1141,11 @@
       var b=el('button',{type:'button','class':'dr-row no-print','aria-label':title},
         '<span><strong>'+esc(title)+'</strong><span class="dr-preview">'+esc(desc)+'</span></span>'+
         '<svg aria-hidden="true" viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></svg>');
+      var summary=qs('.dr-preview',b);
+      if(desc){
+        summary.id='dr-preview-'+s.id;
+        b.setAttribute('aria-describedby',summary.id);
+      }else summary.remove();
       controls.set(s,b);
       s.prepend(b);s.classList.add('dr-section');
       b.onclick=function(){
@@ -1176,6 +1234,10 @@
     }
     browse.onclick=function(){
       var closing=!H.classList.contains('dr-idle');
+      if(!closing){
+        location.assign('/drugs/directory.html');
+        return;
+      }
       if(closing){
         if(location.hash)history.replaceState(null,'',location.pathname+location.search);
         if(q.value){q.value='';q.dispatchEvent(new Event('input',{bubbles:true}));}

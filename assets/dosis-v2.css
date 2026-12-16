@@ -853,3 +853,38 @@ html.dr-home .dr-resources .dr-description{font-size:13px;line-height:1.35}
 html.dr-home .dr-resources svg:first-child{padding:7px}
 }
 }
+
+/* Point-of-care shortcuts in the existing overview. */
+@media screen {
+ html.dr-reader .dc-choices a[aria-current=true],
+ html.dr-reader .dr-klinks a[href="#kidney-check"] {
+   background:var(--dv-teal-soft);border-color:var(--dv-teal-ink);font-weight:800
+ }
+ html.dr-reader .dc-choices a[aria-current=true]::before {content:"✓";margin-right:7px}
+ html.dr-reader .dc-choices + [aria-live]:has(.dd-uselist) {
+   padding:12px 14px;border-left:3px solid var(--dv-teal-ink);background:var(--dv-teal-soft);
+   color:var(--dv-ink);font-size:16px;line-height:1.55
+ }
+ html.dr-reader .dr-klinks {display:flex;flex-wrap:wrap;gap:7px;margin-top:12px}
+ html.dr-reader .dr-klinks:empty {display:none}
+ html.dr-reader .dr-klinks a {
+   display:inline-flex;align-items:center;min-height:44px;border:1px solid var(--dv-line);
+   border-radius:8px;color:var(--dv-teal-ink);padding:7px 11px;text-decoration:none;
+   font:700 14px/1.4 Manrope,system-ui,sans-serif;overflow-wrap:anywhere
+ }
+ html.dr-reader .dr-klinks .dr-gap {color:var(--dv-ink);border-style:dashed}
+ html.dr-reader .dr-klinks a:hover {text-decoration:underline}
+ html.dr-reader #kidney-check {scroll-margin-top:160px}
+}
+@media screen and (max-width:700px) {
+ html.dr-reader .dc-line .dc-heading small {display:block;margin:2px 0 0}
+ html.dr-reader .dc-choices + [aria-live]:has(.dd-uselist) {margin-top:6px}
+}
+
+@media screen {
+ html.dr-reader .dd-main .dr-tier {font-size:19px;margin-top:24px;padding-bottom:9px}
+ html.dr-reader .dd-main:not(.dr-full) .dr-section.dd-sec.dr-closed:not(#_):not(#_) {padding-block:0}
+ html.dr-reader .dr-row {padding-block:13px;min-height:50px}
+ html.dr-reader .dr-row .dr-preview {font-size:15px;line-height:1.5}
+ html.dr-reader .dr-row:hover strong {text-decoration:underline;text-underline-offset:3px}
+}

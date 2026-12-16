@@ -52,6 +52,14 @@ def check(browser, base, width):
     expect(page.locator(".dv-layout")).to_be_hidden()
     expect(tiles.first).to_be_visible()
     page.locator(".dr-browse").click()
+    expect(page.locator(".tile").first).to_be_visible()
+    assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
+    # A variant and its brand must remain discoverable via their primary group.
+    for query in ("Aceite alcamforado", "Camphor", "DRHR-200"):
+        page.locator("header input").fill(query)
+        page.locator('[data-id="aceite-de-alcamporado"]').click()
+        expect(page.locator('.preview a[href="/drugs/aceite-alcamforado.html#products"]')).to_be_visible()
+    page.get_by_role("link", name="All filters").click()
     expect(tiles.first).to_be_hidden()
     expect(page.locator(".dv-layout")).to_be_visible()
     assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
@@ -122,6 +130,9 @@ def check(browser, base, width):
         page.keyboard.press("Escape")
     page.goto(base + "/drugs/")
     page.locator(".dr-browse").click()
+    expect(page.locator(".tile").first).to_be_visible()
+    assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
+    page.get_by_role("link", name="All filters").click()
     for tab in ("fav", "rec", "search"):
         page.locator('[data-q="' + tab + '"]').click()
         expect(page.locator("#dv-shelf")).to_contain_text("Apixaban")
