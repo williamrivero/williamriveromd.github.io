@@ -477,7 +477,7 @@ html[data-theme~="dark"] .ho-badges .b-lang{background:#312e81;color:#e0e7ff;}
 .ho-tlpill[aria-pressed="true"]{background:#0e4a50;border-color:#0e4a50;color:#fff;}
 .ho-tlpill[aria-pressed="true"]::after{background:#7fd6c4;border-color:#7fd6c4;}
 .ho-tlpill:focus-visible{outline:3px solid #b8860b;outline-offset:2px;}
-html[data-theme~="dark"] .ho-tlpill{background:transparent;border-color:#7fd6c4;color:#7fd6c4;}
+html[data-theme~="dark"] .ho-tlpill{background:#0f1520;border-color:#7fd6c4;color:#7fd6c4;}
 html[data-theme~="dark"] .ho-tlpill[aria-pressed="true"]{background:#7fd6c4;border-color:#7fd6c4;color:#0f1520;}
 html[data-theme~="dark"] .ho-tlpill[aria-pressed="true"]::after{background:#0f1520;border-color:#0f1520;}
 .ho-meta{margin:0 0 9px;font:600 12.5px/1.3 Inter,system-ui,sans-serif;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
