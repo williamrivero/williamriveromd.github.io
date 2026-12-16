@@ -1210,7 +1210,7 @@
       window.scrollTo(0,0);
     }
     const infections=['Urinary tract infection','Uncomplicated UTI','Complicated UTI','Cystitis','Pyelonephritis','Pneumonia'];
-    const topics=[...infections,'Type 2 diabetes','Diabetic nephropathy','Hypertension','Heart failure','Nonvalvular atrial fibrillation','CKD','CKD anemia','Iron deficiency anemia in CKD','Secondary hyperparathyroidism','Hyperphosphatemia','Renal edema','Gout','GERD','Osteoporosis'].sort();
+    const topics=[...infections,'Type 2 diabetes','Diabetic nephropathy','Hypertension','Heart failure','Nonvalvular atrial fibrillation','CKD','CKD anemia','Iron deficiency anemia in CKD','Secondary hyperparathyroidism','Hyperphosphatemia','Renal edema','Gout','Gout flares','GERD','Osteoporosis','Nephrotic syndrome','Venous thromboembolism','Dyslipidemia','Angina','Diabetic neuropathy'].sort();
     const sections={
       'Conditions':topics.map(t=>[t,()=>query(t)]),
       'Antimicrobials':[['Antibiotic stewardship',guide+'#mod-12'],['Renal antibiotic calculator','/guides/calc-renal-abx-dosing'],['Tuberculosis medicines',guide+'#mod-13'],['HIV antiretrovirals',guide+'#mod-14'],...infections.map(t=>[t,()=>query(t)])],

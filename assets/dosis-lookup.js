@@ -19,6 +19,12 @@ function dosisTopic(raw){
     ['ckd',/^(?:chronic kidney disease|ckd)$/,'Chronic kidney disease'],
     ['nvaf',/^(?:nvaf|non ?valvular atrial fibrillation|atrial fibrillation|afib|af)$/,'Nonvalvular atrial fibrillation only'],
     ['gout',/^(?:gout|chronic gout)$/,'Gout · chronic management'],
+    ['goutflare',/^(?:gout flares?|acute gout|gout attacks?|acute gouty arthritis)$/,'Gout flares · acute treatment'],
+    ['nephrotic',/^nephrotic syndrome$/,'Nephrotic syndrome · selected label indications'],
+    ['vte',/^(?:vte|venous thromboembolism|dvt|deep vein thrombosis|pulmonary embolism)$/,'Venous thromboembolism · treatment or prophylaxis by label'],
+    ['lipids',/^(?:dyslipida?emia|hyperlipida?emia|high cholesterol|hypercholesterola?emia|high ldl)$/,'Dyslipidemia'],
+    ['angina',/^(?:angina|angina pectoris|chronic stable angina|stable angina)$/,'Angina'],
+    ['neuropathy',/^(?:diabetic (?:peripheral )?neuropath(?:y|ic pain)|painful diabetic neuropathy|dpn)$/,'Diabetic peripheral neuropathic pain'],
     ['uti',/^(?:utis?|urinary (?:tract )?infections?)$/,'Urinary tract infection'],
     ['uncomplicated',/^uncomplicated (?:utis?|urinary (?:tract )?infections?)$/,'Uncomplicated UTI'],
     ['complicated',/^(?:cuti|complicated (?:utis?|urinary (?:tract )?infections?))$/,'Complicated UTI'],
@@ -29,7 +35,7 @@ function dosisTopic(raw){
     ['diabetes',/^(?:type (?:2|ii) diabetes|t2dm|dm2)$/,'Type 2 diabetes']
   ]){
     if(!pattern.test(condition))continue;
-    const chronic=['gerd','osteoporosis','phosphorus','hypertension','diabetes','hf','ckd','nvaf','gout'].includes(key);
+    const chronic=['gerd','osteoporosis','phosphorus','hypertension','diabetes','hf','ckd','nvaf','gout','goutflare','nephrotic','vte','lipids','angina','neuropathy'].includes(key);
     if(chronic && /\b(?:antibiotics?|antibacterials?|abx)\b/.test(text))return null;
     return {key,slugs:tags[key]||[],label,note:chronic?'Selected label indications. Check the product and population.':infection};
   }
@@ -50,7 +56,7 @@ function dosisRenalTopic(text){
     ['ckdanemia',/^(?:ckd ana?emia|renal ana?emia|ana?emia (?:of|in|due to) (?:ckd|chronic kidney disease))$/,'Anemia due to CKD'],
     ['ironckd',/^(?:iron[ -]deficiency ana?emia|ida) (?:in |with )?(?:ckd|chronic kidney disease)$/,'Iron deficiency anemia in CKD'],
     ['shpt',/^(?:shpt|secondary (?:hyperparathyroidism|hpt))(?: (?:in |with )?(?:ckd|chronic kidney disease))?$/,'Secondary hyperparathyroidism in CKD'],
-    ['nephropathy',/^(?:diabetic nephropathy|diabetic kidney disease|dkd)$/,'Diabetic nephropathy · selected type 2 diabetes indications'],
+    ['nephropathy',/^(?:diabetic nephropathy|diabetic kidney disease|dkd)$/,'Diabetic nephropathy · selected diabetes indications'],
     ['renaledema',/^(?:renal o?edema|o?edema (?:in|due to|associated with) renal disease)$/,'Edema associated with renal disease']
   ];
   const hit=groups.find(([,pattern])=>pattern.test(query));
@@ -62,8 +68,10 @@ function dosisRenalTopic(text){
   const dialysis=['hd','pd','dialysis'].includes(mode);
   const compatible=key==='shpt' && /^ckd(?: stage)? g?(?:3[ab]?|4)$/.test(mode);
   if(setting){
-    if(compatible)matches=matches.filter(s=>s==='calcifediol');
-    else if(dialysis && key==='shpt')matches=matches.filter(s=>s!=='calcifediol');
+    // Labels limited to CKD not on dialysis.
+    const predialysis=['calcifediol','calcitriol'];
+    if(compatible)matches=matches.filter(s=>predialysis.includes(s));
+    else if(dialysis && key==='shpt')matches=matches.filter(s=>!predialysis.includes(s));
     else if(!dialysis || !['ckdanemia','ironckd'].includes(key)){
       note='This combination of indication and kidney setting has no verified search mapping. Check the individual label.';
       matches=[];
@@ -172,7 +180,7 @@ function dosisSuggestions(raw,topic){
     'Diabetic nephropathy','Renal edema','Renal anemia','CKD anemia','Antibiotics for UTI','Antibiotics for pneumonia','Antibiotics for pyelonephritis',
     'Urinary tract infection','Uncomplicated UTI','Complicated UTI','Cystitis','Bladder infection',
     'Heart failure','High blood pressure','Hypertension','Atrial fibrillation','Type 2 diabetes',
-    'Chronic kidney disease','Gout','Osteoporosis','Acid reflux','Gastroesophageal reflux disease',
+    'Chronic kidney disease','Gout','Gout flares','Osteoporosis','Nephrotic syndrome','Venous thromboembolism','Dyslipidemia','Angina','Diabetic neuropathy','Acid reflux','Gastroesophageal reflux disease',
     'GERD','Phosphate binders','Phosphorus control','Hyperphosphatemia',
     'ACE inhibitors','Angiotensin receptor blockers','SGLT2 inhibitors','DPP-4 inhibitors'];
   return choices.filter(x=>x.toLowerCase().startsWith(q)&&x.toLowerCase()!==q).slice(0,3);
