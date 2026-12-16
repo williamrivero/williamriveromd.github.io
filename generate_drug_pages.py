@@ -4215,6 +4215,53 @@ RANGE_CSS = ("<style id=\"dd-retail-css\">.dd-retail{margin:6px 0 18px;padding:1
 RANGE_ICON = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h4l3-8 4 16 3-8h4"/></svg>'
 
 
+ADR_CSS = ("<style id=\"dd-adr-css\">.dd-adr{margin:14px 0 6px;padding:14px 16px 10px;border:1px solid rgba(180,83,9,.32);"
+           "border-left:5px solid #b45309;border-radius:12px;background:rgba(180,83,9,.05)}.dd-adr-h{display:flex;align-items:center;"
+           "gap:10px;flex-wrap:wrap;margin:0 0 8px}.dd-adr-badge{display:inline-flex;align-items:center;gap:6px;padding:4px 10px;"
+           "border-radius:999px;background:#92400e;color:#fff;font:800 12.5px/1.2 'Inter',sans-serif;letter-spacing:.04em;"
+           "text-transform:uppercase}.dd-adr-badge svg{width:14px;height:14px;fill:none;stroke:#fff;stroke-width:2.2;stroke-linecap:round;"
+           "stroke-linejoin:round}.dd-adr-h strong{font:800 15.5px/1.3 'Inter',sans-serif;color:#7c2d12}.dd-adr p{margin:0 0 8px;"
+           "font-size:14.5px;line-height:1.5}.dd-adr .dd-adr-first{font-weight:700}.dd-adr ol{margin:0 0 8px;padding-left:1.3em}"
+           ".dd-adr-more{margin:0 0 8px}.dd-adr-more summary{cursor:pointer;font-weight:700;font-size:14.5px;min-height:32px;display:list-item}"
+           ".dd-adr-more p{margin:6px 0 0}.dd-adr li{margin:0 0 5px;font-size:14.5px;line-height:1.5}.dd-adr a{overflow-wrap:anywhere}.dd-adr .dd-note{font-size:13px}"
+           "html[data-theme~=\"dark\"] .dd-adr{background:rgba(251,191,36,.06);border-color:rgba(251,191,36,.3);border-left-color:#fbbf24}"
+           "html[data-theme~=\"dark\"] .dd-adr-h strong{color:#fcd34d}html[data-theme~=\"dark\"] .dd-adr-badge{background:#78350f}"
+           "html[data-shade=\"epaper\"] .dd-adr{background:none;border-color:#000;border-left-color:#000}"
+           "html[data-shade=\"epaper\"] .dd-adr-h strong{color:#000}html[data-shade=\"epaper\"] .dd-adr-badge{background:#000}"
+           "@media print{.dd-adr{break-inside:avoid}}</style>")
+ADR_ICON = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 2.5 20h19z"/><path d="M12 10v4.5"/><path d="M12 17.5h.01"/></svg>'
+FDA_PV_HCP = "https://www.fda.gov.ph/pharmacovigilance-reportinghcp/"
+FDA_PV_PATIENT = "https://www.fda.gov.ph/pharmacovigilance-reportingpatient/"
+FDA_VIGIMOBILE = "https://vigiflow-eforms.who-umc.org/ph/fdaadr"
+FDA_ADR_FORM = "https://www.fda.gov.ph/wp-content/uploads/2021/03/Suspected-Side-Effects-Reporting-Form-v6.0.pdf"
+FDA_CONTACT = "https://www.fda.gov.ph/contact-us/"
+
+
+def adr_report_html() -> str:
+    """'If a reaction happens' box (Dec 16 2026, Dr. Rivero). Every fact is from the FDA Philippines pharmacovigilance
+    pages, checked Dec 16 2026: FDA_PV_HCP (last updated 14 July 2026), FDA_PV_PATIENT and FDA_CONTACT (FDA Action
+    Center hotline). No legal basis or reporting deadline is stated because those pages give none."""
+    ext = ' target="_blank" rel="noopener"'
+    return (ADR_CSS + '<aside class="dd-adr" aria-labelledby="dd-adr-t"><div class="dd-adr-h"><span class="dd-adr-badge">' + ADR_ICON
+            + 'Report it</span><strong id="dd-adr-t">If a reaction happens</strong></div>'
+            '<p class="dd-adr-first">Treat the patient first. Urgent care always comes before the report.</p>'
+            '<p>Then report the suspected adverse drug reaction to the FDA Philippines Pharmacovigilance Section. You may report to '
+            'the product&rsquo;s supplier instead, but the FDA asks you to choose only one channel so the report is not duplicated.</p>'
+            '<ol><li><strong>Online:</strong> <a href="' + FDA_VIGIMOBILE + '"' + ext + '>VigiMobile, the FDA&rsquo;s online reporting form</a>.</li>'
+            '<li><strong>Email:</strong> fill in the <a href="' + FDA_ADR_FORM + '"' + ext + '>FDA Suspected Side Effects Reporting Form (PDF)</a> '
+            'and send it to <a href="mailto:pharmacovigilance@fda.gov.ph">pharmacovigilance@fda.gov.ph</a>.</li>'
+            '<li><strong>Mail:</strong> send the same form to the Pharmacovigilance Section, Product Research and Standards Development '
+            'Division, Center for Drug Regulation and Research, Food and Drug Administration, Civic Drive, Filinvest City, Alabang, '
+            'Muntinlupa City 1781, or to the nearest <a href="' + FDA_CONTACT + '"' + ext + '>FDA Regional Field Office</a>.</li>'
+            '<li><strong>Walk-in:</strong> the FDA Action Center, hotline <a href="tel:+63282571957">(02) 8257-1957</a>.</li></ol>'
+            '<details class="dd-adr-more"><summary>What to put in the report</summary><p>What happened, when it started after the dose, '
+            'whether it improved after the medicine was stopped, every medicine taken with start and stop dates, other possible causes, '
+            'and the lot or batch number if you suspect a quality problem.</p></details>'
+            '<p class="dd-note">Patients can report too: <a href="' + FDA_PV_PATIENT + '"' + ext + '>FDA reporting page for patients</a>. '
+            'Source: <a href="' + FDA_PV_HCP + '"' + ext + '>FDA Philippines, reporting for doctors, nurses, and pharmacists</a>, '
+            'last updated 14 July 2026.</p></aside>')
+
+
 COMPONENT_CLASSES = {
     "amlodipine": "Calcium channel blocker", "valsartan": "angiotensin receptor blocker",
     "losartan": "angiotensin receptor blocker", "olmesartan": "angiotensin receptor blocker",
@@ -6073,6 +6120,7 @@ def page_for(slug: str, g: dict, ctx: Ctx) -> tuple[str, dict, dict]:
     ar += label_split(label, ("adverse_reactions",), "6", "Adverse reactions (US label)")
     ar += acc("Adverse reaction frequency tables (US label)", label_html(label, "adverse_reactions_table"))
     ar += eu_r.section(eu, "4.8")
+    ar += adr_report_html()
     S.append(sec("adverse-reactions", "Adverse reactions", ar, "Adverse reactions"))
     # 11. Contraindications
     ci = ""
