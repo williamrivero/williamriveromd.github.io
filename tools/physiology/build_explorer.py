@@ -78,7 +78,7 @@ MAIN = (ROOT / 'tools' / 'physiology' / 'explorer_main.html').read_text()
 SCRIPT = (ROOT / 'tools' / 'physiology' / 'explorer_ui.js').read_text()
 
 RELATED = '''<!-- RELATED-GUIDES-START -->
-<div class="related-guides">
+<div class="related-guides" id="related-guides">
   <h2>Related Guides &amp; Calculators</h2>
   <div class="related-cards">
   <a class="related-card" href="normal-kidney-physiology-03-four-processes.html">
