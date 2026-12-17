@@ -171,6 +171,37 @@ def load_shards(shard_dir):
     return out
 
 
+def load_field_swaps(out_dir):
+    """data/drugs/registry_field_swaps.json: portal records with generic_name and brand_name swapped."""
+    path = os.path.join(out_dir, "registry_field_swaps.json")
+    return (json.load(open(path)) or {}).get("items", {}) if os.path.exists(path) else {}
+
+
+def unswap_fields(rn, r, swaps):
+    """Return r with generic_name/brand_name swapped back when the portal still shows the recorded swapped values."""
+    e = swaps.get(rn)
+    norm = lambda v: re.sub(r"\s+", " ", v or "").strip()
+    if not e or norm(r.get("generic_name")) != norm(e.get("portal_generic_name")) \
+            or norm(r.get("brand_name")) != norm(e.get("portal_brand_name")):
+        return r
+    return dict(r, generic_name=r.get("brand_name"), brand_name=r.get("generic_name"), fields_swapped_back=True)
+
+
+def suspected_swaps(products, generics, swaps):
+    """Products whose brand field names a known multi-product generic while their own generic is (nearly) unique."""
+    out = []
+    for p in products:
+        rn, b = p["registration_number"], (p.get("brand_name") or "").strip()
+        if not b or rn in swaps or p.get("fields_swapped_back"):
+            continue
+        bs = slug_of(ingredients_of(b)) if ingredients_of(b) else ""
+        gs = p.get("generic_slug")
+        if bs and bs != gs and generics.get(bs, {}).get("products", 0) >= 2 and generics.get(gs, {}).get("products", 0) <= 3:
+            out.append({"registration_number": rn, "generic_name": p.get("generic_name"), "brand_name": b,
+                        "generic_slug": gs, "brand_as_slug": bs})
+    return out
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--crawl-dir", required=True)
@@ -203,9 +234,11 @@ def main():
     products = []
     flags = []
     vet = 0
+    swaps = load_field_swaps(a.out_dir)
     for rn, r in sorted(drugs.items()):
         if is_veterinary(dict(r, registration_number=rn)):
             vet += 1; continue
+        r = unswap_fields(rn, r, swaps)
         ings = ingredients_of(r.get("generic_name"))
         if not ings: continue
         slug = slug_of(ings)
@@ -247,7 +280,7 @@ def main():
                          f"rerun with --allow-large-drop only if the drop is real.")
     carried, lapsed, confirmed = [], [], []
     for rn in missing:
-        q = dict(prev[rn])
+        q = unswap_fields(rn, dict(prev[rn]), swaps)
         if rn in removed:
             confirmed.append(q); continue
         exp = parse_expiry(q.get("expiry_date"))
@@ -319,6 +352,10 @@ def main():
     json.dump([{k: q.get(k) for k in ("registration_number", "brand_name", "generic_name", "generic_slug",
                                       "dosage_strength_form", "expiry_date", "missed_in_crawl")} for q in carried],
               open(os.path.join(a.out_dir, "_missed_in_crawl.json"), "w"), ensure_ascii=False, indent=1)
+    sus = suspected_swaps(products, generics, swaps)
+    json.dump(sus, open(os.path.join(a.out_dir, "_suspected_swaps.json"), "w"), ensure_ascii=False, indent=1)
+    print(f"generic/brand fields swapped back: {sum(1 for p in products if p.get('fields_swapped_back'))}; "
+          f"suspected new swaps for review (data/drugs/_suspected_swaps.json): {len(sus)}")
     print("dispensing:", dict(Counter(p["dispensing"] for p in products)), " flagged:", len(flags))
     print(f"veterinary skipped {vet}  products {len(products)}  generics {len(generics)}  with PI {sum(1 for p in products if p['pi_links'])}  VAT-exempt generics {sum(1 for g in generics.values() if g['vat_exempt'])}")
     new_now = sum(1 for q in carried if q["missed_in_crawl"] == today.isoformat())
