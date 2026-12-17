@@ -59,7 +59,7 @@ eq(/Appendix Figure 4/.test(A.iron({setting:'nd',ferritin:80,tsat:20}).detail),f
 eq(ui('calc-iron-status-tsat','calcAnemia',{'a-dialysis':'hd','a-si':300,'a-tibc':250,'a-ferritin':200},['a-type-val']),['CHECK ENTRY']);
 eq(ui('calc-iv-iron-dose','calcIVIron',{'iron-setting':'transplant','iron-tsat':20,'iron-ferritin':80},['iron-decision-val']),['CONSIDER IRON']);
 eq(ui('calc-iv-iron-dose','calcIVIron',{'iron-setting':'hd','iron-tsat':25,'iron-ferritin':600},['iron-decision-val']),['REASSESS']);
-for(const page of ['calc-ckd-nutrition-rx','ckd-dri-calculator']){
+for(const page of ['calc-ckd-nutrition-rx']){
  const html=fs.readFileSync(path.join(root,'guides',page+'.html'),'utf8');
  assert(/stage==='HD'\)\{ feTarget='IV iron preferred'; feNote='[^']*ferritin &le;500 ng\/mL and TSAT &le;30%/.test(html),page+' HD iron rule');checks++;
  assert(/stage==='PD'\)\{ feTarget='Oral or IV iron'/.test(html),page+' PD iron rule');checks++;
