@@ -22,6 +22,16 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).parent))
 from common import Form, sec, box, ul, p, two, lang4, exists  # noqa: E402
 
+
+def tbl(head, rows, widths=None, small=False):
+    w = widths or [None] * len(head)
+    th = ''.join('<th%s>%s</th>' % (' style="width:%s"' % x if x else '', h) for h, x in zip(head, w))
+    body = ''.join('<tr%s>%s</tr>' % (' class="alt"' if k % 2 else '',
+                                      ''.join(('<td class="lbl">%s</td>' if j == 0 else '<td>%s</td>') % c for j, c in enumerate(r)))
+                   for k, r in enumerate(rows))
+    st = ' style="font-size:8.5pt"' if small else ''
+    return '<table class="nh-tbl"%s>%s%s</table>' % (st, '<tr>%s</tr>' % th, body)
+
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'clinical_b'))
 import content as CT  # noqa: E402
 import refs_b  # noqa: E402
@@ -33,6 +43,7 @@ ROOT = Path(__file__).resolve().parents[3]
 R = {
  'PKD_KDIGO25': 'Torres, V. E., Ahn, C., Barten, T. R. M., Brosnahan, G., Cadnapaphornchai, M. A., Chapman, A. B., Cornec-Le Gall, E., Drenth, J. P. H., Gansevoort, R. T., Harris, P. C., Harris, T., Horie, S., Liebau, M. C., Liew, M., Mallett, A. J., Mei, C., Mekahli, D., Odland, D., Ong, A. C. M., … Devuyst, O. (2025). KDIGO 2025 clinical practice guideline for the evaluation, management, and treatment of autosomal dominant polycystic kidney disease (ADPKD): Executive summary. <em>Kidney International</em>, <em>107</em>(2), 234–254. ' + doi('10.1016/j.kint.2024.07.010'),
  'PKD_HALT14': 'Schrier, R. W., Abebe, K. Z., Perrone, R. D., Torres, V. E., Braun, W. E., Steinman, T. I., Winklhofer, F. T., Brosnahan, G., Czarnecki, P. G., Hogan, M. C., Miskulin, D. C., Rahbari-Oskoui, F. T., Grantham, J. J., Harris, P. C., Flessner, M. F., Bae, K. T., Moore, C. G., &amp; Chapman, A. B. (2014). Blood pressure in early autosomal dominant polycystic kidney disease. <em>The New England Journal of Medicine</em>, <em>371</em>(24), 2255–2266. ' + doi('10.1056/NEJMoa1402685'),
+ 'PKD_CORNEC13': 'Cornec-Le Gall, E., Audrézet, M.-P., Chen, J.-M., Hourmant, M., Morin, M.-P., Perrichot, R., Charasse, C., Whebe, B., Renaudineau, E., Jousset, P., Guillodo, M.-P., Grall-Jezequel, A., Saliou, P., Férec, C., &amp; Le Meur, Y. (2013). Type of PKD1 mutation influences renal outcome in ADPKD. <em>Journal of the American Society of Nephrology</em>, <em>24</em>(6), 1006–1013. ' + doi('10.1681/ASN.2012070650'),
 }
 refs_b.RB.update(R)
 
@@ -80,7 +91,7 @@ def builder():
                        '<b>MRI</b> measures total kidney volume, which shows how fast it is likely to move.',
                        'Genetic testing helps when the family history or scan is unclear.']))),
              divider=False)
-    s2 = sec(2, 'What slows PKD',
+    s2 = sec(4, 'What slows PKD',
              fig('slow', 'Four things that slow PKD: blood pressure on target, water through the day, less salt, healthy weight; tolvaptan for some people.',
                  '<b>Blood pressure first.</b> It has the strongest evidence.')
              + two(box('green', 'For everyone with PKD', ul([
@@ -95,7 +106,7 @@ def builder():
                        'Registered with the Philippine FDA; ask about cost and access.'])))
              + p('Avoid water loading if you have low sodium, heart failure or advanced kidney disease; your doctor will set your amount.', 'nh-small'),
              'green')
-    s3 = sec(3, 'Pain, bleeding, infection and stones',
+    s3 = sec(6, 'Pain, bleeding, infection and stones',
              two(box('amber', 'Pain', ul([
                        'Back or side pain is common. Paracetamol first; avoid regular ibuprofen or mefenamic acid.',
                        'Heat packs, gentle exercise and a firm mattress help.',
@@ -111,7 +122,7 @@ def builder():
                        'More common in PKD. Water, less salt and less animal protein help.',
                        'Severe colicky pain with vomiting: emergency room.']))),
              'amber')
-    s4 = sec(4, 'Outside the kidney',
+    s4 = sec(7, 'Outside the kidney',
              ul(['<b>Liver cysts</b>: common, usually harmless; very large livers can cause fullness. Estrogen pills can make them grow: ask before taking hormones.',
                  '<b>Brain aneurysm</b>: screening (an MRI of the brain blood vessels) is offered by risk, for example a family history of aneurysm or brain bleeding, or a high-risk job.',
                  '<b>Sudden worst-ever headache</b>: emergency room now.',
@@ -121,7 +132,7 @@ def builder():
                    'Women with PKD can have healthy pregnancies; blood pressure needs closer checks. Some medicines (ACE inhibitors, ARBs, tolvaptan) must be stopped before pregnancy.',
                    'Children of affected parents: blood pressure checks; testing decisions are made with the family.'])),
              'blue')
-    s5 = sec(5, 'My PKD log',
+    s5 = sec(9, 'My PKD log',
              '<div class="nh-lines">' + f.line('PKD type (if known): ___   Mayo class: ___   Total kidney volume: ___ mL')
              + f.line('My blood pressure goal: ___   My water goal: ___ liters a day')
              + f.line('Date ___  BP ___  eGFR ___  urine ACR ___') + f.line('Date ___  BP ___  eGFR ___  urine ACR ___')
@@ -131,8 +142,79 @@ def builder():
                      'Naa koy polycystic kidney disease. Gipadayon nako sa target ang akong blood pressure, moinom og tubig sa tibuok adlaw kung motugot ang doktor, ug mobawas og asin. Likayan nako ang kanunay nga ibuprofen ug mefenamic acid. Mahimong magpasusi ang akong mga anak ug igsoon.',
                      'Atin kung polycystic kidney disease. Pananatilian ku king target ing blood pressure ku, minum danum king aldo nung payag ing doktor, at mag-awas asin. Iwasan ku ing madalas a ibuprofen at mefenamic acid. Malyaring magpasuri deng anak at kapatad ku.'),
              'teal')
-    pages = [('What PKD Is', s1), ('What Slows PKD', s2), ('Pain, Bleeding, Infection, Stones', s3), ('Outside the Kidney', s4), ('My PKD Log', s5)]
-    return m, pages, [refs_b.RB[k] for k in ('PKD_KDIGO25', 'PKD_HALT14', 'KDIGO24')]
+    s1b = sec(2, 'Why the cysts grow',
+              fig('cyst', 'Inside a kidney tubule: a faulty antenna (cilium) on the cell, a signal called cAMP rising, cells multiplying and pumping fluid into a growing cyst; a vasopressin hormone arrow turning the signal up, and water and tolvaptan turning it down.',
+                  '<b>A faulty antenna, a stuck signal.</b> Water and tolvaptan work by turning the signal down.')
+              + p('The PKD1 and PKD2 genes make two proteins, <b>polycystin-1 and polycystin-2</b>. They sit on a tiny antenna (the <b>primary cilium</b>) on each tubule cell and help the cell sense the flow of urine. '
+                  'When they are faulty, a growth signal inside the cell called <b>cAMP</b> stays switched on. The cells divide when they should not, and they pump fluid inward. '
+                  'Small pockets in the tubules slowly balloon into <b>cysts</b>.')
+              + p('A hormone called <b>vasopressin</b> (the &ldquo;save-water&rdquo; hormone) turns cAMP up even more. Vasopressin rises when you are thirsty or drink little. '
+                  'That is why <b>steady water intake</b> through the day is advised for many people with PKD, and why <b>tolvaptan</b>, a medicine that blocks vasopressin at the kidney, slows cyst growth.')
+              + box('blue', 'Why eGFR can look normal for years', ul([
+                    'While cysts grow, the healthy part of the kidney works harder and keeps the eGFR normal.',
+                    'By the time eGFR starts to fall, much of the kidney may already be cysts.',
+                    'This is why doctors measure <b>kidney size</b> (total kidney volume), which changes years before eGFR does.'])),
+              'blue')
+    s1c = sec(3, 'How fast will mine move?',
+              fig('mayo', 'A simple chart of kidney size against age with five lanes labeled 1A to 1E; a person in lane 1A walking slowly, a person in lane 1E moving fast; an MRI scanner icon.',
+                  '<b>Size for age.</b> The Mayo class compares your kidney volume with what is expected at your age.')
+              + p('PKD moves at very different speeds, even within one family. Your doctor puts together several clues:')
+              + tbl(['Clue', 'What it tells', 'Faster if'], [
+                    ['<b>Mayo class</b> (from MRI or CT kidney volume, adjusted for height and age)', 'Classes <b>1A to 1E</b>: how big the kidneys are for your age', 'Class <b>1C, 1D or 1E</b>'],
+                    ['Gene', 'Which gene is changed, and how', 'PKD1, especially a &ldquo;truncating&rdquo; change'],
+                    ['Early events', 'High blood pressure or bleeding, pain or infection before age 35', 'Present'],
+                    ['eGFR trend', 'How quickly kidney function is falling', 'Falling fast over several years']],
+                    ['36%', '38%', '26%'], small=True)
+              + p('In a large French study, people with a <b>PKD2</b> change reached kidney failure about <b>20 years later</b> than people with <b>PKD1</b> '
+                  '(median age 79 versus 58). These are averages: many people with PKD never need dialysis.')
+              + tbl(['Age (typical)', 'What often happens'], [
+                    ['Teens to 30s', 'Cysts present; blood pressure starts to rise; eGFR normal.'],
+                    ['30s to 40s', 'Kidneys enlarge; back or side pain, blood in the urine, stones or infection may appear.'],
+                    ['40s to 60s', 'eGFR begins to fall in faster movers; planning for dialysis or transplant starts if needed.'],
+                    ['Any age', 'Good blood pressure control, salt and water habits and, for some, tolvaptan slow the timeline.']],
+                    ['24%', '76%'], small=True),
+              'teal')
+    s2b = sec(5, 'Food and drink for PKD',
+              fig('food', 'A PKD-friendly day: water glasses spaced through the day including one at night, a plate with vegetables, rice and a palm-size portion of fish, less patis and instant noodles, a cup of coffee allowed in moderation.',
+                  '<b>Water through the day, less salt, normal protein.</b>')
+              + two(box('green', 'Helps', ul([
+                        '<b>Water</b>: if your doctor agrees, spread about 2 to 3 liters through the day, with a glass at bedtime. Plain water is best.',
+                        '<b>Salt</b>: less than 2,000 mg sodium a day. Salt raises blood pressure and makes it harder to drink enough.',
+                        '<b>Normal protein</b>: about a palm-size portion of fish, chicken, egg or tofu per meal. Avoid protein shakes and very high-protein diets.',
+                        'Keep a <b>healthy weight</b>; extra weight is linked to faster kidney growth.'])),
+                    box('amber', 'Go easy on', ul([
+                        'Instant noodles, canned and processed meats, patis, toyo and bagoong.',
+                        'Soft drinks and sweet juices: they do not count as healthy water.',
+                        '<b>Coffee and tea</b>: moderate amounts are fine for most people.',
+                        'If eGFR is low, ask about potassium and phosphorus limits before eating lots of fruit or dairy.']))),
+              'green')
+    s4b = sec(8, 'Practical help and feelings',
+              fig('family', 'A Filipino family tree: a parent with PKD and three children, a coin-flip icon for a 1 in 2 chance, with notes on blood pressure checks and testing as a choice.',
+                  '<b>No one&rsquo;s fault.</b> Each child has a 1 in 2 chance; checks and choices come with counseling.')
+              + two(box('teal', 'Tests and medicines in the Philippines', ul([
+                        '<b>Ultrasound</b> is the usual first test; many hospitals and diagnostic centers have it.',
+                        '<b>MRI or CT</b> for kidney volume and Mayo class is done in larger hospitals. Ask your doctor if you need it before booking.',
+                        '<b>Genetic testing</b> may need to be sent to a specialized laboratory. It helps when the family history or scan is unclear, or before a relative donates a kidney.',
+                        '<b>Tolvaptan</b> is registered with the Philippine FDA but costly. Ask about price, compare pharmacies, and ask the hospital&rsquo;s social service or Malasakit Center for help.'])),
+                  box('green', 'Feelings and family', ul([
+                        'Many parents feel guilty about passing PKD on. It is no one&rsquo;s fault; the gene was passed down before anyone knew.',
+                        'Worry about the future is common. Talk with your doctor, family or a counselor.',
+                        'Testing a child or relative is a personal choice; take time and get counseling first.',
+                        'You are not alone: ask your nephrologist about patient groups.']))),
+              'teal')
+    s5b = sec(10, 'Questions to ask your doctor',
+              ul(['Which type of PKD do I have, and do I know my gene?',
+                  'What is my Mayo class or kidney volume? Do I need an MRI?',
+                  'What is my blood pressure goal?',
+                  'How much water should I drink each day?',
+                  'Am I a candidate for tolvaptan? How much does it cost, and what tests come with it?',
+                  'Should I be screened for a brain aneurysm?',
+                  'Should my children or siblings be checked, and when?']),
+              'blue')
+    pages = [('What PKD Is', s1), ('Why the Cysts Grow', s1b), ('How Fast Will Mine Move?', s1c), ('What Slows PKD', s2),
+             ('Food and Drink', s2b), ('Pain, Bleeding, Infection, Stones', s3), ('Outside the Kidney', s4),
+             ('Practical Help and Feelings', s4b), ('My PKD Log and Questions', s5 + s5b)]
+    return m, pages, [refs_b.RB[k] for k in ('PKD_KDIGO25', 'PKD_HALT14', 'PKD_CORNEC13', 'KDIGO24')]
 
 
 CT.C[SLUG] = dict(
@@ -150,7 +232,8 @@ CT.C[SLUG] = dict(
     clin=[('Evidence', [
             'KDIGO 2025 ADPKD guideline: diagnosis, Mayo imaging classification, BP, water intake, tolvaptan for rapid progressors (eGFR ≥ 25), targeted aneurysm screening.',
             'HALT-PKD (Schrier 2014): BP 95/60–110/75 vs 120/70–130/80 slowed TKV growth in 15–49 y with eGFR > 60.',
-            'Tolvaptan: 3 PH FDA-registered products (site Drug Reference); hepatotoxicity monitoring required.']),
+            'Tolvaptan: 3 PH FDA-registered products (site Drug Reference); hepatotoxicity monitoring required.',
+            'Genkyst (Cornec-Le Gall 2013): median age at ESKD 58 y PKD1 vs 79 y PKD2; PKD1 truncating 55 y vs nontruncating 67 y.']),
           ('Practical points', [
             'Classify with MRI/US TKV (Mayo 1A–1E); consider genetics when atypical.',
             'ACEi/ARB first; sodium &lt; 2 g; individualized water; avoid chronic NSAIDs; estrogen caution with liver cysts.',
