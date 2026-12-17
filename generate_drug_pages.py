@@ -3266,6 +3266,7 @@ class Ctx:
                 self.generics[slug] = {"name": item["name"], "ingredients": item["ingredients"],
                                       "products": 0, "categories": item.get("categories", [])}
         self.related_guides = load_json(data_dir / "related_guides.json", {}) or {}   # tools/drugdb/build_related_guides.py
+        self.journal_links = load_json(data_dir / "journal_club_links.json", {}) or {}   # hand-edited: slug -> Journal Club entries
         self.products = load_registry(data_dir)
         self.by_slug: dict[str, list] = defaultdict(list)
         for p in self.products:
@@ -5100,13 +5101,17 @@ CALC_ICON = ('<svg class="dd-rc-ico" viewBox="0 0 24 24" aria-hidden="true"><rec
              'M15.5 15.5h.01M8.5 18.5h.01M12 18.5h.01M15.5 18.5h.01"/></svg>')
 
 
-def related_guides_html(picks, rg: dict, limit: int = 4, calcs=None, what: str = "this medicine") -> str:
+def related_guides_html(picks, rg: dict, limit: int = 4, calcs=None, what: str = "this medicine", jc=None) -> str:
     """Cards for renalcarematters.com guides that discuss this drug, then related calculators
     (data/drugs/related_guides.json: "drugs"/"guides" from the guide scan; "drug_calculators"/"calculators" from
     tools/drugdb/related_calculators.json)."""
     gm = (rg or {}).get("guides") or {}
     cm = (rg or {}).get("calculators") or {}
     lis = []
+    for m in (jc or [])[:2]:   # Journal Club appraisals (data/drugs/journal_club_links.json), first
+        img = (f'<img src="{esc(m["img"])}" alt="" loading="lazy" decoding="async" width="72" height="72">' if m.get("img") else "")
+        desc = ('<span class="dd-rg-d">' + esc(m["d"]) + "</span>") if m.get("d") else ""
+        lis.append(f'<li><a href="{esc(m["url"])}">{img}<span><span class="dd-rg-k">Journal Club</span><span class="dd-rg-t">{esc(m["t"])}</span>{desc}</span></a></li>')
     for f, _score in (picks or [])[:limit]:
         m = gm.get(f)
         if not m:
@@ -5126,12 +5131,17 @@ def related_guides_html(picks, rg: dict, limit: int = 4, calcs=None, what: str =
         return ""
     lead = ("Guides and calculators on renalcarematters.com" if lis and cls else
             "Guides on renalcarematters.com" if lis else "Calculators on renalcarematters.com")
+    if jc:
+        lead = "Appraisals, guides and calculators on renalcarematters.com"
     return (f'<p class="dd-note">{lead} for {esc(what)}, for patients and clinicians.</p>'
             f'<ul class="dd-rg">{"".join(lis + cls)}</ul>')
 
 
-def related_title(picks, calcs, limit: int = 4) -> tuple[str, str]:
-    """Section title and TOC label: "Related guides", "Related calculators" or "Related guides & calculators"."""
+def related_title(picks, calcs, limit: int = 4, jc=None) -> tuple[str, str]:
+    """Section title and TOC label: "Related guides", "Related calculators" or "Related guides & calculators"
+    ("Related reading" when a Journal Club appraisal is listed)."""
+    if jc:
+        return "Related reading", "Related reading"
     g, c = bool((picks or [])[:limit]), bool(calcs)
     t = "Related guides & calculators" if g and c else "Related calculators" if c else "Related guides"
     return t, t
@@ -6219,8 +6229,9 @@ def page_for(slug: str, g: dict, ctx: Ctx) -> tuple[str, dict, dict]:
     # 18. Related guides (site guides that discuss this drug); 19. References
     _rp = (ctx.related_guides.get("drugs") or {}).get(slug)
     _rc = (ctx.related_guides.get("drug_calculators") or {}).get(slug)
-    _rt, _rn = related_title(_rp, _rc)
-    S.append(sec("related-guides", _rt, related_guides_html(_rp, ctx.related_guides, calcs=_rc), _rn))
+    _jc = ctx.journal_links.get(slug)
+    _rt, _rn = related_title(_rp, _rc, jc=_jc)
+    S.append(sec("related-guides", _rt, related_guides_html(_rp, ctx.related_guides, calcs=_rc, jc=_jc), _rn))
     S.append(sec("references", "References", references_html(slug, label, renal, summ, ctx, ctx.intl(slug), pnn), "References"))
 
     S = [x for x in S if x]
