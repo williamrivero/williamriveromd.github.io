@@ -1,0 +1,138 @@
+{
+  "schema_version": 1,
+  "slug": "lenacapavir",
+  "name": "Lenacapavir",
+  "review_status": "approved",
+  "reviewed_by": "William Gregory M. Rivero, MD, FPCP, DPSN",
+  "reviewed_date": "2026-12-17",
+  "drafted_by": "AI-assisted draft (Claude) for review by Dr. W. Rivero",
+  "drafted_date": "2026-12-17",
+  "use_note": "Philippine registration (FDA Philippines, October 26, 2026, Monitored Release): 300 mg film-coated tablet (DR-XY49828) and 464 mg/1.5 mL injection (DR-XY49829), no brand name, imported and distributed by Integrated Market Services (Philippines), Inc. The portal record lists no indication; check the package insert. In the US the same tablet and injection carry two labels: Sunlenca (treatment of multidrug-resistant HIV-1, shown in the label text on this page) and Yeztugo (HIV-1 pre-exposure prophylaxis, PrEP, in adults and adolescents weighing at least 35 kg).",
+  "usual_adult_dose": [
+    {
+      "indication": "HIV-1 PrEP (Yeztugo label)",
+      "dose": "Day 1: 927 mg subcutaneously (2 × 1.5 mL) plus 600 mg orally (2 × 300 mg tablets). Day 2: 600 mg orally. Then 927 mg subcutaneously every 6 months (26 weeks ± 2 weeks from the last injection). Confirm a negative HIV-1 test before starting and before every injection."
+    },
+    {
+      "indication": "HIV-1 PrEP, injection delayed more than 2 weeks (Yeztugo label)",
+      "dose": "300 mg orally once every 7 days, for up to 6 months, until the injection is given. If more than 28 weeks have passed since the last injection and tablets were not taken, restart from Day 1."
+    },
+    {
+      "indication": "Multidrug-resistant HIV-1 treatment, with other antiretrovirals (Sunlenca label)",
+      "dose": "Option 1: Day 1, 927 mg subcutaneously plus 600 mg orally; Day 2, 600 mg orally. Option 2: 600 mg orally on Days 1 and 2, 300 mg on Day 8, 927 mg subcutaneously on Day 15. Maintenance: 927 mg subcutaneously every 6 months (26 weeks ± 2 weeks)."
+    }
+  ],
+  "dose_note": "Lenacapavir stays in the body for 12 months or longer after the last injection (half-life 8 to 12 weeks after a subcutaneous dose). Labels: no dose change for kidney impairment with creatinine clearance (CrCl) of 15 mL/min or more.",
+  "key_interactions": [
+    {
+      "drug_or_class": "Strong CYP3A inducers (rifampicin, carbamazepine, phenytoin, St. John's wort)",
+      "effect": "Much lower lenacapavir levels; loss of effect and HIV resistance (labels).",
+      "action": "Treatment (Sunlenca): contraindicated. PrEP (Yeztugo): give the label's supplemental doses (927 mg subcutaneously plus 600 mg orally on the day the inducer starts, then 600 mg orally the next day, repeated every 6 months while combined).",
+      "severity": "Avoid"
+    },
+    {
+      "drug_or_class": "Moderate CYP3A inducers (e.g. oxcarbazepine, phenobarbital, rifabutin)",
+      "effect": "Lower lenacapavir levels (labels).",
+      "action": "Treatment (Sunlenca): not recommended. PrEP (Yeztugo): supplemental 463.5 mg subcutaneously on the day the inducer starts, every 6 months while combined.",
+      "severity": "Adjust or monitor"
+    },
+    {
+      "drug_or_class": "Tacrolimus, ciclosporin, sirolimus, everolimus (kidney transplant)",
+      "effect": "Not named in either label. Lenacapavir is a moderate CYP3A inhibitor and a P-gp inhibitor, and the labels say exposure to CYP3A-metabolized drugs can rise, including drugs started up to 9 months after the last injection. Higher immunosuppressant troughs are an expected consequence (inference from the label's mechanism, not a label statement).",
+      "action": "Check trough levels when lenacapavir starts and after each change, and keep checking for up to 9 months after the last injection; adjust by the immunosuppressant's own label (inference).",
+      "severity": "Adjust or monitor"
+    },
+    {
+      "drug_or_class": "Combined P-gp, UGT1A1 and strong CYP3A inhibitors (e.g. atazanavir/cobicistat)",
+      "effect": "Much higher lenacapavir levels (labels).",
+      "action": "Not recommended (labels).",
+      "severity": "Avoid"
+    },
+    {
+      "drug_or_class": "Digoxin",
+      "effect": "Higher digoxin levels (Sunlenca label).",
+      "action": "Use with caution; monitor digoxin levels.",
+      "severity": "Adjust or monitor"
+    },
+    {
+      "drug_or_class": "Rivaroxaban, dabigatran, edoxaban",
+      "effect": "Higher anticoagulant levels (Sunlenca label).",
+      "action": "Follow the anticoagulant's label for use with moderate CYP3A and/or P-gp inhibitors.",
+      "severity": "Adjust or monitor"
+    },
+    {
+      "drug_or_class": "Dexamethasone (systemic); hydrocortisone, cortisone",
+      "effect": "Dexamethasone may lower lenacapavir; lenacapavir raises hydrocortisone and cortisone levels (Sunlenca label).",
+      "action": "Consider an alternative to dexamethasone; start hydrocortisone or cortisone at the lowest dose and monitor for Cushing syndrome and adrenal suppression.",
+      "severity": "Adjust or monitor"
+    },
+    {
+      "drug_or_class": "Simvastatin, lovastatin",
+      "effect": "Higher statin levels (Sunlenca label).",
+      "action": "Start at the lowest dose and titrate carefully. Atorvastatin, rosuvastatin and pitavastatin had no clinically significant interaction (Yeztugo label).",
+      "severity": "Adjust or monitor"
+    }
+  ],
+  "contraindications": [
+    "Unknown or positive HIV-1 status, when used for PrEP (Yeztugo label)",
+    "Strong CYP3A inducers, when used for HIV-1 treatment (Sunlenca label)"
+  ],
+  "monitoring": [
+    "PrEP: HIV-1 test before starting and before every injection; negative antigen/antibody tests confirmed with an RNA assay (Yeztugo label)",
+    "Injection-site nodules (about 63–64% in the PrEP trials, median duration about 10 to 12 months)",
+    "Drug interactions for 9 months or more after the last injection (long tail)"
+  ],
+  "pk": {
+    "bioavailability": "",
+    "onset": "",
+    "peak": "",
+    "half_life": "10 to 12 days (oral); 8 to 12 weeks (subcutaneous)",
+    "half_life_eskd": "Not studied in CrCl below 15 mL/min or on dialysis",
+    "vd": "",
+    "protein_binding": "More than 98.5%",
+    "metabolism": "CYP3A, P-gp and UGT1A1 substrate; moderate CYP3A inhibitor; P-gp and BCRP inhibitor",
+    "active_metabolites": "",
+    "excretion": "Feces 76% (33% unchanged); urine under 1%"
+  },
+  "sources": [
+    {
+      "id": "LABEL",
+      "citation": "Gilead Sciences, Inc. (2026). Sunlenca (lenacapavir) tablets and injection [Prescribing information; US FDA-approved label, NDA215973/NDA215974, set ID e5652804-29c4-40d7-aeb2-0142ed2a7b5b, version effective November 10, 2026]. DailyMed, U.S. National Library of Medicine.",
+      "url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=e5652804-29c4-40d7-aeb2-0142ed2a7b5b",
+      "set_id": "e5652804-29c4-40d7-aeb2-0142ed2a7b5b",
+      "effective_time": "20261110"
+    },
+    {
+      "id": "LABEL_PREP",
+      "citation": "Gilead Sciences, Inc. (2026). Yeztugo (lenacapavir) tablets and injection, for HIV-1 pre-exposure prophylaxis [Prescribing information; US FDA-approved label, revised August 2026].",
+      "url": "https://www.gilead.com/-/media/files/pdfs/medicines/hiv/yeztugo/yeztugo_pi"
+    },
+    {
+      "id": "PH_FDA",
+      "citation": "Food and Drug Administration Philippines. (2026). Lenacapavir (as sodium) 300 mg film-coated tablet, DR-XY49828, and 464 mg/1.5 mL solution for injection, DR-XY49829 [Certificates of product registration, Monitored Release, issued October 26, 2026, valid until October 26, 2031]. FDA Verification Portal.",
+      "url": "https://verification.fda.gov.ph/"
+    }
+  ],
+  "source_map": {
+    "default": [
+      "LABEL",
+      "LABEL_PREP"
+    ],
+    "use_note": [
+      "PH_FDA",
+      "LABEL",
+      "LABEL_PREP"
+    ]
+  },
+  "draft_notes": [
+    "The tacrolimus/ciclosporin/sirolimus/everolimus row is an inference from the labels' CYP3A/P-gp statements; neither label names these drugs.",
+    "PH-approved indication not verified: the portal record has no indication field and no brand name."
+  ],
+  "revision_log": [
+    {
+      "date": "2026-12-17",
+      "change": "Lenacapavir PH registration note, Yeztugo PrEP and Sunlenca dosing, kidney bands (no adjustment CrCl >=15; <15/HD/PD not studied) and 8 interaction rows (transplant immunosuppressant row marked as inference from the label) approved for publication.",
+      "approved_by": "W. G. M. Rivero, MD (\"approve and publish\", Dec 17 2026)"
+    }
+  ]
+}

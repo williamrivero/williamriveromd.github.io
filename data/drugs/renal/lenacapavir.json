@@ -1,0 +1,136 @@
+{
+  "schema_version": 1,
+  "slug": "lenacapavir",
+  "name": "Lenacapavir",
+  "review_status": "approved",
+  "reviewed_by": "William Gregory M. Rivero, MD, FPCP, DPSN",
+  "reviewed_date": "2026-12-17",
+  "drafted_by": "AI-assisted draft (Claude) for review by Dr. W. Rivero",
+  "drafted_date": "2026-12-17",
+  "summary": "Lenacapavir is cleared mainly in the feces (under 1% in urine) and is more than 98.5% protein bound. The US labels (Sunlenca, Yeztugo) recommend no dose change for kidney impairment down to a creatinine clearance (CrCl) of 15 mL/min; it has not been studied below that or on dialysis. The kidney concern is interactions: as a moderate CYP3A and P-gp inhibitor with a months-long tail, it can raise tacrolimus, ciclosporin and sirolimus levels in transplant recipients (inference from the labels).",
+  "chip": "No kidney dose adjustment (CrCl ≥15)",
+  "kidney_function_basis": "Labels use creatinine clearance (CrCl).",
+  "bands": [
+    {
+      "range": "eGFR ≥60",
+      "recommendation": "No dose adjustment for mild, moderate or severe kidney impairment (CrCl 15 mL/min or more) (labels).",
+      "short": "No adjustment",
+      "level": "none"
+    },
+    {
+      "range": "eGFR 30–59",
+      "recommendation": "No dose adjustment for mild, moderate or severe kidney impairment (CrCl 15 mL/min or more) (labels).",
+      "short": "No adjustment",
+      "level": "none"
+    },
+    {
+      "range": "eGFR 15–29",
+      "recommendation": "No dose adjustment for mild, moderate or severe kidney impairment (CrCl 15 mL/min or more) (labels).",
+      "short": "No adjustment (CrCl ≥15)",
+      "level": "none"
+    },
+    {
+      "range": "eGFR <15 (not on dialysis)",
+      "recommendation": "Not studied in CrCl below 15 mL/min (labels). No dose is given.",
+      "short": "Not studied (CrCl <15)",
+      "level": "nodata"
+    }
+  ],
+  "hd": {
+    "text": "Not studied on dialysis (labels). Removal by hemodialysis is unlikely because more than 98.5% is protein bound (inference from the label's pharmacokinetics).",
+    "short": "Not studied on dialysis",
+    "level": "nodata"
+  },
+  "pd": {
+    "text": "Not studied on dialysis (labels). Removal by peritoneal dialysis is unlikely (more than 98.5% protein bound; inference).",
+    "short": "Not studied on dialysis",
+    "level": "nodata"
+  },
+  "crrt": {
+    "text": "No data in the labels.",
+    "short": "No data in label",
+    "level": "nodata"
+  },
+  "dialyzable": "Unlikely: more than 98.5% protein bound (inference from the labels).",
+  "monitoring": "Kidney transplant: tacrolimus, ciclosporin, sirolimus or everolimus trough levels when lenacapavir starts and for up to 9 months after the last injection (inference from the labels' CYP3A/P-gp statements). HIV-1 test before every PrEP injection.",
+  "pediatric": {
+    "approved_ages": "PrEP: adolescents weighing at least 35 kg (Yeztugo label). Treatment: adults only (Sunlenca label).",
+    "usual_dose": "PrEP in adolescents 35 kg or more: same as adults (Yeztugo label).",
+    "max_dose": "As adults.",
+    "renal": [
+      {
+        "range": "eGFR ≥60",
+        "recommendation": "Not studied in children with kidney impairment.",
+        "short": "Not studied in children",
+        "level": "nodata"
+      },
+      {
+        "range": "eGFR 30–59",
+        "recommendation": "Not studied in children with kidney impairment.",
+        "short": "Not studied in children",
+        "level": "nodata"
+      },
+      {
+        "range": "eGFR 15–29",
+        "recommendation": "Not studied in children with kidney impairment.",
+        "short": "Not studied in children",
+        "level": "nodata"
+      },
+      {
+        "range": "eGFR <15 (not on dialysis)",
+        "recommendation": "Not studied in children with kidney impairment.",
+        "short": "Not studied in children",
+        "level": "nodata"
+      }
+    ],
+    "hd": {
+      "text": "Not studied in children.",
+      "short": "Not studied in children",
+      "level": "nodata"
+    },
+    "pd": {
+      "text": "Not studied in children.",
+      "short": "Not studied in children",
+      "level": "nodata"
+    },
+    "crrt": {
+      "text": "Not studied in children.",
+      "short": "Not studied in children",
+      "level": "nodata"
+    },
+    "neonates": "Neonates: not established.",
+    "sources": [
+      {
+        "id": "LABEL_PREP",
+        "citation": "Gilead Sciences, Inc. (2026). Yeztugo (lenacapavir) tablets and injection, for HIV-1 pre-exposure prophylaxis [Prescribing information; US FDA-approved label, revised August 2026].",
+        "url": "https://www.gilead.com/-/media/files/pdfs/medicines/hiv/yeztugo/yeztugo_pi"
+      }
+    ]
+  },
+  "sources": [
+    {
+      "id": "LABEL",
+      "citation": "Gilead Sciences, Inc. (2026). Sunlenca (lenacapavir) tablets and injection [Prescribing information; US FDA-approved label, NDA215973/NDA215974, set ID e5652804-29c4-40d7-aeb2-0142ed2a7b5b, version effective November 10, 2026]. DailyMed, U.S. National Library of Medicine.",
+      "url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=e5652804-29c4-40d7-aeb2-0142ed2a7b5b",
+      "set_id": "e5652804-29c4-40d7-aeb2-0142ed2a7b5b",
+      "effective_time": "20261110"
+    },
+    {
+      "id": "LABEL_PREP",
+      "citation": "Gilead Sciences, Inc. (2026). Yeztugo (lenacapavir) tablets and injection, for HIV-1 pre-exposure prophylaxis [Prescribing information; US FDA-approved label, revised August 2026].",
+      "url": "https://www.gilead.com/-/media/files/pdfs/medicines/hiv/yeztugo/yeztugo_pi"
+    }
+  ],
+  "revision_log": [
+    {
+      "date": "2026-12-17",
+      "change": "Lenacapavir PH registration note, Yeztugo PrEP and Sunlenca dosing, kidney bands (no adjustment CrCl >=15; <15/HD/PD not studied) and 8 interaction rows (transplant immunosuppressant row marked as inference from the label) approved for publication.",
+      "approved_by": "W. G. M. Rivero, MD (\"approve and publish\", Dec 17 2026)"
+    }
+  ],
+  "strip_review": {
+    "source": "renal-short/lenacapavir.json",
+    "reviewed_by": "William Gregory M. Rivero, MD, FPCP, DPSN",
+    "reviewed_date": "2026-12-17"
+  }
+}
