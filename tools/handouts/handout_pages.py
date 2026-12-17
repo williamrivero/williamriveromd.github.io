@@ -349,7 +349,7 @@ def page(it, rows, cat_label, langs_name, months, bw, finish, bk_name, pdflib) -
                '<script>document.currentScript.previousElementSibling.addEventListener("click",function(e){var a=e.target.closest("a");'
                'if(a)try{localStorage.setItem("rcm-ho-lang",a.getAttribute("data-ho-lang"));}catch(_){}});</script>')
     hero = f"""<section class="hp-hero"><div class="hp-in"><div class="hp-copy">
-<nav class="hp-crumb" aria-label="Breadcrumb"><a href="/downloads/">Handouts &amp; Booklets</a><span aria-hidden="true">›</span><a href="/downloads/?cat={cat}#browse">{esc(cat_label[cat])}</a></nav>
+<nav class="hp-crumb" aria-label="Breadcrumb"><a href="/downloads/">Handouts &amp; Booklets</a><span aria-hidden="true">›</span><a href="{coll_href(cat)}">{esc(cat_label[cat])}</a></nav>
 <p class="hp-tag">{L["tag"] if tl_page else f"Free {kind} · {esc(cat_label[cat])}"}</p>
 {lsw}<h1{' lang="tl"' if tl_page else ""}>{esc(it["title"])}</h1>
 <p class="hp-lead"{' lang="tl"' if tl_page else ""}>{esc(cap)}</p>
@@ -425,6 +425,246 @@ def page(it, rows, cat_label, langs_name, months, bw, finish, bk_name, pdflib) -
     return finish(bw.shell(rel, head, CSS, body, tail), rel, hero=False)
 
 
+# ---------------------------------------------------------------- collection pages (Dec 17 2026)
+# William: "the share link for the kids comics section". A /downloads/ link with ?cat= or a #hash shows the generic
+# Handouts & Booklets preview in WhatsApp/Viber/Facebook, so the comics get a page of their own, /handouts/comics, with
+# its own preview card (the four covers) and caption. The Share button on the comics heading of /downloads/ and on the
+# collection page send this address. Add a category here to give it the same treatment.
+COLLECTIONS = {
+    "comics": dict(
+        name="comics",
+        title="Bato and Friends: Kidney Comics for Kids and Families",
+        tag="Free comics · For kids and families",
+        share=("Free illustrated kidney comics to read and print with children: nephrotic syndrome, floodwater and "
+               "leptospirosis, urine infections, and a classmate on dialysis."),
+        lead=("Four illustrated stories with Bato, a kidney friend, to read together with a child. Each one ends with a "
+              "checklist for the child and a page for grown-ups, and prints on A4 or as a folded booklet."),
+        order=["rcm-comic-the-leaky-net", "rcm-comic-after-the-baha", "rcm-comic-the-hidden-fever",
+               "rcm-comic-bato-goes-to-dialysis"],
+        og_tag="FREE COMICS · FOR KIDS AND FAMILIES",
+        og_title="Bato and Friends",
+        og_sub="Kidney comics to read with children",
+        alt="Covers of the four free Bato and Friends kidney comics",
+        tips=[("Read it together", "Sit beside the child and read the pictures as well as the words. Stop and ask what they think Bato is feeling."),
+              ("Do the checklist", "Each comic ends with a checklist the child can tick. Praise every tick; it turns the story into habits."),
+              ("Grown-ups&rsquo; page", "The last page is for parents and carers: the warning signs, the medicines and when to call the care team."),
+              ("Print it as a booklet", "Use <b>Print booklet</b> on a comic&rsquo;s page to make a folded A5 booklet a child can hold and keep.")],
+    ),
+}
+
+
+def coll_href(cat: str) -> str:
+    return f"/handouts/{COLLECTIONS[cat]['name']}" if cat in COLLECTIONS else f"/downloads/?cat={cat}#browse"
+
+
+def coll_rows(cat, rows):
+    c = COLLECTIONS[cat]
+    pub = [r for r in rows if r["published"] and r["category"] == cat and not r.get("tl_of")]
+    rank = {s: i for i, s in enumerate(c.get("order", []))}
+    return sorted(pub, key=lambda r: (rank.get(r["slug"], 99), r["title"].lower()))
+
+
+def coll_og(cat, items) -> bytes:
+    """1200 x 630: the house navy panel, collection title on the left, the covers fanned on the right."""
+    from PIL import Image, ImageDraw, ImageFont
+    c = COLLECTIONS[cat]
+    im = Image.new("RGB", (1200, 630), "#0b2236")
+    d = ImageDraw.Draw(im)
+    for x in range(1200):
+        t = x / 1200
+        d.line((x, 0, x, 630), fill=(int(11 - 4 * t), int(34 + 16 * t), int(54 - 2 * t)))
+    fonts = ROOT / "downloads" / "_fonts"
+    f = lambda n, s: ImageFont.truetype(str(fonts / n), s)  # noqa: E731
+    logo = Image.open(ROOT / "brand/logo-horizontal-dark.png").convert("RGBA")
+    logo.thumbnail((210, 80), Image.Resampling.LANCZOS)
+    im.paste(logo, (60, 40), logo)
+    d.text((62, 150), c["og_tag"], font=f("Inter-SemiBold.ttf", 21), fill="#a4d3ce")
+    tf = f("Inter-ExtraBold.ttf", 64)
+    d.text((58, 190), c["og_title"], font=tf, fill="#f3f7f7")
+    y = 278
+    for ln in _wrap(d, c["og_sub"], f("Inter-ExtraBold.ttf", 40), 520):
+        d.text((60, y), ln, font=f("Inter-ExtraBold.ttf", 40), fill="#f3f7f7")
+        y += 48
+    n = len(items)
+    d.text((62, max(y + 30, 430)), f"{n} illustrated stories · free to print", font=f("Inter-SemiBold.ttf", 26), fill="#eacd8e")
+    d.text((62, 560), "renalcarematters.com" + coll_href(cat), font=f("Inter-SemiBold.ttf", 22), fill="#aac7d0")
+    # covers in a 2 x 2 grid (every title readable), each tilted a little, alternately
+    covers = []
+    for it in items[:4]:
+        pf = P1_DIR / f"{it['slug']}-p1.webp"
+        pg = Image.open(pf if pf.exists() else it["thumb_file"]).convert("RGB")
+        pg.thumbnail((196, 278), Image.Resampling.LANCZOS)
+        covers.append(pg)
+    if covers:
+        cw, ch, gap = covers[0].width + 8, covers[0].height + 8, 22
+        cols = 2 if len(covers) > 1 else 1
+        rws = (len(covers) + 1) // 2
+        gx0 = 1200 - 46 - cols * cw - (cols - 1) * gap
+        gy0 = (630 - rws * ch - (rws - 1) * gap) // 2
+        for i, pg in enumerate(covers):
+            card = Image.new("RGBA", (cw, ch), (255, 255, 255, 255))
+            card.paste(pg, (4, 4))
+            sh = Image.new("RGBA", card.size, (3, 10, 18, 150))
+            ang = (-2.5, 2, 2.5, -2)[i]
+            card, sh = card.rotate(ang, expand=True, resample=Image.BICUBIC), sh.rotate(ang, expand=True, resample=Image.BICUBIC)
+            cx = gx0 + (i % 2) * (cw + gap) - (card.width - cw) // 2
+            cy = gy0 + (i // 2) * (ch + gap) - (card.height - ch) // 2
+            im.paste(sh, (cx + 10, cy + 12), sh)
+            im.paste(card, (cx, cy), card)
+    buf = io.BytesIO()
+    im.save(buf, "JPEG", quality=84, optimize=True, progressive=True)
+    return buf.getvalue()
+
+
+COLL_CSS = r"""<style id="hc-css">
+.hc-fan{display:grid;grid-template-columns:1fr 1fr;gap:14px;justify-self:center;width:100%;max-width:330px;margin:0;}
+.hc-fan a{display:block;border-radius:5px;overflow:hidden;background:#fff;box-shadow:0 12px 26px rgba(60,40,0,.22),0 2px 6px rgba(0,0,0,.12);transition:transform .2s;}
+.hc-fan a img{display:block;width:100%;height:auto;}
+.hc-fan a:nth-child(1){transform:rotate(-2deg);} .hc-fan a:nth-child(2){transform:rotate(1.5deg);}
+.hc-fan a:nth-child(3){transform:rotate(2deg);} .hc-fan a:nth-child(4){transform:rotate(-1.5deg);}
+.hc-fan a:hover{transform:rotate(0) translateY(-4px);}
+.hc-fan a:focus-visible{outline:3px solid #b8860b;outline-offset:2px;}
+.hc-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:16px;}
+.hc-card{display:flex;flex-direction:column;background:var(--card);border:1px solid var(--border);border-radius:14px;overflow:hidden;}
+.hc-card>a.c{display:block;background:#fff;border-bottom:1px solid var(--border);}
+.hc-card>a.c img{display:block;width:100%;height:auto;aspect-ratio:560/793;object-fit:cover;}
+.hc-b{display:flex;flex-direction:column;gap:8px;padding:14px 16px 16px;flex:1;}
+.hc-b h3{margin:0;font:800 17px/1.3 Inter,system-ui,sans-serif;}
+.hc-b h3 a{color:var(--text);text-decoration:none;} .hc-b h3 a:hover{text-decoration:underline;}
+.hc-age{margin:0;font:700 12.5px/1.3 Inter,system-ui,sans-serif;color:#6b4a00;} html[data-theme~="dark"] .hc-age{color:#f3d27a;}
+.hc-b p.d{margin:0;color:var(--text-mid);font-size:15px;line-height:1.55;}
+.hc-acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:auto;padding-top:6px;}
+.hc-acts a,.hc-acts button{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:0 14px;border-radius:999px;font:700 14px/1 Inter,system-ui,sans-serif;text-decoration:none;cursor:pointer;border:2px solid #92710a;color:#5c3f00;background:transparent;}
+.hc-acts a.m{background:#6b4a00;border-color:#6b4a00;color:#fff;}
+.hc-acts svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;}
+.hc-acts button{border-color:#1A6B72;color:#0e4a50;padding:0 12px;margin-left:auto;}
+.hc-acts{flex-wrap:nowrap;} .hc-acts a,.hc-acts button{padding:0 12px;}
+html[data-theme~="dark"] .hc-acts a{border-color:#e0a43a;color:#f3d27a;} html[data-theme~="dark"] .hc-acts a.m{background:#f3d27a;border-color:#f3d27a;color:#1f1a12;}
+html[data-theme~="dark"] .hc-acts button{border-color:#7fd6c4;color:#7fd6c4;}
+.hc-acts a:focus-visible,.hc-acts button:focus-visible{outline:3px solid #b8860b;outline-offset:2px;}
+.hc-tips{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px;}
+.hc-tips div{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:14px 16px;}
+.hc-tips h3{margin:0 0 6px;font:800 16px/1.3 Inter,system-ui,sans-serif;color:var(--text);}
+.hc-tips p{margin:0;color:var(--text-mid);font-size:15px;line-height:1.55;}
+@media (max-width:820px){.hc-fan{max-width:300px;}}
+@media (max-width:600px){.hc-grid{grid-template-columns:1fr 1fr;gap:10px;}.hc-b{padding:10px 10px 12px;gap:6px;}.hc-b h3{font-size:15px;}
+.hc-b p.d{font-size:14px;}.hc-acts{flex-wrap:wrap;gap:6px;}.hc-acts a,.hc-acts button{flex:1 1 auto;justify-content:center;padding:0 8px;margin-left:0;}}
+</style>"""
+
+
+def coll_page(cat, rows, cat_label, bw, finish) -> str:
+    c = COLLECTIONS[cat]
+    site = "https://renalcarematters.com"
+    href = coll_href(cat)
+    url = site + href
+    items = coll_rows(cat, rows)
+    og = f"{site}/images/og/handouts/collection-{c['name']}.jpg"
+    data = f'data-share-url="{esc(url)}" data-share-title="{esc(c["title"])}" data-share-text="{esc(c["share"])}"'
+    pages = sorted({r["pages"] for r in items if r["pages"]})
+    pg_txt = (f"{pages[0]}" if len(pages) == 1 else f"{pages[0]}&ndash;{pages[-1]}") + " pages each" if pages else ""
+    meta = [f"<li>{len(items)} comics</li>"] + ([f"<li>{pg_txt}</li>"] if pg_txt else []) + ["<li>PDF · A4</li>", "<li>Free to print</li>"]
+    fan = "".join(f'<a href="{path(r["slug"])}" aria-label="Open {esc(r["title"])}"><img src="{esc(p1_info(r)[0])}" width="{p1_info(r)[1][0]}" '
+                  f'height="{p1_info(r)[1][1]}" alt="Cover of {esc(r["title"])}"{" fetchpriority=\"high\"" if i == 0 else ""}></a>'
+                  for i, r in enumerate(items[:4]))
+    hero = f"""<section class="hp-hero"><div class="hp-in"><div class="hp-copy">
+<nav class="hp-crumb" aria-label="Breadcrumb"><a href="/downloads/">Handouts &amp; Booklets</a><span aria-hidden="true">›</span><span>{esc(cat_label[cat])}</span></nav>
+<p class="hp-tag">{c["tag"]}</p>
+<h1>{esc(c["title"])}</h1>
+<p class="hp-lead">{esc(c["lead"])}</p>
+<ul class="hp-meta" aria-label="Details">{"".join(meta)}</ul>
+<div class="hp-btns"><a class="hp-btn main" href="#comics">{ICON["eye"]}See the comics</a><button type="button" class="hp-btn sh hs-native" {data}>{ICON["share"]}Share these comics</button></div>
+<p class="hp-links"><a href="/downloads/?cat={cat}#browse">See them with all the handouts</a></p>
+</div>
+<div class="hc-fan" role="group" aria-label="Covers">{fan}</div>
+</div></section>"""
+
+    def ccard(r):
+        age = re.match(r"For (children[^.]*)\.", r["desc"])
+        rest = r["desc"][age.end():].strip() if age else r["desc"]
+        img, (w, h) = p1_info(r)
+        d = f'data-share-url="{esc(site + path(r["slug"]))}" data-share-title="{esc(r["title"])}" data-share-text="{esc(caption(r))}"'
+        return (f'<article class="hc-card"><a class="c" href="{path(r["slug"])}" tabindex="-1" aria-hidden="true"><img src="{esc(img)}" width="{w}" height="{h}" alt="" loading="lazy" decoding="async"></a>'
+                f'<div class="hc-b"><h3><a href="{path(r["slug"])}">{esc(r["title"])}</a></h3>'
+                + (f'<p class="hc-age">{esc(age.group(1)[0].upper() + age.group(1)[1:])}</p>' if age else "")
+                + f'<p class="d">{esc((lambda t: t[:1].upper() + t[1:])(re.sub(r"^[^:]{3,60}: ", "", caption(r))) if caption(r).lower().startswith(r["title"].split(":")[0].lower()) else caption(r))}</p>'
+                f'<div class="hc-acts"><a class="m" href="{path(r["slug"])}">Open</a>'
+                + (f'<a href="{esc(r["pdf"])}" download type="application/pdf">{ICON["dl"]}PDF</a>' if r["pdf"] else "")
+                + f'<button type="button" {d} aria-label="Share {esc(r["title"])}">{ICON["share"]}Share</button></div></div></article>')
+
+    grid = (f'<section class="hp-sec" id="comics" aria-labelledby="cm-h" style="max-width:1180px"><h2 id="cm-h">The comics</h2>'
+            f'<p>Tap a cover to open the comic&rsquo;s page, where you can download it, print it as a booklet or share it on its own.</p>'
+            f'<div class="hc-grid">{"".join(ccard(r) for r in items)}</div></section>')
+    tips = ('<section class="hp-sec" aria-labelledby="tp-h"><h2 id="tp-h">How to use them</h2><div class="hc-tips">'
+            + "".join(f"<div><h3>{h}</h3><p>{t}</p></div>" for h, t in c["tips"]) + "</div></section>")
+    send = f"""<section class="hp-sec" id="send" aria-labelledby="send-h"><h2 id="send-h">Send them to a family</h2>
+<p>Share this page and the family sees all {len(items)} comics, then picks the one that fits their child.</p>
+<div class="hp-send"><div>
+<p class="hp-msgl">What they will receive</p>
+<p class="hp-msg"><b>{esc(c["title"])}</b>{esc(c["share"])}<span>{esc(url.replace("https://", ""))}</span></p>
+<div class="hs-row" data-hs-row {data}></div>
+<p class="hp-tip">On a phone, <b>Share these comics</b> opens your phone&rsquo;s share menu (WhatsApp, Viber, Messenger, SMS and the rest). <b>Copy message</b> copies the title, the line above and the link, ready to paste.</p>
+</div>
+<div class="hp-qr"><div class="q" data-hs-qr="{esc(url)}" role="img" aria-label="QR code for this page"></div><p>In clinic: let them scan this with the phone camera.</p></div>
+</div></section>"""
+    note = """<section class="hp-sec"><p class="hp-note"><b>Education, not personal medical advice.</b> The comics explain what is happening in the body in a way a child can follow. Your child&rsquo;s own treatment plan comes from their care team. Free to print and share unchanged, with the credit &ldquo;&copy; renalcarematters.com&rdquo; (CC BY-NC-ND 4.0).</p></section>"""
+    body = hero + '\n<main class="hp-main">\n' + "\n".join([grid, tips, send, note]) + "\n</main>"
+    jsonld = json.dumps({"@context": "https://schema.org", "@type": "CollectionPage", "name": c["title"], "url": url,
+                         "description": c["share"], "inLanguage": "en",
+                         "isPartOf": {"@type": "CollectionPage", "name": "Handouts & Booklets", "url": site + "/downloads/"},
+                         "breadcrumb": {"@type": "BreadcrumbList", "itemListElement": [
+                             {"@type": "ListItem", "position": 1, "name": "Handouts & Booklets", "item": site + "/downloads/"},
+                             {"@type": "ListItem", "position": 2, "name": cat_label[cat], "item": url}]},
+                         "mainEntity": {"@type": "ItemList", "numberOfItems": len(items), "itemListElement": [
+                             {"@type": "ListItem", "position": i + 1, "name": r["title"], "url": site + path(r["slug"])}
+                             for i, r in enumerate(items)]}},
+                        ensure_ascii=False).replace("</", "<\\/")
+    head = f"""<title>{esc(c["title"])} · Renal Care Matters</title>
+<meta name="description" content="{esc(c["share"])}">
+<link rel="canonical" href="{url}">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Renal Care Matters">
+<meta property="og:title" content="{esc(c["title"])}">
+<meta property="og:description" content="{esc(c["share"])}">
+<meta property="og:url" content="{url}">
+<meta property="og:image" content="{og}">
+<meta property="og:image:type" content="image/jpeg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="{esc(c["alt"])}">
+<meta property="og:locale" content="en_PH">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="{esc(c["title"])}">
+<meta name="twitter:description" content="{esc(c["share"])}">
+<meta name="twitter:image" content="{og}">
+<script type="application/ld+json">{jsonld}</script>"""
+    tail = f'<script defer src="{QR_JS}"></script>\n<script defer src="/assets/{share_js()}"></script>'
+    rel = f"handouts/{c['name']}.html"
+    return finish(bw.shell(rel, head, CSS + COLL_CSS, body, tail), rel, hero=False)
+
+
+def coll_build(rows, cat_label, bw, finish, check):
+    """Pages + preview cards for COLLECTIONS. Returns ({path: bytes}, [stale image paths])."""
+    out, todo = {}, []
+    stamps = _stamps()
+    for cat, c in COLLECTIONS.items():
+        items = coll_rows(cat, rows)
+        if not items:
+            continue
+        out[OUT / f"{c['name']}.html"] = coll_page(cat, rows, cat_label, bw, finish).encode("utf-8")
+        ogf = OG_DIR / f"collection-{c['name']}.jpg"
+        key = "c2:" + ":".join(f"{r['slug']}={stamps.get(r['slug'], '')}" for r in items) + ":" + c["og_title"] + c["og_sub"]
+        if ogf.exists() and stamps.get("collection-" + c["name"]) == key:
+            continue
+        todo.append(ogf)
+        if check:
+            continue
+        OG_DIR.mkdir(parents=True, exist_ok=True)
+        ogf.write_bytes(coll_og(cat, items))
+        stamps["collection-" + c["name"]] = key
+        STAMP.write_text(json.dumps(dict(sorted(stamps.items())), indent=1) + "\n", encoding="utf-8")
+    return out, todo
+
+
 def build(rows, cat_label, langs_name, months, bw, finish, bk_name, pdflib, check: bool):
     """Returns ({path: bytes}, [stale image paths], [old pages to delete])."""
     pub = [r for r in rows if r["published"]]
@@ -432,6 +672,9 @@ def build(rows, cat_label, langs_name, months, bw, finish, bk_name, pdflib, chec
     out = {SHARE_SRC.parent / share_js(): SHARE_SRC.read_bytes()}
     for it in pub:
         out[OUT / f"{name(it['slug'])}.html"] = page(it, rows, cat_label, langs_name, months, bw, finish, bk_name, pdflib).encode("utf-8")
+    coll, coll_imgs = coll_build(rows, cat_label, bw, finish, check)
+    out.update(coll)
+    imgs += coll_imgs
     old = [p for p in OUT.glob("*.html") if p not in out] if OUT.exists() else []
     old += [p for p in SHARE_SRC.parent.glob("handout-share.*.js") if p.name != share_js()]
     return out, imgs, old

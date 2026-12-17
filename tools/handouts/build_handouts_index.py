@@ -480,6 +480,14 @@ html[data-theme~="dark"] .ho-feat{background:linear-gradient(135deg,rgba(146,113
 .ho-cat h2:before{content:"";width:5px;height:22px;border-radius:3px;background:#c9a227;}
 html[data-theme~="dark"] .ho-cat h2{color:#fff;}
 .ho-cat .ho-cd{margin:0 0 12px;color:var(--muted);font-size:15px;}
+.ho-cath{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;margin:0 0 4px;}.ho-cath h2{margin:0;}
+.ho-catl{font:700 14px/1.3 Inter,system-ui,sans-serif;color:#1A6B72;display:inline-flex;align-items:center;min-height:44px;}
+html[data-theme~="dark"] .ho-catl{color:#7fd6c4;}
+.ho-catsh{display:inline-flex;align-items:center;gap:7px;min-height:44px;padding:0 16px;border-radius:999px;border:0;background:#1A6B72;color:#fff;font:700 14px/1 Inter,system-ui,sans-serif;cursor:pointer;margin-left:auto;}
+.ho-catsh svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;}
+.ho-catsh:hover{background:#0e4a50;}.ho-catsh:focus-visible,.ho-catl:focus-visible{outline:3px solid #b8860b;outline-offset:2px;}
+html[data-theme~="dark"] .ho-catsh{background:#0e4a50;color:#e6fffb;box-shadow:inset 0 0 0 2px #7fd6c4;}
+@media (max-width:600px){.ho-catsh{margin-left:0;}}
 .ho-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:14px;align-items:stretch;grid-auto-rows:1fr;}
 .ho-card{position:relative;display:flex;flex-direction:column;background:var(--card);border:1px solid var(--border);border-radius:14px;overflow:hidden;box-shadow:0 1px 3px rgba(15,30,46,.05);transition:transform .15s,box-shadow .15s;}
 .ho-card:hover{transform:translateY(-2px);box-shadow:0 6px 18px rgba(15,30,46,.1);}
@@ -751,7 +759,14 @@ def landing(rows) -> str:
     groups = []
     for k, label, line in used_cats:
         rs = sorted((r for r in pub if r["category"] == k), key=lambda r: r["title"].lower())
-        groups.append(f'<section class="ho-cat" id="cat-{k}" aria-labelledby="cat-{k}-h"><h2 id="cat-{k}-h">{esc(label)}</h2>'
+        h2 = f'<h2 id="cat-{k}-h">{esc(label)}</h2>'
+        if k in hp.COLLECTIONS:   # Dec 17 2026 (William): one Share for the whole section, sending its own page
+            c = hp.COLLECTIONS[k]
+            h2 = (f'<div class="ho-cath">{h2}<a class="ho-catl" href="{hp.coll_href(k)}">Open the {esc(c["name"])} page</a>'
+                  f'<button type="button" class="ho-catsh" data-share-url="{SITE}{hp.coll_href(k)}" data-share-title="{esc(c["title"])}" '
+                  f'data-share-text="{esc(c["share"])}" aria-label="Share all {esc(label.lower())}" title="Share the {esc(c["name"])} page">'
+                  f'{ICON["share"]}<span>Share all</span></button></div>')
+        groups.append(f'<section class="ho-cat" id="cat-{k}" aria-labelledby="cat-{k}-h">{h2}'
                       f'<p class="ho-cd">{esc(line)}</p><div class="ho-grid">{"".join(card(r) for r in rs)}</div></section>')
     browse = (f'<section class="ho-sec" id="browse" aria-labelledby="browse-h"><h2 id="browse-h">Browse the handouts</h2>'
               f'<p class="ho-intro" id="ho-intro">Search, or pick a category.<span class="ho-more" id="ho-more"> Every card opens the handout&rsquo;s page with its <b>Download</b> button; the <b>Share</b> button on the cover sends that page, with its title and a short description, not the PDF file. <b>Prepare &amp; print</b> lets you fill it in, mark it up and add notes before printing, and <b>Print booklet</b> makes a fold-and-staple A5 booklet from A4 paper.</span> <button type="button" class="ho-moreb" aria-expanded="false" aria-controls="ho-more">What the card buttons do</button></p>'
@@ -841,6 +856,9 @@ def finish(page: str, rel: str, hero: bool) -> str:
     page = psn.patch_text(page, psn.script_tag())
     page, _ = pss.patch(page)
     from tools.brand.identity import version_identity_links
+    tg = '<link rel="stylesheet" href="/assets/title-gradient.css?v=3">\n<script defer src="/assets/title-gradient.js?v=3"></script>'
+    if "/assets/title-gradient.js?v=3" not in page:   # what tools/apply_title_gradients.py leaves (was builder drift)
+        page = page.replace("</head>", tg + "\n</head>", 1)
     return version_identity_links(page)
 
 
