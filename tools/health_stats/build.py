@@ -680,6 +680,47 @@ def build(d):
     ne_hi = ne_r_sorted[0]
     ne_dn_hi = sorted(nerows, key=lambda r: -r["dn_sh"])[0]
 
+    # ---- all new dialysis patients by region and age: DOH reply to FOI-REQ-2026-17248 (Dec 17 2026)
+    fo = d["doh_foi"]
+    assert fo["region_order"] == ner["hd_region_order"]
+    fo_years = sorted(fo["years"]); fo_part = fo["partial_year"]
+    fo_full = [y for y in fo_years if y != fo_part]; fl = fo_full[-1]
+    for y in fo_years:
+        tb = fo["years"][y]
+        for code in fo["region_order"] + ["Total"]:
+            assert sum(tb[code][:10]) == tb[code][10], (y, code)
+        assert all(sum(tb[c][j] for c in fo["region_order"]) == tb["Total"][j] for j in range(11)), y
+    fo_tot = fo["years"][fl]["Total"]
+    fo_nat_pm = round(1e6 * fo_tot[10] / ne_pop)
+    forows = []
+    for code, r in zip(fo["region_order"], wrows):
+        cur = fo["years"][fl][code]
+        forows.append(dict(r, code=code, by={y: fo["years"][y][code][10] for y in fo_years}, e=cur[10],
+                           e_pm=round(1e6 * cur[10] / r["pop"]), old_sh=round(100 * sum(cur[6:10]) / cur[10]),
+                           young_sh=round(100 * sum(cur[0:2]) / cur[10])))
+    fo_sorted = sorted(forows, key=lambda r: -r["e_pm"])
+    fo_barmm = forows[-1]
+    fo_chart = bars(
+        [dict(r, tag=("low" if r is fo_barmm else ("region" if r["e_pm"] >= fo_nat_pm * 1.2 else None))) for r in fo_sorted],
+        "e_pm", lambda v: f"{v:,}", lambda r: esc(short(r["name"])),
+        lambda r: f'{n(r["e"])} new patients · {r["old_sh"]}% aged 61 or older',
+        lambda r: f'{short(r["name"])}: {n(r["e"])} new dialysis patients (all types) in {fl}, {r["e_pm"]:,} per million people; {r["old_sh"]}% aged 61 or older, {r["young_sh"]}% aged 20 or younger',
+        f"New dialysis patients of all types per million people, by region, {fl}")
+    fo_old_nat = round(100 * sum(fo_tot[6:10]) / fo_tot[10]); fo_young_nat = round(100 * sum(fo_tot[0:2]) / fo_tot[10])
+    fo_table = table(
+        f"New dialysis patients (hemodialysis and peritoneal dialysis together) by region and year, DOH reply to FOI request FOI-REQ-2026-17248; {fo_part} is a partial year; {fl} rate against the 2024 census",
+        ["Region"] + fo_full + [f"{fo_part}, partial year", f"Per million, {fl}", f"Aged 61 or older, {fl}", f"Aged 20 or younger, {fl}"],
+        [[esc(r["name"])] + [n(r["by"][y]) for y in fo_full] + [n(r["by"][fo_part]), f'{r["e_pm"]:,}', f'{r["old_sh"]}%', f'{r["young_sh"]}%'] for r in forows]
+        + [["<b>Philippines</b>"] + [f'<b>{n(fo["years"][y]["Total"][10])}</b>' for y in fo_full]
+           + [f'<b>{n(fo["years"][fo_part]["Total"][10])}</b>', f'<b>{fo_nat_pm:,}</b>', f'<b>{fo_old_nat}%</b>', f'<b>{fo_young_nat}%</b>']])
+    fo_ncr = forows[0]
+    fo_ncr_sh = round(100 * fo_ncr["e"] / fo_tot[10])
+    fo_hi = fo_sorted[0]
+    fo_old_hi = sorted(forows, key=lambda r: -r["old_sh"])[0]
+    fo_cmp = [(y, fo["years"][y]["Total"][10], ner["age"][y]["total"] if y in ner["age"] else None) for y in fo_full]
+    fo_cmp_txt = "; ".join(f'{y}: {n(a)} here, {n(b)} in the age table' for y, a, b in fo_cmp if b is not None)
+    fo_cmp_max = max(abs(a - b) / b for y, a, b in fo_cmp[:-1] if b is not None)
+
     # ---- what kind of dialysis centers (Kidney Care Finder, Dec 7 2026) ----
     ct = d["center_types"]
     ct_rows = [{"name": "Hemodialysis centers", "v": ct["hd_total"], "s": f'{n(ct["philhealth_fdc"])} PhilHealth-accredited freestanding clinics + {ct["doh_only"]} more licensed by the DOH + {ct["doh2025_hospital"]} hospital units from the DOH 2025 licensed-hospitals list', "tag": "ph"},
@@ -848,9 +889,10 @@ def build(d):
         _rec("Hepatitis B status: hemodialysis", [ne["hbv"][y][1] for y in ne_years], "<b>Used</b> for the hepatitis B share"),
         _rec("Hepatitis C status: hemodialysis", [ne["hcv"][y][1] for y in ne_years], "<b>Used</b> for the hepatitis C share"),
         _rec("Primary renal disease and mode of dialysis", [ne["cause_mode_totals"][y] for y in ne_years], "Not used: lists no peritoneal dialysis, totals match no other table"),
+        _rec("Region and age, DOH reply to FOI request (December 2026)", [fo["years"][y]["Total"][10] for y in ne_years], '<b>Used</b> for all new dialysis patients by region (<a href="#new-dialysis-regions">see chart</a>); 2022 to 2024 within 0.1% of the age table; 2025 higher, unexplained by the DOH'),
     ]
     ne_rec = ('<details class="hs-table"><summary>How we handled disagreeing tables</summary><div class="hs-tw"><table>'
-              '<caption>Total new patients for the same year in each DOH table of this release, and which one this page uses</caption><thead><tr>'
+              '<caption>Total new patients for the same year in each DOH table (the March 2026 eFOI release, and the December 2026 reply to our FOI request in the last row), and which one this page uses</caption><thead><tr>'
               + "".join(f'<th scope="col">{h}</th>' for h in ["DOH table"] + ne_years + ["On this page"]) + '</tr></thead><tbody>'
               + "".join("<tr>" + "".join(f"<td>{c}</td>" for c in r) + "</tr>" for r in ne_rec_rows) + '</tbody></table></div>'
               '<p class="hs-note">Our rule: when tables disagree, use the table that answers the question directly and agrees with the most other tables, and show the others here. '
@@ -981,6 +1023,12 @@ def build(d):
         "ne_dn_nat": round(100 * ne_tot[0] / ne_tot[7]),
         "ne_vi_txt": ne_vi_txt, "ne_vi_22": n(ne_vi["by"]["2022"]), "ne_vi_23": n(ne_vi["by"]["2023"]),
         "ne_barmm_23": n(ne_barmm["by"]["2023"]), "ne_barmm_24": n(ne_barmm["by"]["2024"]),
+        "src_doh_foi": src_named(d, "doh_foi_2026_17248", "DOH reply to FOI request FOI-REQ-2026-17248, December 17, 2026"),
+        "fo_fl": fl, "fo_part": fo_part, "fo_first": fo_years[0], "fo_last_total": n(fo_tot[10]), "fo_part_total": n(fo["years"][fo_part]["Total"][10]),
+        "fo_nat_pm_s": f"{fo_nat_pm:,}", "fo_hi_pm": f'{fo_hi["e_pm"]:,}', "fo_hi_name": esc(short(fo_hi["name"])),
+        "fo_ncr_sh": fo_ncr_sh, "fo_old_nat": fo_old_nat, "fo_old_hi": fo_old_hi["old_sh"], "fo_old_hi_name": esc(short(fo_old_hi["name"])),
+        "fo_cmp_txt": fo_cmp_txt, "fo_cmp_max": f"{100 * fo_cmp_max:.1f}", "fo_barmm_e": n(fo_barmm["e"]),
+        "fo_ncr_24_gap": n(fo["years"]["2024"]["NCR"][10] - ner["hd_region"]["2024"]["NCR"][7]),
         "wf_total_s": n(wf_total), "wf_in_ph_s": n(wf_in_ph), "wf_adult": n(wf["totals"]["adult"]), "wf_peds": wf["totals"]["peds"],
         "barmm_pop": f'{barmm["pop"] / 1e6:,.1f} million', "neg_vi": n(neg["to_vi"]), "neg_vii": n(neg["to_vii"]),
         "peds_none_s": ", ".join(short(r["name"]) for r in peds_none),
@@ -1783,7 +1831,7 @@ TEMPLATE = r"""<!DOCTYPE html>
   <div class="hs-level" id="level-regions"><span class="hs-lnum" aria-hidden="true">3</span><div><p class="hs-lt">Philippine regions</p><p class="hs-ls">Compare dialysis registry entries, specialist availability and registered deaths across 17 regions.</p></div></div>
 
   <section class="hs-sec" id="new-hd-regions" aria-labelledby="h-newhd">
-    <h2 id="h-newhd">New hemodialysis patients by region</h2>
+    <h2 id="h-newhd">New dialysis patients by region</h2>
     <p class="sub">New hemodialysis patients entered in the DOH renal disease registry in {nly}, by region. These are registry entries, not every person on dialysis, and they depend on how fully each region's units report to the registry.</p>
     <div class="hs-kpis">
       <div class="hs-kpi"><b>{ne_reg_total}</b><span>new hemodialysis registry entries in the {nly} regional table, {ne_nat_pm} per million people</span></div>
@@ -1801,6 +1849,22 @@ TEMPLATE = r"""<!DOCTYPE html>
     <p class="hs-srcrow">{src_doh_reg} · {src_popcen}</p>
     <p class="hs-note"><b>These counts follow reporting, not only disease.</b> A region's count rises when more of its dialysis units enter their patients. Western Visayas went from {ne_vi_22} entries in 2022 to {ne_vi_23} in 2023, and BARMM from {ne_barmm_23} in 2023 to {ne_barmm_24} in 2024, changes far too large to be new disease. <b>Context:</b> under DOH Department Memorandum No. 2022-0326, the implementing guidelines of the Philippine Renal Disease Registry, the registry is an automated national system developed and maintained by the DOH Knowledge Management and Information Technology Service, and every dialysis facility is to register in it; DOH regional offices were still orienting dialysis units to the system in 2024 ({src_chd12}). Uneven start-up between regions would explain jumps like these, but the DOH tables do not confirm it for any region. The DOH tables do not say whether a patient is counted in the region where they live or where their dialysis unit is, so a region whose units also treat patients from neighboring regions may look higher for that reason. The tables list the older regions (no Negros Island Region), so the rates use the same 2024 census populations as the nephrologist chart, with Negros split back into Western and Central Visayas and Sulu counted in BARMM. The national rate in this chart uses the regional table's total ({ne_reg_total}), which differs from the age table above.</p>
     <p class="hs-note">{ne_vi_txt}</p>
+    <div class="hs-card" id="new-dialysis-regions" style="margin-top:16px">
+      <h3>All new dialysis patients by region, {fo_first} to {fo_part}</h3>
+      <p class="cap">A second DOH table, sent in reply to a Freedom of Information request from this site, counts every new dialysis patient (hemodialysis and peritoneal dialysis together) by region and age group, into {fo_part}. It does not split hemodialysis from peritoneal dialysis or give causes, so the hemodialysis chart above stays the source for causes.</p>
+      <div class="hs-kpis">
+        <div class="hs-kpi"><b>{fo_last_total}</b><span>new dialysis patients of all types in {fo_fl}, {fo_nat_pm_s} per million people</span></div>
+        <div class="hs-kpi"><b>{fo_part_total}</b><span>new patients so far in {fo_part}, a partial year (the reply does not give the cut-off date)</span></div>
+        <div class="hs-kpi"><b>{fo_ncr_sh}%</b><span>of {fo_fl}'s new patients were in Metro Manila</span></div>
+        <div class="hs-kpi"><b>{fo_old_nat}%</b><span>were aged 61 or older in {fo_fl}; the highest share was {fo_old_hi}% in {fo_old_hi_name}</span></div>
+      </div>
+      <p class="cap"><b>Per million people, {fo_fl}</b> (the latest full year), against the 2024 census; the line under each region gives the count and the share aged 61 or older</p>
+      <ul class="hs-legend"><li><span class="hs-sw r"></span>At least 20% above the national {fo_nat_pm_s}</li><li><span class="hs-sw"></span>Other regions</li><li><span class="hs-sw o"></span>BARMM: uneven reporting</li></ul>
+      {fo_chart}
+      {fo_table}
+    </div>
+    <p class="hs-srcrow">{src_doh_foi} · {src_popcen}</p>
+    <p class="hs-note"><b>How this table fits with the others.</b> Its yearly totals are within {fo_cmp_max}% of the DOH age table used in <a href="#new-entries">New patients on the registry</a> for {fo_first} to 2024 and a little higher for {fo_fl} ({fo_cmp_txt}), a difference the reply does not explain: it does not say when the data were drawn, and a later extraction would add late entries. It counts peritoneal dialysis too, so a region can show more patients here than in the hemodialysis chart above (Metro Manila, for example, has {fo_ncr_24_gap} more in 2024), but the table does not say which patients were on peritoneal dialysis. The same cautions apply: patients are counted by year of entry, the reply does not say whether a patient is counted where they live or where they are treated, the regions are the older ones (no Negros Island Region), and BARMM's {fo_barmm_e} entries in {fo_fl} reflect reporting as much as disease. The reply gives regions only, not provinces, and only new patients, not everyone on dialysis. The page shows counts, never individual records; the full table, including small counts for some age groups, is in the <a href="/sources/doh/foi-req-2026-17248-new-dialysis-patients-2022-2026.pdf">DOH reply</a>.</p>
   </section>
 
   <section class="hs-sec" id="nephrologists" aria-labelledby="h-neph">
@@ -2021,7 +2085,7 @@ def number_sections(page):
         "dialysis": "Dialysis numbers and trends",
         "deaths": "Kidney-related deaths",
         "children": "Kidney disease in children",
-        "new-hd-regions": "New hemodialysis entries",
+        "new-hd-regions": "New dialysis patients",
         "nephrologists": "Kidney specialists",
         "ages": "Age and specialist access",
         "regional-deaths": "Genitourinary deaths",

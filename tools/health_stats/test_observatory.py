@@ -129,7 +129,7 @@ def validate_explorer(page, engine, folder):
                 continue
             for name,(count,base) in rows.items():
                 metric={"entries":"hd","centers":"density"}.get(key,key)
-                assert round(layer["scale"]*count/base,0 if key=="entries" else 1)==model[layer["level"]][name][metric],(key,name)
+                assert round(layer["scale"]*count/base,0 if key in ("entries","all_entries") else 1)==model[layer["level"]][name][metric],(key,name)
     for mode in ("dark","dim","epaper","light"):
         page.evaluate("m=>localStorage.setItem('wgmr-theme-mode',m)",mode)
         page.reload()
@@ -153,8 +153,8 @@ def validate_charts(page):
     loc = page.locator
     assert loc("#about-data .hs-how").count() == 5
     assert loc(".ob-navgrid button").count() == 7
-    assert loc(".ob-chart").count() == 37
-    assert loc(".hs-table").count() == 22  # Provincial table is unwrapped.
+    assert loc(".ob-chart").count() == 38
+    assert loc(".hs-table").count() == 23  # Provincial table is unwrapped.
     assert not loc(".hs-card > .hs-src,.hs-card > .hs-srcrow").count()
     assert page.evaluate("""()=>Array.from(document.querySelectorAll('.ob-chart')).every(c=>{
         const [title,caption,figure,table,tools]=c.children;
@@ -179,7 +179,7 @@ def validate_charts(page):
     page.evaluate("""()=>document.querySelectorAll('.ob-chart-tools button:nth-child(2)').forEach(b=>{
         if(b.getAttribute('aria-expanded')==='false')b.click()
     })""")
-    assert loc(".ob-chart-table:visible").count()==37
+    assert loc(".ob-chart-table:visible").count()==38
     for width in WIDTHS:
         page.set_viewport_size(dict(width=width,height=950))
         assert page.evaluate("document.documentElement.scrollWidth<=innerWidth"),width
@@ -191,7 +191,7 @@ def validate_access(page, engine, folder):
     page.goto(URL + "?lang=fil&view=simple#explore-statistics")
     assert loc("#about-data + #explore-statistics").count() == 1
     assert loc(".ob-brief p[lang=fil]").count() == 17
-    assert loc(".ob-note p[lang=fil]").count() == 37
+    assert loc(".ob-note p[lang=fil]").count() == 38
     assert loc("#compare .ob-brief").is_visible()
     assert "18.5%" in loc("#compare .ob-brief p").inner_text()
     loc(".ob-start").click()
@@ -252,7 +252,7 @@ def validate_research(page, engine, folder):
     box = loc("#ob-explore .ob-export")
     box.locator("summary").click()
     box.locator("select").first.wait_for()
-    assert loc("#ob-research > label option").count() == 37
+    assert loc("#ob-research > label option").count() == 38
     def export(box, label, name):
         with page.expect_download(timeout=8000) as info:
             box.get_by_role("button", name=label, exact=True).click()
@@ -296,8 +296,8 @@ def validate_research(page, engine, folder):
     assert any(r["Label"]=="Batanes" and r["Population"]=="18937" for r in areas)
     assert len(areas)==len(json.loads(loc("#ob-data").text_content())["province"])-1
     page.evaluate("document.querySelectorAll('.ob-chart-tools button:nth-child(3)').forEach(b=>{if(b.getAttribute('aria-expanded')==='false')b.click()})")
-    page.wait_for_function("document.querySelectorAll('.hs-sec .ob-export label:first-of-type select option:checked').length===37")
-    assert loc(".hs-sec .ob-export").count()==37
+    page.wait_for_function("document.querySelectorAll('.hs-sec .ob-export label:first-of-type select option:checked').length===38")
+    assert loc(".hs-sec .ob-export").count()==38
     assert "HemodialysisKidney" not in loc("#philhealth").locator(".ob-export").nth(1).text_content()
     page.goto(URL+"?region=central-visayas&compare=central-luzon#ob-local")
     page.get_by_text("Add location report",exact=True).click()
@@ -319,7 +319,7 @@ def check(browser, engine, folder):
     validate_research(page, engine, folder)
     validate_explorer(page, engine, folder)
     page.goto(URL)
-    assert loc(".ob-note").count() == loc(".hs-card .ob-quality").count() == loc(".hs-sec h3").count() == 37
+    assert loc(".ob-note").count() == loc(".hs-card .ob-quality").count() == loc(".hs-sec h3").count() == 38
     validate_charts(page)
     page.goto(URL)
     assert loc(".ob-switch button").last.get_attribute("aria-pressed") == "true"
@@ -380,7 +380,7 @@ def check(browser, engine, folder):
     report = loc(".ob-report")
     assert "4% below" in report.inner_text() and "16% below" in report.inner_text()
     assert "0.5 percentage points above" in report.inner_text()
-    assert loc("[data-measure]").count() == 14
+    assert loc("[data-measure]").count() == 15
     selects = loc("#ob-local select")
     primary, other, metric = [selects.nth(i) for i in (1, 2, 3)]
     primary.select_option("Western Visayas")
@@ -445,7 +445,7 @@ def check(browser, engine, folder):
     plain = browser.new_page(java_script_enabled=False)
     plain.route("**/*", local)
     plain.goto(URL)
-    assert plain.locator(".hs-sec h3").count() == 37 and plain.locator("#sources").is_visible()
+    assert plain.locator(".hs-sec h3").count() == 38 and plain.locator("#sources").is_visible()
     plain.close()
     print(engine, "passed", flush=True)
 

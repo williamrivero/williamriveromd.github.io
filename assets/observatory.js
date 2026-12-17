@@ -107,6 +107,7 @@
     'economics-3':'Noong 2018, mas malaking bahagi ng gastos ang direktang binayaran ng pamilya para sa pangangalagang hindi kailangang maospital. Hindi pa saklaw ang mga sumunod na pagtaas ng benepisyo.',
     'children-1':'Mga batang nakita sa mga kalahok na ospital ang binilang. Maaaring mas marami sa kanila ang may komplikadong sakit dahil dito sila ipinadala para gamutin.',
     'children-2':'Kaunti ang naiulat na transplant bawat taon. Kahit ilang bata lamang ang madagdag o mabawas, kapansin-pansin na ang pagbabago sa tsart.',
+    'new-hd-regions-2':'Magkasamang binilang dito ang hemodialysis at peritoneal dialysis, ayon sa taon ng pagkakatala. Hindi pa buo ang pinakahuling taon, kaya ang huling buong taon ang nasa tsart. Nakaaapekto rin ang paraan ng pag-uulat at pagpunta ng pasyente sa ibang rehiyon para magpagamot.',
     'new-hd-regions-1':'Isinaalang-alang ang dami ng residente. Nakaaapekto rin ang paraan ng pag-uulat at pagpunta ng pasyente sa ibang rehiyon para magpagamot.',
     'nephrologists-1':'Bilang ito ng nakalistang espesyalista sa bawat milyong residente. Walang rehiyon sa tala ng ilang doktor. Ang sero sa listahan ay hindi patunay na walang doktor sa lugar.',
     'ages-1':'Mga batang edad 0 hanggang 14 ang batayan ng paghahambing. Maaari ring tumanggap ang doktor ng mga bata mula sa ibang rehiyon.',
@@ -248,6 +249,7 @@
     [/Who pays for noncommunicable/, 'Households paid a larger share for outpatient visits than for hospital care. These 2018 figures predate the recent benefit increases.'],
     [/children.s kidneys/, 'The bars count children seen by participating hospitals. Referral hospitals often see complex cases, so the mix may differ elsewhere.'],
     [/transplants in children/, 'Only a few operations were reported each year. A change of just a few children can make a large difference to a bar.'],
+    [/^All new dialysis/, 'Hemodialysis and peritoneal dialysis are counted together, by year of entry. The latest year is not complete, so the chart uses the last full year. Reporting and patients traveling for care can also affect rankings.'],
     [/^New hemodialysis/, 'The rates account for population size. Differences in reporting and patients traveling for care can also affect rankings.'],
     [/^Nephrologists/, 'These are listed kidney doctors for each million residents. Some doctors have no region recorded. Zero listed leaves actual access uncertain.'],
     [/^Pediatric/, 'Only children aged 0 to 14 count in the population here. A doctor may also see children from neighboring regions.'],
@@ -367,6 +369,7 @@
   describe('economics-3','survey historical','pids_dp_2023_01','The survey predates recent benefit increases.','points');
   describe('children-1 children-2','registry limited historical','pnsp_registry_2022','Participating referral hospitals cannot represent all Filipino children.','missing');
   describe('new-hd-regions-1','registry derived incomplete','doh_registry_tables psa_popcen_2024','Reporting varies, especially in BARMM. Entry date can differ from treatment start.','incidence');
+  describe('new-hd-regions-2','registry derived incomplete','doh_foi_2026_17248 psa_popcen_2024','Hemodialysis and peritoneal dialysis together. The latest year is partial. Reporting varies, especially in BARMM.','incidence');
   describe('nephrologists-1 ages-1','list derived limited','psn_nephrologists_2026 psa_popcen_2024 psa_popcen_2024_age','Zero listed does not prove absence. Some specialists have no assigned region.','missing');
   describe('ages-2','census derived','psa_popcen_2024_age','Age shares exclude institutional residents.','points');
   describe('regional-deaths-1 regional-deaths-2 regional-heart-1 regional-heart-2 regional-infections-1 regional-infections-2','record derived incomplete historical','psa_deaths_region_2023 psa_popcen_2024','Crude rates. Registration gaps are especially large in BARMM. Low rates may reflect missing deaths.','deaths');

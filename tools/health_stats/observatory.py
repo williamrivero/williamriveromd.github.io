@@ -38,6 +38,9 @@ def exploration(d, codes):
     legacy = "Historical regions include Sulu in BARMM, Negros Occidental in Western Visayas and Negros Oriental and Siquijor in Central Visayas."
     layer("entries", "New hemodialysis registry entries", "region", "doh_registry_tables",
           "new-hd-regions-chart-1", "Entry can follow the start of treatment. Reporting changed sharply in Western Visayas and BARMM. Residence versus treatment site is unspecified. Changes cannot establish incidence.", "per million residents", 1_000_000)
+    foi = d["doh_foi"]
+    layer("all_entries", "New dialysis patients, all types", "region", "doh_foi_2026_17248",
+          "new-hd-regions-chart-2", "DOH reply to an FOI request: hemodialysis and peritoneal dialysis together, by year of entry. Full years only; the partial current year is left out. Residence versus treatment site is unspecified. Changes cannot establish incidence.", "per million residents", 1_000_000)
     layer("doctors", "Listed nephrologists", "region", "psn_nephrologists_2026",
           "nephrologists-chart-1", "The national list excludes doctors abroad and includes those without a region. Zero listed does not establish absence.", "per million residents", 1_000_000)
     layer("children", "Listed pediatric nephrologists", "region", "psn_nephrologists_2026",
@@ -64,6 +67,9 @@ def exploration(d, codes):
             code = codes[name]
         for year, table in sorted(registry["hd_region"].items()):
             point("entries", year, name, table[code][-1], w["pop"])
+        for year, table in sorted(foi["years"].items()):
+            if year != foi["partial_year"]:
+                point("all_entries", year, name, table[code][-1], w["pop"])
         point("doctors", wf["year"], name, w["adult"] + w["peds"], w["pop"])
         point("children", wf["year"], name, w["peds"], a["age0_14"])
         point("older", d["provinces"]["year"], name, a["age60"], a["hh"])
@@ -110,7 +116,10 @@ def model(d):
         assert staff[k] == sum(r[k] for r in wf["regions"]) + wf["unspecified"][k]
     assert sum(r["centers"] for r in pv["rows"]) == d["center_types"]["hd_total"]
 
-    def region(w, a, m, c, h):
+    foi = d["doh_foi"]
+    foi_year = max(y for y in foi["years"] if y != foi["partial_year"])
+
+    def region(w, a, m, c, h, f):
         pop = w["pop"]
         assert m["hypertensive"] == c["hypertensive"]
         result = dict(pop=pop, older=rate(a["age60"], a["hh"], 100),
@@ -118,7 +127,8 @@ def model(d):
                       doctors=rate(w["adult"] + w["peds"], pop),
                       children=rate(w["peds"], a["age0_14"]),
                       entries=h[-1], hd=rate(h[-1], pop, digits=0),
-                      diabetic=rate(h[0], h[-1], 100, 0))
+                      diabetic=rate(h[0], h[-1], 100, 0),
+                      all_entries=rate(f[-1], pop, digits=0))
         for key, n in dict(gu=m["genitourinary"], diabetes=m["diabetes"],
                            hypertension=c["hypertensive"], heart=c["circulatory"],
                            infection=infections(c)).items():
@@ -126,14 +136,15 @@ def model(d):
         return result
 
     regions = {"Philippines": region(dict(staff, pop=national), ages["national"],
-                                     deaths["national"], cv["national"], hd["Total"])}
+                                     deaths["national"], cv["national"], hd["Total"],
+                                     foi["years"][foi_year]["Total"])}
     codes = {}
     for i, w in enumerate(wf["regions"]):
         a, m, c = (obj["regions"][i] for obj in (ages, deaths, cv))
         assert w["name"] == a["region"] == m["region"] == c["region"] == entries["hd_region_names"][i]
         name = w["name"].split(" – ")[-1]
         codes[name] = entries["hd_region_order"][i]
-        regions[name] = region(w, a, m, c, hd[codes[name]])
+        regions[name] = region(w, a, m, c, hd[codes[name]], foi["years"][foi_year][codes[name]])
     provinces = {}
     for r in pv["rows"] + [dict(name="Philippines", pop=national, centers=d["center_types"]["hd_total"])]:
         provinces[r["name"]] = dict(pop=r["pop"], centers=r["centers"], density=rate(r["centers"], r["pop"]))
@@ -152,6 +163,7 @@ def model(d):
     for k, title in [("entries", "New hemodialysis registry entries"), ("hd", "New HD entries per million people"),
                      ("diabetic", "New HD entries attributed to diabetic kidney disease")]:
         add(k, title, "DOH", year, "new-hd-regions-1", "%" if k == "diabetic" else "")
+    add("all_entries", "New dialysis patients of all types per million people", "DOH", foi_year, "new-hd-regions-2")
     for k, title, chart in [("gu", "Genitourinary", "deaths-1"), ("diabetes", "Diabetes", "deaths-2"),
                             ("hypertension", "Hypertensive disease", "heart-2"), ("heart", "Cardiovascular", "heart-1"),
                             ("infection", "Infection", "infections-1")]:

@@ -2,6 +2,7 @@
  "_note": "Source data for /health-statistics. Edit here, then run: python3 tools/health_stats/build.py. Every number carries its source key. Checked Dec 14 2026.",
  "checked": "December 14, 2026",
  "history": [
+  ["December 17, 2026", "Added all new dialysis patients by region and age, 2022 to 2026 (2026 partial), from the Department of Health reply to a Freedom of Information request (FOI-REQ-2026-17248)."],
   ["December 15, 2026", "Clarified how the Kidney Care Finder counts hospital dialysis units. The listed totals were unchanged."],
   ["December 14, 2026", "Source review covering registered deaths, surveys, dialysis registry tables, provider listings and population denominators. Each chart retains its own observation years."]
  ],
@@ -141,6 +142,10 @@
   "ravani_2013": {
    "label": "Ravani, P., Palmer, S. C., Oliver, M. J., Quinn, R. R., MacRae, J. M., Tai, D. J., Pannu, N. I., Thomas, C., Hemmelgarn, B. R., Craig, J. C., Manns, B., Tonelli, M., Strippoli, G. F. M., & James, M. T. (2013). Associations between hemodialysis access type and clinical outcomes: A systematic review. Journal of the American Society of Nephrology, 24(3), 465–473.",
    "url": "https://doi.org/10.1681/ASN.2012070643"
+  },
+  "doh_foi_2026_17248": {
+   "label": "Department of Health, Knowledge Management and Information Technology Service, Freedom of Information Unit. Frequency of new dialysis patients according to region and age, 2022 to 2026 (reply to FOI request FOI-REQ-2026-17248, released December 17, 2026; 2026 is a partial year).",
+   "url": "https://renalcarematters.com/sources/doh/foi-req-2026-17248-new-dialysis-patients-2022-2026.pdf"
   },
   "doh_registry_tables": {
    "label": "Department of Health, Disease Prevention and Control Bureau. Renal disease registry tables: new dialysis patients by age and mode of dialysis, by primary renal disease and region, and by hepatitis B and C status, 2022 to 2025, based on date of entry (public eFOI release; files dated March 11, 2026).",
@@ -3483,6 +3488,115 @@
     36779,
     1460
    ]
+  }
+ },
+ "doh_foi": {
+  "_note": "Dec 17 2026. DOH reply (KMITS FOI Unit, December 17, 2026) to FOI request FOI-REQ-2026-17248 for aggregated PRDR data: one table per year, 'Frequency of New Dialysis Patients According to Region and Age', 2022 to 2026. All dialysis (no hemodialysis/peritoneal split), 17 older regions (no NIR), no province, no prevalent counts. 2026 is a partial year; the reply does not state the cut-off date. Each row is the 10 age bands then the total; every row and column adds up to the printed totals (checked Dec 17 2026). Copy hosted at /sources/doh/ with document metadata removed.",
+  "received": "2026-12-17",
+  "partial_year": "2026",
+  "age_bands": ["1–10", "11–20", "21–30", "31–40", "41–50", "51–60", "61–70", "71–80", "81–90", "Over 90"],
+  "region_order": ["NCR", "CAR", "I", "II", "III", "IV-A", "IV-B", "V", "VI", "VII", "VIII", "IX", "X", "XI", "XII", "XIII", "BARMM"],
+  "years": {
+   "2022": {
+    "NCR": [4, 29, 180, 264, 375, 519, 470, 236, 71, 9, 2157],
+    "CAR": [0, 3, 20, 42, 46, 74, 49, 24, 5, 0, 263],
+    "I": [3, 19, 72, 112, 170, 237, 208, 96, 25, 7, 949],
+    "II": [1, 33, 137, 257, 361, 434, 392, 134, 26, 1, 1776],
+    "III": [7, 78, 350, 622, 875, 1217, 1020, 396, 69, 3, 4637],
+    "IV-A": [3, 76, 347, 561, 792, 1049, 956, 353, 70, 6, 4213],
+    "IV-B": [0, 1, 5, 12, 15, 23, 19, 6, 0, 0, 81],
+    "V": [1, 26, 118, 206, 291, 450, 349, 164, 32, 3, 1640],
+    "VI": [0, 2, 22, 24, 45, 58, 64, 28, 7, 0, 250],
+    "VII": [2, 20, 102, 180, 260, 370, 377, 177, 47, 4, 1539],
+    "VIII": [2, 19, 121, 178, 291, 423, 429, 185, 34, 2, 1684],
+    "IX": [1, 11, 48, 101, 129, 178, 155, 43, 9, 0, 675],
+    "X": [0, 6, 31, 57, 75, 126, 117, 38, 10, 0, 460],
+    "XI": [1, 11, 34, 70, 108, 165, 178, 63, 17, 0, 647],
+    "XII": [0, 6, 26, 41, 52, 74, 75, 25, 2, 1, 302],
+    "XIII": [0, 3, 26, 27, 52, 68, 72, 26, 5, 0, 279],
+    "BARMM": [0, 0, 3, 0, 2, 1, 4, 0, 0, 0, 10],
+    "Total": [25, 343, 1642, 2754, 3939, 5466, 4934, 1994, 429, 36, 21562]
+   },
+   "2023": {
+    "NCR": [14, 120, 550, 923, 1419, 1916, 1812, 826, 258, 21, 7859],
+    "CAR": [2, 26, 94, 173, 238, 338, 319, 124, 29, 1, 1344],
+    "I": [4, 20, 159, 250, 368, 556, 511, 220, 54, 5, 2147],
+    "II": [5, 29, 129, 221, 337, 467, 406, 143, 47, 3, 1787],
+    "III": [12, 84, 399, 671, 1065, 1559, 1496, 654, 128, 13, 6081],
+    "IV-A": [11, 88, 543, 785, 1347, 1748, 1671, 656, 146, 9, 7004],
+    "IV-B": [0, 14, 56, 107, 178, 248, 222, 66, 18, 1, 910],
+    "V": [5, 28, 111, 198, 294, 467, 353, 178, 46, 6, 1686],
+    "VI": [10, 55, 274, 496, 755, 1065, 917, 447, 95, 5, 4119],
+    "VII": [2, 38, 141, 241, 368, 580, 590, 278, 91, 6, 2335],
+    "VIII": [5, 15, 95, 155, 207, 316, 327, 149, 31, 4, 1304],
+    "IX": [1, 24, 85, 102, 187, 256, 212, 69, 18, 0, 954],
+    "X": [1, 31, 125, 222, 339, 492, 552, 202, 34, 1, 1999],
+    "XI": [4, 41, 187, 322, 403, 594, 544, 180, 41, 0, 2316],
+    "XII": [5, 48, 232, 383, 514, 656, 619, 158, 42, 1, 2658],
+    "XIII": [0, 19, 65, 114, 166, 279, 248, 86, 21, 0, 998],
+    "BARMM": [0, 0, 7, 8, 10, 6, 8, 2, 0, 0, 41],
+    "Total": [81, 680, 3252, 5371, 8195, 11543, 10807, 4438, 1099, 76, 45542]
+   },
+   "2024": {
+    "NCR": [23, 144, 637, 988, 1469, 1778, 1576, 725, 231, 29, 7600],
+    "CAR": [1, 7, 50, 90, 157, 268, 231, 96, 34, 1, 935],
+    "I": [5, 41, 168, 253, 458, 602, 550, 225, 66, 2, 2370],
+    "II": [0, 29, 102, 174, 272, 371, 361, 151, 43, 2, 1505],
+    "III": [4, 85, 311, 544, 1008, 1520, 1435, 677, 159, 12, 5755],
+    "IV-A": [5, 80, 380, 588, 1041, 1378, 1458, 581, 119, 5, 5635],
+    "IV-B": [1, 6, 38, 61, 96, 163, 116, 42, 6, 0, 529],
+    "V": [3, 20, 125, 223, 299, 425, 417, 181, 39, 1, 1733],
+    "VI": [6, 41, 206, 322, 494, 770, 683, 341, 99, 4, 2966],
+    "VII": [3, 28, 123, 233, 346, 536, 542, 301, 90, 7, 2209],
+    "VIII": [1, 14, 67, 142, 218, 309, 291, 118, 26, 3, 1189],
+    "IX": [6, 11, 40, 98, 127, 217, 212, 101, 11, 2, 825],
+    "X": [0, 30, 108, 175, 297, 408, 381, 161, 29, 1, 1590],
+    "XI": [6, 20, 72, 190, 292, 381, 337, 127, 37, 0, 1462],
+    "XII": [0, 36, 118, 207, 341, 441, 408, 120, 20, 2, 1693],
+    "XIII": [2, 7, 44, 92, 107, 191, 175, 91, 19, 3, 731],
+    "BARMM": [0, 7, 38, 57, 132, 147, 102, 34, 7, 1, 525],
+    "Total": [66, 606, 2627, 4437, 7154, 9905, 9275, 4072, 1035, 75, 39252]
+   },
+   "2025": {
+    "NCR": [13, 94, 411, 623, 1014, 1334, 1251, 696, 191, 21, 5648],
+    "CAR": [0, 9, 46, 100, 121, 226, 261, 140, 31, 3, 937],
+    "I": [8, 51, 117, 206, 393, 540, 502, 240, 63, 1, 2121],
+    "II": [2, 24, 99, 175, 298, 436, 369, 204, 47, 6, 1660],
+    "III": [8, 95, 333, 606, 1096, 1568, 1555, 827, 170, 12, 6270],
+    "IV-A": [9, 74, 279, 530, 903, 1423, 1401, 649, 115, 11, 5394],
+    "IV-B": [0, 7, 38, 38, 77, 148, 123, 49, 6, 0, 486],
+    "V": [12, 89, 158, 249, 373, 538, 538, 250, 52, 7, 2266],
+    "VI": [2, 24, 131, 246, 475, 752, 728, 378, 78, 3, 2817],
+    "VII": [2, 31, 136, 218, 363, 577, 649, 293, 77, 7, 2353],
+    "VIII": [1, 24, 85, 124, 209, 314, 356, 199, 54, 3, 1369],
+    "IX": [1, 11, 57, 96, 169, 250, 233, 93, 7, 1, 918],
+    "X": [2, 25, 65, 145, 263, 434, 442, 174, 25, 1, 1576],
+    "XI": [4, 20, 77, 162, 281, 375, 350, 142, 24, 0, 1435],
+    "XII": [0, 25, 124, 212, 390, 595, 534, 222, 31, 1, 2134],
+    "XIII": [1, 11, 57, 101, 161, 225, 243, 95, 24, 2, 920],
+    "BARMM": [0, 1, 27, 33, 70, 92, 81, 29, 3, 0, 336],
+    "Total": [65, 615, 2240, 3864, 6656, 9827, 9616, 4680, 998, 79, 38640]
+   },
+   "2026": {
+    "NCR": [8, 51, 225, 383, 571, 736, 718, 389, 108, 7, 3196],
+    "CAR": [0, 5, 26, 26, 52, 104, 112, 66, 8, 1, 400],
+    "I": [1, 16, 59, 97, 207, 334, 313, 175, 43, 3, 1248],
+    "II": [2, 11, 62, 111, 158, 253, 247, 121, 30, 3, 998],
+    "III": [5, 42, 206, 407, 667, 985, 993, 518, 116, 11, 3950],
+    "IV-A": [5, 41, 164, 317, 561, 812, 815, 385, 64, 6, 3170],
+    "IV-B": [0, 2, 5, 32, 44, 63, 80, 30, 6, 0, 262],
+    "V": [5, 28, 62, 114, 197, 311, 287, 141, 22, 2, 1169],
+    "VI": [0, 21, 74, 140, 282, 382, 415, 211, 56, 4, 1585],
+    "VII": [0, 12, 77, 170, 225, 382, 399, 242, 52, 6, 1565],
+    "VIII": [4, 15, 47, 77, 130, 213, 221, 97, 23, 2, 829],
+    "IX": [1, 3, 25, 52, 90, 156, 164, 69, 14, 1, 575],
+    "X": [0, 10, 69, 101, 180, 270, 246, 109, 23, 0, 1008],
+    "XI": [0, 8, 49, 96, 145, 202, 199, 81, 6, 3, 789],
+    "XII": [2, 10, 55, 127, 239, 279, 309, 88, 9, 3, 1121],
+    "XIII": [0, 9, 30, 66, 119, 148, 166, 70, 10, 0, 618],
+    "BARMM": [0, 5, 11, 21, 38, 65, 46, 20, 8, 0, 214],
+    "Total": [33, 289, 1246, 2337, 3905, 5695, 5730, 2812, 598, 52, 22697]
+   }
   }
  }
 }
