@@ -426,31 +426,163 @@ def page(it, rows, cat_label, langs_name, months, bw, finish, bk_name, pdflib) -
 
 
 # ---------------------------------------------------------------- collection pages (Dec 17 2026)
-# William: "the share link for the kids comics section". A /downloads/ link with ?cat= or a #hash shows the generic
-# Handouts & Booklets preview in WhatsApp/Viber/Facebook, so the comics get a page of their own, /handouts/comics, with
-# its own preview card (the four covers) and caption. The Share button on the comics heading of /downloads/ and on the
-# collection page send this address. Add a category here to give it the same treatment.
+# William: "the share link for the kids comics section", then "a share link for each of the categories, so it will be
+# easier for me to share them". A /downloads/ link with ?cat= or a #hash shows the generic Handouts & Booklets preview
+# in WhatsApp/Viber/Facebook, so every category gets a page of its own, /handouts/<name>, with its own preview card
+# (four covers) and caption. The Share all button on each category heading of /downloads/ and the Share button on the
+# collection page send this address. Fields left out fall back to COLL_DEFAULT. "order" = covers shown first.
+_HO_TIPS = [("Open one", "Tap a cover to open that handout&rsquo;s page. <b>Download</b> there gives you the PDF."),
+            ("Prepare &amp; print", "Fill in the patient&rsquo;s name and numbers, highlight and add notes before you print."),
+            ("Print it as a booklet", "<b>Print booklet</b> on a handout&rsquo;s page makes a folded A5 booklet from A4 paper."),
+            ("Share one or all", "<b>Share</b> on a card sends that one handout. <b>Share this page</b> sends the whole set.")]
+COLL_DEFAULT = dict(noun="handouts", one="handout", who="a patient or family", tips=_HO_TIPS,
+                    note=("<b>Education, not personal medical advice.</b> These handouts explain what is happening in the "
+                          "body and what helps. Each patient&rsquo;s own plan comes from their care team. Free to print and "
+                          "share unchanged, with the credit &ldquo;&copy; renalcarematters.com&rdquo; (CC BY-NC-ND 4.0)."))
 COLLECTIONS = {
+    "basics": dict(
+        name="ckd-basics",
+        title="Start Here: CKD Basics Handouts",
+        tag="Free handouts · New to kidney disease",
+        share=("Free handouts for anyone just told they have chronic kidney disease: what to do first, your CKD stage, "
+               "your lab results, your care plan and the common mistakes to avoid."),
+        lead=("The first handouts to read after a CKD diagnosis: a first-visit roadmap, what your stage and lab results "
+              "mean, a care plan to fill in with your doctor, and the mistakes that speed kidney damage."),
+        order=["rcm-ckd-what-now", "rcm-know-your-ckd-stage", "rcm-lab-to-action-guide", "rcm-my-kidney-care-plan"],
+        og_tag="FREE HANDOUTS · START HERE", og_title="CKD Basics", og_sub="What to do after a kidney disease diagnosis",
+        alt="Covers of the free CKD basics handouts"),
+    "conditions": dict(
+        name="kidney-conditions",
+        title="Kidney Conditions and Tests: Patient Handouts",
+        tag="Free handouts · Conditions and tests",
+        share=("Free patient handouts on specific kidney conditions and tests: anemia, high blood pressure, stones, lupus, "
+               "PKD, blood in the urine, bone loss, pregnancy and what to expect from a kidney biopsy."),
+        lead=("Plain-language handouts on one condition or one test each: what is happening in the body, what helps, "
+              "and the warning signs that need a call to the care team."),
+        order=["rcm-anemia-why-am-i-tired", "rcm-high-blood-pressure-and-my-kidneys", "rcm-kidney-stone-prevention",
+               "rcm-lupus-and-my-kidneys"],
+        og_tag="FREE HANDOUTS · CONDITIONS AND TESTS", og_title="Kidney Conditions", og_sub="and tests, explained for patients",
+        alt="Covers of the free kidney conditions and tests handouts"),
+    "diet": dict(
+        name="diet-and-nutrition",
+        title="Kidney Diet and Nutrition Handouts",
+        tag="Free handouts · Diet and nutrition",
+        share=("Free kidney diet handouts built around Filipino food: potassium, sodium and phosphorus guides, food swaps, "
+               "carinderia and budget meal plans, fluid limits and staying active."),
+        lead=("Food guides, swaps and meal plans for kidney disease and dialysis, written for Filipino kitchens, "
+              "carinderias and family budgets, plus fluid limits and staying active."),
+        order=["rcm-hyperkalemia-filipino-food-swaps", "rcm-sodium-food-guide", "rcm-carinderia-pocket-guide",
+               "rcm-kidney-meal-plans-on-a-budget"],
+        og_tag="FREE HANDOUTS · DIET AND NUTRITION", og_title="Kidney Diet", og_sub="Food guides and meal plans for Filipino kitchens",
+        alt="Covers of the free kidney diet and nutrition handouts"),
+    "medicines": dict(
+        name="medicines-and-safety",
+        title="Kidney Medicines and Safety Handouts",
+        tag="Free handouts · Medicines and safety",
+        share=("Free handouts on kidney medicines and safety: kidney- and heart-protective medicines, sick-day rules, "
+               "EPO and insulin injections at home, vitamins, vaccines, and herbal products and painkillers to avoid."),
+        lead=("What kidney patients need to know about their medicines: which ones protect the kidneys and heart, "
+              "what to pause on sick days, home injections, supplements, vaccines and what to avoid."),
+        order=["rcm-kidney-heart-protective-medicines", "rcm-sick-day-medicine-card", "rcm-herbal-supplement-safety-card",
+               "rcm-contrast-nsaid-alert-card"],
+        og_tag="FREE HANDOUTS · MEDICINES AND SAFETY", og_title="Medicines & Safety", og_sub="for people with kidney disease",
+        alt="Covers of the free kidney medicines and safety handouts"),
+    "dialysis": dict(
+        name="dialysis-and-transplant",
+        title="Dialysis and Kidney Transplant Handouts",
+        tag="Free handouts · Dialysis and transplant",
+        share=("Free handouts on dialysis and transplant: choosing a treatment, the first month on hemodialysis or PD, "
+               "caring for a fistula or catheter, travel, and kidney transplant and donation in the Philippines."),
+        lead=("For patients and families facing kidney failure: choosing a treatment, the first month on hemodialysis "
+              "or peritoneal dialysis, caring for the access, traveling, and kidney transplant and donation."),
+        order=["rcm-choosing-kidney-treatment", "rcm-first-month-hemodialysis", "rcm-first-month-peritoneal-dialysis",
+               "rcm-kidney-transplant-philippines"],
+        og_tag="FREE HANDOUTS · DIALYSIS AND TRANSPLANT", og_title="Dialysis & Transplant", og_sub="Choosing, starting and living well",
+        alt="Covers of the free dialysis and kidney transplant handouts"),
+    "logs": dict(
+        name="logs-and-trackers",
+        title="Kidney Logs and Trackers to Print",
+        tag="Free printable logs · Bring to every visit",
+        share=("Free printable kidney logs: blood pressure and weight, dialysis fluid and weight, PD exchanges, and a "
+               "personal medical journal to fill in at home and bring to every visit."),
+        lead=("Blank logs and records to fill in at home: blood pressure, weight, fluid, PD exchanges and your own "
+              "medical history. Bring them to every visit so your care team sees the whole picture."),
+        order=["rcm-home-bp-weight-log", "rcm-fluid-weight-log-dialysis", "rcm-pd-exchange-exit-site-log",
+               "personal-medical-journal-booklet"],
+        noun="logs", one="log",
+        og_tag="FREE PRINTABLE LOGS", og_title="Logs & Trackers", og_sub="Fill in at home, bring to every visit",
+        alt="Covers of the free printable kidney logs and trackers"),
+    "emergencies": dict(
+        name="emergencies",
+        title="Kidney Emergencies and Disasters: Patient Handouts",
+        tag="Free handouts · Be ready",
+        share=("Free handouts to prepare kidney and dialysis patients for emergencies: warning signs that need the "
+               "hospital, a typhoon and disaster plan, and a three-day emergency diet when dialysis is missed."),
+        lead=("What to do when a warning sign appears, a typhoon is coming, or dialysis is missed: print these "
+              "before you need them and keep them with your medicines."),
+        order=["rcm-emergency-red-flag-card", "rcm-typhoon-disaster-preparedness-dialysis", "three-day-emergency-kidney-diet"],
+        og_tag="FREE HANDOUTS · BE READY", og_title="Emergencies", og_sub="Warning signs, typhoons and missed dialysis",
+        alt="Covers of the free kidney emergency and disaster handouts"),
+    "support": dict(
+        name="work-money-family",
+        title="Work, Money and Family: Kidney Patient Handouts",
+        tag="Free handouts · Work, money and family",
+        share=("Free handouts for kidney patients and families: PhilHealth benefits, other financial help, going back to "
+               "work on dialysis, talking to your employer, and caring for a family member."),
+        lead=("The parts of kidney disease outside the clinic: PhilHealth and other financial help, work and your "
+              "employer, and support for the family member who does the caring."),
+        order=["rcm-philhealth-dialysis-transplant-benefits", "rcm-financial-help-kidney-care", "rcm-back-to-work-on-dialysis",
+               "rcm-caring-for-someone-with-kidney-disease"],
+        og_tag="FREE HANDOUTS · WORK, MONEY AND FAMILY", og_title="Work, Money & Family", og_sub="PhilHealth, work and caregiving",
+        alt="Covers of the free work, money and family handouts"),
     "comics": dict(
         name="comics",
         title="Bato and Friends: Kidney Comics for Kids and Families",
         tag="Free comics · For kids and families",
         share=("Free illustrated kidney comics to read and print with children: nephrotic syndrome, floodwater and "
                "leptospirosis, urine infections, and a classmate on dialysis."),
-        lead=("Four illustrated stories with Bato, a kidney friend, to read together with a child. Each one ends with a "
+        lead=("Illustrated stories with Bato, a kidney friend, to read together with a child. Each one ends with a "
               "checklist for the child and a page for grown-ups, and prints on A4 or as a folded booklet."),
         order=["rcm-comic-the-leaky-net", "rcm-comic-after-the-baha", "rcm-comic-the-hidden-fever",
                "rcm-comic-bato-goes-to-dialysis"],
+        noun="comics", one="comic", who="a family",
         og_tag="FREE COMICS · FOR KIDS AND FAMILIES",
         og_title="Bato and Friends",
         og_sub="Kidney comics to read with children",
-        alt="Covers of the four free Bato and Friends kidney comics",
+        alt="Covers of the free Bato and Friends kidney comics",
         tips=[("Read it together", "Sit beside the child and read the pictures as well as the words. Stop and ask what they think Bato is feeling."),
               ("Do the checklist", "Each comic ends with a checklist the child can tick. Praise every tick; it turns the story into habits."),
               ("Grown-ups&rsquo; page", "The last page is for parents and carers: the warning signs, the medicines and when to call the care team."),
               ("Print it as a booklet", "Use <b>Print booklet</b> on a comic&rsquo;s page to make a folded A5 booklet a child can hold and keep.")],
+        note=("<b>Education, not personal medical advice.</b> The comics explain what is happening in the body in a way a "
+              "child can follow. Your child&rsquo;s own treatment plan comes from their care team. Free to print and share "
+              "unchanged, with the credit &ldquo;&copy; renalcarematters.com&rdquo; (CC BY-NC-ND 4.0)."),
+    ),
+    "staff": dict(
+        name="staff-and-quality",
+        title="Dialysis Unit Staff and Quality Forms",
+        tag="Free forms · For dialysis units",
+        share=("Free forms and references for dialysis units: a QAPI data pack, patient-experience survey, grievance log, "
+               "vaccination tracker, code blue flowsheet and an ACLS rhythm cheat sheet."),
+        lead=("Forms and quick references for dialysis nurses, technicians and unit heads: quality data, patient "
+              "surveys and complaints, vaccinations, and code blue."),
+        order=["rcm-qapi-data-pack-workbook", "rcm-dialysis-vaccination-tracker", "rcm-acls-rhythm-recognition-cheatsheet",
+               "rcm-ich-cahps-patient-experience-survey"],
+        noun="forms", one="form", who="a colleague",
+        og_tag="FREE FORMS · FOR DIALYSIS UNITS", og_title="Staff & Quality", og_sub="Forms and references for dialysis units",
+        alt="Covers of the free dialysis unit staff and quality forms",
+        tips=[("Open one", "Tap a cover to open that form&rsquo;s page. <b>Download</b> there gives you the PDF or workbook."),
+              ("Adapt to your unit", "Use them alongside your unit&rsquo;s own policies; they do not replace them."),
+              ("Share one or all", "<b>Share</b> on a card sends that one form. <b>Share this page</b> sends the whole set to a colleague.")],
+        note=("<b>For dialysis units and clinicians.</b> These forms support, and do not replace, your unit&rsquo;s own "
+              "policies and protocols. Free to print and share unchanged, with the credit &ldquo;&copy; "
+              "renalcarematters.com&rdquo; (CC BY-NC-ND 4.0)."),
     ),
 }
+
+
+def coll(cat: str) -> dict:
+    return {**COLL_DEFAULT, **COLLECTIONS[cat]}
 
 
 def coll_href(cat: str) -> str:
@@ -458,7 +590,7 @@ def coll_href(cat: str) -> str:
 
 
 def coll_rows(cat, rows):
-    c = COLLECTIONS[cat]
+    c = coll(cat)
     pub = [r for r in rows if r["published"] and r["category"] == cat and not r.get("tl_of")]
     rank = {s: i for i, s in enumerate(c.get("order", []))}
     return sorted(pub, key=lambda r: (rank.get(r["slug"], 99), r["title"].lower()))
@@ -467,7 +599,7 @@ def coll_rows(cat, rows):
 def coll_og(cat, items) -> bytes:
     """1200 x 630: the house navy panel, collection title on the left, the covers fanned on the right."""
     from PIL import Image, ImageDraw, ImageFont
-    c = COLLECTIONS[cat]
+    c = coll(cat)
     im = Image.new("RGB", (1200, 630), "#0b2236")
     d = ImageDraw.Draw(im)
     for x in range(1200):
@@ -479,14 +611,16 @@ def coll_og(cat, items) -> bytes:
     logo.thumbnail((210, 80), Image.Resampling.LANCZOS)
     im.paste(logo, (60, 40), logo)
     d.text((62, 150), c["og_tag"], font=f("Inter-SemiBold.ttf", 21), fill="#a4d3ce")
-    tf = f("Inter-ExtraBold.ttf", 64)
-    d.text((58, 190), c["og_title"], font=tf, fill="#f3f7f7")
+    sz = 64   # shrink a long title (e.g. "Dialysis & Transplant") to fit left of the covers
+    while sz > 40 and d.textlength(c["og_title"], font=f("Inter-ExtraBold.ttf", sz)) > 590:
+        sz -= 2
+    d.text((58, 190 + (64 - sz) // 2), c["og_title"], font=f("Inter-ExtraBold.ttf", sz), fill="#f3f7f7")
     y = 278
     for ln in _wrap(d, c["og_sub"], f("Inter-ExtraBold.ttf", 40), 520):
         d.text((60, y), ln, font=f("Inter-ExtraBold.ttf", 40), fill="#f3f7f7")
         y += 48
     n = len(items)
-    d.text((62, max(y + 30, 430)), f"{n} illustrated stories · free to print", font=f("Inter-SemiBold.ttf", 26), fill="#eacd8e")
+    d.text((62, max(y + 30, 430)), f"{n} {c['noun']} · free to print", font=f("Inter-SemiBold.ttf", 26), fill="#eacd8e")
     d.text((62, 560), "renalcarematters.com" + coll_href(cat), font=f("Inter-SemiBold.ttf", 22), fill="#aac7d0")
     # covers in a 2 x 2 grid (every title readable), each tilted a little, alternately
     covers = []
@@ -553,7 +687,8 @@ html[data-theme~="dark"] .hc-acts button{border-color:#7fd6c4;color:#7fd6c4;}
 
 
 def coll_page(cat, rows, cat_label, bw, finish) -> str:
-    c = COLLECTIONS[cat]
+    c = coll(cat)
+    nn, who = c["noun"], c["who"]
     site = "https://renalcarematters.com"
     href = coll_href(cat)
     url = site + href
@@ -562,7 +697,7 @@ def coll_page(cat, rows, cat_label, bw, finish) -> str:
     data = f'data-share-url="{esc(url)}" data-share-title="{esc(c["title"])}" data-share-text="{esc(c["share"])}"'
     pages = sorted({r["pages"] for r in items if r["pages"]})
     pg_txt = (f"{pages[0]}" if len(pages) == 1 else f"{pages[0]}&ndash;{pages[-1]}") + " pages each" if pages else ""
-    meta = [f"<li>{len(items)} comics</li>"] + ([f"<li>{pg_txt}</li>"] if pg_txt else []) + ["<li>PDF · A4</li>", "<li>Free to print</li>"]
+    meta = [f"<li>{len(items)} {nn}</li>"] + ([f"<li>{pg_txt}</li>"] if pg_txt else []) + ["<li>PDF</li>", "<li>Free to print</li>"]
     fan = "".join(f'<a href="{path(r["slug"])}" aria-label="Open {esc(r["title"])}"><img src="{esc(p1_info(r)[0])}" width="{p1_info(r)[1][0]}" '
                   f'height="{p1_info(r)[1][1]}" alt="Cover of {esc(r["title"])}"{" fetchpriority=\"high\"" if i == 0 else ""}></a>'
                   for i, r in enumerate(items[:4]))
@@ -572,7 +707,7 @@ def coll_page(cat, rows, cat_label, bw, finish) -> str:
 <h1>{esc(c["title"])}</h1>
 <p class="hp-lead">{esc(c["lead"])}</p>
 <ul class="hp-meta" aria-label="Details">{"".join(meta)}</ul>
-<div class="hp-btns"><a class="hp-btn main" href="#comics">{ICON["eye"]}See the comics</a><button type="button" class="hp-btn sh hs-native" {data}>{ICON["share"]}Share these comics</button></div>
+<div class="hp-btns"><a class="hp-btn main" href="#list">{ICON["eye"]}See the {nn}</a><button type="button" class="hp-btn sh hs-native" {data}>{ICON["share"]}Share this page</button></div>
 <p class="hp-links"><a href="/downloads/?cat={cat}#browse">See them with all the handouts</a></p>
 </div>
 <div class="hc-fan" role="group" aria-label="Covers">{fan}</div>
@@ -591,22 +726,22 @@ def coll_page(cat, rows, cat_label, bw, finish) -> str:
                 + (f'<a href="{esc(r["pdf"])}" download type="application/pdf">{ICON["dl"]}PDF</a>' if r["pdf"] else "")
                 + f'<button type="button" {d} aria-label="Share {esc(r["title"])}">{ICON["share"]}Share</button></div></div></article>')
 
-    grid = (f'<section class="hp-sec" id="comics" aria-labelledby="cm-h" style="max-width:1180px"><h2 id="cm-h">The comics</h2>'
-            f'<p>Tap a cover to open the comic&rsquo;s page, where you can download it, print it as a booklet or share it on its own.</p>'
+    grid = (f'<section class="hp-sec" id="list" aria-labelledby="cm-h" style="max-width:1180px"><h2 id="cm-h">The {nn}</h2>'
+            f'<p>Tap a cover to open the {c['one']}&rsquo;s page, where you can download it, print it as a booklet or share it on its own.</p>'
             f'<div class="hc-grid">{"".join(ccard(r) for r in items)}</div></section>')
     tips = ('<section class="hp-sec" aria-labelledby="tp-h"><h2 id="tp-h">How to use them</h2><div class="hc-tips">'
             + "".join(f"<div><h3>{h}</h3><p>{t}</p></div>" for h, t in c["tips"]) + "</div></section>")
-    send = f"""<section class="hp-sec" id="send" aria-labelledby="send-h"><h2 id="send-h">Send them to a family</h2>
-<p>Share this page and the family sees all {len(items)} comics, then picks the one that fits their child.</p>
+    send = f"""<section class="hp-sec" id="send" aria-labelledby="send-h"><h2 id="send-h">Send them to {who}</h2>
+<p>Share this page and they see all {len(items)} {nn}, then pick the {c['one']} that fits{" their child" if cat == "comics" else ""}.</p>
 <div class="hp-send"><div>
 <p class="hp-msgl">What they will receive</p>
 <p class="hp-msg"><b>{esc(c["title"])}</b>{esc(c["share"])}<span>{esc(url.replace("https://", ""))}</span></p>
 <div class="hs-row" data-hs-row {data}></div>
-<p class="hp-tip">On a phone, <b>Share these comics</b> opens your phone&rsquo;s share menu (WhatsApp, Viber, Messenger, SMS and the rest). <b>Copy message</b> copies the title, the line above and the link, ready to paste.</p>
+<p class="hp-tip">On a phone, <b>Share this page</b> opens your phone&rsquo;s share menu (WhatsApp, Viber, Messenger, SMS and the rest). <b>Copy message</b> copies the title, the line above and the link, ready to paste.</p>
 </div>
 <div class="hp-qr"><div class="q" data-hs-qr="{esc(url)}" role="img" aria-label="QR code for this page"></div><p>In clinic: let them scan this with the phone camera.</p></div>
 </div></section>"""
-    note = """<section class="hp-sec"><p class="hp-note"><b>Education, not personal medical advice.</b> The comics explain what is happening in the body in a way a child can follow. Your child&rsquo;s own treatment plan comes from their care team. Free to print and share unchanged, with the credit &ldquo;&copy; renalcarematters.com&rdquo; (CC BY-NC-ND 4.0).</p></section>"""
+    note = f'<section class="hp-sec"><p class="hp-note">{c["note"]}</p></section>'
     body = hero + '\n<main class="hp-main">\n' + "\n".join([grid, tips, send, note]) + "\n</main>"
     jsonld = json.dumps({"@context": "https://schema.org", "@type": "CollectionPage", "name": c["title"], "url": url,
                          "description": c["share"], "inLanguage": "en",
@@ -646,7 +781,9 @@ def coll_build(rows, cat_label, bw, finish, check):
     """Pages + preview cards for COLLECTIONS. Returns ({path: bytes}, [stale image paths])."""
     out, todo = {}, []
     stamps = _stamps()
+    taken = {name(r["slug"]) for r in rows}
     for cat, c in COLLECTIONS.items():
+        assert c["name"] not in taken, f"collection page name {c['name']!r} clashes with a handout page"
         items = coll_rows(cat, rows)
         if not items:
             continue

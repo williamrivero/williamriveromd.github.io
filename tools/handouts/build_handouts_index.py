@@ -760,11 +760,11 @@ def landing(rows) -> str:
     for k, label, line in used_cats:
         rs = sorted((r for r in pub if r["category"] == k), key=lambda r: r["title"].lower())
         h2 = f'<h2 id="cat-{k}-h">{esc(label)}</h2>'
-        if k in hp.COLLECTIONS:   # Dec 17 2026 (William): one Share for the whole section, sending its own page
-            c = hp.COLLECTIONS[k]
-            h2 = (f'<div class="ho-cath">{h2}<a class="ho-catl" href="{hp.coll_href(k)}">Open the {esc(c["name"])} page</a>'
+        if k in hp.COLLECTIONS:   # Dec 17 2026 (William): one Share per category, sending the category's own page
+            c = hp.coll(k)
+            h2 = (f'<div class="ho-cath">{h2}<a class="ho-catl" href="{hp.coll_href(k)}">Open as one page</a>'
                   f'<button type="button" class="ho-catsh" data-share-url="{SITE}{hp.coll_href(k)}" data-share-title="{esc(c["title"])}" '
-                  f'data-share-text="{esc(c["share"])}" aria-label="Share all {esc(label.lower())}" title="Share the {esc(c["name"])} page">'
+                  f'data-share-text="{esc(c["share"])}" aria-label="Share all {esc(label)} {esc(c["noun"])}" title="Share the page with all {esc(label)} {esc(c["noun"])}">'
                   f'{ICON["share"]}<span>Share all</span></button></div>')
         groups.append(f'<section class="ho-cat" id="cat-{k}" aria-labelledby="cat-{k}-h">{h2}'
                       f'<p class="ho-cd">{esc(line)}</p><div class="ho-grid">{"".join(card(r) for r in rs)}</div></section>')
