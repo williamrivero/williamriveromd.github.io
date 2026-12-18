@@ -4,6 +4,18 @@ Disallow: /guides/px/
 Disallow: /drugs/interactions?
 Disallow: /drugs/interactions.html?
 
+# AI model-training crawlers are blocked; AI search and answer agents (OAI-SearchBot, ChatGPT-User,
+# PerplexityBot, Claude-SearchBot, Claude-User) and link previews (facebookexternalhit) stay allowed,
+# so the site can still be cited in AI answers (Dec 18 2026, Dr. Rivero approved the analytics plan).
+User-agent: GPTBot
+User-agent: ClaudeBot
+User-agent: CCBot
+User-agent: Bytespider
+User-agent: meta-externalagent
+User-agent: Google-Extended
+User-agent: Applebot-Extended
+Disallow: /
+
 Sitemap: https://renalcarematters.com/sitemap.xml
 # Per-section copies of the same URLs (submit in Search Console to see indexing by section)
 Sitemap: https://renalcarematters.com/sitemaps/guides.xml

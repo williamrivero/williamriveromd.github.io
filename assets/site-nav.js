@@ -1656,3 +1656,70 @@
     if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", run); else run();
   })();
 })();
+
+/* Cookie-free usage events (Dec 18 2026, Dr. Rivero said "implement" to the analytics growth plan, action 1).
+   Counts only: event name, a short label and the page path, per day, in D1 (functions/api/ev.js). No cookies,
+   no IDs, no IP address stored. Skipped for automated browsers, Do Not Track / Global Privacy Control, and
+   anywhere but the live site. Events: land (first page of a visit + its source), nav (internal link between
+   page types, e.g. guide>calc), tool (first Calculate/Check press on a page), handout (PDF or download
+   link), share (share bar), install (app installed). Results: GET /api/ev/admin with the reviews admin key. */
+(function () {
+  try {
+    if (location.hostname !== "renalcarematters.com") return;
+    var n = navigator;
+    if (n.webdriver || /bot|crawl|spider|headless|lighthouse|preview/i.test(n.userAgent || "")) return;
+    if (n.globalPrivacyControl || n.doNotTrack === "1" || window.doNotTrack === "1") return;
+  } catch (e) { return; }
+  var path = location.pathname.replace(/\.html$/, "").replace(/\/index$/, "/");
+  function send(ev, label) {
+    var body = JSON.stringify({ e: ev, l: String(label || "").slice(0, 80), p: path.slice(0, 160) });
+    try {
+      if (navigator.sendBeacon && navigator.sendBeacon("/api/ev", new Blob([body], { type: "application/json" }))) return;
+      fetch("/api/ev", { method: "POST", body: body, keepalive: true, headers: { "content-type": "application/json" } });
+    } catch (e) {}
+  }
+  function kind(pth) {
+    if (/^\/guides\/calc-|^\/guides\/calculators|ckd-dri-calculator/.test(pth)) return "calc";
+    if (/^\/drugs\/(rx-check|interactions|med-scheduler|scpwd-calculator|offline)/.test(pth)) return "tool";
+    if (/^\/guides\/(lab-interpreter|symptom-checker|nutrition|recipe-analyzer|food-label)/.test(pth) || /^\/(cibus|kidney-care)/.test(pth)) return "tool";
+    if (/^\/downloads\/|^\/handouts\//.test(pth) || /\.pdf$/i.test(pth)) return "handout";
+    if (/^\/drugs\//.test(pth)) return "drug";
+    if (/^\/academy\//.test(pth)) return "academy";
+    if (/^\/guides\//.test(pth)) return "guide";
+    if (pth === "/" ) return "home";
+    return "other";
+  }
+  var here = kind(path);
+  try {
+    if (!sessionStorage.getItem("rcm-ev-land")) {
+      sessionStorage.setItem("rcm-ev-land", "1");
+      var q = new URLSearchParams(location.search), src = q.get("utm_source"), r = document.referrer || "";
+      if (!src) {
+        src = !r ? "direct" : /google\./.test(r) ? "google" : /bing\.|duckduckgo\.|yahoo\./.test(r) ? "search-other"
+          : /facebook\.|fb\.|messenger\./.test(r) ? "facebook" : /renalcarematters\.com/.test(r) ? "internal" : "other";
+      }
+      var camp = q.get("utm_campaign");
+      send("land", src + (camp ? ":" + camp : ""));
+    }
+  } catch (e) {}
+  var toolSent = false;
+  document.addEventListener("click", function (e) {
+    var t = e.target && e.target.closest ? e.target.closest("a,button,input[type=button],input[type=submit]") : null;
+    if (!t) return;
+    if (t.closest(".rcm-share")) { send("share", (t.getAttribute("aria-label") || t.textContent || "").trim().split(/\s+/)[0]); return; }
+    if (t.tagName === "A") {
+      var h = t.getAttribute("href") || "", u;
+      try { u = new URL(h, location.href); } catch (x) { return; }
+      if (u.host !== location.host) return;
+      var to = u.pathname.replace(/\.html$/, "");
+      if (t.hasAttribute("download") || /\.pdf$/i.test(to)) { send("handout", to.split("/").pop()); return; }
+      var k = kind(to);
+      if (to !== path && k !== "other") send("nav", here + ">" + k);
+      return;
+    }
+    if (!toolSent && (here === "calc" || here === "tool") && /calculat|compute|check|analy[sz]e|interpret|generate|schedule|scan/i.test(t.textContent || t.value || "")) {
+      toolSent = true; send("tool", (t.textContent || t.value || "").trim().slice(0, 40));
+    }
+  }, true);
+  window.addEventListener("appinstalled", function () { send("install", here); });
+})();

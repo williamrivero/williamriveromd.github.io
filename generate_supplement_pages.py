@@ -657,7 +657,9 @@ def brand_page(slug: str, ps: list, sctx: SCtx) -> str:
         desc = (f"{name}: food product registered with the FDA Philippines" + (f". {lead_ings}" if lead_ings else "")
                 + f". FR numbers, validity{notes_tail}.")
     else:
-        desc = (f"{name}: food supplement registered with the FDA Philippines (no approved therapeutic claims)"
+        # Searchers ask "is X FDA approved?": answer it first (analytics plan, Dec 18 2026).
+        desc = (f"Is {name} FDA approved? It is registered with the FDA Philippines as a food supplement, "
+                f"which is not approval to treat any disease"
                 + (f". Ingredients: {lead_ings}" if lead_ings else "") + f". FR numbers, validity{notes_tail}.")
     kind = ({"fsmp": "medical nutrition, FSMP", "fsdu": "special dietary food, FSDU", "both": "medical nutrition, FSMP and FSDU"}[mk]
             if dom in ("fsmp", "fsdu") else "food product" if dom == "other" else "food supplement")
@@ -744,7 +746,7 @@ and labeling; a food supplement does not, and its content and quality are not ve
             ("These registrations allow sale as foods" + (" (including foods for special medical purposes or special dietary use)" if fsmp else "")
              + "; none is a drug approval or an approval of safety or efficacy for any disease.") if (fsmp or has_o) else
             "A food-supplement registration means the product may be sold as food; it is not an approval of safety or efficacy for any disease.")
-    return (supp_head(f"{name} ({kind}) · Renal Care Matters", desc, canonical, jsonld)
+    return (supp_head(f"{name}: FDA Philippines status, ingredients ({kind}) · Renal Care Matters", desc, canonical, jsonld)
             + '<body class="physician-mode single-mode dd-mono">\n' + header(True) + f"""
 <section class="hero">
   <div class="container dd-hero-wide">
