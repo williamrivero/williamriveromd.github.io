@@ -2269,7 +2269,7 @@ html[data-theme="dark"] .mdc-instructions{border-left-color:var(--teal);}
 <body class="calc-page">
 <header class="site-header">
   <a href="https://renalcarematters.com" class="brand">EXPLORE</a>
-  <nav class="header-nav"><a href="/academy/">ACADEMY</a><a href="kidney-physiology">PHYSIOLOGY</a><a href="/atlas/">ATLAS</a><a href="/guides/">GUIDES</a><a href="/drugs/">DRUGS</a><a href="calculators">CALCULATORS</a><a href="/about">ABOUT</a></nav><script src="/assets/site-nav.5f666d6834.js"></script>
+  <nav class="header-nav"><a href="/academy/">ACADEMY</a><a href="kidney-physiology">PHYSIOLOGY</a><a href="/atlas/">ATLAS</a><a href="/guides/">GUIDES</a><a href="/drugs/">DRUGS</a><a href="calculators">CALCULATORS</a><a href="/about">ABOUT</a></nav><script src="/assets/site-nav.22c681dfad.js"></script>
 </header>
 <div class="guide-toggle-bar">
   <button class="toggle-btn" id="darkToggle" onclick="toggleDark()">
@@ -2310,7 +2310,7 @@ html[data-theme="dark"] .mdc-instructions{border-left-color:var(--teal);}
 
 <main class="container">
 
-<div class="mdc-instructions"><span class="mdc-instr-label">Instructions</span>
+<div class="mdc-instructions" id="instructions"><span class="mdc-instr-label">Instructions</span>
 <ol style="margin:0 0 8px 1.1em;padding:0;line-height:1.8;">
   <li>Select <strong>units</strong>: Hybrid (cm + mg/dL), US (inches + mg/dL), or SI/Metric (cm + µmol/L).</li>
   <li>Select <strong>sex</strong> (male or female) — the CKiD U25 proportionality constant k is sex- and age-specific.</li>
@@ -2468,6 +2468,8 @@ html[data-theme="dark"] .mdc-instructions{border-left-color:var(--teal);}
 
 <div class="disclaimer"><strong>Important:</strong> This calculator is an educational aid and does not replace individualized clinical assessment. Pediatric CKD staging, medication dosing, and treatment decisions must be made in consultation with a pediatric nephrologist. eGFR equations provide estimates — a single value does not establish or exclude CKD.</div>
 
+
+<p lang="en" style="margin:0 0 1.25em;line-height:1.6"><a href="/guides/calc-pediatric-bp" data-rcm-pilot style="color:inherit;text-decoration:underline;text-underline-offset:0.18em">Screen pediatric blood pressure by age and sex</a></p>
 </main>
 
 <!-- REFERENCES-ACC-START -->
@@ -2504,7 +2506,7 @@ html[data-theme="dark"] .mdc-instructions{border-left-color:var(--teal);}
 </div>
 
 <!-- RELATED-GUIDES-START -->
-<div class="related-guides">
+<div class="related-guides" id="related-guides">
   <h2>Related Guides</h2>
   <div class="related-cards">
     <a class="related-card has-thumb" href="ckd-children-young-adults.html">

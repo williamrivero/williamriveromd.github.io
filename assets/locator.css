@@ -1835,3 +1835,37 @@ html[data-rc-wide="1"]:is(:has(#lc-app)) body>main.lc-main{width:100%!important;
 /* Below the map, the reading cards keep the earlier 1600 px column (centered), so lines stay readable on wide screens. */
 html[data-rc-wide="1"] body>main.lc-main>.lc-information{margin-inline:max(12px,calc((100% - 1576px) / 2))}
 html[data-rc-wide="1"] body>main.lc-main .lc-workspace>.lc-protip{margin-inline:12px}
+
+/* Dec 18 2026 UX review: a search box and a "Go straight to the map" link in the first screen of the map page;
+   #finder lands on the map; the list count is one short line with its breakdown behind "Details". */
+#lc-app,#finder{scroll-margin-top:var(--lc-header-height,56px)}
+.lc-hero-find{margin-top:22px;max-width:440px}
+.lc-hero-find label{display:block;font:700 14px/1.4 Arial,sans-serif;color:#d8ece9;margin-bottom:8px}
+.lc-hf-row{display:flex;gap:8px}
+.lc-hf-row input{flex:1;min-width:0;min-height:48px;box-sizing:border-box;border:1px solid #9bd9d266;border-radius:12px;background:#0f2d38;color:#f3fbf9;font:16px/1.3 Arial,sans-serif;padding:10px 14px}
+.lc-hf-row input::placeholder{color:#a9c4c8}
+.lc-hf-row button{flex:none;min-height:48px;border:0;border-radius:12px;background:#f3d389;color:#14262c;font:700 15px/1.2 Arial,sans-serif;padding:0 16px;cursor:pointer}
+.lc-hf-row button:hover{background:#f7deaa}
+.lc-hf-jump{display:inline-flex;align-items:center;gap:6px;margin-top:12px;min-height:32px;font:700 15px/1.3 Arial,sans-serif;color:#bde8d9;text-decoration:underline;text-underline-offset:3px}
+.lc-hf-jump svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+.lc-hero-find :is(input,button,a):focus-visible{outline:3px solid #f3d389;outline-offset:2px}
+.lc-hero-find+.lc-trip-start{margin-top:16px;background:transparent;color:#d5f5e9;border-color:#d5f5e9aa}
+html[data-shade="epaper"] .lc-hf-row button{background:#fff;color:#000;border:2px solid #000}
+@media(max-width:480px){.lc-hf-row{flex-wrap:wrap}.lc-hf-row button{flex:1 1 100%}}
+@media print{.lc-hero-find{display:none}}
+#lc-app .lc-listhead .lc-count-more{display:inline-flex;align-items:center;min-height:24px;margin-left:8px;padding:0 9px;border:1px solid var(--lc-edge,var(--border));border-radius:999px;background:transparent;color:inherit;font:700 12.5px/1 Inter,system-ui,sans-serif;vertical-align:middle;cursor:pointer}
+#lc-app .lc-listhead .lc-count-more[aria-expanded="true"]{background:var(--lc-chip-on,#e6f3f2)}
+html[data-theme~="dark"] #lc-app .lc-listhead .lc-count-more[aria-expanded="true"]{background:#1c3a40}
+#lc-app .lc-listhead .lc-count-detail{display:block;margin-top:4px;font:500 13px/1.45 Manrope,Inter,system-ui,sans-serif;white-space:normal}
+#lc-app .lc-listhead .lc-count-detail[hidden],#lc-app .lc-listhead .lc-count-more[hidden]{display:none}
+/* Dec 18 2026 UX review, small fixes: floating buttons no longer sit over open panels (Show results, Animal bite centers);
+   map credit readable in Dark/Dim and wraps instead of being cut off; 12 px service tags; 24 px info button;
+   Call / Directions / Share on one row on phones. */
+html:has(.atl-drw.atl-open) :is(.float-controls,.rcm-btt,.scroll-top-btn,.sc-fab,.rcm-fw-theme){visibility:hidden!important;pointer-events:none!important}
+#lc-app .maplibregl-ctrl-attrib{max-width:calc(100% - 20px);box-sizing:border-box}
+#lc-app .maplibregl-ctrl-attrib-inner{white-space:normal;overflow-wrap:anywhere}
+html[data-theme~="dark"] #lc-app .maplibregl-ctrl-attrib{background:rgba(15,21,32,.88);color:#d6dde8}
+html[data-theme~="dark"] #lc-app .maplibregl-ctrl-attrib a{color:#9fd9d0}
+#lc-app .lc-service{font-size:12px;padding:1px 4px}
+#lc-app .lc-linkbtn[data-act="approx-info"]{min-width:24px;min-height:24px;display:inline-flex;align-items:center;justify-content:center}
+@media(max-width:640px){#lc-app .lc-panel-actions{grid-template-columns:none;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr)}}

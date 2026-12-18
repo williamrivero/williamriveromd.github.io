@@ -37,7 +37,7 @@ if(t==='epaper'){d.setAttribute('data-shade','epaper');if(document.readyState===
 <!-- /rc-theme-boot -->
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>The CKD Prescriber's Playbook</title>
+<title>CKD Medication Guide for Clinicians: Dosing, Titration and Monitoring</title>
 <meta name="description" content="Clinician-focused operational guide: exactly how to start, titrate, and adjust SGLT2 inhibitors, ACEi/ARB, GLP-1 agonists, diuretics, phosphate binders, and ESAs in CKD and nephrology practice. KDIGO 2024 aligned.">
 <meta name="keywords" content="SGLT2 inhibitor start protocol, ACEi ARB creatinine rise interpretation, hyperkalemia RAASi management, GLP-1 titration CKD, diuretic sequencing nephrology, phosphate binder timing, ESA adjustment logic CKD, kalimate calcium polystyrene sulfonate hyperkalemia Philippines, darbepoetin dose adjustment, metolazone loop diuretic, nephrology prescribing guide Philippines">
 <meta name="author" content="Renal Care Matters">
@@ -54,7 +54,7 @@ if(t==='epaper'){d.setAttribute('data-shade','epaper');if(document.readyState===
 <meta property="article:published_time" content="2026-06-23T04:42:42+08:00">
 <meta property="article:modified_time" content="2026-11-06T07:00:39+08:00">
 <meta property="og:site_name" content="renalcarematters.com">
-<meta property="og:title" content="The CKD Prescriber's Playbook">
+<meta property="og:title" content="CKD Medication Guide for Clinicians: Dosing, Titration and Monitoring">
 <meta property="og:description" content="Exactly how to use the drugs — not just what they are. Start protocols, titration logic, creatinine rise interpretation, and dose adjustment frameworks for SGLT2i, ACEi/ARB, GLP-1, diuretics, binders, and ESAs.">
 <meta property="og:url" content="https://renalcarematters.com/guides/medication-operational-guide">
 <meta property="og:image" content="https://renalcarematters.com/images/og/med-sglt2-protocol.jpg">
@@ -63,7 +63,7 @@ if(t==='epaper'){d.setAttribute('data-shade','epaper');if(document.readyState===
 <meta property="og:image:type" content="image/jpeg">
 <meta property="og:locale" content="en_PH">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="The CKD Prescriber's Playbook">
+<meta name="twitter:title" content="CKD Medication Guide for Clinicians: Dosing, Titration and Monitoring">
 <meta name="twitter:description" content="Exactly how to use the drugs — start protocols, titration logic, dose adjustment for SGLT2i, ACEi/ARB, GLP-1, diuretics, binders, and ESAs.">
 <meta name="twitter:image" content="https://renalcarematters.com/images/og/med-sglt2-protocol.jpg">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -2045,13 +2045,24 @@ html[data-theme~="dark"] .tl-dose strong{color:#9da9bd!important}
 html[data-theme~="dark"] .two-col p{color:#8896ae!important}
 html[data-theme~="dark"] .two-col span.rcm-gl{color:#8896ae!important}
 </style>
+<style>
+/* Let alert text and its nested tables fit a narrow reading column. */
+.alert > .alert-body, .alert > div:not(.alert-icon) { min-width: 0; overflow-wrap: anywhere; }
+@media (max-width: 640px) {
+  .alert:not(:has(> .alert-icon)) { display: block; overflow-wrap: anywhere; }
+  .alert table { max-width: 100%; }
+}
+</style>
+<style>
+@media (max-width: 640px) { .flow .fs { flex-direction: column; } .flow .fb { white-space: normal; max-width: 100%; overflow-wrap: anywhere; } .flow .fc { width: 100%; overflow-wrap: anywhere; } }
+</style>
 </head>
 <body class="physician-mode single-mode">
 
 <!-- ═══ SITE HEADER ══════════════════════════════════════════════════════ -->
 <header class="site-header">
   <a href="https://renalcarematters.com" class="brand">EXPLORE</a><div class="header-lang"><span class="lang-lbl">Lang:</span><button class="lang-btn-g active" id="glb-en" onclick="setGuideLang('en')">EN</button><button class="lang-btn-g" id="glb-tl" onclick="setGuideLang('tl')">TL</button><button class="lang-btn-g" id="glb-ceb" onclick="setGuideLang('ceb')">CEB</button><button class="lang-btn-g" id="glb-kap" onclick="setGuideLang('kap')">KAP</button></div>
-  <nav class="header-nav"><a href="/academy/">ACADEMY</a><a href="kidney-physiology">PHYSIOLOGY</a><a href="/atlas/">ATLAS</a><a href="/guides/">GUIDES</a><a href="/drugs/">DRUGS</a><a href="calculators">CALCULATORS</a><a href="/about">ABOUT</a></nav><script src="/assets/site-nav.5f666d6834.js"></script>
+  <nav class="header-nav"><a href="/academy/">ACADEMY</a><a href="kidney-physiology">PHYSIOLOGY</a><a href="/atlas/">ATLAS</a><a href="/guides/">GUIDES</a><a href="/drugs/">DRUGS</a><a href="calculators">CALCULATORS</a><a href="/about">ABOUT</a></nav><script src="/assets/site-nav.22c681dfad.js"></script>
 </header>
 
 <!-- ═══ HERO ═════════════════════════════════════════════════════════════ -->

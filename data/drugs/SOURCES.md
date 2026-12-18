@@ -307,3 +307,8 @@ the registry shards with the same normalization as `build_registry.py`, keeping 
 VAT flag, and recounts `generics.json` for the touched generics. A later full crawl replaces them with its own copy.
 Dec 15 2026: Mycovent 360 (DR-XY49861, new), Vaxicarb (DRP-12382-08, new), Bicarbisaph 8.4% injection
 (DRP-11307, renewed to Nov 23 2031), Tacrostal-1 (DRP-7154, renewed to Apr 27 2032).
+Dec 18 2026: catch-up for registrations issued Dec 1-17 2026 (`portal-additions/2026-12-18.json`, 681 records:
+409 new registration numbers, 270 renewals/variations of listed products). Pulled with registration-number prefix
+queries on `/api/search` (DRP-, DR-X, BR-, BRP-, DRHR, HRP, HMR-, HMRP, DRMO, THPR, DR-1..DR-9), which return the
+whole matching series. New generic: amlodipine + benazepril (Amtrel). Two numbers the portal now assigns to a
+different product (DRP-10788, DRP-17382-01) had their older copies removed. Four portal typos corrected in the file.

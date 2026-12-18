@@ -1967,12 +1967,15 @@ html:not([data-theme~="dark"]) .dl-compare-tag span{color:#735929!important}
 html[data-theme~="dark"] .dl-row span.dl-ok{color:#7eb19a!important}
 html[data-theme~="dark"] .dl-status strong{color:#7eb19a!important}
 </style>
+<style>
+@media (max-width: 640px) { .dl-compare { grid-template-columns: minmax(0,1fr); } .dl-compare-col { min-width:0; overflow-wrap:anywhere; } }
+</style>
 <script type="application/ld+json" id="rcm-crumbs-ld">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://renalcarematters.com/"},{"@type":"ListItem","position":2,"name":"Guides","item":"https://renalcarematters.com/guides/"},{"@type":"ListItem","position":3,"name":"Dialysis","item":"https://renalcarematters.com/guides/#sec-dialysis"},{"@type":"ListItem","position":4,"name":"Dialysis Unit Operations & Safety","item":"https://renalcarematters.com/guides/#dial-unit"},{"@type":"ListItem","position":5,"name":"Dialyzer Reuse in Modern Times: Is It Making a Comeback?","item":"https://renalcarematters.com/guides/dialyzer-reprocessing-reuse"}]}</script>
 </head>
 <body class="single-mode">
 <header class="site-header">
   <a href="https://renalcarematters.com" class="brand">EXPLORE</a><div class="header-lang"><span class="lang-lbl">Lang:</span><button class="lang-btn-g active" id="glb-en" onclick="setGuideLang('en')">EN</button><button class="lang-btn-g" id="glb-tl" onclick="setGuideLang('tl')">TL</button><button class="lang-btn-g" id="glb-ceb" onclick="setGuideLang('ceb')">CEB</button><button class="lang-btn-g" id="glb-kap" onclick="setGuideLang('kap')">KAP</button></div>
-  <nav class="header-nav"><a href="/academy/">ACADEMY</a><a href="kidney-physiology">PHYSIOLOGY</a><a href="/atlas/">ATLAS</a><a href="/guides/">GUIDES</a><a href="/drugs/">DRUGS</a><a href="calculators">CALCULATORS</a><a href="/about">ABOUT</a></nav><script src="/assets/site-nav.5f666d6834.js"></script>
+  <nav class="header-nav"><a href="/academy/">ACADEMY</a><a href="kidney-physiology">PHYSIOLOGY</a><a href="/atlas/">ATLAS</a><a href="/guides/">GUIDES</a><a href="/drugs/">DRUGS</a><a href="calculators">CALCULATORS</a><a href="/about">ABOUT</a></nav><script src="/assets/site-nav.22c681dfad.js"></script>
 </header>
 <section class="hero">
   <div class="container">
@@ -2704,6 +2707,10 @@ PAA  18-Jun  09:42</pre>
 <div class="related-guides">
   <div class="container">
     <h2>Related Guides</h2>
+        <ul class="rcm-context-links" lang="en" style="padding-inline-start:1.25em;margin:0 0 1.25em;line-height:1.65">
+          <li><a data-rcm-context style="color:inherit;text-decoration:underline;text-underline-offset:0.18em" href="/guides/dialysis-adequacy">Understand dialysis adequacy, Kt/V and URR</a></li>
+          <li><a data-rcm-context style="color:inherit;text-decoration:underline;text-underline-offset:0.18em" href="/guides/dialysis-qapi-vs-cqi">Compare QAPI and CQI for dialysis unit quality improvement</a></li>
+        </ul>
     <div class="related-cards">
       <a class="related-card has-thumb" href="green-nephrology.html">
         <div class="related-card-tag">Parent Guide</div>

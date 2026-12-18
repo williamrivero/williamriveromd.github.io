@@ -35,7 +35,7 @@ VIDEOS = {
     "atlas": ("/videos/guides/atlas-explainer.mp4", "How to use the Nephrology Visual Atlas", "2 min 26 s", "2:26", "#3b1f4a", "#d9c2e8"),
     "physiology": ("/videos/physiology/physiology-explainer.mp4", "How to use the Normal Kidney Physiology course", "2 min 28 s", "2:28", "#0e4a50", "#8fd3d8"),
     "guides": ("/videos/guides/guides-explainer.mp4", "How to use the Guides", "1 min 51 s", "1:51", "#0e4a50", "#8fd3d8"),
-    "drug-index": ("/videos/dosis/drug-index-explainer.mp4", "Meet the Drug Index and Dosis", "1 min 26 s", "1:26", "#0e4a50", "#8fd3d8"),
+    "drug-index": ("/videos/dosis/drug-index-explainer.mp4", "Meet Drug Reference and Dosis", "2 min 19 s", "2:19", "#0e4a50", "#8fd3d8"),
     "med-scheduler": ("/videos/dosis/med-scheduler-explainer.mp4", "How the Med Scheduler works", "1 min 44 s", "1:44", "#0e4a50", "#8fd3d8"),
     "interaction-checker": ("/videos/dosis/interaction-checker-explainer.mp4", "How the Interaction Checker works", "1 min 13 s", "1:13", "#0e4a50", "#8fd3d8"),
     "calculo": ("/videos/calculo/calculo-explainer.mp4", "Meet Calculo", "1 min 13 s", "1:13", "#312e81", "#c7d2fe"),
@@ -159,7 +159,7 @@ def transcript(name: str) -> str:
 
 
 # Re-recorded videos keep their file names, so their URLs carry a version (video, poster and captions refresh together).
-MEDIA_V = {"kidney-care": "c72d5e36a3", "rx-check": "eb21f62c6f", "handouts": "37bef1046c", "cibus": "b3c4b95f49", "med-scheduler": "b529f4e8f8"}   # rx-check + handouts re-cut Dec 8 2026; cibus re-cut Dec 12 2026 (simple layout), search line re-voiced Dec 13 2026
+MEDIA_V = {"kidney-care": "c72d5e36a3", "rx-check": "eb21f62c6f", "handouts": "37bef1046c", "cibus": "b3c4b95f49", "med-scheduler": "b529f4e8f8", "drug-index": "9610482285"}   # rx-check + handouts re-cut Dec 8 2026; cibus re-cut Dec 12 2026 (simple layout), search line re-voiced Dec 13 2026
 
 
 def media_url(name: str, url: str) -> str:

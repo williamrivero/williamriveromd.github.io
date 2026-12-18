@@ -156,3 +156,9 @@ html:not([data-theme~=dark]) #rcm-dark-motion .dm-news-stats :is(dt,dd){color:va
 html:not([data-theme~=dark]) #rcm-dark-motion .dm-news-stats dt{color:#0e5f58}
 html[data-shade=epaper] #rcm-dark-motion .dm-news-stats :is(dt,dd){color:#111!important}
 @media(max-width:700px){#rcm-dark-motion .dm-news-stats dt{font-size:20px}}
+/* Dec 18 2026 UX review: the "Find ..." link under the rotating service line and the scenario links were 11-12 px;
+   the up/down arrows read as floating apart from the line, so the line and its arrows share one outlined box. */
+#rcm-dark-motion .dm-service-link{font-size:14px;min-height:28px;align-items:center}
+#rcm-dark-motion .dm-scenario>a.cursor-interaction{display:inline-flex;align-items:center;min-height:44px;font-size:15px;font-weight:700}
+@media(min-width:701px){#rcm-dark-motion .dm-finder{max-width:440px;box-sizing:border-box;border:1px solid var(--dm-line);border-radius:16px;padding:4px 10px 10px;background:#ffffff08}}
+html[data-shade=epaper] #rcm-dark-motion .dm-finder{border-color:#111;background:none}

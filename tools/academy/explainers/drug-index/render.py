@@ -3,7 +3,7 @@ from playwright.async_api import async_playwright
 TL=json.load(open('/tmp/dx/timeline.json'))
 async def main():
     async with async_playwright() as p:
-        b=await p.chromium.launch(); pg=await b.new_page(viewport={'width':1280,'height':720})
+        b=await p.chromium.launch(channel="chrome"); pg=await b.new_page(viewport={'width':1280,'height':720})
         await pg.goto('file:///tmp/dx/anim.html'); await pg.evaluate(f"TL={json.dumps(TL)}")
         start=0
         ONLY=[int(a) for a in __import__('sys').argv[1:]]

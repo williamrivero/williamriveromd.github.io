@@ -77,7 +77,7 @@ def builder():
              keywords='kidney transplant, first 100 days, after kidney transplant, tacrolimus, mycophenolate, prednisone, rejection, infection, CMV, co-trimoxazole, creatinine, clinic visits, food safety, kinilaw, pomelo, Philippines',
              guide='guides/kidney-transplant',
              more_guides=[('downloads/rcm-kidney-transplant-philippines', 'Kidney Transplant in the Philippines (handout)'),
-                          ('downloads/rcm-medication-wallet-card', 'Medication wallet card (handout)'),
+                          ('downloads/rcm-medication-list-wallet-card', 'Medication wallet card (handout)'),
                           ('downloads/rcm-my-kidney-care-plan', 'My Kidney Care Plan (handout)'),
                           ('guides/vaccines-ckd', 'Vaccines in kidney disease'),
                           ('guides/transplant-allograft-failure', 'When a transplant starts to fail'),

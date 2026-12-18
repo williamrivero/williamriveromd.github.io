@@ -193,7 +193,7 @@ MAIN = """<main class="container">
 </main>"""
 
 RELATED = """<!-- RELATED-GUIDES-START -->
-<div class="related-guides">
+<div class="related-guides" id="related-guides">
   <h2>
     <span data-lang="en">Related Guides</span>
   </h2>

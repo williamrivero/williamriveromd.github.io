@@ -58,9 +58,9 @@ DEFAULTS = {
     "supplement": ("monthly", "0.4"),
 }
 
-NOINDEX_RE = re.compile(
-    r'<meta[^>]+name=["\']robots["\'][^>]*content=["\'][^"\']*noindex', re.I
-)
+META_RE = re.compile(r"<meta\b[^>]*>", re.I)
+ROBOTS_RE = re.compile(r"""\bname\s*=\s*["'](?:robots|googlebot)["']""", re.I)
+NOINDEX_RE = re.compile(r"""\bcontent\s*=\s*["'][^"']*\b(?:noindex|none)\b""", re.I)
 EXISTING_ENTRY_RE = re.compile(
     r"<loc>(?P<loc>.*?)</loc>\s*"
     r"<lastmod>(?P<lastmod>.*?)</lastmod>\s*"
@@ -76,12 +76,24 @@ EXCLUDE_NAMES = {"404.html", "dialysis-access-diagrams.html"}  # diagram snippet
 ICLOUD_CLONE_RE = re.compile(r" \d+\.html$")
 
 
+def page_head(path: Path) -> str:
+    # Inlined styles can put the robots tag more than 120 KB into the file.
+    return re.split(r"</head\s*>", path.read_text(encoding="utf-8", errors="ignore"),
+                    maxsplit=1, flags=re.I)[0]
+
+
 def is_noindex(path: Path) -> bool:
-    try:
-        head = path.read_text(encoding="utf-8", errors="ignore")[:4000]
-    except OSError:
-        return False
-    return bool(NOINDEX_RE.search(head))
+    return any(ROBOTS_RE.search(tag) and NOINDEX_RE.search(tag)
+               for tag in META_RE.findall(page_head(path)))
+
+
+def static_redirects() -> set[str]:
+    rules = REPO_ROOT / "_redirects"
+    if not rules.exists():
+        return set()
+    return {parts[0] for line in rules.read_text(encoding="utf-8").splitlines()
+            if len(parts := line.split()) >= 3 and parts[0].startswith("/")
+            and parts[2] in {"301", "302", "303", "307", "308"}}
 
 
 def clean(url_path: str) -> str:
@@ -183,7 +195,8 @@ def discover_pages() -> list[tuple[str, str]]:
         if self_canonical(entry, url_path):
             seen.add(rel)
             found.append((url_path, "toplevel"))
-    return found
+    redirects = static_redirects()
+    return [(url, kind) for url, kind in found if url not in redirects]
 
 
 CANONICAL_RE = re.compile(r'<link[^>]+rel=["\']canonical["\'][^>]*href=["\']([^"\']+)', re.I)
@@ -191,7 +204,7 @@ CANONICAL_RE = re.compile(r'<link[^>]+rel=["\']canonical["\'][^>]*href=["\']([^"
 
 def self_canonical(path: Path, url_path: str) -> bool:
     try:
-        head = path.read_text(encoding="utf-8", errors="ignore")[:8000]
+        head = page_head(path)
     except OSError:
         return False
     m = CANONICAL_RE.search(head)
@@ -291,7 +304,7 @@ def main() -> int:
         for u in added:
             print(f"      {u}")
     if removed:
-        print(f"  - {len(removed)} removed (file no longer exists):")
+        print(f"  - {len(removed)} removed (missing, excluded or redirected):")
         for u in removed:
             print(f"      {u}")
     if not added and not removed:

@@ -2459,7 +2459,7 @@ try{if(localStorage.getItem('wgmr-mode')==='physician'){document.body.classList.
 
 <header class="site-header">
   <a href="https://renalcarematters.com" class="brand">EXPLORE</a>
-  <nav class="header-nav"><a href="/academy/">ACADEMY</a><a href="kidney-physiology">PHYSIOLOGY</a><a href="/atlas/">ATLAS</a><a href="/guides/">GUIDES</a><a href="/drugs/">DRUGS</a><a href="calculators">CALCULATORS</a><a href="/about">ABOUT</a></nav><script src="/assets/site-nav.5f666d6834.js"></script>
+  <nav class="header-nav"><a href="/academy/">ACADEMY</a><a href="kidney-physiology">PHYSIOLOGY</a><a href="/atlas/">ATLAS</a><a href="/guides/">GUIDES</a><a href="/drugs/">DRUGS</a><a href="calculators">CALCULATORS</a><a href="/about">ABOUT</a></nav><script src="/assets/site-nav.22c681dfad.js"></script>
 </header>
 <div class="guide-toggle-bar">
   <button class="toggle-btn" id="darkToggle" onclick="toggleDark()">
@@ -2499,7 +2499,7 @@ try{if(localStorage.getItem('wgmr-mode')==='physician'){document.body.classList.
 
 <main class="container">
 
-<div class="mdc-instructions"><span class="mdc-instr-label">Instructions</span>
+<div class="mdc-instructions" id="instructions"><span class="mdc-instr-label">Instructions</span>
 <ol style="margin:0 0 8px 1.1em;padding:0;line-height:1.8;">
 <li>Enter <strong>sodium</strong>, <strong>chloride</strong>, and <strong>bicarbonate</strong> from the same basic metabolic panel — these three are required to compute the anion gap.</li>
 <li>Optionally enter <strong>albumin</strong> (choose g/dL or g/L) to obtain the albumin-corrected anion gap; the delta-ratio logic then uses the corrected gap.</li>
@@ -2679,6 +2679,8 @@ try{if(localStorage.getItem('wgmr-mode')==='physician'){document.body.classList.
 
 <div class="disclaimer"><strong>Important:</strong> This calculator is an educational aid for clinicians and does not replace individualized assessment. Acid–base interpretation depends on the full clinical picture, the arterial blood gas, and the underlying cause. Do not initiate or withhold bicarbonate, ventilation, or other therapy based on these screening formulas alone without physician judgment.</div>
 
+
+<p lang="en" style="margin:0 0 1.25em;line-height:1.6"><a href="/guides/calc-bicarb-deficit" data-rcm-pilot style="color:inherit;text-decoration:underline;text-underline-offset:0.18em">Estimate the bicarbonate deficit for a chosen target</a></p>
 </main>
 
 <!-- REFERENCES-ACC-START -->
@@ -2717,7 +2719,7 @@ try{if(localStorage.getItem('wgmr-mode')==='physician'){document.body.classList.
 </div>
 
 <!-- RELATED-GUIDES-START -->
-<div class="related-guides">
+<div class="related-guides" id="related-guides">
   <div class="container">
     <h2>Related guides</h2>
     <div class="related-cards">

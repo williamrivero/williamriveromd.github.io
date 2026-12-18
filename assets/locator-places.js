@@ -72,6 +72,33 @@
       });
     });
   }
+  // Cities, municipalities and provinces (areas.json, tools/locator/landmarks/build_areas.py). Dec 18 2026 review:
+  // "Davao" listed only Davao streets in other cities, so an exact place name now comes first.
+  var areasP = null;
+  function areaIndex() {
+    if (!areasP) areasP = get(conf.areas || conf.namesDir + "areas.json").then(function (a) {
+      var rows = [];
+      (a.cities || []).forEach(function (c) { rows.push({t: "c", name: c[0], prov: c[1], x: c[2], y: c[3], w: c[4]}); });
+      (a.provinces || []).forEach(function (p) { rows.push({t: "p", name: p[0], x: p[1], y: p[2], b: p[3], w: 1e6}); });
+      rows.forEach(function (r) { r._n = norm(r.name); r._b = norm(r.name.replace(/^city of /i, "").replace(/ city$/i, "")); });
+      return rows;
+    }).catch(function () { areasP = null; return []; });
+    return areasP;
+  }
+  function searchAreas(text) {
+    var nq = norm(text);
+    if (fold(text).length < 3) return Promise.resolve([]);
+    return areaIndex().then(function (rows) {
+      var hits = [];
+      rows.forEach(function (r) {
+        var rank = r._n === nq || r._b === nq ? 0 : r._n.indexOf(nq) === 0 || r._b.indexOf(nq) === 0 ? 1 : (" " + r._n).indexOf(" " + nq) >= 0 ? 2 : -1;
+        if (rank >= 0) hits.push([rank, r]);
+      });
+      // exact before prefix, cities before provinces of the same rank, then bigger towns first
+      hits.sort(function (a, b) { return a[0] - b[0] || (a[1].t === "c" ? 0 : 1) - (b[1].t === "c" ? 0 : 1) || b[1].w - a[1].w || a[1].name.localeCompare(b[1].name, "en", {sensitivity: "base"}); });
+      return hits.slice(0, 5).map(function (h) { return h[1]; });
+    });
+  }
   function hideList() {
     if (!list) return;
     list.hidden = true; list.replaceChildren(); items = []; active = -1;
@@ -83,13 +110,27 @@
     if (i >= 0) { q.setAttribute("aria-activedescendant", items[i].id); items[i].scrollIntoView({block: "nearest"}); }
     else q.removeAttribute("aria-activedescendant");
   }
-  function render(rows) {
+  function render(rows, areas) {
     if (!list) return;
     list.replaceChildren(); items = []; active = -1;
-    if (!rows.length) { hideList(); return; }
+    areas = areas || [];
+    if (!rows.length && !areas.length) { hideList(); return; }
+    if (areas.length) {
+      list.appendChild(el("li", "Cities and provinces", "lc-place-head")).setAttribute("role", "presentation");
+      areas.forEach(function (a) {
+        var li = el("li", "", "lc-place-opt lc-area-opt"); li.id = "lc-place-a" + items.length; li.setAttribute("role", "option"); li.setAttribute("aria-selected", "false");
+        var icon = el("i", a.t === "p" ? "P" : "C"); icon.setAttribute("aria-hidden", "true"); icon.style.background = a.t === "p" ? "#0e4a50" : "#1a6b72";
+        var text = el("span"); text.append(el("b", a.name), el("small", a.t === "p" ? "Province · list every center in it" : ["City or municipality", a.prov].join(" · ")));
+        li.append(icon, text);
+        li.addEventListener("pointerdown", function (e) { e.preventDefault(); });
+        li.addEventListener("click", function () { chooseArea(a); });
+        list.appendChild(li); items.push(li);
+      });
+    }
+    if (!rows.length) { list.hidden = false; q.setAttribute("aria-expanded", "true"); return; }
     list.appendChild(el("li", "Streets and places", "lc-place-head")).setAttribute("role", "presentation");
     rows.forEach(function (r, i) {
-      var li = el("li", "", "lc-place-opt"); li.id = "lc-place-" + i; li.setAttribute("role", "option"); li.setAttribute("aria-selected", "false");
+      var li = el("li", "", "lc-place-opt"); li.id = "lc-place-" + (items.length); li.setAttribute("role", "option"); li.setAttribute("aria-selected", "false");
       var kind = r[4] ? KIND[r[4]] : null;
       var icon = el("i", kind ? GROUPS[kind[1]][0] : "S"); icon.setAttribute("aria-hidden", "true");
       icon.style.background = kind ? GROUPS[kind[1]][2] : "#3d5a73";
@@ -100,6 +141,21 @@
       list.appendChild(li); items.push(li);
     });
     list.hidden = false; q.setAttribute("aria-expanded", "true");
+  }
+  var quietInput = false;
+  function chooseArea(a) {
+    hideList();
+    var map = api.map();
+    if (a.t === "p") {
+      // A province is a named area: the Finder's own text search lists every center in it and fits the map.
+      if (chosen) { chosen = null; pin(null); }
+      quietInput = true; q.value = a.name; q.dispatchEvent(new Event("input", {bubbles: true})); quietInput = false;
+      return;
+    }
+    chosen = {x: a.x, y: a.y, label: a.name + ", " + a.prov};
+    if (api.nearPlace) api.nearPlace(chosen);
+    pin(chosen);
+    if (map) { var v = {center: [a.x, a.y], zoom: Math.max(Math.min(map.getZoom(), 12), 11)}; if (reduce.matches || epaper()) map.jumpTo(v); else map.easeTo(v); }
   }
   function choose(r) {
     hideList();
@@ -119,10 +175,13 @@
     var label = form.querySelector('label[for="lc-q"]'); if (label) label.textContent = "Search clinics by name, city or province, or a street or landmark";
     q.addEventListener("input", function () {
       clearTimeout(timer); var gen = ++searchGen, text = q.value;
+      if (quietInput) { hideList(); return; }
       if (chosen) { chosen = null; pin(null); }
       if (fold(text).length < 3) { hideList(); return; }
       timer = setTimeout(function () {
-        search(text).then(function (rows) { if (gen === searchGen && document.activeElement === q) render(rows); }).catch(function () { hideList(); });
+        Promise.all([search(text).catch(function () { return []; }), searchAreas(text).catch(function () { return []; })]).then(function (r) {
+          if (gen === searchGen && document.activeElement === q) render(r[0].slice(0, r[1].length ? 6 : 8), r[1]);
+        }).catch(function () { hideList(); });
       }, 180);
     });
     q.addEventListener("keydown", function (e) {

@@ -890,8 +890,8 @@ def prepare_page(rows) -> str:
 <nav class="w-crumb" aria-label="Breadcrumb"><a href="/">Home</a><span aria-hidden="true">›</span><a href="/downloads/">Handouts &amp; Booklets</a><span aria-hidden="true">›</span><span>Prepare &amp; print</span></nav>
 <span class="w-tag">Prepare &amp; print</span>
 <h1 id="hp-title">Prepare a handout</h1>
-<p class="w-lead">Fill in the handout, highlight what matters, add notes, stamps and a clinician notes page, choose the pages, then print, save or share it.</p>
-<p class="hp-privacy"><b>Private by design.</b> The handout is opened and changed in this browser only: nothing is uploaded and nothing leaves your device. Once the page and the handout have loaded, the tool keeps working without a signal. Patient and clinician profiles are saved only when you choose their remember options. Full handout drafts are saved only when you tick &ldquo;Keep this draft on this device&rdquo;.</p>
+<p class="w-lead">Fill it in, mark it up, add a notes page, then print, save or share it.</p>
+<p class="hp-privacy"><b>Private.</b> The handout opens and changes in this browser only; nothing is uploaded.</p>
 </div></section>
 <main class="w-main hp-main" id="hp">
 <noscript><p class="hp-msg">This tool needs JavaScript. You can still <a href="/downloads/">download the handouts</a> and fill them in a PDF app.</p></noscript>
@@ -1004,6 +1004,37 @@ input[type=checkbox].hp-f{accent-color:#1d4ed8;background:none;}
  .hp-tools .hp-tool{min-width:44px;min-height:48px;padding:4px 2px;font-size:10.5px;}.hp-tool[data-tool="select"] .l{display:none;}.hp-tool .s{display:inline;}
  .hp-b.hp-ico{min-width:44px;min-height:44px;}.hp-out .hp-b{min-height:44px;padding:6px 10px;}.hp-opts{margin-top:6px;padding-top:6px;}}
 @media (max-width:400px){.hp-out .hp-b{padding:6px 8px;font-size:12.5px;}.hp-out .hp-b svg{display:none;}.hp-out #hp-print svg{display:inline;}}
+/* Dec 18 2026 (Renal Care Matters: "streamline"): shorter hero; the side panel is four folding cards with a state
+   line in each header; the notes page fields show only while it is ticked; under 1100 px the panel sits ABOVE the
+   pages (it used to fall below all of them), cards folded, two per row on tablets. */
+.hp-hero .in{padding:18px 20px 16px;}
+.hp-hero h1{font-size:clamp(24px,3vw,34px);margin:8px 0 4px;}
+.hp-hero .w-lead{margin:0;}
+.hp-privacy{margin:6px 0 0;font-size:14px;}
+details.hp-card{padding:0;}
+details.hp-card>summary{display:flex;align-items:center;gap:8px;min-height:48px;padding:6px 14px;cursor:pointer;list-style:none;border-radius:14px;}
+details.hp-card>summary::-webkit-details-marker{display:none;}
+details.hp-card>summary:focus-visible{outline:3px solid #b8860b;outline-offset:-2px;}
+details.hp-card>summary .t{font:800 15px/1.3 Inter,system-ui,sans-serif;color:var(--text);}
+details.hp-card>summary .st{margin-left:auto;font:600 12.5px/1.2 Inter,system-ui,sans-serif;color:var(--text-mid);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:55%;}
+details.hp-card>summary::after{content:"";flex:none;width:8px;height:8px;margin:0 2px 3px 4px;border-right:2px solid var(--text-mid);border-bottom:2px solid var(--text-mid);transform:rotate(45deg);transition:transform .15s;}
+details.hp-card[open]>summary::after{transform:rotate(-135deg);margin-bottom:-3px;}
+details.hp-card .bd{padding:0 14px 14px;}
+details.hp-card .bd>:first-child{margin-top:0;}
+.hp-card h4{font:800 13.5px/1.3 Inter,system-ui,sans-serif;color:var(--text);margin:14px 0 0;}
+.hp-card:has(#hp-notes-on:not(:checked)) .hp-notes-body{display:none;}
+.hp-b.hp-sm{min-height:36px;margin-top:8px;font-size:13px;}
+.hp-help{margin:0;padding-left:18px;font-size:13px;line-height:1.5;color:var(--text-mid);}
+.hp-help li{margin:0 0 5px;}
+/* The shared "Remember patient demographics" block (assets/patient-profile.js) in the house card style. */
+.hp-card div.no-print{margin:8px 0 0!important;font-size:12.5px!important;}
+.hp-card div.no-print label{display:flex!important;gap:8px;align-items:flex-start!important;margin:0;font:600 13px/1.4 Manrope,system-ui,sans-serif;color:var(--text-mid);}
+.hp-card div.no-print label input{width:18px;height:18px;margin:1px 0 0;accent-color:#6b4a00;flex:none;}
+.hp-card div.no-print p{margin:4px 0 0 26px!important;font-size:12px;line-height:1.45;color:var(--muted);}
+.hp-card div.no-print p:empty{display:none;}
+.hp-card #rcm-forget-patient{margin:6px 0 0 26px;min-height:32px;padding:4px 10px;border-radius:8px;border:1px solid var(--border);background:transparent;color:var(--text);font:700 12.5px Inter,system-ui,sans-serif;cursor:pointer;}
+@media (max-width:1100px){.hp-side{grid-row:1;display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));align-items:start;}}
+@media (max-width:700px){.hp-side{gap:6px;}details.hp-card>summary{min-height:44px;padding:4px 12px;}details.hp-card .bd{padding:0 12px 12px;}}
 @media print{.hp-bar,.hp-side,.hp-thumbs,.hp-hero,.site-header,.float-controls,footer{display:none!important;}}
 /* Dec 16 2026: clinic logo status under the Clinic box, its preview on the page, and the Print / Save PDF menu
    (full pages or a folded booklet). Menu items are 56 px touch targets. */

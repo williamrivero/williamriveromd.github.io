@@ -1,6 +1,7 @@
 """Handouts 1-5: sick-day card, red-flag card, medication list, fluid/weight log, AV access care."""
 from common import steps2, Form, sec, box, ul, ol, p, two, three, steps, lang4, imgph, card, cardrow
 from refs import refs
+from pfig import pfig, tbl
 
 
 # ------------------------------------------------------------------ 1. Sick-day medicine card
@@ -333,5 +334,73 @@ def av_access():
         title='Look, Listen, Feel: <em>The Daily Check</em>', sub='Thirty seconds every day protects your lifeline.',
         alt='Three-step daily check of an arteriovenous fistula: look at the skin, listen for the whoosh, feel for the buzz, with warning signs',
         cap='Look for redness, swelling or sores; listen for the steady whoosh; feel for the continuous buzz. Any change: tell your dialysis team the same day.')
-    pages = [('Caring for Your AV Fistula or Graft', page1), ('Wallet Card and Daily Check', page2)]
+    S = m['slug']
+    how = (p('Dialysis needs blood to flow out and back fast, far faster than an ordinary vein can give. An access makes that possible.')
+           + ul(['<b>Fistula:</b> a surgeon joins an artery directly to a nearby vein, usually in the arm. Fast, high-pressure blood from the artery '
+                 'stretches the vein until its wall grows thick and wide enough for needles, again and again, for years.',
+                 '<b>Graft:</b> when the veins are too small, a soft tube joins the artery to a vein. It can be used sooner but clots and gets infected more often.',
+                 '<b>Catheter:</b> a tube in a large neck or chest vein. It works on day one but carries the highest risk of serious infection, '
+                 'so it is usually a bridge to a fistula or graft (Lok et al., 2020).',
+                 '<b>The buzz and the whoosh</b> are the sound and feel of fast, swirling blood. They tell you blood is flowing. '
+                 'A change in them is often the first sign of a narrowing or a clot.'])
+           + pfig(S, 'anatomy', 'An arm showing an artery joined to a vein at the wrist, with the vein becoming wide and thick up the forearm',
+                  'A fistula joins an artery to a vein; the fast flow makes the vein strong enough for dialysis needles.'))
+    new = (steps(['<b>The first days:</b> keep the dressing clean and dry, keep the arm raised on a pillow, and check the buzz every day. '
+                  'Some swelling and bruising are expected; tell the surgeon if they get worse.',
+                  '<b>Maturing:</b> a new fistula usually needs about 6 weeks or more to grow; some take months. Your surgeon or nephrologist decides when it is ready.',
+                  '<b>Exercise only if advised:</b> squeezing a soft ball for a few minutes several times a day may help some fistulas grow. Ask first.',
+                  '<b>Keep caring for your catheter</b> until the fistula is in use and the catheter is removed.'], 'teal')
+           + pfig(S, 'maturing', 'A calendar-style strip showing a new fistula at week 1, week 3 and week 6, growing wider, with a patient squeezing a soft ball',
+                  'A new fistula grows over weeks. Your team, not the calendar, decides when it is ready.'))
+    page_how = (sec(4, 'How an access works <em>and why it buzzes</em>', how, divider=False)
+                + sec(5, 'A new fistula: <em>the first weeks</em>', new, 'teal'))
+    nd = (ul(['<b>Wash the arm</b> with soap and water before every session, and tell the nurse if the arm is sore, red or swollen.',
+              '<b>Needle sites move.</b> For most fistulas, nurses spread the needle sites along the vein (the “rope ladder” method) so one spot is not weakened. '
+              'The “buttonhole” method uses the same tunnels each time and is kept for selected patients because of a higher infection risk (Lok et al., 2020). Ask which one your unit uses.',
+              '<b>Speak up</b> if needling hurts more than usual or a lump forms during dialysis.',
+              '<b>Low blood pressure clots an access.</b> Dizziness after dialysis, vomiting, diarrhea or not drinking during illness can slow the flow. '
+              'On those days, check the buzz more often and call your unit if it weakens.'])
+          + pfig(S, 'needles', 'A forearm fistula with needle sites spread along the vein like the rungs of a rope ladder',
+                 'Rope ladder: the sites move along the vein from session to session.'))
+    bleed = (steps(['Sit or lie down. Press <b>firmly</b> on the bleeding spot with clean gauze or cloth, with two fingers.',
+                    'Hold for <b>10 minutes</b> without peeking. Raise the arm if you can.',
+                    'If blood soaks through, put more cloth on top; do not remove the first layer.',
+                    'If it is still bleeding after 10 to 20 minutes, or it is spurting, <b>call 911 or go to the ER now</b>, still pressing.',
+                    'Never put a tight band or tourniquet around the access arm.'], 'red')
+             + pfig(S, 'bleeding', 'A person pressing firmly with gauze on a bleeding needle site on the forearm while sitting',
+                    'Firm, steady pressure on the exact spot, for 10 minutes, without peeking.'))
+    page_nd = (sec(6, 'On dialysis day: <em>needles and blood pressure</em>', nd, 'blue', divider=False)
+               + sec(7, 'Bleeding at home: <em>what to do</em>', bleed, 'red'))
+    other = (tbl(['Change', 'Why it matters', 'What to do'], [
+                 ['Cold, pale, numb or painful hand, worse during dialysis', 'The access may be taking too much blood from the hand (“steal”).', 'Tell your team the same day.'],
+                 ['A growing bulge with thin, shiny skin or a scab on top', 'The wall of the vein may be thinning and could burst.', 'Show your team the same day; go to the ER if it bleeds.'],
+                 ['Swelling of the whole arm, face or chest veins', 'A narrowing in a large vein upstream can back up the blood.', 'Tell your team the same day.'],
+                 ['Needle sites bleeding longer after dialysis', 'Often a sign of a narrowing further along the vein.', 'Tell your team at the next session.']],
+                 ['48mm', None, '42mm'])
+             + pfig(S, 'warning', 'Warning changes in an access arm: a pale cold hand, a large bulge with shiny skin, and a swollen arm',
+                    'Report these changes early. Many can be fixed with a small procedure before the access fails.'))
+    ph = (two(ul(['No <b>hilot</b> or massage on the access arm, and no herbal poultice or “tapal” on the skin over it.',
+                  'Do not carry heavy loads, a bayong or a sack of rice with that arm, or hang a bag strap on it.',
+                  'No rings that are tight, bracelets, watches or rubber bands on that arm.',
+                  'Do not sleep with your head on that arm or on that side.']),
+              ul(['At the barangay health station or any clinic, show your arm-alert card before a blood pressure check.',
+                  'In very hot weather, drink only within your fluid allowance, and check the buzz if you feel dizzy.',
+                  'Keep the arm clean when working outdoors or with animals; cover cuts.',
+                  'Wear loose sleeves; long sleeves protect the skin from the sun and scratches.']))
+          + pfig(S, 'dailylife', 'A man carrying his groceries in the arm without the fistula, with his access arm free and a watch on the other wrist',
+                 'Use the other arm for loads, watches and blood pressure checks.'))
+    save = two(box('teal', 'Before the operation: protect your veins', ul([
+                   'Once your team says you may need dialysis, ask that blood draws and IV lines use the <b>back of the hand</b> or the arm your surgeon will not use (Lok et al., 2020).',
+                   'Avoid “PICC” lines (long IV lines in the arm) if you can; they can damage the veins a fistula needs.',
+                   'Ask for vein mapping (an ultrasound of your arm veins) before the operation.'])),
+               box('blue', 'When a problem is found: it can often be fixed', ul([
+                   '<b>Angioplasty:</b> a small balloon, passed through a needle, opens a narrowed vein.',
+                   '<b>Clot removal (thrombectomy):</b> a doctor removes the clot and opens the narrowing. The sooner it is done, the better the chance of saving the access.',
+                   'If the access cannot be saved, a catheter is used for a while and a new access is planned. Tell your team early, every time.'])))
+    page_ph = (sec(8, 'Other changes to report', other, 'amber', divider=False) + sec(9, 'Daily life <em>in the Philippines</em>', ph, 'green')
+               + sec(10, 'Protecting veins and <em>saving an access</em>', save, 'blue'))
+    page2 = page2.replace('<span class="sec-num ">4<', '<span class="sec-num ">11<').replace('<span class="sec-num green">5<', '<span class="sec-num green">12<')
+    pages = [('Caring for Your AV Fistula or Graft', page1), ('How an Access Works', page_how), ('Needles and Bleeding', page_nd),
+             ('Other Changes and Daily Life', page_ph), ('Wallet Card and Daily Check', page2)]
+    m['reviewed'], m['reviewed_iso'] = 'December 18, 2026', '2026-12-18'
     return m, pages, refs('LOK', 'KDIGO24')

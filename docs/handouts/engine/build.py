@@ -89,6 +89,7 @@ def head(meta):
 <meta name="generator" content="renalcarematters.com companion engine (docs/handouts/engine/build.py)">
 <meta name="dcterms.modified" content="{meta.get('reviewed_iso', '2026-12-01')}">
 <link rel="stylesheet" href="_companion-style.css">
+{('<style id="fl-dense">' + meta['extra_css'] + '</style>') if meta.get('extra_css') else ''}
 </head>
 '''
 
@@ -165,9 +166,9 @@ def fill_slots(raw):
 
     def fig(m):
         f = m.group(1)
-        if not (imgdir / f).is_file():
-            return m.group(0)
         pj = 'print/' + f.rsplit('.', 1)[0] + '.jpg'
+        if not (imgdir / f).is_file() and not (imgdir / pj).is_file():  # Dec 18 2026: the print copy alone is enough
+            return m.group(0)
         if (imgdir / pj).is_file():
             f = pj  # ~300 dpi JPEG print copy at 174 mm (2055 px)
         if f.startswith('fastfood-'):
@@ -249,6 +250,8 @@ def measure(meta, blocks, chrome):
             else:
                 kids = (b.el.xpath('./tbody/tr|./tr') if b.kind in ('fl-t', 'fl-cards') else b.el.xpath('./li'))
             b.parts = [(k, hs.get(f'b{i}r{j}', 0)) for j, k in enumerate(kids)]
+            if b.kind == 'fl-refs' and 'column-count' in meta.get('extra_css', ''):
+                b.parts = [(k, h / 2) for k, h in b.parts]  # Dec 18 2026: compact refs set in two columns
     return {k[2:]: v for k, v in hs.items() if k.startswith('c-')}
 
 
@@ -391,6 +394,8 @@ def paginate(meta, blocks, ch, safety):
     while queue:
         b, rows = queue.pop(0)
         if b.pagebreak:
+            if meta.get('compact'):
+                continue  # Dec 18 2026: compact (booklet) handouts flow on without a forced break
             if deferred:
                 newpage(carry=False)
                 while deferred:

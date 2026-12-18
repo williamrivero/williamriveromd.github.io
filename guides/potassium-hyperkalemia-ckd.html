@@ -2017,12 +2017,20 @@ html[data-theme="dark"] .k-bar-wrap{background:#1a2535;border-color:#2a3548;}
 html:not([data-theme~="dark"]) .k-label span{color:#2b5cac!important}
 html[data-theme~="dark"] .k-bar-wrap div.k-bar{color:#0c1622!important}
 </style>
+<style>
+/* Let alert text and its nested tables fit a narrow reading column. */
+.alert > .alert-body, .alert > div:not(.alert-icon) { min-width: 0; overflow-wrap: anywhere; }
+@media (max-width: 640px) {
+  .alert:not(:has(> .alert-icon)) { display: block; overflow-wrap: anywhere; }
+  .alert table { max-width: 100%; }
+}
+</style>
 <script type="application/ld+json" id="rcm-crumbs-ld">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://renalcarematters.com/"},{"@type":"ListItem","position":2,"name":"Guides","item":"https://renalcarematters.com/guides/"},{"@type":"ListItem","position":3,"name":"Nephrology & Kidney Disease","item":"https://renalcarematters.com/guides/#sec-nephrology"},{"@type":"ListItem","position":4,"name":"CKD Complications — Blood, Bone, Electrolytes & Skin","item":"https://renalcarematters.com/guides/#neph-complications"},{"@type":"ListItem","position":5,"name":"Potassium & Hyperkalemia in CKD","item":"https://renalcarematters.com/guides/potassium-hyperkalemia-ckd"}]}</script>
 </head>
 <body>
 <header class="site-header">
   <a href="https://renalcarematters.com" class="brand">EXPLORE</a><div class="header-lang"><span class="lang-lbl">Lang:</span><button class="lang-btn-g active" id="glb-en" onclick="setGuideLang('en')">EN</button><button class="lang-btn-g" id="glb-tl" onclick="setGuideLang('tl')">TL</button><button class="lang-btn-g" id="glb-ceb" onclick="setGuideLang('ceb')">CEB</button><button class="lang-btn-g" id="glb-kap" onclick="setGuideLang('kap')">KAP</button></div>
-  <nav class="header-nav"><a href="/academy/">ACADEMY</a><a href="kidney-physiology">PHYSIOLOGY</a><a href="/atlas/">ATLAS</a><a href="/guides/">GUIDES</a><a href="/drugs/">DRUGS</a><a href="calculators">CALCULATORS</a><a href="/about">ABOUT</a></nav><script src="/assets/site-nav.5f666d6834.js"></script>
+  <nav class="header-nav"><a href="/academy/">ACADEMY</a><a href="kidney-physiology">PHYSIOLOGY</a><a href="/atlas/">ATLAS</a><a href="/guides/">GUIDES</a><a href="/drugs/">DRUGS</a><a href="calculators">CALCULATORS</a><a href="/about">ABOUT</a></nav><script src="/assets/site-nav.22c681dfad.js"></script>
 </header>
 <section class="hero">
 <div class="container">
@@ -2481,6 +2489,7 @@ html[data-theme~="dark"] .k-bar-wrap div.k-bar{color:#0c1622!important}
 <p><span data-lang="en">Products marketed as <strong>"lite salt," "low-sodium salt," "heart salt,"</strong> or <strong>"asin para sa puso"</strong> almost always replace sodium chloride with <em>potassium chloride (KCl)</em>. A single teaspoon contains <strong>~2,500 mg of potassium</strong> — more than the entire daily target. Cases of fatal hyperkalemia in CKD patients from a single use of these products are well-documented. <strong>Never use any salt substitute or "low-sodium salt" in CKD without your nephrologist's explicit approval.</strong></span><span class="lang-hidden" data-lang="tl">Ang mga produktong "lite salt," "low-sodium salt," o "heart salt" ay halos palaging gumagamit ng potassium chloride. Isang kutsarita = ~2,500 mg ng potassium. Huwag kailanman gumamit nito sa CKD nang walang pahintulot ng nephrologist.</span><span class="lang-hidden" data-lang="ceb">Ang mga produktong "lite salt," "low-sodium salt," o "heart salt" hapit kanunay naggamit og potassium chloride. Usa ka kutsarita = ~2,500 mg sa potassium. Ayaw gyud gamita kini sa CKD nga walay pagtugot sa nephrologist.</span><span class="lang-hidden" data-lang="kap">Deng "lite salt," "low-sodium salt," o "heart salt" halos kanunay gumagamit ning potassium chloride. Metung kutsarita = ~2,500 mg.</span></p>
 </div>
 
+</div>
 <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:18px;margin:24px 0;">
 
 <div class="feature-card">

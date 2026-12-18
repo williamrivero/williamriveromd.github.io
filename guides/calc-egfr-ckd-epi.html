@@ -2298,7 +2298,7 @@ html[data-theme="dark"] .mdc-instructions{border-left-color:var(--teal);}
 <body class="calc-page">
 <header class="site-header">
   <a href="https://renalcarematters.com" class="brand">EXPLORE</a>
-  <nav class="header-nav"><a href="/academy/">ACADEMY</a><a href="kidney-physiology">PHYSIOLOGY</a><a href="/atlas/">ATLAS</a><a href="/guides/">GUIDES</a><a href="/drugs/">DRUGS</a><a href="calculators">CALCULATORS</a><a href="/about">ABOUT</a></nav><script src="/assets/site-nav.5f666d6834.js"></script>
+  <nav class="header-nav"><a href="/academy/">ACADEMY</a><a href="kidney-physiology">PHYSIOLOGY</a><a href="/atlas/">ATLAS</a><a href="/guides/">GUIDES</a><a href="/drugs/">DRUGS</a><a href="calculators">CALCULATORS</a><a href="/about">ABOUT</a></nav><script src="/assets/site-nav.22c681dfad.js"></script>
 </header>
 <div class="guide-toggle-bar">
   <button class="toggle-btn" id="darkToggle" onclick="toggleDark()">
@@ -2337,7 +2337,7 @@ html[data-theme="dark"] .mdc-instructions{border-left-color:var(--teal);}
 </nav>
 <main class="container">
 
-<div class="mdc-instructions"><span class="mdc-instr-label">Instructions</span>
+<div class="mdc-instructions" id="instructions"><span class="mdc-instr-label">Instructions</span>
 <ol style="margin:0 0 8px 1.1em;padding:0;line-height:1.8;">
 <li>Choose <strong>Conventional</strong> (mg/dL) or <strong>SI</strong> (µmol/L) units to match the laboratory report. Switching units clears the creatinine field.</li>
 <li>Select <strong>biological sex</strong> and enter <strong>age in years</strong>.</li>
@@ -2538,6 +2538,9 @@ html[data-theme="dark"] .mdc-instructions{border-left-color:var(--teal);}
 </div>
 </section>
 <!-- CALC-CROSSLINK-END -->
+<p lang="en" style="margin:1.25em 0;line-height:1.6">What happens after filtration? <a data-rcm-context style="color:inherit;text-decoration:underline;text-underline-offset:0.18em" href="/guides/kidney-energy">How kidney cells use energy to reabsorb filtered substances</a>.</p>
+
+<p lang="en" style="margin:0 0 1.25em;line-height:1.6"><a href="/guides/calc-proteinuria-uacr" data-rcm-pilot style="color:inherit;text-decoration:underline;text-underline-offset:0.18em">Look up the KDIGO risk category using UACR and eGFR</a></p>
 </main>
 <!-- FOOTER -->
 
@@ -2575,7 +2578,7 @@ html[data-theme="dark"] .mdc-instructions{border-left-color:var(--teal);}
 </div>
 
 <!-- RELATED-GUIDES-START -->
-      <div class="related-guides">
+      <div class="related-guides" id="related-guides">
         <h2>
           <span data-lang="en">Related Guides</span>
           
