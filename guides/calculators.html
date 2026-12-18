@@ -2006,7 +2006,7 @@ html[data-theme="dark"] .calc-formula.f3{ color:#a88ce6; }
 html[data-theme~="dark"] .calc-group-h,html[data-theme~="dark"] .cf-subhead{color:#aab4c4;border-color:rgba(255,255,255,.12)}
 </style>
 <!-- CALC-V2-INDEX -->
-<link rel="stylesheet" href="/assets/calc-index.86257d92c4.css" id="cv-index-css">
+<link rel="stylesheet" href="/assets/calc-index.3cbf71813e.css" id="cv-index-css">
 <script>document.documentElement.classList.add('cv-index')</script>
 <style>
 .cab-wrap{padding:16px 0 0;}
@@ -2342,7 +2342,7 @@ html[data-theme~="dark"] .lc-date{color:#9ba6b8;}
     <button class="cab-btn" data-persona="nephrologist">🧬 Nephrologist</button>
     <button class="cab-btn" data-persona="dialysis-staff">💧 Dialysis Staff / HD Tech</button>
     <button class="cab-btn" data-persona="dietitian">🥗 Dietitian</button>
-    <button class="cab-clear" id="cab-clear" style="display:none;">✕ Show all equally</button>
+    <button class="cab-clear" id="cab-clear" style="display:none;">✕ Clear highlight</button>
   </div></div></div>
 <div class="cap-wrap" id="cap-wrap">
     <div class="cap-head">
@@ -4540,12 +4540,20 @@ function calcMBD() {
     var sections = document.querySelectorAll('.calc-results .section[data-audience~="' + p + '"]');
     capRow.innerHTML = '';
     var count = 0;
-    for (var i = 0; i < sections.length && count < 8; i++) {
-      var cards = sections[i].querySelectorAll('.related-card');
+    // Round-robin across the matching categories (first card of each, then
+    // the second ...) so the rail spans the role's categories instead of
+    // filling up from the first one.
+    var lists = [];
+    for (var i = 0; i < sections.length; i++) {
       var sectionTag = sections[i].querySelector('.section-tag');
-      var tagText = sectionTag ? sectionTag.textContent : '';
-      for (var j = 0; j < cards.length && count < 8; j++) {
-        var card = cards[j];
+      lists.push({ tag: sectionTag ? sectionTag.textContent : '', cards: sections[i].querySelectorAll('.related-card') });
+    }
+    for (var r = 0; count < 8; r++) {
+      var any = false;
+      for (var k = 0; k < lists.length && count < 8; k++) {
+        var card = lists[k].cards[r];
+        if (!card) continue;
+        any = true;
         var titleEl = card.querySelector('.related-card-title');
         if (!titleEl) continue;
         var a = document.createElement('a');
@@ -4553,7 +4561,7 @@ function calcMBD() {
         a.href = card.getAttribute('href');
         var tagDiv = document.createElement('div');
         tagDiv.className = 'cap-card-tag';
-        tagDiv.textContent = tagText;
+        tagDiv.textContent = lists[k].tag;
         var titleDiv = document.createElement('div');
         titleDiv.className = 'cap-card-title';
         titleDiv.textContent = titleEl.textContent;
@@ -4562,6 +4570,7 @@ function calcMBD() {
         capRow.appendChild(a);
         count++;
       }
+      if (!any) break;
     }
     if (!count) { capWrap.style.display = 'none'; return; }
     capSub.textContent = 'Curated for ' + LABELS[p];

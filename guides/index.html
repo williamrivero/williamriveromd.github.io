@@ -30,7 +30,7 @@ var m=s.getItem('wgmr-theme-mode');if(['auto','light','dim','dark','epaper'].ind
 var t=m;if(m==='auto'){var h=new Date().getHours();t=matchMedia('(prefers-color-scheme: dark)').matches?'dark':(h>=6&&h<18?'light':(h>=18&&h<22?'dim':'dark'));}
 d.setAttribute('data-theme-mode',m);s.setItem('wgmr-dark',t==='dim'||t==='dark'?'1':'0');
 if(t==='dim'||t==='dark')d.setAttribute('data-theme','dark');
-d.setAttribute('data-dimg','iz4jsmg ioulhzq ikqio4c idlj4mo ijs69ps imkwode ijopubg ir97cz0 iv5cxiw c3ik4ln jwvn5j4 j6z7rhe');if(t==='dim'){d.setAttribute('data-shade','dim');if(document.readyState==='loading'){document.write('<link id="rc-dim-css" rel="stylesheet" href="'+C+'">');}else{var l=document.createElement('link');l.id='rc-dim-css';l.rel='stylesheet';l.href=C;document.head.appendChild(l);}}
+d.setAttribute('data-dimg','i0n0ln5 ioulhzq ikqio4c idlj4mo ijs69ps imkwode ijopubg ir97cz0 iv5cxiw c3ik4ln jwvn5j4 j6z7rhe');if(t==='dim'){d.setAttribute('data-shade','dim');if(document.readyState==='loading'){document.write('<link id="rc-dim-css" rel="stylesheet" href="'+C+'">');}else{var l=document.createElement('link');l.id='rc-dim-css';l.rel='stylesheet';l.href=C;document.head.appendChild(l);}}
 if(t==='epaper'){d.setAttribute('data-shade','epaper');if(document.readyState==='loading'){document.write('<link id="rc-epaper-css" rel="stylesheet" href="'+P+'">');}else{var q=document.createElement('link');q.id='rc-epaper-css';q.rel='stylesheet';q.href=P;document.head.appendChild(q);}}
 }catch(e){}})();</script>
 <script src="/assets/theme.897237e59c.js" defer></script>
@@ -2006,8 +2006,9 @@ if(t==='epaper'){d.setAttribute('data-shade','epaper');if(document.readyState===
   }
 
   /* Persona highlight mode — when a visitor picks a role the page keeps
-     every guide visible but dims tiles not tagged for that audience and
-     gives matching tiles a coloured accent so they stand out at a glance.
+     every guide fully visible (no tile is ever dimmed, Dec 17 2026: the
+     shaded tiles read as disabled) and gives matching tiles a colored
+     accent so they stand out at a glance.
      Strict filtering still happens only when the visitor clicks a sidebar
      filter chip — this is a softer, scan-friendly cue.
 
@@ -2024,51 +2025,34 @@ if(t==='epaper'){d.setAttribute('data-shade','epaper');if(document.readyState===
   body.persona-patient .guide-tile,
   body.persona-dialysis-staff .guide-tile,
   body.persona-dietitian .guide-tile {
-    transition: opacity .25s ease, box-shadow .25s ease, transform .15s ease;
+    transition: box-shadow .25s ease, transform .15s ease;
   }
-  /* Internist / GP — dim tiles not curated for primary care, accent
-     internist-gp-tagged ones blue. */
-  body.persona-internist-gp .guide-tile:not([data-tags~="internist-gp"]):not([data-tags~="download"]) { opacity: .42; }
-  body.persona-internist-gp .guide-tile:not([data-tags~="internist-gp"]):not([data-tags~="download"]):hover { opacity: .9; }
+  /* Internist / GP — accent internist-gp-tagged tiles blue. */
   body.persona-internist-gp .guide-tile[data-tags~="internist-gp"] {
     box-shadow: inset 3px 0 0 #2563eb, 0 1px 0 rgba(0,0,0,.04);
   }
-  /* Nephrologist — dim non-nephrologist tiles, accent nephrologist-tagged
-     ones violet (the historical "Physicians" accent colour). */
-  body.persona-nephrologist .guide-tile:not([data-tags~="nephrologist"]):not([data-tags~="download"]) { opacity: .42; }
-  body.persona-nephrologist .guide-tile:not([data-tags~="nephrologist"]):not([data-tags~="download"]):hover { opacity: .9; }
+  /* Nephrologist — accent nephrologist-tagged tiles violet (the historical "Physicians" accent colour). */
   body.persona-nephrologist .guide-tile[data-tags~="nephrologist"] {
     box-shadow: inset 3px 0 0 #7c3aed, 0 1px 0 rgba(0,0,0,.04);
   }
-  /* Caregiver — dim non-caregiver tiles, accent caregiver-tagged ones amber */
-  body.persona-caregiver .guide-tile:not([data-tags~="caregiver"]):not([data-tags~="download"]) { opacity: .55; }
-  body.persona-caregiver .guide-tile:not([data-tags~="caregiver"]):not([data-tags~="download"]):hover { opacity: .9; }
+  /* Caregiver — accent caregiver-tagged tiles amber */
   body.persona-caregiver .guide-tile[data-tags~="caregiver"] {
     box-shadow: inset 3px 0 0 #d97706, 0 1px 0 rgba(0,0,0,.04);
   }
-  /* Patient — dim guides flagged as specialist-only (technical pages a
-     typical patient can skip), and accent the curated patient-essential
+  /* Patient — accent the curated patient-essential
      set (kidney basics, nutrition, dialysis primer, lifestyle, daily life)
      with a green inset edge — same loud-and-clear treatment the other
      personas use, just in a different category hue. */
-  body.persona-patient .guide-tile:is([data-tags~="internist-gp"], [data-tags~="nephrologist"]):not([data-tags~="patient"]) { opacity: .55; }
-  body.persona-patient .guide-tile:is([data-tags~="internist-gp"], [data-tags~="nephrologist"]):not([data-tags~="patient"]):hover { opacity: .9; }
   body.persona-patient .guide-tile[data-tags~="patient"] {
     box-shadow: inset 3px 0 0 #2e6b3e, 0 1px 0 rgba(0,0,0,.04);
   }
-  /* Dialysis Staff / HD Tech — dim non-dialysis tiles, accent
-     dialysis-staff-tagged ones with the dialysis-category navy. */
-  body.persona-dialysis-staff .guide-tile:not([data-tags~="dialysis-staff"]):not([data-tags~="download"]) { opacity: .5; }
-  body.persona-dialysis-staff .guide-tile:not([data-tags~="dialysis-staff"]):not([data-tags~="download"]):hover { opacity: .9; }
+  /* Dialysis Staff / HD Tech — accent dialysis-staff-tagged tiles with the dialysis-category navy. */
   body.persona-dialysis-staff .guide-tile[data-tags~="dialysis-staff"] {
     box-shadow: inset 3px 0 0 #1f3864, 0 1px 0 rgba(0,0,0,.04);
   }
-  /* Dietitian / Nutritionist — dim non-nutrition tiles, accent
-     dietitian-tagged ones with a distinct teal (kept off the patient green
+  /* Dietitian / Nutritionist — accent dietitian-tagged tiles with a distinct teal (kept off the patient green
      and off the dialysis navy so every persona remains visually
      distinct). */
-  body.persona-dietitian .guide-tile:not([data-tags~="dietitian"]):not([data-tags~="download"]) { opacity: .5; }
-  body.persona-dietitian .guide-tile:not([data-tags~="dietitian"]):not([data-tags~="download"]):hover { opacity: .9; }
   body.persona-dietitian .guide-tile[data-tags~="dietitian"] {
     box-shadow: inset 3px 0 0 #0d9488, 0 1px 0 rgba(0,0,0,.04);
   }
@@ -3120,12 +3104,12 @@ document.addEventListener('visibilitychange',sync);reduce.addEventListener('chan
       <span class="results-count" id="results-count">223</span>
       <span>guides</span>
       <span id="filter-label"></span>
-      <span class="persona-active for-patient"        role="status" aria-live="polite">Highlighting patient picks<button class="persona-clear" data-persona-clear title="Show all audiences equally" aria-label="Reset audience">✕</button></span>
-      <span class="persona-active for-internist-gp"   role="status" aria-live="polite">Highlighting internist/GP picks<button class="persona-clear" data-persona-clear title="Show all audiences equally" aria-label="Reset audience">✕</button></span>
-      <span class="persona-active for-nephrologist"   role="status" aria-live="polite">Highlighting nephrologist picks<button class="persona-clear" data-persona-clear title="Show all audiences equally" aria-label="Reset audience">✕</button></span>
-      <span class="persona-active for-caregiver"      role="status" aria-live="polite">Highlighting caregiver picks<button class="persona-clear" data-persona-clear title="Show all audiences equally" aria-label="Reset audience">✕</button></span>
-      <span class="persona-active for-dialysis-staff" role="status" aria-live="polite">Highlighting dialysis-staff/HD-tech picks<button class="persona-clear" data-persona-clear title="Show all audiences equally" aria-label="Reset audience">✕</button></span>
-      <span class="persona-active for-dietitian"      role="status" aria-live="polite">Highlighting dietitian picks<button class="persona-clear" data-persona-clear title="Show all audiences equally" aria-label="Reset audience">✕</button></span>
+      <span class="persona-active for-patient"        role="status" aria-live="polite">Highlighting patient picks<button class="persona-clear" data-persona-clear title="Clear the audience highlight" aria-label="Reset audience">✕</button></span>
+      <span class="persona-active for-internist-gp"   role="status" aria-live="polite">Highlighting internist/GP picks<button class="persona-clear" data-persona-clear title="Clear the audience highlight" aria-label="Reset audience">✕</button></span>
+      <span class="persona-active for-nephrologist"   role="status" aria-live="polite">Highlighting nephrologist picks<button class="persona-clear" data-persona-clear title="Clear the audience highlight" aria-label="Reset audience">✕</button></span>
+      <span class="persona-active for-caregiver"      role="status" aria-live="polite">Highlighting caregiver picks<button class="persona-clear" data-persona-clear title="Clear the audience highlight" aria-label="Reset audience">✕</button></span>
+      <span class="persona-active for-dialysis-staff" role="status" aria-live="polite">Highlighting dialysis-staff/HD-tech picks<button class="persona-clear" data-persona-clear title="Clear the audience highlight" aria-label="Reset audience">✕</button></span>
+      <span class="persona-active for-dietitian"      role="status" aria-live="polite">Highlighting dietitian picks<button class="persona-clear" data-persona-clear title="Clear the audience highlight" aria-label="Reset audience">✕</button></span>
     </div>
     </div>
 
@@ -7207,7 +7191,7 @@ document.addEventListener('DOMContentLoaded', function() {
 })();
 
 // ── PERSONA HIGHLIGHT MODE ───────────────────────────────────────────────────
-// Restore the saved persona's body class so the dim-and-highlight treatment
+// Restore the saved persona's body class so the highlight treatment
 // applies on every visit. Then wire the "✕ reset audience" chip in the
 // results bar to clear both the class and the localStorage entry — the next
 // visit will re-prompt.
