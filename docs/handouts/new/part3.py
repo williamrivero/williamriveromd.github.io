@@ -73,7 +73,7 @@ def philhealth():
                  'laboratory tests and the supplies (PhilHealth, 2025). If you are asked to pay for any of these, ask why, politely, '
                  'and ask for an itemized statement of account.',
                  '<b>The count runs per year.</b> Three sessions a week for 52 weeks is 156. Your center can tell you how many you '
-                 'have used; write it on page 2.'])
+                 'have used; write it in the “Sessions used this year” box.'])
            + pfig(S, 'pool', 'Many PhilHealth members drop coins into one shared jar that pays for a patient’s dialysis sessions',
                   'Many members share the load: the shared fund pays your accredited center for each session.'))
     reg = steps(['<b>Check your membership.</b> Ask for your Member Data Record (MDR) at a PhilHealth office or the member portal, '

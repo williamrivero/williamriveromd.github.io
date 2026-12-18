@@ -113,7 +113,7 @@ def build():
     ex = (p('<b>Mang Lito, 62</b>, has diabetes and high blood pressure. His eGFR was 52 in March and 50 in July: <b>G3a</b>. '
             'His UACR was 120 mg/g both times: <b>A2</b>. On the chart, G3a and A2 meet in an <b>orange</b> box: high risk.')
           + ul(['His doctor added a medicine for the albumin leak and an SGLT2 inhibitor, and stopped the mefenamic acid he took for knee pain.',
-                'Six months later his UACR was 60 mg/g and his eGFR was steady. He writes every result on page 3 and brings the page to each visit.'])
+                'Six months later his UACR was 60 mg/g and his eGFR was steady. He writes every result in the “My results” table and brings it to each visit.'])
           + p('A composite story based on common cases; names are invented.', 'nh-small'))
     page2 = (sec(8, 'Your risk of kidney failure: <em>the KFRE</em>', risk, 'amber', divider=False)
              + sec(9, 'A worked example: <em>finding your box</em>', ex, 'teal')
