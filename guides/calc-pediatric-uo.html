@@ -48,8 +48,8 @@ if(t==='epaper'){d.setAttribute('data-shade','epaper');if(document.readyState===
 <script src="/assets/calc-app.js?v=9" defer></script>
 <!-- CALC-APP-END -->
 
-<title>Pediatric Urine Output Calculator (mL/kg/hr) and Oliguria by Age</title>
-<meta name="description" content="Calculate a child's urine output in mL/kg/hr from urine volume, collection interval, and weight, and classify it as anuria, oliguria, normal, or polyuria using age-banded thresholds (neonate, infant, child, adolescent) aligned with pRIFLE/pKDIGO. With indications, pearls, evidence, and references.">
+<title>Pediatric Urine Output Calculator (mL/kg/hr) by Age</title>
+<meta name="description" content="Calculate urine output in mL/kg/hr and compare it with the selected age band. Enter mL, weight in kg and time in minutes or hours.">
 <meta name="keywords" content="chronic kidney disease Philippines, CKD Philippines, sakit sa bato, kidney disease stages, CKD stage 3 4 5, eGFR kidney stages, kidney disease causes Philippines, CKD symptoms Philippines, swollen feet kidney, foamy urine, creatinine kidney disease, kidney disease diet Philippines, CKD management Philippines, kidney disease Filipino, CKD treatment Philippines, kidney failure prevention, nephrologist Philippines, NKTI Philippines, kidney disease hypertension diabetes Philippines, CKD patient guide Philippines">
 <meta name="author" content="Renal Care Matters">
 <meta name="robots" content="index, follow">
@@ -63,10 +63,10 @@ if(t==='epaper'){d.setAttribute('data-shade','epaper');if(document.readyState===
 <meta name="theme-color" content="#0f1e33">
 <meta property="og:type" content="article">
 <meta property="article:published_time" content="2026-06-28T09:00:00+08:00">
-<meta property="article:modified_time" content="2026-06-28T00:00:00+08:00">
+<meta property="article:modified_time" content="2026-12-19T07:27:00+08:00">
 <meta property="og:site_name" content="renalcarematters.com">
-<meta property="og:title" content="Pediatric Urine Output Rate — mL/kg/hr &amp; Oliguria Thresholds">
-<meta property="og:description" content="Calculate a child's urine output in mL/kg/hr and classify it against age-banded oliguria thresholds (neonate, infant, child, adolescent) aligned with pRIFLE/pKDIGO criteria for AKI.">
+<meta property="og:title" content="Pediatric Urine Output Calculator (mL/kg/hr) by Age">
+<meta property="og:description" content="Calculate urine output in mL/kg/hr and compare it with the selected age band. Enter mL, weight in kg and time in minutes or hours.">
 <meta property="og:url" content="https://renalcarematters.com/guides/calc-pediatric-uo">
 <meta property="og:image" content="https://renalcarematters.com/images/og/hero-cat-pediatric.jpg">
 <meta property="og:image:type" content="image/jpeg">
@@ -75,8 +75,8 @@ if(t==='epaper'){d.setAttribute('data-shade','epaper');if(document.readyState===
 <meta property="og:image:alt" content="Pediatric Nephrology — clinical calculators · renalcarematters.com">
 <meta property="og:locale" content="en_PH">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="Pediatric Urine Output Rate — mL/kg/hr &amp; Oliguria Thresholds">
-<meta name="twitter:description" content="Calculate a child's urine output in mL/kg/hr and classify against age-banded oliguria thresholds (neonate, infant, child, adolescent) aligned with pRIFLE/pKDIGO.">
+<meta name="twitter:title" content="Pediatric Urine Output Calculator (mL/kg/hr) by Age">
+<meta name="twitter:description" content="Calculate urine output in mL/kg/hr and compare it with the selected age band. Enter mL, weight in kg and time in minutes or hours.">
 <meta name="twitter:image" content="https://renalcarematters.com/images/og/hero-cat-pediatric.jpg">
 <!-- FONTS-ASYNC --><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Manrope:wght@300;400;500;600;700;800&amp;family=Inter:wght@500;600;700;800&amp;family=Nunito+Sans:ital,wght@0,400;0,500;0,600;1,400&amp;display=swap" onload="this.onload=null;this.rel='stylesheet'"><noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@300;400;500;600;700;800&amp;family=Inter:wght@500;600;700;800&amp;family=Nunito+Sans:ital,wght@0,400;0,500;0,600;1,400&amp;display=swap"></noscript><!-- /FONTS-ASYNC -->
 <style>
@@ -2125,14 +2125,14 @@ html[data-theme="dark"] [style*=";color: rgb(30, 64, 175)" i]{color:#8cc8f0!impo
 {
   "@context": "https://schema.org",
   "@type": "MedicalWebPage",
-  "name": "Pediatric Urine Output Rate",
+  "name": "Pediatric Urine Output Calculator (mL/kg/hr) by Age",
   "url": "https://renalcarematters.com/guides/calc-pediatric-uo",
   "author": {
     "@type": "Organization",
     "name": "Renal Care Matters",
     "url": "https://renalcarematters.com/"
   },
-  "dateModified": "2026-06-28",
+  "dateModified": "2026-12-19",
   "datePublished": "2026-06-28",
   "inLanguage": "en-PH",
   "audience": {
@@ -2208,15 +2208,15 @@ html[data-theme="dark"] .mdc-instructions{border-left-color:var(--teal);}
 <section class="hero">
 <div class="container">
 <div class="hero-tag">Nephrology · Clinical Calculator · Pediatric</div>
-<h1>Pediatric Urine Output <em>mL/kg/hr &amp; Oliguria Thresholds</em></h1>
-<p class="hero-sub">Children's urine output thresholds are age-specific and weight-normalized. Enter urine volume, collection interval, weight, and age category to compute the rate in <em>mL/kg/hr</em> and classify it as anuria, oliguria, normal, or polyuria using age-banded cutoffs that underlie the pRIFLE and pediatric KDIGO definitions of acute kidney injury.</p>
+<h1>Pediatric Urine Output Calculator</h1>
+<p class="hero-sub">Calculate urine output in mL/kg/hr and compare it with the selected age band.</p>
 <div class="hero-meta">
 <span class="hero-published"><strong>Published:</strong> <time datetime="2026-06-28T09:00:00+08:00" style="display:inline-block;background:rgba(26,107,114,.18);border:1px solid rgba(26,107,114,.5);border-radius:10px;padding:1px 8px;font-size:12px;letter-spacing:.02em;color:rgba(255,255,255,.9);">Jun 28, 2026</time></span>
 <span class="hero-refcount"><strong>References:</strong> <span style="display:inline-block;background:rgba(120,134,150,.18);border:1px solid rgba(120,134,150,.5);border-radius:10px;padding:1px 8px;font-size:12px;letter-spacing:.02em;color:rgba(255,255,255,.9);">3</span></span>
 <span class="hero-readtime"><strong>Read time:</strong> <time datetime="PT6M" style="display:inline-block;background:rgba(184,150,46,.16);border:1px solid rgba(184,150,46,.5);border-radius:10px;padding:1px 8px;font-size:12px;letter-spacing:.02em;color:rgba(255,255,255,.9);">~6 min</time></span>
 </div>
 <div class="rcm-share-slot" aria-hidden="true"></div><style id="rcm-share-slot-css">.rcm-share-slot:empty{display:block;margin:12px 0 0;height:34px}@media (max-width:420px){.rcm-share-slot:empty{height:74px}}@media (max-width:480px) and (hover:none){.rcm-share-slot:empty{height:74px}}.rcm-share+.rcm-share-slot:empty{display:none}@media print{.rcm-share-slot:empty{display:none}}</style>
-<p style="margin:14px 0 0;font-size:.9rem;"><a href="calculators.html" class="hero-xlink">← All calculators &amp; tools</a> &nbsp;·&nbsp; <a href="calc-pediatric-aki.html" class="hero-xlink">Pediatric AKI staging →</a></p>
+<p style="margin:14px 0 0;font-size:.9rem;"><a href="/guides/calculators" class="hero-xlink">← All calculators</a> &nbsp;·&nbsp; <a href="/guides/calc-pediatric-aki" class="hero-xlink">Pediatric AKI staging →</a></p>
 </div>
 </section>
 <nav class="nav-strip">
@@ -2298,21 +2298,21 @@ html[data-theme="dark"] .mdc-instructions{border-left-color:var(--teal);}
 
 <section class="section" id="calculator">
 <div class="section-tag">Interactive Tool</div>
-<h2>Pediatric Urine Output Rate</h2>
-<p>Enter urine volume, collection interval, weight, and age category to get the rate in mL/kg/hr and the age-banded classification (anuria · oliguria · normal · polyuria).</p>
+<h2>Urine output rate</h2>
+<p>Enter urine volume, collection time and weight. Check the time unit and select the child’s age group.</p>
 <div class="calc-wrap">
 
   <div class="calc-grid">
     <div class="calc-field">
-      <label>Urine volume (mL)</label>
+      <label for="pu-volume">Urine volume (mL)</label>
       <input type="number" id="pu-volume" min="0" max="20000" step="0.1" placeholder="e.g. 30" oninput="calcPedUO()">
       <div class="field-hint">Required. Total urine measured during the collection interval.</div>
     </div>
     <div class="calc-field">
-      <label>Collection interval</label>
+      <label for="pu-interval">Collection interval</label>
       <div style="display:flex;gap:8px;align-items:stretch;">
         <input type="number" id="pu-interval" min="0.01" max="48" step="0.1" value="1" placeholder="e.g. 1" oninput="calcPedUO()" style="flex:1;">
-        <select id="pu-interval-unit" onchange="calcPedUO()" style="flex:0 0 auto;">
+        <select aria-label="Collection time unit" id="pu-interval-unit" onchange="calcPedUO()" style="flex:0 0 auto;">
           <option value="h" selected>hours</option>
           <option value="min">minutes</option>
         </select>
@@ -2320,12 +2320,12 @@ html[data-theme="dark"] .mdc-instructions{border-left-color:var(--teal);}
       <div class="field-hint">Default 1 hour — leave at 1 h to enter a direct mL/hr value above.</div>
     </div>
     <div class="calc-field">
-      <label>Weight (kg)</label>
+      <label for="pu-weight">Weight (kg)</label>
       <input type="number" id="pu-weight" min="0.5" max="200" step="0.01" placeholder="e.g. 8" oninput="calcPedUO()">
       <div class="field-hint">Required. Most recent dry weight in kilograms.</div>
     </div>
     <div class="calc-field">
-      <label>Age category</label>
+      <label for="pu-age">Age category</label>
       <select id="pu-age" onchange="calcPedUO()">
         <option value="" selected>— select age band —</option>
         <option value="neonate">Neonate (&lt;28 days)</option>

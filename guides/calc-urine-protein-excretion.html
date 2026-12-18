@@ -48,8 +48,8 @@ if(t==='epaper'){d.setAttribute('data-shade','epaper');if(document.readyState===
 <script src="/assets/calc-app.js?v=9" defer></script>
 <!-- CALC-APP-END -->
 
-<title>UPCR Calculator: Spot Urine Protein/Creatinine to 24-Hour Protein</title>
-<meta name="description" content="Estimate 24-hour urinary protein excretion from a single random (spot) urine protein-to-creatinine ratio (UPCR). Converts a spot urine protein/creatinine ratio to estimated grams of protein per day per 1.73m² (Ginsberg, NEJM 1983), with proteinuria categories, indications, pearls, evidence, and references.">
+<title>UPCR Calculator: Urine Protein/Creatinine Ratio and Daily Protein Estimate</title>
+<meta name="description" content="Calculate the urine protein-to-creatinine ratio from one spot urine sample. View UPCR in mg/g and estimated 24-hour protein excretion.">
 <meta name="keywords" content="chronic kidney disease Philippines, CKD Philippines, sakit sa bato, kidney disease stages, CKD stage 3 4 5, eGFR kidney stages, kidney disease causes Philippines, CKD symptoms Philippines, swollen feet kidney, foamy urine, creatinine kidney disease, kidney disease diet Philippines, CKD management Philippines, kidney disease Filipino, CKD treatment Philippines, kidney failure prevention, nephrologist Philippines, NKTI Philippines, kidney disease hypertension diabetes Philippines, CKD patient guide Philippines">
 <meta name="author" content="Renal Care Matters">
 <meta name="robots" content="index, follow">
@@ -63,10 +63,10 @@ if(t==='epaper'){d.setAttribute('data-shade','epaper');if(document.readyState===
 <meta name="theme-color" content="#0f1e33">
 <meta property="og:type" content="article">
 <meta property="article:published_time" content="2026-06-23T04:42:42+08:00">
-<meta property="article:modified_time" content="2026-06-23T04:42:42+08:00">
+<meta property="article:modified_time" content="2026-12-19T07:27:00+08:00">
 <meta property="og:site_name" content="renalcarematters.com">
-<meta property="og:title" content="Urinary Protein Excretion Estimation — Spot UPCR → 24h Protein">
-<meta property="og:description" content="Estimate 24-hour urinary protein excretion from a single random (spot) urine protein-to-creatinine ratio (UPCR), avoiding a cumbersome 24-hour collection.">
+<meta property="og:title" content="UPCR Calculator: Urine Protein/Creatinine Ratio and Daily Protein Estimate">
+<meta property="og:description" content="Calculate the urine protein-to-creatinine ratio from one spot urine sample. View UPCR in mg/g and estimated 24-hour protein excretion.">
 <meta property="og:url" content="https://renalcarematters.com/guides/calc-urine-protein-excretion">
 <meta property="og:image" content="https://renalcarematters.com/images/og/hero-cat-ckd-risk.jpg">
 <meta property="og:image:type" content="image/jpeg">
@@ -75,8 +75,8 @@ if(t==='epaper'){d.setAttribute('data-shade','epaper');if(document.readyState===
 <meta property="og:image:alt" content="CKD Risk & Progression — clinical calculators · renalcarematters.com">
 <meta property="og:locale" content="en_PH">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="Urinary Protein Excretion Estimation — Spot UPCR → 24h Protein">
-<meta name="twitter:description" content="Estimate 24-hour urinary protein excretion from a single random (spot) urine protein-to-creatinine ratio (UPCR), avoiding a cumbersome 24-hour collection.">
+<meta name="twitter:title" content="UPCR Calculator: Urine Protein/Creatinine Ratio and Daily Protein Estimate">
+<meta name="twitter:description" content="Calculate the urine protein-to-creatinine ratio from one spot urine sample. View UPCR in mg/g and estimated 24-hour protein excretion.">
 <meta name="twitter:image" content="https://renalcarematters.com/images/og/hero-cat-ckd-risk.jpg">
 <!-- FONTS-ASYNC --><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Manrope:wght@300;400;500;600;700;800&amp;family=Inter:wght@500;600;700;800&amp;family=Nunito+Sans:ital,wght@0,400;0,500;0,600;1,400&amp;display=swap" onload="this.onload=null;this.rel='stylesheet'"><noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@300;400;500;600;700;800&amp;family=Inter:wght@500;600;700;800&amp;family=Nunito+Sans:ital,wght@0,400;0,500;0,600;1,400&amp;display=swap"></noscript><!-- /FONTS-ASYNC -->
 <style>
@@ -2125,14 +2125,14 @@ html[data-theme="dark"] [style*=";color: rgb(30, 64, 175)" i]{color:#8cc8f0!impo
 {
   "@context": "https://schema.org",
   "@type": "MedicalWebPage",
-  "name": "Urinary Protein Excretion Estimation — Spot UPCR → 24h Protein",
+  "name": "UPCR Calculator: Urine Protein/Creatinine Ratio and Daily Protein Estimate",
   "url": "https://renalcarematters.com/guides/calc-urine-protein-excretion",
   "author": {
     "@type": "Organization",
     "name": "Renal Care Matters",
     "url": "https://renalcarematters.com/"
   },
-  "dateModified": "2026-06-23",
+  "dateModified": "2026-12-19",
   "datePublished": "2026-06-23",
   "inLanguage": "en-PH",
   "audience": {
@@ -2217,15 +2217,15 @@ html[data-theme="dark"] .ut-btn.active{background:var(--teal);color:#fff;}
 <section class="hero">
 <div class="container">
 <div class="hero-tag">Nephrology · Clinical Calculator · Proteinuria</div>
-<h1>Urinary Protein Excretion <em>Spot UPCR → Estimated 24-Hour Protein</em></h1>
-<p class="hero-sub">Estimate a patient's <em>24-hour urinary protein excretion</em> from a single random (spot) urine protein-to-creatinine ratio — sparing the cumbersome and error-prone 24-hour collection. Enter the spot urine protein and creatinine, and the tool returns the estimated grams of protein per day per 1.73m², the UPCR in mg/g, and the proteinuria category.</p>
+<h1>UPCR Calculator</h1>
+<p class="hero-sub">Calculate the urine protein-to-creatinine ratio from one spot urine sample.</p>
 <div class="hero-meta">
 <span class="hero-published"><strong>Published:</strong> <time datetime="2026-06-23T04:42:42+08:00" style="display:inline-block;background:rgba(26,107,114,.18);border:1px solid rgba(26,107,114,.5);border-radius:10px;padding:1px 8px;font-size:12px;letter-spacing:.02em;color:rgba(255,255,255,.9);">Jun 23, 2026</time></span>
 <span class="hero-refcount"><strong>References:</strong> <span style="display:inline-block;background:rgba(120,134,150,.18);border:1px solid rgba(120,134,150,.5);border-radius:10px;padding:1px 8px;font-size:12px;letter-spacing:.02em;color:rgba(255,255,255,.9);">2</span></span>
 <span class="hero-readtime"><strong>Read time:</strong> <time datetime="PT6M" style="display:inline-block;background:rgba(184,150,46,.16);border:1px solid rgba(184,150,46,.5);border-radius:10px;padding:1px 8px;font-size:12px;letter-spacing:.02em;color:rgba(255,255,255,.9);">~6 min</time></span>
 </div>
 <div class="rcm-share-slot" aria-hidden="true"></div><style id="rcm-share-slot-css">.rcm-share-slot:empty{display:block;margin:12px 0 0;height:34px}@media (max-width:420px){.rcm-share-slot:empty{height:74px}}@media (max-width:480px) and (hover:none){.rcm-share-slot:empty{height:74px}}.rcm-share+.rcm-share-slot:empty{display:none}@media print{.rcm-share-slot:empty{display:none}}</style>
-<p style="margin:14px 0 0;font-size:.9rem;"><a href="calculators.html" class="hero-xlink">← All calculators &amp; tools</a> &nbsp;·&nbsp; <a href="calc-proteinuria-uacr.html" class="hero-xlink">Proteinuria &amp; UACR →</a></p>
+<p style="margin:14px 0 0;font-size:.9rem;"><a href="/guides/calculators" class="hero-xlink">← All calculators</a> &nbsp;·&nbsp; <a href="/guides/calc-proteinuria-uacr" class="hero-xlink">UACR and CKD risk →</a></p>
 </div>
 </section>
 <nav class="nav-strip">
@@ -2312,18 +2312,18 @@ html[data-theme="dark"] .ut-btn.active{background:var(--teal);color:#fff;}
 
 <section class="section" id="calculator">
 <div class="section-tag">Interactive Tool</div>
-<h2>Urinary Protein Excretion — Spot UPCR → Estimated 24-Hour Protein</h2>
-<p>Enter the spot urine protein and creatinine from the same random sample. The estimated 24-hour protein excretion, the UPCR in mg/g, and the proteinuria category update automatically.</p>
+<h2>Spot urine measurements</h2>
+<p>Use total protein and creatinine from the same specimen. Check the creatinine unit. Daily protein excretion is estimated, not measured.</p>
 <div class="calc-wrap">
 
   <div class="calc-grid">
     <div class="calc-field">
-      <label>Urine protein (mg/dL)</label>
+      <label for="up-prot">Urine protein (mg/dL)</label>
       <input type="number" id="up-prot" min="0" max="5000" step="0.1" placeholder="e.g. 150" oninput="calcUPE()">
       <div class="field-hint">Spot (random) urine total protein concentration, mg/dL</div>
     </div>
     <div class="calc-field">
-      <label>Urine creatinine</label>
+      <label for="up-creat">Urine creatinine</label>
       <div class="unit-toggle" role="group" aria-label="Urine creatinine units">
         <button type="button" class="ut-btn active" id="ut-mgdl" onclick="setCreatUnit('mgdl')">mg/dL</button>
         <button type="button" class="ut-btn" id="ut-mmol" onclick="setCreatUnit('mmol')">mmol/L</button>
