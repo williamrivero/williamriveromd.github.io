@@ -17,6 +17,9 @@ Facts and where they were checked (December 17, 2026):
   RAS blockers when indicated and check creatinine and potassium about 1 to 2 weeks after restarting; follow-up kidney
   check within the AKD window (up to 3 months). Stated as "your doctor sets the date", no fixed day for every patient.
 - PhilHealth: the hospital files the claim; the handout only tells patients to keep their papers (no amounts).
+Dec 18 2026 expansion (thin-handout audit, set 3): why the first weeks are risky, getting your strength back,
+going back to dialysis after a stay (dry weight often needs a new number after muscle loss), the family role.
+No new numbers. 4 new figure slots.
 """
 import sys
 from pathlib import Path
@@ -24,6 +27,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).parent))
 from common import Form, sec, box, ul, p, two, steps, lang4  # noqa: E402
 from part_careplan import InlineForm  # noqa: E402
+from pfig import tbl  # noqa: E402
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'clinical_b'))
 import content as CT  # noqa: E402
@@ -40,12 +44,12 @@ R = {
 refs_b.RB.update(R)
 
 
-def fig(name, alt, cap):
+def fig(name, alt, cap, w=164):
     if not (ROOT / 'images' / 'handouts' / 'print' / ('%s-%s.jpg' % (SLUG, name))).is_file():
         return ''
     return ('<figure class="nh-figblk" style="margin:1.5mm 0 2mm"><img src="../images/handouts/print/%s-%s.jpg" alt="%s" '
-            'style="display:block;width:164mm;height:auto;margin:0 auto;border-radius:2mm">'
-            '<figcaption class="nh-small" style="margin:1mm 2mm 0">%s</figcaption></figure>' % (SLUG, name, alt, cap))
+            'style="display:block;width:%dmm;height:auto;margin:0 auto;border-radius:2mm">'
+            '<figcaption class="nh-small" style="margin:1mm 2mm 0">%s</figcaption></figure>' % (SLUG, name, alt, w, cap))
 
 
 def builder():
@@ -63,7 +67,7 @@ def builder():
                           ('downloads/rcm-contrast-nsaid-alert-card', 'Contrast and NSAID alert card (handout)'),
                           ('downloads/rcm-home-bp-weight-log', 'Home blood pressure and weight log (handout)')],
              tools=[('guides/lab-interpreter-guide', 'Lab Interpreter')],
-             reviewed='December 17, 2026', reviewed_iso='2026-12-17',
+             reviewed='December 18, 2026', reviewed_iso='2026-12-18',
              tag='Patient checklist · After a hospital stay', tag_color='teal', emoji='🏡',
              hero_title='Going Home<br><em>From the Hospital</em>',
              hero_sub='The days after discharge are when medicine mix-ups and missed tests happen. Leave with the right papers, the right list and the right dates.<br><em>Fill it in before you leave the ward.</em>',
@@ -86,6 +90,18 @@ def builder():
     s1 = sec(1, 'Before you leave the ward, <em>ask for these</em>',
              p('A hospital stay often changes your medicines and your kidney numbers. Before you go home, ask the nurse or doctor for each item below and tick it.')
              + papers + last, 'teal', divider=False)
+    s1b = sec(2, 'Why the first weeks <em>are risky</em>',
+             p('An illness and a hospital stay strain the body and the kidneys in several ways at once. Knowing them helps you see why the checklist matters.')
+             + tbl(['What changed', 'Why it matters at home'], [
+                 ['Your kidney numbers', 'Creatinine may still be coming down, or may not have recovered. Only a blood test shows which.'],
+                 ['Your medicines', 'New ones, new doses and paused ones. Old bottles and old habits at home can undo the plan.'],
+                 ['Your fluid balance', 'You may have lost weight from not eating, or kept extra water. Your fluid limit or dry weight may need a new number.'],
+                 ['Your muscles', 'A few days in bed weakens the legs. Dizziness and falls are more likely.'],
+                 ['Healing', 'Infections, wounds and line sites are still healing and need watching.'],
+             ], ['40mm', None])
+             + fig('risky', 'A person walking out of the hospital with a family member, with five small signposts along the path: kidney numbers, medicines, fluids, muscles and healing.',
+                   '<b>Five things changed in the hospital.</b> The checklist covers each one.', w=120),
+             'amber')
     page1 = s1 + fig('papers', 'A family at the nurses’ station on discharge day, holding a folder with the discharge summary, medicine list, prescriptions, lab request and follow-up date.',
                      '<b>Leave with the papers.</b> A folder now saves a wrong pill later.')
 
@@ -94,15 +110,17 @@ def builder():
     medtbl = ('<table class="nh-tbl log"><tr><th style="width:50mm">Medicine (generic and brand) and dose</th><th class="c" style="width:13mm">New</th>'
               '<th class="c" style="width:16mm">Stopped</th><th class="c" style="width:18mm">Changed</th><th class="c" style="width:16mm">Paused</th>'
               '<th>Why, and when to restart</th></tr>' + rows + '</table>')
-    s2 = sec(2, 'My medicines <em>changed in the hospital</em>',
+    s2 = sec(3, 'My medicines <em>changed in the hospital</em>',
              medtbl + two(box('amber', 'At home', ul([
                  'Put away the old bottles of anything <b>stopped</b>, so no one gives them by habit.',
                  'Check the strength on new boxes: the same medicine can come in different doses.',
                  'Update your <b>medicine list and wallet card</b> today and show it at every visit and pharmacy.'])),
                  box('blue', 'Why this matters', ul([
                      'In one study, about <b>1 in 5</b> people had a problem in the weeks after discharge, and two out of three of those problems came from medicines (Forster et al., 2003).',
-                     'Many could have been prevented with a clear list and an early check.']))), 'blue')
-    page2 = s2
+                     'Many could have been prevented with a clear list and an early check.'])))
+             + fig('bottles', 'At the kitchen table, a daughter sorting medicine bottles into two groups: the new list in one pile, and stopped medicines put away in a labeled bag.',
+                   '<b>Put away what was stopped.</b> Old bottles are the most common mix-up.', w=110), 'blue')
+    page2 = s1b + s2
 
     paused = ('<table class="nh-tbl"><tr><th style="width:56mm">Often paused during an illness</th><th>Ask your doctor</th></tr>'
               '<tr><td class="lbl">Blood pressure and kidney protectors (losartan, telmisartan, enalapril and similar)</td><td>When do I restart, and when is my blood test after restarting? It is often 1 to 2 weeks later, to check creatinine and potassium.</td></tr>'
@@ -111,14 +129,14 @@ def builder():
               '<tr class="alt"><td class="lbl">Metformin and other diabetes medicines</td><td>Is it safe for my kidney function now? What dose? What sugar level should make me call?</td></tr>'
               '<tr><td class="lbl">Blood thinners</td><td>Was the dose changed for my kidneys? When is my next check?</td></tr>'
               '<tr class="alt"><td class="lbl">Pain relievers</td><td>Which one is safe for me? (Avoid NSAIDs such as mefenamic acid, ibuprofen and naproxen.)</td></tr></table>')
-    s3 = sec(3, 'Paused medicines: <em>do not restart on your own</em>',
+    s3 = sec(4, 'Paused medicines: <em>do not restart on your own</em>',
              paused + p('A paused medicine is not a stopped one. Many of these protect your heart and kidneys long term, so the plan to restart matters as much as the pause.', 'nh-small'), 'amber')
     labs = ('<table class="nh-tbl"><tr><th style="width:52mm">Test</th><th>Date due</th><th>Where</th><th>Result</th></tr>'
             + ''.join('<tr%s><td class="lbl">%s</td><td>%s</td><td>%s</td><td>%s</td></tr>' % (' class="alt"' if k % 2 else '', lab, f.i('ld'), f.i('lw'), f.i('lr'))
                       for k, lab in enumerate(['Creatinine and eGFR', 'Potassium and sodium', 'Complete blood count (CBC)',
                                                'Urine albumin (UACR)', 'Blood sugar or HbA1c', 'Other: ' + f.i('lo', '30mm')]))
             + '</table>')
-    s4 = sec(4, 'Blood tests <em>due soon</em>',
+    s4 = sec(5, 'Blood tests <em>due soon</em>',
              labs + p('Your doctor sets the dates. After a kidney injury, a kidney check is usually advised within about 3 months even if you feel well, because some kidneys do not fully recover (KDIGO).', 'nh-small'), 'teal')
     page3 = s3 + s4
 
@@ -126,7 +144,7 @@ def builder():
               + ''.join('<tr%s><td class="lbl">%s</td><td>%s</td><td>%s</td><td class="c">%s</td></tr>' % (' class="alt"' if k % 2 else '', lab, f.i('vd'), f.i('vw'), f.c('vx'))
                         for k, lab in enumerate(['My nephrologist', 'My main doctor', 'Another specialist: ' + f.i('vs', '20mm'), 'Wound, line or catheter check']))
               + '</table>')
-    s5 = sec(5, 'My <em>follow-up visits</em>',
+    s5 = sec(6, 'My <em>follow-up visits</em>',
              visits + p('<b>Bring:</b> this checklist, your discharge summary, all your medicine boxes, your blood pressure and weight log, and your new lab results.', 'nh-small'), 'blue')
     home = two(box('green', 'Each day at home', ul([
                    '<b>Weigh yourself</b> every morning and check your blood pressure; write both down.',
@@ -138,10 +156,33 @@ def builder():
                    'Tell any doctor about your recent stay before <b>contrast dye</b>, a new antibiotic or surgery.',
                    'No herbal “cleanses” or new supplements for now.',
                    'With vomiting, diarrhea or fever, follow your <b>sick-day plan</b> and call.'])))
-    s6 = sec(6, 'The first <em>two weeks at home</em>', home, 'green')
+    s6 = sec(7, 'The first <em>two weeks at home</em>', home, 'green')
     page4 = s5 + fig('home', 'The first two weeks at home: morning weight, blood pressure, a calendar with the lab date circled, a short walk, and a medicine organizer.',
                      '<b>The first two weeks.</b> Small daily checks catch problems early.') + s6
 
+    strength = two(box('green', 'Getting your strength back', ul([
+                   'Eat the <b>protein</b> your plan allows (fish, chicken, egg) in small, frequent meals; appetite returns slowly.',
+                   'Walk a little <b>more each day</b>: around the house, then outside. Sit up for meals instead of eating in bed.',
+                   'Stand up slowly; hold a rail or a family member for the first days.',
+                   'Sleep at regular times; short naps are fine.',
+                   'Ask your doctor before going back to work or driving.'])),
+                   box('teal', 'For the family', ul([
+                   'Choose <b>one person</b> to attend the discharge teaching and keep the folder.',
+                   'Take a photo of the medicine list and the follow-up dates.',
+                   'Help with the first blood test and the first visit; these are the ones most often missed.',
+                   'Watch for the warning signs below, especially at night.'])))
+    s8 = sec(8, 'Back <em>to strength</em>', strength
+             + fig('recovery', 'A man recovering at home: walking along the house with his grandchild, a small plate of fish and rice, a chair to rest on.',
+                   '<b>A little more each day.</b>', w=110), 'green')
+    hd = ul(['Call your <b>dialysis unit</b> before your next session: tell them you were admitted, and bring the discharge summary.',
+             'Your <b>dry weight</b> may need a new number. Many people lose muscle and fat in the hospital, so the old target can leave too much water in the body.',
+             'Ask which hospital treatments continue at the unit: <b>antibiotics, iron, EPO</b> or a change in the blood thinner used during dialysis.',
+             'Have your <b>access</b> checked if a catheter was placed or your fistula was not used during the stay.',
+             '<b>Do not skip</b> the first session after discharge, even if you feel weak.',
+             'On peritoneal dialysis: ask whether your bag strengths or exchange times changed, and check your exit site daily.'])
+    s9 = sec(9, 'If you are <em>on dialysis</em>', hd
+             + fig('back-to-unit', 'A patient arriving back at the dialysis unit with a family member, handing the discharge summary to the nurse at the weighing scale.',
+                   '<b>Bring the summary back to your unit.</b> Your dry weight and medicines may have changed.', w=110), 'blue')
     warn = two(box('red', 'Call 911 or go to the emergency room now', ul([
                    'Severe or worsening breathlessness, or you cannot lie flat.',
                    'Chest pain or pressure; fainting.',
@@ -155,32 +196,33 @@ def builder():
                    'Fever of 38 °C or higher, or a red, painful wound or line site.',
                    'Dizziness on standing, or blood pressure below ' + f.i('bpl', '14mm') + ' or above ' + f.i('bph', '14mm') + '.',
                    'Blood sugar below 70 or above ' + f.i('bs', '12mm') + ' mg/dL (if you have diabetes).'])))
-    s7 = sec(7, 'Warning signs <em>after discharge</em>',
+    s7 = sec(10, 'Warning signs <em>after discharge</em>',
              warn + p('No website or chat is watched in real time: never wait for an online reply in an emergency.', 'nh-small'), 'red')
     money = ul(['The hospital files your <b>PhilHealth</b> claim; keep copies of the statement of account, the discharge summary and the clinical abstract in one folder.',
                 'Ask the hospital’s social service or <b>Malasakit Center</b> desk about help with the balance and with medicines.',
                 'Senior citizens and persons with disability: show your ID at the pharmacy for the 20% discount and VAT exemption.'])
-    s8 = sec(8, 'Papers <em>and costs</em>', money, 'teal')
-    page5 = s7 + s8
+    s8b = sec(11, 'Papers <em>and costs</em>', money, 'teal')
+    page4b = s8 + s9
+    page5 = s7 + s8b
 
     call = ('<table class="nh-tbl"><tr><th style="width:62mm">Whom to call</th><th>Name and number</th></tr>'
             + ''.join('<tr%s><td class="lbl">%s</td><td>%s</td></tr>' % (' class="alt"' if k % 2 else '', lab, f.i('wc'))
                       for k, lab in enumerate(['Ward or hospital number', 'My nephrologist', 'My main doctor', 'Clinic nurse or Viber line',
                                                'Pharmacy', 'Nearest emergency room', 'Family member who keeps my papers']))
             + '</table>')
-    s9 = sec(9, 'Whom <em>to call</em>', call, 'blue', divider=False)
+    s9 = sec(12, 'Whom <em>to call</em>', call, 'blue', divider=False)
     qs = f.chklist(['Why was I admitted, and what was my final diagnosis?', 'Did my kidneys get worse during this stay? Have they recovered?',
                     'Which of my medicines were stopped or paused, and when do I restart them?', 'When and where is my first blood test?',
                     'Do I have a fluid limit now?', 'Which signs mean I should come back?', 'When should my kidney function be checked again?'])
-    s10 = sec(10, 'Questions to ask <em>before you go</em>', qs, 'teal')
-    s11 = sec(11, 'Remember', lang4('Leave with your papers, your new medicine list and your lab date. Do not restart a paused medicine on your own.',
+    s10 = sec(13, 'Questions to ask <em>before you go</em>', qs, 'teal')
+    s11 = sec(14, 'Remember', lang4('Leave with your papers, your new medicine list and your lab date. Do not restart a paused medicine on your own.',
                                     'Umuwi nang dala ang mga papel, ang bagong listahan ng gamot at ang petsa ng lab. Huwag ituloy ang naka-pause na gamot nang kusa.',
                                     'Pauli nga dala ang mga papeles, ang bag-ong lista sa tambal ug ang petsa sa lab. Ayaw ipadayon ang gi-pause nga tambal nga ikaw ra.',
                                     'Mulawi ka a dala mu reng papeles, ing bayung listahan da reng gamut ampo ing petsa ning lab. E mu ituloy ing pinause a gamut nang sarili mu.'),
                 'blue')
     page6 = s9 + s10 + s11
     pages = [('Before You Leave', page1), ('My Medicines Changed', page2), ('Paused Medicines and Blood Tests', page3),
-             ('Follow-Up and the First Two Weeks', page4), ('Warning Signs and Papers', page5), ('Whom to Call', page6)]
+             ('Follow-Up and the First Two Weeks', page4), ('Back to Strength; On Dialysis', page4b), ('Warning Signs and Papers', page5), ('Whom to Call', page6)]
     return m, pages, [refs_b.RB['DC_FORSTER03'], refs_b.RB['DC_KDIGOAKI12'], refs_b.RB['KDIGO_AKI26']]
 
 

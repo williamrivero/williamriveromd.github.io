@@ -4984,8 +4984,6 @@ def render_kidney_section(label, renal, intl=None, eu=None) -> str:
             out.append('<p class="dd-placeholder"><strong>IV dosing.</strong> The systemic dosing rows apply to IV vancomycin. '
                        'For oral treatment of C. difficile, check the <a href="https://idmp.ucsf.edu/content/vancomycin-po">UCSF oral dosing reference</a>. '
                        'Intraperitoneal dosing for PD peritonitis follows ISPD guidance and is off-label for the cited IV product.</p>')
-        if renal.get("slug") == "empagliflozin":
-            out.append('<p class="dd-note">Kidney dosing cites the Redpharm repackaged Jardiance label. The primary label above is a separate record. <a href="#references">Compare sources</a>.</p>')
         out.append(kidney_block(renal, "kd"))
         ped = renal.get("pediatric") if isinstance(renal.get("pediatric"), dict) else {}
         if ped.get("renal") or any(ped.get(k) for k in ("hd", "pd", "crrt", "pirrt")):

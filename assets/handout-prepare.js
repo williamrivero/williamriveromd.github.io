@@ -147,32 +147,55 @@
     '<div class="hp-pages" id="hp-pages"></div>' +
     '<aside class="hp-side" id="hp-side"></aside></div>';
 
+  // Dec 18 2026 (Renal Care Matters: "streamline"): the side panel is four folding cards, each with a one-line
+  // state in its header. Clinic first (its logo goes on the handout's own pages), then the optional notes page,
+  // whose fields show only while it is ticked, then the draft and privacy controls, then the help (folded).
+  // Under 1100 px the panel sits above the pages with every card folded, so the handout is not pushed down.
+  function card(k, title, body, open) {
+    return '<details class="hp-card" data-k="' + k + '"' + (open ? " open" : "") + '><summary><span class="t">' + title +
+      '</span><span class="st" id="hp-st-' + k + '"></span></summary><div class="bd">' + body + "</div></details>";
+  }
   function buildSide() {
     var t = TARGETS.map(function (x) {
       return '<div><label for="hp-t-' + x[0] + '">' + x[1] + '</label><input type="text" id="hp-t-' + x[0] + '" data-n="t_' + x[0] + '" autocomplete="off"></div>';
     }).join("");
     $("#hp-side").innerHTML =
-      '<div class="hp-card"><h3>Clinician notes page</h3>' +
-      '<label class="chk"><input type="checkbox" id="hp-notes-on"> <span>Add a Clinician notes page at the end</span></label>' +
-      '<p class="small">Patient boxes start blank unless you chose to keep a handout draft. Saved clinician details can fill from Med Scheduler. Write only what you have agreed with this patient.</p>' +
-      '<label for="hp-n-patient">Patient&rsquo;s name</label><input type="text" id="hp-n-patient" data-n="patient" autocomplete="off">' +
-      '<div class="row2"><div><label for="hp-n-date">Date</label><input type="date" id="hp-n-date" data-n="date"></div>' +
-      '<div><label for="hp-n-next">Next visit</label><input type="text" id="hp-n-next" data-n="next" autocomplete="off"></div></div>' +
-      '<p class="small" id="hp-date-show"></p><button type="button" class="hp-b" id="hp-today" style="min-height:32px">Use today&rsquo;s date</button>' +
-      '<label for="hp-n-clin">Clinician&rsquo;s name</label><input type="text" id="hp-n-clin" data-n="clin" autocomplete="off">' +
-      '<label for="hp-n-clinic">Clinic</label><input type="text" id="hp-n-clinic" data-n="clinic" autocomplete="off" aria-describedby="hp-clinic-logo">' +
-      '<div class="hp-clogo-st" id="hp-clinic-logo" role="status" aria-live="polite"></div>' +
-      '<h3 style="margin-top:12px">Your targets</h3><div class="row2">' + t + "</div>" +
-      '<label for="hp-n-meds">Medicines to note</label><textarea id="hp-n-meds" data-n="meds"></textarea>' +
-      '<label for="hp-n-other">Other notes</label><textarea id="hp-n-other" data-n="other"></textarea>' +
-      '<label class="chk"><input type="checkbox" id="hp-remember"> <span>Remember clinician details across handouts and Med Scheduler on this browser</span></label>' +
-      '<p class="small" id="hp-clinician-status" role="status"></p></div>' +
-      '<div class="hp-card"><h3>Privacy</h3><p class="small" style="margin-top:0">This page works only in your browser. The handout and everything you add stay on this device; nothing is uploaded.</p>' +
-      '<label class="chk"><input type="checkbox" id="hp-keep"> <span>Keep this draft on this device (patient details included). Leave it off on a shared computer.</span></label>' +
-      '<button type="button" class="hp-b" id="hp-clear" style="margin-top:8px">Clear everything</button></div>' +
-      '<div class="hp-card"><h3>How to use</h3><p class="small" style="margin-top:0"><b>Fill &amp; select</b>: type in the handout&rsquo;s own boxes, or tap a note or stamp to move or delete it (Delete key, arrow keys). ' +
-      '<b>Note</b>, <b>Text</b> and <b>Stamp</b>: tap the page where it goes. <b>Highlight</b> and <b>Pen</b>: draw with a finger, mouse or Apple Pencil; switch back to Fill &amp; select to scroll on a phone. ' +
-      'Print with &ldquo;Actual size&rdquo; on A4. The &copy; renalcarematters.com credit is kept on every page.</p></div>';
+      card("clinic", "Your clinic",
+        '<label for="hp-n-clinic">Clinic</label><input type="text" id="hp-n-clinic" data-n="clinic" autocomplete="off" aria-describedby="hp-clinic-logo">' +
+        '<div class="hp-clogo-st" id="hp-clinic-logo" role="status" aria-live="polite"></div>' +
+        '<label for="hp-n-clin">Clinician&rsquo;s name</label><input type="text" id="hp-n-clin" data-n="clin" autocomplete="off">' +
+        '<label class="chk"><input type="checkbox" id="hp-remember"> <span>Remember on this browser (also fills Med Scheduler)</span></label>' +
+        '<p class="small" id="hp-clinician-status" role="status"></p>', true) +
+      card("notes", "Clinician notes page",
+        '<label class="chk"><input type="checkbox" id="hp-notes-on"> <span>Add a Clinician notes page at the end</span></label>' +
+        '<div class="hp-notes-body"><p class="small">Write only what you have agreed with this patient.</p>' +
+        '<label for="hp-n-patient">Patient&rsquo;s name</label><input type="text" id="hp-n-patient" data-n="patient" autocomplete="off">' +
+        '<div class="row2"><div><label for="hp-n-date">Date</label><input type="date" id="hp-n-date" data-n="date"></div>' +
+        '<div><label for="hp-n-next">Next visit</label><input type="text" id="hp-n-next" data-n="next" autocomplete="off"></div></div>' +
+        '<p class="small" id="hp-date-show"></p><button type="button" class="hp-b hp-ghost hp-sm" id="hp-today">Use today&rsquo;s date</button>' +
+        '<h4>Targets</h4><div class="row2">' + t + "</div>" +
+        '<label for="hp-n-meds">Medicines to note</label><textarea id="hp-n-meds" data-n="meds"></textarea>' +
+        '<label for="hp-n-other">Other notes</label><textarea id="hp-n-other" data-n="other"></textarea></div>', true) +
+      card("draft", "Draft &amp; privacy",
+        '<p class="small" style="margin-top:0">Everything stays in this browser; nothing is uploaded.</p>' +
+        '<label class="chk"><input type="checkbox" id="hp-keep"> <span>Keep this draft on this device (patient details included). Leave it off on a shared computer.</span></label>' +
+        '<button type="button" class="hp-b hp-ghost hp-sm" id="hp-clear">Clear everything</button>', false) +
+      card("help", "How to use",
+        '<ul class="hp-help"><li><b>Fill</b>: type in the handout&rsquo;s own boxes; tap a note or stamp to move or delete it.</li>' +
+        '<li><b>Note</b>, <b>Text</b>, <b>Stamp</b>: tap the page where it goes.</li>' +
+        '<li><b>Highlight</b>, <b>Pen</b>: draw with a finger, mouse or Apple Pencil. On a phone, switch back to Fill to scroll.</li>' +
+        '<li><b>Pages</b>: untick a page in the page list to leave it out.</li>' +
+        '<li><b>Print</b> at &ldquo;Actual size&rdquo; on A4. The &copy; renalcarematters.com credit stays on every page.</li></ul>', false);
+    if (window.matchMedia && matchMedia("(max-width:1100px)").matches)
+      [].forEach.call(document.querySelectorAll("#hp-side details"), function (d) { d.open = false; });
+  }
+  // The one-line state shown in each card's header (visible while the card is folded).
+  function sideState() {
+    var c = $("#hp-n-clinic").value.trim(), lg = $("#hp-clinic-logo");
+    $("#hp-st-clinic").textContent = lg && lg.classList.contains("on") ? "Logo on" : c ? c.slice(0, 28) : "Optional";
+    $("#hp-st-notes").textContent = $("#hp-notes-on").checked ? "On" : "Off";
+    $("#hp-st-draft").textContent = $("#hp-keep").checked ? "Saved here" : "Not saved";
+    $("#hp-st-help").textContent = "";
   }
   buildSide();
 
@@ -503,8 +526,8 @@
   function readNotes() { var o = {}; notesInputs().forEach(function (i) { o[i.getAttribute("data-n")] = i.value; }); return o; }
   function writeNotes(o) { notesInputs().forEach(function (i) { var k = i.getAttribute("data-n"); i.value = o && o[k] != null ? o[k] : ""; }); showDate(); if (pages.length) showClinicLogo(); }
   function showDate() { var d = $("#hp-n-date").value; $("#hp-date-show").textContent = d ? "Prints as " + fmtDate(d) : ""; }
-  // The Clinic box alone (typed for its logo) does not switch the notes page on.
-  function anyNotes() { var o = readNotes(); return Object.keys(o).some(function (k) { return k !== "clinic" && o[k].trim(); }); }
+  // The Your clinic card (clinic for its logo, clinician's name) does not switch the notes page on.
+  function anyNotes() { var o = readNotes(); return Object.keys(o).some(function (k) { return k !== "clinic" && k !== "clin" && o[k].trim(); }); }
   notesInputs().forEach(function (i) {
     i.addEventListener("input", function () {
       S.notes = readNotes(); showDate();
@@ -549,7 +572,7 @@
   });
   // Turning "Keep this draft" off or "Clear everything" is the reader's own request, so it removes the pre-rename copy too.
   function dropDrafts() { ls(draftKey, null); if (legacyKey) { ls(legacyKey, null); ls(legacySeenKey, null); } var n = $("#hp-legacy"); if (n) n.remove(); }
-  $("#hp-keep").addEventListener("change", function (e) { if (e.target.checked) saveDraft(); else dropDrafts(); });
+  $("#hp-keep").addEventListener("change", function (e) { if (e.target.checked) saveDraft(); else dropDrafts(); sideState(); });
   $("#hp-clear").addEventListener("click", function () {
     if (!confirm("Clear everything you added to this handout (fields, notes, marks, page choices) and the saved draft?")) return;
     dropDrafts(); $("#hp-keep").checked = false;
@@ -560,10 +583,10 @@
     writeNotes(keepC); S.notes = readNotes(); S.notesOn = false; $("#hp-notes-on").checked = false;
     document.querySelectorAll(".hp-th input").forEach(function (c) { c.checked = true; });
     pages.forEach(function (P) { P.div.classList.remove("off"); drawItems(P); });
-    status("Cleared.");
+    sideState(); status("Cleared.");
   });
   var saveT;
-  function changed() { if ($("#hp-keep").checked) { clearTimeout(saveT); saveT = setTimeout(saveDraft, 400); } }
+  function changed() { sideState(); if ($("#hp-keep").checked) { clearTimeout(saveT); saveT = setTimeout(saveDraft, 400); } }
   function saveDraft() {
     ls(draftKey, JSON.stringify({ v: 1, fields: S.fields, items: S.items, notes: readNotes(), notesOn: S.notesOn, off: S.off, at: Date.now() }));
   }
@@ -606,7 +629,7 @@
     if (!$("#hp-n-clinic").value && keepRem.clinic) $("#hp-n-clinic").value = keepRem.clinic;
     $("#hp-notes-on").checked = S.notesOn; S.notesTouched = true;
   }
-  S.notes = readNotes();
+  S.notes = readNotes(); sideState();
   if (legacyNote) showLegacyNote();
   function hashStr(t) { var h = 0; for (var i = 0; i < t.length; i++) h = (h * 31 + t.charCodeAt(i)) | 0; return String(h >>> 0); }
   function when(raw) { try { var a = JSON.parse(raw).at; return a ? new Date(a).toLocaleString("en-US", { dateStyle: "medium", timeStyle: "short" }) : ""; } catch (e) { return ""; } }
@@ -618,7 +641,7 @@
       ". Both are kept.</p>" +
       '<button type="button" class="hp-b hp-ghost" id="hp-legacy-open">Open the earlier draft</button> ' +
       '<button type="button" class="hp-b hp-ghost" id="hp-legacy-hide">Keep the one open now</button>');
-    var keep = $("#hp-keep").closest(".hp-card"); keep.insertBefore(box, keep.querySelector("label.chk"));
+    var keep = $("#hp-keep").closest(".hp-card"), chk = $("#hp-keep").closest("label"); keep.open = true; chk.parentNode.insertBefore(box, chk);
     $("#hp-legacy-open").addEventListener("click", function () {
       // Swap the two copies, so the one open now becomes the "earlier draft" and can be reopened the same way.
       clearTimeout(saveT); var a = ls(draftKey), b = ls(legacyKey);
@@ -787,17 +810,17 @@
     if (!c) {
       // Dec 16 2026 (William): the page is public, so the clinic codes are not listed here; a known code still stamps its logo
       st.textContent = "";
-      st.classList.remove("on"); return;
+      st.classList.remove("on"); sideState(); return;
     }
     var P0 = firstOn();
     Promise.all([loadLogo(c), P0 ? pageMask(P0) : null]).then(function (r) {
       var lg = r[0];
       if (my !== logoReq) return;
-      if (!lg) { st.textContent = "The " + c.name + " logo could not be loaded. Check your connection and type the clinic again."; st.classList.remove("on"); return; }
+      if (!lg) { st.textContent = "The " + c.name + " logo could not be loaded. Check your connection and type the clinic again."; st.classList.remove("on"); sideState(); return; }
       var P = firstOn();
       st.innerHTML = '<img src="' + lg.url + '" alt=""><span><b>' + c.name + "</b> logo will be stamped on " +
         (P ? "page " + (P.i + 1) : "the first page") + (S.notesOn ? " and the Clinician notes page" : "") + ".</span>";
-      st.classList.add("on");
+      st.classList.add("on"); sideState();
       if (!P) return;
       var b = logoBox(P, lg), n = el("img", { class: "hp-clogo", src: lg.url, alt: c.name + " logo (will be printed)" });
       n.style.left = "calc(var(--k) * " + b.x.toFixed(1) + "px)"; n.style.top = "calc(var(--k) * " + b.y.toFixed(1) + "px)";

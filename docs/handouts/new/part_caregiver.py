@@ -17,6 +17,9 @@ Facts and where they were checked (December 16, 2026):
   sources: BIR RR 5-2017, DOH AO 2010-0032). PWD ID eligibility for kidney failure is not stated as fact; the handout
   says to ask the city or municipal PWD office (PDAO).
 - PhilHealth session counts change by year: the handout says to ask the unit, without a number.
+Dec 18 2026 expansion (thin-handout audit, set 3): dialysis days step by step, a safer home (falls), cooking for the
+household (seasoning swaps, boiling and draining vegetables to lower potassium with the dietitian, no star fruit), a
+medicine-routine figure. No new numbers. 4 new figure slots.
 """
 import sys
 from pathlib import Path
@@ -39,12 +42,12 @@ R = {
 refs_b.RB.update(R)
 
 
-def fig(name, alt, cap):
+def fig(name, alt, cap, w=164):
     if not (ROOT / 'images' / 'handouts' / 'print' / ('%s-%s.jpg' % (SLUG, name))).is_file():
         return ''
     return ('<figure class="nh-figblk" style="margin:1.5mm 0 2mm"><img src="../images/handouts/print/%s-%s.jpg" alt="%s" '
-            'style="display:block;width:164mm;height:auto;margin:0 auto;border-radius:2mm">'
-            '<figcaption class="nh-small" style="margin:1mm 2mm 0">%s</figcaption></figure>' % (SLUG, name, alt, cap))
+            'style="display:block;width:%dmm;height:auto;margin:0 auto;border-radius:2mm">'
+            '<figcaption class="nh-small" style="margin:1mm 2mm 0">%s</figcaption></figure>' % (SLUG, name, alt, w, cap))
 
 
 def tbl(head, rows, widths=None):
@@ -72,7 +75,7 @@ def builder():
                           ('downloads/rcm-how-much-can-i-drink', 'How Much Can I Drink? (handout)'),
                           ('downloads/rcm-my-kidney-care-plan', 'My Kidney Care Plan (handout)')],
              tools=[],
-             reviewed='December 16, 2026', reviewed_iso='2026-12-16',
+             reviewed='December 18, 2026', reviewed_iso='2026-12-18',
              tag='Family guide · Caregiving', tag_color='teal', emoji='🤝',
              hero_title='Caring for Someone<br><em>With Kidney Disease</em>',
              hero_sub='What to do each day, what to watch for, and how to keep going without burning out.<br><em>For the family member who is always there.</em>',
@@ -104,9 +107,51 @@ def builder():
                  ['The access', 'Fistula: feel the buzz (thrill) every day; no blood pressure cuff, needles or tight sleeves on that arm. Catheter: keep it dry and covered', 'Sleeping on the fistula arm; showering over a catheter dressing'],
                  ['Home readings', 'Blood pressure and morning weight in a notebook; blood sugar if diabetic', 'Changing medicine doses yourself because of one reading'],
                  ['Appointments and labs', 'One calendar for the household; bring the last results and the question list', 'Going alone when the plan is changing; bring the patient’s main caregiver'],
-             ], ['26mm', None, '58mm']),
+             ], ['26mm', None, '58mm'])
+             + fig('pillbox', 'A weekly pill box being filled on Sunday from an up-to-date medicine list, with old bottles of stopped medicines set aside in a bag.',
+                   '<b>One list, one pill box, one day a week to refill.</b>', w=110),
              'blue')
-    s3 = sec(3, 'Emergencies: <em>know the signs</em>',
+    s2b = sec(3, 'Dialysis days, <em>step by step</em>',
+             two(box('teal', 'Before the session', ul([
+                     'Check the <b>fistula buzz</b> before leaving home.',
+                     'Ask the team which medicines to take that morning; some blood pressure pills are <b>held before dialysis</b>.',
+                     'A light meal if the unit allows it. Weigh in the same clothes each time.',
+                     'Pack: medicine list, jacket or blanket, a snack if allowed, ID and PhilHealth papers, your phone.'])),
+                   box('blue', 'During and after', ul([
+                     'Many units let a companion wait outside. Use the hours to rest, eat or run errands, and keep your phone on.',
+                     'After the session many people feel <b>tired or dizzy</b>. Help them sit for a few minutes, then stand slowly.',
+                     'No heavy lifting with the access arm. Keep the bandage on as long as the nurse says.',
+                     'At home, watch for <b>bleeding</b> from the needle sites and check the buzz again.'])))
+             + fig('dialysis-day', 'A dialysis day in three scenes: packing a bag at home, the caregiver waiting outside the unit, and helping the patient stand slowly after the session.',
+                   '<b>Before, during, after.</b> A routine makes dialysis days easier for everyone.', w=120),
+             'blue')
+    s2c = sec(4, 'A safer home, <em>fewer falls</em>',
+             p('Falls are more likely in kidney disease, and most likely <b>right after dialysis</b>, when blood pressure dips. '
+               'Weak muscles, poor eyesight from diabetes and getting up at night to pass urine add to the risk.')
+             + ul(['A <b>night light</b> on the way to the toilet.',
+                   'Clear loose rugs, wires and clutter from walkways.',
+                   'A sturdy chair or grab bar by the toilet and the bath; a low stool for <b>tabo-and-timba</b> bathing.',
+                   'Slippers or sandals with a grip; no bare feet on wet floors.',
+                   'Stand up in stages: sit on the bed edge first, then stand, then walk.',
+                   'After a fall, do not rush to lift. Check for pain or injury first, and call the doctor if the head was hit, especially on a blood thinner.'], cols2=True)
+             + fig('safe-home', 'A safer Filipino home: a night light in the hallway, a grab bar beside the toilet, a low stool in the bathroom, no loose rugs, and non-slip sandals.',
+                   '<b>Small changes, fewer falls.</b>', w=120),
+             'amber')
+    s2d = sec(5, 'Cooking <em>for the whole household</em>',
+             two(box('green', 'One pot for everyone', ul([
+                     'Cook <b>one meal with less salt</b> for the whole family; it is healthier for everyone.',
+                     'Flavor with <b>calamansi, garlic, onion, ginger, pepper and herbs</b> instead of patis, toyo, bagoong and seasoning cubes.',
+                     'Serve the patient’s portion <b>before</b> adding salty sauces for others.',
+                     'Ask the dietitian about <b>boiling cut vegetables</b> in plenty of water and throwing the water away; this lowers their potassium.'])),
+                 box('amber', 'Watch out for', ul([
+                     '<b>Star fruit (balimbing)</b>: never; it can poison people with weak kidneys.',
+                     'Instant noodles, canned meats, chips and processed snacks: very salty.',
+                     'With a fluid limit, <b>sabaw, ice and fruit</b> count too.',
+                     'Herbal teas and “pampalakas” supplements: ask first.'])))
+             + fig('family-kitchen', 'A family kitchen: the caregiver seasoning a pot with calamansi, garlic and ginger while the patis and seasoning cubes are put away, and the patient’s plate served first.',
+                   '<b>Less salt in the pot, more flavor from the market.</b>', w=120),
+             'green')
+    s3 = sec(6, 'Emergencies: <em>know the signs</em>',
              two(box('red', 'Call for help or go to the emergency room now', ul([
                      'Chest pain, severe breathlessness or breathless lying flat',
                      'New confusion, very drowsy, a seizure, or new weakness of one side',
@@ -120,13 +165,13 @@ def builder():
                      'A missed or shortened session',
                      'A fall, or a new medicine from another doctor']))),
              'red')
-    s4 = sec(4, 'Talking and <em>deciding together</em>',
+    s4 = sec(7, 'Talking and <em>deciding together</em>',
              ul(['<b>Low mood is common</b> in kidney disease. Watch for loss of interest, poor sleep, not eating, or talk of being a burden. Tell the team; it is treatable.',
                  'Let the patient <b>lead</b> decisions about their own care when they can. Your role is to help them understand and remember.',
                  'Talk early about <b>what matters most</b> to them: home or hospital, how much treatment, who decides if they cannot. This is <b>advance care planning</b>, and it is easier when the patient is well.',
                  'Keep one <b>family spokesperson</b> for the care team, so messages do not get lost.']),
              'green')
-    s5 = sec(5, 'Caring for <em>yourself</em>',
+    s5 = sec(8, 'Caring for <em>yourself</em>',
              two(box('teal', 'Every week', ul([
                      'Sleep, eat and drink properly; keep <b>your own</b> checkups and medicines.',
                      'Take a <b>break</b>: an hour a day and a half-day a week that is yours, while someone else takes over.',
@@ -138,7 +183,7 @@ def builder():
                      'You are skipping your own medicines or meals.',
                      'You have thoughts of harming yourself or the person you care for: <b>tell a doctor today</b>, or call the National Center for Mental Health crisis line (1553).']))),
              'amber')
-    s6 = sec(6, 'Money and <em>paperwork</em>',
+    s6 = sec(9, 'Money and <em>paperwork</em>',
              ul(['<b>PhilHealth</b>: ask the dialysis unit how many sessions your benefit covers this year and what papers are needed; keep copies of the MDR and receipts.',
                  '<b>Senior citizen or PWD discount</b>: 20% off and no VAT on prescribed medicines (RA 9994, RA 10754). Bring the ID and the purchase booklet. Ask your city or municipal PWD office (PDAO) whether the patient qualifies for a PWD ID.',
                  'In government hospitals: <b>Malasakit Center</b>. Also ask about <b>PCSO</b> Medical Access Program and <b>DSWD</b> Assistance to Individuals in Crisis Situations (AICS).',
@@ -148,34 +193,36 @@ def builder():
     rota = ''.join('<tr%s><td class="lbl">%s</td><td>%s</td><td>%s</td></tr>' % (' class="alt"' if k % 2 else '', job, f.i('f'), f.i('f'))
                    for k, job in enumerate(['Medicines and refills', 'Cooking and shopping', 'Dialysis rides', 'Access and home readings',
                                             'Appointments and labs', 'Money and paperwork', 'Caregiver’s day off']))
-    s7 = sec(7, 'Our family <em>task rota</em>',
+    s7 = sec(10, 'Our family <em>task rota</em>',
              '<table class="nh-tbl log"><tr><th style="width:52mm">Job</th><th>Who</th><th>Back-up</th></tr>' + rota + '</table>',
              'teal')
-    s8 = sec(8, 'Emergency <em>information card</em>',
+    s8 = sec(11, 'Emergency <em>information card</em>',
              p('Fill this in, cut it out or copy it, and keep one in the patient’s wallet and one on the refrigerator.', 'nh-small')
              + '<div class="nh-lines">' + ''.join(f.line(x) for x in [
                  'Patient’s name and age', 'Kidney condition and treatment', 'Dialysis unit and phone', 'Dialysis days and time',
                  'Access type and arm', 'Dry weight (kg)', 'Allergies', 'Main medicines (or where the list is)', 'Nephrologist and phone',
                  'Caregiver’s name and phone']) + '</div>',
              'red')
-    s9 = sec(9, 'Our plan <em>in four languages</em>',
+    s9 = sec(12, 'Our plan <em>in four languages</em>',
               lang4('We share the work. We never skip dialysis. We know the warning signs and whom to call. The caregiver rests too.',
                     'Hati-hati kami sa gawain. Hindi kami lumalaktaw sa dialysis. Alam namin ang mga babala at kung sino ang tatawagan. Nagpapahinga rin ang tagapag-alaga.',
                     'Gibahin-bahin namo ang buluhaton. Dili mi molaktaw sa dialysis. Kahibalo mi sa mga timailhan ug kinsa ang tawagan. Mopahulay usab ang tig-atiman.',
                     'Pakibabagi mi king obra. E mi lalaktawan ing dialysis. Balu mi ding pamakiabiso ampong nanu ing tatawagan. Magpainawa ya mu rin ing mamaintindi.'),
               'teal')
-    s10 = sec(10, 'Questions to ask <em>the care team</em>',
+    s10 = sec(13, 'Questions to ask <em>the care team</em>',
               f.chklist(['What should I check every day, and what numbers should worry me?', 'Which medicines are the most important not to miss?',
                          'What can the patient still do on their own?', 'Whom do I call at night or on weekends?',
                          'Is there a caregiver class, support group or social worker here?', 'Can we talk about what matters most if things get worse?']),
               'blue')
     page1 = fig('overview', 'The caregiver at the center of the care team: medicines, food and fluids, dialysis days, access care, home readings and appointments, with family sharing the work.',
                 '<b>Caregiving at a glance.</b>') + s1 + s2
+    page1b = s2b + s2c
+    page1c = s2d
     page2 = s3 + s4 + fig('self', 'Caring for yourself: rest, your own checkups, sharing tasks and asking for help early.',
                           '<b>You cannot pour from an empty cup.</b>') + s5
     page3 = s6 + s7 + s8
     page4 = s9 + s10
-    pages = [('The Caregiver and the Daily Jobs', page1), ('Emergencies, Decisions and Your Own Health', page2),
+    pages = [('The Caregiver and the Daily Jobs', page1), ('Dialysis Days; A Safer Home', page1b), ('Cooking for the Household', page1c), ('Emergencies, Decisions and Your Own Health', page2),
              ('Money, Rota and Emergency Card', page3), ('Our Plan and Questions', page4)]
     return m, pages, [REFS['KDIGO24'], refs_b.RB['CG_GILB19']]
 

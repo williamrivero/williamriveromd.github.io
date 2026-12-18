@@ -1194,6 +1194,7 @@
     } else {
       EVERY.forEach(function (c) { c._d = null; });
       if (tokens.length) res.sort(function(a,b) { return locationRank(a,tokens) - locationRank(b,tokens); });
+      else if (!hasNamedSearch()) centerSort(res);
     }
     state.mapResults = res;
     if (mapViewLimited() && map && mapReady) {
@@ -1340,6 +1341,28 @@
     return '<li class="lc-row" data-testid="locator-result-row" data-id="' + esc(c.id) + '"><button type="button" class="lc-open" data-testid="locator-tile-details" data-id="' + esc(c.id) + '">' + markerSvg(markerType(c) === "hd" && c.g === "G" ? "hd-public" : markerType(c)) + '<span class="lc-tile-copy"><span class="lc-rn">' + esc(name) + '</span><span class="lc-rm"><span class="lc-city">' + esc(displayName({n:c.m || c.c || c.p || ''})) + '</span>' + badgesHtml(c) + '</span></span></button><div class="lc-tile-actions">' + (phone ? '<a class="lc-btn" data-testid="locator-tile-call" aria-label="Call ' + esc(name) + '" href="tel:' + esc(phone[1]) + '" title="' + esc(phone[0] + (phone[2] && phone[2] !== phone[0] ? ' · Published: ' + phone[2] : '')) + '">' + actionIcon('call') + '</a>' : '') + tileDirections(c) + favoriteButton(c) + '</div></li>';
   }
 
+  function countDetail(parts) {
+    var head = el.count.parentElement, btn = $("lc-count-more"), box = $("lc-count-detail");
+    if (!btn && head) {
+      btn = document.createElement("button"); btn.type = "button"; btn.id = "lc-count-more"; btn.className = "lc-count-more";
+      btn.setAttribute("aria-expanded", "false"); btn.setAttribute("aria-controls", "lc-count-detail"); btn.textContent = "Details";
+      box = document.createElement("span"); box.id = "lc-count-detail"; box.className = "lc-count-detail"; box.hidden = true;
+      btn.addEventListener("click", function() { var open = btn.getAttribute("aria-expanded") !== "true"; btn.setAttribute("aria-expanded", String(open)); box.hidden = !open; });
+      head.appendChild(btn); head.appendChild(box);
+    }
+    if (!btn) return;
+    var text = parts.join(" · ");
+    if (box.textContent !== text) box.textContent = text;
+    btn.hidden = !parts.length; if (!parts.length) box.hidden = true; else box.hidden = btn.getAttribute("aria-expanded") !== "true";
+  }
+  // Without a search or a chosen place the list followed the data order (province, then city, A-Z), so it always
+  // opened on Caloocan. Order it by distance from the map center instead; nothing on the card claims a distance.
+  function centerSort(rows) {
+    if (!map || !mapReady || !rows || rows.length < 2) return rows;
+    var ctr = map.getCenter(), k = Math.cos(ctr.lat * Math.PI / 180);
+    rows.forEach(function(c) { c._cd = located(c) ? Math.pow((c.x - ctr.lng) * k, 2) + Math.pow(c.y - ctr.lat, 2) : Infinity; });
+    return rows.sort(function(a, b) { return a._cd - b._cd; });
+  }
   var renderedIds = "";
   function syncSearchClear() { if (el.clearSearch) el.clearSearch.hidden = !el.q.value.length; }
   function renderList(note) {
@@ -1355,11 +1378,16 @@
     var head = num(nc) + (nc === 1 ? " clinic" : " clinics") +
       (nz ? " and Z Benefits: " + num(nz) + " facilities; some offer both" : "") + (parts.length ? " " + parts.join(", ") : "");
     var unmapped = res.filter(function(c) { return !located(c); }).length;
-    var countText = num(res.length) + (res.length === 1 ? " center" : " centers") + (queryTokens().length ? " matching your search" : state.hereLabel ? " within " + NEAR_KM + " km of " + state.hereLabel : hasNamedSearch() ? " in the selected area" : " in this view") + (unmapped ? " · " + num(unmapped) + " not on map" : "");
+    // Dec 18 2026 review: the count line wrapped to five lines on phones. One short line; the breakdown sits behind "Details".
+    var countText = num(res.length) + (res.length === 1 ? " center" : " centers") + (queryTokens().length ? " matching your search" : state.hereLabel ? " within " + NEAR_KM + " km of " + state.hereLabel : hasNamedSearch() ? " in the selected area" : mapViewLimited() ? " in this view" : " listed");
+    var countParts = [];
+    if (unmapped) countParts.push(num(unmapped) + " not on the map");
     if (state.hd) {
       var inquiryCount = res.filter(isHdInquiry).length;
-      if (inquiryCount) countText += " · " + num(res.filter(function(c) { return services(c).indexOf("hd") >= 0; }).length) + " listed HD · " + num(inquiryCount) + (inquiryCount === 1 ? " Level 3 hospital inquiry (HD unconfirmed)" : " Level 3 hospital inquiries (HD unconfirmed)");
+      if (inquiryCount) countParts.push(num(res.filter(function(c) { return services(c).indexOf("hd") >= 0; }).length) + " listed for hemodialysis", num(inquiryCount) + (inquiryCount === 1 ? " Level 3 hospital to ask (hemodialysis not confirmed)" : " Level 3 hospitals to ask (hemodialysis not confirmed)"));
     }
+    if (!hasNamedSearch() && !mapViewLimited() && map && mapReady) countParts.push("Nearest to the map center first");
+    countDetail(countParts);
     var searching = hasNamedSearch(), searchScopeNote = $("lc-search-scope-note");
     el.area.disabled = searching;
     if (!searchScopeNote) {
@@ -1402,7 +1430,7 @@
         if (viewportOnly ? !bounds || !located(c) || bounds.contains([c.x,c.y]) : matches(c,tokens) && (c._type !== "assist-local" || located(c))) rows.push(c);
       }, function() {
         var note = "";
-        if (viewportOnly) state.results = rows;
+        if (viewportOnly) state.results = state.here || hasNamedSearch() ? rows : centerSort(rows);
         else {
           var all = EVERY; EVERY = rows;
           try { note = compute(rows); } finally { EVERY = all; searchNarrow = null; }
@@ -1783,6 +1811,25 @@
   }
   function refreshListViewport() { scrollViewport = listScroll.clientHeight || 400; renderWindow(true); }
   window.addEventListener("lc:centers-open", function() { refreshListViewport(); requestAnimationFrame(refreshListViewport); });
+  // ── first-screen search and "Go to the map" (Dec 18 2026 UX review: the map sat 1,800 px down on phones) ──
+  function heroFind() {
+    var form = document.getElementById("lc-hero-find"), input = document.getElementById("lc-hero-q");
+    function toFinder(smooth) { app.scrollIntoView({behavior: smooth && !reduce ? "smooth" : "auto", block: "start"}); }
+    if (/^#(finder|map)$/.test(location.hash)) { toFinder(false); setTimeout(function() { if (scrollY < app.offsetTop - 200) toFinder(false); }, 900); }
+    document.addEventListener("click", function(e) {
+      var a = e.target.closest && e.target.closest('a[href="#finder"]'); if (!a) return;
+      e.preventDefault(); toFinder(true); history.replaceState(history.state, "", location.pathname + location.search + "#finder");
+    });
+    if (!form || !input) return;
+    form.addEventListener("submit", function(e) {
+      e.preventDefault();
+      var text = input.value.trim();
+      toFinder(true); openList();
+      if (!text) { setTimeout(function() { el.q.focus({preventScroll: true}); }, 350); return; }
+      el.q.value = text;
+      setTimeout(function() { el.q.focus({preventScroll: true}); el.q.dispatchEvent(new Event("input", {bubbles: true})); }, 350);
+    });
+  }
   function openList() { window.dispatchEvent(new CustomEvent("lc:search")); refreshListViewport(); }
   function phoneDrawers() {
     el.area.checked = true;
@@ -2430,6 +2477,7 @@
     map.on("styledata", function () { overlayContrast(false); });
     map.on("load", function () {
       mapReady = true; mapMessage(""); syncTiltButton();
+      if (!state.here && !hasNamedSearch()) idleJob("center-sort", function() { centerSort(state.results); if (state.mapResults && state.mapResults !== state.results) centerSort(state.mapResults); renderList(""); });
       map.once("idle", function() {
         idleJob("map-prewarm", function() { if (!mapMoving) map.triggerRepaint(); });
       });
@@ -2535,7 +2583,12 @@
       if (listDirty) { listDirty = false; idleJob("resume-list", function() { renderWindow(true); }); }
       idleJob("status", paintStatus);
       if (detailsExpanded) return;
-      if (!mapViewLimited()) return;
+      if (!mapViewLimited()) {
+        if (state.here || hasNamedSearch()) return;
+        clearTimeout(moveT);
+        moveT = setTimeout(function () { idleJob("center-sort", function() { if (mapMoving) return; centerSort(state.results); renderList(""); }); }, 200);
+        return;
+      }
       clearTimeout(moveT);
       moveT = setTimeout(function () { idleJob("viewport", function() { if (!mapMoving) update({keepMap:true,chunked:true,viewportOnly:true}); }); }, 150);
     });
@@ -2805,6 +2858,7 @@
     options(el.region, META.regions.filter(function (r) { return EVERY.some(function (c) { return c.r === r; }); }), "All regions");
     refreshSelects();
     wire();
+    heroFind();
     initShow(); initNHFRAbout();
     initJourneys(); paintSaved();
 
@@ -2827,6 +2881,8 @@
         openCard(m[1], { fromHistory: true });
         if (wantsCard) setExpanded(true);
         window.dispatchEvent(new CustomEvent("lc:details"));
+        // Dec 18 2026 review: a shared ?c= link opened the card 1,800 px down while the page stayed on the hero.
+        requestAnimationFrame(function() { app.scrollIntoView({block:"start"}); });
       }
       else {
         el.msg.hidden = false;

@@ -48,8 +48,8 @@ if(t==='epaper'){d.setAttribute('data-shade','epaper');if(document.readyState===
 <script src="/assets/calc-app.js?v=9" defer></script>
 <!-- CALC-APP-END -->
 
-<title>Vancomycin AUC/MIC Dosing & Trough Interpretation</title>
-<meta name="description" content="AUC-guided vancomycin dosing per the 2020 ASHP/IDSA/PIDS/SIDP consensus guideline. Estimate AUC24/MIC from regimen and renal function (Cockcroft-Gault), target 400–600, flag nephrotoxicity risk, and interpret a measured steady-state trough. With formula, evidence, and references.">
+<title>Vancomycin AUC/MIC Calculator and Trough Interpretation</title>
+<meta name="description" content="Estimate exposure from a regimen or interpret a measured trough separately. A clinical estimate for review with therapeutic drug monitoring.">
 <meta name="keywords" content="chronic kidney disease Philippines, CKD Philippines, sakit sa bato, kidney disease stages, CKD stage 3 4 5, eGFR kidney stages, kidney disease causes Philippines, CKD symptoms Philippines, swollen feet kidney, foamy urine, creatinine kidney disease, kidney disease diet Philippines, CKD management Philippines, kidney disease Filipino, CKD treatment Philippines, kidney failure prevention, nephrologist Philippines, NKTI Philippines, kidney disease hypertension diabetes Philippines, CKD patient guide Philippines">
 <meta name="author" content="Renal Care Matters">
 <meta name="robots" content="index, follow">
@@ -63,10 +63,10 @@ if(t==='epaper'){d.setAttribute('data-shade','epaper');if(document.readyState===
 <meta name="theme-color" content="#0f1e33">
 <meta property="og:type" content="article">
 <meta property="article:published_time" content="2026-06-26T08:40:06+08:00">
-<meta property="article:modified_time" content="2026-06-26T08:40:06+08:00">
+<meta property="article:modified_time" content="2026-12-19T07:27:00+08:00">
 <meta property="og:site_name" content="renalcarematters.com">
-<meta property="og:title" content="Vancomycin AUC/MIC Dosing & Trough Interpretation">
-<meta property="og:description" content="AUC-guided vancomycin dosing per the 2020 ASHP/IDSA/PIDS/SIDP consensus guideline. Estimate AUC24/MIC from regimen and renal function, target 400–600, flag nephrotoxicity risk, and interpret a measured trough.">
+<meta property="og:title" content="Vancomycin AUC/MIC Calculator and Trough Interpretation">
+<meta property="og:description" content="Estimate exposure from a regimen or interpret a measured trough separately. A clinical estimate for review with therapeutic drug monitoring.">
 <meta property="og:url" content="https://renalcarematters.com/guides/calc-vancomycin-auc">
 <meta property="og:image" content="https://renalcarematters.com/images/og/hero-cat-pharmacology.jpg">
 <meta property="og:image:type" content="image/jpeg">
@@ -75,8 +75,8 @@ if(t==='epaper'){d.setAttribute('data-shade','epaper');if(document.readyState===
 <meta property="og:image:alt" content="Pharmacology & Dosing — clinical calculators · renalcarematters.com">
 <meta property="og:locale" content="en_PH">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="Vancomycin AUC/MIC Dosing & Trough Interpretation">
-<meta name="twitter:description" content="AUC-guided vancomycin dosing per the 2020 ASHP/IDSA/PIDS/SIDP consensus guideline. Estimate AUC24/MIC from regimen and renal function, target 400–600, flag nephrotoxicity risk, and interpret a measured trough.">
+<meta name="twitter:title" content="Vancomycin AUC/MIC Calculator and Trough Interpretation">
+<meta name="twitter:description" content="Estimate exposure from a regimen or interpret a measured trough separately. A clinical estimate for review with therapeutic drug monitoring.">
 <meta name="twitter:image" content="https://renalcarematters.com/images/og/hero-cat-pharmacology.jpg">
 <!-- FONTS-ASYNC --><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Manrope:wght@300;400;500;600;700;800&amp;family=Inter:wght@500;600;700;800&amp;family=Nunito+Sans:ital,wght@0,400;0,500;0,600;1,400&amp;display=swap" onload="this.onload=null;this.rel='stylesheet'"><noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@300;400;500;600;700;800&amp;family=Inter:wght@500;600;700;800&amp;family=Nunito+Sans:ital,wght@0,400;0,500;0,600;1,400&amp;display=swap"></noscript><!-- /FONTS-ASYNC -->
 <style>
@@ -2187,14 +2187,14 @@ html[data-theme="dark"] body .related-card-title {
 {
   "@context": "https://schema.org",
   "@type": "MedicalWebPage",
-  "name": "Vancomycin AUC/MIC Dosing & Trough Interpretation",
+  "name": "Vancomycin AUC/MIC Calculator and Trough Interpretation",
   "url": "https://renalcarematters.com/guides/calc-vancomycin-auc",
   "author": {
     "@type": "Organization",
     "name": "Renal Care Matters",
     "url": "https://renalcarematters.com/"
   },
-  "dateModified": "2026-06-26",
+  "dateModified": "2026-12-19",
   "datePublished": "2026-06-26",
   "inLanguage": "en-PH",
   "audience": {
@@ -2298,7 +2298,7 @@ html[data-theme="dark"] .mdc-instructions{border-left-color:var(--teal);}
 <body class="calc-page">
 <header class="site-header">
   <a href="https://renalcarematters.com" class="brand">EXPLORE</a>
-  <nav class="header-nav"><a href="/academy/">ACADEMY</a><a href="kidney-physiology">PHYSIOLOGY</a><a href="/atlas/">ATLAS</a><a href="/guides/">GUIDES</a><a href="/drugs/">DRUGS</a><a href="calculators">CALCULATORS</a><a href="/about">ABOUT</a></nav><script src="/assets/site-nav.5f666d6834.js"></script>
+  <nav class="header-nav"><a href="/academy/">ACADEMY</a><a href="kidney-physiology">PHYSIOLOGY</a><a href="/atlas/">ATLAS</a><a href="/guides/">GUIDES</a><a href="/drugs/">DRUGS</a><a href="calculators">CALCULATORS</a><a href="/about">ABOUT</a></nav><script src="/assets/site-nav.22c681dfad.js"></script>
 </header>
 <div class="guide-toggle-bar">
   <button class="toggle-btn" id="darkToggle" onclick="toggleDark()">
@@ -2314,15 +2314,15 @@ html[data-theme="dark"] .mdc-instructions{border-left-color:var(--teal);}
 <section class="hero">
 <div class="container">
 <div class="hero-tag">Nephrology · Clinical Calculator · Vancomycin</div>
-<h1>Vancomycin <em>AUC/MIC Dosing & Trough Interpretation</em></h1>
-<p class="hero-sub">AUC-guided vancomycin dosing per the <em>2020 ASHP/IDSA/PIDS/SIDP consensus guideline</em>. Estimate AUC<sub>24</sub>/MIC from the regimen and renal function (Cockcroft-Gault), targeting AUC<sub>24</sub> 400–600, and flag the elevated nephrotoxicity risk above 600 — or interpret a measured steady-state trough. A clinician decision aid, not a substitute for therapeutic drug monitoring or pharmacy review.</p>
+<h1>Vancomycin AUC/MIC Calculator</h1>
+<p class="hero-sub">Estimate exposure from a regimen or interpret a measured trough separately.</p>
 <div class="hero-meta">
 <span class="hero-published"><strong>Published:</strong> <time datetime="2026-06-26T08:40:06+08:00" style="display:inline-block;background:rgba(26,107,114,.18);border:1px solid rgba(26,107,114,.5);border-radius:10px;padding:1px 8px;font-size:12px;letter-spacing:.02em;color:rgba(255,255,255,.9);">Jun 26, 2026</time></span>
 <span class="hero-refcount"><strong>References:</strong> <span style="display:inline-block;background:rgba(120,134,150,.18);border:1px solid rgba(120,134,150,.5);border-radius:10px;padding:1px 8px;font-size:12px;letter-spacing:.02em;color:rgba(255,255,255,.9);">3</span></span>
 <span class="hero-readtime"><strong>Read time:</strong> <time datetime="PT8M" style="display:inline-block;background:rgba(184,150,46,.16);border:1px solid rgba(184,150,46,.5);border-radius:10px;padding:1px 8px;font-size:12px;letter-spacing:.02em;color:rgba(255,255,255,.9);">~8 min</time></span>
 </div>
 <div class="rcm-share-slot" aria-hidden="true"></div><style id="rcm-share-slot-css">.rcm-share-slot:empty{display:block;margin:12px 0 0;height:34px}@media (max-width:420px){.rcm-share-slot:empty{height:74px}}@media (max-width:480px) and (hover:none){.rcm-share-slot:empty{height:74px}}.rcm-share+.rcm-share-slot:empty{display:none}@media print{.rcm-share-slot:empty{display:none}}</style>
-<p style="margin:14px 0 0;font-size:.9rem;"><a href="calculators.html" class="hero-xlink">← All calculators &amp; tools</a> &nbsp;·&nbsp; <a href="medication-operational-guide.html" class="hero-xlink">Full CKD prescriber's guide →</a></p>
+<p style="margin:14px 0 0;font-size:.9rem;"><a href="#calculator" class="hero-xlink">Go to inputs</a> &nbsp;·&nbsp; <a href="/guides/calculators" class="hero-xlink">← All calculators</a> &nbsp;·&nbsp; <a href="/guides/medication-operational-guide" class="hero-xlink">CKD prescribing guide →</a></p>
 </div>
 </section>
 <nav class="nav-strip">
@@ -2403,10 +2403,10 @@ html[data-theme="dark"] .mdc-instructions{border-left-color:var(--teal);}
 </div>
 </details>
 
-<section class="section" id="calculator">
+<section class="section" id="calculator" tabindex="-1" style="scroll-margin-top:80px">
 <div class="section-tag">Interactive Tool</div>
-<h2>Vancomycin AUC<sub>24</sub>/MIC Estimator &amp; Trough Interpreter</h2>
-<p>Estimate AUC<sub>24</sub>/MIC from the regimen and renal function (Mode A), or interpret a measured steady-state trough (Mode B). Target AUC<sub>24</sub>/MIC is 400–600; an AUC above 600 carries elevated nephrotoxicity risk.</p>
+<h2>Choose a mode</h2>
+<p>Mode A estimates exposure from dosing and renal function. Mode B uses a steady-state trough. Neither replaces therapeutic drug monitoring or pharmacy review.</p>
 <div class="calc-wrap">
   <div class="unit-toggle-wrap">
     <span class="ut-label">Estimation mode:</span>
@@ -2441,12 +2441,12 @@ html[data-theme="dark"] .mdc-instructions{border-left-color:var(--teal);}
   </div>
 <div class="calc-grid">
 <div class="calc-field">
-<label>Age (years)</label>
+<label for="vanc-age">Age (years)</label>
 <input id="vanc-age" max="120" min="18" oninput="calcVanc()" placeholder="e.g. 60" step="1" type="number"/>
 <div class="field-hint">Cockcroft-Gault is validated in adults (≥18 yr)</div>
 </div>
 <div class="calc-field">
-<label>Sex</label>
+<label for="vanc-sex">Sex</label>
 <select id="vanc-sex" onchange="calcVanc()">
 <option value="">Select…</option>
 <option value="m">Male</option>
@@ -2455,27 +2455,27 @@ html[data-theme="dark"] .mdc-instructions{border-left-color:var(--teal);}
 <div class="field-hint">Female applies a 0.85 correction factor</div>
 </div>
 <div class="calc-field">
-<label id="vanc-lbl-weight">Actual Body Weight (kg)</label>
+<label id="vanc-lbl-weight" for="vanc-weight">Actual Body Weight (kg)</label>
 <input id="vanc-weight" max="300" min="20" oninput="calcVanc()" placeholder="e.g. 80" step="0.1" type="number"/>
 <div class="field-hint" id="vanc-hint-weight">Actual measured weight (used in Cockcroft-Gault).</div>
 </div>
 <div class="calc-field">
-<label id="vanc-lbl-scr">Serum Creatinine (mg/dL)</label>
+<label id="vanc-lbl-scr" for="vanc-scr">Serum Creatinine (mg/dL)</label>
 <input id="vanc-scr" max="20" min="0.2" oninput="calcVanc()" placeholder="e.g. 1.0" step="0.01" type="number"/>
 <div class="field-hint" id="vanc-hint-scr">Normal: 0.7–1.3 mg/dL. Use steady-state creatinine, not during AKI.</div>
 </div>
 <div class="calc-field" id="vanc-field-tdd">
-<label>Total Daily Dose (mg/day)</label>
+<label for="vanc-tdd">Total Daily Dose (mg/day)</label>
 <input id="vanc-tdd" max="6000" min="250" oninput="calcVanc()" placeholder="e.g. 2000" step="50" type="number"/>
 <div class="field-hint">Total IV vancomycin given over 24 h (e.g. 1000 mg q12h = 2000 mg/day).</div>
 </div>
 <div class="calc-field" id="vanc-field-dose" style="display:none;">
-<label>Dose per administration (mg)</label>
+<label for="vanc-dose">Dose per administration (mg)</label>
 <input id="vanc-dose" max="3000" min="250" oninput="calcVanc()" placeholder="e.g. 1000" step="50" type="number"/>
 <div class="field-hint">Single infused dose.</div>
 </div>
 <div class="calc-field" id="vanc-field-interval" style="display:none;">
-<label>Dosing interval (h)</label>
+<label for="vanc-interval">Dosing interval (h)</label>
 <select id="vanc-interval" onchange="calcVanc()">
 <option value="6">q6h</option>
 <option value="8">q8h</option>
@@ -2486,7 +2486,7 @@ html[data-theme="dark"] .mdc-instructions{border-left-color:var(--teal);}
 <div class="field-hint">Total daily dose = dose × (24 ÷ interval).</div>
 </div>
 <div class="calc-field">
-<label>Organism MIC — optional (mg/L)</label>
+<label for="vanc-mic">Organism MIC — optional (mg/L)</label>
 <input id="vanc-mic" max="8" min="0.25" oninput="calcVanc()" placeholder="default 1" step="0.25" type="number"/>
 <div class="field-hint">Broth microdilution MIC. Leave blank to assume MIC = 1 mg/L (guideline default).</div>
 </div>
@@ -2497,7 +2497,7 @@ html[data-theme="dark"] .mdc-instructions{border-left-color:var(--teal);}
   <div id="vanc-mode-b" style="display:none;">
 <div class="calc-grid">
 <div class="calc-field">
-<label>Measured steady-state trough (mg/L)</label>
+<label for="vanc-trough">Measured steady-state trough (mg/L)</label>
 <input id="vanc-trough" max="80" min="1" oninput="calcVanc()" placeholder="e.g. 14" step="0.1" type="number"/>
 <div class="field-hint">Drawn within 30 min before the next dose, at steady state (usually before the 4th–5th dose).</div>
 </div>

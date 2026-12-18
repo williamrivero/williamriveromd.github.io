@@ -14,6 +14,9 @@ Facts checked (PubMed, December 17, 2026):
   Netherlands; dialysis survival benefit diminished or lost at >= 80 y or with severe comorbidity; quality-of-life
   scores similar; hospital-free days 352.7 vs 282.7 per year (CKM vs dialysis pathway).
 - KDIGO 2024 CKD guideline: conservative management is one of the kidney failure options to discuss.
+Dec 18 2026 expansion (thin-handout audit, set 3): why symptoms happen (physiology table), the two paths side by side,
+eating for comfort, faith and meaning, 4 new figure slots. No new numbers; dialysis schedule stated as about three
+sessions a week of about four hours (standard in-center hemodialysis).
 NOT used: the ACP guide's "83% vs 69%" figure (source unchecked). No named local hospices (none verified).
 """
 import sys
@@ -69,7 +72,7 @@ def builder():
                           ('downloads/rcm-caring-for-someone-with-kidney-disease', 'Caring for Someone With Kidney Disease (handout)'),
                           ('downloads/rcm-financial-help-kidney-care', 'Financial help for kidney care (handout)')],
              tools=[],
-             reviewed='December 17, 2026', reviewed_iso='2026-12-17',
+             reviewed='December 18, 2026', reviewed_iso='2026-12-18',
              tag='Patient guide · Treatment choices', tag_color='blue', emoji='🕯️',
              hero_title='When Dialysis Is Not My Choice:<br><em>Conservative Kidney Care</em>',
              hero_sub='Choosing not to start dialysis is not giving up and not being abandoned. It is a different kind of care, with your doctors, your family and a plan.<br><em>You can change your mind at any time.</em>',
@@ -93,7 +96,31 @@ def builder():
                        'Final: you can ask for dialysis later if you change your mind and it can still help.',
                        'Only for the last days of life; many people live months to years with it.']))),
              divider=False)
-    s2 = sec(2, 'Who may choose it',
+    s1b = sec(2, 'Why kidney failure <em>causes symptoms</em>',
+             p('Healthy kidneys clean the blood all day and keep its salt, water and acid in balance. When they work at about a tenth of normal or less, '
+               'several things build up at once. Knowing <b>why</b> a symptom happens helps you and your family see that most of them can be eased.')
+             + tbl(['What builds up or runs low', 'What you may feel', 'What helps'], [
+                 ['Waste products such as urea', 'Poor appetite, a metallic taste, nausea, itch, poor sleep', 'Small meals, anti-nausea and anti-itch medicines, a gentler protein plan from your team'],
+                 ['Salt and water', 'Swollen legs, breathlessness, a cough at night', 'Water pills, less salt, sleeping propped up'],
+                 ['Acid', 'Tiredness, muscle loss, faster breathing', 'Sodium bicarbonate tablets'],
+                 ['Potassium', 'Usually nothing until it is high; then weakness or an irregular heartbeat', 'Food choices, a medicine review, potassium binders when needed'],
+                 ['Less of the EPO hormone (fewer red cells)', 'Tiredness, feeling cold, breathless on stairs', 'Iron, and EPO injections when they help'],
+             ], ['44mm', None, None], small=True)
+             + fig('why', 'What builds up when the kidneys fail: waste, salt and water, acid and potassium, and less EPO, each linked to the symptom it causes.',
+                   '<b>Each symptom has a reason,</b> and most reasons have a treatment.', w=120),
+             'teal')
+    s1c = sec(3, 'Two paths, <em>side by side</em>',
+             tbl(['', 'Dialysis', 'Conservative kidney care'], [
+                 ['Where care happens', 'At a dialysis unit, usually three sessions a week of about four hours each, plus travel; or daily peritoneal dialysis at home', 'At home, with clinic visits every few weeks to months'],
+                 ['Procedures', 'An operation for a fistula or a catheter, then needles or connections at every session', 'No dialysis access; blood tests now and then'],
+                 ['What it does', 'Removes waste and water the kidneys cannot. For many people it adds time; for the very old or very ill, the gain may be small', 'Treats symptoms and protects the kidney function that is left. It does not remove waste'],
+                 ['Symptoms', 'Some improve; others, such as tiredness after sessions, cramps and low blood pressure, can appear', 'Treated as they come; they usually build slowly over months'],
+                 ['Changing your mind', 'You can stop dialysis; the team then focuses on comfort', 'You can ask for dialysis if it can still help; tell the team early'],
+             ], ['30mm', None, None], small=True)
+             + fig('two-paths', 'Two paths from the same clinic visit: one toward the dialysis unit with its schedule, the other toward home care with the family, both with the care team alongside.',
+                   '<b>Both paths are care.</b> The right one is the one that fits your life and your wishes.', w=120),
+             'blue')
+    s2 = sec(4, 'Who may choose it',
              two(box('blue', 'People who often consider it', ul([
                        'Older people, especially <b>80 years and above</b>.',
                        'People with <b>many serious illnesses</b>, such as heart failure, advanced dementia, severe frailty or cancer.',
@@ -110,7 +137,7 @@ def builder():
                    'How long might I live with dialysis, and without it, given my other illnesses?',
                    'What would make me want to change my plan?'])),
              'blue')
-    s3 = sec(3, 'The care that continues',
+    s3 = sec(5, 'The care that continues',
              tbl(['Care', 'Why it still matters'], [
                  ['Blood pressure and water pills', 'Less swelling and breathlessness; protect the kidney function left.'],
                  ['Anemia care (iron, EPO when needed)', 'More energy, less breathlessness.'],
@@ -120,7 +147,7 @@ def builder():
                  ['Checkups and blood tests', 'Fewer, timed to answer a question that changes care.'],
              ], ['58mm', None], small=True),
              'teal')
-    s4 = sec(4, 'Caring for symptoms',
+    s4 = sec(6, 'Caring for symptoms',
              fig('symptoms', 'Common kidney failure symptoms and help for each: tiredness, itch, breathlessness, poor appetite and nausea, trouble sleeping, pain and cramps.',
                  '<b>Tell the team about every symptom.</b> Most can be eased.')
              + ul(['<b>Itch</b>: moisturizer twice a day, short cool baths, and medicines your doctor chooses for kidney failure.',
@@ -130,7 +157,23 @@ def builder():
                    '<b>Low mood and worry</b>: talk about it; counseling, faith support and medicine can help.'])
              + p('The Living Well With Kidney Symptoms handout explains each symptom in more detail.', 'nh-small'),
              'green')
-    s5 = sec(5, 'Planning ahead',
+    s4b = sec(7, 'Eating <em>for comfort and strength</em>',
+             two(box('green', 'Food can be a pleasure again', ul([
+                       'Without dialysis, the diet is usually <b>less strict</b>. Eat the foods you enjoy, in small portions, more often.',
+                       'Eat when you feel best, often in the morning.',
+                       'Family meals matter: sit together even when the patient eats only a little.',
+                       'Ask your team before taking vitamins, herbal teas or supplements.'])),
+                 box('amber', 'Limits that still help', ul([
+                       '<b>Salt</b> (patis, toyo, bagoong, seasoning cubes, instant noodles): less salt means less swelling and breathlessness.',
+                       '<b>Potassium</b>: only if your blood tests are high; your team will tell you which fruits and vegetables to limit.',
+                       '<b>Star fruit (balimbing)</b>: avoid it completely; it can poison people with weak kidneys.',
+                       'If you have a fluid limit, count soup and ice as drinks.'])))
+             + ul(['<b>Dry mouth</b>: rinse often, suck on ice chips (counted in your fluids) or sugar-free candy, and keep lips moist.',
+                   '<b>Constipation</b>: common with iron, low fluids and less walking; ask for a safe laxative.'])
+             + fig('meals', 'A grandmother at the family table with a small plate of her favorite food, the family around her, a salt bottle set aside.',
+                   '<b>Small, favorite, shared.</b> Comfort comes first.', w=120),
+             'green')
+    s5 = sec(8, 'Planning ahead',
              steps(['<b>Talk</b> with your family about what matters most and what you fear.',
                     '<b>Choose one person</b> to speak for you if you cannot speak for yourself.',
                     '<b>Write it down</b>: where you want to be cared for, what treatments you want or do not want in an emergency (such as a breathing tube or CPR), and your faith wishes.',
@@ -141,7 +184,16 @@ def builder():
                    'Who do we call at night or on weekends?',
                    'Which hospital do I go to if I get worse, and what should we bring?'])),
              'blue')
-    s6 = sec(6, 'The last weeks, and the family',
+    s5b = sec(9, 'Faith, family <em>and meaning</em>',
+             ul(['Many Filipino families draw strength from <b>faith</b>. Ask your priest, pastor, imam or faith leader to visit early, not only at the end. Sacraments such as the anointing of the sick can be received more than once.',
+                 'Hold a <b>family meeting</b> with the doctor or nurse, so everyone hears the same plan. Include the family members abroad by video call.',
+                 'Talk with children and grandchildren in simple, honest words. They cope better when they are included.',
+                 'Some people write letters, record messages, finish a project or visit a place that matters. Your team can help you plan around good days.',
+                 'Feeling sad, afraid or angry is normal. Counseling and support groups help patients and families alike.'])
+             + fig('family-meeting', 'A family meeting at home: the patient, spouse, children, a relative on a video call, the nurse and a priest, with a written care plan on the table.',
+                   '<b>Everyone hears the same plan.</b>', w=120),
+             'teal')
+    s6 = sec(10, 'The last weeks, and the family',
              two(box('teal', 'What families may notice', ul([
                        'More sleep, less appetite, less urine.',
                        'Swelling, breathlessness or confusion that comes and goes.',
@@ -157,21 +209,22 @@ def builder():
                    'Rest, eat and ask for help; caring for yourself is part of caring for them.',
                    'See the Caring for Someone With Kidney Disease handout.'])),
              'teal')
-    s7 = sec(7, 'What matters most to me',
+    s7 = sec(11, 'What matters most to me',
              p('Fill this in with your family. Bring it to your next visit.')
              + '<div class="nh-lines">' + f.line('What matters most to me now: ___') + f.line('What I worry about: ___')
              + f.line('Where I want to be cared for: ___') + f.line('The person who speaks for me: ___   Mobile: ___')
              + f.line('In an emergency I want / do not want: ___') + f.line('My faith or cultural wishes: ___')
              + f.line('What would make me reconsider dialysis: ___') + '</div>',
              'teal')
-    s8 = sec(8, 'My choice <em>in four languages</em>',
+    s8 = sec(12, 'My choice <em>in four languages</em>',
              lang4('I have chosen conservative kidney care, without dialysis. My doctors, nurses and family will keep caring for me. I will still take my medicines and tell the team about every symptom. My wishes are written down. I can change my mind.',
                    'Pinili ko ang conservative kidney care, nang walang dialysis. Patuloy akong aalagaan ng aking mga doktor, nars at pamilya. Iinumin ko pa rin ang aking mga gamot at sasabihin sa team ang bawat sintomas. Nakasulat ang aking mga kagustuhan. Maaari akong magbago ng isip.',
                    'Gipili nako ang conservative kidney care, nga walay dialysis. Padayon kong atimanon sa akong mga doktor, nars ug pamilya. Imnon gihapon nako ang akong mga tambal ug isulti sa team ang matag sintomas. Nakasulat ang akong mga gusto. Mahimo kong mausab ang akong hunahuna.',
                    'Pinili ku ing conservative kidney care, ilang dialysis. Patuloy nakung alagan da reng doktor, nars at pamilya ku. Inuman ku pa murin deng gamut ku at sabian ku king team ing balang sintomas. Makasulat la reng buri ku. Malyari kung magbayu isip.'),
              'teal')
-    pages = [('What It Is; Who May Choose It', s1 + s2), ('Care That Continues; Symptoms', s3 + s4), ('Planning Ahead; The Last Weeks', s5 + s6),
-             ('What Matters Most to Me', s7 + s8)]
+    pages = [('What It Is; Why Symptoms Happen', s1 + s1b), ('Two Paths; Who May Choose It', s1c + s2),
+             ('Care That Continues; Symptoms', s3 + s4), ('Eating for Comfort', s4b), ('Planning Ahead; Faith and Family', s5 + s5b),
+             ('The Last Weeks; What Matters Most to Me', s6 + s7 + s8)]
     return m, pages, [refs_b.RB[k] for k in ('CKM_DAVISON15', 'CKM_VERBERNE18', 'KDIGO24')]
 
 

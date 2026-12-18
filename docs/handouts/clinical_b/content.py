@@ -264,7 +264,7 @@ C['rcm-travel-transient-dialysis-checklist'] = dict(
 C['rcm-philhealth-dialysis-transplant-benefits'] = dict(
     example=('A worked example: counting sessions',
              '<p>Aling Rosa is on hemodialysis three times a week. Three sessions a week for 52 weeks is 156 sessions, the yearly number on page 1.</p>'
-             '<p>She asks the PhilHealth desk each quarter how many sessions she has used, writes it on page 2, and keeps copies of every form she signs.</p>'),
+             '<p>She asks the PhilHealth desk each quarter how many sessions she has used, writes it in the “Sessions used this year” box, and keeps copies of every form she signs.</p>'),
     numbers=[('Sessions used this year', 'as of date'), ('My PhilHealth number', 'number'), ('My category', 'member or dependent'),
              ('PhilHealth desk contact at my center', 'name and number')],
     teach=['Where do I check how many sessions I have used?', 'Which forms must I sign?', 'Who do I ask when the rules change?'],

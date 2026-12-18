@@ -18,6 +18,12 @@ Facts and where they were checked (December 16, 2026):
   or kidney events; stroke 101 vs 53 (HR 1.92); only modest fatigue benefit.
 - von Siebenthal et al., Am J Hematol 2023;98:1356-63 (PubMed): oral iron absorbed best in the morning on an empty
   stomach with vitamin C; coffee cut absorption by 54%, coffee with breakfast by 66%; afternoon about 37% lower.
+Dec 18 2026 expansion (thin-handout audit, set 3): how red cells are made (kidney oxygen sensing, EPO, marrow,
+~120-day red cell life, iron recycling; inflammation locks iron in storage), iron timing figure, food and iron on a
+kidney diet (heme vs plant iron; malunggay/kangkong/monggo can be high in potassium or phosphorus; liver high in
+phosphorus and purines; star fruit not mentioned here), transfusions (KDIGO 2026: avoid when possible in transplant
+candidates, as on the site card), costs (several epoetin brands registered with FDA Philippines; no prices).
+4 new figure slots.
 """
 import sys
 from pathlib import Path
@@ -40,12 +46,12 @@ R = {
 refs_b.RB.update(R)
 
 
-def fig(name, alt, cap):
+def fig(name, alt, cap, w=164):
     if not (ROOT / 'images' / 'handouts' / 'print' / ('%s-%s.jpg' % (SLUG, name))).is_file():
         return ''
     return ('<figure class="nh-figblk" style="margin:1.5mm 0 2mm"><img src="../images/handouts/print/%s-%s.jpg" alt="%s" '
-            'style="display:block;width:164mm;height:auto;margin:0 auto;border-radius:2mm">'
-            '<figcaption class="nh-small" style="margin:1mm 2mm 0">%s</figcaption></figure>' % (SLUG, name, alt, cap))
+            'style="display:block;width:%dmm;height:auto;margin:0 auto;border-radius:2mm">'
+            '<figcaption class="nh-small" style="margin:1mm 2mm 0">%s</figcaption></figure>' % (SLUG, name, alt, w, cap))
 
 
 def tbl(head, rows, widths=None):
@@ -82,7 +88,7 @@ def builder():
                           ('downloads/rcm-my-kidney-care-plan', 'My Kidney Care Plan (handout)')],
              tools=[('guides/calc-iron-status-tsat', 'Iron status (TSAT) calculator'),
                     ('guides/lab-interpreter-guide', 'Lab Interpreter')],
-             reviewed='December 16, 2026', reviewed_iso='2026-12-16',
+             reviewed='December 18, 2026', reviewed_iso='2026-12-18',
              tag='Patient guide · Anemia', tag_color='teal', emoji='🩸',
              hero_title='Anemia and Kidney Disease:<br><em>Why Am I Always Tired?</em>',
              hero_sub='Tired kidneys make tired blood. Here is how your team finds the cause and what helps.<br><em>Bring your latest blood results when you read this with your doctor.</em>',
@@ -104,7 +110,19 @@ def builder():
                        'Your team first looks for causes that are easy to fix, such as <b>low iron</b> or bleeding.',
                        'Treatment aims to make you <b>feel and function better</b> and to avoid blood transfusions, not to reach a perfect number.']))),
              divider=False)
-    s2 = sec(2, 'The blood tests <em>and how often</em>',
+    s1b = sec(2, 'How your body <em>makes red blood cells</em>',
+             steps(['Your <b>kidneys sense</b> how much oxygen your blood is carrying.',
+                    'When oxygen runs low, they release the hormone <b>EPO</b> into the blood.',
+                    'EPO travels to the <b>bone marrow</b>, the soft inside of your bones, where red cells are made.',
+                    'The marrow needs <b>iron</b>, vitamin B12 and folate as building materials.',
+                    'Each red cell lives about <b>120 days</b>. The body then breaks it down and <b>recycles its iron</b> for new cells.'], 'teal')
+             + p('In kidney disease, step 2 weakens: the kidneys make too little EPO for how low the oxygen is. Inflammation also <b>locks iron away in storage</b>, '
+                 'so the marrow cannot reach it even when the ferritin number looks high. That is why treatment often needs both iron and EPO, and why it takes '
+                 'weeks, not days, to feel the difference.')
+             + fig('red-cell-cycle', 'The red cell cycle: the kidney senses low oxygen and sends EPO to the bone marrow, which uses iron to make red cells that live about 120 days before their iron is recycled.',
+                   '<b>Kidney signal, marrow factory, iron supply.</b> Anemia in kidney disease weakens the signal and blocks the supply.', w=120),
+             'teal')
+    s2 = sec(3, 'The blood tests <em>and how often</em>',
              tbl(['Test', 'What it tells your team'], [
                  ['Hemoglobin (Hb)', 'How much oxygen-carrying protein is in your blood: the main anemia number'],
                  ['Ferritin', 'How much iron is stored in your body. It also rises with infection and inflammation, so it is read together with TSAT'],
@@ -115,9 +133,9 @@ def builder():
              + tbl(['Your kidney stage', 'Hemoglobin checked at least (KDIGO 2026)'], [
                  ['CKD stage G3', 'Once a year'], ['CKD stage G4', 'Twice a year'], ['CKD stage G5 or on dialysis', 'Every 3 months'],
              ], ['60mm', None])
-             + p('If you are on EPO or iron, checks are more frequent. Write your results in the tracker in section 7.', 'nh-small'),
+             + p('If you are on EPO or iron, checks are more frequent. Write your results in the tracker in section 10.', 'nh-small'),
              'blue')
-    s3 = sec(3, 'Iron: <em>tablets or by vein</em>',
+    s3 = sec(4, 'Iron: <em>tablets or by vein</em>',
              two(box('teal', 'Iron tablets: how to get the most from them', ul([
                      'Take them in the <b>morning on an empty stomach</b>, with water or a drink with vitamin C that your diet allows.',
                      '<b>Not with coffee or tea</b>: coffee cut iron absorption by 54%, and coffee with breakfast by 66% (von Siebenthal et al., 2023).',
@@ -128,9 +146,25 @@ def builder():
                      'On <b>hemodialysis</b>, IV iron is usually preferred: it is given through the dialysis machine (KDIGO 2026).',
                      'In kidney disease not on dialysis or on peritoneal dialysis, tablets or IV iron may be chosen.',
                      'Tell the nurse at once if you feel <b>itchy, flushed, short of breath or dizzy</b> during an infusion.',
-                     'Iron is paused when ferritin or TSAT is high, or during a serious infection. That is planned, not a mistake.']))),
+                     'Iron is paused when ferritin or TSAT is high, or during a serious infection. That is planned, not a mistake.']))
+             + fig('iron-morning', 'A morning routine: the iron tablet on waking with water, breakfast later, coffee two hours after the tablet, and the phosphate binder with lunch.',
+                   '<b>Iron first, coffee later.</b> Timing alone can change how much iron you absorb.', w=120)),
              'teal')
-    s4 = sec(4, 'EPO injections <em>and the hemoglobin goal</em>',
+    s3b = sec(5, 'Food <em>and iron</em> on a kidney diet',
+             two(box('green', 'Getting iron from food', ul([
+                     'Iron from <b>fish, chicken, lean meat and egg</b> is absorbed better than iron from plants.',
+                     'A food with <b>vitamin C</b> in the same meal, such as calamansi on fish, helps plant iron get in.',
+                     '<b>Coffee and tea</b> with meals lower absorption; have them between meals.',
+                     'Cook in a cast-iron pan if you have one; a little iron passes into the food.'])),
+                 box('amber', 'Watch your kidney limits', ul([
+                     'Many iron-rich plant foods, such as <b>malunggay, kangkong, monggo and dried beans</b>, can be high in potassium or phosphorus.',
+                     '<b>Liver and other organ meats</b> are rich in iron but also high in phosphorus and can trigger gout.',
+                     'Your dietitian can fit portions to your <b>potassium, phosphorus and protein</b> plan.',
+                     'Food alone <b>rarely corrects</b> anemia in kidney disease; tablets or IV iron are usually still needed.'])))
+             + fig('iron-foods', 'A Filipino plate built for iron on a kidney diet: grilled fish with calamansi, rice, a small portion of vegetables, with coffee set aside for later.',
+                   '<b>Build the plate with your dietitian.</b> Iron, yes; potassium and phosphorus, within your limits.', w=120),
+             'green')
+    s4 = sec(6, 'EPO injections <em>and the hemoglobin goal</em>',
              p('If hemoglobin stays low after iron and other causes are treated, your team may start an <b>EPO injection</b> '
                '(an erythropoiesis-stimulating agent, ESA), usually under the skin once a week or more often, or through the dialysis machine.')
              + two(box('amber', 'Why not aim for normal hemoglobin?', ul([
@@ -141,9 +175,24 @@ def builder():
                        'Keep it in the refrigerator, never the freezer; carry it in a cooler with ice packs.',
                        '<b>Never change the dose yourself</b>. Your team adjusts it, no more often than about every 4 weeks.',
                        'Check your <b>blood pressure</b>; EPO can raise it.',
-                       'Our handout <b>EPO Injections at Home</b> shows step by step how to inject.']))),
+                       'Our handout <b>EPO Injections at Home</b> shows step by step how to inject.']))
+             + fig('epo-home', 'EPO at home: the pen or syringe kept in the refrigerator door, a cooler with ice packs for travel, a dose calendar and a blood pressure cuff.',
+                   '<b>Cold chain, fixed day, blood pressure check.</b>', w=120)),
              'amber')
-    s5 = sec(5, 'Other reasons <em>you may be tired</em>',
+    s4b = sec(7, 'Transfusions, <em>costs and help</em>',
+             two(box('blue', 'When a blood transfusion is needed', ul([
+                     'For anemia with <b>severe symptoms</b>, heavy bleeding, or before some operations.',
+                     'It works fast, but the effect <b>fades over weeks</b> as the donated cells age.',
+                     'Each transfusion can make your body form <b>antibodies</b>, which can make it harder to find a matching kidney. '
+                     'KDIGO 2026 advises avoiding transfusions when possible in people hoping for a transplant.',
+                     'Donated blood is screened; ask your team why it is needed and what the risks are.'])),
+                 box('teal', 'Paying for treatment', ul([
+                     'Ask your unit whether <b>EPO and IV iron</b> are included in your dialysis package or PhilHealth benefit.',
+                     'Several brands of <b>epoetin</b> are registered with the FDA Philippines; ask your doctor which one fits you, and keep the same storage rules.',
+                     'Senior citizen and PWD IDs give <b>20% off and no VAT</b> on prescribed medicines.',
+                     '<b>Malasakit Center</b>, PCSO and DSWD assistance can help with costs. Never stretch doses to save money.'])),),
+             'blue')
+    s5 = sec(8, 'Other reasons <em>you may be tired</em>',
              p('Anemia is only one cause of tiredness in kidney disease. Before giving more EPO, your team looks for others:')
              + ul(['Low <b>iron</b>, vitamin B12 or folate', 'Hidden <b>bleeding</b>, for example from the stomach, bowel or heavy periods',
                    '<b>Infection</b> or inflammation, including an infected access or catheter', '<b>Not enough dialysis</b>, or too much fluid between sessions',
@@ -155,7 +204,7 @@ def builder():
                    'Walk a little <b>every day</b>; gentle activity improves energy more than rest alone.',
                    'Keep a regular sleep time and tell your team about snoring, low mood or worry.'])),
              'green')
-    s6 = sec(6, 'Warning signs',
+    s6 = sec(9, 'Warning signs',
              two(box('red', 'Go to the emergency room now', ul([
                      '<b>Chest pain</b>, severe breathlessness, or fainting',
                      'Vomiting blood, or <b>black, tarry</b> stools you did not have before',
@@ -167,29 +216,31 @@ def builder():
                      'Headaches with high blood pressure after starting EPO',
                      'Heavy menstrual periods, or blood in the urine']))),
              'red')
-    s7 = sec(7, 'My 4-week <em>tiredness tracker</em>',
+    s7 = sec(10, 'My 4-week <em>tiredness tracker</em>',
              p('Once a week, score how tired you felt (0 = full of energy, 10 = could not get out of bed). Bring this to your next visit.')
              + fatigue_log(f)
              + '<div class="nh-lines">' + f.line('My last hemoglobin and date') + f.line('My ferritin and TSAT') + f.line('My iron: name, dose and time')
              + f.line('My EPO: name, dose and day') + f.line('My hemoglobin goal (from my team)') + '</div>',
              'teal')
-    s8 = sec(8, 'My plan <em>in four languages</em>',
+    s8 = sec(11, 'My plan <em>in four languages</em>',
              lang4('My kidneys make less EPO, so my blood is tired. I take iron in the morning, not with coffee. I never change my EPO dose myself. I go to the emergency room for chest pain, fainting or black stools.',
                    'Kumokonti ang EPO na gawa ng aking kidney kaya pagod ang aking dugo. Umiinom ako ng iron sa umaga, hindi kasabay ng kape. Hindi ko binabago ang dosis ng EPO nang mag-isa. Pumupunta ako sa emergency room kung may pananakit ng dibdib, nahimatay, o itim ang dumi.',
                    'Mikunhod ang EPO nga himo sa akong kidney mao nga kapoy ang akong dugo. Moinom ko og iron sa buntag, dili uban sa kape. Dili nako usbon ang dosis sa EPO sa akong kaugalingon. Moadto ko sa emergency room kung sakit sa dughan, nakuyapan, o itom ang tae.',
                    'Kakaunti ing EPO a gagawan ning kidney ku, anya mapagal ing daya ku. Inumen ku ing iron king abak, e kayabe ning kape. E ku babaguan ing dosis ning EPO ku nung ku mu. Munta ku king emergency room nung masakit ing salu, menimatay ku, o maitim ing tai ku.'),
              'teal')
-    s9 = sec(9, 'Questions to ask <em>your team</em>',
+    s9 = sec(12, 'Questions to ask <em>your team</em>',
              f.chklist(['Is my tiredness from anemia, or from something else?', 'Are my iron stores (ferritin and TSAT) enough?',
                         'Should my iron be tablets or by vein?', 'What is my hemoglobin goal, and when is my next test?',
                         'Do I need EPO, and what does it cost? Does PhilHealth or my dialysis package cover it?', 'Should I be checked for bleeding from the stomach or bowel?']),
              'blue')
     page1 = fig('overview', 'Why kidney disease makes you tired: the kidney makes less EPO, the marrow makes fewer red cells, and iron is the building block.',
-                '<b>Tired kidneys, tired blood.</b>') + s1 + s2
-    page2 = s3 + s4
+                '<b>Tired kidneys, tired blood.</b>') + s1 + s1b
+    page1b = s2 + s3
+    page2 = s3b + s4
+    page2b = s4b
     page3 = s5 + s6
     page4 = s7 + s8 + s9
-    pages = [('Why Am I Tired? The Tests', page1), ('Iron and EPO', page2), ('Other Causes and Warning Signs', page3),
+    pages = [('Why Am I Tired? How Red Cells Are Made', page1), ('The Tests; Iron', page1b), ('Food and Iron; EPO', page2), ('Transfusions and Costs', page2b), ('Other Causes and Warning Signs', page3),
              ('My Tracker, Plan and Questions', page4)]
     return m, pages, [refs_b.RB[k] for k in ('KDIGO_ANEMIA26', 'AN_TREAT09', 'AN_SIEBENTHAL23')]
 

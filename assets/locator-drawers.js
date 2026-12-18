@@ -340,7 +340,7 @@
       e.preventDefault();
       items[index < 0 ? (e.shiftKey ? items.length - 1 : 0) : (index + (e.shiftKey ? -1 : 1) + items.length) % items.length].focus();
     }, true);
-    D.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !frontDialogOpen() && !(LOCATOR && D.querySelector('#lc-list .lc-open[aria-expanded="true"]')) && D.querySelector('.atl-drw.atl-open')) { e.stopPropagation(); if (LOCATOR) e.preventDefault(); closeAll(); } }, true);
+    D.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !frontDialogOpen() && !(e.target && e.target.getAttribute && e.target.getAttribute('role') === 'combobox' && e.target.getAttribute('aria-expanded') === 'true') && !(LOCATOR && D.querySelector('#lc-list .lc-open[aria-expanded="true"]')) && D.querySelector('.atl-drw.atl-open')) { e.stopPropagation(); if (LOCATOR) e.preventDefault(); closeAll(); } }, true);
     // picking a category, case or model closes the left drawer, so the image is in view straight away
     // a timestamp in the lesson notes (right drawer) jumps the video: close the drawer so the video is in view
     D.addEventListener('click', function (e) {
