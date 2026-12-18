@@ -1,6 +1,11 @@
 User-agent: *
 Disallow: /guides/px/
 # Interaction checker states (?d=, ?add=, ?k=): one page, many query variants (Dec 2 2026)
+# Let crawlers see the rendered noindex on single-drug add links.
+Allow: /drugs/interactions?add=
+Allow: /drugs/interactions.html?add=
+Disallow: /drugs/interactions?add=*&
+Disallow: /drugs/interactions.html?add=*&
 Disallow: /drugs/interactions?
 Disallow: /drugs/interactions.html?
 
