@@ -599,6 +599,81 @@ def reg_lead(n, tcount, mk, all_fsmp) -> str:
     return f"{n:,} current {noun} ({parts})"
 
 
+# GSC pilot, November 19–December 16, 2026. Keep brand-specific copy
+# separate from the registry. Fall back if the record set changes.
+SUPPLEMENT_SEARCH = {
+    "renakult": ("b473cda8ba486677", "What Is Renakult For? Probiotic Ingredients and Kidney Evidence",
+                 "Renakult is a probiotic food supplement. Its Philippine FDA registrations carry no approved treatment claims. Compare the two blends and review the kidney evidence."),
+    "simplee-supplements": ("376bcbda94072796", "Simplee Supplements Philippines | Check FDA Registration",
+                            "Check each Simplee product separately, including moringa and milk thistle. Philippine FDA food registration does not establish approval to treat disease."),
+    "flavos": ("743097fca62e2485", "Flavos Capsule | Ingredients and Kidney Stone Evidence",
+               "The Flavos capsule listed here is a food supplement containing stonebreaker, rosemary and basil. See the evidence on kidney stones and the Philippine FDA record."),
+    "renabio": ("b32b4ca18b6c0e82", "Renabio Probiotic Capsule | Ingredients and FDA Registration",
+                "Renabio is a food supplement with three listed probiotic organisms. Compare the blend on your label with the Philippine FDA registration."),
+    "dok-natural": ("023110ea37944334", "Dok Natural Herbal Drops | Philippine FDA Registration",
+                    "Dok Natural drops list banaba, sambong and stevia. Check the food supplement registration number and expiry date against the Philippine FDA record."),
+    "renadyl": ("16061130d6f7742c", "Renadyl Probiotic | Ingredients and Kidney Evidence",
+                "Renadyl is a three-strain probiotic food supplement. Review the evidence behind kidney claims and check the Philippine FDA registration."),
+    "generiq": ("55a374f4b760437f", "Generiq Supplements | Check Philippine FDA Registrations",
+                "Look up a Generiq product by name or FR number. Compare its ingredients, company and expiry date with the package. Each registration covers a specific product."),
+    "pure-form": ("769c3e3115c51aee", "Pure Form Supplements | Check Philippine FDA Registrations",
+                  "Find Pure Form products, including magnesium glycinate with ashwagandha. Match the exact formulation and FR number to the Philippine FDA record."),
+    "venamax": ("8e6425528146c83d", "Venamax Capsule | Ingredients and Philippine FDA Record",
+                "Venamax lists alpha-lipoic acid, gamma-linolenic acid, vitamins, selenium and zinc. The food supplement record does not specify individual vitamin amounts."),
+    "sambacur-plus": ("a456f670a8cbe720", "Sambacur Plus | Ingredients and Philippine FDA Registration",
+                      "Sambacur Plus lists curcumin, sambong, banaba and piperine. Its food supplement registration does not establish a treatment benefit."),
+    "stimmupro": ("39332ef3d9815980", "Stimmupro Capsule and Syrup | Ingredients and FDA Records",
+                  "Compare Stimmupro capsule and syrup registrations. Check the form, strength and FR number on the label against the Philippine FDA records."),
+}
+
+
+def registration_finder(ps):
+    """Native in-page links still work when JavaScript is unavailable."""
+    if len(ps) < 3:
+        return ""
+    options = []
+    for p in sorted(ps, key=lambda r: r.get("product_name_clean") or r["product_name"]):
+        label = p.get("product_name_clean") or p["product_name"]
+        rid = esc(p["id"])
+        options.append(f'<li><a href="#{rid}">{esc(label)} · {rid}</a></li>')
+    return f"""<details id="find-product" class="ds-finder" style="overflow-wrap:anywhere">
+<summary style="cursor:pointer"><strong>Find a product by name or FR number ({len(ps)})</strong></summary>
+<label hidden>Filter products <input type="search" style="box-sizing:border-box;width:100%;font:inherit;padding:.5em" placeholder="Product name or FR number"></label>
+<p role="status"></p>
+<ul style="max-height:18rem;overflow:auto;padding-inline-start:1.4em">{"".join(options)}</ul>
+</details>
+<script>
+(function(root) {{
+  var jump = document.querySelector('a[href="#find-product"]');
+  if (jump) jump.addEventListener('click', function() {{ root.open = true; }});
+  var field = root.querySelector('input'), rows = root.querySelectorAll('li');
+  field.parentElement.hidden = false;
+  field.addEventListener('input', function() {{
+    var terms = field.value.toLowerCase().trim().split(/\\s+/), count = 0;
+    rows.forEach(function(row) {{
+      var name = row.textContent.toLowerCase();
+      row.hidden = !terms.every(function(term) {{ return name.includes(term); }});
+      if (!row.hidden) count++;
+    }});
+    root.querySelector('[role=status]').textContent = count ? count + ' of ' + rows.length + ' shown' :
+        'No match in this list. Check the spelling or use the FDA portal below.';
+  }});
+}})(document.currentScript.previousElementSibling);
+</script>"""
+
+
+def search_preview(slug, ps, notes):
+    import hashlib
+    entry = SUPPLEMENT_SEARCH.get(slug)
+    if not entry or not all(is_supp(p) for p in ps):
+        return None
+    if slug in {"renakult", "renadyl", "flavos", "venamax"} and not notes_approved(notes):
+        return None
+    records = sorted(p["id"] + " " + (p.get("product_name_clean") or "") for p in ps)
+    fingerprint = hashlib.sha256("\n".join(records).encode()).hexdigest()[:16]
+    return entry[1:] if fingerprint == entry[0] else None
+
+
 def brand_page(slug: str, ps: list, sctx: SCtx) -> str:
     ps = sorted(ps, key=lambda p: (p.get("valid_until") or "", p["id"]), reverse=True)
     name = Counter(p["brand"] for p in ps).most_common(1)[0][0]
@@ -663,12 +738,25 @@ def brand_page(slug: str, ps: list, sctx: SCtx) -> str:
                 + (f". Ingredients: {lead_ings}" if lead_ings else "") + f". FR numbers, validity{notes_tail}.")
     kind = ({"fsmp": "medical nutrition, FSMP", "fsdu": "special dietary food, FSDU", "both": "medical nutrition, FSMP and FSDU"}[mk]
             if dom in ("fsmp", "fsdu") else "food product" if dom == "other" else "food supplement")
+    title = f"{name}: FDA Philippines status, ingredients ({kind}) · Renal Care Matters"
+    preview = search_preview(slug, ps, notes)
+    finder = ""
+    if preview:
+        title, desc = preview
+        lead_ings = desc
+        finder = registration_finder(ps)
+    jump = ""
+    if preview:
+        target = "find-product" if finder else "registrations" if n > 1 else esc(ps[0]["id"])
+        label = "Find your product" if finder else "Check FDA records" if n > 1 else "Check " + esc(ps[0]["id"])
+        jump = f'<a class="dd-chip" href="#{target}">{label}</a>'
     canonical = f"{SITE}/drugs/supplements/{slug}"  # extensionless (Cloudflare 308)
     jsonld = json.dumps({"@context": "https://schema.org", "@type": "WebPage", "@id": canonical, "url": canonical,
-                         "name": f"{name} ({kind})", "dateModified": "__ISO__", "inLanguage": "en",
+                         "name": title if preview else f"{name} ({kind})", "dateModified": "__ISO__", "inLanguage": "en",
                          "about": ({"@type": "Product", "name": name,
                                     "category": (reg_kind[:1].upper() + reg_kind[1:].split(" (")[0]) if reg_kind and dom in ("fsmp", "fsdu") else "Food product",
                                     "manufacturer": [{"@type": "Organization", "name": c} for c in companies[:5]]} if dom != "supplement" else
+                                   {"@type": "Brand", "name": name} if preview and n > 1 else
                                    {"@type": "DietarySupplement", "name": name, "activeIngredient": all_ings[:20],
                                     "manufacturer": [{"@type": "Organization", "name": c} for c in companies[:5]]}),
                          "publisher": {"@type": "Organization", "name": "Renal Care Matters", "url": SITE}},
@@ -711,7 +799,7 @@ reformulation: check the product label.</p>
 <p class="dd-lead">{reg_lead(n, tcount, mk, all_fsmp)} under the brand {esc(name)}. Registration status changes;
 confirm a product's current status on the FDA verification portal using its FR number.</p>
 <p><a class="dd-btn" href="{FDA_VERIFY_URL}" rel="noopener" target="_blank">Verify on PH FDA portal {EXT_ICON}</a></p>
-{regs}</section>"""))
+{finder}{regs}</section>"""))
     if links:
         lis = "".join(f'<li><a href="/drugs/{esc(s)}.html">{esc(nm)}</a><span class="dd-sub">{esc(why)}</span></li>' for s, nm, why in links)
         secs.append(("drug-pages", "Related drug pages", f"""<section class="dd-sec" id="drug-pages" aria-labelledby="dp-h">
@@ -746,7 +834,7 @@ and labeling; a food supplement does not, and its content and quality are not ve
             ("These registrations allow sale as foods" + (" (including foods for special medical purposes or special dietary use)" if fsmp else "")
              + "; none is a drug approval or an approval of safety or efficacy for any disease.") if (fsmp or has_o) else
             "A food-supplement registration means the product may be sold as food; it is not an approval of safety or efficacy for any disease.")
-    return (supp_head(f"{name}: FDA Philippines status, ingredients ({kind}) · Renal Care Matters", desc, canonical, jsonld)
+    return (supp_head(title, desc, canonical, jsonld)
             + '<body class="physician-mode single-mode dd-mono">\n' + header(True) + f"""
 <section class="hero">
   <div class="container dd-hero-wide">
@@ -756,7 +844,7 @@ and labeling; a food supplement does not, and its content and quality are not ve
         <div class="hero-tag">Drug Database · {hero_tag}</div>
         <h1>{esc(name)}</h1>
         <p class="hero-sub dd-classline">{esc(lead_ings) if lead_ings else ("Ingredients not itemized in the FDA record." if dom == "supplement" else "Composition not stated in the FDA record.")}</p>
-        <div class="dd-chips">{"".join(chips)}</div>
+        <div class="dd-chips">{jump}{"".join(chips)}</div>
         <div class="hero-meta"><span><strong>Company:</strong> {esc("; ".join(companies[:3]) + ("; and others" if len(companies) > 3 else "")) or "Not listed"}</span>
 <span><strong>Last updated:</strong> <time class="dd-meta-time" datetime="__ISO__">__DATE__</time></span>
 <span><strong>Audience:</strong> Licensed health professionals</span></div>
