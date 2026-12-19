@@ -350,9 +350,35 @@
     });
   }
 
+  // Landing: search bar stays pinned under the site header and page menu while the recipes scroll
+  function stickSearch(root) {
+    var bar = $('#kk-searchbar', root); if (!bar) return;
+    var tick = false;
+    function clear(c) { return !c || c === 'transparent' || c === 'rgba(0, 0, 0, 0)'; }
+    function paint() {
+      var c = getComputedStyle(document.body).backgroundColor;
+      if (clear(c)) c = getComputedStyle(document.documentElement).backgroundColor;
+      bar.style.backgroundColor = clear(c) ? '#fff' : c;
+    }
+    function place() {
+      tick = false; var top = 0;
+      $$('.site-header, .nav-strip').forEach(function (e) {
+        var p = getComputedStyle(e).position; if (p !== 'sticky' && p !== 'fixed') return;
+        var b = e.getBoundingClientRect(); if (b.height && b.bottom > top && b.top < 140) top = b.bottom;
+      });
+      top = Math.max(0, Math.round(top));
+      bar.style.top = top + 'px';
+      var r = bar.getBoundingClientRect(); bar.classList.toggle('is-stuck', r.top <= top + 1 && window.scrollY > 0);
+    }
+    function req() { if (!tick) { tick = true; requestAnimationFrame(place); } }
+    window.addEventListener('scroll', req, { passive: true }); window.addEventListener('resize', req);
+    new MutationObserver(function () { paint(); setTimeout(paint, 300); req(); }).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme', 'data-shade', 'class'] });
+    paint(); setTimeout(paint, 600); place();
+  }
+
   // Landing: smart lists, combined search and pantry rules
   function extrasOk(r, fl) {
-    var g = function (n) { var e = $('[name=' + n + ']', fl); return e ? e.value : ''; };
+    var g = function (n) { var e = $('[name=' + n + ']', fl) || $('#kk-searchbar [name=' + n + ']'); return e ? e.value : ''; };
     var list = g('list'), q = g('q').trim().toLowerCase(), m = me();
     if (list === 'fav' && !m.fav[r.slug]) return false;
     if (list === 'top' && !m.stars[r.slug]) return false;
@@ -640,7 +666,7 @@
       $('#kk-count', root).textContent = shown ? shown + (shown === 1 ? ' recipe' : ' recipes') : (lv && emp[lv] && !Object.keys(lv === 'pantry' ? pantry() : me()[{ fav: 'fav', top: 'stars', recent: 'seen' }[lv]] || {}).length ? emp[lv] : 'No recipes match. Loosen a rule.');
     }
     week = initWeek(root);
-    if (fl) { fl.addEventListener('change', filter); var qq = $('[name=q]', fl), qt; if (qq) qq.addEventListener('input', function () { clearTimeout(qt); qt = setTimeout(filter, 200); }); var ps = $('select[name=plate]', fl), pr = profile(); if (ps && pr) ps.value = ownPlate(pr) === 'hd' ? 'hd' : 'nd'; filter(); }
+    if (fl) { fl.addEventListener('change', filter); var qq = $('#kk-searchbar [name=q]', root), qt; stickSearch(root); if (qq) qq.addEventListener('input', function () { clearTimeout(qt); qt = setTimeout(function () { filter(); var sb = $('#kk-searchbar', root); if (sb && fl.getBoundingClientRect().top < sb.getBoundingClientRect().bottom) { var y = fl.getBoundingClientRect().top + window.scrollY - sb.getBoundingClientRect().height - (parseInt(sb.style.top, 10) || 0) - 8; window.scrollTo(0, Math.max(0, y)); } }, 200); }); var ps = $('select[name=plate]', fl), pr = profile(); if (ps && pr) ps.value = ownPlate(pr) === 'hd' ? 'hd' : 'nd'; filter(); }
   }
 
   function boot() {

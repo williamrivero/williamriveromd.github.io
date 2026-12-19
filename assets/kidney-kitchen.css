@@ -207,3 +207,12 @@ html[data-theme="dark"] .kk-wm.ok{color:#7fd6a0}html[data-theme="dark"] .kk-wm.c
 #kk-pantry .kk-checks{padding-bottom:12px}
 .kk-glist li.home{opacity:.55}
 @media print{.kk-cook,#kk-pantry,#week{display:none!important}}
+
+/* Sticky search bar (Dec 20 2026): pinned under the site header + page menu while the recipe list scrolls */
+.kk-stick{position:-webkit-sticky;position:sticky;top:118px;z-index:30;margin:0 -8px;padding:8px;border-radius:0 0 14px 14px;transition:box-shadow .2s}
+.kk-stick.is-stuck{box-shadow:0 6px 14px -8px rgba(0,0,0,.35)}
+#kk-searchbar + .kk-filters{margin-top:8px}
+@media (prefers-reduced-motion:reduce){.kk-stick{transition:none}}
+@media print{.kk-stick{display:none!important}}
+/* Filters set the hidden attribute; .kk-card{display:flex} was overriding it, so filtered-out cards stayed on screen */
+.kk [hidden]{display:none!important}

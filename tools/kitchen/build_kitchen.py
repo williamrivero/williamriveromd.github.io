@@ -49,7 +49,7 @@ head = re.sub(r'<title>.*?</title>.*?<script type="application/ld\+json">.*?</sc
 body0 = tpl[tpl.find('<body'):]
 header = body0[:body0.find('</header>') + 9]
 footer = '<footer class="guide-footer">\n<div class="footer-inner">\n<p class="rcm-attrib">© 2026 <a href="https://renalcarematters.com">renalcarematters.com</a> · <a href="/terms">Terms of use</a></p>\n</div>\n</footer>'
-V = '20261220a'
+V = '20261220b'
 SCRIPTS = ('<script src="/assets/ckd-nutrition-core.js?v=9" defer></script>\n<script src="/assets/ckd-foods.js?v=3" defer></script>\n<script src="/assets/ckd-filipino.js?v=2" defer></script>\n'
            f'<script src="/assets/kidney-kitchen-data.js?v={V}" defer></script>\n<script src="/assets/kidney-kitchen.js?v={V}" defer></script>\n'
            '<script src="../assets/guide-rail.fda2183cea.js" defer></script>')
@@ -224,8 +224,8 @@ main = ('<nav class="nav-strip" aria-label="On this page"><div class="nav-pills"
         '<div class="kk-profile">' + profile + '</div></section>'
         '<section class="kk-sec" id="recipes"><div class="section-tag">Step 2</div><h2>Recipes</h2>'
         '<p class="kk-lead">Most recipes use chicken, fish, eggs or tofu; pork and other red meat stay occasional. Each card checks one plate, with rice, against your profile. No profile yet? Cards use an example patient with stage 4 CKD.</p>'
+        '<div class="kk-search kk-stick" id="kk-searchbar" role="search"><input type="search" name="q" placeholder="Search: a dish, an ingredient, a cuisine" aria-label="Search recipes"></div>'
         '<div class="kk-filters" id="kk-filters" role="group" aria-label="Filter recipes">'
-        '<div class="kk-search"><input type="search" name="q" placeholder="Search: a dish, an ingredient, a cuisine" aria-label="Search recipes"></div>'
         '<select name="list" data-x aria-label="My recipe box"><option value="">All recipes</option><option value="fav">♥ My saved recipes</option><option value="top">★ Rated by me</option><option value="recent">Recently viewed</option><option value="pantry">Mostly from my pantry</option></select>'
         '<select name="plate" aria-label="Who is eating"><option value="nd">Not on dialysis</option><option value="hd">On dialysis (HD or PD)</option></select><select name="cuisine" aria-label="Cuisine"><option value="">All cuisines</option><option value="ph">Filipino</option><option value="intl">International</option></select>'
         '<select name="style" aria-label="Style"><option value="">Comfort, classic, creative</option><option value="comfort">Comfort</option><option value="classic">Classic</option><option value="creative">Creative</option></select>'
