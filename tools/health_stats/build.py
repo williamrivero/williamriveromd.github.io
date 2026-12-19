@@ -20,6 +20,7 @@ import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+import catalog
 import observatory
 import provmap  # noqa: E402
 
@@ -949,9 +950,7 @@ def build(d):
     layers_html = layers(hd_amount_share, hd_claim_share, gu["rank"], ph_row, w_row,
                          ncr, barmm, len(pv_none), pv_none_pop, d["checked"])
     layers_css = LAYERS_CSS
-    desc = (f"Philippine health statistics for kidney care: leading causes of death, PhilHealth's top claims "
-            f"(hemodialysis is {hd_amount_share}% of benefit payments), blood pressure and diabetes care gaps, "
-            f"health spending, and how Philippine chronic kidney disease compares with Asia and the world.")
+    desc = ("Explore Philippine CKD prevalence, dialysis patients by region, kidney deaths, nephrologists and dialysis centers by province. Download tables and cite sources.")
 
     return TEMPLATE.format(**{**locals(), **{
         "URL": URL, "OG": OG, "checked": d["checked"], "desc_e": esc(desc),
@@ -1123,11 +1122,11 @@ TEMPLATE = r"""<!DOCTYPE html>
 <!-- /rc-theme-boot -->
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Kidney Health Observatory: Philippine health statistics for kidney care · Renal Care Matters</title>
+<title>Philippine Kidney Health Statistics | Kidney Health Observatory</title>
 <meta name="description" content="{desc_e}">
 <link rel="canonical" href="{URL}">
 <meta property="og:type" content="website">
-<meta property="og:title" content="Kidney Health Observatory: Philippine health statistics for kidney care">
+<meta property="og:title" content="Philippine Kidney Health Statistics | Kidney Health Observatory">
 <meta property="og:description" content="{desc_e}">
 <meta property="og:url" content="{URL}">
 <meta property="og:image" content="{OG}">
@@ -1398,8 +1397,8 @@ TEMPLATE = r"""<!DOCTYPE html>
   <div class="hs-hero-in">
     <div>
       <span class="hs-eyebrow">Explore · Kidney Health Observatory</span>
-      <h1 id="hs-title">The numbers behind <em>kidney care</em></h1>
-      <p class="hs-lead hero-tagline">Why Filipinos develop kidney failure, how many die of it, how fast dialysis is growing, where the specialists and dialysis centers are, and who pays for care. Official Philippine figures, registries, surveys and World Health Organization (WHO) and global estimates, with the kidney story pulled out.</p>
+      <h1 id="hs-title">Philippine <em>kidney health statistics</em></h1>
+      <p class="hs-lead hero-tagline">The numbers behind kidney care. Compare chronic kidney disease (CKD) prevalence, new dialysis patients, deaths and access to care across the Philippines. Explore regional trends and find dialysis centers by province.</p>
       <div class="rcm-share-slot" aria-hidden="true"></div><style id="rcm-share-slot-css">.rcm-share-slot:empty{{display:block;margin:12px 0 0;height:34px}}@media (max-width:420px){{.rcm-share-slot:empty{{height:74px}}}}@media (max-width:480px) and (hover:none){{.rcm-share-slot:empty{{height:74px}}}}.rcm-share+.rcm-share-slot:empty{{display:none}}@media print{{.rcm-share-slot:empty{{display:none}}}}</style>
       <ul class="hs-jump" aria-label="Jump to a section">
         <li><a href="#about-data">About the data</a></li>
@@ -1420,7 +1419,7 @@ TEMPLATE = r"""<!DOCTYPE html>
     <div class="ob-intro">
       <h2 id="h-about">About the Observatory</h2>
       <p>How common is kidney disease in the Philippines, and where can people find care?</p>
-      <p>We bring together national surveys, registries, health records and estimates. Each figure shows where the data came from and what they can tell you.</p>
+      <p>We bring together national surveys, registries, health records and estimates. See <a href="#compare">adult CKD prevalence</a>, <a href="#new-hd-regions">new dialysis patients by region</a> and <a href="#provinces">dialysis centers by province</a>. <a href="#dataset-downloads">Download full tables (CSV)</a> or use Export and cite on a chart.</p>
     </div>
     <div class="hs-about-folds">
       <details class="hs-how">
@@ -1491,7 +1490,7 @@ TEMPLATE = r"""<!DOCTYPE html>
   <div class="hs-level" id="level-world"><span class="hs-lnum" aria-hidden="true">1</span><div><p class="hs-lt">World and Asia</p><p class="hs-ls">How the Philippines compares with its neighbors and the world</p></div></div>
 
   <section class="hs-sec" id="compare" aria-labelledby="h-cmp">
-    <h2 id="h-cmp">Kidney disease: the Philippines, Asia and the world</h2>
+    <h2 id="h-cmp">CKD prevalence in the Philippines, Asia and worldwide</h2>
     <p class="sub">The Global Burden of Disease (GBD) study models chronic kidney disease (CKD) the same way in every country, so its figures can be set side by side. Filipino adults have CKD about as often as their neighbors in Southeast Asia, but die of it more often, and far fewer reach dialysis or a transplant.</p>
     <div class="hs-stories">{g_die}{g_treat}</div>
     <div class="hs-kpis">
@@ -1643,7 +1642,7 @@ TEMPLATE = r"""<!DOCTYPE html>
   </section>
 
   <section class="hs-sec" id="causes" aria-labelledby="h-causes">
-    <h2 id="h-causes">Why kidneys fail</h2>
+    <h2 id="h-causes">Causes of kidney failure in the Philippines</h2>
     <p class="sub">High blood pressure and diabetes cause about 6 in 10 cases of kidney failure among Filipinos on dialysis. The registry and the Global Burden of Disease model rank the two in a different order, for reasons explained below the charts.</p>
     <div class="hs-stories">{kc_g_dm}</div>
     <div class="hs-grid2">
@@ -1667,7 +1666,7 @@ TEMPLATE = r"""<!DOCTYPE html>
   </section>
 
   <section class="hs-sec" id="dialysis" aria-labelledby="h-dialysis">
-    <h2 id="h-dialysis">Dialysis: how many, and how fast it grows</h2>
+    <h2 id="h-dialysis">Dialysis patients in the Philippines by year</h2>
     <p class="sub">The number of Filipinos on dialysis grew by about a fifth in a single year. Two registry releases show it: the Philippine Renal Disease Registry total reported by the National Kidney and Transplant Institute in 2025, and the Department of Health tables of new patients entered each year from 2022 to 2025.</p>
     <div class="hs-kpis">
       <div class="hs-kpi"><b>+{gr_up}%</b><span>people on dialysis in one year: {prdr_pts23} in 2023 to {prdr_pts} in 2024</span></div>
@@ -1705,7 +1704,7 @@ TEMPLATE = r"""<!DOCTYPE html>
   </section>
 
   <section class="hs-sec" id="deaths" aria-labelledby="h-deaths">
-    <h2 id="h-deaths">Deaths: the kidney toll</h2>
+    <h2 id="h-deaths">Kidney disease deaths in the Philippines</h2>
     <p class="sub">Registered deaths in the Philippines, January to December 2025, then WHO estimates of kidney deaths since 2000. Heart disease, cancer and stroke lead. Diabetes, hypertensive diseases and kidney failure, which feed into one another, together account for {kidney_cluster}% of deaths. Deaths from kidney disease have doubled since 2000.</p>
     <div class="hs-stories">{g_cluster}{kc_g_rank}</div>
     <div class="hs-kpis">
@@ -2009,7 +2008,7 @@ TEMPLATE = r"""<!DOCTYPE html>
   <div class="hs-level" id="level-provinces"><span class="hs-lnum" aria-hidden="true">4</span><div><p class="hs-lt">Provinces</p><p class="hs-ls">Dialysis access province by province</p></div></div>
 
   <section class="hs-sec" id="provinces" aria-labelledby="h-prov">
-    <h2 id="h-prov">Dialysis access by province</h2>
+    <h2 id="h-prov">Dialysis centers and access by province</h2>
     {prov_html}
   </section>
 
@@ -2128,6 +2127,7 @@ def main():
     page = observatory.enhance(number_sections(build(d)), d)
     old = OUT.read_text(encoding="utf-8") if OUT.exists() else ""
     page = keep_generated(page, old)
+    page = catalog.publish(page, ROOT, URL, a.check)
     if a.check:
         sys.exit(0 if page == old else 1)
     if page != old:
