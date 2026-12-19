@@ -1769,8 +1769,7 @@ if(t==='epaper'){d.setAttribute('data-shade','epaper');if(document.readyState===
   /* Last Reviewed badge sits outside .hero-meta: same light-mode contrast remap as .hero-meta time */
   html:not([data-theme="dark"]) .hero-copy > span time { color: #1f3864 !important; background: rgba(31,56,100,.08) !important; border-color: rgba(31,56,100,.35) !important; }
 </style>
-<script type="application/ld+json">
-{
+<script type="application/ld+json">{
   "@context": "https://schema.org",
   "@type": "MedicalWebPage",
   "name": "Hemodiafiltration Deep Dive: What the Evidence Has Taught Us",
@@ -1782,18 +1781,24 @@ if(t==='epaper'){d.setAttribute('data-shade','epaper');if(document.readyState===
   },
   "dateModified": "2026-11-30",
   "datePublished": "2026-06-26",
-  "inLanguage": "en-PH",
+  "inLanguage": [
+    "en",
+    "tl",
+    "ceb",
+    "pam"
+  ],
   "audience": {
     "@type": "MedicalAudience",
     "audienceType": "patient"
-  }
-}
-</script>
+  },
+  "description": "A comprehensive evidence-based guide on hemodiafiltration (HDF) — from CONTRAST to CONVINCE — covering mechanism, landmark RCTs, dose-response, outcomes, and guidelines. By Renal Care Matters."
+}</script>
 <style id="vtrim-css">.hero-vignette{border-color:transparent!important}.hero-vignette.vtrim img{transform:scale(var(--vt,1.14));transform-origin:50% 50%}@media print{.hero-vignette.vtrim img{transform:none}}</style>
 <link rel="stylesheet" href="/assets/title-gradient.css?v=3">
 <script defer src="/assets/title-gradient.js?v=3"></script>
 <style id="lang-hdr-hide">.site-header .header-lang,div:has(> #glb-en){display:none!important}</style>
 <script type="application/ld+json" id="rcm-crumbs-ld">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://renalcarematters.com/"},{"@type":"ListItem","position":2,"name":"Guides","item":"https://renalcarematters.com/guides/"},{"@type":"ListItem","position":3,"name":"Dialysis","item":"https://renalcarematters.com/guides/#sec-dialysis"},{"@type":"ListItem","position":4,"name":"HD Prescription, Adequacy & Technique","item":"https://renalcarematters.com/guides/#dial-hd"},{"@type":"ListItem","position":5,"name":"Hemodiafiltration Deep Dive: What the Evidence Has Taught Us","item":"https://renalcarematters.com/guides/hemodiafiltration-deep-dive"}]}</script>
+<script defer src="/assets/guide-language.js"></script>
 </head>
 <body>
 <script>/* pre-paint physician-mode restore — class applied before first paint, zero CLS.
@@ -1813,8 +1818,8 @@ try{(function(){var v=localStorage.getItem('wgmr-hdf-mode');if(v===null){var per
 </header>
 <div class="audience-tabs">
   <div class="tabs-inner">
-    <button class="aud-tab tab-pt active" id="tab-pt" onclick="setMode('patient')"><span data-lang="en">Patients &amp; Families</span><span data-lang="tl" class="lang-hidden">Mga Pasyente at Pamilya</span><span data-lang="ceb" class="lang-hidden">Mga Pasyente ug Pamilya</span><span data-lang="kap" class="lang-hidden">Reng Pasyente at Pamilya</span></button>
-    <button class="aud-tab tab-md" id="tab-md" onclick="setMode('physician')"><span data-lang="en">Clinicians</span><span data-lang="tl" class="lang-hidden">Mga Kliniko</span><span data-lang="ceb" class="lang-hidden">Mga Kliniko</span><span data-lang="kap" class="lang-hidden">Reng Kliniko</span></button>
+    <button class="aud-tab tab-pt active" id="tab-pt" onclick="setMode('patient')"><span lang="en" data-lang="en">Patients &amp; Families</span><span lang="tl" data-lang="tl" class="lang-hidden">Mga Pasyente at Pamilya</span><span lang="ceb" data-lang="ceb" class="lang-hidden">Mga Pasyente ug Pamilya</span><span lang="pam" data-lang="kap" class="lang-hidden">Reng Pasyente at Pamilya</span></button>
+    <button class="aud-tab tab-md" id="tab-md" onclick="setMode('physician')"><span lang="en" data-lang="en">Clinicians</span><span lang="tl" data-lang="tl" class="lang-hidden">Mga Kliniko</span><span lang="ceb" data-lang="ceb" class="lang-hidden">Mga Kliniko</span><span lang="pam" data-lang="kap" class="lang-hidden">Reng Kliniko</span></button>
   </div>
 </div>
 
@@ -1834,22 +1839,22 @@ try{(function(){var v=localStorage.getItem('wgmr-hdf-mode');if(v===null){var per
 </aside>
 <div class="hero-copy">
 <nav class="rcm-crumbs" aria-label="Breadcrumb"><a href="/">Home</a><span aria-hidden="true">›</span><a href="/guides/">Guides</a><span aria-hidden="true">›</span><a href="/guides/#sec-dialysis">Dialysis</a><span aria-hidden="true">›</span><a href="/guides/#dial-hd">HD Prescription, Adequacy &amp; Technique</a></nav><div class="hero-tag">
-  <span data-lang="en">Nephrology · Advanced Dialysis · Patient Guide</span>
-  <span class="lang-hidden" data-lang="tl">Nefrolohiya · Advanced na Diyalisis · Gabay sa Pasyente</span>
-  <span class="lang-hidden" data-lang="ceb">Nefrolohiya · Advanced nga Diyalisis · Giya sa Pasyente</span>
-  <span data-lang="kap" class="lang-hidden">Nefrolohiya · Advanced na Diyalisis · Gabay para king Pasyente</span>
+  <span lang="en" data-lang="en">Nephrology · Advanced Dialysis · Patient Guide</span>
+  <span class="lang-hidden" lang="tl" data-lang="tl">Nefrolohiya · Advanced na Diyalisis · Gabay sa Pasyente</span>
+  <span class="lang-hidden" lang="ceb" data-lang="ceb">Nefrolohiya · Advanced nga Diyalisis · Giya sa Pasyente</span>
+  <span lang="pam" data-lang="kap" class="lang-hidden">Nefrolohiya · Advanced na Diyalisis · Gabay para king Pasyente</span>
 </div>
 <h1>
-  <span data-lang="en">Hemodiafiltration:<br><em style="color:var(--gold-light);">What the Evidence Has Taught Us</em></span>
-  <span class="lang-hidden" data-lang="tl">Hemodiapiltrasyon:<br><em style="color:var(--gold-light);">Ano ang Natutunan Natin sa Pananaliksik</em></span>
-  <span class="lang-hidden" data-lang="ceb">Hemodiapiltrasyon:<br><em style="color:var(--gold-light);">Unsa ang Atong Nakat-unan sa Ebidensya</em></span>
-  <span data-lang="kap" class="lang-hidden">Hemodiapiltrasyon:<br><em style="color:var(--gold-light);">Nanu ing Natutunan Tamu king Pananaliksik</em></span>
+  <span lang="en" data-lang="en">Hemodiafiltration:<br><em style="color:var(--gold-light);">What the Evidence Has Taught Us</em></span>
+  <span class="lang-hidden" lang="tl" data-lang="tl">Hemodiapiltrasyon:<br><em style="color:var(--gold-light);">Ano ang Natutunan Natin sa Pananaliksik</em></span>
+  <span class="lang-hidden" lang="ceb" data-lang="ceb">Hemodiapiltrasyon:<br><em style="color:var(--gold-light);">Unsa ang Atong Nakat-unan sa Ebidensya</em></span>
+  <span lang="pam" data-lang="kap" class="lang-hidden">Hemodiapiltrasyon:<br><em style="color:var(--gold-light);">Nanu ing Natutunan Tamu king Pananaliksik</em></span>
 </h1>
 <p class="hero-sub">
-  <span data-lang="en">From CONTRAST to CONVINCE — the landmark trials that redefined dialysis. Four thousand patients. One clear answer. HDF reduces mortality by 23%.</span>
-  <span class="lang-hidden" data-lang="tl">Mula CONTRAST hanggang CONVINCE — ang mga makasaysayang pagsubok na nagbago ng diyalisis. Apat na libong pasyente. Isang malinaw na sagot. Binabawasan ng HDF ang panganib ng kamatayan ng 23%.</span>
-  <span class="lang-hidden" data-lang="ceb">Gikan CONTRAST hangtod CONVINCE — ang mga landmark nga pagsulay nga nagbag-o sa diyalisis. Upat ka libo nga pasyente. Usa ka klaro nga tubag. Nagpababa ang HDF sa kamatayon ug 23%.</span>
-  <span data-lang="kap" class="lang-hidden">Mibula CONTRAST angga CONVINCE — deng landmark na pagsusuri a nagbago ning diyalisis. Apat a libong pasyente. Metung a malinaw a kasagutan. Nagbabawas ing HDF king panganib ning kamatayan king 23%.</span>
+  <span lang="en" data-lang="en">From CONTRAST to CONVINCE — the landmark trials that redefined dialysis. Four thousand patients. One clear answer. HDF reduces mortality by 23%.</span>
+  <span class="lang-hidden" lang="tl" data-lang="tl">Mula CONTRAST hanggang CONVINCE — ang mga makasaysayang pagsubok na nagbago ng diyalisis. Apat na libong pasyente. Isang malinaw na sagot. Binabawasan ng HDF ang panganib ng kamatayan ng 23%.</span>
+  <span class="lang-hidden" lang="ceb" data-lang="ceb">Gikan CONTRAST hangtod CONVINCE — ang mga landmark nga pagsulay nga nagbag-o sa diyalisis. Upat ka libo nga pasyente. Usa ka klaro nga tubag. Nagpababa ang HDF sa kamatayon ug 23%.</span>
+  <span lang="pam" data-lang="kap" class="lang-hidden">Mibula CONTRAST angga CONVINCE — deng landmark na pagsusuri a nagbago ning diyalisis. Apat a libong pasyente. Metung a malinaw a kasagutan. Nagbabawas ing HDF king panganib ning kamatayan king 23%.</span>
 </p>
 <div class="hero-abstract mode-physician" role="note" aria-label="Summary">
       <div class="ha-label">Summary</div>
@@ -1882,9 +1887,9 @@ try{(function(){var v=localStorage.getItem('wgmr-hdf-mode');if(v===null){var per
 <p class="ca-bottom">High-volume post-dilution HDF reduces all-cause mortality versus HD, with benefit tracking convection volume; the dose is the drug, so target and document at least 23 L per session.</p>
 </template>
 <div class="hero-meta">
-<span class="hero-published"><strong><span data-lang="en">Published</span><span class="lang-hidden" data-lang="tl">Nailathala</span><span class="lang-hidden" data-lang="ceb">Gipatik</span><span class="lang-hidden" data-lang="kap">Pepalwal</span>:</strong> <time datetime="2026-06-26T09:00:00+08:00" style="display:inline-block;background:rgba(26,107,114,.18);border:1px solid rgba(26,107,114,.5);border-radius:10px;padding:1px 8px;font-size:12px;letter-spacing:.02em;color:rgba(255,255,255,.9);">Jun 26, 2026</time></span>
-<span class="hero-refcount"><strong><span data-lang="en">References</span><span class="lang-hidden" data-lang="tl">Mga Sanggunian</span><span class="lang-hidden" data-lang="ceb">Mga Tinubdan</span><span class="lang-hidden" data-lang="kap">Reng Reperensya</span>:</strong> <span style="display:inline-block;background:rgba(120,134,150,.18);border:1px solid rgba(120,134,150,.5);border-radius:10px;padding:1px 8px;font-size:12px;letter-spacing:.02em;color:rgba(255,255,255,.9);">10</span></span>
-<span class="hero-readtime"><strong><span data-lang="en">Read time</span><span class="lang-hidden" data-lang="tl">Oras ng pagbasa</span><span class="lang-hidden" data-lang="ceb">Oras sa pagbasa</span><span class="lang-hidden" data-lang="kap">Oras ning pamamasa</span>:</strong> <span class="rt-pt"><time datetime="PT8M" style="display:inline-block;background:rgba(184,150,46,.16);border:1px solid rgba(184,150,46,.5);border-radius:10px;padding:1px 8px;font-size:12px;letter-spacing:.02em;color:rgba(255,255,255,.9);">~8 min</time></span><span class="rt-md"><time datetime="PT11M" style="display:inline-block;background:rgba(184,150,46,.16);border:1px solid rgba(184,150,46,.5);border-radius:10px;padding:1px 8px;font-size:12px;letter-spacing:.02em;color:rgba(255,255,255,.9);">~11 min</time></span></span>
+<span class="hero-published"><strong><span lang="en" data-lang="en">Published</span><span class="lang-hidden" lang="tl" data-lang="tl">Nailathala</span><span class="lang-hidden" lang="ceb" data-lang="ceb">Gipatik</span><span class="lang-hidden" lang="pam" data-lang="kap">Pepalwal</span>:</strong> <time datetime="2026-06-26T09:00:00+08:00" style="display:inline-block;background:rgba(26,107,114,.18);border:1px solid rgba(26,107,114,.5);border-radius:10px;padding:1px 8px;font-size:12px;letter-spacing:.02em;color:rgba(255,255,255,.9);">Jun 26, 2026</time></span>
+<span class="hero-refcount"><strong><span lang="en" data-lang="en">References</span><span class="lang-hidden" lang="tl" data-lang="tl">Mga Sanggunian</span><span class="lang-hidden" lang="ceb" data-lang="ceb">Mga Tinubdan</span><span class="lang-hidden" lang="pam" data-lang="kap">Reng Reperensya</span>:</strong> <span style="display:inline-block;background:rgba(120,134,150,.18);border:1px solid rgba(120,134,150,.5);border-radius:10px;padding:1px 8px;font-size:12px;letter-spacing:.02em;color:rgba(255,255,255,.9);">10</span></span>
+<span class="hero-readtime"><strong><span lang="en" data-lang="en">Read time</span><span class="lang-hidden" lang="tl" data-lang="tl">Oras ng pagbasa</span><span class="lang-hidden" lang="ceb" data-lang="ceb">Oras sa pagbasa</span><span class="lang-hidden" lang="pam" data-lang="kap">Oras ning pamamasa</span>:</strong> <span class="rt-pt"><time datetime="PT8M" style="display:inline-block;background:rgba(184,150,46,.16);border:1px solid rgba(184,150,46,.5);border-radius:10px;padding:1px 8px;font-size:12px;letter-spacing:.02em;color:rgba(255,255,255,.9);">~8 min</time></span><span class="rt-md"><time datetime="PT11M" style="display:inline-block;background:rgba(184,150,46,.16);border:1px solid rgba(184,150,46,.5);border-radius:10px;padding:1px 8px;font-size:12px;letter-spacing:.02em;color:rgba(255,255,255,.9);">~11 min</time></span></span>
 </div>
 <div class="rcm-share-slot" aria-hidden="true"></div><style id="rcm-share-slot-css">.rcm-share-slot:empty{display:block;margin:12px 0 0;height:34px}@media (max-width:420px){.rcm-share-slot:empty{height:74px}}@media (max-width:480px) and (hover:none){.rcm-share-slot:empty{height:74px}}.rcm-share+.rcm-share-slot:empty{display:none}@media print{.rcm-share-slot:empty{display:none}}</style>
     </div>
@@ -1910,10 +1915,10 @@ try{(function(){var v=localStorage.getItem('wgmr-hdf-mode');if(v===null){var per
          style="width:100%;height:auto;max-width:600px;display:block;margin:0 auto 0 auto;border-radius:12px;box-shadow:0 4px 20px rgba(0,0,0,0.12);" width="1448" height="1086">
   </picture>
   <figcaption style="text-align:center;font-size:12px;color:var(--text-muted);padding:8px 32px 16px;">
-    <span data-lang="en">HDF (hemodiafiltration) mechanism: simultaneous diffusion (small molecules) and convection (middle molecules). The convection volume ≥23 L/session is the key therapeutic threshold.</span>
-    <span class="lang-hidden" data-lang="tl">Mekanismo ng HDF: sabay na diffusion (maliliit na molekulo) at convection (mga gitnang molekulo).</span>
-    <span class="lang-hidden" data-lang="ceb">Mekanismo sa HDF: dungan nga diffusion (gagmay nga molekulo) ug convection (mga tungatunga nga molekulo).</span>
-    <span data-lang="kap" class="lang-hidden">Mekanismo ning HDF: sabay a diffusion (maliliit a molekulo) at convection (deng gitnang molekulo).</span>
+    <span lang="en" data-lang="en">HDF (hemodiafiltration) mechanism: simultaneous diffusion (small molecules) and convection (middle molecules). The convection volume ≥23 L/session is the key therapeutic threshold.</span>
+    <span class="lang-hidden" lang="tl" data-lang="tl">Mekanismo ng HDF: sabay na diffusion (maliliit na molekulo) at convection (mga gitnang molekulo).</span>
+    <span class="lang-hidden" lang="ceb" data-lang="ceb">Mekanismo sa HDF: dungan nga diffusion (gagmay nga molekulo) ug convection (mga tungatunga nga molekulo).</span>
+    <span lang="pam" data-lang="kap" class="lang-hidden">Mekanismo ning HDF: sabay a diffusion (maliliit a molekulo) at convection (deng gitnang molekulo).</span>
   </figcaption>
 </figure>
 </div>
@@ -1944,23 +1949,23 @@ try{(function(){var v=localStorage.getItem('wgmr-hdf-mode');if(v===null){var per
 <main class="container">
 <section class="section mode-patient" id="what-is-hdf">
   <div class="section-tag">
-    <span data-lang="en">Understanding the Treatment</span>
-    <span class="lang-hidden" data-lang="tl">Pag-unawa sa Paggamot</span>
-    <span class="lang-hidden" data-lang="ceb">Pagsabot sa Pagtambal</span>
-    <span data-lang="kap" class="lang-hidden">Pamagsabing Mayap king Paggamut</span>
+    <span lang="en" data-lang="en">Understanding the Treatment</span>
+    <span class="lang-hidden" lang="tl" data-lang="tl">Pag-unawa sa Paggamot</span>
+    <span class="lang-hidden" lang="ceb" data-lang="ceb">Pagsabot sa Pagtambal</span>
+    <span lang="pam" data-lang="kap" class="lang-hidden">Pamagsabing Mayap king Paggamut</span>
   </div>
   <h2>
-    <span data-lang="en">What Is Hemodiafiltration?</span>
-    <span class="lang-hidden" data-lang="tl">Ano ang Hemodiapiltrasyon?</span>
-    <span class="lang-hidden" data-lang="ceb">Unsa ang Hemodiapiltrasyon?</span>
-    <span data-lang="kap" class="lang-hidden">Nanu ing Hemodiapiltrasyon?</span>
+    <span lang="en" data-lang="en">What Is Hemodiafiltration?</span>
+    <span class="lang-hidden" lang="tl" data-lang="tl">Ano ang Hemodiapiltrasyon?</span>
+    <span class="lang-hidden" lang="ceb" data-lang="ceb">Unsa ang Hemodiapiltrasyon?</span>
+    <span lang="pam" data-lang="kap" class="lang-hidden">Nanu ing Hemodiapiltrasyon?</span>
   </h2>
   <div class="intro-callout">
     <p>
-      <span data-lang="en"><strong>The simple explanation:</strong> If you're on dialysis, you may have heard about a newer type called hemodiafiltration, or HDF. Regular dialysis removes waste from your blood, but it's better at removing small particles. HDF uses a special technique — like adding a 'rinse cycle' — that removes both small AND medium-sized waste products. Clinical trials involving thousands of patients show that HDF can reduce the risk of death by about <strong>23%</strong> compared to regular dialysis. This guide explains what the research found and what it means for you.</span>
-      <span class="lang-hidden" data-lang="tl"><strong>Ang simpleng paliwanag:</strong> Kung ikaw ay nasa diyalisis, maaaring narinig mo na ang tungkol sa isang bagong uri na tinatawag na hemodiapiltrasyon, o HDF. Ang regular na diyalisis ay nag-aalis ng basura mula sa iyong dugo, ngunit mas mahusay ito sa pag-aalis ng maliliit na particle. Ang HDF ay gumagamit ng espesyal na pamamaraan — tulad ng pagdaragdag ng 'rinse cycle' — na nag-aalis ng parehong maliit AT medium na mga produktong basura. Ang mga klinikal na pagsubok na kinasasangkutan ng libu-libong pasyente ay nagpapakita na ang HDF ay maaaring mabawasan ang panganib ng kamatayan ng tungkol sa <strong>23%</strong> kumpara sa regular na diyalisis.</span>
-      <span class="lang-hidden" data-lang="ceb"><strong>Ang yano nga pagpojpasabut:</strong> Kung ikaw naa sa diyalisis, tingali nakadungog ka na bahin sa usa ka bag-ong tipo nga gitawag og hemodiapiltrasyon, o HDF. Ang regular nga diyalisis nagkuha sa basura gikan sa imong dugo, apan mas maayo kini sa pagkuha sa gagmay nga particle. Ang HDF migamit og espesyal nga pamaagi — sama sa pagdugang sa 'rinse cycle' — nga nagkuha sa gamay UG medium nga mga produktong basura. Ang mga klinikal nga pagsulay nga naglakip sa libu-libo nga pasyente nagpakita nga ang HDF mahimong makababa sa risgo sa kamatayon og mga <strong>23%</strong> kumpara sa regular nga diyalisis.</span>
-      <span data-lang="kap" class="lang-hidden"><strong>Ing yano a paliwanag:</strong> Nung ikaw ya king diyalisis, maaaring nadinig mu na ing tungkol king metung a bagong klase a tatawagan HDF o hemodiapiltrasyon. Ing regular na diyalisis ya nag-aalis ning basura mibula king daya mu, ngarud mas mahusay iti king pag-aalis ning maliliit a particle. Ing HDF ya gumagamit ning espesyal a pamamaraan — tulad ning pagdaragdag ning 'rinse cycle' — a nag-aalis ning parehong maliliit AT medium a deng produktong basura. Deng klinikal na pagsubok a kinasasangkutan ning libu-libong pasyente ya nagpapakita a ing HDF ya maaaring mabawasan ing panganib ning kamatayan ning tungkol king <strong>23%</strong> kumpara sa regular na diyalisis.</span>
+      <span lang="en" data-lang="en"><strong>The simple explanation:</strong> If you're on dialysis, you may have heard about a newer type called hemodiafiltration, or HDF. Regular dialysis removes waste from your blood, but it's better at removing small particles. HDF uses a special technique — like adding a 'rinse cycle' — that removes both small AND medium-sized waste products. Clinical trials involving thousands of patients show that HDF can reduce the risk of death by about <strong>23%</strong> compared to regular dialysis. This guide explains what the research found and what it means for you.</span>
+      <span class="lang-hidden" lang="tl" data-lang="tl"><strong>Ang simpleng paliwanag:</strong> Kung ikaw ay nasa diyalisis, maaaring narinig mo na ang tungkol sa isang bagong uri na tinatawag na hemodiapiltrasyon, o HDF. Ang regular na diyalisis ay nag-aalis ng basura mula sa iyong dugo, ngunit mas mahusay ito sa pag-aalis ng maliliit na particle. Ang HDF ay gumagamit ng espesyal na pamamaraan — tulad ng pagdaragdag ng 'rinse cycle' — na nag-aalis ng parehong maliit AT medium na mga produktong basura. Ang mga klinikal na pagsubok na kinasasangkutan ng libu-libong pasyente ay nagpapakita na ang HDF ay maaaring mabawasan ang panganib ng kamatayan ng tungkol sa <strong>23%</strong> kumpara sa regular na diyalisis.</span>
+      <span class="lang-hidden" lang="ceb" data-lang="ceb"><strong>Ang yano nga pagpojpasabut:</strong> Kung ikaw naa sa diyalisis, tingali nakadungog ka na bahin sa usa ka bag-ong tipo nga gitawag og hemodiapiltrasyon, o HDF. Ang regular nga diyalisis nagkuha sa basura gikan sa imong dugo, apan mas maayo kini sa pagkuha sa gagmay nga particle. Ang HDF migamit og espesyal nga pamaagi — sama sa pagdugang sa 'rinse cycle' — nga nagkuha sa gamay UG medium nga mga produktong basura. Ang mga klinikal nga pagsulay nga naglakip sa libu-libo nga pasyente nagpakita nga ang HDF mahimong makababa sa risgo sa kamatayon og mga <strong>23%</strong> kumpara sa regular nga diyalisis.</span>
+      <span lang="pam" data-lang="kap" class="lang-hidden"><strong>Ing yano a paliwanag:</strong> Nung ikaw ya king diyalisis, maaaring nadinig mu na ing tungkol king metung a bagong klase a tatawagan HDF o hemodiapiltrasyon. Ing regular na diyalisis ya nag-aalis ning basura mibula king daya mu, ngarud mas mahusay iti king pag-aalis ning maliliit a particle. Ing HDF ya gumagamit ning espesyal a pamamaraan — tulad ning pagdaragdag ning 'rinse cycle' — a nag-aalis ning parehong maliliit AT medium a deng produktong basura. Deng klinikal na pagsubok a kinasasangkutan ning libu-libong pasyente ya nagpapakita a ing HDF ya maaaring mabawasan ing panganib ning kamatayan ning tungkol king <strong>23%</strong> kumpara sa regular na diyalisis.</span>
     </p>
   </div>
 
@@ -1992,38 +1997,38 @@ try{(function(){var v=localStorage.getItem('wgmr-hdf-mode');if(v===null){var per
            style="border-radius:12px;box-shadow:0 4px 20px rgba(0,0,0,0.10);" width="1659" height="948">
     </picture>
     <figcaption>
-      <span data-lang="en">Timeline of landmark HDF randomized controlled trials, 2012–2024. The progression from early neutral trials to definitive high-volume trials established the dose-response relationship that explains all prior results.</span>
-      <span class="lang-hidden" data-lang="tl">Timeline ng mga landmark na HDF randomized controlled trial, 2012–2024.</span>
-      <span class="lang-hidden" data-lang="ceb">Timeline sa mga landmark nga HDF randomized controlled trial, 2012–2024.</span>
-      <span data-lang="kap" class="lang-hidden">Timeline deng landmark na HDF randomized controlled trial, 2012–2024.</span>
+      <span lang="en" data-lang="en">Timeline of landmark HDF randomized controlled trials, 2012–2024. The progression from early neutral trials to definitive high-volume trials established the dose-response relationship that explains all prior results.</span>
+      <span class="lang-hidden" lang="tl" data-lang="tl">Timeline ng mga landmark na HDF randomized controlled trial, 2012–2024.</span>
+      <span class="lang-hidden" lang="ceb" data-lang="ceb">Timeline sa mga landmark nga HDF randomized controlled trial, 2012–2024.</span>
+      <span lang="pam" data-lang="kap" class="lang-hidden">Timeline deng landmark na HDF randomized controlled trial, 2012–2024.</span>
     </figcaption>
   </figure>
 </section>
 
 <section class="section mode-patient" id="rct-evidence">
   <div class="section-tag">
-    <span data-lang="en">The Research</span>
-    <span class="lang-hidden" data-lang="tl">Ang Pananaliksik</span>
-    <span class="lang-hidden" data-lang="ceb">Ang Panukiduki</span>
-    <span data-lang="kap" class="lang-hidden">Ing Pananaliksik</span>
+    <span lang="en" data-lang="en">The Research</span>
+    <span class="lang-hidden" lang="tl" data-lang="tl">Ang Pananaliksik</span>
+    <span class="lang-hidden" lang="ceb" data-lang="ceb">Ang Panukiduki</span>
+    <span lang="pam" data-lang="kap" class="lang-hidden">Ing Pananaliksik</span>
   </div>
   <h2>
-    <span data-lang="en">What the Clinical Trials Found</span>
-    <span class="lang-hidden" data-lang="tl">Ano ang Natuklasan ng mga Klinikal na Pagsubok</span>
-    <span class="lang-hidden" data-lang="ceb">Unsa ang Natuklasan sa mga Klinikal nga Pagsulay</span>
-    <span data-lang="kap" class="lang-hidden">Nanu ing Natuklasan deng Klinikal na Pagsubok</span>
+    <span lang="en" data-lang="en">What the Clinical Trials Found</span>
+    <span class="lang-hidden" lang="tl" data-lang="tl">Ano ang Natuklasan ng mga Klinikal na Pagsubok</span>
+    <span class="lang-hidden" lang="ceb" data-lang="ceb">Unsa ang Natuklasan sa mga Klinikal nga Pagsulay</span>
+    <span lang="pam" data-lang="kap" class="lang-hidden">Nanu ing Natuklasan deng Klinikal na Pagsubok</span>
   </h2>
   <p>
-    <span data-lang="en">Four major clinical trials tested whether HDF saves lives compared to standard high-flux hemodialysis. The answer, when the dose was high enough, was a clear yes.</span>
-    <span class="lang-hidden" data-lang="tl">Apat na pangunahing klinikal na pagsubok ang nagsuri kung ang HDF ay nagliligtas ng buhay kumpara sa standard na high-flux hemodialysis. Ang sagot, kapag sapat ang dosis, ay malinaw na oo.</span>
-    <span class="lang-hidden" data-lang="ceb">Upat ka mayor nga klinikal nga pagsulay ang nagsusi kung ang HDF nagluwas og kinabuhi kumpara sa standard nga high-flux hemodialysis. Ang tubag, sa diha nga ang dosis taas na, klaro nga oo.</span>
-    <span data-lang="kap" class="lang-hidden">Apat a pangunahing klinikal na pagsubok ing nagsuri nung ing HDF ya nagliligtas ning biye kumpara king standard a high-flux hemodialysis. Ing kasagutan, kapag sapat ing dosis, ay malinaw a oo.</span>
+    <span lang="en" data-lang="en">Four major clinical trials tested whether HDF saves lives compared to standard high-flux hemodialysis. The answer, when the dose was high enough, was a clear yes.</span>
+    <span class="lang-hidden" lang="tl" data-lang="tl">Apat na pangunahing klinikal na pagsubok ang nagsuri kung ang HDF ay nagliligtas ng buhay kumpara sa standard na high-flux hemodialysis. Ang sagot, kapag sapat ang dosis, ay malinaw na oo.</span>
+    <span class="lang-hidden" lang="ceb" data-lang="ceb">Upat ka mayor nga klinikal nga pagsulay ang nagsusi kung ang HDF nagluwas og kinabuhi kumpara sa standard nga high-flux hemodialysis. Ang tubag, sa diha nga ang dosis taas na, klaro nga oo.</span>
+    <span lang="pam" data-lang="kap" class="lang-hidden">Apat a pangunahing klinikal na pagsubok ing nagsuri nung ing HDF ya nagliligtas ning biye kumpara king standard a high-flux hemodialysis. Ing kasagutan, kapag sapat ing dosis, ay malinaw a oo.</span>
   </p>
   <div class="alert alert-teal">
     <div class="alert-icon">💡</div>
     <div class="alert-body">
-      <h4><span data-lang="en">Why did early trials seem negative?</span><span class="lang-hidden" data-lang="tl">Bakit ang mga maagang pagsubok ay tila negatibo?</span><span class="lang-hidden" data-lang="ceb">Nganong ang mga unang pagsulay daw negatibo?</span><span data-lang="kap" class="lang-hidden">Bakit deng maagang pagsubok ya tila negatibo?</span></h4>
-      <p><span data-lang="en">The CONTRAST (2012) and Turkish OL-HDF (2013) trials did not show a benefit in their main analysis because most patients received too little HDF — the "rinse volume" was below the effective dose. ESHOL (2013) and CONVINCE (2023) delivered higher doses and showed clear 23–30% mortality reductions. <strong>The dose is the drug.</strong></span><span class="lang-hidden" data-lang="tl">Ang CONTRAST (2012) at Turkish OL-HDF (2013) na mga pagsubok ay hindi nagpakita ng benepisyo sa kanilang pangunahing pagsusuri dahil karamihan sa mga pasyente ay nakatanggap ng masyadong kaunting HDF. Ang ESHOL (2013) at CONVINCE (2023) ay nagbigay ng mas mataas na dosis at nagpakita ng malinaw na 23–30% na pagbaba ng dami ng namamatay. <strong>Ang dosis ang gamot.</strong></span><span class="lang-hidden" data-lang="ceb">Ang CONTRAST (2012) ug Turkish OL-HDF (2013) nga mga pagsulay wala magpakita og benepisyo tungod sa kadaghanan sa mga pasyente nakadawat og gamay nga HDF. Ang ESHOL (2013) ug CONVINCE (2023) naghatag sa mas taas nga dosis ug nagpakita og klaro nga 23–30% pagkunhod sa kamatayon. <strong>Ang dosis ang tambal.</strong></span><span data-lang="kap" class="lang-hidden">Ing CONTRAST (2012) at Turkish OL-HDF (2013) ya ali nagpakita ning benepisyo makapalit dacal king deng pasyente ya nakatanggap ning masyadong kaunting HDF. Ing ESHOL (2013) at CONVINCE (2023) ya nagbigay ning mas mataas na dosis at nagpakita ning malinaw a 23–30% na pagbaba ning dami ning namamatay. <strong>Ing dosis ing gamut.</strong></span></p>
+      <h4><span lang="en" data-lang="en">Why did early trials seem negative?</span><span class="lang-hidden" lang="tl" data-lang="tl">Bakit ang mga maagang pagsubok ay tila negatibo?</span><span class="lang-hidden" lang="ceb" data-lang="ceb">Nganong ang mga unang pagsulay daw negatibo?</span><span lang="pam" data-lang="kap" class="lang-hidden">Bakit deng maagang pagsubok ya tila negatibo?</span></h4>
+      <p><span lang="en" data-lang="en">The CONTRAST (2012) and Turkish OL-HDF (2013) trials did not show a benefit in their main analysis because most patients received too little HDF — the "rinse volume" was below the effective dose. ESHOL (2013) and CONVINCE (2023) delivered higher doses and showed clear 23–30% mortality reductions. <strong>The dose is the drug.</strong></span><span class="lang-hidden" lang="tl" data-lang="tl">Ang CONTRAST (2012) at Turkish OL-HDF (2013) na mga pagsubok ay hindi nagpakita ng benepisyo sa kanilang pangunahing pagsusuri dahil karamihan sa mga pasyente ay nakatanggap ng masyadong kaunting HDF. Ang ESHOL (2013) at CONVINCE (2023) ay nagbigay ng mas mataas na dosis at nagpakita ng malinaw na 23–30% na pagbaba ng dami ng namamatay. <strong>Ang dosis ang gamot.</strong></span><span class="lang-hidden" lang="ceb" data-lang="ceb">Ang CONTRAST (2012) ug Turkish OL-HDF (2013) nga mga pagsulay wala magpakita og benepisyo tungod sa kadaghanan sa mga pasyente nakadawat og gamay nga HDF. Ang ESHOL (2013) ug CONVINCE (2023) naghatag sa mas taas nga dosis ug nagpakita og klaro nga 23–30% pagkunhod sa kamatayon. <strong>Ang dosis ang tambal.</strong></span><span lang="pam" data-lang="kap" class="lang-hidden">Ing CONTRAST (2012) at Turkish OL-HDF (2013) ya ali nagpakita ning benepisyo makapalit dacal king deng pasyente ya nakatanggap ning masyadong kaunting HDF. Ing ESHOL (2013) at CONVINCE (2023) ya nagbigay ning mas mataas na dosis at nagpakita ning malinaw a 23–30% na pagbaba ning dami ning namamatay. <strong>Ing dosis ing gamut.</strong></span></p>
     </div>
   </div>
   <figure style="margin:32px 0;">
@@ -2035,10 +2040,10 @@ try{(function(){var v=localStorage.getItem('wgmr-hdf-mode');if(v===null){var per
            style="border-radius:12px;box-shadow:0 4px 20px rgba(0,0,0,0.10);" width="1122" height="1402">
     </picture>
     <figcaption>
-      <span data-lang="en">Key outcome data from ESHOL (2013) and CONVINCE (2023) — the two high-volume HDF trials that showed consistent mortality reduction. Both required ≥22–25 L/session convection volume.</span>
-      <span class="lang-hidden" data-lang="tl">Pangunahing data ng kinalabasan mula ESHOL (2013) at CONVINCE (2023).</span>
-      <span class="lang-hidden" data-lang="ceb">Key outcome data gikan ESHOL (2013) ug CONVINCE (2023).</span>
-      <span data-lang="kap" class="lang-hidden">Pangunahing data ning kinalabasan mibula ESHOL (2013) at CONVINCE (2023).</span>
+      <span lang="en" data-lang="en">Key outcome data from ESHOL (2013) and CONVINCE (2023) — the two high-volume HDF trials that showed consistent mortality reduction. Both required ≥22–25 L/session convection volume.</span>
+      <span class="lang-hidden" lang="tl" data-lang="tl">Pangunahing data ng kinalabasan mula ESHOL (2013) at CONVINCE (2023).</span>
+      <span class="lang-hidden" lang="ceb" data-lang="ceb">Key outcome data gikan ESHOL (2013) ug CONVINCE (2023).</span>
+      <span lang="pam" data-lang="kap" class="lang-hidden">Pangunahing data ning kinalabasan mibula ESHOL (2013) at CONVINCE (2023).</span>
     </figcaption>
   </figure>
 </section>
@@ -2046,77 +2051,77 @@ try{(function(){var v=localStorage.getItem('wgmr-hdf-mode');if(v===null){var per
 
 <section class="section mode-patient" id="meta-analysis">
   <div class="section-tag">
-    <span data-lang="en">The Definitive Evidence</span>
-    <span class="lang-hidden" data-lang="tl">Ang Tiyak na Katibayan</span>
-    <span class="lang-hidden" data-lang="ceb">Ang Determinatibong Ebidensya</span>
-    <span data-lang="kap" class="lang-hidden">Ing Tiyak a Katibayan</span>
+    <span lang="en" data-lang="en">The Definitive Evidence</span>
+    <span class="lang-hidden" lang="tl" data-lang="tl">Ang Tiyak na Katibayan</span>
+    <span class="lang-hidden" lang="ceb" data-lang="ceb">Ang Determinatibong Ebidensya</span>
+    <span lang="pam" data-lang="kap" class="lang-hidden">Ing Tiyak a Katibayan</span>
   </div>
   <h2>
-    <span data-lang="en">CONVINCE (2023) and the Lancet Meta-Analysis (2024)</span>
-    <span class="lang-hidden" data-lang="tl">CONVINCE (2023) at ang Lancet Meta-Analysis (2024)</span>
-    <span class="lang-hidden" data-lang="ceb">CONVINCE (2023) ug ang Lancet Meta-Analysis (2024)</span>
-    <span data-lang="kap" class="lang-hidden">CONVINCE (2023) at ing Lancet Meta-Analysis (2024)</span>
+    <span lang="en" data-lang="en">CONVINCE (2023) and the Lancet Meta-Analysis (2024)</span>
+    <span class="lang-hidden" lang="tl" data-lang="tl">CONVINCE (2023) at ang Lancet Meta-Analysis (2024)</span>
+    <span class="lang-hidden" lang="ceb" data-lang="ceb">CONVINCE (2023) ug ang Lancet Meta-Analysis (2024)</span>
+    <span lang="pam" data-lang="kap" class="lang-hidden">CONVINCE (2023) at ing Lancet Meta-Analysis (2024)</span>
   </h2>
   <p>
-    <span data-lang="en">The CONVINCE trial, published in the <em>New England Journal of Medicine</em> in 2023, enrolled 1,360 patients across Europe. It showed a <strong>23% reduction in all-cause mortality</strong> (HR 0.77, 95% CI 0.65–0.93) with a mean convection volume of 25.3 L/session. Infection and COVID-related deaths were significantly reduced.</span>
-    <span class="lang-hidden" data-lang="tl">Ang CONVINCE na pagsubok, na inilathala sa <em>New England Journal of Medicine</em> noong 2023, ay nag-enroll ng 1,360 na pasyente sa buong Europa. Nagpakita ito ng <strong>23% na pagbaba ng lahat ng uri ng kamatayan</strong> na may mean convection volume na 25.3 L/session.</span>
-    <span class="lang-hidden" data-lang="ceb">Ang CONVINCE nga pagsulay, giimbitalan sa <em>New England Journal of Medicine</em> niadtong 2023, naglakip og 1,360 ka pasyente sa tibuok Europa. Nagpakita kini og <strong>23% pagkunhod sa tanan nga kamatayon</strong> nga adunay mean convection volume nga 25.3 L/session.</span>
-    <span data-lang="kap" class="lang-hidden">Ing CONVINCE na pagsubok, inilathalang king <em>New England Journal of Medicine</em> king 2023, ya nag-enroll ning 1,360 a pasyente sa buong Europa. Nagpakita iti ning <strong>23% a pagbaba ning lahat ning uri ning kamatayan</strong> na may mean convection volume ning 25.3 L/session.</span>
+    <span lang="en" data-lang="en">The CONVINCE trial, published in the <em>New England Journal of Medicine</em> in 2023, enrolled 1,360 patients across Europe. It showed a <strong>23% reduction in all-cause mortality</strong> (HR 0.77, 95% CI 0.65–0.93) with a mean convection volume of 25.3 L/session. Infection and COVID-related deaths were significantly reduced.</span>
+    <span class="lang-hidden" lang="tl" data-lang="tl">Ang CONVINCE na pagsubok, na inilathala sa <em>New England Journal of Medicine</em> noong 2023, ay nag-enroll ng 1,360 na pasyente sa buong Europa. Nagpakita ito ng <strong>23% na pagbaba ng lahat ng uri ng kamatayan</strong> na may mean convection volume na 25.3 L/session.</span>
+    <span class="lang-hidden" lang="ceb" data-lang="ceb">Ang CONVINCE nga pagsulay, giimbitalan sa <em>New England Journal of Medicine</em> niadtong 2023, naglakip og 1,360 ka pasyente sa tibuok Europa. Nagpakita kini og <strong>23% pagkunhod sa tanan nga kamatayon</strong> nga adunay mean convection volume nga 25.3 L/session.</span>
+    <span lang="pam" data-lang="kap" class="lang-hidden">Ing CONVINCE na pagsubok, inilathalang king <em>New England Journal of Medicine</em> king 2023, ya nag-enroll ning 1,360 a pasyente sa buong Europa. Nagpakita iti ning <strong>23% a pagbaba ning lahat ning uri ning kamatayan</strong> na may mean convection volume ning 25.3 L/session.</span>
   </p>
   <div class="alert alert-green">
     <div class="alert-icon">🔬</div>
     <div class="alert-body">
-      <h4><span data-lang="en">The Lancet IPD Meta-Analysis (2024) — The Definitive Synthesis</span><span class="lang-hidden" data-lang="tl">Ang Lancet IPD Meta-Analysis (2024)</span><span class="lang-hidden" data-lang="ceb">Ang Lancet IPD Meta-Analysis (2024)</span><span data-lang="kap" class="lang-hidden">Ing Lancet IPD Meta-Analysis (2024)</span></h4>
-      <p><span data-lang="en">Five RCTs. 4,153 patients (2,083 HDF vs 2,070 HD). All-cause mortality: HDF 23.3% vs HD 27.0%. HR 0.84 (95% CI 0.74–0.95). No differential effect was seen in any subgroup — age, sex, diabetes, how long on dialysis, prior heart disease, or type of vascular access. A <strong>continuous graded dose-response</strong> was seen: higher achieved convection volume went with lower mortality risk. Because the volume each patient achieved was not assigned by chance (it also reflects access, treatment time and how well the patient tolerates treatment), this gradient is an association, not proof that pushing the volume higher saves more lives. (Vernooij et al., Lancet 2024)</span><span class="lang-hidden" data-lang="tl">Lima na RCT. 4,153 na pasyente. All-cause mortality: HDF 23.3% vs HD 27.0%. HR 0.84 (95% CI 0.74–0.95). Nakita ang tuloy-tuloy na dose-response: ang mas mataas na naabot na convection volume ay kasabay ng mas mababang panganib ng kamatayan. Dahil hindi itinakda nang random ang volume na naabot ng bawat pasyente (nakadepende rin ito sa access, haba ng gamutan at kung gaano katiis ng pasyente ang gamutan), ugnayan lamang ito at hindi patunay na mas maraming buhay ang maliligtas kapag itinaas pa ang volume.</span><span class="lang-hidden" data-lang="ceb">Lima ka RCT. 4,153 ka pasyente. All-cause mortality: HDF 23.3% vs HD 27.0%. HR 0.84 (95% CI 0.74–0.95). Nakita ang padayon nga dose-response: ang mas taas nga naabot nga convection volume kauban sa mas ubos nga risgo sa kamatayon. Tungod kay wala gitakda nga random ang volume nga naabot sa matag pasyente (nagdepende usab kini sa access, gitas-on sa pagtambal ug kung unsa kaayo maagwanta sa pasyente ang pagtambal), kalambigitan lang kini ug dili pruweba nga mas daghang kinabuhi ang maluwas kung ipataas pa ang volume.</span><span data-lang="kap" class="lang-hidden">Lima a RCT. 4,153 a pasyente. All-cause mortality: HDF 23.3% vs HD 27.0%. HR 0.84 (95% CI 0.74–0.95). Akit ing tuloy-tuloy a dose-response: ing mas matas a convection volume a meabut kayabe ning mas mababang panganib ning kamatayan. Uling e random ing pamanakda king volume a meabut ning balang pasyente (makadepende ya muri king access, kaba ning pamanulu at nung panu ne kayanan ning pasyente ing pamanulu), ugnayan mu ini at e patunay a mas dakal a biye ing maligtas nung pasampan pa ing volume.</span></p>
+      <h4><span lang="en" data-lang="en">The Lancet IPD Meta-Analysis (2024) — The Definitive Synthesis</span><span class="lang-hidden" lang="tl" data-lang="tl">Ang Lancet IPD Meta-Analysis (2024)</span><span class="lang-hidden" lang="ceb" data-lang="ceb">Ang Lancet IPD Meta-Analysis (2024)</span><span lang="pam" data-lang="kap" class="lang-hidden">Ing Lancet IPD Meta-Analysis (2024)</span></h4>
+      <p><span lang="en" data-lang="en">Five RCTs. 4,153 patients (2,083 HDF vs 2,070 HD). All-cause mortality: HDF 23.3% vs HD 27.0%. HR 0.84 (95% CI 0.74–0.95). No differential effect was seen in any subgroup — age, sex, diabetes, how long on dialysis, prior heart disease, or type of vascular access. A <strong>continuous graded dose-response</strong> was seen: higher achieved convection volume went with lower mortality risk. Because the volume each patient achieved was not assigned by chance (it also reflects access, treatment time and how well the patient tolerates treatment), this gradient is an association, not proof that pushing the volume higher saves more lives. (Vernooij et al., Lancet 2024)</span><span class="lang-hidden" lang="tl" data-lang="tl">Lima na RCT. 4,153 na pasyente. All-cause mortality: HDF 23.3% vs HD 27.0%. HR 0.84 (95% CI 0.74–0.95). Nakita ang tuloy-tuloy na dose-response: ang mas mataas na naabot na convection volume ay kasabay ng mas mababang panganib ng kamatayan. Dahil hindi itinakda nang random ang volume na naabot ng bawat pasyente (nakadepende rin ito sa access, haba ng gamutan at kung gaano katiis ng pasyente ang gamutan), ugnayan lamang ito at hindi patunay na mas maraming buhay ang maliligtas kapag itinaas pa ang volume.</span><span class="lang-hidden" lang="ceb" data-lang="ceb">Lima ka RCT. 4,153 ka pasyente. All-cause mortality: HDF 23.3% vs HD 27.0%. HR 0.84 (95% CI 0.74–0.95). Nakita ang padayon nga dose-response: ang mas taas nga naabot nga convection volume kauban sa mas ubos nga risgo sa kamatayon. Tungod kay wala gitakda nga random ang volume nga naabot sa matag pasyente (nagdepende usab kini sa access, gitas-on sa pagtambal ug kung unsa kaayo maagwanta sa pasyente ang pagtambal), kalambigitan lang kini ug dili pruweba nga mas daghang kinabuhi ang maluwas kung ipataas pa ang volume.</span><span lang="pam" data-lang="kap" class="lang-hidden">Lima a RCT. 4,153 a pasyente. All-cause mortality: HDF 23.3% vs HD 27.0%. HR 0.84 (95% CI 0.74–0.95). Akit ing tuloy-tuloy a dose-response: ing mas matas a convection volume a meabut kayabe ning mas mababang panganib ning kamatayan. Uling e random ing pamanakda king volume a meabut ning balang pasyente (makadepende ya muri king access, kaba ning pamanulu at nung panu ne kayanan ning pasyente ing pamanulu), ugnayan mu ini at e patunay a mas dakal a biye ing maligtas nung pasampan pa ing volume.</span></p>
     </div>
   </div>
   <div class="alert alert-purple">
     <div class="alert-icon">📊</div>
     <div class="alert-body">
-      <h4><span data-lang="en">The strongest signal in dialysis history</span><span class="lang-hidden" data-lang="tl">Ang pinakamalakas na senyales sa kasaysayan ng diyalisis</span><span class="lang-hidden" data-lang="ceb">Ang pinaka-kusog nga signal sa kasaysayan sa diyalisis</span><span data-lang="kap" class="lang-hidden">Ing pinakamalakas a senyales king kasaysayan ning diyalisis</span></h4>
-      <p><span data-lang="en">This is the strongest mortality reduction signal from any dialysis intervention in nephrology history. Every major pharmacological trial in dialysis — statins, spironolactone, potassium control — has been neutral. HDF is the first dialysis modification to consistently reduce mortality across multiple large RCTs.</span><span class="lang-hidden" data-lang="tl">Ito ang pinakamalakas na senyales ng pagbaba ng dami ng namamatay mula sa anumang interbensyon sa diyalisis sa kasaysayan ng nefrolohiya. Ang HDF ang unang modipikasyon ng diyalisis na patuloy na nagpababa ng dami ng namamatay sa maraming malalaking RCT.</span><span class="lang-hidden" data-lang="ceb">Mao kini ang pinakakusog nga signal sa pagkunhod sa kamatayon gikan sa bisan unsang interbensyon sa diyalisis sa kasaysayan sa nefrolohiya. Ang HDF ang una nga modipikasyon sa diyalisis nga padayon nagpababa sa kamatayon sa daghang dako nga RCT.</span><span data-lang="kap" class="lang-hidden">Iti ing pinakamalakas a senyales ning pagbaba ning dami ning namamatay mibula king anumang interbensyon king diyalisis king kasaysayan ning nefrolohiya. Ing HDF ing nung naging unang modipikasyon ning diyalisis a patuloy a nagpababa ning dami ning namamatay sa maraming malalaking RCT.</span></p>
+      <h4><span lang="en" data-lang="en">The strongest signal in dialysis history</span><span class="lang-hidden" lang="tl" data-lang="tl">Ang pinakamalakas na senyales sa kasaysayan ng diyalisis</span><span class="lang-hidden" lang="ceb" data-lang="ceb">Ang pinaka-kusog nga signal sa kasaysayan sa diyalisis</span><span lang="pam" data-lang="kap" class="lang-hidden">Ing pinakamalakas a senyales king kasaysayan ning diyalisis</span></h4>
+      <p><span lang="en" data-lang="en">This is the strongest mortality reduction signal from any dialysis intervention in nephrology history. Every major pharmacological trial in dialysis — statins, spironolactone, potassium control — has been neutral. HDF is the first dialysis modification to consistently reduce mortality across multiple large RCTs.</span><span class="lang-hidden" lang="tl" data-lang="tl">Ito ang pinakamalakas na senyales ng pagbaba ng dami ng namamatay mula sa anumang interbensyon sa diyalisis sa kasaysayan ng nefrolohiya. Ang HDF ang unang modipikasyon ng diyalisis na patuloy na nagpababa ng dami ng namamatay sa maraming malalaking RCT.</span><span class="lang-hidden" lang="ceb" data-lang="ceb">Mao kini ang pinakakusog nga signal sa pagkunhod sa kamatayon gikan sa bisan unsang interbensyon sa diyalisis sa kasaysayan sa nefrolohiya. Ang HDF ang una nga modipikasyon sa diyalisis nga padayon nagpababa sa kamatayon sa daghang dako nga RCT.</span><span lang="pam" data-lang="kap" class="lang-hidden">Iti ing pinakamalakas a senyales ning pagbaba ning dami ning namamatay mibula king anumang interbensyon king diyalisis king kasaysayan ning nefrolohiya. Ing HDF ing nung naging unang modipikasyon ning diyalisis a patuloy a nagpababa ning dami ning namamatay sa maraming malalaking RCT.</span></p>
     </div>
   </div>
 </section>
 
 <section class="section mode-patient" id="dose">
   <div class="section-tag">
-    <span data-lang="en">The Critical Threshold</span>
-    <span class="lang-hidden" data-lang="tl">Ang Kritikal na Threshold</span>
-    <span class="lang-hidden" data-lang="ceb">Ang Kritikal nga Threshold</span>
-    <span data-lang="kap" class="lang-hidden">Ing Kritikal a Threshold</span>
+    <span lang="en" data-lang="en">The Critical Threshold</span>
+    <span class="lang-hidden" lang="tl" data-lang="tl">Ang Kritikal na Threshold</span>
+    <span class="lang-hidden" lang="ceb" data-lang="ceb">Ang Kritikal nga Threshold</span>
+    <span lang="pam" data-lang="kap" class="lang-hidden">Ing Kritikal a Threshold</span>
   </div>
   <h2>
-    <span data-lang="en">Why ≥23 Liters Per Session Matters</span>
-    <span class="lang-hidden" data-lang="tl">Bakit Mahalaga ang ≥23 Litro Bawat Session</span>
-    <span class="lang-hidden" data-lang="ceb">Ngano ang ≥23 Litro Matag Session ang Importante</span>
-    <span data-lang="kap" class="lang-hidden">Bakit Mahalaga ing ≥23 Litro Bawat Session</span>
+    <span lang="en" data-lang="en">Why ≥23 Liters Per Session Matters</span>
+    <span class="lang-hidden" lang="tl" data-lang="tl">Bakit Mahalaga ang ≥23 Litro Bawat Session</span>
+    <span class="lang-hidden" lang="ceb" data-lang="ceb">Ngano ang ≥23 Litro Matag Session ang Importante</span>
+    <span lang="pam" data-lang="kap" class="lang-hidden">Bakit Mahalaga ing ≥23 Litro Bawat Session</span>
   </h2>
   <p>
-    <span data-lang="en">The key to HDF working is the volume of sterile fluid that flows through your blood during each session — the "convection volume." Research shows this needs to reach at least 23 liters per session to achieve the full benefit. Getting your dialysis center to reach this target requires the right equipment, good blood flow through your vascular access, and sometimes slightly longer sessions.</span>
-    <span class="lang-hidden" data-lang="tl">Ang susi sa pagganap ng HDF ay ang dami ng sterile na likido na dumadaan sa iyong dugo sa bawat session — ang "convection volume." Ipinakita ng pananaliksik na kailangan itong umabot ng hindi bababa sa 23 litro bawat session upang makamit ang buong benepisyo.</span>
-    <span class="lang-hidden" data-lang="ceb">Ang yawi sa pagtrabaho sa HDF mao ang gidaghanon sa sterile nga likido nga moagi sa imong dugo sa matag session — ang "convection volume." Ang panukiduki nagpakita nga kinahanglan kini moabot og labing menos 23 litro matag session aron makab-ot ang tibuok nga benepisyo.</span>
-    <span data-lang="kap" class="lang-hidden">Ing susi king paggana ning HDF ya ing dami ning sterile a likido a dumadaan king daya mu king bawat session — ing "convection volume." Ipinakita ning pananaliksik a kailangan iting umabot ning hindi bababa sa 23 litro bawat session para makamit ing buong benepisyo.</span>
+    <span lang="en" data-lang="en">The key to HDF working is the volume of sterile fluid that flows through your blood during each session — the "convection volume." Research shows this needs to reach at least 23 liters per session to achieve the full benefit. Getting your dialysis center to reach this target requires the right equipment, good blood flow through your vascular access, and sometimes slightly longer sessions.</span>
+    <span class="lang-hidden" lang="tl" data-lang="tl">Ang susi sa pagganap ng HDF ay ang dami ng sterile na likido na dumadaan sa iyong dugo sa bawat session — ang "convection volume." Ipinakita ng pananaliksik na kailangan itong umabot ng hindi bababa sa 23 litro bawat session upang makamit ang buong benepisyo.</span>
+    <span class="lang-hidden" lang="ceb" data-lang="ceb">Ang yawi sa pagtrabaho sa HDF mao ang gidaghanon sa sterile nga likido nga moagi sa imong dugo sa matag session — ang "convection volume." Ang panukiduki nagpakita nga kinahanglan kini moabot og labing menos 23 litro matag session aron makab-ot ang tibuok nga benepisyo.</span>
+    <span lang="pam" data-lang="kap" class="lang-hidden">Ing susi king paggana ning HDF ya ing dami ning sterile a likido a dumadaan king daya mu king bawat session — ing "convection volume." Ipinakita ning pananaliksik a kailangan iting umabot ning hindi bababa sa 23 litro bawat session para makamit ing buong benepisyo.</span>
   </p>
   <div class="three-col">
     <div class="feature-card">
       <h4><span class="dot dot-red" style="display:inline-block;margin-right:8px;"></span>&lt;17 L/session</h4>
-      <p><span data-lang="en">Minimal to no benefit. This is why early trials were negative — most patients received sub-therapeutic volumes.</span><span class="lang-hidden" data-lang="tl">Minimal hanggang walang benepisyo. Ito ang dahilan kung bakit negatibo ang mga maagang pagsubok.</span><span class="lang-hidden" data-lang="ceb">Minimal ngadto walay benepisyo. Mao kini ang hinungdan nga negatibo ang mga unang pagsulay.</span><span data-lang="kap" class="lang-hidden">Minimal angga ala benepisyo. Iti ing dahilan nung negatibo deng maagang pagsubok.</span></p>
+      <p><span lang="en" data-lang="en">Minimal to no benefit. This is why early trials were negative — most patients received sub-therapeutic volumes.</span><span class="lang-hidden" lang="tl" data-lang="tl">Minimal hanggang walang benepisyo. Ito ang dahilan kung bakit negatibo ang mga maagang pagsubok.</span><span class="lang-hidden" lang="ceb" data-lang="ceb">Minimal ngadto walay benepisyo. Mao kini ang hinungdan nga negatibo ang mga unang pagsulay.</span><span lang="pam" data-lang="kap" class="lang-hidden">Minimal angga ala benepisyo. Iti ing dahilan nung negatibo deng maagang pagsubok.</span></p>
     </div>
     <div class="feature-card">
       <h4><span class="dot dot-amber" style="display:inline-block;margin-right:8px;"></span>17–23 L/session</h4>
-      <p><span data-lang="en">Partial, inconsistent benefit. Some reduction in risk, but not the full 23% seen in high-volume trials.</span><span class="lang-hidden" data-lang="tl">Bahagyang, hindi pare-parehong benepisyo.</span><span class="lang-hidden" data-lang="ceb">Bahagi, dili konsistente nga benepisyo.</span><span data-lang="kap" class="lang-hidden">Bahagyang, hindi pare-parehong benepisyo.</span></p>
+      <p><span lang="en" data-lang="en">Partial, inconsistent benefit. Some reduction in risk, but not the full 23% seen in high-volume trials.</span><span class="lang-hidden" lang="tl" data-lang="tl">Bahagyang, hindi pare-parehong benepisyo.</span><span class="lang-hidden" lang="ceb" data-lang="ceb">Bahagi, dili konsistente nga benepisyo.</span><span lang="pam" data-lang="kap" class="lang-hidden">Bahagyang, hindi pare-parehong benepisyo.</span></p>
     </div>
     <div class="feature-card">
       <h4><span class="dot dot-green" style="display:inline-block;margin-right:8px;"></span>≥23 L/session</h4>
-      <p><span data-lang="en">Consistent, robust mortality reduction of 23%. This is the therapeutic target in ESHOL, CONVINCE, and the 2025 EuDial consensus.</span><span class="lang-hidden" data-lang="tl">Konsistente, matibay na pagbaba ng dami ng namamatay ng 23%.</span><span class="lang-hidden" data-lang="ceb">Konsistente, lig-on nga pagkunhod sa kamatayon og 23%.</span><span data-lang="kap" class="lang-hidden">Konsistente, matibay a pagbaba ning dami ning namamatay ning 23%.</span></p>
+      <p><span lang="en" data-lang="en">Consistent, robust mortality reduction of 23%. This is the therapeutic target in ESHOL, CONVINCE, and the 2025 EuDial consensus.</span><span class="lang-hidden" lang="tl" data-lang="tl">Konsistente, matibay na pagbaba ng dami ng namamatay ng 23%.</span><span class="lang-hidden" lang="ceb" data-lang="ceb">Konsistente, lig-on nga pagkunhod sa kamatayon og 23%.</span><span lang="pam" data-lang="kap" class="lang-hidden">Konsistente, matibay a pagbaba ning dami ning namamatay ning 23%.</span></p>
     </div>
   </div>
   <div class="alert alert-amber">
     <div class="alert-icon">⚗️</div>
     <div class="alert-body">
-      <h4><span data-lang="en">Is it achievable in real practice?</span><span class="lang-hidden" data-lang="tl">Makakamit ba ito sa totoong kasanayan?</span><span class="lang-hidden" data-lang="ceb">Makab-ot ba kini sa tinuod nga praktis?</span><span data-lang="kap" class="lang-hidden">Makakamit ba iti king totoong kasanayan?</span></h4>
-      <p><span data-lang="en">Yes. A 2025 French study (n=67 unselected dialysis patients using the CONVINCE optimization protocol) achieved ≥23 L/session in 62.3% of patients, with a mean of 23.5 L sustained over 6 months. The steps: increase blood flow from 283 to 338 mL/min, use a dialyzer surface area &gt;2 m², and optimize session duration. (Lukoki-Beudin et al., Diseases 2026)</span><span class="lang-hidden" data-lang="tl">Oo. Ang isang 2025 na pag-aaral ng Pranses (n=67 na mga pasyente) ay nakamit ang ≥23 L/session sa 62.3% ng mga pasyente.</span><span class="lang-hidden" data-lang="ceb">Oo. Usa ka 2025 nga Pranses nga pagtuon (n=67 ka mga pasyente) nakab-ot ang ≥23 L/session sa 62.3% sa mga pasyente.</span><span data-lang="kap" class="lang-hidden">Oo. Metung a 2025 a pag-aaral ning Pranses (n=67 a mga pasyente) ya nakamit ing ≥23 L/session king 62.3% ning deng pasyente.</span></p>
+      <h4><span lang="en" data-lang="en">Is it achievable in real practice?</span><span class="lang-hidden" lang="tl" data-lang="tl">Makakamit ba ito sa totoong kasanayan?</span><span class="lang-hidden" lang="ceb" data-lang="ceb">Makab-ot ba kini sa tinuod nga praktis?</span><span lang="pam" data-lang="kap" class="lang-hidden">Makakamit ba iti king totoong kasanayan?</span></h4>
+      <p><span lang="en" data-lang="en">Yes. A 2025 French study (n=67 unselected dialysis patients using the CONVINCE optimization protocol) achieved ≥23 L/session in 62.3% of patients, with a mean of 23.5 L sustained over 6 months. The steps: increase blood flow from 283 to 338 mL/min, use a dialyzer surface area &gt;2 m², and optimize session duration. (Lukoki-Beudin et al., Diseases 2026)</span><span class="lang-hidden" lang="tl" data-lang="tl">Oo. Ang isang 2025 na pag-aaral ng Pranses (n=67 na mga pasyente) ay nakamit ang ≥23 L/session sa 62.3% ng mga pasyente.</span><span class="lang-hidden" lang="ceb" data-lang="ceb">Oo. Usa ka 2025 nga Pranses nga pagtuon (n=67 ka mga pasyente) nakab-ot ang ≥23 L/session sa 62.3% sa mga pasyente.</span><span lang="pam" data-lang="kap" class="lang-hidden">Oo. Metung a 2025 a pag-aaral ning Pranses (n=67 a mga pasyente) ya nakamit ing ≥23 L/session king 62.3% ning deng pasyente.</span></p>
     </div>
   </div>
 </section>
@@ -2124,36 +2129,36 @@ try{(function(){var v=localStorage.getItem('wgmr-hdf-mode');if(v===null){var per
 
 <section class="section mode-patient" id="benefits-limits">
   <div class="section-tag">
-    <span data-lang="en">Honest Appraisal</span>
-    <span class="lang-hidden" data-lang="tl">Tapat na Pagtatasa</span>
-    <span class="lang-hidden" data-lang="ceb">Tapat nga Pagtimbang</span>
-    <span data-lang="kap" class="lang-hidden">Tapat a Pagtatasa</span>
+    <span lang="en" data-lang="en">Honest Appraisal</span>
+    <span class="lang-hidden" lang="tl" data-lang="tl">Tapat na Pagtatasa</span>
+    <span class="lang-hidden" lang="ceb" data-lang="ceb">Tapat nga Pagtimbang</span>
+    <span lang="pam" data-lang="kap" class="lang-hidden">Tapat a Pagtatasa</span>
   </div>
   <h2>
-    <span data-lang="en">What HDF Does — and Doesn't Do</span>
-    <span class="lang-hidden" data-lang="tl">Ano ang Ginagawa ng HDF — at Hindi Ginagawa</span>
-    <span class="lang-hidden" data-lang="ceb">Unsa ang Gibuhat sa HDF — ug Wala Gibuhat</span>
-    <span data-lang="kap" class="lang-hidden">Nanu ing Ginagawa ning HDF — at Ali Ginagawa</span>
+    <span lang="en" data-lang="en">What HDF Does — and Doesn't Do</span>
+    <span class="lang-hidden" lang="tl" data-lang="tl">Ano ang Ginagawa ng HDF — at Hindi Ginagawa</span>
+    <span class="lang-hidden" lang="ceb" data-lang="ceb">Unsa ang Gibuhat sa HDF — ug Wala Gibuhat</span>
+    <span lang="pam" data-lang="kap" class="lang-hidden">Nanu ing Ginagawa ning HDF — at Ali Ginagawa</span>
   </h2>
   <div class="two-col">
     <div class="food-ok">
-      <h4>✅ <span data-lang="en">Proven Benefits</span><span class="lang-hidden" data-lang="tl">Mga Napatunayang Benepisyo</span><span class="lang-hidden" data-lang="ceb">Mga Napatunayang Benepisyo</span><span data-lang="kap" class="lang-hidden">Deng Napatunayang Benepisyo</span></h4>
+      <h4>✅ <span lang="en" data-lang="en">Proven Benefits</span><span class="lang-hidden" lang="tl" data-lang="tl">Mga Napatunayang Benepisyo</span><span class="lang-hidden" lang="ceb" data-lang="ceb">Mga Napatunayang Benepisyo</span><span lang="pam" data-lang="kap" class="lang-hidden">Deng Napatunayang Benepisyo</span></h4>
       <ul>
-        <li><span data-lang="en">16–23% reduction in all-cause mortality (consistent across 5 RCTs)</span><span class="lang-hidden" data-lang="tl">16–23% na pagbaba ng lahat ng uri ng kamatayan (consistent sa 5 RCT)</span><span class="lang-hidden" data-lang="ceb">16–23% pagkunhod sa tanan nga kamatayon (konsistente sa 5 RCT)</span><span data-lang="kap" class="lang-hidden">16–23% a pagbaba ning lahat ning uri ning kamatayan (consistent sa 5 RCT)</span></li>
-        <li><span data-lang="en">30–55% reduction in infection-related mortality (ESHOL, CONVINCE)</span><span class="lang-hidden" data-lang="tl">30–55% na pagbaba ng kamatayan na may kaugnayan sa impeksyon</span><span class="lang-hidden" data-lang="ceb">30–55% pagkunhod sa kamatayon nga may kalabtan sa impeksyon</span><span data-lang="kap" class="lang-hidden">30–55% a pagbaba ning kamatayan a may kaugnayan sa impeksyon</span></li>
-        <li><span data-lang="en">Better removal of β₂-microglobulin and middle molecules</span><span class="lang-hidden" data-lang="tl">Mas mahusay na pag-aalis ng β₂-microglobulin at mga gitnang molekulo</span><span class="lang-hidden" data-lang="ceb">Mas maayong pagkuha sa β₂-microglobulin ug mga tungatunga nga molekulo</span><span data-lang="kap" class="lang-hidden">Mas mahusay a pag-aalis ning β₂-microglobulin at deng gitnang molekulo</span></li>
-        <li><span data-lang="en">Improved hemodynamic stability (less blood pressure drops during dialysis)</span><span class="lang-hidden" data-lang="tl">Pinahusay na hemodynamic stability (mas kaunting pagbaba ng presyon ng dugo)</span><span class="lang-hidden" data-lang="ceb">Pinahusay nga hemodynamic stability (mas gamay nga paghulog sa presyon sa dugo)</span><span data-lang="kap" class="lang-hidden">Pinahusay a hemodynamic stability (mas kaunting pagbaba ning presyon ning daya)</span></li>
-        <li><span data-lang="en">Better quality of life</span><span class="lang-hidden" data-lang="tl">Mas magandang kalidad ng buhay</span><span class="lang-hidden" data-lang="ceb">Mas maayong kalidad sa kinabuhi</span><span data-lang="kap" class="lang-hidden">Mas magandang kalidad ning biye</span></li>
-        <li><span data-lang="en">Better phosphate removal</span><span class="lang-hidden" data-lang="tl">Mas mahusay na pag-aalis ng phosphate</span><span class="lang-hidden" data-lang="ceb">Mas maayong pagkuha sa phosphate</span><span data-lang="kap" class="lang-hidden">Mas mahusay a pag-aalis ning phosphate</span></li>
+        <li><span lang="en" data-lang="en">16–23% reduction in all-cause mortality (consistent across 5 RCTs)</span><span class="lang-hidden" lang="tl" data-lang="tl">16–23% na pagbaba ng lahat ng uri ng kamatayan (consistent sa 5 RCT)</span><span class="lang-hidden" lang="ceb" data-lang="ceb">16–23% pagkunhod sa tanan nga kamatayon (konsistente sa 5 RCT)</span><span lang="pam" data-lang="kap" class="lang-hidden">16–23% a pagbaba ning lahat ning uri ning kamatayan (consistent sa 5 RCT)</span></li>
+        <li><span lang="en" data-lang="en">30–55% reduction in infection-related mortality (ESHOL, CONVINCE)</span><span class="lang-hidden" lang="tl" data-lang="tl">30–55% na pagbaba ng kamatayan na may kaugnayan sa impeksyon</span><span class="lang-hidden" lang="ceb" data-lang="ceb">30–55% pagkunhod sa kamatayon nga may kalabtan sa impeksyon</span><span lang="pam" data-lang="kap" class="lang-hidden">30–55% a pagbaba ning kamatayan a may kaugnayan sa impeksyon</span></li>
+        <li><span lang="en" data-lang="en">Better removal of β₂-microglobulin and middle molecules</span><span class="lang-hidden" lang="tl" data-lang="tl">Mas mahusay na pag-aalis ng β₂-microglobulin at mga gitnang molekulo</span><span class="lang-hidden" lang="ceb" data-lang="ceb">Mas maayong pagkuha sa β₂-microglobulin ug mga tungatunga nga molekulo</span><span lang="pam" data-lang="kap" class="lang-hidden">Mas mahusay a pag-aalis ning β₂-microglobulin at deng gitnang molekulo</span></li>
+        <li><span lang="en" data-lang="en">Improved hemodynamic stability (less blood pressure drops during dialysis)</span><span class="lang-hidden" lang="tl" data-lang="tl">Pinahusay na hemodynamic stability (mas kaunting pagbaba ng presyon ng dugo)</span><span class="lang-hidden" lang="ceb" data-lang="ceb">Pinahusay nga hemodynamic stability (mas gamay nga paghulog sa presyon sa dugo)</span><span lang="pam" data-lang="kap" class="lang-hidden">Pinahusay a hemodynamic stability (mas kaunting pagbaba ning presyon ning daya)</span></li>
+        <li><span lang="en" data-lang="en">Better quality of life</span><span class="lang-hidden" lang="tl" data-lang="tl">Mas magandang kalidad ng buhay</span><span class="lang-hidden" lang="ceb" data-lang="ceb">Mas maayong kalidad sa kinabuhi</span><span lang="pam" data-lang="kap" class="lang-hidden">Mas magandang kalidad ning biye</span></li>
+        <li><span lang="en" data-lang="en">Better phosphate removal</span><span class="lang-hidden" lang="tl" data-lang="tl">Mas mahusay na pag-aalis ng phosphate</span><span class="lang-hidden" lang="ceb" data-lang="ceb">Mas maayong pagkuha sa phosphate</span><span lang="pam" data-lang="kap" class="lang-hidden">Mas mahusay a pag-aalis ning phosphate</span></li>
       </ul>
     </div>
     <div class="food-limit">
-      <h4>⚠️ <span data-lang="en">Not Yet Proven</span><span class="lang-hidden" data-lang="tl">Hindi Pa Napatunayan</span><span class="lang-hidden" data-lang="ceb">Wala Pa Napatunayi</span><span data-lang="kap" class="lang-hidden">Ali Pa Napatunayan</span></h4>
+      <h4>⚠️ <span lang="en" data-lang="en">Not Yet Proven</span><span class="lang-hidden" lang="tl" data-lang="tl">Hindi Pa Napatunayan</span><span class="lang-hidden" lang="ceb" data-lang="ceb">Wala Pa Napatunayi</span><span lang="pam" data-lang="kap" class="lang-hidden">Ali Pa Napatunayan</span></h4>
       <ul>
-        <li><span data-lang="en">Reduction in composite cardiovascular events (CONVINCE HR 1.07, not significant)</span><span class="lang-hidden" data-lang="tl">Pagbaba ng composite cardiovascular events (CONVINCE HR 1.07, hindi significant)</span><span class="lang-hidden" data-lang="ceb">Pagkunhod sa composite cardiovascular events (CONVINCE HR 1.07, dili significant)</span><span data-lang="kap" class="lang-hidden">Pagbaba ning composite cardiovascular events (CONVINCE HR 1.07, ali significant)</span></li>
-        <li><span data-lang="en">Significant reduction in CV-specific mortality (HR 0.81, not significant)</span><span class="lang-hidden" data-lang="tl">Significant na pagbaba ng CV-specific mortality (HR 0.81, hindi significant)</span><span class="lang-hidden" data-lang="ceb">Significant nga pagkunhod sa CV-specific mortality (HR 0.81, dili significant)</span><span data-lang="kap" class="lang-hidden">Significant a pagbaba ning CV-specific mortality (HR 0.81, ali significant)</span></li>
-        <li><span data-lang="en">Prevention of sudden cardiac death</span><span class="lang-hidden" data-lang="tl">Pag-iwas sa biglaang pagtigil ng puso</span><span class="lang-hidden" data-lang="ceb">Paglikay sa kalit nga kamatayon sa puso</span><span data-lang="kap" class="lang-hidden">Pag-iwas king biglang pagtigil ning pusu</span></li>
-        <li><span data-lang="en">Clear reduction in hospitalizations</span><span class="lang-hidden" data-lang="tl">Malinaw na pagbaba ng mga hospitalisasyon</span><span class="lang-hidden" data-lang="ceb">Klaro nga pagkunhod sa mga hospitalisasyon</span><span data-lang="kap" class="lang-hidden">Malinaw a pagbaba ning deng hospitalisasyon</span></li>
+        <li><span lang="en" data-lang="en">Reduction in composite cardiovascular events (CONVINCE HR 1.07, not significant)</span><span class="lang-hidden" lang="tl" data-lang="tl">Pagbaba ng composite cardiovascular events (CONVINCE HR 1.07, hindi significant)</span><span class="lang-hidden" lang="ceb" data-lang="ceb">Pagkunhod sa composite cardiovascular events (CONVINCE HR 1.07, dili significant)</span><span lang="pam" data-lang="kap" class="lang-hidden">Pagbaba ning composite cardiovascular events (CONVINCE HR 1.07, ali significant)</span></li>
+        <li><span lang="en" data-lang="en">Significant reduction in CV-specific mortality (HR 0.81, not significant)</span><span class="lang-hidden" lang="tl" data-lang="tl">Significant na pagbaba ng CV-specific mortality (HR 0.81, hindi significant)</span><span class="lang-hidden" lang="ceb" data-lang="ceb">Significant nga pagkunhod sa CV-specific mortality (HR 0.81, dili significant)</span><span lang="pam" data-lang="kap" class="lang-hidden">Significant a pagbaba ning CV-specific mortality (HR 0.81, ali significant)</span></li>
+        <li><span lang="en" data-lang="en">Prevention of sudden cardiac death</span><span class="lang-hidden" lang="tl" data-lang="tl">Pag-iwas sa biglaang pagtigil ng puso</span><span class="lang-hidden" lang="ceb" data-lang="ceb">Paglikay sa kalit nga kamatayon sa puso</span><span lang="pam" data-lang="kap" class="lang-hidden">Pag-iwas king biglang pagtigil ning pusu</span></li>
+        <li><span lang="en" data-lang="en">Clear reduction in hospitalizations</span><span class="lang-hidden" lang="tl" data-lang="tl">Malinaw na pagbaba ng mga hospitalisasyon</span><span class="lang-hidden" lang="ceb" data-lang="ceb">Klaro nga pagkunhod sa mga hospitalisasyon</span><span lang="pam" data-lang="kap" class="lang-hidden">Malinaw a pagbaba ning deng hospitalisasyon</span></li>
       </ul>
     </div>
   </div>
@@ -2161,28 +2166,28 @@ try{(function(){var v=localStorage.getItem('wgmr-hdf-mode');if(v===null){var per
 
 <section class="section mode-patient" id="cv-paradox">
   <div class="section-tag">
-    <span data-lang="en">Understanding the Research</span>
-    <span class="lang-hidden" data-lang="tl">Pag-unawa sa Pananaliksik</span>
-    <span class="lang-hidden" data-lang="ceb">Pagsabot sa Panukiduki</span>
-    <span data-lang="kap" class="lang-hidden">Pamagsabing Mayap king Pananaliksik</span>
+    <span lang="en" data-lang="en">Understanding the Research</span>
+    <span class="lang-hidden" lang="tl" data-lang="tl">Pag-unawa sa Pananaliksik</span>
+    <span class="lang-hidden" lang="ceb" data-lang="ceb">Pagsabot sa Panukiduki</span>
+    <span lang="pam" data-lang="kap" class="lang-hidden">Pamagsabing Mayap king Pananaliksik</span>
   </div>
   <h2>
-    <span data-lang="en">Why HDF Saves Lives — But Not Through the Heart?</span>
-    <span class="lang-hidden" data-lang="tl">Bakit Nagliligtas ng Buhay ang HDF — Ngunit Hindi Sa Pamamagitan ng Puso?</span>
-    <span class="lang-hidden" data-lang="ceb">Ngano Nagluwa og Kinabuhi ang HDF — Apan Dili Pinaagi sa Puso?</span>
-    <span data-lang="kap" class="lang-hidden">Bakit Nagliligtas ning Biye ing HDF — Ngarud Ali Sa Pamamagitan ning Pusu?</span>
+    <span lang="en" data-lang="en">Why HDF Saves Lives — But Not Through the Heart?</span>
+    <span class="lang-hidden" lang="tl" data-lang="tl">Bakit Nagliligtas ng Buhay ang HDF — Ngunit Hindi Sa Pamamagitan ng Puso?</span>
+    <span class="lang-hidden" lang="ceb" data-lang="ceb">Ngano Nagluwa og Kinabuhi ang HDF — Apan Dili Pinaagi sa Puso?</span>
+    <span lang="pam" data-lang="kap" class="lang-hidden">Bakit Nagliligtas ning Biye ing HDF — Ngarud Ali Sa Pamamagitan ning Pusu?</span>
   </h2>
   <p>
-    <span data-lang="en">One surprising finding from the CONVINCE trial is that HDF reduced deaths overall but did not significantly reduce heart attacks or strokes. This seems confusing — if you live longer, shouldn't your heart be doing better? The explanation reveals something important about why dialysis patients die.</span>
-    <span class="lang-hidden" data-lang="tl">Ang isang nakakagulat na natuklasan mula sa CONVINCE trial ay ang HDF ay nagbawas ng mga kamatayan sa kabuuan ngunit hindi makabuluhang nagbawas ng mga atake sa puso o stroke.</span>
-    <span class="lang-hidden" data-lang="ceb">Usa ka nagulat nga natuklasan gikan sa CONVINCE trial mao nga ang HDF nagpakunhod sa mga kamatayon sa kinatibuk-an apan wala makabuluhang nagpakunhod sa atake sa puso o stroke.</span>
-    <span data-lang="kap" class="lang-hidden">Metung a nakakagulat a natuklasan mibula sa CONVINCE trial ya ing HDF ya nagbawas ning deng kamatayan sa kabuuan ngarud ali naman makabuluhang nagbawas ning deng atake sa pusu o stroke.</span>
+    <span lang="en" data-lang="en">One surprising finding from the CONVINCE trial is that HDF reduced deaths overall but did not significantly reduce heart attacks or strokes. This seems confusing — if you live longer, shouldn't your heart be doing better? The explanation reveals something important about why dialysis patients die.</span>
+    <span class="lang-hidden" lang="tl" data-lang="tl">Ang isang nakakagulat na natuklasan mula sa CONVINCE trial ay ang HDF ay nagbawas ng mga kamatayan sa kabuuan ngunit hindi makabuluhang nagbawas ng mga atake sa puso o stroke.</span>
+    <span class="lang-hidden" lang="ceb" data-lang="ceb">Usa ka nagulat nga natuklasan gikan sa CONVINCE trial mao nga ang HDF nagpakunhod sa mga kamatayon sa kinatibuk-an apan wala makabuluhang nagpakunhod sa atake sa puso o stroke.</span>
+    <span lang="pam" data-lang="kap" class="lang-hidden">Metung a nakakagulat a natuklasan mibula sa CONVINCE trial ya ing HDF ya nagbawas ning deng kamatayan sa kabuuan ngarud ali naman makabuluhang nagbawas ning deng atake sa pusu o stroke.</span>
   </p>
   <div class="alert alert-teal">
     <div class="alert-icon">💡</div>
     <div class="alert-body">
-      <h4><span data-lang="en">The likely explanation: HDF fights infection, not plaque</span><span class="lang-hidden" data-lang="tl">Ang malamang na paliwanag: Ang HDF ay lumalaban sa impeksyon, hindi sa plaque</span><span class="lang-hidden" data-lang="ceb">Ang posibleng paliwanag: Ang HDF nagsaway sa impeksyon, dili sa plaque</span><span data-lang="kap" class="lang-hidden">Ing malamang a paliwanag: Ing HDF ya lumalaban sa impeksyon, ali sa plaque</span></h4>
-      <p><span data-lang="en">Dialysis patients are at high risk of dying from infections and immune system problems — not just heart disease. HDF removes toxic middle molecules that suppress the immune system. The ESHOL trial showed a 55% reduction in infection-related deaths. This immune restoration appears to be HDF's primary life-saving mechanism — not direct cardiovascular protection.</span><span class="lang-hidden" data-lang="tl">Ang mga pasyenteng nasa diyalisis ay nasa mataas na panganib ng pagkamatay mula sa mga impeksyon at mga problema sa immune system. Tinatanggal ng HDF ang mga nakakalason na middle molecules. Ipinakita ng ESHOL trial ang isang 55% na pagbaba ng mga kamatayan na may kaugnayan sa impeksyon.</span><span class="lang-hidden" data-lang="ceb">Ang mga pasyente sa diyalisis adunay taas nga risgo sa kamatayon gikan sa mga impeksyon. Ang HDF nagkuha sa mga toksikong middle molecule nga nagpugong sa immune system. Nagpakita ang ESHOL trial og 55% nga pagkunhod sa mga kamatayon nga may kalabtan sa impeksyon.</span><span data-lang="kap" class="lang-hidden">Deng pasyenteng nasa diyalisis ya nasa mataas a panganib ning pagkamatay mibula sa deng impeksyon. Tinatanggal ning HDF deng nakakalason a middle molecules a nagpipigil sa immune system. Ipinakita ning ESHOL trial ing metung a 55% a pagbaba ning deng kamatayan a may kaugnayan sa impeksyon.</span></p>
+      <h4><span lang="en" data-lang="en">The likely explanation: HDF fights infection, not plaque</span><span class="lang-hidden" lang="tl" data-lang="tl">Ang malamang na paliwanag: Ang HDF ay lumalaban sa impeksyon, hindi sa plaque</span><span class="lang-hidden" lang="ceb" data-lang="ceb">Ang posibleng paliwanag: Ang HDF nagsaway sa impeksyon, dili sa plaque</span><span lang="pam" data-lang="kap" class="lang-hidden">Ing malamang a paliwanag: Ing HDF ya lumalaban sa impeksyon, ali sa plaque</span></h4>
+      <p><span lang="en" data-lang="en">Dialysis patients are at high risk of dying from infections and immune system problems — not just heart disease. HDF removes toxic middle molecules that suppress the immune system. The ESHOL trial showed a 55% reduction in infection-related deaths. This immune restoration appears to be HDF's primary life-saving mechanism — not direct cardiovascular protection.</span><span class="lang-hidden" lang="tl" data-lang="tl">Ang mga pasyenteng nasa diyalisis ay nasa mataas na panganib ng pagkamatay mula sa mga impeksyon at mga problema sa immune system. Tinatanggal ng HDF ang mga nakakalason na middle molecules. Ipinakita ng ESHOL trial ang isang 55% na pagbaba ng mga kamatayan na may kaugnayan sa impeksyon.</span><span class="lang-hidden" lang="ceb" data-lang="ceb">Ang mga pasyente sa diyalisis adunay taas nga risgo sa kamatayon gikan sa mga impeksyon. Ang HDF nagkuha sa mga toksikong middle molecule nga nagpugong sa immune system. Nagpakita ang ESHOL trial og 55% nga pagkunhod sa mga kamatayon nga may kalabtan sa impeksyon.</span><span lang="pam" data-lang="kap" class="lang-hidden">Deng pasyenteng nasa diyalisis ya nasa mataas a panganib ning pagkamatay mibula sa deng impeksyon. Tinatanggal ning HDF deng nakakalason a middle molecules a nagpipigil sa immune system. Ipinakita ning ESHOL trial ing metung a 55% a pagbaba ning deng kamatayan a may kaugnayan sa impeksyon.</span></p>
     </div>
   </div>
 </section>
@@ -2190,22 +2195,22 @@ try{(function(){var v=localStorage.getItem('wgmr-hdf-mode');if(v===null){var per
 
 <section class="section mode-patient" id="toxins">
   <div class="section-tag">
-    <span data-lang="en">How It Works</span>
-    <span class="lang-hidden" data-lang="tl">Paano Ito Gumagana</span>
-    <span class="lang-hidden" data-lang="ceb">Unsaon Kini Pagtrabaho</span>
-    <span data-lang="kap" class="lang-hidden">Panung Iti Gumagana</span>
+    <span lang="en" data-lang="en">How It Works</span>
+    <span class="lang-hidden" lang="tl" data-lang="tl">Paano Ito Gumagana</span>
+    <span class="lang-hidden" lang="ceb" data-lang="ceb">Unsaon Kini Pagtrabaho</span>
+    <span lang="pam" data-lang="kap" class="lang-hidden">Panung Iti Gumagana</span>
   </div>
   <h2>
-    <span data-lang="en">What HDF Removes — The Uremic Toxin Story</span>
-    <span class="lang-hidden" data-lang="tl">Ano ang Inaaalis ng HDF — Ang Kwento ng Uremic Toxin</span>
-    <span class="lang-hidden" data-lang="ceb">Unsa ang Gikuha sa HDF — Ang Istorya sa Uremic Toxin</span>
-    <span data-lang="kap" class="lang-hidden">Nanu ing Inaalis ning HDF — Ing Kwento ning Uremic Toxin</span>
+    <span lang="en" data-lang="en">What HDF Removes — The Uremic Toxin Story</span>
+    <span class="lang-hidden" lang="tl" data-lang="tl">Ano ang Inaaalis ng HDF — Ang Kwento ng Uremic Toxin</span>
+    <span class="lang-hidden" lang="ceb" data-lang="ceb">Unsa ang Gikuha sa HDF — Ang Istorya sa Uremic Toxin</span>
+    <span lang="pam" data-lang="kap" class="lang-hidden">Nanu ing Inaalis ning HDF — Ing Kwento ning Uremic Toxin</span>
   </h2>
   <p>
-    <span data-lang="en">Regular hemodialysis is very good at removing small waste products (like urea and creatinine). But the body produces many "medium-sized" waste products that regular dialysis cannot remove well. These medium molecules are linked to inflammation, bone disease, heart damage, and nerve damage. HDF's convection mechanism specifically targets these medium-sized molecules.</span>
-    <span class="lang-hidden" data-lang="tl">Ang regular na hemodialysis ay napakahusay sa pag-aalis ng maliliit na produktong basura. Ngunit ang katawan ay gumagawa ng maraming "medium-sized" na produktong basura na hindi mahusay na naaalis ng regular na diyalisis.</span>
-    <span class="lang-hidden" data-lang="ceb">Ang regular nga hemodialysis maayo kaayo sa pagkuha sa gagmay nga mga produktong basura. Apan ang lawas nagmugna og daghang "medium-sized" nga produktong basura nga dili maayo nga makuha sa regular nga diyalisis.</span>
-    <span data-lang="kap" class="lang-hidden">Ing regular na hemodialysis ya napakahusay king pag-aalis ning maliliit a deng produktong basura. Ngarud ing katawan ya gumagawa ning maraming "medium-sized" a produktong basura a hindi mahusay a naaalis ning regular na diyalisis.</span>
+    <span lang="en" data-lang="en">Regular hemodialysis is very good at removing small waste products (like urea and creatinine). But the body produces many "medium-sized" waste products that regular dialysis cannot remove well. These medium molecules are linked to inflammation, bone disease, heart damage, and nerve damage. HDF's convection mechanism specifically targets these medium-sized molecules.</span>
+    <span class="lang-hidden" lang="tl" data-lang="tl">Ang regular na hemodialysis ay napakahusay sa pag-aalis ng maliliit na produktong basura. Ngunit ang katawan ay gumagawa ng maraming "medium-sized" na produktong basura na hindi mahusay na naaalis ng regular na diyalisis.</span>
+    <span class="lang-hidden" lang="ceb" data-lang="ceb">Ang regular nga hemodialysis maayo kaayo sa pagkuha sa gagmay nga mga produktong basura. Apan ang lawas nagmugna og daghang "medium-sized" nga produktong basura nga dili maayo nga makuha sa regular nga diyalisis.</span>
+    <span lang="pam" data-lang="kap" class="lang-hidden">Ing regular na hemodialysis ya napakahusay king pag-aalis ning maliliit a deng produktong basura. Ngarud ing katawan ya gumagawa ning maraming "medium-sized" a produktong basura a hindi mahusay a naaalis ning regular na diyalisis.</span>
   </p>
   <figure style="margin:32px 0;">
     <picture>
@@ -2216,17 +2221,17 @@ try{(function(){var v=localStorage.getItem('wgmr-hdf-mode');if(v===null){var per
            style="border-radius:12px;box-shadow:0 4px 20px rgba(0,0,0,0.10);" width="1448" height="1086">
     </picture>
     <figcaption>
-      <span data-lang="en">Comparative toxin clearance: HDF's convection mechanism provides 78% better clearance of β₂-microglobulin compared to high-flux HD (~87 mL/min vs ~49 mL/min). The clinical benefit is accumulation prevention over years of dialysis.</span>
-      <span class="lang-hidden" data-lang="tl">Comparative toxin clearance: Ang convection mechanism ng HDF ay nagbibigay ng 78% mas mahusay na clearance ng β₂-microglobulin kumpara sa high-flux HD.</span>
-      <span class="lang-hidden" data-lang="ceb">Comparative toxin clearance: Ang convection mechanism sa HDF naghatag og 78% mas maayong clearance sa β₂-microglobulin kumpara sa high-flux HD.</span>
-      <span data-lang="kap" class="lang-hidden">Comparative toxin clearance: Ing convection mechanism ning HDF ya nagbibigay ning 78% mas mahusay a clearance ning β₂-microglobulin kumpara sa high-flux HD.</span>
+      <span lang="en" data-lang="en">Comparative toxin clearance: HDF's convection mechanism provides 78% better clearance of β₂-microglobulin compared to high-flux HD (~87 mL/min vs ~49 mL/min). The clinical benefit is accumulation prevention over years of dialysis.</span>
+      <span class="lang-hidden" lang="tl" data-lang="tl">Comparative toxin clearance: Ang convection mechanism ng HDF ay nagbibigay ng 78% mas mahusay na clearance ng β₂-microglobulin kumpara sa high-flux HD.</span>
+      <span class="lang-hidden" lang="ceb" data-lang="ceb">Comparative toxin clearance: Ang convection mechanism sa HDF naghatag og 78% mas maayong clearance sa β₂-microglobulin kumpara sa high-flux HD.</span>
+      <span lang="pam" data-lang="kap" class="lang-hidden">Comparative toxin clearance: Ing convection mechanism ning HDF ya nagbibigay ning 78% mas mahusay a clearance ning β₂-microglobulin kumpara sa high-flux HD.</span>
     </figcaption>
   </figure>
   <div class="alert alert-teal">
     <div class="alert-icon">🦴</div>
     <div class="alert-body">
-      <h4><span data-lang="en">Dialysis-related amyloidosis</span><span class="lang-hidden" data-lang="tl">Dialysis-related amyloidosis</span><span class="lang-hidden" data-lang="ceb">Dialysis-related amyloidosis</span><span data-lang="kap" class="lang-hidden">Dialysis-related amyloidosis</span></h4>
-      <p><span data-lang="en">Long-term conventional hemodialysis leads to buildup of β₂-microglobulin in joints and bones, causing carpal tunnel syndrome, joint pain, and destructive arthropathy. This condition — dialysis-related amyloidosis — is largely a disease of inadequate middle molecule clearance. HDF's superior β₂M removal is expected to reduce amyloid burden over time.</span><span class="lang-hidden" data-lang="tl">Ang matagalang conventional hemodialysis ay humahantong sa pag-iipon ng β₂-microglobulin sa mga kasukasuan at buto, na nagdudulot ng carpal tunnel syndrome at destructive arthropathy.</span><span class="lang-hidden" data-lang="ceb">Ang dugay nga conventional hemodialysis naghimo sa pag-amot sa β₂-microglobulin sa mga kasukasuan ug bukog, nga nagdala sa carpal tunnel syndrome ug destructive arthropathy.</span><span data-lang="kap" class="lang-hidden">Ing matagalang conventional hemodialysis ya humahantong king pag-iipon ning β₂-microglobulin king deng kasukasuan at buto, a nagdudulot ning carpal tunnel syndrome at destructive arthropathy.</span></p>
+      <h4><span lang="en" data-lang="en">Dialysis-related amyloidosis</span><span class="lang-hidden" lang="tl" data-lang="tl">Dialysis-related amyloidosis</span><span class="lang-hidden" lang="ceb" data-lang="ceb">Dialysis-related amyloidosis</span><span lang="pam" data-lang="kap" class="lang-hidden">Dialysis-related amyloidosis</span></h4>
+      <p><span lang="en" data-lang="en">Long-term conventional hemodialysis leads to buildup of β₂-microglobulin in joints and bones, causing carpal tunnel syndrome, joint pain, and destructive arthropathy. This condition — dialysis-related amyloidosis — is largely a disease of inadequate middle molecule clearance. HDF's superior β₂M removal is expected to reduce amyloid burden over time.</span><span class="lang-hidden" lang="tl" data-lang="tl">Ang matagalang conventional hemodialysis ay humahantong sa pag-iipon ng β₂-microglobulin sa mga kasukasuan at buto, na nagdudulot ng carpal tunnel syndrome at destructive arthropathy.</span><span class="lang-hidden" lang="ceb" data-lang="ceb">Ang dugay nga conventional hemodialysis naghimo sa pag-amot sa β₂-microglobulin sa mga kasukasuan ug bukog, nga nagdala sa carpal tunnel syndrome ug destructive arthropathy.</span><span lang="pam" data-lang="kap" class="lang-hidden">Ing matagalang conventional hemodialysis ya humahantong king pag-iipon ning β₂-microglobulin king deng kasukasuan at buto, a nagdudulot ning carpal tunnel syndrome at destructive arthropathy.</span></p>
     </div>
   </div>
 
@@ -2234,8 +2239,8 @@ try{(function(){var v=localStorage.getItem('wgmr-hdf-mode');if(v===null){var per
     <div class="alert alert-amber" style="margin:24px 0;">
       <div class="alert-icon">🧒</div>
       <div class="alert-body">
-        <h4><span data-lang="en">Children: giving the fluid before the filter</span><span class="lang-hidden" data-lang="tl">Mga bata: pagbibigay ng fluid bago ang filter</span><span class="lang-hidden" data-lang="ceb">Mga bata: paghatag sa fluid sa wala pa ang filter</span><span class="lang-hidden" data-lang="kap">Reng anak: pamibie ning fluid bayu ing filter</span></h4>
-        <p><span data-lang="en">In HDF, clean replacement fluid can be added before or after the filter. A 2026 study in 21 children found that adding it before the filter allowed much more fluid exchange and cleared more of the larger waste molecules. In some children, blood pressure was higher, probably from the extra salt that comes with the larger fluid volume. If your child's unit uses this method, ask the team to watch blood pressure closely.</span><span class="lang-hidden" data-lang="tl">Sa HDF, maaaring idagdag ang malinis na replacement fluid bago o pagkatapos ng filter. Isang pag-aaral noong 2026 sa 21 bata ang nakakita na kapag idinagdag ito bago ang filter, mas maraming fluid ang napapalitan at mas maraming malalaking dumi ang natatanggal. Sa ilang bata, mas tumaas ang presyon ng dugo, malamang dahil sa dagdag na asin na kasama ng mas maraming fluid. Kung ganitong paraan ang gamit sa unit ng iyong anak, hilingin sa team na bantayang mabuti ang presyon ng dugo.</span><span class="lang-hidden" data-lang="ceb">Sa HDF, ang limpyo nga replacement fluid mahimong idugang sa wala pa o human sa filter. Usa ka pagtuon niadtong 2026 sa 21 ka bata nakakita nga kon idugang kini sa wala pa ang filter, mas daghan ang fluid nga mailisan ug mas daghang dagkong hugaw ang makuha. Sa ubang bata, mas misaka ang presyon sa dugo, lagmit tungod sa dugang nga asin nga kauban sa mas daghang fluid. Kon kini nga paagi ang gigamit sa unit sa imong anak, hangyoa ang team nga bantayan pag-ayo ang presyon sa dugo.</span><span class="lang-hidden" data-lang="kap">King HDF, malyaring idagdag ing malinis a replacement fluid bayu o kaibat ning filter. Metung a pag-aral anyang 2026 king 21 a anak ing mikakit a nung idagdag ya bayu ing filter, mas dakal a fluid ing misalili at mas dakal a maragul a dumi ing miyalis. King aliwang anak, mitaas ing presyun ning daya, malamang uli ning dagdag a asin a kayabe ning mas dakal a fluid. Nung iti ing paraan king unit ning anak mu, pakisabi king team a bantayan dang mayap ing presyun ning daya.</span></p>
+        <h4><span lang="en" data-lang="en">Children: giving the fluid before the filter</span><span class="lang-hidden" lang="tl" data-lang="tl">Mga bata: pagbibigay ng fluid bago ang filter</span><span class="lang-hidden" lang="ceb" data-lang="ceb">Mga bata: paghatag sa fluid sa wala pa ang filter</span><span class="lang-hidden" lang="pam" data-lang="kap">Reng anak: pamibie ning fluid bayu ing filter</span></h4>
+        <p><span lang="en" data-lang="en">In HDF, clean replacement fluid can be added before or after the filter. A 2026 study in 21 children found that adding it before the filter allowed much more fluid exchange and cleared more of the larger waste molecules. In some children, blood pressure was higher, probably from the extra salt that comes with the larger fluid volume. If your child's unit uses this method, ask the team to watch blood pressure closely.</span><span class="lang-hidden" lang="tl" data-lang="tl">Sa HDF, maaaring idagdag ang malinis na replacement fluid bago o pagkatapos ng filter. Isang pag-aaral noong 2026 sa 21 bata ang nakakita na kapag idinagdag ito bago ang filter, mas maraming fluid ang napapalitan at mas maraming malalaking dumi ang natatanggal. Sa ilang bata, mas tumaas ang presyon ng dugo, malamang dahil sa dagdag na asin na kasama ng mas maraming fluid. Kung ganitong paraan ang gamit sa unit ng iyong anak, hilingin sa team na bantayang mabuti ang presyon ng dugo.</span><span class="lang-hidden" lang="ceb" data-lang="ceb">Sa HDF, ang limpyo nga replacement fluid mahimong idugang sa wala pa o human sa filter. Usa ka pagtuon niadtong 2026 sa 21 ka bata nakakita nga kon idugang kini sa wala pa ang filter, mas daghan ang fluid nga mailisan ug mas daghang dagkong hugaw ang makuha. Sa ubang bata, mas misaka ang presyon sa dugo, lagmit tungod sa dugang nga asin nga kauban sa mas daghang fluid. Kon kini nga paagi ang gigamit sa unit sa imong anak, hangyoa ang team nga bantayan pag-ayo ang presyon sa dugo.</span><span class="lang-hidden" lang="pam" data-lang="kap">King HDF, malyaring idagdag ing malinis a replacement fluid bayu o kaibat ning filter. Metung a pag-aral anyang 2026 king 21 a anak ing mikakit a nung idagdag ya bayu ing filter, mas dakal a fluid ing misalili at mas dakal a maragul a dumi ing miyalis. King aliwang anak, mitaas ing presyun ning daya, malamang uli ning dagdag a asin a kayabe ning mas dakal a fluid. Nung iti ing paraan king unit ning anak mu, pakisabi king team a bantayan dang mayap ing presyun ning daya.</span></p>
       </div>
     </div>
     <!-- KI-2026-12-END ki26-hdfdd-pt -->
@@ -2243,16 +2248,16 @@ try{(function(){var v=localStorage.getItem('wgmr-hdf-mode');if(v===null){var per
 
 <section class="section mode-patient" id="who-gets-hdf">
   <div class="section-tag">
-    <span data-lang="en">Patient Selection</span>
-    <span class="lang-hidden" data-lang="tl">Pagpili ng Pasyente</span>
-    <span class="lang-hidden" data-lang="ceb">Pagpili sa Pasyente</span>
-    <span data-lang="kap" class="lang-hidden">Pagpili ning Pasyente</span>
+    <span lang="en" data-lang="en">Patient Selection</span>
+    <span class="lang-hidden" lang="tl" data-lang="tl">Pagpili ng Pasyente</span>
+    <span class="lang-hidden" lang="ceb" data-lang="ceb">Pagpili sa Pasyente</span>
+    <span lang="pam" data-lang="kap" class="lang-hidden">Pagpili ning Pasyente</span>
   </div>
   <h2>
-    <span data-lang="en">Who Should Get HDF?</span>
-    <span class="lang-hidden" data-lang="tl">Sino ang Dapat Makakuha ng HDF?</span>
-    <span class="lang-hidden" data-lang="ceb">Kinsa ang Kinahanglan Makakuha sa HDF?</span>
-    <span data-lang="kap" class="lang-hidden">Ninu ing Dapat Makakuha ning HDF?</span>
+    <span lang="en" data-lang="en">Who Should Get HDF?</span>
+    <span class="lang-hidden" lang="tl" data-lang="tl">Sino ang Dapat Makakuha ng HDF?</span>
+    <span class="lang-hidden" lang="ceb" data-lang="ceb">Kinsa ang Kinahanglan Makakuha sa HDF?</span>
+    <span lang="pam" data-lang="kap" class="lang-hidden">Ninu ing Dapat Makakuha ning HDF?</span>
   </h2>
   <figure style="margin:32px 0;">
     <picture>
@@ -2263,19 +2268,19 @@ try{(function(){var v=localStorage.getItem('wgmr-hdf-mode');if(v===null){var per
            style="border-radius:12px;box-shadow:0 4px 20px rgba(0,0,0,0.10);" width="1024" height="1536">
     </picture>
     <figcaption>
-      <span data-lang="en">HDF patient selection algorithm. The most important factor is the ability to consistently achieve ≥23 L/session convection volume, which depends on vascular access quality (blood flow ≥350 mL/min) and center capability.</span>
-      <span class="lang-hidden" data-lang="tl">Algorithm sa pagpili ng pasyente para sa HDF.</span>
-      <span class="lang-hidden" data-lang="ceb">Algorithm sa pagpili sa pasyente para sa HDF.</span>
-      <span data-lang="kap" class="lang-hidden">Algorithm king pagpili ning pasyente para king HDF.</span>
+      <span lang="en" data-lang="en">HDF patient selection algorithm. The most important factor is the ability to consistently achieve ≥23 L/session convection volume, which depends on vascular access quality (blood flow ≥350 mL/min) and center capability.</span>
+      <span class="lang-hidden" lang="tl" data-lang="tl">Algorithm sa pagpili ng pasyente para sa HDF.</span>
+      <span class="lang-hidden" lang="ceb" data-lang="ceb">Algorithm sa pagpili sa pasyente para sa HDF.</span>
+      <span lang="pam" data-lang="kap" class="lang-hidden">Algorithm king pagpili ning pasyente para king HDF.</span>
     </figcaption>
   </figure>
   <div class="checklist">
-    <h4><span data-lang="en">Ask your nephrologist: "Am I a candidate for HDF?"</span><span class="lang-hidden" data-lang="tl">Tanungin ang inyong nephrologist: "Ako ba ay kandidato para sa HDF?"</span><span class="lang-hidden" data-lang="ceb">Pangutan-a ang imong nephrologist: "Ako ba kandidato para sa HDF?"</span><span data-lang="kap" class="lang-hidden">Itanong king ka nephrologist: "Ako ba kandidato para king HDF?"</span></h4>
+    <h4><span lang="en" data-lang="en">Ask your nephrologist: "Am I a candidate for HDF?"</span><span class="lang-hidden" lang="tl" data-lang="tl">Tanungin ang inyong nephrologist: "Ako ba ay kandidato para sa HDF?"</span><span class="lang-hidden" lang="ceb" data-lang="ceb">Pangutan-a ang imong nephrologist: "Ako ba kandidato para sa HDF?"</span><span lang="pam" data-lang="kap" class="lang-hidden">Itanong king ka nephrologist: "Ako ba kandidato para king HDF?"</span></h4>
     <ul>
-      <li><span data-lang="en">Is HDF available at my dialysis center? (It requires special equipment — now FDA-approved in the USA since 2024)</span><span class="lang-hidden" data-lang="tl">Available ba ang HDF sa aking dialysis center?</span><span class="lang-hidden" data-lang="ceb">Available ba ang HDF sa akong dialysis center?</span><span data-lang="kap" class="lang-hidden">Available ba ing HDF king aking dialysis center?</span></li>
-      <li><span data-lang="en">Do I have good blood flow through my dialysis access? (A fistula or graft delivering ≥350 mL/min is ideal)</span><span class="lang-hidden" data-lang="tl">Mayroon ba akong mabuting daloy ng dugo sa pamamagitan ng aking dialysis access?</span><span class="lang-hidden" data-lang="ceb">Aduna ba akoy maayong daloy sa dugo sa akong dialysis access?</span><span data-lang="kap" class="lang-hidden">Mayroon ba akong mabuteng daloy ning daya sa pamamagitan ning aking dialysis access?</span></li>
-      <li><span data-lang="en">Can I tolerate slightly longer sessions if needed?</span><span class="lang-hidden" data-lang="tl">Kaya ko bang tiisin ang bahagyang mas matagal na mga session kung kinakailangan?</span><span class="lang-hidden" data-lang="ceb">Makaya ba nako ang gamay nga mas dugay nga mga session kung kinahanglan?</span><span data-lang="kap" class="lang-hidden">Kaya ko bang tiisin ing bahagyang mas matagal a mga session kung kailangan?</span></li>
-      <li><span data-lang="en">Does my center have ultrapure water and HDF-capable machines?</span><span class="lang-hidden" data-lang="tl">Mayroon bang ultrapure na tubig at mga makina na may kakayahang HDF ang aking sentro?</span><span class="lang-hidden" data-lang="ceb">Aduna ba ang ultrapure nga tubig ug HDF-capable nga mga makina sa akong sentro?</span><span data-lang="kap" class="lang-hidden">Mayroon bang ultrapure a tubig at deng makina a may kakayahang HDF ing aking sentro?</span></li>
+      <li><span lang="en" data-lang="en">Is HDF available at my dialysis center? (It requires special equipment — now FDA-approved in the USA since 2024)</span><span class="lang-hidden" lang="tl" data-lang="tl">Available ba ang HDF sa aking dialysis center?</span><span class="lang-hidden" lang="ceb" data-lang="ceb">Available ba ang HDF sa akong dialysis center?</span><span lang="pam" data-lang="kap" class="lang-hidden">Available ba ing HDF king aking dialysis center?</span></li>
+      <li><span lang="en" data-lang="en">Do I have good blood flow through my dialysis access? (A fistula or graft delivering ≥350 mL/min is ideal)</span><span class="lang-hidden" lang="tl" data-lang="tl">Mayroon ba akong mabuting daloy ng dugo sa pamamagitan ng aking dialysis access?</span><span class="lang-hidden" lang="ceb" data-lang="ceb">Aduna ba akoy maayong daloy sa dugo sa akong dialysis access?</span><span lang="pam" data-lang="kap" class="lang-hidden">Mayroon ba akong mabuteng daloy ning daya sa pamamagitan ning aking dialysis access?</span></li>
+      <li><span lang="en" data-lang="en">Can I tolerate slightly longer sessions if needed?</span><span class="lang-hidden" lang="tl" data-lang="tl">Kaya ko bang tiisin ang bahagyang mas matagal na mga session kung kinakailangan?</span><span class="lang-hidden" lang="ceb" data-lang="ceb">Makaya ba nako ang gamay nga mas dugay nga mga session kung kinahanglan?</span><span lang="pam" data-lang="kap" class="lang-hidden">Kaya ko bang tiisin ing bahagyang mas matagal a mga session kung kailangan?</span></li>
+      <li><span lang="en" data-lang="en">Does my center have ultrapure water and HDF-capable machines?</span><span class="lang-hidden" lang="tl" data-lang="tl">Mayroon bang ultrapure na tubig at mga makina na may kakayahang HDF ang aking sentro?</span><span class="lang-hidden" lang="ceb" data-lang="ceb">Aduna ba ang ultrapure nga tubig ug HDF-capable nga mga makina sa akong sentro?</span><span lang="pam" data-lang="kap" class="lang-hidden">Mayroon bang ultrapure a tubig at deng makina a may kakayahang HDF ing aking sentro?</span></li>
     </ul>
   </div>
 </section>
@@ -2283,56 +2288,56 @@ try{(function(){var v=localStorage.getItem('wgmr-hdf-mode');if(v===null){var per
 
 <section class="section mode-patient" id="takeaways">
   <div class="section-tag">
-    <span data-lang="en">Summary</span>
-    <span class="lang-hidden" data-lang="tl">Buod</span>
-    <span class="lang-hidden" data-lang="ceb">Resumo</span>
-    <span data-lang="kap" class="lang-hidden">Buod</span>
+    <span lang="en" data-lang="en">Summary</span>
+    <span class="lang-hidden" lang="tl" data-lang="tl">Buod</span>
+    <span class="lang-hidden" lang="ceb" data-lang="ceb">Resumo</span>
+    <span lang="pam" data-lang="kap" class="lang-hidden">Buod</span>
   </div>
   <h2>
-    <span data-lang="en">Key Takeaways</span>
-    <span class="lang-hidden" data-lang="tl">Mga Pangunahing Aral</span>
-    <span class="lang-hidden" data-lang="ceb">Mga Key Takeaway</span>
-    <span data-lang="kap" class="lang-hidden">Deng Pangunahing Aral</span>
+    <span lang="en" data-lang="en">Key Takeaways</span>
+    <span class="lang-hidden" lang="tl" data-lang="tl">Mga Pangunahing Aral</span>
+    <span class="lang-hidden" lang="ceb" data-lang="ceb">Mga Key Takeaway</span>
+    <span lang="pam" data-lang="kap" class="lang-hidden">Deng Pangunahing Aral</span>
   </h2>
   <div class="steps">
     <div class="step">
       <div class="step-num">1</div>
       <div class="step-body">
-        <h4><span data-lang="en">HDF is an advanced form of dialysis that removes more types of waste</span><span class="lang-hidden" data-lang="tl">Ang HDF ay isang advanced na uri ng diyalisis na nag-aalis ng mas maraming uri ng basura</span><span class="lang-hidden" data-lang="ceb">Ang HDF usa ka advanced nga klase sa diyalisis nga nagkuha og daghang klase sa basura</span><span data-lang="kap" class="lang-hidden">Ing HDF ya metung a advanced a uri ning diyalisis a nag-aalis ning mas maraming uri ning basura</span></h4>
-        <p><span data-lang="en">It combines regular dialysis with a convection mechanism ("rinse cycle") that removes medium-sized waste molecules that regular dialysis misses.</span><span class="lang-hidden" data-lang="tl">Pinagsasama nito ang regular na diyalisis sa isang convection mechanism.</span><span class="lang-hidden" data-lang="ceb">Gisagol niini ang regular nga diyalisis sa usa ka convection mechanism.</span><span data-lang="kap" class="lang-hidden">Pinagsasama niti ing regular na diyalisis sa metung a convection mechanism.</span></p>
+        <h4><span lang="en" data-lang="en">HDF is an advanced form of dialysis that removes more types of waste</span><span class="lang-hidden" lang="tl" data-lang="tl">Ang HDF ay isang advanced na uri ng diyalisis na nag-aalis ng mas maraming uri ng basura</span><span class="lang-hidden" lang="ceb" data-lang="ceb">Ang HDF usa ka advanced nga klase sa diyalisis nga nagkuha og daghang klase sa basura</span><span lang="pam" data-lang="kap" class="lang-hidden">Ing HDF ya metung a advanced a uri ning diyalisis a nag-aalis ning mas maraming uri ning basura</span></h4>
+        <p><span lang="en" data-lang="en">It combines regular dialysis with a convection mechanism ("rinse cycle") that removes medium-sized waste molecules that regular dialysis misses.</span><span class="lang-hidden" lang="tl" data-lang="tl">Pinagsasama nito ang regular na diyalisis sa isang convection mechanism.</span><span class="lang-hidden" lang="ceb" data-lang="ceb">Gisagol niini ang regular nga diyalisis sa usa ka convection mechanism.</span><span lang="pam" data-lang="kap" class="lang-hidden">Pinagsasama niti ing regular na diyalisis sa metung a convection mechanism.</span></p>
       </div>
     </div>
     <div class="step">
       <div class="step-num">2</div>
       <div class="step-body">
-        <h4><span data-lang="en">Clinical trials in 4,153 patients show a 16–23% reduction in mortality risk</span><span class="lang-hidden" data-lang="tl">Ang mga klinikal na pagsubok sa 4,153 na pasyente ay nagpapakita ng 16–23% na pagbaba ng panganib ng kamatayan</span><span class="lang-hidden" data-lang="ceb">Ang mga klinikal nga pagsulay sa 4,153 ka pasyente nagpakita og 16–23% pagkunhod sa risgo sa kamatayon</span><span data-lang="kap" class="lang-hidden">Deng klinikal na pagsubok king 4,153 a pasyente ya nagpapakita ning 16–23% a pagbaba ning panganib ning kamatayan</span></h4>
-        <p><span data-lang="en">This is the largest and most consistent mortality benefit ever seen from any dialysis modification in nephrology history. The Lancet 2024 meta-analysis confirmed no subgroup is excluded from benefit.</span><span class="lang-hidden" data-lang="tl">Ito ang pinakamalaki at pinaka-consistent na benepisyo sa kamatayan na nakita mula sa anumang modipikasyon ng diyalisis.</span><span class="lang-hidden" data-lang="ceb">Kini ang pinakadako ug pinaka-konsistente nga benepisyo sa kamatayon gikan sa bisan unsang modipikasyon sa diyalisis.</span><span data-lang="kap" class="lang-hidden">Iti ing pinakamalaki at pinaka-consistent a benepisyo king kamatayan mibula king anumang modipikasyon ning diyalisis.</span></p>
+        <h4><span lang="en" data-lang="en">Clinical trials in 4,153 patients show a 16–23% reduction in mortality risk</span><span class="lang-hidden" lang="tl" data-lang="tl">Ang mga klinikal na pagsubok sa 4,153 na pasyente ay nagpapakita ng 16–23% na pagbaba ng panganib ng kamatayan</span><span class="lang-hidden" lang="ceb" data-lang="ceb">Ang mga klinikal nga pagsulay sa 4,153 ka pasyente nagpakita og 16–23% pagkunhod sa risgo sa kamatayon</span><span lang="pam" data-lang="kap" class="lang-hidden">Deng klinikal na pagsubok king 4,153 a pasyente ya nagpapakita ning 16–23% a pagbaba ning panganib ning kamatayan</span></h4>
+        <p><span lang="en" data-lang="en">This is the largest and most consistent mortality benefit ever seen from any dialysis modification in nephrology history. The Lancet 2024 meta-analysis confirmed no subgroup is excluded from benefit.</span><span class="lang-hidden" lang="tl" data-lang="tl">Ito ang pinakamalaki at pinaka-consistent na benepisyo sa kamatayan na nakita mula sa anumang modipikasyon ng diyalisis.</span><span class="lang-hidden" lang="ceb" data-lang="ceb">Kini ang pinakadako ug pinaka-konsistente nga benepisyo sa kamatayon gikan sa bisan unsang modipikasyon sa diyalisis.</span><span lang="pam" data-lang="kap" class="lang-hidden">Iti ing pinakamalaki at pinaka-consistent a benepisyo king kamatayan mibula king anumang modipikasyon ning diyalisis.</span></p>
       </div>
     </div>
     <div class="step">
       <div class="step-num">3</div>
       <div class="step-body">
-        <h4><span data-lang="en">The key is getting a high enough dose — ≥23 liters per session</span><span class="lang-hidden" data-lang="tl">Ang susi ay ang pagkuha ng sapat na mataas na dosis — ≥23 litro bawat session</span><span class="lang-hidden" data-lang="ceb">Ang yawi mao ang pagkuha og taas nga dosis — ≥23 litro matag session</span><span data-lang="kap" class="lang-hidden">Ing susi ya ing pagkuha ning sapat a mataas a dosis — ≥23 litro bawat session</span></h4>
-        <p><span data-lang="en">Your center needs the right equipment, good vascular access (preferably a fistula), and sometimes slightly longer sessions.</span><span class="lang-hidden" data-lang="tl">Ang inyong sentro ay nangangailangan ng tamang kagamitan, magandang vascular access.</span><span class="lang-hidden" data-lang="ceb">Ang imong sentro nagkinahanglan sa husto nga kagamitan, maayong vascular access.</span><span data-lang="kap" class="lang-hidden">Ing inyong sentro ya kailangan ning tamang kagamitan, magandang vascular access.</span></p>
+        <h4><span lang="en" data-lang="en">The key is getting a high enough dose — ≥23 liters per session</span><span class="lang-hidden" lang="tl" data-lang="tl">Ang susi ay ang pagkuha ng sapat na mataas na dosis — ≥23 litro bawat session</span><span class="lang-hidden" lang="ceb" data-lang="ceb">Ang yawi mao ang pagkuha og taas nga dosis — ≥23 litro matag session</span><span lang="pam" data-lang="kap" class="lang-hidden">Ing susi ya ing pagkuha ning sapat a mataas a dosis — ≥23 litro bawat session</span></h4>
+        <p><span lang="en" data-lang="en">Your center needs the right equipment, good vascular access (preferably a fistula), and sometimes slightly longer sessions.</span><span class="lang-hidden" lang="tl" data-lang="tl">Ang inyong sentro ay nangangailangan ng tamang kagamitan, magandang vascular access.</span><span class="lang-hidden" lang="ceb" data-lang="ceb">Ang imong sentro nagkinahanglan sa husto nga kagamitan, maayong vascular access.</span><span lang="pam" data-lang="kap" class="lang-hidden">Ing inyong sentro ya kailangan ning tamang kagamitan, magandang vascular access.</span></p>
       </div>
     </div>
     <div class="step">
       <div class="step-num">4</div>
       <div class="step-body">
-        <h4><span data-lang="en">HDF was just approved in the USA in 2024</span><span class="lang-hidden" data-lang="tl">Ang HDF ay kamakailan lang naaprubahan sa USA noong 2024</span><span class="lang-hidden" data-lang="ceb">Ang HDF bag-o lang gi-approve sa USA niadtong 2024</span><span data-lang="kap" class="lang-hidden">Ing HDF kamakailan lang naaprubahan sa USA king 2024</span></h4>
-        <p><span data-lang="en">The FDA granted 510(k) clearance for online HDF machines in 2024. The US dialysis population (~800,000 patients) now has access for the first time. Phased clinical introduction is underway.</span><span class="lang-hidden" data-lang="tl">Ang FDA ay nagbigay ng 510(k) clearance para sa online HDF machines noong 2024.</span><span class="lang-hidden" data-lang="ceb">Ang FDA naghatag og 510(k) clearance para sa online HDF machines niadtong 2024.</span><span data-lang="kap" class="lang-hidden">Ing FDA ya nagbigay ning 510(k) clearance para king online HDF machines king 2024.</span></p>
+        <h4><span lang="en" data-lang="en">HDF was just approved in the USA in 2024</span><span class="lang-hidden" lang="tl" data-lang="tl">Ang HDF ay kamakailan lang naaprubahan sa USA noong 2024</span><span class="lang-hidden" lang="ceb" data-lang="ceb">Ang HDF bag-o lang gi-approve sa USA niadtong 2024</span><span lang="pam" data-lang="kap" class="lang-hidden">Ing HDF kamakailan lang naaprubahan sa USA king 2024</span></h4>
+        <p><span lang="en" data-lang="en">The FDA granted 510(k) clearance for online HDF machines in 2024. The US dialysis population (~800,000 patients) now has access for the first time. Phased clinical introduction is underway.</span><span class="lang-hidden" lang="tl" data-lang="tl">Ang FDA ay nagbigay ng 510(k) clearance para sa online HDF machines noong 2024.</span><span class="lang-hidden" lang="ceb" data-lang="ceb">Ang FDA naghatag og 510(k) clearance para sa online HDF machines niadtong 2024.</span><span lang="pam" data-lang="kap" class="lang-hidden">Ing FDA ya nagbigay ning 510(k) clearance para king online HDF machines king 2024.</span></p>
       </div>
     </div>
     <div class="step">
       <div class="step-num">5</div>
       <div class="step-body">
-        <h4><span data-lang="en">Ask your nephrologist: "Am I a candidate for HDF at this center?"</span><span class="lang-hidden" data-lang="tl">Tanungin ang inyong nephrologist: "Ako ba ay kandidato para sa HDF sa sentrong ito?"</span><span class="lang-hidden" data-lang="ceb">Pangutan-a ang imong nephrologist: "Ako ba kandidato para sa HDF sa sentrong kini?"</span><span data-lang="kap" class="lang-hidden">Itanong king ka nephrologist: "Ako ba kandidato para king HDF king sentro na ini?"</span></h4>
-        <p><span data-lang="en">This is the most important action you can take after reading this guide. The Lancet 2024 data shows no subgroup of dialysis patients is excluded from benefit — the question is whether your center has the capability to deliver ≥23 L/session consistently.</span><span class="lang-hidden" data-lang="tl">Ito ang pinakamahalagang aksyon na maaari mong gawin pagkatapos basahin ang gabay na ito.</span><span class="lang-hidden" data-lang="ceb">Kini ang pinaka-importante nga aksyon nga imong mahimo human mabasa kining giya.</span><span data-lang="kap" class="lang-hidden">Iti ing pinakamahalagang aksyon a maaari mong gawin pagkatapos basahin ing gabay na ini.</span></p>
+        <h4><span lang="en" data-lang="en">Ask your nephrologist: "Am I a candidate for HDF at this center?"</span><span class="lang-hidden" lang="tl" data-lang="tl">Tanungin ang inyong nephrologist: "Ako ba ay kandidato para sa HDF sa sentrong ito?"</span><span class="lang-hidden" lang="ceb" data-lang="ceb">Pangutan-a ang imong nephrologist: "Ako ba kandidato para sa HDF sa sentrong kini?"</span><span lang="pam" data-lang="kap" class="lang-hidden">Itanong king ka nephrologist: "Ako ba kandidato para king HDF king sentro na ini?"</span></h4>
+        <p><span lang="en" data-lang="en">This is the most important action you can take after reading this guide. The Lancet 2024 data shows no subgroup of dialysis patients is excluded from benefit — the question is whether your center has the capability to deliver ≥23 L/session consistently.</span><span class="lang-hidden" lang="tl" data-lang="tl">Ito ang pinakamahalagang aksyon na maaari mong gawin pagkatapos basahin ang gabay na ito.</span><span class="lang-hidden" lang="ceb" data-lang="ceb">Kini ang pinaka-importante nga aksyon nga imong mahimo human mabasa kining giya.</span><span lang="pam" data-lang="kap" class="lang-hidden">Iti ing pinakamahalagang aksyon a maaari mong gawin pagkatapos basahin ing gabay na ini.</span></p>
       </div>
     </div>
   </div>
   <div class="disclaimer">
-    <strong><span data-lang="en">Important</span><span class="lang-hidden" data-lang="tl">Mahalagang Paalala</span><span class="lang-hidden" data-lang="ceb">Importante nga Pahibalo</span><span data-lang="kap" class="lang-hidden">Mahalag na Paalala</span></strong>: <span data-lang="en">This guide is for educational purposes only. It does not replace individualized medical advice. Always consult your nephrologist before making any changes to your dialysis prescription or treatment plan. Clinical decisions must be based on your complete history, physical examination, and laboratory results.</span><span class="lang-hidden" data-lang="tl">Ang gabay na ito ay para sa layuning pang-edukasyon lamang. Hindi nito pinapalitan ang indibidwalisadong medikal na payo. Laging kumonsulta sa inyong nephrologist bago gumawa ng anumang pagbabago sa inyong diyalisis na reseta o plano sa paggamot.</span><span class="lang-hidden" data-lang="ceb">Kining giya alang sa layunin sa edukasyon lamang. Dili kini nagpuli sa indibidwal nga medikal nga tambag. Kanunay kumonsulta sa inyong nephrologist bago maghimo og bisan unsang pagbabago sa inyong dialysis prescription o plano sa pagtambal.</span><span data-lang="kap" class="lang-hidden">Ing gabay na ini ya para king layuning pang-edukasyon lamang. Ali niti pinapalitan ing indibidwalisadong medikal na payo. Pirming kumonsulta king ka nephrologist bago gumawa ning anumang pagbabago king ka diyalisis na reseta o plano king paggamut.</span>
+    <strong><span lang="en" data-lang="en">Important</span><span class="lang-hidden" lang="tl" data-lang="tl">Mahalagang Paalala</span><span class="lang-hidden" lang="ceb" data-lang="ceb">Importante nga Pahibalo</span><span lang="pam" data-lang="kap" class="lang-hidden">Mahalag na Paalala</span></strong>: <span lang="en" data-lang="en">This guide is for educational purposes only. It does not replace individualized medical advice. Always consult your nephrologist before making any changes to your dialysis prescription or treatment plan. Clinical decisions must be based on your complete history, physical examination, and laboratory results.</span><span class="lang-hidden" lang="tl" data-lang="tl">Ang gabay na ito ay para sa layuning pang-edukasyon lamang. Hindi nito pinapalitan ang indibidwalisadong medikal na payo. Laging kumonsulta sa inyong nephrologist bago gumawa ng anumang pagbabago sa inyong diyalisis na reseta o plano sa paggamot.</span><span class="lang-hidden" lang="ceb" data-lang="ceb">Kining giya alang sa layunin sa edukasyon lamang. Dili kini nagpuli sa indibidwal nga medikal nga tambag. Kanunay kumonsulta sa inyong nephrologist bago maghimo og bisan unsang pagbabago sa inyong dialysis prescription o plano sa pagtambal.</span><span lang="pam" data-lang="kap" class="lang-hidden">Ing gabay na ini ya para king layuning pang-edukasyon lamang. Ali niti pinapalitan ing indibidwalisadong medikal na payo. Pirming kumonsulta king ka nephrologist bago gumawa ning anumang pagbabago king ka diyalisis na reseta o plano king paggamut.</span>
   </div>
 </section>
 
@@ -2622,7 +2627,7 @@ try{(function(){var v=localStorage.getItem('wgmr-hdf-mode');if(v===null){var per
 @media(max-width:480px){.calc-cards-wrap{padding:0 20px;}}
 </style>
 <div class="calc-cards-wrap">
-  <div class="calc-cards-label"><span data-lang="en">Try the Calculator</span><span data-lang="tl" class="lang-hidden">Gamitin ang Calculator</span><span data-lang="ceb" class="lang-hidden">Gamita ang Calculator</span><span data-lang="kap" class="lang-hidden">Gamitin ing Calculator</span></div>
+  <div class="calc-cards-label"><span lang="en" data-lang="en">Try the Calculator</span><span lang="tl" data-lang="tl" class="lang-hidden">Gamitin ang Calculator</span><span lang="ceb" data-lang="ceb" class="lang-hidden">Gamita ang Calculator</span><span lang="pam" data-lang="kap" class="lang-hidden">Gamitin ing Calculator</span></div>
   <a href="calc-dialysis-kinetics.html" class="calc-card">
     <div class="calc-card-icon">Δ</div>
     <div class="calc-card-body">
@@ -2635,7 +2640,7 @@ try{(function(){var v=localStorage.getItem('wgmr-hdf-mode');if(v===null){var per
 <!-- CALC-CARDS-END -->
 
 <!-- ATLAS-LINKS-START -->
-<section class="atlas-see" aria-labelledby="atlas-see-h" data-pagefind-ignore><style id="atlas-see-css">.atlas-see{max-width:860px;margin:28px auto 8px;padding:18px 20px;border:1px solid #e2d6ea;border-radius:14px;background:linear-gradient(180deg,#faf6fc,#fff)}.atlas-see h2{font:800 1.15rem/1.3 Inter,system-ui,sans-serif;color:#3b1f4a;margin:0 0 4px}.atlas-see .as-lead{font:500 .92rem/1.55 Manrope,system-ui,sans-serif;color:#4b5567;margin:0 0 12px;text-align:left}.as-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:10px}.as-card{display:flex;flex-direction:column;border:1px solid #e2d6ea;border-radius:10px;overflow:hidden;background:#fff;text-decoration:none!important;color:#1e2a38!important;transition:transform .15s,box-shadow .15s}.as-card:hover,.as-card:focus-visible{transform:translateY(-2px);box-shadow:0 8px 20px rgba(59,31,74,.16);outline:none}.as-card img{width:100%;height:auto;aspect-ratio:16/9;object-fit:cover;object-position:top;display:block;background:#f1ecf5}.as-n{font:800 .66rem/1.2 Inter,system-ui,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:#7a4b93;padding:8px 10px 0}.as-t{font:700 .84rem/1.35 Inter,system-ui,sans-serif;padding:3px 10px 10px}.as-all{display:inline-block;margin-top:12px;font:700 .86rem Inter,system-ui,sans-serif;color:#3b1f4a!important}[data-theme~="dark"] .atlas-see{background:#1a1626;border-color:#3a2f4d}[data-theme~="dark"] .atlas-see h2{color:#e2c6f3}[data-theme~="dark"] .atlas-see .as-lead{color:#b9c2d3}[data-theme~="dark"] .as-card{background:#1a2535;border-color:#334155;color:#e6edf6!important}[data-theme~="dark"] .as-n{color:#d9b8ec}[data-theme~="dark"] .as-all{color:#e2c6f3!important}@media print{.atlas-see{display:none}}</style><h2 id="atlas-see-h"><span data-lang="en">See it in the Atlas</span><span data-lang="tl" class="lang-hidden">Tingnan sa Atlas</span><span data-lang="ceb" class="lang-hidden">Tan-awa sa Atlas</span><span data-lang="kap" class="lang-hidden">Lawen king Atlas</span></h2><p class="as-lead"><span data-lang="en">Illustrated plates on this topic from the Nephrology Visual Atlas, each with teaching points.</span><span data-lang="tl" class="lang-hidden">Mga ilustrasyon tungkol sa paksang ito mula sa Nephrology Visual Atlas, bawat isa may teaching points.</span><span data-lang="ceb" class="lang-hidden">Mga ilustrasyon bahin niini nga topiko gikan sa Nephrology Visual Atlas, matag usa adunay teaching points.</span><span data-lang="kap" class="lang-hidden">Deng ilustrasyon tungkol king topic a iti, ibat king Nephrology Visual Atlas, balang metung atin teaching points.</span></p><div class="as-grid"><a class="as-card" href="/guides/nephrology-atlas-illustrations#p27"><img src="/images/atlas-thumbs/hdf-pre-vs-post-filter-replacement-2d.cbead187.webp" alt="" width="480" height="270" loading="lazy" decoding="async"><span class="as-n">Plate P27 · Interventions</span><span class="as-t">Hemodiafiltration — Replacement Fluid Before or After the Filter</span></a><a class="as-card" href="/guides/nephrology-atlas-illustrations#lm11"><img src="/images/atlas-thumbs/landmark-hdf-trials-contrast-eshol-turkish-convince.07962509.webp" alt="" width="480" height="270" loading="lazy" decoding="async"><span class="as-n">Plate LM11 · Landmark Trials</span><span class="as-t">HDF Trials — CONTRAST, ESHOL, Turkish &amp; CONVINCE</span></a></div><a class="as-all" href="/atlas/"><span data-lang="en">Open the Atlas ›</span><span data-lang="tl" class="lang-hidden">Buksan ang Atlas ›</span><span data-lang="ceb" class="lang-hidden">Ablihi ang Atlas ›</span><span data-lang="kap" class="lang-hidden">Buksan me ing Atlas ›</span></a></section>
+<section class="atlas-see" aria-labelledby="atlas-see-h" data-pagefind-ignore><style id="atlas-see-css">.atlas-see{max-width:860px;margin:28px auto 8px;padding:18px 20px;border:1px solid #e2d6ea;border-radius:14px;background:linear-gradient(180deg,#faf6fc,#fff)}.atlas-see h2{font:800 1.15rem/1.3 Inter,system-ui,sans-serif;color:#3b1f4a;margin:0 0 4px}.atlas-see .as-lead{font:500 .92rem/1.55 Manrope,system-ui,sans-serif;color:#4b5567;margin:0 0 12px;text-align:left}.as-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:10px}.as-card{display:flex;flex-direction:column;border:1px solid #e2d6ea;border-radius:10px;overflow:hidden;background:#fff;text-decoration:none!important;color:#1e2a38!important;transition:transform .15s,box-shadow .15s}.as-card:hover,.as-card:focus-visible{transform:translateY(-2px);box-shadow:0 8px 20px rgba(59,31,74,.16);outline:none}.as-card img{width:100%;height:auto;aspect-ratio:16/9;object-fit:cover;object-position:top;display:block;background:#f1ecf5}.as-n{font:800 .66rem/1.2 Inter,system-ui,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:#7a4b93;padding:8px 10px 0}.as-t{font:700 .84rem/1.35 Inter,system-ui,sans-serif;padding:3px 10px 10px}.as-all{display:inline-block;margin-top:12px;font:700 .86rem Inter,system-ui,sans-serif;color:#3b1f4a!important}[data-theme~="dark"] .atlas-see{background:#1a1626;border-color:#3a2f4d}[data-theme~="dark"] .atlas-see h2{color:#e2c6f3}[data-theme~="dark"] .atlas-see .as-lead{color:#b9c2d3}[data-theme~="dark"] .as-card{background:#1a2535;border-color:#334155;color:#e6edf6!important}[data-theme~="dark"] .as-n{color:#d9b8ec}[data-theme~="dark"] .as-all{color:#e2c6f3!important}@media print{.atlas-see{display:none}}</style><h2 id="atlas-see-h"><span lang="en" data-lang="en">See it in the Atlas</span><span lang="tl" data-lang="tl" class="lang-hidden">Tingnan sa Atlas</span><span lang="ceb" data-lang="ceb" class="lang-hidden">Tan-awa sa Atlas</span><span lang="pam" data-lang="kap" class="lang-hidden">Lawen king Atlas</span></h2><p class="as-lead"><span lang="en" data-lang="en">Illustrated plates on this topic from the Nephrology Visual Atlas, each with teaching points.</span><span lang="tl" data-lang="tl" class="lang-hidden">Mga ilustrasyon tungkol sa paksang ito mula sa Nephrology Visual Atlas, bawat isa may teaching points.</span><span lang="ceb" data-lang="ceb" class="lang-hidden">Mga ilustrasyon bahin niini nga topiko gikan sa Nephrology Visual Atlas, matag usa adunay teaching points.</span><span lang="pam" data-lang="kap" class="lang-hidden">Deng ilustrasyon tungkol king topic a iti, ibat king Nephrology Visual Atlas, balang metung atin teaching points.</span></p><div class="as-grid"><a class="as-card" href="/guides/nephrology-atlas-illustrations#p27"><img src="/images/atlas-thumbs/hdf-pre-vs-post-filter-replacement-2d.cbead187.webp" alt="" width="480" height="270" loading="lazy" decoding="async"><span class="as-n">Plate P27 · Interventions</span><span class="as-t">Hemodiafiltration — Replacement Fluid Before or After the Filter</span></a><a class="as-card" href="/guides/nephrology-atlas-illustrations#lm11"><img src="/images/atlas-thumbs/landmark-hdf-trials-contrast-eshol-turkish-convince.07962509.webp" alt="" width="480" height="270" loading="lazy" decoding="async"><span class="as-n">Plate LM11 · Landmark Trials</span><span class="as-t">HDF Trials — CONTRAST, ESHOL, Turkish &amp; CONVINCE</span></a></div><a class="as-all" href="/atlas/"><span lang="en" data-lang="en">Open the Atlas ›</span><span lang="tl" data-lang="tl" class="lang-hidden">Buksan ang Atlas ›</span><span lang="ceb" data-lang="ceb" class="lang-hidden">Ablihi ang Atlas ›</span><span lang="pam" data-lang="kap" class="lang-hidden">Buksan me ing Atlas ›</span></a></section>
 <!-- ATLAS-LINKS-END -->
 </main>
 
@@ -2646,7 +2651,7 @@ try{(function(){var v=localStorage.getItem('wgmr-hdf-mode');if(v===null){var per
 <details class="glossary-acc" style="border:1px solid var(--border);border-radius:12px;background:var(--white);overflow:hidden;">
 <summary style="cursor:pointer;list-style:none;padding:15px 20px;font-family:Inter,system-ui,sans-serif;font-weight:600;font-size:15px;color:var(--text);display:flex;align-items:center;gap:10px;">
 <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex:none;color:var(--teal);"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
-<span data-lang="en">Glossary &amp; abbreviations</span><span class="lang-hidden" data-lang="tl">Glossary at Abbreviations</span><span class="lang-hidden" data-lang="ceb">Glossary ug Abbreviations</span><span class="lang-hidden" data-lang="kap">Glossary at Abbreviations</span>
+<span lang="en" data-lang="en">Glossary &amp; abbreviations</span><span class="lang-hidden" lang="tl" data-lang="tl">Glossary at Abbreviations</span><span class="lang-hidden" lang="ceb" data-lang="ceb">Glossary ug Abbreviations</span><span class="lang-hidden" lang="pam" data-lang="kap">Glossary at Abbreviations</span>
 </summary>
 <div style="padding:4px 26px 20px 26px;font-size:13.5px;line-height:1.7;color:var(--text-mid);">
 <h4 style="font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--text-muted);margin:12px 0 8px;">Abbreviations</h4>
@@ -2674,7 +2679,7 @@ try{(function(){var v=localStorage.getItem('wgmr-hdf-mode');if(v===null){var per
 <details class="ref-acc" style="border:1px solid var(--border);border-radius:12px;background:var(--white);overflow:hidden;">
 <summary style="cursor:pointer;list-style:none;padding:15px 20px;font-family:Inter,system-ui,sans-serif;font-weight:600;font-size:15px;color:var(--text);display:flex;align-items:center;gap:10px;">
 <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex:none;color:var(--teal);"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
-<span data-lang="en">References</span><span class="lang-hidden" data-lang="tl">Mga Sanggunian</span><span class="lang-hidden" data-lang="ceb">Mga Tinubdan</span><span class="lang-hidden" data-lang="kap">Reng Reperensya</span>
+<span lang="en" data-lang="en">References</span><span class="lang-hidden" lang="tl" data-lang="tl">Mga Sanggunian</span><span class="lang-hidden" lang="ceb" data-lang="ceb">Mga Tinubdan</span><span class="lang-hidden" lang="pam" data-lang="kap">Reng Reperensya</span>
 <span style="margin-left:auto;font-weight:500;font-size:12px;color:var(--text-muted);">10 sources</span>
 </summary>
 <ol style="margin:0;padding:4px 26px 18px 44px;font-size:13.5px;line-height:1.75;color:var(--text-mid);">
@@ -2698,12 +2703,12 @@ try{(function(){var v=localStorage.getItem('wgmr-hdf-mode');if(v===null){var per
 <div class="dr-avatar"><picture><source srcset="../images/avatar-128.webp" type="image/webp"><img decoding="async" src="../images/avatar-128.png" alt="Renal Care Matters" width="64" height="64" loading="lazy"></picture></div>
 <div class="dr-card-body">
 <h4><a href="https://renalcarematters.com" style="color:white;text-decoration:none;">Renal Care Matters</a></h4>
-<p><span data-lang="en">Specialist in Internal Medicine, Nephrology, and Clinical Nutrition. Practicing integrative and evidence-based nephrology across Quezon City, Pampanga, and Bulacan.</span><span data-lang="tl" class="lang-hidden">Espesyalista sa Panloob na Medisina, Nefrolohiya, at Klinikal na Nutrisyon. Nagpapraktis ng integratibo at ebidensya-batay na nefrolohiya sa Quezon City, Pampanga, at Bulacan.</span><span data-lang="ceb" class="lang-hidden">Espesyalista sa Internal nga Medisina, Nefrolohiya, ug Klinikal nga Nutrisyon. Nagpraktis og integratibo ug ebidensya-base nga nefrolohiya sa Quezon City, Pampanga, ug Bulacan.</span><span data-lang="kap" class="lang-hidden">Espesyalista king Panloob na Medisina, Nefrolohiya, at Klinikal na Nutrisyon. Nagpapraktis ning integratibo at ebidensya-base na nefrolohiya sa Quezon City, Pampanga, at Bulacan.</span></p>
+<p><span lang="en" data-lang="en">Specialist in Internal Medicine, Nephrology, and Clinical Nutrition. Practicing integrative and evidence-based nephrology across Quezon City, Pampanga, and Bulacan.</span><span lang="tl" data-lang="tl" class="lang-hidden">Espesyalista sa Panloob na Medisina, Nefrolohiya, at Klinikal na Nutrisyon. Nagpapraktis ng integratibo at ebidensya-batay na nefrolohiya sa Quezon City, Pampanga, at Bulacan.</span><span lang="ceb" data-lang="ceb" class="lang-hidden">Espesyalista sa Internal nga Medisina, Nefrolohiya, ug Klinikal nga Nutrisyon. Nagpraktis og integratibo ug ebidensya-base nga nefrolohiya sa Quezon City, Pampanga, ug Bulacan.</span><span lang="pam" data-lang="kap" class="lang-hidden">Espesyalista king Panloob na Medisina, Nefrolohiya, at Klinikal na Nutrisyon. Nagpapraktis ning integratibo at ebidensya-base na nefrolohiya sa Quezon City, Pampanga, at Bulacan.</span></p>
 <p class="dr-creds"> &middot; <a href="https://www.seriousmd.com/doc/williamrivero" target="_blank" rel="noopener" style="color:rgba(255,255,255,.7);">Book an Appointment &rarr;</a></p>
 </div>
 <div class="dr-qr">
 
-<p class="dr-qr-label"><span data-lang="en">Scan and save</span><span data-lang="tl" class="lang-hidden">I-scan at i-save</span><span data-lang="ceb" class="lang-hidden">I-scan ug i-save</span><span data-lang="kap" class="lang-hidden">I-scan at i-save</span></p>
+<p class="dr-qr-label"><span lang="en" data-lang="en">Scan and save</span><span lang="tl" data-lang="tl" class="lang-hidden">I-scan at i-save</span><span lang="ceb" data-lang="ceb" class="lang-hidden">I-scan ug i-save</span><span lang="pam" data-lang="kap" class="lang-hidden">I-scan at i-save</span></p>
 </div>
 </div>
 </div>
@@ -2711,10 +2716,10 @@ try{(function(){var v=localStorage.getItem('wgmr-hdf-mode');if(v===null){var per
 <!-- RELATED-GUIDES-START -->
 <div class="related-guides">
   <h2>
-    <span data-lang="en">Related Guides</span>
-    <span data-lang="tl" class="lang-hidden">Mga Kaugnay na Gabay</span>
-    <span data-lang="ceb" class="lang-hidden">Mga May Kalabtan nga Giya</span>
-    <span data-lang="kap" class="lang-hidden">Ding Kaugnay nga Gabay</span>
+    <span lang="en" data-lang="en">Related Guides</span>
+    <span lang="tl" data-lang="tl" class="lang-hidden">Mga Kaugnay na Gabay</span>
+    <span lang="ceb" data-lang="ceb" class="lang-hidden">Mga May Kalabtan nga Giya</span>
+    <span lang="pam" data-lang="kap" class="lang-hidden">Ding Kaugnay nga Gabay</span>
   </h2>
   <div class="related-cards">
 <a class="related-card has-thumb" href="kidney-brain-axis-cognitive-dysfunction-ckd.html"><div class="related-card-tag">Kidney–Brain Axis</div><div class="related-card-title">Thinking, Memory &amp; Kidney Disease</div><div class="related-card-desc">Why focus and memory change in CKD and dialysis, when confusion is urgent, and what new trials show.</div><img class="related-card-thumb" src="../images/kidney-brain-axis-cognitive-dysfunction-ckd-rg-thumb.webp" alt="" loading="lazy" decoding="async" width="220" height="160"></a>

@@ -56,9 +56,30 @@ if(t==='epaper'){d.setAttribute('data-shade','epaper');if(document.readyState===
 <meta property="article:modified_time" content="2026-06-23T04:42:42+08:00">
 <link rel="icon" href="../images/favicon.ico">
 <!-- FONTS-ASYNC --><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Manrope:wght@300;400;500;600;700;800&amp;family=Inter:wght@500;600;700;800&amp;family=Nunito+Sans:ital,wght@0,400;0,500;0,600;1,400&amp;display=swap" onload="this.onload=null;this.rel='stylesheet'"><noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@300;400;500;600;700;800&amp;family=Inter:wght@500;600;700;800&amp;family=Nunito+Sans:ital,wght@0,400;0,500;0,600;1,400&amp;display=swap"></noscript><!-- /FONTS-ASYNC -->
-<script type="application/ld+json">
-{"@context":"https://schema.org","@type":"MedicalWebPage","name":"Prostate Panel Interpreter & PSA Calculator","url":"https://renalcarematters.com/guides/prostate-panel-interpreter","author":{"@type": "Organization","name":"Renal Care Matters","url":"https://renalcarematters.com/"},"dateModified":"2026-06-23","datePublished":"2026-06-23","inLanguage":"en-PH","audience":{"@type":"MedicalAudience","audienceType":"patient"}}
-</script>
+<script type="application/ld+json">{
+  "@context": "https://schema.org",
+  "@type": "MedicalWebPage",
+  "name": "Prostate Panel Interpreter & PSA Calculator",
+  "url": "https://renalcarematters.com/guides/prostate-panel-interpreter",
+  "author": {
+    "@type": "Organization",
+    "name": "Renal Care Matters",
+    "url": "https://renalcarematters.com/"
+  },
+  "dateModified": "2026-06-23",
+  "datePublished": "2026-06-23",
+  "inLanguage": [
+    "en",
+    "tl",
+    "ceb",
+    "pam"
+  ],
+  "audience": {
+    "@type": "MedicalAudience",
+    "audienceType": "patient"
+  },
+  "description": "Interactive PSA calculator and guide: understand your prostate panel results, drug corrections, and follow-up recommendations. By Renal Care Matters, Nephrologist."
+}</script>
 <style>
   /* ═══════════════════════════════════════════════════════════════════════════
      MASTER GUIDE CSS — williamriveromd.com
@@ -1802,6 +1823,9 @@ html[data-theme="dark"] .mtable tr td{border-color:#2a3548;}
 /* Contrast fixes, Dec 13 2026: colors only, measured in Light, Dim, Dark and E-paper (WCAG AA). */
 html[data-theme~="dark"] .table-wrap td{color:#79a58c!important}
 </style>
+<meta name="twitter:title" content="Prostate Panel Interpreter &amp; PSA Calculator">
+<meta name="twitter:description" content="Interactive PSA calculator and guide: understand your prostate panel results, drug corrections, and follow-up recommendations. By Renal Care Matters, Nephrologist.">
+<script defer src="/assets/guide-language.js"></script>
 </head>
 <body>
 <script>/* pre-paint physician-mode restore — class applied before first paint, zero CLS.
@@ -1822,9 +1846,9 @@ try{(function(){var v=localStorage.getItem('wgmr-mode');if(v===null){var per=loc
 <div class="tabs-inner">
 <button class="aud-tab tab-pat active" id="tab-patient" onclick="setMode('patient')">
 <span class="tab-icon">&#x1F9D1;</span>
-<span data-lang="en">For Patients</span><span data-lang="tl" class="lang-hidden">Para sa Pasyente</span><span data-lang="ceb" class="lang-hidden">Para sa Pasyente</span><span data-lang="kap" class="lang-hidden">Para king Pasyente</span>
+<span lang="en" data-lang="en">For Patients</span><span lang="tl" data-lang="tl" class="lang-hidden">Para sa Pasyente</span><span lang="ceb" data-lang="ceb" class="lang-hidden">Para sa Pasyente</span><span lang="pam" data-lang="kap" class="lang-hidden">Para king Pasyente</span>
 </button>
-<button class="aud-tab tab-md" id="tab-md" onclick="setMode('physician')"><span data-lang="en">Clinicians</span><span data-lang="tl" class="lang-hidden">Mga Kliniko</span><span data-lang="ceb" class="lang-hidden">Mga Kliniko</span><span data-lang="kap" class="lang-hidden">Reng Kliniko</span></button>
+<button class="aud-tab tab-md" id="tab-md" onclick="setMode('physician')"><span lang="en" data-lang="en">Clinicians</span><span lang="tl" data-lang="tl" class="lang-hidden">Mga Kliniko</span><span lang="ceb" data-lang="ceb" class="lang-hidden">Mga Kliniko</span><span lang="pam" data-lang="kap" class="lang-hidden">Reng Kliniko</span></button>
 </div>
 </div>
 
@@ -1832,16 +1856,16 @@ try{(function(){var v=localStorage.getItem('wgmr-mode');if(v===null){var per=loc
   <div class="container">
     <div class="hero-tag">Internal Medicine · Urology · Patient Guide</div>
     <h1>
-      <span data-lang="en">Prostate Panel Interpreter &amp; <em>PSA Calculator</em></span>
-      <span data-lang="tl" class="lang-hidden">Interpreter ng Prostate Panel at <em>PSA Calculator</em></span>
-      <span data-lang="ceb" class="lang-hidden">Prostate Panel Interpreter ug <em>PSA Calculator</em></span>
-      <span data-lang="kap" class="lang-hidden">Prostate Panel Interpreter at <em>PSA Calculator</em></span>
+      <span lang="en" data-lang="en">Prostate Panel Interpreter &amp; <em>PSA Calculator</em></span>
+      <span lang="tl" data-lang="tl" class="lang-hidden">Interpreter ng Prostate Panel at <em>PSA Calculator</em></span>
+      <span lang="ceb" data-lang="ceb" class="lang-hidden">Prostate Panel Interpreter ug <em>PSA Calculator</em></span>
+      <span lang="pam" data-lang="kap" class="lang-hidden">Prostate Panel Interpreter at <em>PSA Calculator</em></span>
     </h1>
     <p class="hero-sub">
-      <span data-lang="en">Understand your PSA results, how medications affect them, and what your numbers mean for your health.</span>
-      <span data-lang="tl" class="lang-hidden">Unawain ang iyong mga resulta ng PSA, kung paano nakakaapekto ang mga gamot, at ang kahulugan ng iyong mga numero.</span>
-      <span data-lang="ceb" class="lang-hidden">Sabta ang imong mga resulta sa PSA, kung giunsa nakaapekto ang mga tambal, ug ang kahulogan sa imong mga numero.</span>
-      <span data-lang="kap" class="lang-hidden">Intindian ing inyung resulta ning PSA, ing epekto ning mga gamut, at ing kahulugan ning inyung mga numero.</span>
+      <span lang="en" data-lang="en">Understand your PSA results, how medications affect them, and what your numbers mean for your health.</span>
+      <span lang="tl" data-lang="tl" class="lang-hidden">Unawain ang iyong mga resulta ng PSA, kung paano nakakaapekto ang mga gamot, at ang kahulugan ng iyong mga numero.</span>
+      <span lang="ceb" data-lang="ceb" class="lang-hidden">Sabta ang imong mga resulta sa PSA, kung giunsa nakaapekto ang mga tambal, ug ang kahulogan sa imong mga numero.</span>
+      <span lang="pam" data-lang="kap" class="lang-hidden">Intindian ing inyung resulta ning PSA, ing epekto ning mga gamut, at ing kahulugan ning inyung mga numero.</span>
     </p>
         <div class="hero-abstract mode-physician" role="note" aria-label="Summary">
       <div class="ha-label">Summary</div>
@@ -1876,8 +1900,8 @@ try{(function(){var v=localStorage.getItem('wgmr-mode');if(v===null){var per=loc
 <p class="ca-bottom">Correct PSA for 5-ARIs, exclude false elevations, and decide on biopsy with free fraction, density, velocity and mpMRI rather than an isolated total PSA.</p>
 </template>
 <div class="hero-meta">
-<span class="hero-published"><strong><span data-lang="en">Published</span><span class="lang-hidden" data-lang="tl">Nailathala</span><span class="lang-hidden" data-lang="ceb">Gipatik</span><span class="lang-hidden" data-lang="kap">Pepalwal</span>:</strong> <time datetime="2026-06-23T04:42:42+08:00" style="display:inline-block;background:rgba(26,107,114,.18);border:1px solid rgba(26,107,114,.5);border-radius:10px;padding:1px 8px;font-size:12px;letter-spacing:.02em;color:rgba(255,255,255,.9);">Jun 23, 2026</time></span>
-<span class="hero-readtime"><strong><span data-lang="en">Read time</span><span class="lang-hidden" data-lang="tl">Oras ng pagbasa</span><span class="lang-hidden" data-lang="ceb">Oras sa pagbasa</span><span class="lang-hidden" data-lang="kap">Oras ning pamamasa</span>:</strong> <time datetime="PT7M" style="display:inline-block;background:rgba(184,150,46,.16);border:1px solid rgba(184,150,46,.5);border-radius:10px;padding:1px 8px;font-size:12px;letter-spacing:.02em;color:rgba(255,255,255,.9);">~7 min</time></span>
+<span class="hero-published"><strong><span lang="en" data-lang="en">Published</span><span class="lang-hidden" lang="tl" data-lang="tl">Nailathala</span><span class="lang-hidden" lang="ceb" data-lang="ceb">Gipatik</span><span class="lang-hidden" lang="pam" data-lang="kap">Pepalwal</span>:</strong> <time datetime="2026-06-23T04:42:42+08:00" style="display:inline-block;background:rgba(26,107,114,.18);border:1px solid rgba(26,107,114,.5);border-radius:10px;padding:1px 8px;font-size:12px;letter-spacing:.02em;color:rgba(255,255,255,.9);">Jun 23, 2026</time></span>
+<span class="hero-readtime"><strong><span lang="en" data-lang="en">Read time</span><span class="lang-hidden" lang="tl" data-lang="tl">Oras ng pagbasa</span><span class="lang-hidden" lang="ceb" data-lang="ceb">Oras sa pagbasa</span><span class="lang-hidden" lang="pam" data-lang="kap">Oras ning pamamasa</span>:</strong> <time datetime="PT7M" style="display:inline-block;background:rgba(184,150,46,.16);border:1px solid rgba(184,150,46,.5);border-radius:10px;padding:1px 8px;font-size:12px;letter-spacing:.02em;color:rgba(255,255,255,.9);">~7 min</time></span>
 </div>
   </div>
 </section>
@@ -1885,25 +1909,25 @@ try{(function(){var v=localStorage.getItem('wgmr-mode');if(v===null){var per=loc
 <nav class="nav-strip mode-patient" aria-label="Section navigation">
 <div class="nav-pills">
 <a href="#what" class="nav-pill">
-<span data-lang="en">What is PSA (prostate-specific antigen)?</span><span data-lang="tl" class="lang-hidden">Ano ang PSA?</span><span data-lang="ceb" class="lang-hidden">Unsa ang PSA?</span><span data-lang="kap" class="lang-hidden">Nanu ing PSA?</span>
+<span lang="en" data-lang="en">What is PSA (prostate-specific antigen)?</span><span lang="tl" data-lang="tl" class="lang-hidden">Ano ang PSA?</span><span lang="ceb" data-lang="ceb" class="lang-hidden">Unsa ang PSA?</span><span lang="pam" data-lang="kap" class="lang-hidden">Nanu ing PSA?</span>
 </a>
 <a href="#drug" class="nav-pill">
-<span data-lang="en">Medications</span><span data-lang="tl" class="lang-hidden">Mga Gamot</span><span data-lang="ceb" class="lang-hidden">Mga Tambal</span><span data-lang="kap" class="lang-hidden">Mga Gamut</span>
+<span lang="en" data-lang="en">Medications</span><span lang="tl" data-lang="tl" class="lang-hidden">Mga Gamot</span><span lang="ceb" data-lang="ceb" class="lang-hidden">Mga Tambal</span><span lang="pam" data-lang="kap" class="lang-hidden">Mga Gamut</span>
 </a>
 <a href="#confounders" class="nav-pill">
-<span data-lang="en">False Elevations</span><span data-lang="tl" class="lang-hidden">Maling Mataas</span><span data-lang="ceb" class="lang-hidden">Sayop nga Taas</span><span data-lang="kap" class="lang-hidden">Maling Taas</span>
+<span lang="en" data-lang="en">False Elevations</span><span lang="tl" data-lang="tl" class="lang-hidden">Maling Mataas</span><span lang="ceb" data-lang="ceb" class="lang-hidden">Sayop nga Taas</span><span lang="pam" data-lang="kap" class="lang-hidden">Maling Taas</span>
 </a>
 <a href="#calc" class="nav-pill">
-<span data-lang="en">Calculator</span><span data-lang="tl" class="lang-hidden">Kalkuladora</span><span data-lang="ceb" class="lang-hidden">Kalkuladora</span><span data-lang="kap" class="lang-hidden">Kalkuladora</span>
+<span lang="en" data-lang="en">Calculator</span><span lang="tl" data-lang="tl" class="lang-hidden">Kalkuladora</span><span lang="ceb" data-lang="ceb" class="lang-hidden">Kalkuladora</span><span lang="pam" data-lang="kap" class="lang-hidden">Kalkuladora</span>
 </a>
 <a href="#interpret" class="nav-pill">
-<span data-lang="en">Interpretation</span><span data-lang="tl" class="lang-hidden">Interpretasyon</span><span data-lang="ceb" class="lang-hidden">Interpretasyon</span><span data-lang="kap" class="lang-hidden">Interpretasyon</span>
+<span lang="en" data-lang="en">Interpretation</span><span lang="tl" data-lang="tl" class="lang-hidden">Interpretasyon</span><span lang="ceb" data-lang="ceb" class="lang-hidden">Interpretasyon</span><span lang="pam" data-lang="kap" class="lang-hidden">Interpretasyon</span>
 </a>
 <a href="#next" class="nav-pill">
-<span data-lang="en">Follow-up</span><span data-lang="tl" class="lang-hidden">Follow-up</span><span data-lang="ceb" class="lang-hidden">Follow-up</span><span data-lang="kap" class="lang-hidden">Follow-up</span>
+<span lang="en" data-lang="en">Follow-up</span><span lang="tl" data-lang="tl" class="lang-hidden">Follow-up</span><span lang="ceb" data-lang="ceb" class="lang-hidden">Follow-up</span><span lang="pam" data-lang="kap" class="lang-hidden">Follow-up</span>
 </a>
 <a href="#red-flags" class="nav-pill">
-<span data-lang="en">Red Flags</span><span data-lang="tl" class="lang-hidden">Mga Babala</span><span data-lang="ceb" class="lang-hidden">Mga Babala</span><span data-lang="kap" class="lang-hidden">Mga Babala</span>
+<span lang="en" data-lang="en">Red Flags</span><span lang="tl" data-lang="tl" class="lang-hidden">Mga Babala</span><span lang="ceb" data-lang="ceb" class="lang-hidden">Mga Babala</span><span lang="pam" data-lang="kap" class="lang-hidden">Mga Babala</span>
 </a>
 </div>
 </nav>
@@ -1913,21 +1937,21 @@ try{(function(){var v=localStorage.getItem('wgmr-mode');if(v===null){var per=loc
 <!-- S1: What is PSA? -->
 <section class="section" id="what">
 <div class="section-tag" style="--tag-color:#1a6b72">
-<span data-lang="en">The Basics</span><span data-lang="tl" class="lang-hidden">Mga Pangunahing Kaalaman</span><span data-lang="ceb" class="lang-hidden">Ang mga Batakan</span><span data-lang="kap" class="lang-hidden">Ing mga Pangunahing Kaalaman</span>
+<span lang="en" data-lang="en">The Basics</span><span lang="tl" data-lang="tl" class="lang-hidden">Mga Pangunahing Kaalaman</span><span lang="ceb" data-lang="ceb" class="lang-hidden">Ang mga Batakan</span><span lang="pam" data-lang="kap" class="lang-hidden">Ing mga Pangunahing Kaalaman</span>
 </div>
 <h2>
-<span data-lang="en">What is PSA?</span>
-<span data-lang="tl" class="lang-hidden">Ano ang PSA?</span>
-<span data-lang="ceb" class="lang-hidden">Unsa ang PSA?</span>
-<span data-lang="kap" class="lang-hidden">Nanu ing PSA?</span>
+<span lang="en" data-lang="en">What is PSA?</span>
+<span lang="tl" data-lang="tl" class="lang-hidden">Ano ang PSA?</span>
+<span lang="ceb" data-lang="ceb" class="lang-hidden">Unsa ang PSA?</span>
+<span lang="pam" data-lang="kap" class="lang-hidden">Nanu ing PSA?</span>
 </h2>
 
 <div class="mode-patient">
-<div data-lang="en">
+<div lang="en" data-lang="en">
 <p class="prose">PSA (Prostate-Specific Antigen) is a protein made only by prostate cells. A small amount normally leaks into the blood. The PSA test measures this amount in nanograms per milliliter (ng/mL). Higher levels can mean the prostate is enlarged, inflamed, or — less commonly — contains cancer.</p>
 <p class="prose">PSA is a <strong>screening tool, not a diagnosis</strong>. A high PSA does not automatically mean cancer; most elevated PSA results are due to benign causes like BPH (enlarged prostate) or prostatitis.</p>
 <div class="info-card" style="margin-top:16px">
-<div class="info-card-title"><span data-lang="en">Age-Adjusted PSA Reference Ranges</span><span class="lang-hidden" data-lang="tl">Mga Sanggunian na Saklaw ng PSA Ayon sa Edad</span><span class="lang-hidden" data-lang="ceb">Mga Reference Range sa PSA Base sa Edad</span><span class="lang-hidden" data-lang="kap">Deng Reference Range ning PSA Base king Edad</span></div>
+<div class="info-card-title"><span lang="en" data-lang="en">Age-Adjusted PSA Reference Ranges</span><span class="lang-hidden" lang="tl" data-lang="tl">Mga Sanggunian na Saklaw ng PSA Ayon sa Edad</span><span class="lang-hidden" lang="ceb" data-lang="ceb">Mga Reference Range sa PSA Base sa Edad</span><span class="lang-hidden" lang="pam" data-lang="kap">Deng Reference Range ning PSA Base king Edad</span></div>
 <div class="table-wrap"><table>
 <thead><tr><th>Age Range</th><th>Normal PSA (ng/mL)</th><th>What it means</th></tr></thead>
 <tbody>
@@ -1940,22 +1964,22 @@ try{(function(){var v=localStorage.getItem('wgmr-mode');if(v===null){var per=loc
 <p class="prose" style="font-size:13px;color:var(--text-muted);margin-top:8px;">These are population-based reference ranges. Your doctor will interpret your result in the context of your full clinical picture.</p>
 </div>
 </div>
-<div data-lang="tl" class="lang-hidden">
+<div lang="tl" data-lang="tl" class="lang-hidden">
 <p class="prose">Ang PSA (Prostate-Specific Antigen) ay isang protina na ginagawa lamang ng mga selula ng prostate. Ang maliit na halaga ay normal na pumapasok sa dugo. Sinusukat ng PSA test ang halagang ito sa nanograms bawat mililitro (ng/mL). Ang mas mataas na antas ay maaaring mangahulugang ang prostate ay lumaki, namaga, o — mas bihirang — may kanser.</p>
 <p class="prose">Ang PSA ay isang <strong>kasangkapan sa pagsusuri, hindi isang diagnosis</strong>. Ang mataas na PSA ay hindi awtomatikong nangangahulugang may kanser; karamihan sa mga mataas na resulta ng PSA ay dahil sa mga benign na sanhi tulad ng BPH o prostatitis.</p>
 </div>
-<div data-lang="ceb" class="lang-hidden">
+<div lang="ceb" data-lang="ceb" class="lang-hidden">
 <p class="prose">Ang PSA (Prostate-Specific Antigen) usa ka protina nga gihimo lamang sa mga selula sa prostate. Ang gamay nga kantidad normal nga motulo sa dugo. Ang PSA test nagsukod niini nga kantidad sa nanograms matag mililitro (ng/mL). Ang mas taas nga lebel mahimong nagpasabot nga ang prostate nagdako, nag-inflame, o — dili sagad — adunay kanser.</p>
 <p class="prose">Ang PSA usa ka <strong>himan sa screening, dili usa ka diagnosis</strong>. Ang taas nga PSA dili awtomatiko nagpasabot og kanser; kadaghanan sa mga taas nga resulta sa PSA tungod sa benign nga mga hinungdan sama sa BPH o prostatitis.</p>
 </div>
-<div data-lang="kap" class="lang-hidden">
+<div lang="pam" data-lang="kap" class="lang-hidden">
 <p class="prose">Ing PSA (Prostate-Specific Antigen) metung yang protina a ginagawa na king prostate cells. Isang maliit a kantidad normalmente pumapasok king daga. Sinusukat ning PSA test ining kantidad king nanograms bawat mililitro (ng/mL). Ing mas mataas na antas maaaring mangahulugang lumakie ing prostate, namaga, o — mas bihira — may kanser.</p>
 <p class="prose">Ing PSA <strong>kasangkapan ya king screening, ali diagnosis</strong>. Ing mataas na PSA ali awtomatikong mangahulugan ng kanser; karamianan king mataas na resulta ning PSA dahil king benign na mga sanhi kaya BPH o prostatitis.</p>
 </div>
 </div>
 
 <div class="mode-physician" style="display:none">
-<div data-lang="en">
+<div lang="en" data-lang="en">
 <p class="prose"><strong>PSA kinetics and clinical context:</strong> Total PSA represents combined free and complexed (PSA-ACT) fractions. In prostate cancer, reduced glandular architecture leads to greater PSA leakage and lower % free PSA (&lt;10–15% high-risk). Benign prostatic hyperplasia produces proportionally more free PSA (&gt;25% lower risk). PSA density (&gt;0.15 ng/mL/mL) and PSA velocity (&gt;0.75 ng/mL/yr) are independent predictors of significant prostate cancer on biopsy.</p>
 <p class="prose"><strong>EAU/AUA guidance:</strong> PSA &lt;1.0 at age 40 → resample at 8 years; PSA 1.0–2.0 at age 40 → resample at 2 years; PSA &gt;2.0 at any age → annual monitoring. Biopsy threshold typically &gt;4.0 ng/mL effective PSA, or lower if density, velocity, or free PSA fraction are unfavorable.</p>
 </div>
@@ -1965,17 +1989,17 @@ try{(function(){var v=localStorage.getItem('wgmr-mode');if(v===null){var per=loc
 <!-- S2: Drug Effects -->
 <section class="section" id="drug">
 <div class="section-tag" style="--tag-color:#b45309">
-<span data-lang="en">Medications &amp; PSA</span><span data-lang="tl" class="lang-hidden">Mga Gamot at PSA</span><span data-lang="ceb" class="lang-hidden">Mga Tambal ug PSA</span><span data-lang="kap" class="lang-hidden">Mga Gamut at PSA</span>
+<span lang="en" data-lang="en">Medications &amp; PSA</span><span lang="tl" data-lang="tl" class="lang-hidden">Mga Gamot at PSA</span><span lang="ceb" data-lang="ceb" class="lang-hidden">Mga Tambal ug PSA</span><span lang="pam" data-lang="kap" class="lang-hidden">Mga Gamut at PSA</span>
 </div>
 <h2>
-<span data-lang="en">How Medications Change Your PSA</span>
-<span data-lang="tl" class="lang-hidden">Paano Binabago ng mga Gamot ang Iyong PSA</span>
-<span data-lang="ceb" class="lang-hidden">Giunsa Giusab sa mga Tambal ang Imong PSA</span>
-<span data-lang="kap" class="lang-hidden">Panung Binabago ning mga Gamut ing Inyung PSA</span>
+<span lang="en" data-lang="en">How Medications Change Your PSA</span>
+<span lang="tl" data-lang="tl" class="lang-hidden">Paano Binabago ng mga Gamot ang Iyong PSA</span>
+<span lang="ceb" data-lang="ceb" class="lang-hidden">Giunsa Giusab sa mga Tambal ang Imong PSA</span>
+<span lang="pam" data-lang="kap" class="lang-hidden">Panung Binabago ning mga Gamut ing Inyung PSA</span>
 </h2>
 
 <div class="mode-patient">
-<div data-lang="en">
+<div lang="en" data-lang="en">
 <p class="prose">Some medications significantly lower PSA levels, which can mask an underlying problem if your doctor does not know about them. The most important class is <strong>5-alpha reductase inhibitors (5-ARIs)</strong>, used to shrink an enlarged prostate.</p>
 <div class="info-card">
 <div class="info-card-title">Drug Effects on PSA</div>
@@ -1993,19 +2017,19 @@ try{(function(){var v=localStorage.getItem('wgmr-mode');if(v===null){var per=loc
 <strong>Important:</strong> The 5-ARI correction only applies after you have been taking the medication for at least 6 months. In the first 6 months, PSA does not drop predictably.
 </div>
 </div>
-<div data-lang="tl" class="lang-hidden">
+<div lang="tl" data-lang="tl" class="lang-hidden">
 <p class="prose">Ang ilang mga gamot ay nagpapababa ng antas ng PSA, na maaaring magtago ng isang problema kung ang iyong doktor ay hindi alam ang tungkol sa mga ito. Ang pinakamahalaga ay <strong>5-alpha reductase inhibitors (5-ARIs)</strong>, na ginagamit upang palamitin ang isang pinalaking prostate.</p>
 </div>
-<div data-lang="ceb" class="lang-hidden">
+<div lang="ceb" data-lang="ceb" class="lang-hidden">
 <p class="prose">Ang uban nga mga tambal makadapat og kamahinungdanon sa pagpaubos sa mga lebel sa PSA, nga mahimong magtagong usa ka problema kung ang imong doktor wala mahibalo bahin kanila. Ang pinaka-importante mao ang <strong>5-alpha reductase inhibitors (5-ARIs)</strong>, gigamit aron mapagamay ang usa ka nagdako nga prostate.</p>
 </div>
-<div data-lang="kap" class="lang-hidden">
+<div lang="pam" data-lang="kap" class="lang-hidden">
 <p class="prose">Ing ilang mga gamut kamahinulagang nagpapababa ning antas ning PSA, at maaaring magtaguan ning problema nung ali alam ning inyung doktor. Ing pinakamahalaga ay <strong>5-alpha reductase inhibitors (5-ARIs)</strong>, ginagamit anting paliitin ing lumakie na prostate.</p>
 </div>
 </div>
 
 <div class="mode-physician" style="display:none">
-<div data-lang="en">
+<div lang="en" data-lang="en">
 <p class="prose"><strong>5-ARI pharmacology:</strong> Finasteride (type II 5-AR inhibitor) reduces DHT by ~70%, causing ~50% PSA suppression at steady state (6 months). Dutasteride (dual type I+II) reduces DHT by ~90%, causing ~60% suppression. The AUA recommends multiplying the observed PSA by 2 (finasteride) or 2.5 (dutasteride) to estimate the "true" PSA for risk stratification. Free PSA % is preserved on 5-ARIs; any rise in PSA while on 5-ARI should be investigated regardless of absolute level.</p>
 <p class="prose"><strong>Alpha-1 blockers and PDE5i:</strong> No clinically meaningful PSA effect. Statins may lower PSA slightly in some studies but no accepted correction factor exists.</p>
 </div>
@@ -2015,17 +2039,17 @@ try{(function(){var v=localStorage.getItem('wgmr-mode');if(v===null){var per=loc
 <!-- S3: Confounders -->
 <section class="section" id="confounders">
 <div class="section-tag" style="--tag-color:#1a6b72">
-<span data-lang="en">False Elevations</span><span data-lang="tl" class="lang-hidden">Maling Pagtaas</span><span data-lang="ceb" class="lang-hidden">Sayop nga Pagtaas</span><span data-lang="kap" class="lang-hidden">Maling Pagtaas</span>
+<span lang="en" data-lang="en">False Elevations</span><span lang="tl" data-lang="tl" class="lang-hidden">Maling Pagtaas</span><span lang="ceb" data-lang="ceb" class="lang-hidden">Sayop nga Pagtaas</span><span lang="pam" data-lang="kap" class="lang-hidden">Maling Pagtaas</span>
 </div>
 <h2>
-<span data-lang="en">What Can Falsely Raise PSA?</span>
-<span data-lang="tl" class="lang-hidden">Ano ang Maaaring Pumapalsipika ng Pagtaas ng PSA?</span>
-<span data-lang="ceb" class="lang-hidden">Unsa ang Mahimong Sayop nga Magtaas sa PSA?</span>
-<span data-lang="kap" class="lang-hidden">Nanu ing Maaaring Pumalpalsipika ning Pagtaas ning PSA?</span>
+<span lang="en" data-lang="en">What Can Falsely Raise PSA?</span>
+<span lang="tl" data-lang="tl" class="lang-hidden">Ano ang Maaaring Pumapalsipika ng Pagtaas ng PSA?</span>
+<span lang="ceb" data-lang="ceb" class="lang-hidden">Unsa ang Mahimong Sayop nga Magtaas sa PSA?</span>
+<span lang="pam" data-lang="kap" class="lang-hidden">Nanu ing Maaaring Pumalpalsipika ning Pagtaas ning PSA?</span>
 </h2>
 
 <div class="mode-patient">
-<div data-lang="en">
+<div lang="en" data-lang="en">
 <p class="prose">Several common activities and conditions temporarily raise PSA without indicating cancer. It is important to wait before testing or to inform your doctor if any of these apply.</p>
 <div class="info-card">
 <div class="info-card-title">Common PSA Confounders</div>
@@ -2043,19 +2067,19 @@ try{(function(){var v=localStorage.getItem('wgmr-mode');if(v===null){var per=loc
 </table></div>
 </div>
 </div>
-<div data-lang="tl" class="lang-hidden">
+<div lang="tl" data-lang="tl" class="lang-hidden">
 <p class="prose">Ilang karaniwang aktibidad at kondisyon ang pansamantalang nagpapataas ng PSA nang walang indikasyon ng kanser. Mahalaga na maghintay bago mag-test o ipaalam sa iyong doktor kung alinman sa mga ito ay naaangkop.</p>
 </div>
-<div data-lang="ceb" class="lang-hidden">
+<div lang="ceb" data-lang="ceb" class="lang-hidden">
 <p class="prose">Pipila ka komon nga mga aktibidad ug kondisyon temporaryo nga nagpataas sa PSA nga walay pagpakita og kanser. Importante ang paghulat sa wala pa mag-test o pahibaloa ang imong doktor kung adunay mahitabong bisan unsa niini.</p>
 </div>
-<div data-lang="kap" class="lang-hidden">
+<div lang="pam" data-lang="kap" class="lang-hidden">
 <p class="prose">Ilang kautusan na aktibidad at kondisyon pansamantala a nagpapataas ning PSA kalupan indication ning kanser. Mahalaga a maghintay bago mag-test o ipaalam sa inyung doktor nung alin man niini ay naaangkop.</p>
 </div>
 </div>
 
 <div class="mode-physician" style="display:none">
-<div data-lang="en">
+<div lang="en" data-lang="en">
 <p class="prose"><strong>Pre-analytic variables:</strong> DRE transiently raises PSA (mainly complexed fraction) — historically avoid DRE before PSA draw; modern literature suggests the effect is small but recommendation to draw PSA first persists. Prostate biopsy causes PSA to peak at 24h and may remain elevated for up to 6 weeks. UTI/prostatitis elevates PSA through disruption of the basement membrane and para-epithelial tissue; always document active infections, re-test after treatment.</p>
 <p class="prose"><strong>Ejaculation</strong> raises PSA transiently due to secretion into the bloodstream; the 48-hour abstinence recommendation is conservative but reasonable for borderline values.</p>
 </div>
@@ -2065,19 +2089,19 @@ try{(function(){var v=localStorage.getItem('wgmr-mode');if(v===null){var per=loc
 <!-- S4: Calculator -->
 <section class="section" id="calc">
 <div class="section-tag" style="--tag-color:#166534">
-<span data-lang="en">Your Numbers</span><span data-lang="tl" class="lang-hidden">Iyong mga Numero</span><span data-lang="ceb" class="lang-hidden">Imong mga Numero</span><span data-lang="kap" class="lang-hidden">Inyung mga Numero</span>
+<span lang="en" data-lang="en">Your Numbers</span><span lang="tl" data-lang="tl" class="lang-hidden">Iyong mga Numero</span><span lang="ceb" data-lang="ceb" class="lang-hidden">Imong mga Numero</span><span lang="pam" data-lang="kap" class="lang-hidden">Inyung mga Numero</span>
 </div>
 <h2>
-<span data-lang="en">PSA Interpreter Calculator</span>
-<span data-lang="tl" class="lang-hidden">PSA Interpreter Calculator</span>
-<span data-lang="ceb" class="lang-hidden">PSA Interpreter Calculator</span>
-<span data-lang="kap" class="lang-hidden">PSA Interpreter Calculator</span>
+<span lang="en" data-lang="en">PSA Interpreter Calculator</span>
+<span lang="tl" data-lang="tl" class="lang-hidden">PSA Interpreter Calculator</span>
+<span lang="ceb" data-lang="ceb" class="lang-hidden">PSA Interpreter Calculator</span>
+<span lang="pam" data-lang="kap" class="lang-hidden">PSA Interpreter Calculator</span>
 </h2>
 <p class="prose mode-patient">
-<span data-lang="en">Enter your lab values below. The calculator applies drug corrections, computes free PSA percentage and density, estimates PSA velocity, and gives a risk interpretation.</span>
-<span data-lang="tl" class="lang-hidden">Ilagay ang iyong mga halaga ng lab sa ibaba. Inilalapat ng calculator ang mga koreksyon ng gamot, kinakalkula ang porsyento ng libreng PSA at density, tinatantya ang bilis ng PSA, at nagbibigay ng interpretasyon ng panganib.</span>
-<span data-lang="ceb" class="lang-hidden">Isulod ang imong mga kantidad sa lab sa ubos. Ang kalkuladora naghatag og mga koreksyon sa droga, nagkalkula sa porsyento sa libre nga PSA ug densidad, nagtantya sa bilis sa PSA, ug naghatag og interpretasyon sa risgo.</span>
-<span data-lang="kap" class="lang-hidden">Ilagay ing inyung mga halaga ning lab sa baba. Ini a calculator naglalagay ning mga koreksyon ning gamut, nagkakalkula ning porsyento ning libreng PSA at densidad, nagtatantya ning bilis ning PSA, at nagbibigay ning interpretasyon ning panganib.</span>
+<span lang="en" data-lang="en">Enter your lab values below. The calculator applies drug corrections, computes free PSA percentage and density, estimates PSA velocity, and gives a risk interpretation.</span>
+<span lang="tl" data-lang="tl" class="lang-hidden">Ilagay ang iyong mga halaga ng lab sa ibaba. Inilalapat ng calculator ang mga koreksyon ng gamot, kinakalkula ang porsyento ng libreng PSA at density, tinatantya ang bilis ng PSA, at nagbibigay ng interpretasyon ng panganib.</span>
+<span lang="ceb" data-lang="ceb" class="lang-hidden">Isulod ang imong mga kantidad sa lab sa ubos. Ang kalkuladora naghatag og mga koreksyon sa droga, nagkalkula sa porsyento sa libre nga PSA ug densidad, nagtantya sa bilis sa PSA, ug naghatag og interpretasyon sa risgo.</span>
+<span lang="pam" data-lang="kap" class="lang-hidden">Ilagay ing inyung mga halaga ning lab sa baba. Ini a calculator naglalagay ning mga koreksyon ning gamut, nagkakalkula ning porsyento ning libreng PSA at densidad, nagtatantya ning bilis ning PSA, at nagbibigay ning interpretasyon ning panganib.</span>
 </p>
 
 <div class="calc-card">
@@ -2097,11 +2121,11 @@ try{(function(){var v=localStorage.getItem('wgmr-mode');if(v===null){var per=loc
 <!-- Demographics -->
 <div class="calc-group">
 <div class="calc-group-title">
-<span data-lang="en">Demographics</span><span data-lang="tl" class="lang-hidden">Demograpiko</span><span data-lang="ceb" class="lang-hidden">Demograpiko</span><span data-lang="kap" class="lang-hidden">Demograpiko</span>
+<span lang="en" data-lang="en">Demographics</span><span lang="tl" data-lang="tl" class="lang-hidden">Demograpiko</span><span lang="ceb" data-lang="ceb" class="lang-hidden">Demograpiko</span><span lang="pam" data-lang="kap" class="lang-hidden">Demograpiko</span>
 </div>
 <div class="calc-field">
 <label class="calc-label" for="ci-age">
-<span data-lang="en">Age (years)</span><span data-lang="tl" class="lang-hidden">Edad (taon)</span><span data-lang="ceb" class="lang-hidden">Edad (tuig)</span><span data-lang="kap" class="lang-hidden">Edad (taun)</span>
+<span lang="en" data-lang="en">Age (years)</span><span lang="tl" data-lang="tl" class="lang-hidden">Edad (taon)</span><span lang="ceb" data-lang="ceb" class="lang-hidden">Edad (tuig)</span><span lang="pam" data-lang="kap" class="lang-hidden">Edad (taun)</span>
 </label>
 <input class="calc-input" type="number" id="ci-age" min="1" max="120" placeholder="e.g. 62">
 </div>
@@ -2110,32 +2134,32 @@ try{(function(){var v=localStorage.getItem('wgmr-mode');if(v===null){var per=loc
 <!-- PSA Values -->
 <div class="calc-group">
 <div class="calc-group-title">
-<span data-lang="en">PSA Values</span><span data-lang="tl" class="lang-hidden">Mga Halaga ng PSA</span><span data-lang="ceb" class="lang-hidden">Mga Kantidad sa PSA</span><span data-lang="kap" class="lang-hidden">Mga Halaga ning PSA</span>
+<span lang="en" data-lang="en">PSA Values</span><span lang="tl" data-lang="tl" class="lang-hidden">Mga Halaga ng PSA</span><span lang="ceb" data-lang="ceb" class="lang-hidden">Mga Kantidad sa PSA</span><span lang="pam" data-lang="kap" class="lang-hidden">Mga Halaga ning PSA</span>
 </div>
 <div class="calc-field">
 <label class="calc-label" for="ci-tpsa">
-<span data-lang="en">Total PSA (ng/mL) <span style="color:var(--red)">*required</span></span>
-<span data-lang="tl" class="lang-hidden">Kabuuang PSA (ng/mL) <span style="color:var(--red)">*kinakailangan</span></span>
-<span data-lang="ceb" class="lang-hidden">Total PSA (ng/mL) <span style="color:var(--red)">*gikinahanglan</span></span>
-<span data-lang="kap" class="lang-hidden">Total PSA (ng/mL) <span style="color:var(--red)">*kailangan</span></span>
+<span lang="en" data-lang="en">Total PSA (ng/mL) <span style="color:var(--red)">*required</span></span>
+<span lang="tl" data-lang="tl" class="lang-hidden">Kabuuang PSA (ng/mL) <span style="color:var(--red)">*kinakailangan</span></span>
+<span lang="ceb" data-lang="ceb" class="lang-hidden">Total PSA (ng/mL) <span style="color:var(--red)">*gikinahanglan</span></span>
+<span lang="pam" data-lang="kap" class="lang-hidden">Total PSA (ng/mL) <span style="color:var(--red)">*kailangan</span></span>
 </label>
 <input class="calc-input" type="number" id="ci-tpsa" min="0" step="0.01" placeholder="e.g. 4.2">
 </div>
 <div class="calc-field">
 <label class="calc-label" for="ci-fpsa">
-<span data-lang="en">Free PSA (ng/mL) <span style="color:var(--text-muted)">optional</span></span>
-<span data-lang="tl" class="lang-hidden">Libreng PSA (ng/mL) <span style="color:var(--text-muted)">opsyonal</span></span>
-<span data-lang="ceb" class="lang-hidden">Libre nga PSA (ng/mL) <span style="color:var(--text-muted)">opsyonal</span></span>
-<span data-lang="kap" class="lang-hidden">Libreng PSA (ng/mL) <span style="color:var(--text-muted)">opsyonal</span></span>
+<span lang="en" data-lang="en">Free PSA (ng/mL) <span style="color:var(--text-muted)">optional</span></span>
+<span lang="tl" data-lang="tl" class="lang-hidden">Libreng PSA (ng/mL) <span style="color:var(--text-muted)">opsyonal</span></span>
+<span lang="ceb" data-lang="ceb" class="lang-hidden">Libre nga PSA (ng/mL) <span style="color:var(--text-muted)">opsyonal</span></span>
+<span lang="pam" data-lang="kap" class="lang-hidden">Libreng PSA (ng/mL) <span style="color:var(--text-muted)">opsyonal</span></span>
 </label>
 <input class="calc-input" type="number" id="ci-fpsa" min="0" step="0.01" placeholder="e.g. 0.8">
 </div>
 <div class="calc-field">
 <label class="calc-label" for="ci-vol">
-<span data-lang="en">Prostate Volume (mL) <span style="color:var(--text-muted)">optional — from TRUS or bladder scan</span></span>
-<span data-lang="tl" class="lang-hidden">Dami ng Prostate (mL) <span style="color:var(--text-muted)">opsyonal</span></span>
-<span data-lang="ceb" class="lang-hidden">Gidak-on sa Prostate (mL) <span style="color:var(--text-muted)">opsyonal</span></span>
-<span data-lang="kap" class="lang-hidden">Dami ning Prostate (mL) <span style="color:var(--text-muted)">opsyonal</span></span>
+<span lang="en" data-lang="en">Prostate Volume (mL) <span style="color:var(--text-muted)">optional — from TRUS or bladder scan</span></span>
+<span lang="tl" data-lang="tl" class="lang-hidden">Dami ng Prostate (mL) <span style="color:var(--text-muted)">opsyonal</span></span>
+<span lang="ceb" data-lang="ceb" class="lang-hidden">Gidak-on sa Prostate (mL) <span style="color:var(--text-muted)">opsyonal</span></span>
+<span lang="pam" data-lang="kap" class="lang-hidden">Dami ning Prostate (mL) <span style="color:var(--text-muted)">opsyonal</span></span>
 </label>
 <input class="calc-input" type="number" id="ci-vol" min="0" step="1" placeholder="e.g. 35">
 </div>
@@ -2144,32 +2168,32 @@ try{(function(){var v=localStorage.getItem('wgmr-mode');if(v===null){var per=loc
 <!-- Prior PSA / Velocity -->
 <div class="calc-group">
 <div class="calc-group-title">
-<span data-lang="en">Prior PSA (for Velocity)</span><span data-lang="tl" class="lang-hidden">Nakaraang PSA (para sa Bilis)</span><span data-lang="ceb" class="lang-hidden">Nauna nga PSA (alang sa Bilis)</span><span data-lang="kap" class="lang-hidden">Nakaraang PSA (para king Bilis)</span>
+<span lang="en" data-lang="en">Prior PSA (for Velocity)</span><span lang="tl" data-lang="tl" class="lang-hidden">Nakaraang PSA (para sa Bilis)</span><span lang="ceb" data-lang="ceb" class="lang-hidden">Nauna nga PSA (alang sa Bilis)</span><span lang="pam" data-lang="kap" class="lang-hidden">Nakaraang PSA (para king Bilis)</span>
 </div>
 <div class="calc-field">
 <label class="calc-label" for="ci-prior">
-<span data-lang="en">Prior PSA value (ng/mL) <span style="color:var(--text-muted)">optional</span></span>
-<span data-lang="tl" class="lang-hidden">Nakaraang halaga ng PSA (ng/mL) <span style="color:var(--text-muted)">opsyonal</span></span>
-<span data-lang="ceb" class="lang-hidden">Nauna nga kantidad sa PSA (ng/mL) <span style="color:var(--text-muted)">opsyonal</span></span>
-<span data-lang="kap" class="lang-hidden">Nakaraang halaga ning PSA (ng/mL) <span style="color:var(--text-muted)">opsyonal</span></span>
+<span lang="en" data-lang="en">Prior PSA value (ng/mL) <span style="color:var(--text-muted)">optional</span></span>
+<span lang="tl" data-lang="tl" class="lang-hidden">Nakaraang halaga ng PSA (ng/mL) <span style="color:var(--text-muted)">opsyonal</span></span>
+<span lang="ceb" data-lang="ceb" class="lang-hidden">Nauna nga kantidad sa PSA (ng/mL) <span style="color:var(--text-muted)">opsyonal</span></span>
+<span lang="pam" data-lang="kap" class="lang-hidden">Nakaraang halaga ning PSA (ng/mL) <span style="color:var(--text-muted)">opsyonal</span></span>
 </label>
 <input class="calc-input" type="number" id="ci-prior" min="0" step="0.01" placeholder="e.g. 3.1">
 </div>
 <div class="calc-field">
 <label class="calc-label" for="ci-pdate">
-<span data-lang="en">Date of prior PSA test</span>
-<span data-lang="tl" class="lang-hidden">Petsa ng nakaraang PSA test</span>
-<span data-lang="ceb" class="lang-hidden">Petsa sa nauna nga PSA test</span>
-<span data-lang="kap" class="lang-hidden">Petsa ning nakaraang PSA test</span>
+<span lang="en" data-lang="en">Date of prior PSA test</span>
+<span lang="tl" data-lang="tl" class="lang-hidden">Petsa ng nakaraang PSA test</span>
+<span lang="ceb" data-lang="ceb" class="lang-hidden">Petsa sa nauna nga PSA test</span>
+<span lang="pam" data-lang="kap" class="lang-hidden">Petsa ning nakaraang PSA test</span>
 </label>
 <input class="calc-input" type="date" id="ci-pdate">
 </div>
 <div class="calc-field">
 <label class="calc-label" for="ci-cdate">
-<span data-lang="en">Date of current PSA test <span style="color:var(--text-muted)">defaults to today</span></span>
-<span data-lang="tl" class="lang-hidden">Petsa ng kasalukuyang PSA test <span style="color:var(--text-muted)">default ay ngayon</span></span>
-<span data-lang="ceb" class="lang-hidden">Petsa sa kasamtangang PSA test <span style="color:var(--text-muted)">default karong adlawa</span></span>
-<span data-lang="kap" class="lang-hidden">Petsa ning kasalukuyang PSA test <span style="color:var(--text-muted)">default ngayon</span></span>
+<span lang="en" data-lang="en">Date of current PSA test <span style="color:var(--text-muted)">defaults to today</span></span>
+<span lang="tl" data-lang="tl" class="lang-hidden">Petsa ng kasalukuyang PSA test <span style="color:var(--text-muted)">default ay ngayon</span></span>
+<span lang="ceb" data-lang="ceb" class="lang-hidden">Petsa sa kasamtangang PSA test <span style="color:var(--text-muted)">default karong adlawa</span></span>
+<span lang="pam" data-lang="kap" class="lang-hidden">Petsa ning kasalukuyang PSA test <span style="color:var(--text-muted)">default ngayon</span></span>
 </label>
 <input class="calc-input" type="date" id="ci-cdate">
 </div>
@@ -2178,14 +2202,14 @@ try{(function(){var v=localStorage.getItem('wgmr-mode');if(v===null){var per=loc
 <!-- Medications -->
 <div class="calc-group">
 <div class="calc-group-title">
-<span data-lang="en">Current Medications</span><span data-lang="tl" class="lang-hidden">Kasalukuyang Gamot</span><span data-lang="ceb" class="lang-hidden">Kasamtangang mga Tambal</span><span data-lang="kap" class="lang-hidden">Kasalukuyang mga Gamut</span>
+<span lang="en" data-lang="en">Current Medications</span><span lang="tl" data-lang="tl" class="lang-hidden">Kasalukuyang Gamot</span><span lang="ceb" data-lang="ceb" class="lang-hidden">Kasamtangang mga Tambal</span><span lang="pam" data-lang="kap" class="lang-hidden">Kasalukuyang mga Gamut</span>
 </div>
 <div class="calc-field">
 <label class="calc-label">
-<span data-lang="en">5-Alpha Reductase Inhibitor (5-ARI):</span>
-<span data-lang="tl" class="lang-hidden">5-Alpha Reductase Inhibitor (5-ARI):</span>
-<span data-lang="ceb" class="lang-hidden">5-Alpha Reductase Inhibitor (5-ARI):</span>
-<span data-lang="kap" class="lang-hidden">5-Alpha Reductase Inhibitor (5-ARI):</span>
+<span lang="en" data-lang="en">5-Alpha Reductase Inhibitor (5-ARI):</span>
+<span lang="tl" data-lang="tl" class="lang-hidden">5-Alpha Reductase Inhibitor (5-ARI):</span>
+<span lang="ceb" data-lang="ceb" class="lang-hidden">5-Alpha Reductase Inhibitor (5-ARI):</span>
+<span lang="pam" data-lang="kap" class="lang-hidden">5-Alpha Reductase Inhibitor (5-ARI):</span>
 </label>
 <div class="ci-radio-group">
 <label><input type="radio" name="ci-ari" value="none" checked> None</label>
@@ -2195,10 +2219,10 @@ try{(function(){var v=localStorage.getItem('wgmr-mode');if(v===null){var per=loc
 </div>
 <div class="calc-field">
 <label class="calc-label">
-<span data-lang="en">Alpha-1 Blocker (e.g. tamsulosin):</span>
-<span data-lang="tl" class="lang-hidden">Alpha-1 Blocker (hal. tamsulosin):</span>
-<span data-lang="ceb" class="lang-hidden">Alpha-1 Blocker (hal. tamsulosin):</span>
-<span data-lang="kap" class="lang-hidden">Alpha-1 Blocker (hal. tamsulosin):</span>
+<span lang="en" data-lang="en">Alpha-1 Blocker (e.g. tamsulosin):</span>
+<span lang="tl" data-lang="tl" class="lang-hidden">Alpha-1 Blocker (hal. tamsulosin):</span>
+<span lang="ceb" data-lang="ceb" class="lang-hidden">Alpha-1 Blocker (hal. tamsulosin):</span>
+<span lang="pam" data-lang="kap" class="lang-hidden">Alpha-1 Blocker (hal. tamsulosin):</span>
 </label>
 <div class="ci-radio-group">
 <label><input type="radio" name="ci-alpha" value="no" checked> No</label>
@@ -2207,10 +2231,10 @@ try{(function(){var v=localStorage.getItem('wgmr-mode');if(v===null){var per=loc
 </div>
 <div class="calc-field">
 <label class="calc-label">
-<span data-lang="en">Daily PDE5 Inhibitor (e.g. tadalafil 5mg/day):</span>
-<span data-lang="tl" class="lang-hidden">Araw-araw na PDE5 Inhibitor (hal. tadalafil 5mg/araw):</span>
-<span data-lang="ceb" class="lang-hidden">Adlaw-adlaw nga PDE5 Inhibitor (hal. tadalafil 5mg/adlaw):</span>
-<span data-lang="kap" class="lang-hidden">Araw-araw na PDE5 Inhibitor (hal. tadalafil 5mg/araw):</span>
+<span lang="en" data-lang="en">Daily PDE5 Inhibitor (e.g. tadalafil 5mg/day):</span>
+<span lang="tl" data-lang="tl" class="lang-hidden">Araw-araw na PDE5 Inhibitor (hal. tadalafil 5mg/araw):</span>
+<span lang="ceb" data-lang="ceb" class="lang-hidden">Adlaw-adlaw nga PDE5 Inhibitor (hal. tadalafil 5mg/adlaw):</span>
+<span lang="pam" data-lang="kap" class="lang-hidden">Araw-araw na PDE5 Inhibitor (hal. tadalafil 5mg/araw):</span>
 </label>
 <div class="ci-radio-group">
 <label><input type="radio" name="ci-pde5" value="no" checked> No</label>
@@ -2222,10 +2246,10 @@ try{(function(){var v=localStorage.getItem('wgmr-mode');if(v===null){var per=loc
 <!-- Confounders -->
 <div class="calc-group calc-group-wide">
 <div class="calc-group-title">
-<span data-lang="en">Recent Confounders (check all that apply)</span>
-<span data-lang="tl" class="lang-hidden">Mga Kamakailang Confounder (lagyan ng tsek ang lahat ng naaangkop)</span>
-<span data-lang="ceb" class="lang-hidden">Bag-ong mga Confounder (susama ang tanan nga mag-aplay)</span>
-<span data-lang="kap" class="lang-hidden">Mga Kamakailang Confounder (tsekaan ding tanan a naaangkop)</span>
+<span lang="en" data-lang="en">Recent Confounders (check all that apply)</span>
+<span lang="tl" data-lang="tl" class="lang-hidden">Mga Kamakailang Confounder (lagyan ng tsek ang lahat ng naaangkop)</span>
+<span lang="ceb" data-lang="ceb" class="lang-hidden">Bag-ong mga Confounder (susama ang tanan nga mag-aplay)</span>
+<span lang="pam" data-lang="kap" class="lang-hidden">Mga Kamakailang Confounder (tsekaan ding tanan a naaangkop)</span>
 </div>
 <div class="calc-field">
 <div class="ci-check-group">
@@ -2243,10 +2267,10 @@ try{(function(){var v=localStorage.getItem('wgmr-mode');if(v===null){var per=loc
 
 <div class="calc-actions">
 <button class="btn-calc-primary" onclick="ciCalc()">
-<span data-lang="en">Interpret My PSA</span><span data-lang="tl" class="lang-hidden">I-interpret ang Aking PSA</span><span data-lang="ceb" class="lang-hidden">I-interpret ang Akong PSA</span><span data-lang="kap" class="lang-hidden">I-interpret ing Aking PSA</span>
+<span lang="en" data-lang="en">Interpret My PSA</span><span lang="tl" data-lang="tl" class="lang-hidden">I-interpret ang Aking PSA</span><span lang="ceb" data-lang="ceb" class="lang-hidden">I-interpret ang Akong PSA</span><span lang="pam" data-lang="kap" class="lang-hidden">I-interpret ing Aking PSA</span>
 </button>
 <button class="btn-calc-secondary" onclick="ciReset()">
-<span data-lang="en">Reset</span><span data-lang="tl" class="lang-hidden">I-reset</span><span data-lang="ceb" class="lang-hidden">I-reset</span><span data-lang="kap" class="lang-hidden">I-reset</span>
+<span lang="en" data-lang="en">Reset</span><span lang="tl" data-lang="tl" class="lang-hidden">I-reset</span><span lang="ceb" data-lang="ceb" class="lang-hidden">I-reset</span><span lang="pam" data-lang="kap" class="lang-hidden">I-reset</span>
 </button>
 </div>
 
@@ -2282,17 +2306,17 @@ try{(function(){var v=localStorage.getItem('wgmr-mode');if(v===null){var per=loc
 <!-- S5: Interpretation -->
 <section class="section" id="interpret">
 <div class="section-tag" style="--tag-color:#4b3280">
-<span data-lang="en">Risk Interpretation</span><span data-lang="tl" class="lang-hidden">Interpretasyon ng Panganib</span><span data-lang="ceb" class="lang-hidden">Interpretasyon sa Risgo</span><span data-lang="kap" class="lang-hidden">Interpretasyon ning Panganib</span>
+<span lang="en" data-lang="en">Risk Interpretation</span><span lang="tl" data-lang="tl" class="lang-hidden">Interpretasyon ng Panganib</span><span lang="ceb" data-lang="ceb" class="lang-hidden">Interpretasyon sa Risgo</span><span lang="pam" data-lang="kap" class="lang-hidden">Interpretasyon ning Panganib</span>
 </div>
 <h2>
-<span data-lang="en">Understanding Your PSA Level</span>
-<span data-lang="tl" class="lang-hidden">Pag-unawa sa Iyong Antas ng PSA</span>
-<span data-lang="ceb" class="lang-hidden">Pag-alam sa Imong Lebel sa PSA</span>
-<span data-lang="kap" class="lang-hidden">Pag-intindi king Inyung Antas ning PSA</span>
+<span lang="en" data-lang="en">Understanding Your PSA Level</span>
+<span lang="tl" data-lang="tl" class="lang-hidden">Pag-unawa sa Iyong Antas ng PSA</span>
+<span lang="ceb" data-lang="ceb" class="lang-hidden">Pag-alam sa Imong Lebel sa PSA</span>
+<span lang="pam" data-lang="kap" class="lang-hidden">Pag-intindi king Inyung Antas ning PSA</span>
 </h2>
 
 <div class="mode-patient">
-<div data-lang="en">
+<div lang="en" data-lang="en">
 <p class="prose">After drug corrections, your PSA is interpreted in tiers. Each tier suggests a different course of action. Remember: these are guidelines — your doctor will consider your full history.</p>
 <div class="info-card">
 <div class="info-card-title">PSA Risk Tiers (Effective PSA after drug correction)</div>
@@ -2320,19 +2344,19 @@ try{(function(){var v=localStorage.getItem('wgmr-mode');if(v===null){var per=loc
 </table></div>
 </div>
 </div>
-<div data-lang="tl" class="lang-hidden">
+<div lang="tl" data-lang="tl" class="lang-hidden">
 <p class="prose">Matapos ang mga koreksyon ng gamot, ang iyong PSA ay binibigyang-kahulugan sa mga antas. Bawat antas ay nagmumungkahi ng iba't ibang kurso ng aksyon.</p>
 </div>
-<div data-lang="ceb" class="lang-hidden">
+<div lang="ceb" data-lang="ceb" class="lang-hidden">
 <p class="prose">Human sa mga koreksyon sa droga, ang imong PSA gihubad sa mga tier. Ang matag tier nagsugyot og lain-laing kurso sa aksyon.</p>
 </div>
-<div data-lang="kap" class="lang-hidden">
+<div lang="pam" data-lang="kap" class="lang-hidden">
 <p class="prose">Kasunud ning mga koreksyon ning gamut, ing inyung PSA binabalintataw king mga antas. Ing bawat antas nagmumungkahi ning iba't ibang kurso ning aksyon.</p>
 </div>
 </div>
 
 <div class="mode-physician" style="display:none">
-<div data-lang="en">
+<div lang="en" data-lang="en">
 <p class="prose"><strong>EAU 2024 PSA thresholds:</strong> PSA 4–10 ng/mL ("grey zone") — cancer detected in only 25% of biopsies; use % free PSA (&lt;15% = higher risk), density (&gt;0.15 = biopsy), and mpMRI (PI-RADS ≥3 = biopsy). PSA &gt;10 — cancer probability ~60%; refer. Consider PSAD over threshold absolute PSA in men with large prostates (volume &gt;60 mL).</p>
 <p class="prose"><strong>PSA velocity (PSAV):</strong> &gt;0.75 ng/mL/yr with PSA in 4–10 range is an independent predictor of significant cancer on biopsy. &gt;2.0 ng/mL/yr predicts aggressive disease. Requires minimum 2 measurements ≥18 months apart for reliable calculation.</p>
 <p class="prose"><strong>Free PSA caveat:</strong> % free PSA is affected by storage/handling (free PSA degrades faster than total PSA) — interpret cautiously if sample was not processed promptly. Not reliable after prostatitis or biopsy.</p>
@@ -2343,17 +2367,17 @@ try{(function(){var v=localStorage.getItem('wgmr-mode');if(v===null){var per=loc
 <!-- S6: Follow-up Schedule -->
 <section class="section" id="next">
 <div class="section-tag" style="--tag-color:#1a6b72">
-<span data-lang="en">Monitoring</span><span data-lang="tl" class="lang-hidden">Pagmamatyag</span><span data-lang="ceb" class="lang-hidden">Pagmonitor</span><span data-lang="kap" class="lang-hidden">Pagmatyag</span>
+<span lang="en" data-lang="en">Monitoring</span><span lang="tl" data-lang="tl" class="lang-hidden">Pagmamatyag</span><span lang="ceb" data-lang="ceb" class="lang-hidden">Pagmonitor</span><span lang="pam" data-lang="kap" class="lang-hidden">Pagmatyag</span>
 </div>
 <h2>
-<span data-lang="en">Follow-up Schedule</span>
-<span data-lang="tl" class="lang-hidden">Iskedyul ng Follow-up</span>
-<span data-lang="ceb" class="lang-hidden">Iskedyul sa Follow-up</span>
-<span data-lang="kap" class="lang-hidden">Iskedyul ning Follow-up</span>
+<span lang="en" data-lang="en">Follow-up Schedule</span>
+<span lang="tl" data-lang="tl" class="lang-hidden">Iskedyul ng Follow-up</span>
+<span lang="ceb" data-lang="ceb" class="lang-hidden">Iskedyul sa Follow-up</span>
+<span lang="pam" data-lang="kap" class="lang-hidden">Iskedyul ning Follow-up</span>
 </h2>
 
 <div class="mode-patient">
-<div data-lang="en">
+<div lang="en" data-lang="en">
 <p class="prose">How often you need PSA monitoring depends on your current level, age, and risk factors. The table below gives general guidance.</p>
 <div class="info-card">
 <div class="info-card-title">PSA Monitoring Intervals</div>
@@ -2371,19 +2395,19 @@ try{(function(){var v=localStorage.getItem('wgmr-mode');if(v===null){var per=loc
 </table></div>
 </div>
 </div>
-<div data-lang="tl" class="lang-hidden">
+<div lang="tl" data-lang="tl" class="lang-hidden">
 <p class="prose">Ang dalas ng iyong pangangailangan ng pagmamatyag ng PSA ay depende sa iyong kasalukuyang antas, edad, at mga salik ng panganib.</p>
 </div>
-<div data-lang="ceb" class="lang-hidden">
+<div lang="ceb" data-lang="ceb" class="lang-hidden">
 <p class="prose">Kung unsa kasagad ang imong kinahanglan og pagmonitor sa PSA nagdepende sa imong kasamtangang lebel, edad, ug mga hinungdan sa risgo.</p>
 </div>
-<div data-lang="kap" class="lang-hidden">
+<div lang="pam" data-lang="kap" class="lang-hidden">
 <p class="prose">Ing dalas ning pangangailangan mong pagmatyag ning PSA depende king inyung kasalukuyang antas, edad, at mga salik ning panganib.</p>
 </div>
 </div>
 
 <div class="mode-physician" style="display:none">
-<div data-lang="en">
+<div lang="en" data-lang="en">
 <p class="prose"><strong>Post-treatment surveillance:</strong> After radical prostatectomy, PSA should fall to undetectable (&lt;0.1 ng/mL) within 4–8 weeks. Any detectable PSA thereafter is biochemical recurrence (BCR). After EBRT/brachytherapy, PSA nadir takes 18–36 months; Phoenix criterion (nadir + 2.0 ng/mL) defines BCR. After ADT, PSA castration-resistant threshold is PSA progression despite testosterone &lt;50 ng/dL.</p>
 </div>
 </div>
@@ -2391,36 +2415,36 @@ try{(function(){var v=localStorage.getItem('wgmr-mode');if(v===null){var per=loc
 
 <!-- S7: Red Flags -->
 <section class="section" id="red-flags">
-<div class="section-tag"><span data-lang="en">Red Flags</span><span data-lang="tl" class="lang-hidden">Mga Babala</span><span data-lang="ceb" class="lang-hidden">Mga Babala</span><span data-lang="kap" class="lang-hidden">Mga Babala</span></div>
-<h2><span data-lang="en">Warning Signs — Seek Care Promptly</span><span data-lang="tl" class="lang-hidden">Mga Babala — Humingi ng Pag-aalaga Agad</span><span data-lang="ceb" class="lang-hidden">Mga Timailhan sa Pagbabala — Mangayo og Pag-atiman Dayon</span><span data-lang="kap" class="lang-hidden">Mga Babala — Humanap ning Pag-aalaga Agad</span></h2>
+<div class="section-tag"><span lang="en" data-lang="en">Red Flags</span><span lang="tl" data-lang="tl" class="lang-hidden">Mga Babala</span><span lang="ceb" data-lang="ceb" class="lang-hidden">Mga Babala</span><span lang="pam" data-lang="kap" class="lang-hidden">Mga Babala</span></div>
+<h2><span lang="en" data-lang="en">Warning Signs — Seek Care Promptly</span><span lang="tl" data-lang="tl" class="lang-hidden">Mga Babala — Humingi ng Pag-aalaga Agad</span><span lang="ceb" data-lang="ceb" class="lang-hidden">Mga Timailhan sa Pagbabala — Mangayo og Pag-atiman Dayon</span><span lang="pam" data-lang="kap" class="lang-hidden">Mga Babala — Humanap ning Pag-aalaga Agad</span></h2>
 
 <div class="mode-patient">
-<p><span data-lang="en">The following symptoms, when combined with an elevated PSA, require urgent medical evaluation — do not wait for your next scheduled appointment.</span><span data-lang="tl" class="lang-hidden">Ang mga sumusunod na sintomas, kapag pinagsama sa mataas na PSA, ay nangangailangan ng agarang medikal na pagsusuri.</span><span data-lang="ceb" class="lang-hidden">Ang mga mosunod nga sintoma, kung gidugang sa taas nga PSA, nagkinahanglan og dinalian nga medikal nga pagsusi.</span><span data-lang="kap" class="lang-hidden">Ing mga sumusunod na sintomas, nung pinagsama king matas na PSA, kailangan ning agarang medikal na pagsusuri.</span></p>
+<p><span lang="en" data-lang="en">The following symptoms, when combined with an elevated PSA, require urgent medical evaluation — do not wait for your next scheduled appointment.</span><span lang="tl" data-lang="tl" class="lang-hidden">Ang mga sumusunod na sintomas, kapag pinagsama sa mataas na PSA, ay nangangailangan ng agarang medikal na pagsusuri.</span><span lang="ceb" data-lang="ceb" class="lang-hidden">Ang mga mosunod nga sintoma, kung gidugang sa taas nga PSA, nagkinahanglan og dinalian nga medikal nga pagsusi.</span><span lang="pam" data-lang="kap" class="lang-hidden">Ing mga sumusunod na sintomas, nung pinagsama king matas na PSA, kailangan ning agarang medikal na pagsusuri.</span></p>
 <div class="red-flags">
   <div class="red-flags-grid">
     <div class="red-flag-item">
       <div class="rf-dot"></div>
-      <div><span data-lang="en"><strong>Blood in urine or semen</strong> — hematuria or hematospermia, especially if painless</span><span data-lang="tl" class="lang-hidden"><strong>Dugo sa ihi o seminal na likido</strong> — lalo na kung walang sakit</span><span data-lang="ceb" class="lang-hidden"><strong>Dugo sa ihi o seminal nga likido</strong> — lalo na kung walay sakit</span><span data-lang="kap" class="lang-hidden"><strong>Daya king ihi o seminal na likidu</strong> — lalu na nung alang sakit</span></div>
+      <div><span lang="en" data-lang="en"><strong>Blood in urine or semen</strong> — hematuria or hematospermia, especially if painless</span><span lang="tl" data-lang="tl" class="lang-hidden"><strong>Dugo sa ihi o seminal na likido</strong> — lalo na kung walang sakit</span><span lang="ceb" data-lang="ceb" class="lang-hidden"><strong>Dugo sa ihi o seminal nga likido</strong> — lalo na kung walay sakit</span><span lang="pam" data-lang="kap" class="lang-hidden"><strong>Daya king ihi o seminal na likidu</strong> — lalu na nung alang sakit</span></div>
     </div>
     <div class="red-flag-item">
       <div class="rf-dot"></div>
-      <div><span data-lang="en"><strong>Inability to urinate</strong> — acute urinary retention requires emergency treatment</span><span data-lang="tl" class="lang-hidden"><strong>Hindi makapagihi</strong> — nangangailangan ng emergency na paggamot</span><span data-lang="ceb" class="lang-hidden"><strong>Dili makaihî</strong> — nagkinahanglan og emergency nga pagtambal</span><span data-lang="kap" class="lang-hidden"><strong>Ali makapagihî</strong> — kailangan ning emergency a paggamot</span></div>
+      <div><span lang="en" data-lang="en"><strong>Inability to urinate</strong> — acute urinary retention requires emergency treatment</span><span lang="tl" data-lang="tl" class="lang-hidden"><strong>Hindi makapagihi</strong> — nangangailangan ng emergency na paggamot</span><span lang="ceb" data-lang="ceb" class="lang-hidden"><strong>Dili makaihî</strong> — nagkinahanglan og emergency nga pagtambal</span><span lang="pam" data-lang="kap" class="lang-hidden"><strong>Ali makapagihî</strong> — kailangan ning emergency a paggamot</span></div>
     </div>
     <div class="red-flag-item">
       <div class="rf-dot"></div>
-      <div><span data-lang="en"><strong>Bone pain or back pain</strong> — new or worsening pain in spine, hips, or ribs may indicate spread</span><span data-lang="tl" class="lang-hidden"><strong>Sakit sa buto o likod</strong> — bagong o lumalang sakit sa gulugod, balakang, o tadyang</span><span data-lang="ceb" class="lang-hidden"><strong>Kasakit sa bukog o likod</strong> — bag-o o nagsamot nga kasakit sa gulugod, pulseras, o gus-od</span><span data-lang="kap" class="lang-hidden"><strong>Sakit king bukal o likud</strong> — bayu o lumalang sakit king gulugod, balakang, o tadyang</span></div>
+      <div><span lang="en" data-lang="en"><strong>Bone pain or back pain</strong> — new or worsening pain in spine, hips, or ribs may indicate spread</span><span lang="tl" data-lang="tl" class="lang-hidden"><strong>Sakit sa buto o likod</strong> — bagong o lumalang sakit sa gulugod, balakang, o tadyang</span><span lang="ceb" data-lang="ceb" class="lang-hidden"><strong>Kasakit sa bukog o likod</strong> — bag-o o nagsamot nga kasakit sa gulugod, pulseras, o gus-od</span><span lang="pam" data-lang="kap" class="lang-hidden"><strong>Sakit king bukal o likud</strong> — bayu o lumalang sakit king gulugod, balakang, o tadyang</span></div>
     </div>
     <div class="red-flag-item">
       <div class="rf-dot"></div>
-      <div><span data-lang="en"><strong>Unexplained weight loss or fatigue</strong> — systemic symptoms with elevated PSA warrant urgent workup</span><span data-lang="tl" class="lang-hidden"><strong>Hindi maipaliwanag na pagbaba ng timbang o pagod</strong> — mga sistematikong sintomas na may mataas na PSA</span><span data-lang="ceb" class="lang-hidden"><strong>Wala'y katarungang pagkawala og timbang o kakapoy</strong> — mga sistemikong sintomas nga adunay taas nga PSA</span><span data-lang="kap" class="lang-hidden"><strong>Ali mapagliwanag a pagbaba ning timbang o pagal</strong> — mga sistemikong sintomas a atin matas a PSA</span></div>
+      <div><span lang="en" data-lang="en"><strong>Unexplained weight loss or fatigue</strong> — systemic symptoms with elevated PSA warrant urgent workup</span><span lang="tl" data-lang="tl" class="lang-hidden"><strong>Hindi maipaliwanag na pagbaba ng timbang o pagod</strong> — mga sistematikong sintomas na may mataas na PSA</span><span lang="ceb" data-lang="ceb" class="lang-hidden"><strong>Wala'y katarungang pagkawala og timbang o kakapoy</strong> — mga sistemikong sintomas nga adunay taas nga PSA</span><span lang="pam" data-lang="kap" class="lang-hidden"><strong>Ali mapagliwanag a pagbaba ning timbang o pagal</strong> — mga sistemikong sintomas a atin matas a PSA</span></div>
     </div>
     <div class="red-flag-item">
       <div class="rf-dot"></div>
-      <div><span data-lang="en"><strong>Rapid PSA velocity</strong> — PSA rising &gt;2 ng/mL in one year</span><span data-lang="tl" class="lang-hidden"><strong>Mabilis na pagtaas ng PSA</strong> — PSA na tumataas ng &gt;2 ng/mL sa isang taon</span><span data-lang="ceb" class="lang-hidden"><strong>Dali nga pagtaas sa PSA</strong> — PSA nga motubo og &gt;2 ng/mL sa usa ka tuig</span><span data-lang="kap" class="lang-hidden"><strong>Mabilisang pagtaas ning PSA</strong> — PSA a tumatangki &gt;2 ng/mL king metung a taun</span></div>
+      <div><span lang="en" data-lang="en"><strong>Rapid PSA velocity</strong> — PSA rising &gt;2 ng/mL in one year</span><span lang="tl" data-lang="tl" class="lang-hidden"><strong>Mabilis na pagtaas ng PSA</strong> — PSA na tumataas ng &gt;2 ng/mL sa isang taon</span><span lang="ceb" data-lang="ceb" class="lang-hidden"><strong>Dali nga pagtaas sa PSA</strong> — PSA nga motubo og &gt;2 ng/mL sa usa ka tuig</span><span lang="pam" data-lang="kap" class="lang-hidden"><strong>Mabilisang pagtaas ning PSA</strong> — PSA a tumatangki &gt;2 ng/mL king metung a taun</span></div>
     </div>
     <div class="red-flag-item">
       <div class="rf-dot"></div>
-      <div><span data-lang="en"><strong>PSA &gt; 20 ng/mL</strong> — especially with any symptoms above</span><span data-lang="tl" class="lang-hidden"><strong>PSA &gt; 20 ng/mL</strong> — lalo na sa anumang sintomas sa itaas</span><span data-lang="ceb" class="lang-hidden"><strong>PSA &gt; 20 ng/mL</strong> — lalo na sa bisan unsang sintomas sa ibabaw</span><span data-lang="kap" class="lang-hidden"><strong>PSA &gt; 20 ng/mL</strong> — lalu na king ninu mang sintomas king taas</span></div>
+      <div><span lang="en" data-lang="en"><strong>PSA &gt; 20 ng/mL</strong> — especially with any symptoms above</span><span lang="tl" data-lang="tl" class="lang-hidden"><strong>PSA &gt; 20 ng/mL</strong> — lalo na sa anumang sintomas sa itaas</span><span lang="ceb" data-lang="ceb" class="lang-hidden"><strong>PSA &gt; 20 ng/mL</strong> — lalo na sa bisan unsang sintomas sa ibabaw</span><span lang="pam" data-lang="kap" class="lang-hidden"><strong>PSA &gt; 20 ng/mL</strong> — lalu na king ninu mang sintomas king taas</span></div>
     </div>
   </div>
 </div>
@@ -2438,37 +2462,37 @@ try{(function(){var v=localStorage.getItem('wgmr-mode');if(v===null){var per=loc
 <div class="dr-avatar"><picture><source srcset="../images/avatar-128.webp" type="image/webp"><img decoding="async" style="width:100%;height:auto;display:block;" src="../images/avatar-128.png" alt="Renal Care Matters" width="64" height="64" loading="lazy"></picture></div>
 <div class="dr-card-body">
 <h4><a href="https://renalcarematters.com" style="color:white;text-decoration:none;">Renal Care Matters</a></h4>
-<p><span data-lang="en">Specialist in Internal Medicine, Nephrology, and Clinical Nutrition. Practicing integrative and evidence-based nephrology across Quezon City, Pampanga, and Bulacan.</span><span data-lang="tl" class="lang-hidden">Espesyalista sa Internal Medicine, Nephrology, at Clinical Nutrition.</span><span data-lang="ceb" class="lang-hidden">Espesyalista sa Internal Medicine, Nephrology, ug Clinical Nutrition.</span><span data-lang="kap" class="lang-hidden">Espesyalista king Internal Medicine, Nephrology, at Clinical Nutrition.</span></p>
+<p><span lang="en" data-lang="en">Specialist in Internal Medicine, Nephrology, and Clinical Nutrition. Practicing integrative and evidence-based nephrology across Quezon City, Pampanga, and Bulacan.</span><span lang="tl" data-lang="tl" class="lang-hidden">Espesyalista sa Internal Medicine, Nephrology, at Clinical Nutrition.</span><span lang="ceb" data-lang="ceb" class="lang-hidden">Espesyalista sa Internal Medicine, Nephrology, ug Clinical Nutrition.</span><span lang="pam" data-lang="kap" class="lang-hidden">Espesyalista king Internal Medicine, Nephrology, at Clinical Nutrition.</span></p>
 <p class="dr-creds"> &middot; <a href="https://www.seriousmd.com/doc/williamrivero" target="_blank" rel="noopener" style="color:rgba(255,255,255,.7);">Book an Appointment &rarr;</a></p>
 </div>
 <div class="dr-qr">
 
-<p class="dr-qr-label"><span data-lang="en">Scan and save</span><span data-lang="tl" class="lang-hidden">I-scan at i-save</span><span data-lang="ceb" class="lang-hidden">I-scan ug i-save</span><span data-lang="kap" class="lang-hidden">I-scan at i-save</span></p>
+<p class="dr-qr-label"><span lang="en" data-lang="en">Scan and save</span><span lang="tl" data-lang="tl" class="lang-hidden">I-scan at i-save</span><span lang="ceb" data-lang="ceb" class="lang-hidden">I-scan ug i-save</span><span lang="pam" data-lang="kap" class="lang-hidden">I-scan at i-save</span></p>
 </div>
 </div>
 </div>
 
 <div class="related-guides">
-<h3 class="rg-title"><span data-lang="en">Related Guides</span><span data-lang="tl" class="lang-hidden">Mga Kaugnay na Gabay</span><span data-lang="ceb" class="lang-hidden">Mga Nalangkit nga Giya</span><span data-lang="kap" class="lang-hidden">Mga Kaugnay na Gabay</span></h3>
+<h3 class="rg-title"><span lang="en" data-lang="en">Related Guides</span><span lang="tl" data-lang="tl" class="lang-hidden">Mga Kaugnay na Gabay</span><span lang="ceb" data-lang="ceb" class="lang-hidden">Mga Nalangkit nga Giya</span><span lang="pam" data-lang="kap" class="lang-hidden">Mga Kaugnay na Gabay</span></h3>
 <div class="rg-grid">
 <a class="rg-card" href="prostate-enlargement.html">
-<div class="rg-card-title"><span data-lang="en">Prostate Enlargement (BPH)</span><span data-lang="tl" class="lang-hidden">Pagpapalaki ng Prostate (BPH)</span><span data-lang="ceb" class="lang-hidden">Pagpadako sa Prostate (BPH)</span><span data-lang="kap" class="lang-hidden">Pagpapalaki ning Prostate (BPH)</span></div>
-<div class="rg-card-sub"><span data-lang="en">Symptoms, medications, and lifestyle changes for BPH</span><span data-lang="tl" class="lang-hidden">Mga sintomas, gamot, at pagbabago ng pamumuhay para sa BPH</span><span data-lang="ceb" class="lang-hidden">Mga sintoma, mga tambal, ug mga pagbag-o sa kinabuhi alang sa BPH</span><span data-lang="kap" class="lang-hidden">Mga sintomas, gamut, at pagbabago ning pamumuhay para sa BPH</span></div>
+<div class="rg-card-title"><span lang="en" data-lang="en">Prostate Enlargement (BPH)</span><span lang="tl" data-lang="tl" class="lang-hidden">Pagpapalaki ng Prostate (BPH)</span><span lang="ceb" data-lang="ceb" class="lang-hidden">Pagpadako sa Prostate (BPH)</span><span lang="pam" data-lang="kap" class="lang-hidden">Pagpapalaki ning Prostate (BPH)</span></div>
+<div class="rg-card-sub"><span lang="en" data-lang="en">Symptoms, medications, and lifestyle changes for BPH</span><span lang="tl" data-lang="tl" class="lang-hidden">Mga sintomas, gamot, at pagbabago ng pamumuhay para sa BPH</span><span lang="ceb" data-lang="ceb" class="lang-hidden">Mga sintoma, mga tambal, ug mga pagbag-o sa kinabuhi alang sa BPH</span><span lang="pam" data-lang="kap" class="lang-hidden">Mga sintomas, gamut, at pagbabago ning pamumuhay para sa BPH</span></div>
 </a>
 <a class="rg-card" href="preventing-uti.html">
-<div class="rg-card-title"><span data-lang="en">Preventing UTIs</span><span data-lang="tl" class="lang-hidden">Pag-iwas sa UTI</span><span data-lang="ceb" class="lang-hidden">Paglikay sa mga UTI</span><span data-lang="kap" class="lang-hidden">Pag-iwas king UTI</span></div>
-<div class="rg-card-sub"><span data-lang="en">Evidence-based strategies to reduce urinary tract infections</span><span data-lang="tl" class="lang-hidden">Mga estratehiyang nakabatay sa ebidensya upang mabawasan ang mga UTI</span><span data-lang="ceb" class="lang-hidden">Mga estratehiya base sa ebidensya aron maminusan ang mga UTI</span><span data-lang="kap" class="lang-hidden">Mga estratehiya base king ebidensya para maminusan ing mga UTI</span></div>
+<div class="rg-card-title"><span lang="en" data-lang="en">Preventing UTIs</span><span lang="tl" data-lang="tl" class="lang-hidden">Pag-iwas sa UTI</span><span lang="ceb" data-lang="ceb" class="lang-hidden">Paglikay sa mga UTI</span><span lang="pam" data-lang="kap" class="lang-hidden">Pag-iwas king UTI</span></div>
+<div class="rg-card-sub"><span lang="en" data-lang="en">Evidence-based strategies to reduce urinary tract infections</span><span lang="tl" data-lang="tl" class="lang-hidden">Mga estratehiyang nakabatay sa ebidensya upang mabawasan ang mga UTI</span><span lang="ceb" data-lang="ceb" class="lang-hidden">Mga estratehiya base sa ebidensya aron maminusan ang mga UTI</span><span lang="pam" data-lang="kap" class="lang-hidden">Mga estratehiya base king ebidensya para maminusan ing mga UTI</span></div>
 </a>
 <a class="rg-card" href="managing-kidney-stones.html">
-<div class="rg-card-title"><span data-lang="en">Managing Kidney Stones</span><span data-lang="tl" class="lang-hidden">Pamamahala ng Kidney Stones</span><span data-lang="ceb" class="lang-hidden">Pagdumala sa mga Kidney Stones</span><span data-lang="kap" class="lang-hidden">Pamamahala ning Kidney Stones</span></div>
-<div class="rg-card-sub"><span data-lang="en">Diet, hydration, and treatment options</span><span data-lang="tl" class="lang-hidden">Diyeta, hydrasyon, at mga opsyon sa paggamot</span><span data-lang="ceb" class="lang-hidden">Pagkaon, tubig, ug mga kapilian sa paggamot</span><span data-lang="kap" class="lang-hidden">Diyeta, hidrasyon, at mga opsyon king paggamot</span></div>
+<div class="rg-card-title"><span lang="en" data-lang="en">Managing Kidney Stones</span><span lang="tl" data-lang="tl" class="lang-hidden">Pamamahala ng Kidney Stones</span><span lang="ceb" data-lang="ceb" class="lang-hidden">Pagdumala sa mga Kidney Stones</span><span lang="pam" data-lang="kap" class="lang-hidden">Pamamahala ning Kidney Stones</span></div>
+<div class="rg-card-sub"><span lang="en" data-lang="en">Diet, hydration, and treatment options</span><span lang="tl" data-lang="tl" class="lang-hidden">Diyeta, hydrasyon, at mga opsyon sa paggamot</span><span lang="ceb" data-lang="ceb" class="lang-hidden">Pagkaon, tubig, ug mga kapilian sa paggamot</span><span lang="pam" data-lang="kap" class="lang-hidden">Diyeta, hidrasyon, at mga opsyon king paggamot</span></div>
 </a>
 </div>
 </div>
 
 <footer class="guide-footer">
 <div class="footer-inner">
-<p class="rcm-disclaimer"><span data-lang="en">This guide is for patient education only and does not constitute medical advice. Always consult your physician before making any changes to your health management.</span><span data-lang="tl" class="lang-hidden">Ang gabay na ito ay para lamang sa edukasyon ng pasyente at hindi bumubuo ng medikal na payo.</span><span data-lang="ceb" class="lang-hidden">Kini nga giya alang lamang sa edukasyon sa pasyente ug dili nagtukod sa medikal nga tambag.</span><span data-lang="kap" class="lang-hidden">Ing gabay na ito para lamang king edukasyon ning pasyente at ali bumubuo ning medikal na payo.</span></p>
+<p class="rcm-disclaimer"><span lang="en" data-lang="en">This guide is for patient education only and does not constitute medical advice. Always consult your physician before making any changes to your health management.</span><span lang="tl" data-lang="tl" class="lang-hidden">Ang gabay na ito ay para lamang sa edukasyon ng pasyente at hindi bumubuo ng medikal na payo.</span><span lang="ceb" data-lang="ceb" class="lang-hidden">Kini nga giya alang lamang sa edukasyon sa pasyente ug dili nagtukod sa medikal nga tambag.</span><span lang="pam" data-lang="kap" class="lang-hidden">Ing gabay na ito para lamang king edukasyon ning pasyente at ali bumubuo ning medikal na payo.</span></p>
 <p class="rcm-attrib">© 2026 <a href="https://renalcarematters.com">renalcarematters.com</a> · <a href="/terms">Terms of use</a></p>
 </div>
 </footer>

@@ -169,7 +169,7 @@ MODULE = {'image_alt': 'An elderly man sits on his porch while his granddaughter
            ('IPOS-Renal', 'Integrated Palliative care Outcome Scale, renal version'),
            ('GFR', 'Glomerular filtration rate'),
            ('PSN', 'Philippine Society of Nephrology')],
- 'readings': [('hemodialysis-elderly.html', 'Hurt Without Harm: A Guide to Safe Pain Relief in Kidney Disease'),
+ 'readings': [('hemodialysis-elderly.html', 'Dialysis in Older Adults: Benefits, Burdens and Conservative Care'),
               ('caregiver-guide-ckd.html', "You Didn't Sign Up for This: The CKD Family Caregiver's Guide")],
  'calcs': ['calc-frailty-assessment.html', 'calc-charlson-comorbidity.html', 'calc-phq9.html', 'calc-sarcopenia-sarcf.html']}
 

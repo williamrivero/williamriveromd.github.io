@@ -1759,20 +1759,24 @@ if(t==='epaper'){d.setAttribute('data-shade','epaper');if(document.readyState===
   html:not([data-theme="dark"]) .hero-copy > span time { color: #1f3864 !important; background: rgba(31,56,100,.08) !important; border-color: rgba(31,56,100,.35) !important; }
 </style>
 
-<script type="application/ld+json">
-{
+<script type="application/ld+json">{
   "@context": "https://schema.org",
   "@type": "MedicalWebPage",
   "name": "Dyslipidemia Management Tool – 2026 ACC/AHA Guideline",
   "url": "https://renalcarematters.com/guides/dyslipidemia-management-tool",
-  "description": "Interactive cholesterol management tool based on the 2026 ACC/AHA/Multisociety Guideline on Management of Blood Cholesterol, featuring PREVENT equations for ASCVD risk calculation.",
+  "description": "Interactive cholesterol management tool based on the 2026 ACC/AHA Dyslipidemia Guideline. Calculate ASCVD risk with PREVENT equations, get LDL-C targets, and receive personalized statin therapy recommendations with Philippine brand names.",
   "author": {
     "@type": "Person",
     "name": "Renal Care Matters"
   },
-  "dateModified": "2026-11-10"
-}
-</script>
+  "dateModified": "2026-11-10",
+  "inLanguage": [
+    "en",
+    "tl",
+    "ceb",
+    "pam"
+  ]
+}</script>
 <meta property="og:image" content="https://renalcarematters.com/images/og/hero-cat-cardiometabolic.jpg">
 <meta property="og:image:type" content="image/jpeg">
 <meta property="og:image:width" content="1200">
@@ -1786,6 +1790,9 @@ if(t==='epaper'){d.setAttribute('data-shade','epaper');if(document.readyState===
 /* Contrast fixes, Dec 13 2026: colors only, measured in Light, Dim, Dark and E-paper (WCAG AA). */
 html:not([data-theme~="dark"]) .ref-table td{color:#875011!important}
 </style>
+<meta name="twitter:title" content="Dyslipidemia Management Tool – 2026 ACC/AHA Guideline">
+<meta name="twitter:description" content="Interactive cholesterol management tool based on the 2026 ACC/AHA Dyslipidemia Guideline. Calculate ASCVD risk with PREVENT equations, get LDL-C targets, and receive personalized statin therapy recommendations with Philippine brand names.">
+<script defer src="/assets/guide-language.js"></script>
 </head>
 <body>
 
@@ -1796,16 +1803,16 @@ html:not([data-theme~="dark"]) .ref-table td{color:#875011!important}
 <div class="guide-hero">
   <div class="hero-badge">Clinical Decision Support Tool</div>
   <h1>
-    <span data-lang="en">Dyslipidemia Management Tool</span>
-    <span data-lang="tl" class="lang-hidden">Tool sa Pamamahala ng Dyslipidemia</span>
-    <span data-lang="ceb" class="lang-hidden">Himan sa Pagdumala sa Dyslipidemia</span>
-    <span data-lang="kap" class="lang-hidden">Kasangkapan para sa Dyslipidemia</span>
+    <span lang="en" data-lang="en">Dyslipidemia Management Tool</span>
+    <span lang="tl" data-lang="tl" class="lang-hidden">Tool sa Pamamahala ng Dyslipidemia</span>
+    <span lang="ceb" data-lang="ceb" class="lang-hidden">Himan sa Pagdumala sa Dyslipidemia</span>
+    <span lang="pam" data-lang="kap" class="lang-hidden">Kasangkapan para sa Dyslipidemia</span>
   </h1>
   <p class="subtitle">
-    <span data-lang="en">PREVENT Equations · 2026 ACC/AHA/Multisociety Guideline · Philippine Brand Names</span>
-    <span data-lang="tl" class="lang-hidden">Mga Equation ng PREVENT · Alituntunin 2026 ACC/AHA · Mga Brand sa Pilipinas</span>
-    <span data-lang="ceb" class="lang-hidden">PREVENT Equations · 2026 ACC/AHA Guideline · Mga Brand sa Pilipinas</span>
-    <span data-lang="kap" class="lang-hidden">PREVENT Equations · 2026 ACC/AHA Guideline · Mga Brand sa Pilipinas</span>
+    <span lang="en" data-lang="en">PREVENT Equations · 2026 ACC/AHA/Multisociety Guideline · Philippine Brand Names</span>
+    <span lang="tl" data-lang="tl" class="lang-hidden">Mga Equation ng PREVENT · Alituntunin 2026 ACC/AHA · Mga Brand sa Pilipinas</span>
+    <span lang="ceb" data-lang="ceb" class="lang-hidden">PREVENT Equations · 2026 ACC/AHA Guideline · Mga Brand sa Pilipinas</span>
+    <span lang="pam" data-lang="kap" class="lang-hidden">PREVENT Equations · 2026 ACC/AHA Guideline · Mga Brand sa Pilipinas</span>
   </p>
   <div class="disclaimer-badge">
     ⚠️ For clinical reference only — not endorsed by ACC/AHA. Always apply clinical judgement. Not a substitute for direct patient care.
@@ -1817,28 +1824,28 @@ html:not([data-theme~="dark"]) .ref-table td{color:#875011!important}
   <!-- TABS -->
   <div class="tool-tabs" role="tablist">
     <button class="tool-tab active" role="tab" onclick="showTab('tab-risk')" id="btn-risk">
-      <span data-lang="en">① ASCVD Risk</span>
-      <span data-lang="tl" class="lang-hidden">① Panganib sa ASCVD</span>
-      <span data-lang="ceb" class="lang-hidden">① Risgo sa ASCVD</span>
-      <span data-lang="kap" class="lang-hidden">① Peligro sa ASCVD</span>
+      <span lang="en" data-lang="en">① ASCVD Risk</span>
+      <span lang="tl" data-lang="tl" class="lang-hidden">① Panganib sa ASCVD</span>
+      <span lang="ceb" data-lang="ceb" class="lang-hidden">① Risgo sa ASCVD</span>
+      <span lang="pam" data-lang="kap" class="lang-hidden">① Peligro sa ASCVD</span>
     </button>
     <button class="tool-tab" role="tab" onclick="showTab('tab-ldl')" id="btn-ldl">
-      <span data-lang="en">② LDL Therapy</span>
-      <span data-lang="tl" class="lang-hidden">② Gamot sa LDL</span>
-      <span data-lang="ceb" class="lang-hidden">② LDL Therapy</span>
-      <span data-lang="kap" class="lang-hidden">② LDL Therapy</span>
+      <span lang="en" data-lang="en">② LDL Therapy</span>
+      <span lang="tl" data-lang="tl" class="lang-hidden">② Gamot sa LDL</span>
+      <span lang="ceb" data-lang="ceb" class="lang-hidden">② LDL Therapy</span>
+      <span lang="pam" data-lang="kap" class="lang-hidden">② LDL Therapy</span>
     </button>
     <button class="tool-tab" role="tab" onclick="showTab('tab-tg')" id="btn-tg">
-      <span data-lang="en">③ Triglycerides</span>
-      <span data-lang="tl" class="lang-hidden">③ Triglycerides</span>
-      <span data-lang="ceb" class="lang-hidden">③ Triglycerides</span>
-      <span data-lang="kap" class="lang-hidden">③ Triglycerides</span>
+      <span lang="en" data-lang="en">③ Triglycerides</span>
+      <span lang="tl" data-lang="tl" class="lang-hidden">③ Triglycerides</span>
+      <span lang="ceb" data-lang="ceb" class="lang-hidden">③ Triglycerides</span>
+      <span lang="pam" data-lang="kap" class="lang-hidden">③ Triglycerides</span>
     </button>
     <button class="tool-tab" role="tab" onclick="showTab('tab-ref')" id="btn-ref">
-      <span data-lang="en">④ Reference</span>
-      <span data-lang="tl" class="lang-hidden">④ Sanggunian</span>
-      <span data-lang="ceb" class="lang-hidden">④ Reperensya</span>
-      <span data-lang="kap" class="lang-hidden">④ Reperensya</span>
+      <span lang="en" data-lang="en">④ Reference</span>
+      <span lang="tl" data-lang="tl" class="lang-hidden">④ Sanggunian</span>
+      <span lang="ceb" data-lang="ceb" class="lang-hidden">④ Reperensya</span>
+      <span lang="pam" data-lang="kap" class="lang-hidden">④ Reperensya</span>
     </button>
   </div>
 
@@ -1967,10 +1974,10 @@ html:not([data-theme~="dark"]) .ref-table td{color:#875011!important}
       </div>
 
       <button type="submit" class="calc-btn">
-        <span data-lang="en">Calculate 10-Year ASCVD Risk →</span>
-        <span data-lang="tl" class="lang-hidden">Kalkulahin ang 10-Taong Panganib sa ASCVD →</span>
-        <span data-lang="ceb" class="lang-hidden">Ihuwat ang 10-Tuig nga Risgo sa ASCVD →</span>
-        <span data-lang="kap" class="lang-hidden">Kalkulan ing 10-Tuig na Peligro sa ASCVD →</span>
+        <span lang="en" data-lang="en">Calculate 10-Year ASCVD Risk →</span>
+        <span lang="tl" data-lang="tl" class="lang-hidden">Kalkulahin ang 10-Taong Panganib sa ASCVD →</span>
+        <span lang="ceb" data-lang="ceb" class="lang-hidden">Ihuwat ang 10-Tuig nga Risgo sa ASCVD →</span>
+        <span lang="pam" data-lang="kap" class="lang-hidden">Kalkulan ing 10-Tuig na Peligro sa ASCVD →</span>
       </button>
     </form>
 
@@ -2139,10 +2146,10 @@ html:not([data-theme~="dark"]) .ref-table td{color:#875011!important}
       </div>
 
       <button type="submit" class="calc-btn">
-        <span data-lang="en">Get LDL Treatment Recommendations →</span>
-        <span data-lang="tl" class="lang-hidden">Makuha ang Rekomendasyon sa Paggamot ng LDL →</span>
-        <span data-lang="ceb" class="lang-hidden">Kuha ang mga Rekomendasyon sa Pagtambal sa LDL →</span>
-        <span data-lang="kap" class="lang-hidden">Kunan ya ing Rekomendasyon para LDL →</span>
+        <span lang="en" data-lang="en">Get LDL Treatment Recommendations →</span>
+        <span lang="tl" data-lang="tl" class="lang-hidden">Makuha ang Rekomendasyon sa Paggamot ng LDL →</span>
+        <span lang="ceb" data-lang="ceb" class="lang-hidden">Kuha ang mga Rekomendasyon sa Pagtambal sa LDL →</span>
+        <span lang="pam" data-lang="kap" class="lang-hidden">Kunan ya ing Rekomendasyon para LDL →</span>
       </button>
     </form>
 
@@ -2195,10 +2202,10 @@ html:not([data-theme~="dark"]) .ref-table td{color:#875011!important}
       </div>
 
       <button type="submit" class="calc-btn">
-        <span data-lang="en">Get Triglyceride Management Plan →</span>
-        <span data-lang="tl" class="lang-hidden">Makuha ang Plano sa Triglyceride →</span>
-        <span data-lang="ceb" class="lang-hidden">Kuha ang Plano sa Triglyceride →</span>
-        <span data-lang="kap" class="lang-hidden">Kunan ya ing Plano para Triglyceride →</span>
+        <span lang="en" data-lang="en">Get Triglyceride Management Plan →</span>
+        <span lang="tl" data-lang="tl" class="lang-hidden">Makuha ang Plano sa Triglyceride →</span>
+        <span lang="ceb" data-lang="ceb" class="lang-hidden">Kuha ang Plano sa Triglyceride →</span>
+        <span lang="pam" data-lang="kap" class="lang-hidden">Kunan ya ing Plano para Triglyceride →</span>
       </button>
     </form>
 
