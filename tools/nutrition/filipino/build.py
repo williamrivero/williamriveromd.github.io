@@ -115,6 +115,8 @@ if(grams){
  if(search)transfer.after(document.createTextNode(' '),source);
  box.hidden=false;
  function update(){
+  const compareLink=document.getElementById('compare-foods');
+  if(compareLink)compareLink.hash='';
   transfer.hidden=true;
   source.hidden=true;
   const g=grams.valueAsNumber;
@@ -131,6 +133,7 @@ if(grams){
     source.textContent=(document.documentElement.lang==='tl'?'Pinagmulan':'Source')+' · '+id;
   }
   transfer.href='/guides/ckd-recipe-analyzer?record='+id+'&grams='+g+'#analyzer';
+  if(compareLink)compareLink.hash=[id,g,id==='3329'?'3297':'3329',g].join(',');
   transfer.hidden=false;
   const names=['kcal','g protina','mg potassium','mg phosphorus','mg sodium'];
   const list=[...row.querySelectorAll('td:not(.weight)')].map((td,i)=>{
@@ -271,6 +274,73 @@ css="""
 boot=section('<!-- rc-theme-boot -->','<!-- /rc-theme-boot -->')+'<!-- /rc-theme-boot -->'
 en_js=js.replace('g protina','g protein').replace('Maglagay ng timbang mula 0.5 hanggang 1,000 g, sa hakbang na 0.5 g.','Enter 0.5 to 1,000 g in steps of 0.5 g.')
 
+compare='/tl/ihambing-ang-pagkain'
+routes[compare]='/guides/filipino-food-comparison'
+
+def comparison(en):
+    def tr(a,b):return a if en else b
+    data={}
+    def add(i,name,form,g):
+        energy,protein,k,p,na=values(i)
+        data[str(i)]=dict(name=name,form=form,grams=g,url=link(i),
+            source=('PhilFCT' if i in ph else 'USDA')+' '+str(i),values=[k,p,na,protein])
+    for name,recs in records.items():
+        for i,form,g in recs:
+            add(i,name.title(),tr(forms[i],form),g)
+    for i,name,alias,tl,eng,g in extra:
+        label=tr({169757:'White rice',169704:'Brown rice'}.get(i,name),
+                 {169757:'Puting kanin',169704:'Brown rice'}.get(i,name))
+        add(i,label,tr(eng,tl),g)
+    assert len(data)==42 and len({d['name'] for d in data.values()})==30
+    default=['3329','3297']
+    names=sorted({d['name'] for d in data.values()})
+    def picker(letter,ident):
+        d=data[ident]
+        options=''.join(f'<option{" selected" if n==d["name"] else ""}>{n}</option>' for n in names)
+        return f"""<fieldset class="cmp-side"><legend>{tr('Food','Pagkain')} {letter}</legend>
+<label>{tr('Food name','Pangalan')}<select class="cmp-name">{options}</select></label>
+<label>{tr('Preparation','Paghahanda')}<select class="cmp-form"></select></label>
+<p class="cmp-detail"></p>
+<label>{tr('Serving (g)','Timbang (g)')}<input type="number" inputmode="decimal" min="0.5" max="1000" step="0.5" required value="{d['grams']}"></label>
+<a class="cmp-ref" href="{d['url']}">{d['source']}</a></fieldset>"""
+    rows=''
+    for index,label in enumerate(['Potassium','Phosphorus','Sodium',tr('Protein','Protina')]):
+        unit='g' if index==3 else 'mg'
+        cells=''
+        for ident in default:
+            d=data[ident]
+            amount=fmt(d['values'][index],d['grams'])
+            cells+=f'<td><span>{amount} {unit}</span><div class="cmp-track" aria-hidden="true" hidden><div></div></div></td>'
+        rows+=f'<tr data-unit="{unit}"><th scope="row">{label}</th>{cells}</tr>'
+    presets=[('3329','3297','Sayote / Ampalaya'),('169757','169704',tr('White / Brown rice','Puti / Brown rice')),
+             ('4085','4188',tr('Fresh / Smoked galunggong','Sariwa / Tinapang galunggong'))]
+    buttons=''.join(f'<button type="button" data-pair="{a},{b}">{label}</button>' for a,b,label in presets)
+    title=tr('Compare Filipino Foods for CKD | Nutrients per serving','Ihambing ang Pagkaing Pinoy para sa CKD | Sustansiya')
+    heading=tr('Compare two Filipino foods','Ihambing ang dalawang pagkain')
+    description=tr('Choose two foods and enter the grams you plan to eat. Compare potassium, phosphorus, sodium and protein for each serving.',
+                   'Pumili ng dalawang pagkain at ilagay ang timbang ng bawat bahagi sa gramo. Ihambing ang potassium, phosphorus, sodium at protina.')
+    content=f"""<section id="compare">
+<div id="cmp-controls" hidden>
+<div class="cmp-actions">{buttons}</div>
+<div class="cmp-grid">{picker('A',default[0])}{picker('B',default[1])}</div>
+<div class="cmp-actions"><button type="button" id="cmp-equal">{tr('Set both to 100 g','Gawing 100 g pareho')}</button>
+<button type="button" id="cmp-swap">{tr('Swap sides','Pagpalitin')}</button>
+<button type="button" id="cmp-reset">{tr('Reset','Ibalik sa simula')}</button></div>
+<p id="cmp-error" role="alert" hidden>{tr('Enter 0.5 to 1,000 g for each serving in steps of 0.5 g.','Maglagay ng 0.5 hanggang 1,000 g bawat bahagi. Gumamit ng dagdag na 0.5 g.')}</p>
+</div>
+<noscript>{tr('Example only. Enable JavaScript to change foods or weights.','Halimbawa lang ito. I-on ang JavaScript para mapalitan ang pagkain o timbang.')} <a href="{link(3329)}">PhilFCT 3329</a> · <a href="{link(3297)}">PhilFCT 3297</a></noscript>
+<div id="cmp-results" aria-live="polite" aria-atomic="true">
+<table><caption>{tr('Nutrients per serving','Sustansiya bawat bahagi')}</caption>
+<thead><tr><th scope="col">{tr('Nutrient','Sustansiya')}</th><th scope="col">Sayote · 50 g</th><th scope="col">Ampalaya · 50 g</th></tr></thead>
+<tbody>{rows}</tbody></table></div>
+<p id="cmp-info">{tr('Compare bars within one row only. A longer bar means a larger amount. If either value is unreported, the bars are hidden for that nutrient. Missing values do not mean zero.',
+'Ihambing ang mga guhit sa iisang hanay lamang. Mas mahaba ang guhit kapag mas marami ang sustansiya. Kung may kulang na datos, walang guhit para sa sustansiyang iyon. Ang kulang na datos ay hindi zero.')}</p>
+<div class="note">{tr('Weigh only the edible portion in the preparation shown. Example weights are not serving recommendations. Count sauces and other ingredients separately.',
+'Timbangin lang ang bahaging kakainin ayon sa napiling paghahanda. Halimbawa lang ang mga timbang. Bilangin nang hiwalay ang sawsawan at ibang sangkap.')}</div>
+</section>
+<script type="application/json" id="cmp-data">{json.dumps(data,ensure_ascii=False)}</script>"""
+    render(compare,en,title,description,heading,description,content,{'@type':'WebApplication','applicationCategory':'HealthApplication','operatingSystem':'Any','inLanguage':tr('en','tl')})
+
 def render(key,en,title,desc,h,sub,content,extra):
     def tr(a,b):return a if en else b
     lang=tr('en','tl')
@@ -289,6 +359,13 @@ def render(key,en,title,desc,h,sub,content,extra):
     target,label=(weekly,tr('7-day meal plan','Menu sa 7 araw')) if key==catalog else (tr(routes[catalog],catalog),tr('All foods','Lahat ng pagkain'))
     image=re.sub(r'alt="[^"]*"', 'alt="A Filipina cook serving chicken tinola, grilled milkfish and rice alongside a packed lunch"',figure) if en else figure
     widgets='<script src="../assets/guide-rail.fda2183cea.js" defer></script>\n<script src="../assets/symptom-widget.62e7577fca.js" defer></script>\n' if en else ""
+    comparison_page=key==compare
+    custom='<style>'+ (root/'compare.css').read_text()+'</style>' if comparison_page else ''
+    script='<script>'+ (root/'compare.js').read_text()+'</script>' if comparison_page else tr(en_js,js)
+    if not comparison_page:
+        dest=tr(routes[compare],compare)
+        call=tr('Compare two foods side by side','Ihambing ang dalawang pagkain')
+        content=f'<a class="pill" id="compare-foods" style="margin-top:20px" href="{dest}">{call} →</a>'+content
     s=f"""<!doctype html>
 <html lang="{lang}"><head>
 <meta charset="utf-8">
@@ -307,7 +384,7 @@ def render(key,en,title,desc,h,sub,content,extra):
 <meta name="twitter:description" content="{desc}">
 <script type="application/ld+json">{json.dumps(ld,ensure_ascii=False)}</script>
 <script defer src="/assets/title-gradient.js?v=3"></script>
-{styles}{css}</head>
+{styles}{css}{custom}</head>
 <body>
 {frame}
 <div class="food-language">{switch}</div>
@@ -324,9 +401,9 @@ def render(key,en,title,desc,h,sub,content,extra):
 <a href="https://www.niddk.nih.gov/health-information/kidney-disease/kidney-failure/hemodialysis/eating-nutrition">NIDDK · Hemodialysis</a>
 <a href="https://www.kidney.org/kidney-topics/potassium-your-ckd-diet">National Kidney Foundation · Potassium</a>
 <a href="https://www.foodsafety.gov/blog/safe-selection-and-handling-fish-and-shellfish">FoodSafety.gov · {tr('Fish','Isda')}</a>
-<p>{tr('Each row links to its PhilFCT or USDA source.','Mga tala ng sustansiya mula sa PhilFCT at USDA. Gamitin ang link sa bawat hilera para tingnan ang pinagmulan.')}</p></section>
+<p>{tr('Follow the PhilFCT or USDA links to check the source records.','Mga tala ng sustansiya mula sa PhilFCT at USDA. Gamitin ang mga link para tingnan ang pinagmulan.')}</p></section>
 </main>{footer}
-{tr(en_js,js)}{widgets}</body></html>
+{script}{widgets}</body></html>
 """
     P(route[1:]+'.html').write_text(s)
 
@@ -532,3 +609,4 @@ if __name__=='__main__':
     write_analyzer_data()
     for language in ('tl','en'):
         build(language=='en')
+        comparison(language=='en')
