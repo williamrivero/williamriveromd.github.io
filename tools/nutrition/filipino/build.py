@@ -387,7 +387,7 @@ def more_foods(en):
         source='PhilFCT' if i in ph else 'USDA'
         form=eng if en else tl
         rows=''
-        for g in (100,w):
+        for g in dict.fromkeys((100,w)):
             cells=''.join(f'<td data-value="{n}">{fmt(n,g)}</td>' if n is not None else '<td>—</td>' for n in values(i))
             rows+=f'<tr data-record="{i}" data-weight="{g}"><th scope="row">{g} g</th>{cells}</tr>'
         action='Calculate another weight' if en else 'Kuwentahin sa ibang timbang'
