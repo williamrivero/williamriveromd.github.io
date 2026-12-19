@@ -125,7 +125,7 @@ def _classify(rel_path: str) -> tuple[str, str] | None:
         return "/", "home"
     if rel_path == "guides/index.html":
         return "/guides/", "guides_index"
-    if rel_path.startswith("guides/"):
+    if rel_path.startswith(("guides/", "tl/")):
         return "/" + rel_path, "guide"
     if rel_path.startswith("academy/"):          # Renal Care Academy (staff training); index.html -> /academy/
         return "/" + rel_path, "guide"
@@ -167,7 +167,7 @@ def _classify(rel_path: str) -> tuple[str, str] | None:
 def discover_pages() -> list[tuple[str, str]]:
     """Walk the repo and return sorted (url_path, kind) for indexable pages."""
     found: list[tuple[str, str]] = []
-    scan_dirs = [REPO_ROOT, REPO_ROOT / "guides", REPO_ROOT / "academy", REPO_ROOT / "downloads", REPO_ROOT / "handouts", REPO_ROOT / "watch", REPO_ROOT / "journal-club", REPO_ROOT / "clinical-reasoning", REPO_ROOT / "atlas", REPO_ROOT / "kidney-care", REPO_ROOT / "kidney-care" / "map", REPO_ROOT / "drugs", REPO_ROOT / "drugs" / "supplements"]
+    scan_dirs = [REPO_ROOT, REPO_ROOT / "tl", REPO_ROOT / "guides", REPO_ROOT / "academy", REPO_ROOT / "downloads", REPO_ROOT / "handouts", REPO_ROOT / "watch", REPO_ROOT / "journal-club", REPO_ROOT / "clinical-reasoning", REPO_ROOT / "atlas", REPO_ROOT / "kidney-care", REPO_ROOT / "kidney-care" / "map", REPO_ROOT / "drugs", REPO_ROOT / "drugs" / "supplements"]
     seen: set[str] = set()
     for base in scan_dirs:
         if not base.is_dir():
@@ -332,6 +332,8 @@ SECTIONS = (("guides", "/guides/"), ("academy", "/academy/"), ("supplements", "/
 
 def section_of(loc: str) -> str:
     path = loc[len(SITE):]
+    if path.startswith("/tl/"):
+        return "guides"
     for name, prefix in SECTIONS:
         if path.startswith(prefix):
             return name
