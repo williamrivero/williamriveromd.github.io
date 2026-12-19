@@ -49,7 +49,7 @@ head = re.sub(r'<title>.*?</title>.*?<script type="application/ld\+json">.*?</sc
 body0 = tpl[tpl.find('<body'):]
 header = body0[:body0.find('</header>') + 9]
 footer = '<footer class="guide-footer">\n<div class="footer-inner">\n<p class="rcm-attrib">© 2026 <a href="https://renalcarematters.com">renalcarematters.com</a> · <a href="/terms">Terms of use</a></p>\n</div>\n</footer>'
-V = '20261220i'
+V = '20261220j'
 SCRIPTS = ('<script src="/assets/ckd-nutrition-core.js?v=11" defer></script>\n<script src="/assets/ckd-foods.js?v=3" defer></script>\n<script src="/assets/ckd-filipino.js?v=2" defer></script>\n'
            f'<script src="/assets/kidney-kitchen-data.js?v={V}" defer></script>\n<script src="/assets/kidney-kitchen.js?v={V}" defer></script>\n<script src="/assets/share-buttons.js" defer></script>\n<script defer src="/assets/rcm-tool-report.js?v=2"></script>\n'
            '<script src="../assets/guide-rail.fda2183cea.js" defer></script>')
@@ -272,8 +272,8 @@ profile = ('<form id="kk-pform" class="kk-grid-wrap" novalidate><div class="kk-g
     '<h3 style="margin-top:20px">Your daily targets</h3><div id="p-targets"></div>')
 hero = ('<section class="hero"><div class="container"><div class="hero-grid"><div class="hero-copy">'
         '<nav class="rcm-crumbs" aria-label="Breadcrumb"><a href="/">Home</a><span aria-hidden="true">›</span><span aria-current="page">Kidney Kitchen</span></nav>'
-        '<div class="hero-tag">Explore · Recipes</div><h1>Kidney <em>Kitchen</em></h1>'
-        '<p class="hero-sub">Real food for people with chronic kidney disease (CKD), before dialysis and on dialysis. Every recipe shows a Nutrition Facts label for <em>your</em> plate, a step-by-step method, kidney swaps and what it costs at the market.</p>'
+        '<div class="hero-tag">Explore · Recipes</div><h1>The Kidney <em>Kitchen</em></h1><p class="kk-tagline">Real food, made kidney-friendly.</p>'
+        '<p class="hero-sub">Recipes for people with chronic kidney disease (CKD), before dialysis and on dialysis. Every recipe shows a Nutrition Facts label for <em>your</em> plate, a step-by-step method, kidney swaps and what it costs at the market.</p>'
         '<div class="kk-ctas"><a class="kk-btn" href="#profile">Find recipes for me</a><a class="kk-btn alt" href="#recipes">Browse recipes</a><a class="kk-btn alt" href="/kidney-kitchen/grocery-list">Grocery list</a></div>'
         f'<div class="hero-meta"><span class="hero-published"><strong>Published</strong> December 20, 2026 · {len(recipes)} recipes</span></div>'
         '</div>' + hero_fig('kk-hero', 'Photograph of a Filipino home kitchen counter in natural window light with a pot of tinolang manok, steamed fish with ginger and green onion, rice, sayote, calamansi, garlic and onions', 1024, 1024) + '</div></div></section>')

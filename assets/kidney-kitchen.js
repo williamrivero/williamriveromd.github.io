@@ -153,7 +153,15 @@
   }
 
   // ── Nutrition Facts (Panel A) ──
+  // Label format: Philippines (FDA PH Circular 2023-009, % REI/RNI from PDRI 2015) or International (US FDA 2016 format, % Daily Value).
+  // US DVs for fat (78 g) and carbohydrate (275 g) are from 21 CFR 101.9(c), 2016 rule; the rest come from the shared LABEL_REFS.dv.
+  var NF_KEY = 'rcm-kitchen-labelfmt', NFMT = 'ph';
+  try { NFMT = localStorage.getItem(NF_KEY) === 'intl' ? 'intl' : 'ph'; } catch (e) {}
+  var DV16 = { kcal: 2000, protein: 50, sodium: 2300, potassium: 4700, phosphorus: 1250, fat: 78, carb: 275 };
+  for (var dk in N.LABEL_REFS.dv.values) DV16[dk] = N.LABEL_REFS.dv.values[dk];
   var REF = N.LABEL_REFS.pdri;
+  function setFmt(f) { NFMT = f; REF = f === 'intl' ? { values: DV16 } : N.LABEL_REFS.pdri; try { localStorage.setItem(NF_KEY, f); } catch (e) {} }
+  setFmt(NFMT);
   function nfRow(lab, n, unit, c, cls, refKey) {
     var known = c.unk[n].length === 0, v = c.t[n];
     var amt = known ? (unit === 'mg' ? fmt(v) : (v < 10 ? (Math.round(v * 10) / 10) : fmt(v))) + ' ' + unit
@@ -163,26 +171,37 @@
   }
   function nfPanel(r, c, plate, rice) {
     var pl = { nd: 'pre-dialysis plate', hd: 'dialysis plate', family: 'family plate', mine: 'plate sized to my targets' }[plate];
-    var missing = [];
+    var missing = [], intl = NFMT === 'intl';
     NUTS.forEach(function (n) { c.unk[n].forEach(function (x) { if (missing.indexOf(x) < 0) missing.push(x); }); });
-    return '<div class="kk-nf" role="region" aria-label="Nutrition Facts">' +
-      '<h3>Nutrition Facts</h3>' +
+    var unkRow = function (lab) { return '<div class="r sub"><span>' + lab + ' <span class="unk">not in our food table yet</span></span><span></span></div>'; };
+    var tog = '<div class="kk-nftog kk-noprint" role="group" aria-label="Label format"><button type="button" data-nffmt="ph" aria-pressed="' + !intl + '">Philippines</button><button type="button" data-nffmt="intl" aria-pressed="' + intl + '">International</button></div>';
+    var head = '<h3>Nutrition Facts</h3>' +
       '<div style="font-size:13px">1 ' + pl + (rice ? ' with 1 cup rice' : ', dish only') + ' · recipe makes ' + r.servings + ' plates</div>' +
-      '<div class="r thick"><span><b>Serving size</b></span><span><b>about ' + r0(c.grams / 5) * 5 + ' g</b> food' + (c.fluid ? ' + ' + c.fluid + ' mL broth/sauce' : '') + '</span></div>' +
-      '<div class="cal"><span>Calories</span><span>' + (c.unk.kcal.length ? 'at least ' : '') + fmt(c.t.kcal) + '</span></div>' +
-      '<div class="r med" style="justify-content:flex-end;font-size:11.5px"><b>% REI/RNI*</b></div>' +
-      nfRow('Total fat', 'fat', 'g', c) +
-      '<div class="r sub"><span>Saturated fat <span class="unk">not in our food table yet</span></span><span></span></div>' +
-      nfRow('Total carbohydrate', 'carb', 'g', c) +
-      '<div class="r sub"><span>Dietary fiber <span class="unk">not in our food table yet</span></span><span></span></div>' +
-      '<div class="r sub"><span>Sugars <span class="unk">not in our food table yet</span></span><span></span></div>' +
-      nfRow('Protein', 'protein', 'g', c, '', 'protein') +
-      nfRow('Sodium', 'sodium', 'mg', c, 'thick', 'sodium') +
-      nfRow('Potassium', 'potassium', 'mg', c, '', 'potassium') +
-      nfRow('Phosphorus', 'phosphorus', 'mg', c, '', 'phosphorus') +
+      '<div class="r thick"><span><b>Serving size</b></span><span><b>about ' + r0(c.grams / 5) * 5 + ' g</b> food' + (c.fluid ? ' + ' + c.fluid + ' mL broth/sauce' : '') + '</span></div>';
+    var cal = intl ? '<div class="cal"><span>Calories</span><span>' + (c.unk.kcal.length ? 'at least ' : '') + fmt(c.t.kcal) + '</span></div>'
+      : '<div class="cal"><span>Energy</span><span>' + (c.unk.kcal.length ? 'at least ' : '') + fmt(c.t.kcal) + ' kcal</span></div>';
+    var rows = intl
+      ? '<div class="r med" style="justify-content:flex-end;font-size:11.5px"><b>% Daily Value*</b></div>' +
+        nfRow('Total fat', 'fat', 'g', c, '', 'fat') + unkRow('Saturated fat') + unkRow('Trans fat') + unkRow('Cholesterol') +
+        nfRow('Sodium', 'sodium', 'mg', c, '', 'sodium') +
+        nfRow('Total carbohydrate', 'carb', 'g', c, '', 'carb') + unkRow('Dietary fiber') + unkRow('Total sugars') +
+        nfRow('Protein', 'protein', 'g', c, 'thick', 'protein') +
+        nfRow('Potassium', 'potassium', 'mg', c, '', 'potassium') +
+        nfRow('Phosphorus', 'phosphorus', 'mg', c, '', 'phosphorus')
+      : '<div class="r med" style="justify-content:flex-end;font-size:11.5px"><b>% REI/RNI*</b></div>' +
+        nfRow('Total fat', 'fat', 'g', c) + unkRow('Saturated fat') +
+        nfRow('Total carbohydrate', 'carb', 'g', c) + unkRow('Dietary fiber') + unkRow('Sugars') +
+        nfRow('Protein', 'protein', 'g', c, '', 'protein') +
+        nfRow('Sodium', 'sodium', 'mg', c, 'thick', 'sodium') +
+        nfRow('Potassium', 'potassium', 'mg', c, '', 'potassium') +
+        nfRow('Phosphorus', 'phosphorus', 'mg', c, '', 'phosphorus');
+    var refTxt = intl
+      ? '*The % Daily Value (DV) tells you how much a nutrient in one serving adds to a daily diet; 2,000 calories a day is used for general advice (US FDA format, 2016 rule: fat 78 g, carbohydrate 275 g, protein 50 g, sodium 2,300 mg, potassium 4,700 mg, phosphorus 1,250 mg). These DVs are for healthy adults, not kidney limits: use the For your kidneys panel for that.'
+      : '*Percent of the Philippine Recommended Energy and Nutrient Intakes (PDRI 2015, men 19–29 years: 2,530 kcal, protein 71 g, sodium 2,000 mg, potassium 2,000 mg, phosphorus 700 mg), the reference on Philippine food labels (FDA Circular 2023-009).';
+    return '<div class="kk-nf" role="region" aria-label="Nutrition Facts">' + tog + head + cal + rows +
       '<div class="r"><span><b>Fluid served</b> ' + (c.fluid || 0) + ' mL</span><span></span></div>' +
-      '<div class="foot">*Percent of the Philippine Recommended Energy and Nutrient Intakes (PDRI 2015, men 19–29 years: 2,530 kcal, protein 71 g, sodium 2,000 mg, potassium 2,000 mg, phosphorus 700 mg), the reference on Philippine food labels (FDA Circular 2023-009). Computed from USDA FoodData Central SR Legacy values (DOST-FNRI PhilFCT values for patola) for the raw ingredients; cooking losses are not counted. Saturated fat, fiber and sugars are not yet in the site\'s food table, so they are shown as not known rather than guessed.' +
-      (missing.length ? ' *Not known for: ' + esc(missing.join(', ')) + '.' : '') + (r.ingredients.some(function (i) { return i.proxy; }) ? ' ' + esc(r.ingredients.filter(function (i) { return i.proxy; }).map(function (i) { return i.proxy; }).join(' ')) + '.' : '') + '</div></div>';
+      '<div class="foot">' + refTxt + ' Computed from USDA FoodData Central SR Legacy values (DOST-FNRI PhilFCT values for patola) for the raw ingredients; cooking losses are not counted. Saturated fat, fiber and sugars are not yet in the site\'s food table, so they are shown as not known rather than guessed.' +
+      (missing.length ? ' *Not known for: ' + esc(missing.join(', ')) + '.' : '') + (r.ingredients.some(function (i) { return i.proxy; }) ? ' ' + esc(r.ingredients.filter(function (i) { return i.proxy; }).map(function (i) { return i.proxy.replace(/\.$/, ''); }).join('. ')) + '.' : '') + '</div></div>';
   }
 
   // ── For your kidneys (Panel B) ──
@@ -267,6 +286,7 @@
     if (dbox) { var dp = dietPanel(r, prefs()); if (dp) dbox.insertAdjacentHTML('afterbegin', dp); }
     if (!r.side) { var rc = $('.kk-seg [data-rice]', root); if (rc) rc.closest('.kk-ctl').hidden = true; state.rice = false; }
     var mb = $('.kk-seg [data-plate=mine]', root); if (mb) mb.hidden = !(p && fitMine(r, p, true)); if (state.plate === 'mine' && (!mb || mb.hidden)) state.plate = plateFor(p);
+    $('#kk-label', root).addEventListener('click', function (e) { var b = e.target.closest('[data-nffmt]'); if (!b) return; setFmt(b.getAttribute('data-nffmt')); render(); var nb = $('#kk-label [data-nffmt="' + NFMT + '"]', root); if (nb) nb.focus(); });
     function render() {
       $$('.kk-seg [data-plate]', root).forEach(function (b) { b.setAttribute('aria-pressed', String(b.getAttribute('data-plate') === state.plate)); });
       $$('.kk-seg [data-rice]', root).forEach(function (b) { b.setAttribute('aria-pressed', String((b.getAttribute('data-rice') === '1') === state.rice)); });
