@@ -34,6 +34,9 @@ EXCLUDE_EXT = (".py", ".pyc", ".md", ".sh", ".cjs", ".log", ".command")
 def served(path):
     if path in (".mcp.json", ".gitignore", "references-apa-audit.json", "data/drugs/supplements/_report.json"):
         return False   # repo/config files and build-audit reports are never published
+    # Public table downloads only. Keep registry inputs and other generator data private.
+    if path.startswith("data/observatory/"):
+        return path.count("/") == 2 and path.endswith(".csv")
     if path.startswith(DATA_SERVED):
         return True
     if path.startswith("data/"):
