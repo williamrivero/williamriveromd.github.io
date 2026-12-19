@@ -31,7 +31,7 @@ var m=s.getItem('wgmr-theme-mode');if(['auto','light','dim','dark','epaper'].ind
 var t=m;if(m==='auto'){var h=new Date().getHours();t=matchMedia('(prefers-color-scheme: dark)').matches?'dark':(h>=6&&h<18?'light':(h>=18&&h<22?'dim':'dark'));}
 d.setAttribute('data-theme-mode',m);s.setItem('wgmr-dark',t==='dim'||t==='dark'?'1':'0');
 if(t==='dim'||t==='dark')d.setAttribute('data-theme','dark');
-d.setAttribute('data-dimg','im6tbnj imrm464 jwvn5j4 j6z7rhe');if(t==='dim'){d.setAttribute('data-shade','dim');if(document.readyState==='loading'){document.write('<link id="rc-dim-css" rel="stylesheet" href="'+C+'">');}else{var l=document.createElement('link');l.id='rc-dim-css';l.rel='stylesheet';l.href=C;document.head.appendChild(l);}}
+d.setAttribute('data-dimg','im6tbnj ilb7e2y iy7adsx jwvn5j4 j6z7rhe');if(t==='dim'){d.setAttribute('data-shade','dim');if(document.readyState==='loading'){document.write('<link id="rc-dim-css" rel="stylesheet" href="'+C+'">');}else{var l=document.createElement('link');l.id='rc-dim-css';l.rel='stylesheet';l.href=C;document.head.appendChild(l);}}
 if(t==='epaper'){d.setAttribute('data-shade','epaper');if(document.readyState==='loading'){document.write('<link id="rc-epaper-css" rel="stylesheet" href="'+P+'">');}else{var q=document.createElement('link');q.id='rc-epaper-css';q.rel='stylesheet';q.href=P;document.head.appendChild(q);}}
 }catch(e){}})();</script>
 <script src="/assets/theme.897237e59c.js" defer></script>
@@ -1755,8 +1755,6 @@ if(t==='epaper'){d.setAttribute('data-shade','epaper');if(document.readyState===
 <style id="vtrim-css">.hero-vignette{border-color:transparent!important}.hero-vignette.vtrim img{transform:scale(var(--vt,1.14));transform-origin:50% 50%}@media print{.hero-vignette.vtrim img{transform:none}}</style>
 <link rel="stylesheet" href="/assets/title-gradient.css?v=3">
 <style>
-.hero .food-link{display:inline-block;margin-top:14px;color:var(--teal);font-weight:800;text-underline-offset:4px}
-html[data-theme=dark] .meals :is(h2,h3),html[data-theme=dark] .hero .food-link{color:var(--text)}
 .hero .food-language{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:0 0 14px;font-size:.88rem;font-weight:700}
 .hero .food-language a{display:inline-flex;align-items:center;min-height:32px;padding:4px 14px;border:1px solid rgba(14,74,80,.32);border-radius:999px;background:rgba(255,255,255,.5);color:#0e4a50;text-decoration:none}
 .hero .food-language a:hover{background:rgba(255,255,255,.85)}
@@ -1767,6 +1765,10 @@ html[data-theme=dark] .hero .food-language a[aria-current=page]{background:#e2b9
 html body nav.nav-strip .nav-pills a.nav-pill.rcm-cur[aria-current]{background:#165d63!important;color:white!important}
 @media(min-width:901px){body .hero .hero-grid .hero-figure{top:50%!important;transform:translateY(-50%);width:min(36vw,380px)!important;left:61%!important}}
 
+</style>
+<style>
+.hero .food-link{display:inline-block;margin-top:14px;color:var(--teal);font-weight:800;text-underline-offset:4px}
+html[data-theme=dark] .meals :is(h2,h3),html[data-theme=dark] .hero .food-link{color:var(--text)}
 @font-face{font-family:Manrope;src:url(/assets/Manrope.ttf);font-display:swap}
 .meals{color:var(--text);line-height:1.65}
 .meals section{padding:32px 0;border-bottom:1px solid var(--border)}
@@ -1779,17 +1781,11 @@ html body nav.nav-strip .nav-pills a.nav-pill.rcm-cur[aria-current]{background:#
 .meals a{color:var(--teal);text-decoration:underline;text-underline-offset:3px}
 .meals :is(article,aside,.day,fieldset){background:var(--white);border:1px solid var(--border);border-radius:14px;padding:20px;min-width:0;margin:0}
 .meals aside{border-left:4px solid var(--gold);margin:16px 0}
-.meals .grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin-top:20px}
-.meals .day{border-top:4px solid var(--teal)}
-.day h3,.actions{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
-.day h3{justify-content:space-between}
-.actions button{font:inherit;font-size:.92rem;font-weight:700;cursor:pointer;border-radius:24px;padding:10px 16px;border:1px solid var(--teal);background:var(--white);color:var(--teal)}
-.actions button:is([aria-pressed=true],:hover){background:var(--teal);color:var(--white)}
 .meals label{display:block;padding:7px 0}
 .meals input{accent-color:var(--teal);width:18px;height:18px;vertical-align:middle}
 .meals legend{font-weight:bold}
 .sources a{display:inline-block;margin:5px 12px 5px 0}
-@media(max-width:680px){.meals .grid{grid-template-columns:1fr}}
+html[data-theme=dark] .meals a.pill{color:#93e5de;border-color:#479c99}
 
 .food-language{display:flex;gap:4px;margin:12px 0 18px;flex-wrap:wrap}
 .food-language a,.meals .pill{display:inline-block;padding:9px 15px;border:1px solid var(--teal);border-radius:24px;font-size:.92rem;font-weight:700;text-decoration:none;color:var(--teal);background:var(--white)}
@@ -1829,7 +1825,7 @@ html body nav.nav-strip .nav-pills a.nav-pill.rcm-cur[aria-current]{background:#
 <p class="hero-sub">Kung pechay ang ihahalo sa ulam, alamin kung tangkay lang ang kakainin o kasama ang dahon. Piliin ang rekord na pinakamalapit sa sangkap mo. Pak choi ang gamit dito, hindi ang pechay Baguio o napa cabbage.</p>
 <a class="food-link" href="/tl/pagkain-sa-bato">Lahat ng pagkain →</a></div>
 <figure class="hero-figure">
-      <div class="hero-vignette vtrim" style="--vt:1.052">
+      <div class="hero-vignette">
         <picture>
           <source srcset="../images/resp/filipino-ckd-meal-plan-hero-800.webp 800w, ../images/filipino-ckd-meal-plan-hero.webp 1254w" sizes="(max-width: 900px) 100vw, 860px" type="image/webp">
           <img src="../images/filipino-ckd-meal-plan-hero.webp" alt="Ilustrasyon ng isang Filipinang naghahain ng tinolang manok na may sayote, inihaw na bangus, kanin at baon, kasama ang sayote, ampalaya, pechay at kalamansi sa mesa" width="1254" height="1254" fetchpriority="high" loading="eager" decoding="async">
@@ -1855,7 +1851,7 @@ html body nav.nav-strip .nav-pills a.nav-pill.rcm-cur[aria-current]{background:#
 <a href="#sukat">Paano kinuwenta ang mga halaga?</a></section>
 <div class="cards"><article><h2>Bakit mas mabigat ang lutong pechay sa tasa?</h2><p>Lumiliit ang dahon kapag naluto kaya mas maraming pechay ang kasya sa parehong tasa. Sa USDA, kalahating tasa ng hiniwang pak choi ay mga 35 g kapag hilaw at 85 g kapag nilaga at pinatulo. Ang tala ng PhilFCT dito ay para sa nilagang tangkay lang.</p></article>
 <article><h2>Paano ihanda ang pechay?</h2><p>Paghiwa-hiwalayin at hugasan nang mabuti. Unahing pakuluan ang tangkay at saka idagdag ang dahon. Patuluin at sukatin. Kung may kasamang tokwa, isama ito sa bilang ng protina. Alamin ang sodium ng oyster sauce bago magtimpla.</p><a href="/tl/pagkain-para-sa-ckd#pechay">Pechay at kangkong sa lingguhang menu →</a></article></div>
-<section><h2>Ihambing sa ibang pagkain</h2><a class="pill" href="/tl/sayote-para-sa-ckd">Sayote</a><a class="pill" href="/tl/ampalaya-para-sa-ckd">Ampalaya</a><a class="pill" href="/tl/bangus-para-sa-ckd">Bangus</a><a class="pill" href="/tl/galunggong-para-sa-ckd">Galunggong</a><a class="pill" href="/tl/kangkong-para-sa-ckd">Kangkong</a><a class="pill" href="/tl/pandesal-para-sa-ckd">Pandesal</a><a class="pill" href="/tl/bihon-para-sa-ckd">Bihon</a><a class="pill" href="/tl/monggo-para-sa-ckd">Monggo</a><a class="pill" href="/tl/kanin-para-sa-ckd">Kanin</a><p><a href="/tl/pagkain-sa-bato">Tingnan ang lahat ng tala sa bawat 100 g</a></p></section>
+<section><h2>Ihambing sa ibang pagkain</h2><a class="pill" href="/tl/sayote-para-sa-ckd">Sayote</a><a class="pill" href="/tl/ampalaya-para-sa-ckd">Ampalaya</a><a class="pill" href="/tl/bangus-para-sa-ckd">Bangus</a><a class="pill" href="/tl/galunggong-para-sa-ckd">Galunggong</a><a class="pill" href="/tl/kangkong-para-sa-ckd">Kangkong</a><a class="pill" href="/tl/upo-para-sa-ckd">Upo</a><a class="pill" href="/tl/sitaw-para-sa-ckd">Sitaw</a><a class="pill" href="/tl/labanos-para-sa-ckd">Labanos</a><a class="pill" href="/tl/pandesal-para-sa-ckd">Pandesal</a><a class="pill" href="/tl/bihon-para-sa-ckd">Bihon</a><a class="pill" href="/tl/monggo-para-sa-ckd">Monggo</a><a class="pill" href="/tl/kanin-para-sa-ckd">Kanin</a><p><a href="/tl/pagkain-sa-bato">Tingnan ang lahat ng tala sa bawat 100 g</a></p></section>
 <section id="sukat"><h2>Paano basahin ang mga tala?</h2>
 <p>Magkahiwalay ang mga sukat ng DOST-FNRI Philippine Food Composition Table (PhilFCT) at USDA FoodData Central (SR Legacy, 2018). Maaaring magkaiba ang uri, bahagi, dami ng tubig at paghahanda ng pagkain. Piliin ang pinakamalapit sa aktuwal na kinain mo. Huwag pagsamahin ang dalawang tala para sa iisang pagkain.</p>
 <p>Ang batayan ay 100 g ng nakakain na bahagi. Para makuha ang halaga sa sariling timbang, imultiply ang bawat bilang sa timbang sa gramo at hatiin sa 100. Tinantiya ang mga bilang hanggang dalawang desimal. Ang halimbawa ng dami ay para sa paghahambing, hindi reseta. Hindi masusukat ang nawalang potassium sa pagluluto sa simpleng paghahambing ng dalawang tala.</p>

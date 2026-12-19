@@ -1,0 +1,19 @@
+.hero .food-link{display:inline-block;margin-top:14px;color:var(--teal);font-weight:800;text-underline-offset:4px}
+html[data-theme=dark] .meals :is(h2,h3),html[data-theme=dark] .hero .food-link{color:var(--text)}
+@font-face{font-family:Manrope;src:url(/assets/Manrope.ttf);font-display:swap}
+.meals{color:var(--text);line-height:1.65}
+.meals section{padding:32px 0;border-bottom:1px solid var(--border)}
+.meals :is(article,section){scroll-margin-top:110px}
+.meals :is(dt,small){font-size:.8rem;font-weight:800;color:var(--teal);letter-spacing:.06em;text-transform:uppercase}
+.meals h2{font-size:clamp(1.45rem,3vw,2rem);margin:6px 0 16px}
+.meals :is(h2,h3){color:var(--navy);line-height:1.3}
+.meals h3{font-size:1.18rem;margin-bottom:12px}
+.meals :is(p,dd){margin:0 0 12px}
+.meals a{color:var(--teal);text-decoration:underline;text-underline-offset:3px}
+.meals :is(article,aside,.day,fieldset){background:var(--white);border:1px solid var(--border);border-radius:14px;padding:20px;min-width:0;margin:0}
+.meals aside{border-left:4px solid var(--gold);margin:16px 0}
+.meals label{display:block;padding:7px 0}
+.meals input{accent-color:var(--teal);width:18px;height:18px;vertical-align:middle}
+.meals legend{font-weight:bold}
+.sources a{display:inline-block;margin:5px 12px 5px 0}
+html[data-theme=dark] .meals a.pill{color:#93e5de;border-color:#479c99}

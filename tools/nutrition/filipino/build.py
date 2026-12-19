@@ -77,9 +77,13 @@ def table(k,both):
  for i,form,w in profiles[k]:
   if i not in ph and k not in staples:
    assert any(int(x['fdc_id'])==i and ((x['modifier'].startswith('cup') and float(x['gram_weight'])/float(x['amount'])==w*2) or (x['modifier']=='oz' and float(x['gram_weight'])==w)) for x in portions)
-  for g in ([100,w] if both else [100]):
+  half_cup={169232:58,169222:45.5,168451:58}.get(i)
+  if half_cup:
+   assert any(int(x['fdc_id'])==i and x['modifier'].startswith('cup') and float(x['gram_weight'])/float(x['amount'])==half_cup*2 for x in portions)
+  for g in ([100,w]+([half_cup] if half_cup else []) if both else [100]):
    src='PhilFCT' if i in ph else 'USDA'
    label=f'{w} g' if i in ph or k in staples else ('3 oz' if k=='bangus' else '½ tasa')+f' · {w} g'
+   if g==half_cup:label=f'½ tasa · {g} g'
    if not both: label='100 g'
    elif g==100:label='100 g'
    cells=''.join(f'<td data-value="{n}">{fmt(n,g)}</td>' if n is not None else '<td aria-label="Walang datos">—</td>' for n in values(i))
@@ -244,8 +248,9 @@ def section(start,end):
 
 frame=section('<header class="site-header">','</nav><div class="hero-tag">')+'</nav>'
 figure=section('<figure class="hero-figure">','</section>')+'</section>'
+figure=re.sub(r'hero-vignette vtrim" style="--vt:[0-9.]+', 'hero-vignette', figure)
 footer=section('<footer class="guide-footer">','</footer>')+'</footer>'
-styles=section('<!-- FONTS-ASYNC','@media print{.hero,.site-header')
+styles=section('<!-- FONTS-ASYNC','<style id="planner-css">')+'<style>\n'+(root/'food-frame.css').read_text()
 css="""
 .food-language{display:flex;gap:4px;margin:12px 0 18px;flex-wrap:wrap}
 .food-language a,.meals .pill{display:inline-block;padding:9px 15px;border:1px solid var(--teal);border-radius:24px;font-size:.92rem;font-weight:700;text-decoration:none;color:var(--teal);background:var(--white)}
@@ -580,6 +585,45 @@ def write_analyzer_data():
 
 # Dedicated pages use the existing measured records, without adding database foods.
 staples={
+ 'upo':([169232],'Bottle gourd · Calabash','potassium',
+ ('Can I eat upo with CKD or high creatinine?',
+  'Upo can fit a kidney meal plan. Half a cup of raw, diced upo weighs about 58 g and provides 87 mg of potassium. Your creatinine result alone cannot tell you how much upo to eat. Ask your care team whether you need to limit potassium.',
+  'Is upo high in potassium compared with sitaw?',
+  'At the same raw weight of 50 g, upo has 75 mg of potassium and sitaw has 120 mg. Check your own serving. A larger portion of upo can supply more potassium than a small portion of sitaw.',
+  'Peel the upo, remove any tough center and cut the flesh into one-inch cubes. Weigh before cooking. Sauté with garlic and onion, then cover until tender. If you add ground meat, shrimp or fish sauce, count those separately.',
+  'Adjusting meals for potassium'),
+ ('Puwede ba ang upo sa may CKD o mataas na creatinine?',
+  'Puwedeng isama ang upo sa pagkain. Ang kalahating tasa ng hiniwang hilaw na upo ay mga 58 g at may 87 mg ng potassium. Hindi sapat ang resulta ng creatinine para malaman ang dami ng puwede mong kainin. Itanong kung kailangan mong magbawas ng potassium.',
+  'Mas mataas ba ang potassium ng upo kaysa sa sitaw?',
+  'Sa tig-50 g na hilaw na gulay, may 75 mg ng potassium ang upo at 120 mg ang sitaw. Tingnan din ang dami sa plato mo. Maaaring mas marami ang potassium sa malaking bahagi ng upo kaysa sa kaunting sitaw.',
+  'Balatan ang upo at alisin ang matigas na gitna kung mayroon. Hiwain nang tig-iisang pulgada at timbangin bago lutuin. Igisa sa bawang at sibuyas at takpan hanggang lumambot. Bilangin nang hiwalay ang giniling, hipon o patis na idadagdag.',
+  'Pag-aangkop ng menu kung mataas ang potassium')),
+ 'sitaw':([169222],'Yardlong beans · String beans','potassium',
+ ('Can I eat sitaw with stage 4 CKD?',
+  'Sitaw may fit your plan, depending on your blood potassium and the portion you eat. Half a cup of sliced raw sitaw weighs about 45.5 g and provides about 109 mg of potassium. CKD stage alone does not set a serving limit.',
+  'How much sitaw is in my share of pinakbet?',
+  'If you start with 200 g of trimmed raw sitaw and divide the dish evenly among four people, enter 50 g. That share of sitaw contributes 120 mg of potassium before cooking. Count the other vegetables, meat and bagoong separately.',
+  'Rinse the pods, trim both ends and slice before weighing. Cook until tender. For adobong sitaw, measure the soy sauce for the whole pan and divide its sodium among servings. Garlic and vinegar can add flavor.',
+  'Planning meals when potassium is high'),
+ ('Puwede ba ang sitaw sa may CKD stage 4?',
+  'Depende sa potassium sa dugo at sa dami ng kakainin. Ang kalahating tasa ng hiniwang hilaw na sitaw ay mga 45.5 g at may humigit-kumulang 109 mg ng potassium. Hindi sapat ang stage ng CKD para itakda ang dami sa bawat kainan.',
+  'Gaano karaming sitaw ang bahagi ko sa pinakbet?',
+  'Kung 200 g ng nalinis na hilaw na sitaw ang ginamit at apat kayong pantay na maghahati, ilagay ang 50 g. May 120 mg ng potassium ang bahaging iyon bago lutuin. Bilangin din ang ibang gulay, karne at bagoong.',
+  'Hugasan ang sitaw, putulin ang magkabilang dulo at hiwain bago timbangin. Lutuin hanggang lumambot. Para sa adobong sitaw, sukatin ang toyo sa buong kawali at hatiin ang sodium ayon sa dami ng kakain. Subukan ang bawang at suka bilang pampalasa.',
+  'Pagpaplano ng pagkain kung mataas ang potassium')),
+ 'labanos':([168451],'Daikon · White radish','sinigang-mix',
+ ('Can I eat labanos with kidney disease?',
+  'Fresh labanos can fit a kidney meal plan. Half a cup of raw slices weighs about 58 g and provides about 132 mg of potassium and 12 mg of sodium. These values cover the root, not the leaves or pickled radish.',
+  'How do I count labanos in sinigang?',
+  'Weigh the slices before they go into the pot. If four people share 200 g equally, enter 50 g for your portion. Count the fish, patis and sinigang mix separately. If you limit fluids, measure the broth you drink.',
+  'Wash and trim the root, peel if desired and slice evenly. Simmer until tender. For pickled labanos, use the sodium on the product label or count the salt in the brine separately. The raw radish record does not include added salt.',
+  'How to calculate sodium from sinigang mix'),
+ ('Puwede ba ang labanos sa may sakit sa bato?',
+  'Maaaring isama ang sariwang labanos sa pagkain. Ang kalahating tasa ng hiniwang hilaw na labanos ay mga 58 g at may mga 132 mg ng potassium at 12 mg ng sodium. Para sa ugat ang bilang na ito. Iba ang dahon at atsarang labanos.',
+  'Paano bibilangin ang labanos sa sinigang?',
+  'Timbangin ang mga hiwa bago ilagay sa kaldero. Kung 200 g ang paghahatian nang pantay ng apat, ilagay ang 50 g para sa bahagi mo. Bilangin din ang isda, patis at sinigang mix. Kung may takda sa likido, sukatin ang sabaw na iinumin mo.',
+  'Hugasan ang labanos at putulin ang magkabilang dulo. Balatan kung gusto at hiwain nang pantay. Pakuluan hanggang lumambot. Para sa atsarang labanos, tingnan ang sodium sa etiketa o bilangin nang hiwalay ang asin sa pinagbabaran. Walang dagdag na asin sa tala para sa hilaw na labanos.',
+  'Pagkuwenta ng sodium sa sinigang mix')),
  'pandesal':([3004],'Pan de sal · Filipino bread roll','pandesal',
  ('Can I eat pandesal with CKD?',
   'A roll can fit your meal plan. Weigh one from your bakery first. A 30 g roll would provide about 179 mg of sodium using the Philippine reference. Your bakery’s recipe may differ.',
@@ -704,6 +748,9 @@ def build(en):
             if en and k=='kanin':
                 content=content.replace('How to prepare kanin','How to measure cooked rice').replace('source for kanin','source for rice')
             title,desc={
+                'upo':tr(('Upo for CKD | Bottle gourd, potassium and high creatinine','Check potassium in half a cup of upo, compare it with sitaw and calculate nutrients for your portion before cooking.'),('Upo sa CKD | Potassium at mataas na creatinine','Puwede ba ang upo kung mataas ang creatinine? Tingnan ang potassium sa kalahating tasa at ihambing ang upo sa sitaw.')),
+                'sitaw':tr(('Sitaw for CKD | Potassium in yardlong beans and pinakbet','Can you eat sitaw with stage 4 CKD? Estimate potassium per serving and work out your share of a pan of pinakbet.'),('Sitaw sa CKD stage 4 | Potassium at sukat sa pinakbet','Tingnan ang potassium ng sitaw sa kalahating tasa at kuwentahin ang bahagi mo sa pinakbet o adobong sitaw.')),
+                'labanos':tr(('Labanos for CKD | Potassium and sodium in daikon radish','Compare fresh and pickled labanos, calculate potassium for your portion and count sodium from sinigang seasonings.'),('Labanos sa CKD | Potassium at sodium sa sinigang','Puwede ba ang labanos sa may sakit sa bato? Sukatin ang labanos sa sinigang at alamin kung paano isasama ang sodium sa timpla.')),
                 'pandesal':tr(('Pandesal and CKD | Sodium per roll and serving calculator','Weigh your pandesal, estimate sodium for one or two rolls and compare with the package label.'),('Pandesal sa CKD | Gaano karami ang sodium bawat piraso?', 'Timbangin ang pandesal at kuwentahin ang sodium sa isa o dalawang piraso. Tingnan kung paano babasahin ang etiketa.')),
                 'bihon':tr(('Pancit bihon and CKD | Dry noodle portions and sodium','Calculate nutrients for dry bihon, divide a shared pan into servings and account for sauces and toppings.'),('Pancit bihon sa CKD | Sukat ng tuyong bihon at sodium','Kuwentahin ang sodium sa tuyong bihon at hatiin ang nilutong pancit ayon sa dami ng kakain.')),
                 'monggo':tr(('Monggo and CKD | Potassium and protein in boiled mung beans','Calculate potassium, protein and phosphorus for cooked mung beans and account for broth and other ingredients.'),('Monggo sa CKD | Potassium at protina sa nilagang monggo','Tingnan ang potassium, protina at phosphorus sa nilagang monggo at kung paano bibilangin ang sabaw at sahog.')),
