@@ -62,10 +62,21 @@ plan+'#pechay','Paano magpalit ng gulay sa menu')}
 cols=['energy_kcal','protein_g','potassium_mg','phosphorus_mg','sodium_mg']
 us={int(x['fdc_id']):x for x in csv.DictReader((root.parent/'usda/sr_extract.csv').open())}
 portions=list(csv.DictReader((root.parent/'usda/sr_portions.csv').open()))
+# Branded products: label values only, never given a PhilFCT or USDA ID.
+# Per 100 g derived once from the rounded 25 g label values. None = not on the label.
+branded={'skyflakes-sg':dict(values=[480,8,None,None,680],macros=(20,64),basis=25,
+  url='https://www.fairprice.com.sg/product/my-san-sky-flakes-crackers-200g-11936234',
+  name='FairPrice SG label')}
+NAMES={'skyflakes':'SkyFlakes'}
+def nm(k):return NAMES.get(k.lower(),k.title())
+def src(i):return 'PhilFCT' if i in ph else 'Label' if i in branded else 'USDA'
+def srcname(i):return branded[i]['name'] if i in branded else f'{src(i)} {i}'
 def link(i):
+ if i in branded:return branded[i]['url']
  return f'https://i.fnri.dost.gov.ph/fct/library/report/{i}' if i in ph else f'https://fdc.nal.usda.gov/food-details/{i}/nutrients'
 def values(i):
  if i in ph:return ph[i]
+ if i in branded:return branded[i]['values']
  return [float(us[i][key]) for key in cols]
 def fmt(n,g):
  if n is None:return '—'
@@ -81,14 +92,13 @@ def table(k,both):
   if half_cup:
    assert any(int(x['fdc_id'])==i and x['modifier'].startswith('cup') and float(x['gram_weight'])/float(x['amount'])==half_cup*2 for x in portions)
   for g in ([100,w]+([half_cup] if half_cup else []) if both else [100]):
-   src='PhilFCT' if i in ph else 'USDA'
    label=f'{w} g' if i in ph or k in staples else ('3 oz' if k=='bangus' else '½ tasa')+f' · {w} g'
    if g==half_cup:label=f'½ tasa · {g} g'
    if not both: label='100 g'
    elif g==100:label='100 g'
    cells=''.join(f'<td data-value="{n}">{fmt(n,g)}</td>' if n is not None else '<td aria-label="Walang datos">—</td>' for n in values(i))
-   rows+=f'<tr data-record="{i}" data-weight="{g}"><th scope="row">{form}<br><a href="{link(i)}">{src} {i}</a></th><td class="weight">{label}</td>{cells}</tr>\n'
- return f'''<div class="scroll" tabindex="0" role="region" aria-label="Sustansiya ng {k}"><table><caption>{k.title()} · Nakakain na bahagi</caption><thead><tr><th scope="col">Anyo at tala</th><th scope="col">Dami</th><th scope="col">Enerhiya<br>kcal</th><th scope="col">Protina<br>g</th><th scope="col">Potassium<br>mg</th><th scope="col">Phosphorus<br>mg</th><th scope="col">Sodium<br>mg</th></tr></thead><tbody>{rows}</tbody></table></div>'''
+   rows+=f'<tr data-record="{i}" data-weight="{g}"><th scope="row">{form}<br><a href="{link(i)}">{srcname(i)}</a></th><td class="weight">{label}</td>{cells}</tr>\n'
+ return f'''<div class="scroll" tabindex="0" role="region" aria-label="Sustansiya ng {k}"><table><caption>{nm(k)} · Nakakain na bahagi</caption><thead><tr><th scope="col">Anyo at tala</th><th scope="col">Dami</th><th scope="col">Enerhiya<br>kcal</th><th scope="col">Protina<br>g</th><th scope="col">Potassium<br>mg</th><th scope="col">Phosphorus<br>mg</th><th scope="col">Sodium<br>mg</th></tr></thead><tbody>{rows}</tbody></table></div>'''
 js="""<script>
 const search=document.querySelector('#search');
 if(search){
@@ -137,7 +147,7 @@ if(grams){
     source.textContent=(document.documentElement.lang==='tl'?'Pinagmulan':'Source')+' · '+id;
   }
   transfer.href='/guides/ckd-recipe-analyzer?record='+id+'&grams='+g+'#analyzer';
-  if(compareLink)compareLink.hash=[id,g,id==='3329'?'3297':'3329',g].join(',');
+  if(compareLink)compareLink.hash=[id,g,compareLink.dataset.partner&&compareLink.dataset.partner!==id?compareLink.dataset.partner:(id==='3329'?'3297':'3329'),g].join(',');
   transfer.hidden=false;
   const names=['kcal','g protina','mg potassium','mg phosphorus','mg sodium'];
   const list=[...row.querySelectorAll('td:not(.weight)')].map((td,i)=>{
@@ -357,7 +367,7 @@ def pair_links(en,food=None,exclude=None):
         names=slug.split('-')
         if slug==exclude or (food and food not in names):continue
         dest=pair_path(slug)
-        text=(' vs ' if en else ' o ').join(n.title() for n in names)
+        text=(' vs ' if en else ' o ').join(nm(n) for n in names)
         links.append(f'<a class="pill" href="{routes[dest] if en else dest}">{text}</a>')
     return ''.join(links)
 
@@ -367,7 +377,7 @@ def comparison(en,slug=None):
     def add(i,name,form,g):
         energy,protein,k,p,na=values(i)
         data[str(i)]=dict(name=name,form=form,grams=g,url=link(i),
-            source=('PhilFCT' if i in ph else 'USDA')+' '+str(i),values=[k,p,na,protein])
+            source=srcname(i),values=[k,p,na,protein])
     for name,recs in records.items():
         for i,form,g in recs:
             add(i,name.title(),tr(forms[i],form),g)
@@ -375,7 +385,7 @@ def comparison(en,slug=None):
         label=tr({169757:'White rice',169704:'Brown rice'}.get(i,name),
                  {169757:'Puting kanin',169704:'Brown rice'}.get(i,name))
         add(i,label,tr(eng,tl),g)
-    assert len(data)==42 and len({d['name'] for d in data.values()})==30
+    assert len(data)==N_FORMS and len({d['name'] for d in data.values()})==N_FOODS
     key=compare
     default=['3329','3297']
     if slug:
@@ -410,7 +420,8 @@ def comparison(en,slug=None):
             cells+=f'<td><span>{amount}</span><div class="cmp-track" aria-hidden="true" hidden><div></div></div></td>'
         rows+=f'<tr data-unit="{unit}"><th scope="row">{label}</th>{cells}</tr>'
     presets=[('3329','3297','Sayote / Ampalaya'),('169757','169704',tr('White / Brown rice','Puti / Brown rice')),
-             ('4085','4188',tr('Fresh / Smoked galunggong','Sariwa / Tinapang galunggong'))]
+             ('4085','4188',tr('Fresh / Smoked galunggong','Sariwa / Tinapang galunggong')),
+             ('3498','169232','Patola / Upo'),('skyflakes-sg','3004','SkyFlakes / Pandesal')]
     buttons=''.join(f'<button type="button" data-pair="{a},{b}">{label}</button>' for a,b,label in presets)
     title=tr('Compare Filipino Foods for CKD | Nutrients per serving','Ihambing ang Pagkaing Pinoy para sa CKD | Sustansiya')
     heading=tr('Compare two Filipino foods','Ihambing ang dalawang pagkain')
@@ -427,7 +438,7 @@ def comparison(en,slug=None):
                 dest=tr(routes[url],url)
             else:
                 dest=tr(routes[catalog],catalog)+'#food-'+ident
-            food_links.append(f'<a class="pill" href="{dest}">{food.title()}</a>')
+            food_links.append(f'<a class="pill" href="{dest}">{nm(food)}</a>')
         smoked=f' <a href="{link(4188)}">PhilFCT 4188</a>' if slug=='bangus-galunggong' else ''
         details=f"""<div class="cards"><article><h2>{q1}</h2><p>{a1}{smoked}</p></article>
 <article><h2>{q2}</h2><p>{a2}</p></article></div>
@@ -489,7 +500,9 @@ def render(key,en,title,desc,h,sub,content,extra):
         call=tr('Compare two foods side by side','Ihambing ang dalawang pagkain')
         food=next((k for k in profiles if path(k)==key),None)
         content=pair_links(en,food)+content
-        content=f'<a class="pill" id="compare-foods" style="margin-top:20px" href="{dest}">{call} →</a>'+content
+        partner={'patola':'169232','skyflakes':'3004'}.get(food)
+        attr=f' data-partner="{partner}"' if partner else ''
+        content=f'<a class="pill" id="compare-foods"{attr} style="margin-top:20px" href="{dest}">{call} →</a>'+content
     s=f"""<!doctype html>
 <html lang="{lang}"><head>
 <meta charset="utf-8">
@@ -534,7 +547,10 @@ def render(key,en,title,desc,h,sub,content,extra):
 # Source ID, Filipino name, English name, measured form (tl/en), example edible grams.
 # Examples illustrate weighed amounts. They are not claims about household measures.
 ph[3004]=[330,10.1,None,75,596]
-ph_macros={3004:(4.2,62.9),3329:(0.1,5.1),3297:(0.2,4.2),4054:(6.4,0),
+# PhilFCT report 3498, food D219, sponge gourd fruit (patola bunga). Per 100 g edible portion
+# (the report lists 84% edible portion; never apply it again to a trimmed weight).
+ph[3498]=[21,0.7,117,22,8]
+ph_macros={3004:(4.2,62.9),3498:(0.1,4.3),3329:(0.1,5.1),3297:(0.2,4.2),4054:(6.4,0),
            3442:(0.2,1.9),4085:(2.1,0),4187:(3.8,0),4188:(3.5,0),3522:(0.4,4.7)}
 extra=[
  (3004,'Pandesal','Pan de sal','Tinapay, timbangin ang piraso','Bread roll, weigh your own roll',30),
@@ -560,8 +576,11 @@ extra=[
  (175176,'Tilapia','Tilapia','Hilaw na laman, walang tinik, bago lutuin','Raw edible flesh before cooking, bones removed',85),
  (171077,'Dibdib ng manok','Chicken breast','Hilaw, walang buto o balat, bago lutuin','Raw weight before cooking, boneless and skinless',85),
  (171688,'Mansanas','Apple','Hilaw na may balat, walang ubod','Raw with skin, core removed',100),
- (169124,'Pinya','Pineapple','Sariwang laman, walang balat','Fresh flesh only',100)]
-assert len(extra)+len(records)==30
+ (169124,'Pinya','Pineapple','Sariwang laman, walang balat','Fresh flesh only',100),
+ (3498,'Patola','Sponge gourd','Bunga, binalatan at hiniwa, hilaw','Fruit, peeled and sliced, raw',50),
+ ('skyflakes-sg','SkyFlakes','Crackers, Original','Original, mula sa etiketa sa Singapore (halimbawa)','Original, Singapore label listing (worked example)',25)]
+N_FOODS=len(extra)+len(records)
+N_FORMS=len(extra)+sum(len(v) for v in records.values())
 def ingredients():
     for k,rows in records.items():
         for i,_,w in rows:
@@ -573,11 +592,11 @@ def write_analyzer_data():
     data=[]
     for i,name,form,w in ingredients():
         energy,protein,potassium,phosphorus,sodium=values(i)
-        fat,carb=ph_macros[i] if i in ph else (float(us[i]['fat_g']),float(us[i]['carb_g']))
-        source='PhilFCT' if i in ph else 'USDA'
+        fat,carb=ph_macros[i] if i in ph else branded[i]['macros'] if i in branded else (float(us[i]['fat_g']),float(us[i]['carb_g']))
+        source=src(i)
         # Source comes first so comma trimming cannot erase the record identifier.
-        data.append(dict(id=f'rcm{i}',name=f'{source} {i} {name} - {form}',group='filipino',
-            aliases=[f'{source} {i} {name}'],portions={},src=f'{source} {i}: {form}',srcType=source.lower(),
+        data.append(dict(id=f'rcm{i}',name=f'{srcname(i)} {name} - {form}',group='filipino',
+            aliases=[f'{srcname(i)} {name}']+(['Sky Flakes','Skyflakes'] if i=='skyflakes-sg' else []),portions={},src=f'{srcname(i)}: {form}',srcType=source.lower(),
             per100=dict(kcal=energy,protein=protein,potassium=potassium,phosphorus=phosphorus,
                         sodium=sodium,fat=fat,carb=carb)))
     assert len({r['id'] for r in data})==len(data)
@@ -676,6 +695,33 @@ staples={
   'Lutong kanin lang ang gamitin. Nagbabago ang timbang dahil sa tubig. Para sa lugaw, itala ang lahat ng sangkap sa kaldero at hatiin ayon sa dami ng serving. Magkaiba ang sustansiya ng magkaparehong timbang ng lugaw at kanin.',
   'Magsaing nang walang timpla. Ilagay ang mangkok sa timbangan at ibalik sa zero bago sandukan. Piliin ang puting kanin o brown rice. Sa sinangag, bilangin din ang mantika, timpla at sahog. Isama ang bihon o tinapay sa bilang ng carbohydrates kung may kasabay na ganito.',
   'Dami ng kanin kung may diabetes'))}
+# Phase 21 (Dec 19 2026): patola (PhilFCT 3498) and SkyFlakes (label worked example).
+staples['patola']=([3498],'Sponge gourd · Luffa · Patola bunga','potassium',
+ ('Can I eat patola with CKD?',
+  'A 50 g portion of trimmed patola provides about 59 mg of potassium. Whether that portion fits depends on your blood potassium and your care team’s plan. For misua with patola, count the noodles, broth and seasonings separately.',
+  'How do I count my share of a pot of patola?',
+  'Weigh the patola after peeling and slicing, before it goes into the pot. If four people share 200 g of trimmed patola equally, enter 50 g. That share has about 59 mg of potassium. Broth cubes and patis add sodium that the fruit does not have, so count them separately. This record covers raw patola fruit, not upo or other gourds.',
+  'Peel the skin and ridges, trim the ends and slice into rounds. Weigh before cooking. Sauté garlic and onion, add water and the patola, then simmer until soft. Measure any patis and count it separately. Patola does not lower creatinine. It is a vegetable to count like any other.',
+  'Planning meals when potassium is high'),
+ ('Puwede ba ang patola sa may CKD?',
+  'Ang 50 g ng patolang binalatan at hiniwa ay may humigit-kumulang 59 mg ng potassium. Ang daming angkop sa iyo ay depende sa potassium sa dugo mo at sa payo ng iyong doktor o dietitian. Sa misua na may patola, isama rin sa kuwenta ang misua, sabaw at mga pampalasa.',
+  'Paano bibilangin ang bahagi ko sa isang kaldero ng patola?',
+  'Timbangin ang patola pagkatapos balatan at hiwain, bago ilagay sa kaldero. Kung 200 g ng nalinis na patola ang paghahatian nang pantay ng apat, ilagay ang 50 g. May mga 59 mg ng potassium ang bahaging iyon. Ang sodium mula sa pampalasang cube at patis ay hindi galing sa patola, kaya bilangin ito nang hiwalay. Para sa hilaw na bunga ng patola ang talang ito, hindi para sa upo o ibang gulay.',
+  'Balatan ang patola, putulin ang mga dulo at hiwain nang pabilog. Timbangin bago lutuin. Igisa ang bawang at sibuyas, idagdag ang tubig at patola at pakuluan hanggang lumambot. Sukatin ang patis at bilangin nang hiwalay. Hindi nagpapababa ng creatinine ang patola. Bilangin ito gaya ng ibang gulay.',
+  'Pagpaplano ng pagkain kung mataas ang potassium'))
+staples['skyflakes']=(['skyflakes-sg'],'Sky Flakes · Skyflakes · Crackers','sinigang-mix',
+ ('Can I eat SkyFlakes with CKD?',
+  'Check the sodium per serving on your pack. In the Singapore listing for Original, 25 g contains 170 mg of sodium. Two servings provide 340 mg before toppings. Compare that amount with your own sodium allowance.',
+  'Are these Philippine label values?',
+  'Not yet. These numbers come from a Singapore retail listing for SkyFlakes Original and serve as a worked example. Philippine packs and the Fit, flavored and sandwich products can differ. The listing gives no potassium or phosphorus, so those show as not reported. That does not mean zero. Use the label on the pack you buy.',
+  'Weigh the crackers instead of counting pieces, because piece weight varies. Start from the 25 g serving on the label. Count toppings such as cheese, peanut butter or sardines separately. Even unsalted crackers can contain sodium, so compare labels for the amount you plan to eat.',
+  'Reading sodium on a package label'),
+ ('Puwede ba ang SkyFlakes sa may sakit sa bato?',
+  'Tingnan ang sodium sa bawat serving sa pakete mo. Ayon sa tala ng FairPrice sa Singapore, ang 25 g ng SkyFlakes Original ay may 170 mg ng sodium. Sa dalawang serving, 340 mg na iyon bago pa idagdag ang palaman. Ihambing ito sa dami ng sodium na itinakda para sa iyo.',
+  'Galing ba sa etiketa sa Pilipinas ang mga bilang na ito?',
+  'Hindi pa. Mula ito sa listahan ng FairPrice sa Singapore para sa SkyFlakes Original at halimbawa lamang. Maaaring iba ang pakete sa Pilipinas, pati ang Fit, may lasa at sandwich na crackers. Walang nakasulat na potassium o phosphorus sa listahan kaya “Walang datos” ang lumalabas. Hindi ito zero. Sundin ang etiketa ng binili mo.',
+  'Timbangin ang crackers sa halip na bilangin ang piraso dahil nag-iiba ang bigat. Magsimula sa 25 g na serving sa etiketa. Bilangin nang hiwalay ang palaman gaya ng keso, peanut butter o sardinas. Kahit walang asin ang crackers, maaaring may sodium pa rin, kaya ihambing ang etiketa ayon sa dami ng kakainin mo.',
+  'Pagbasa ng sodium sa etiketa'))
 profiles=dict(records)
 profile_aliases=dict(zip(records,aliases))
 by_id={row[0]:row for row in extra}
@@ -696,7 +742,6 @@ for slug,(ids,alias,fragment,en_text,tl_text) in staples.items():
 def more_foods(en):
     cards=''
     for i,k,name,tl,eng,w in extra:
-        source='PhilFCT' if i in ph else 'USDA'
         form=eng if en else tl
         rows=''
         for g in dict.fromkeys((100,w)):
@@ -708,7 +753,7 @@ def more_foods(en):
             label='Read the guide' if en else 'Basahin ang gabay'
             guide=f'<a class="pill" href="{routes[url] if en else url}">{label} →</a>'
         action='Calculate another weight' if en else 'Kuwentahin sa ibang timbang'
-        cards+=f"""<article data-food="{k} {name} {form}" id="food-{i}"><h2>{k}</h2><p>{name} · {form} · <a href="{link(i)}">{source} {i}</a></p>
+        cards+=f"""<article data-food="{k} {name} {form} {profile_aliases.get(profile_for.get(i),'')}" id="food-{i}"><h2>{k}</h2><p>{name} · {form} · <a href="{link(i)}">{srcname(i)}</a></p>
 <div class="scroll" role="region" tabindex="0" aria-label="{k}"><table><thead><tr><th scope="col">{'Weight' if en else 'Timbang'}</th><th>kcal</th><th>{'Protein' if en else 'Protina'} (g)</th><th>Potassium (mg)</th><th>Phosphorus (mg)</th><th>Sodium (mg)</th></tr></thead><tbody>{rows}</tbody></table></div>
 <a hidden class="pill choose" href="#sukat-ko" data-record="{i}">{action} →</a>{guide}</article>
 """
@@ -722,7 +767,7 @@ def build(en):
     cards=''
     for k,recs in profiles.items():
         alias=profile_aliases[k]
-        name=k.title()
+        name=nm(k)
         q,answer,q2,more,prep,dest,anchor=copy[k]
         if en:
             q,answer,q2,more,prep,anchor=english[k]
@@ -732,7 +777,7 @@ def build(en):
 <p>{alias}</p>{nutrient_table(k,False,en)}
 <a class="pill" href="{page_url(k)}#sukat-ko">{tr('Calculate your portion of','Kuwentahin ang dami ng')} {k} →</a></article>
 """
-        related=''.join(f'<a class="pill" href="{page_url(x)}">{x.title()}</a>' for x in profiles if x!=k)
+        related=''.join(f'<a class="pill" href="{page_url(x)}">{nm(x)}</a>' for x in profiles if x!=k)
         content=f"""<section id="sukat-ko"><h2>{tr('What is in your portion?','Gaano karami ang nasa plato mo?')}</h2>
 <p>{alias} · {tr('Weights are examples. Count other ingredients separately for a complete dish.','Ang mga timbang sa ibaba ay halimbawa lang. Para sa buong putahe, bilangin din ang ibang sangkap.')}</p>
 <div id="calc" hidden><div><label for="forms">{tr('Choose preparation and source for','Piliin ang anyo at pinagmulan ng datos para sa')} {k}</label><select id="forms"></select></div>
@@ -747,7 +792,13 @@ def build(en):
         if k in staples:
             if en and k=='kanin':
                 content=content.replace('How to prepare kanin','How to measure cooked rice').replace('source for kanin','source for rice')
+            if k=='skyflakes':
+                for a,b in [('How to prepare skyflakes','How to fit SkyFlakes into a meal'),('Paano ihanda ang skyflakes?','Paano isasama ang SkyFlakes sa pagkain?'),
+                            ('source for skyflakes','source for SkyFlakes'),('pinagmulan ng datos para sa skyflakes','pinagmulan ng datos para sa SkyFlakes')]:
+                    content=content.replace(a,b)
             title,desc={
+                'patola':tr(('Is patola good for CKD? | Potassium in sponge gourd per serving','Can you eat patola with CKD or high creatinine? See potassium in a weighed 50 g portion, count misua and broth separately and compare with upo.'),('Patola sa CKD | Potassium sa bawat serving','Puwede ba ang patola sa may CKD o mataas na creatinine? Tingnan ang potassium sa 50 g na patola at ihambing ito sa upo.')),
+                'skyflakes':tr(('SkyFlakes and CKD | Sodium per serving and label check','Is SkyFlakes good for kidney patients? Check sodium in a 25 g serving, see what two servings add up to and compare with your own pack label.'),('SkyFlakes sa may sakit sa bato | Sodium bawat serving','Puwede ba ang SkyFlakes sa may sakit sa bato? Tingnan ang sodium sa 25 g na serving at sa dalawang serving, at ihambing sa etiketa ng pakete mo.')),
                 'upo':tr(('Upo for CKD | Bottle gourd, potassium and high creatinine','Check potassium in half a cup of upo, compare it with sitaw and calculate nutrients for your portion before cooking.'),('Upo sa CKD | Potassium at mataas na creatinine','Puwede ba ang upo kung mataas ang creatinine? Tingnan ang potassium sa kalahating tasa at ihambing ang upo sa sitaw.')),
                 'sitaw':tr(('Sitaw for CKD | Potassium in yardlong beans and pinakbet','Can you eat sitaw with stage 4 CKD? Estimate potassium per serving and work out your share of a pan of pinakbet.'),('Sitaw sa CKD stage 4 | Potassium at sukat sa pinakbet','Tingnan ang potassium ng sitaw sa kalahating tasa at kuwentahin ang bahagi mo sa pinakbet o adobong sitaw.')),
                 'labanos':tr(('Labanos for CKD | Potassium and sodium in daikon radish','Compare fresh and pickled labanos, calculate potassium for your portion and count sodium from sinigang seasonings.'),('Labanos sa CKD | Potassium at sodium sa sinigang','Puwede ba ang labanos sa may sakit sa bato? Sukatin ang labanos sa sinigang at alamin kung paano isasama ang sodium sa timpla.')),
@@ -758,17 +809,17 @@ def build(en):
             }[k]
         render(path(k),en,title,desc,q,answer,content,{'citation':[link(i) for i,_,_ in recs],'isPartOf':{'@type':'CollectionPage','url':site+directory}})
     cards+=more_foods(en)
-    choices=''.join(f'<option value="{i}" data-grams="{w}">{k.title()} · {forms[i] if en else form} · {"PhilFCT" if i in ph else "USDA"}</option>' for k,recs in records.items() for i,form,w in recs)
+    choices=''.join(f'<option value="{i}" data-grams="{w}">{nm(k)} · {forms[i] if en else form} · {src(i)}</option>' for k,recs in records.items() for i,form,w in recs)
     choices+=''.join(f'<option value="{i}" data-grams="{w}">{name} · {form if en else tl}</option>' for i,name,_,tl,form,w in extra)
     content=f"""<section><div class="bar" hidden><label for="search">{tr('Find a food','Maghanap ng pagkain')}</label><input id="search" type="search" placeholder="{tr('Try sayote or milkfish','Hal. sayote o milkfish')}"></div>
-<p id="none" hidden>{tr('No match. Clear the search to see all 30 foods.','Walang tumugma. Burahin ang hinahanap para makita ang 30 pagkain.')}</p>{warning}
+<p id="none" hidden>{tr('No match. Clear the search to see all {N_FOODS} foods.','Walang tumugma. Burahin ang hinahanap para makita ang {N_FOODS} pagkain.')}</p>{warning}
 <div id="sukat-ko"><div id="calc" hidden><div><label for="forms">{tr('Food and preparation','Pagkain at paghahanda')}</label><select id="forms">{choices}</select></div>
 <div class="bar"><label for="grams">{tr('Weight in grams','Timbang sa gramo')}</label><input required type="number" id="grams" min="0.5" max="1000" step="0.5" value="{records["sayote"][0][2]}"></div><p id="result" role="status"></p></div></div>
 <p>{tr('Open a food profile for more cooking tips. For pancit, the bihon record covers dry noodles only. Use the package label for sinigang mix.','Buksan ang pahina ng pagkain para sa mga tip sa pagluluto. Tuyong bihon lang ang kasama sa tala para sa pancit. Tingnan ang etiketa para sa sinigang mix.')}</p><div class="catalog">{cards}</div></section>"""
     render(catalog,en,tr('Filipino Food Database for CKD | Nutrients and serving sizes','Pagkaing Pinoy para sa CKD | Sustansiya at sukat'),
-        tr('Compare potassium, phosphorus, sodium and protein in 30 Filipino foods including sayote, bangus and pandesal. Calculate nutrients for your portion.','Ihambing ang potassium, phosphorus, sodium at protina sa 30 pagkain gaya ng sayote, bangus at pandesal. Piliin ang pagkain at ilagay ang timbang.'),
+        tr(f'Compare potassium, phosphorus, sodium and protein in {N_FOODS} Filipino foods including sayote, bangus and pandesal. Calculate nutrients for your portion.',f'Ihambing ang potassium, phosphorus, sodium at protina sa {N_FOODS} pagkain gaya ng sayote, bangus at pandesal. Piliin ang pagkain at ilagay ang timbang.'),
         tr('What’s in my Filipino food?','Ano ang nasa pagkain ko?'),
-        tr('Compare 30 Filipino foods per 100 g. Select a food to calculate nutrients for your portion and see how to prepare it.','Ihambing ang 30 pagkain sa bawat 100 g. Pindutin ang pangalan ng pagkain para makuwenta ang sustansiya sa sarili mong bahagi at makita ang paraan ng pagluluto.'),
+        tr(f'Compare {N_FOODS} Filipino foods per 100 g. Select a food to calculate nutrients for your portion and see how to prepare it.',f'Ihambing ang {N_FOODS} pagkain sa bawat 100 g. Pindutin ang pangalan ng pagkain para makuwenta ang sustansiya sa sarili mong bahagi at makita ang paraan ng pagluluto.'),
         content,{'hasPart':[{'@type':'MedicalWebPage','url':site+page_url(k),'name':tr(english,copy)[k][0]} for k in profiles]})
 
 if __name__=='__main__':

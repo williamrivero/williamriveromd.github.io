@@ -839,5 +839,47 @@ window.RCM_FILIPINO_FOODS = [
       "fat": 0.12,
       "carb": 13.12
     }
+  },
+  {
+    "id": "rcm3498",
+    "name": "PhilFCT 3498 Patola - Fruit, peeled and sliced, raw",
+    "group": "filipino",
+    "aliases": [
+      "PhilFCT 3498 Patola"
+    ],
+    "portions": {},
+    "src": "PhilFCT 3498: Fruit, peeled and sliced, raw",
+    "srcType": "philfct",
+    "per100": {
+      "kcal": 21,
+      "protein": 0.7,
+      "potassium": 117,
+      "phosphorus": 22,
+      "sodium": 8,
+      "fat": 0.1,
+      "carb": 4.3
+    }
+  },
+  {
+    "id": "rcmskyflakes-sg",
+    "name": "FairPrice SG label SkyFlakes - Original, Singapore label listing (worked example)",
+    "group": "filipino",
+    "aliases": [
+      "FairPrice SG label SkyFlakes",
+      "Sky Flakes",
+      "Skyflakes"
+    ],
+    "portions": {},
+    "src": "FairPrice SG label: Original, Singapore label listing (worked example)",
+    "srcType": "label",
+    "per100": {
+      "kcal": 480,
+      "protein": 8,
+      "potassium": null,
+      "phosphorus": null,
+      "sodium": 680,
+      "fat": 20,
+      "carb": 64
+    }
   }
 ];

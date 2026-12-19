@@ -31,7 +31,7 @@ var m=s.getItem('wgmr-theme-mode');if(['auto','light','dim','dark','epaper'].ind
 var t=m;if(m==='auto'){var h=new Date().getHours();t=matchMedia('(prefers-color-scheme: dark)').matches?'dark':(h>=6&&h<18?'light':(h>=18&&h<22?'dim':'dark'));}
 d.setAttribute('data-theme-mode',m);s.setItem('wgmr-dark',t==='dim'||t==='dark'?'1':'0');
 if(t==='dim'||t==='dark')d.setAttribute('data-theme','dark');
-d.setAttribute('data-dimg','im6tbnj ilb7e2y ijkt4cp jwvn5j4 j6z7rhe js9w7ak juq3f1e');if(t==='dim'){d.setAttribute('data-shade','dim');if(document.readyState==='loading'){document.write('<link id="rc-dim-css" rel="stylesheet" href="'+C+'">');}else{var l=document.createElement('link');l.id='rc-dim-css';l.rel='stylesheet';l.href=C;document.head.appendChild(l);}}
+d.setAttribute('data-dimg','im6tbnj ilb7e2y iay45ge jwvn5j4 j6z7rhe');if(t==='dim'){d.setAttribute('data-shade','dim');if(document.readyState==='loading'){document.write('<link id="rc-dim-css" rel="stylesheet" href="'+C+'">');}else{var l=document.createElement('link');l.id='rc-dim-css';l.rel='stylesheet';l.href=C;document.head.appendChild(l);}}
 if(t==='epaper'){d.setAttribute('data-shade','epaper');if(document.readyState==='loading'){document.write('<link id="rc-epaper-css" rel="stylesheet" href="'+P+'">');}else{var q=document.createElement('link');q.id='rc-epaper-css';q.rel='stylesheet';q.href=P;document.head.appendChild(q);}}
 }catch(e){}})();</script>
 <script src="/assets/theme.897237e59c.js" defer></script>
@@ -1847,7 +1847,7 @@ html[data-theme=dark] .meals a.pill{color:#93e5de;border-color:#479c99}
 <a href="#sukat">How are these values calculated?</a></section>
 <div class="cards"><article><h2>How much sodium is in two rolls?</h2><p>If the rolls weigh 60 g together, the estimate is about 358 mg before fillings. For packaged bread, check how many rolls the label counts as one serving. Use that label for your product. This record has no potassium value.</p></article>
 <article><h2>How to prepare pandesal</h2><p>Weigh the bread before adding fillings. Try cucumber and cooked egg if they fit your plan. Count the egg separately. Toasting changes the weight as water evaporates, so use the weight before toasting.</p><a href="/guides/filipino-ckd-meal-plan#pandesal">Breakfast ideas with pandesal →</a></article></div>
-<section><h2>Compare other foods</h2><a class="pill" href="/guides/sayote-ckd">Sayote</a><a class="pill" href="/guides/ampalaya-ckd">Ampalaya</a><a class="pill" href="/guides/bangus-ckd">Bangus</a><a class="pill" href="/guides/pechay-ckd">Pechay</a><a class="pill" href="/guides/galunggong-ckd">Galunggong</a><a class="pill" href="/guides/kangkong-ckd">Kangkong</a><a class="pill" href="/guides/upo-ckd">Upo</a><a class="pill" href="/guides/sitaw-ckd">Sitaw</a><a class="pill" href="/guides/labanos-ckd">Labanos</a><a class="pill" href="/guides/bihon-ckd">Bihon</a><a class="pill" href="/guides/monggo-ckd">Monggo</a><a class="pill" href="/guides/rice-ckd">Kanin</a><p><a href="/guides/filipino-kidney-foods">See all records per 100 g</a></p></section>
+<section><h2>Compare other foods</h2><a class="pill" href="/guides/sayote-ckd">Sayote</a><a class="pill" href="/guides/ampalaya-ckd">Ampalaya</a><a class="pill" href="/guides/bangus-ckd">Bangus</a><a class="pill" href="/guides/pechay-ckd">Pechay</a><a class="pill" href="/guides/galunggong-ckd">Galunggong</a><a class="pill" href="/guides/kangkong-ckd">Kangkong</a><a class="pill" href="/guides/upo-ckd">Upo</a><a class="pill" href="/guides/sitaw-ckd">Sitaw</a><a class="pill" href="/guides/labanos-ckd">Labanos</a><a class="pill" href="/guides/bihon-ckd">Bihon</a><a class="pill" href="/guides/monggo-ckd">Monggo</a><a class="pill" href="/guides/rice-ckd">Kanin</a><a class="pill" href="/guides/patola-ckd">Patola</a><a class="pill" href="/guides/skyflakes-ckd">SkyFlakes</a><p><a href="/guides/filipino-kidney-foods">See all records per 100 g</a></p></section>
 <section id="sukat"><h2>How to read these records</h2>
 <p>The DOST-FNRI Philippine Food Composition Table (PhilFCT) and USDA FoodData Central (SR Legacy, 2018) are separate sources. Variety, edible parts, water content and preparation can differ. Choose the closest match to your food. Do not add two records for the same portion.</p>
 <p>Each value starts with 100 g of edible food. Multiply by your portion in grams and divide by 100. Results are rounded to two decimal places. Example weights are for comparison only. Comparing two records cannot tell you how much potassium cooking removed.</p>
@@ -1912,7 +1912,7 @@ if(grams){
     source.textContent=(document.documentElement.lang==='tl'?'Pinagmulan':'Source')+' · '+id;
   }
   transfer.href='/guides/ckd-recipe-analyzer?record='+id+'&grams='+g+'#analyzer';
-  if(compareLink)compareLink.hash=[id,g,id==='3329'?'3297':'3329',g].join(',');
+  if(compareLink)compareLink.hash=[id,g,compareLink.dataset.partner&&compareLink.dataset.partner!==id?compareLink.dataset.partner:(id==='3329'?'3297':'3329'),g].join(',');
   transfer.hidden=false;
   const names=['kcal','g protein','mg potassium','mg phosphorus','mg sodium'];
   const list=[...row.querySelectorAll('td:not(.weight)')].map((td,i)=>{
