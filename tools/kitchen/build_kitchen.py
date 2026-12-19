@@ -19,7 +19,7 @@ KNOWN_FREE = {'sayote', 'ginger', 'onion', 'garlic', 'oil', 'malunggay', 'black_
               'carrot', 'peas', 'cabbage', 'bihon', 'talong', 'ampalaya', 'pechay',
               'coconut_meat', 'coconut_milk', 'coconut_cream', 'annatto', 'lemongrass', 'cornstarch', 'upo', 'okra', 'cucumber', 'singkamas', 'lettuce',
               'brown_sugar', 'apple', 'lemon', 'bell_pepper', 'zucchini', 'mushroom', 'togue', 'napa', 'spinach', 'kalabasa', 'potato', 'corn', 'sago',
-              'honey', 'paprika', 'spices_dried', 'herbs_fresh', 'kamote', 'saba', 'mango', 'pineapple', 'banana', 'tomato_paste', 'chickpeas', 'lentils_ck', 'baking_powder', 'bamboo', 'broccoli', 'cauliflower', 'tortilla_corn'}
+              'honey', 'paprika', 'spices_dried', 'herbs_fresh', 'kamote', 'saba', 'mango', 'pineapple', 'banana', 'tomato_paste', 'chickpeas', 'lentils_ck', 'baking_powder', 'bamboo', 'broccoli', 'cauliflower', 'tortilla_corn', 'shiitake', 'guava', 'talbos_kamote', 'alugbati', 'saluyot', 'langka', 'green_papaya', 'cassava', 'napa', 'celery', 'ube', 'gabi', 'tomato_sauce', 'coconut_water', 'sotanghon', 'oats', 'raisins'}
 # Allergen and diet tags per food key. Allergens: shellfish, fish, egg, peanut, tree_nut, soy, wheat, dairy, sesame.
 # Animal sources drive diets: pork, poultry, beef, fish, shellfish, egg, dairy. Halal also excludes alcohol.
 TAGS = {'chicken': ['poultry'], 'chicken_breast': ['poultry'], 'chicken_thigh': ['poultry'], 'ground_pork': ['pork'],
@@ -30,7 +30,7 @@ TAGS = {'chicken': ['poultry'], 'chicken_breast': ['poultry'], 'chicken_thigh': 
         'flour': ['wheat'], 'spaghetti': ['wheat'], 'couscous_ck': ['wheat'], 'pita': ['wheat'], 'tortilla_flour': ['wheat'], 'wrappers': ['wheat', 'egg'],
         'bread_crumbs': ['wheat'], 'pandesal': ['wheat'], 'bread_white': ['wheat'], 'bread_wheat': ['wheat'], 'macaroni': ['wheat'],
         'yogurt': ['dairy'], 'shrimp': ['shellfish'], 'milk': ['dairy'], 'evap': ['dairy'], 'butter_unsalted': ['dairy'], 'butter': ['dairy'], 'ghee': ['dairy'], 'cheddar': ['dairy'],
-        'peanut_butter': ['peanut'], 'peanuts': ['peanut'], 'sesame_seeds': ['sesame'], 'turkey': ['poultry'], 'egg_yolk': ['egg'], 'mayonnaise': ['egg']}
+        'peanut_butter': ['peanut'], 'peanuts': ['peanut'], 'sesame_seeds': ['sesame'], 'turkey': ['poultry'], 'egg_yolk': ['egg'], 'mayonnaise': ['egg'], 'parmesan': ['dairy'], 'pine_nuts': ['tree_nut'], 'soba_ck': ['wheat'], 'miso': ['soy'], 'walnuts': ['tree_nut'], 'cheese_process': ['dairy'], 'evap': ['dairy']}
 for r in recipes.values():
     items = r['ingredients'] + [i for v in (r.get('plate_extra') or {}).values() for i in v]
     unknown = [i['food'] for i in items if i['food'] not in TAGS and i['food'] not in KNOWN_FREE]
@@ -49,9 +49,9 @@ head = re.sub(r'<title>.*?</title>.*?<script type="application/ld\+json">.*?</sc
 body0 = tpl[tpl.find('<body'):]
 header = body0[:body0.find('</header>') + 9]
 footer = '<footer class="guide-footer">\n<div class="footer-inner">\n<p class="rcm-attrib">© 2026 <a href="https://renalcarematters.com">renalcarematters.com</a> · <a href="/terms">Terms of use</a></p>\n</div>\n</footer>'
-V = '20261220d'
-SCRIPTS = ('<script src="/assets/ckd-nutrition-core.js?v=9" defer></script>\n<script src="/assets/ckd-foods.js?v=3" defer></script>\n<script src="/assets/ckd-filipino.js?v=2" defer></script>\n'
-           f'<script src="/assets/kidney-kitchen-data.js?v={V}" defer></script>\n<script src="/assets/kidney-kitchen.js?v={V}" defer></script>\n'
+V = '20261220i'
+SCRIPTS = ('<script src="/assets/ckd-nutrition-core.js?v=11" defer></script>\n<script src="/assets/ckd-foods.js?v=3" defer></script>\n<script src="/assets/ckd-filipino.js?v=2" defer></script>\n'
+           f'<script src="/assets/kidney-kitchen-data.js?v={V}" defer></script>\n<script src="/assets/kidney-kitchen.js?v={V}" defer></script>\n<script src="/assets/share-buttons.js" defer></script>\n<script defer src="/assets/rcm-tool-report.js?v=2"></script>\n'
            '<script src="../assets/guide-rail.fda2183cea.js" defer></script>')
 
 def meta(title, desc, path, og, alt, ld):
@@ -73,6 +73,9 @@ def hero_fig(img, alt, w, h, eager=True):
     return (f'<figure class="hero-figure"><div class="hero-vignette"><picture><source srcset="/images/kitchen/{img}-800.webp 800w, /images/kitchen/{img}.webp {w}w" sizes="(max-width: 900px) 100vw, 860px" type="image/webp">'
             f'<img src="/images/kitchen/{img}.webp" alt="{E(alt)}" width="{w}" height="{h}" {"fetchpriority=\"high\" loading=\"eager\"" if eager else "loading=\"lazy\""} decoding="async"></picture></div></figure>')
 
+TOOLNOTE = ('<aside class="rcm-tool-note kk-noprint" data-tool="Kidney Kitchen" aria-label="About this tool">'
+            '<p><strong>About this tool.</strong> Built in clinical practice and shared free by Renal Care Matters. Labels and plate checks are estimates computed from food tables and your profile; every target must be individualized. Kidney Kitchen supports, and does not replace, the advice of your own doctor, nephrologist and dietitian.</p>'
+            '<p class="rcm-report-line">Something wrong or not working? <a class="rcm-report" href="/review#improve">Report a bug or problem</a>. Tell us the recipe, what you expected and what happened, and leave out names and other personal details.</p></aside>')
 APPEAR = ('<div class="float-controls no-print"><button id="darkToggle" class="float-btn" type="button" aria-label="Appearance: theme and text size" title="Appearance">'
           '<span class="float-tooltip">Appearance</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg></button></div>')
 
@@ -85,7 +88,7 @@ def page(path_out, title, desc, path, og, alt, ld, hero, main, related):
     crumbs_ld = [{'@type': 'ListItem', 'position': 1, 'name': 'Home', 'item': 'https://renalcarematters.com/'}, {'@type': 'ListItem', 'position': 2, 'name': 'Kidney Kitchen', 'item': 'https://renalcarematters.com/kidney-kitchen/'}]
     if path != '/kidney-kitchen/': crumbs_ld.append({'@type': 'ListItem', 'position': 3, 'name': title.split(' | ')[0].replace(' for CKD and Dialysis', ''), 'item': 'https://renalcarematters.com' + path})
     bl = '\n<script type="application/ld+json" id="rcm-crumbs-ld">' + json.dumps({'@context': 'https://schema.org', '@type': 'BreadcrumbList', 'itemListElement': crumbs_ld}, ensure_ascii=False) + '</script>'
-    out = (head.replace('@@META@@', meta(title, desc, path, og, alt, ld) + bl) + '</head>\n' + header + '\n' + hero + '\n' + main + '\n' + related + '\n' + footer + '\n' + APPEAR + '\n' + SCRIPTS + '\n</body>\n</html>\n')
+    out = (head.replace('@@META@@', meta(title, desc, path, og, alt, ld) + bl) + '</head>\n' + header + '\n' + hero + '\n' + main.replace('</main>', TOOLNOTE + '</main>', 1) + '\n' + related + '\n' + footer + '\n' + APPEAR + '\n' + SCRIPTS + '\n</body>\n</html>\n')
     os.makedirs(os.path.dirname(path_out), exist_ok=True); open(path_out, 'w').write(out)
     print('wrote', path_out, len(out))
 
@@ -98,6 +101,55 @@ REFS = [
     ('Food and Drug Administration Philippines. (2023). <i>FDA Circular No. 2023-009: Nutrition labeling reference values (PDRI 2015)</i>.', 'https://www.fda.gov.ph/'),
     ('Inker, L. A., et al. (2021). New creatinine- and cystatin C–based equations to estimate GFR without race. <i>New England Journal of Medicine, 385</i>(19), 1737–1749.', 'https://doi.org/10.1056/NEJMoa2102953'),
 ]
+# Related site guides, matched by topic, rotated a few at a time in the browser (William, Dec 20 2026).
+RELG = {
+    'cooking-oils-fats-guide': ('Cooking oils and fats', 'Which oils to keep, which to limit, and how much per day.'),
+    'plant-milk-kidney-disease': ('Plant milks and kidney disease', 'Soy, oat, almond and rice milks compared for potassium, phosphorus and additives.'),
+    'vinegar-acv-guide': ('Vinegar and apple cider vinegar', 'Benefits, risks and kidney precautions.'),
+    'rice-ckd': ('White vs brown rice in CKD', 'Cooked portions compared for potassium and phosphorus.'),
+    'sodium-salt-reduction-ckd': ('Cutting salt and sodium', 'Patis, toyo and salt: practical ways to use less.'),
+    'phosphorus-ckd': ('Phosphorus in CKD', 'Natural vs added phosphate, and where it hides.'),
+    'potassium-hyperkalemia-ckd': ('Potassium and high potassium', 'Which vegetables and fruits to watch, and how to cook them.'),
+    'plant-forward-renal-diet': ('A plant-forward kidney plate', 'More tofu, beans and vegetables, within your limits.'),
+    'fiber-patient-education': ('Fiber and kidney health', 'Food sources and practical tips.'),
+    'sugar-control-kidney-disease': ('Blood sugar and your kidneys', 'Sweets, merienda and the glycemic-renal cycle.'),
+    'cholesterol-diet-guide': ('Cholesterol and the Filipino diet', 'Eggs, coconut and what your lipid panel says.'),
+    'gout-uric-acid': ('Gout and uric acid', 'Seafood, flares and prevention.'),
+    'filipino-kidney-foods': ('Filipino food database for CKD', 'Nutrients and serving sizes for local foods.'),
+    'nutrition-labels-ckd': ('Reading nutrition labels', 'Spot sodium and phosphate additives on packs and cans.'),
+    'meal-prep-fastfood-ckd': ('Meal prep and fast food', 'Cook once, eat well all week, and order smarter.'),
+    'fluid-management-dialysis': ('Fluid between dialysis sessions', 'Soups and sauces count toward your fluid.'),
+    'food-kidney-toxins': ('Food and kidney toxins', 'Star fruit, herbal teas and other foods to avoid.'),
+    'filipino-diabetic-diet': ('Eating smart with diabetes', 'A Filipino food guide for blood sugar.'),
+}
+def rel_guides(r):
+    F = {i['food'] for i in r['ingredients']}
+    sw = ' '.join(str(v) for v in (r.get('swaps_for') or {}).values()).lower()
+    meal = str(r.get('meal', '')).lower()
+    fl = (r.get('fluid') or {}).get('hd') or 0
+    out = []
+    def add(k, cond):
+        if cond and k not in out: out.append(k)
+    add('plant-milk-kidney-disease', F & {'milk', 'yogurt', 'coconut_milk'} or 'dairy' in sw or 'plant milk' in sw)
+    add('vinegar-acv-guide', 'vinegar' in F)
+    add('sodium-salt-reduction-ckd', F & {'patis', 'toyo_low', 'salt'})
+    add('sugar-control-kidney-disease', 'merienda' in meal or 'dessert' in meal or F & {'brown_sugar'})
+    add('rice-ckd', any(f.startswith('rice') for f in F) or r.get('side'))
+    add('cholesterol-diet-guide', F & {'egg', 'coconut_milk', 'coconut_meat', 'shrimp'})
+    add('gout-uric-acid', F & {'shrimp', 'tuna', 'bangus', 'tilapia'})
+    add('plant-forward-renal-diet', F & {'tofu'} or 'vegetarian' in sw)
+    add('potassium-hyperkalemia-ckd', F & {'tomato', 'malunggay', 'kangkong', 'pechay', 'sayote', 'talong', 'ampalaya', 'okra', 'bamboo', 'corn', 'peas'})
+    add('fluid-management-dialysis', fl >= 100)
+    add('phosphorus-ckd', F & {'egg', 'milk', 'yogurt', 'peanuts', 'peanut_butter'})
+    add('cooking-oils-fats-guide', 'oil' in F)
+    add('fiber-patient-education', F & {'cabbage', 'sitaw', 'baguio_beans', 'carrot', 'apple', 'togue'})
+    for k in ('filipino-kidney-foods', 'nutrition-labels-ckd', 'meal-prep-fastfood-ckd', 'food-kidney-toxins', 'cooking-oils-fats-guide'):
+        add(k, True)
+    return out
+def rel_html(keys, show=3, title='Related guides'):
+    li = ''.join(f'<li{"" if n < show else " hidden"}><a href="/guides/{k}">{E(RELG[k][0])}</a><span>{E(RELG[k][1])}</span></li>' for n, k in enumerate(keys))
+    return f'<section class="kk-sec kk-noprint" id="kk-related"><h2>{title}</h2><ul class="kk-rel" data-kk-rotate="{show}">{li}</ul></section>'
+
 def refs_html(items):
     lis = ''.join(f'<li>{t} <a href="{u}" target="_blank" rel="noopener">{E(u)}</a></li>' for t, u in items)
     return (f'<section class="ref-section" style="max-width:860px;margin:8px auto 0;padding:0 32px;"><details class="ref-acc" style="border:1px solid var(--border);border-radius:12px;background:var(--white);overflow:hidden;">'
@@ -163,7 +215,7 @@ for r in recipes.values():
     links = ''.join(f'<li><a href="{h}">{E(t)}</a></li>' for h, t in r['links'])
     main = (f'<main class="container kk" data-kk-recipe="{r["slug"]}">'
             '<div class="kk-controls kk-noprint" role="group" aria-label="Recipe options">'
-            '<div class="kk-ctl"><label class="kk-cl">My plate</label><div class="kk-seg"><button type="button" data-plate="nd">Pre-dialysis</button><button type="button" data-plate="hd">Dialysis</button><button type="button" data-plate="family">Family</button></div></div>'
+            '<div class="kk-ctl"><label class="kk-cl">My plate</label><div class="kk-seg"><button type="button" data-plate="nd">Pre-dialysis</button><button type="button" data-plate="hd">Dialysis</button><button type="button" data-plate="family">Family</button><button type="button" data-plate="mine" hidden>My targets</button></div><p class="kk-small" id="kk-minenote" hidden></p></div>'
             '<div class="kk-ctl"><label class="kk-cl">Rice</label><div class="kk-seg"><button type="button" data-rice="1">With 1 cup</button><button type="button" data-rice="0">Dish only</button></div></div>'
             '<div class="kk-ctl"><label class="kk-cl">Cook for</label><span class="kk-step"><button type="button" id="kk-minus" aria-label="Fewer plates">−</button><output id="kk-serv" aria-live="polite"></output><button type="button" id="kk-plus" aria-label="More plates">+</button></span> <span class="kk-small">plates</span></div>'
             + '<div class="kk-ctl"><label class="kk-cl">My recipe box</label><span class="kk-boxrow"><button type="button" class="kk-btn sm" id="kk-cook">▶ Cook mode</button><button type="button" class="kk-btn alt sm" id="kk-fav" aria-pressed="false">♡ Save</button><span class="kk-stars" id="kk-stars" role="group" aria-label="Your rating">' + ''.join(f'<button type="button" data-star="{n}" aria-label="{n} star{"s" if n > 1 else ""}" aria-pressed="false">☆</button>' for n in range(1, 6)) + '</span></span></div></div>' +
@@ -179,7 +231,7 @@ for r in recipes.values():
             '<section class="kk-sec" id="diet"><h2>Allergies and special diets</h2><div id="kk-diet">' + diet_static(r) + '</div></section>'
             f'<section class="kk-sec"><h2>Kidney swaps</h2><div class="kk-swaps">{swaps}</div></section>'
             f'<section class="kk-sec"><h2>Leftovers</h2><p>{E(r["leftovers"])}</p></section>'
-            f'<section class="kk-sec kk-noprint"><h2>Learn more</h2><ul>{links}</ul></section>'
+            f'<section class="kk-sec kk-noprint"><h2>Learn more</h2><ul>{links}</ul></section>' + rel_html(rel_guides(r)) +
             '</div><aside class="kk-labels"><div id="kk-label"><noscript><p>Turn on JavaScript to see the Nutrition Facts label for your plate.</p></noscript></div>'
             '<div class="kk-actions kk-noprint"><button type="button" class="kk-btn" id="kk-add">Add to grocery list</button><button type="button" class="kk-btn alt" id="kk-week">Add to my week</button><button type="button" class="kk-btn alt" id="kk-print">Print recipe card</button></div></aside></div>'
             '</main>' + refs_html(REFS[:5] + ([PHILFCT] if any(i['food'].startswith('rcm') for i in r['ingredients']) else [])))
@@ -227,9 +279,16 @@ hero = ('<section class="hero"><div class="container"><div class="hero-grid"><di
         '</div>' + hero_fig('kk-hero', 'Photograph of a Filipino home kitchen counter in natural window light with a pot of tinolang manok, steamed fish with ginger and green onion, rice, sayote, calamansi, garlic and onions', 1024, 1024) + '</div></div></section>')
 main = ('<nav class="nav-strip" aria-label="On this page"><div class="nav-pills"><a class="nav-pill" href="#profile">My profile</a><a class="nav-pill" href="#recipes">Recipes</a><a class="nav-pill" href="#week">My week</a><a class="nav-pill" href="#foods">Check a food</a><a class="nav-pill" href="#cooking">How we cook</a><a class="nav-pill" href="#how">How the numbers work</a><a class="nav-pill" href="/kidney-kitchen/grocery-list">Grocery list</a></div></nav>'
         '<main class="container kk" data-kk-landing>'
-        '<section class="kk-sec" id="profile"><div class="section-tag">Step 1</div><h2>Your kidney profile</h2>'
+        '<section class="kk-sec kk-pbar" id="kk-pbar"><div class="section-tag">Step 1</div><h2>Your kidney profile</h2>'
+        '<div class="kk-pbar-row"><p id="kk-psumtxt" class="kk-lead" style="margin:0">No profile yet. Recipe cards use an example patient with stage 4 CKD.</p>'
+        '<button type="button" class="kk-btn" data-kk-drawer>Open my profile</button></div></section>'
+        '<button type="button" class="kk-dtab kk-noprint" data-kk-drawer aria-controls="profile" aria-expanded="false"><span>My kidney profile</span></button>'
+        '<div class="kk-dback" id="kk-dback" hidden></div>'
+        '<aside class="kk-drawer" id="profile" role="dialog" aria-modal="true" aria-labelledby="kk-dtitle" aria-hidden="true" tabindex="-1">'
+        '<div class="kk-dhead"><div><div class="section-tag">Step 1</div><h2 id="kk-dtitle">Your kidney profile</h2></div><button type="button" class="kk-dclose" data-kk-dclose aria-label="Close my profile">×</button></div>'
         '<p class="kk-lead">The same questions as the <a href="/guides/calc-ckd-nutrition-rx">Nutrition Calculator</a>, and the same saved answers: fill it in once in either tool. Your answers stay on this device.</p>'
-        '<div class="kk-profile">' + profile + '</div></section>'
+        '<div class="kk-profile">' + profile + '</div>'
+        '<div class="kk-dfoot"><a class="kk-btn" href="#recipes" data-kk-dclose>Show my recipes</a></div></aside>'
         '<section class="kk-sec" id="recipes"><div class="section-tag">Step 2</div><h2>Recipes</h2>'
         '<p class="kk-lead">Most recipes use chicken, fish, eggs or tofu; pork and other red meat stay occasional. Each card checks one plate, with rice, against your profile. No profile yet? Cards use an example patient with stage 4 CKD.</p>'
         '<div class="kk-search kk-stick" id="kk-searchbar" role="search"><input type="search" name="q" placeholder="Search: a dish, an ingredient, a cuisine" aria-label="Search recipes"></div>'
@@ -251,7 +310,7 @@ main = ('<nav class="nav-strip" aria-label="On this page"><div class="nav-pills"
         f'<div class="kk-cards">{cards}</div>'
         f'{SOON_HTML}'
         '<section class="kk-sec" id="week"><div class="section-tag">Step 3</div><h2>Plan my week</h2>'
-        '<p class="kk-lead">Pick up to three dishes a day. Each day adds up potassium, phosphorus, sodium and protein against your daily targets, so you can spread the heavier dishes out. Then send the whole week to the grocery list.</p>'
+        '<p class="kk-lead">Pick up to three dishes a day. Each day adds up potassium, phosphorus, sodium and protein against your daily targets, so you can spread the heavier dishes out. Then send the whole week to the grocery list. Want a ready start? The <a href="/guides/filipino-ckd-meal-plan#menu">7-day Filipino meal plan</a> (<a href="/tl/pagkain-para-sa-ckd#menu">Tagalog</a>) can load its dishes into this week.</p>'
         '<div id="kk-week"><div class="kk-wctl"><label>People eating <input type="number" id="kk-wpeople" min="1" max="16" inputmode="numeric"></label><label>of whom on dialysis <input type="number" id="kk-whd" min="0" max="16" inputmode="numeric"></label>'
         '<button type="button" class="kk-btn" id="kk-wlist">Make my grocery list</button><button type="button" class="kk-btn alt sm" id="kk-wclear">Clear the week</button></div>'
         '<div class="kk-wgrid" id="kk-wgrid"></div><p class="kk-small" id="kk-wnote"></p></div></section>'
@@ -268,6 +327,7 @@ main = ('<nav class="nav-strip" aria-label="On this page"><div class="nav-pills"
         '<ul><li><b>Why:</b> dry, high heat that browns and chars meat, fish and fat makes far more advanced glycation end products (AGEs) in food. In a food study led by a nephrologist, dry heat raised AGEs more than 10- to 100-fold above the uncooked food, while moist heat, shorter cooking, lower temperatures and acidic ingredients such as vinegar and calamansi cut new AGE formation (Uribarri and others, J Am Diet Assoc 2010, <a href="https://doi.org/10.1016/j.jada.2010.03.018" target="_blank" rel="noopener">doi:10.1016/j.jada.2010.03.018</a>). AGEs add to oxidative stress and inflammation, and kidneys that work less clear them less well.</li>'
         '<li><b>Favorites made gentle:</b> chicken inasal, tikka and shawarma are baked; sisig is simmered first, the old Pampanga way, then tossed in a pan; tilapia and turon are oven-crisped; escabeche fish is steamed; the tuna for kinilaw is poached until opaque all the way through.</li>'
         '<li><b>Flavor without char:</b> marinades, vinegar and calamansi, toasted spices, ginger, garlic warmed over low heat, and a fresh finish on every plate.</li></ul></section>'
+        + rel_html(list(RELG), 4, 'From our food guides') +
         '<section class="kk-sec" id="how"><div class="section-tag">How the numbers work</div><h2>Where every number comes from</h2><ul>'
         '<li><b>Nutrients</b> are computed from each ingredient\'s weight and USDA FoodData Central values (DOST-FNRI Philippine Food Composition Table values for patola), the same food tables used by the Nutrition Calculator and Recipe Analyzer. Nobody types a label by hand.</li>'
         '<li><b>Unknown stays unknown.</b> If a value is missing for an ingredient, the label says "at least" or "not known". It never shows zero.</li>'

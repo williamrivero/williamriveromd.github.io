@@ -7,6 +7,12 @@
   var FOOD = {}; FOODS.forEach(function (f) { FOOD[f.id] = f; });
   var NUTS = ['kcal', 'protein', 'fat', 'carb', 'sodium', 'potassium', 'phosphorus'];
   var LIST_KEY = 'rcm-kitchen-list';
+  // Ingredients that have their own CKD food page (EN guides; Tagalog pages link from there)
+  var FOODPAGE = { ampalaya: ['ampalaya-ckd', 'Ampalaya'], bangus: ['bangus-ckd', 'Bangus'], bihon: ['bihon-ckd', 'Bihon'], galunggong: ['galunggong-ckd', 'Galunggong'],
+    kangkong: ['kangkong-ckd', 'Kangkong'], labanos: ['labanos-ckd', 'Labanos'], monggo_dry: ['monggo-ckd', 'Monggo'], pandesal: ['pandesal-ckd', 'Pandesal'],
+    patola: ['patola-ckd', 'Patola'], rcm3498: ['patola-ckd', 'Patola'], pechay: ['pechay-ckd', 'Pechay'], rice_ck: ['rice-ckd', 'Rice'], rice_raw: ['rice-ckd', 'Rice'],
+    malagkit: ['rice-ckd', 'Rice'], sayote: ['sayote-ckd', 'Sayote'], sitaw: ['sitaw-ckd', 'Sitaw'], upo: ['upo-ckd', 'Upo'], crackers: ['skyflakes-ckd', 'Crackers'], 'rcmskyflakes-sg': ['skyflakes-ckd', 'SkyFlakes'] };
+
   function $(s, r) { return (r || document).querySelector(s); }
   function $$(s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); }
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
@@ -109,7 +115,27 @@
   function ownPlate(p) { if (!p) return 'nd'; var s = N.stageKey(p.stage); return s === 'hd' || s === 'pd' ? 'hd' : (s && s !== 'none' && s !== 'tx') ? 'nd' : 'family'; }
 
   // ── Nutrients per plate ──
-  function plateGrams(r, i, plate) { return i.plate ? i.plate[plate === 'family' ? 'family' : plate] : i.g / r.servings; }
+  var MINE = {}; // slug -> { base: 'nd'|'hd'|'family', f: factor } for the "My targets" plate
+  function baseOf(r, plate) { return plate === 'mine' && MINE[r.slug] ? MINE[r.slug].base : plate; }
+  function plateGrams(r, i, plate) {
+    if (!i.plate) return i.g / r.servings;
+    if (plate === 'mine' && MINE[r.slug]) return Math.round(i.plate[MINE[r.slug].base] * MINE[r.slug].f / 5) * 5;
+    return i.plate[plate === 'family' ? 'family' : plate];
+  }
+  // Size the protein foods so one plate meets the protein for one meal (30% of the day) from the profile:
+  // dialysis = the per-meal minimum, before dialysis = 90% of the per-meal ceiling. Kept between half and 1.6 times the set plate.
+  function fitMine(r, p, rice) {
+    if (!p || !r.ingredients.some(function (i) { return i.plate; })) { delete MINE[r.slug]; return null; }
+    var base = ownPlate(p), t = N.targets(p), b = N.mealBudget(t), dial = t.stage === 'hd' || t.stage === 'pd';
+    var goal = dial ? b.proteinLo : (b.proteinHi ? b.proteinHi * 0.9 : null); if (!goal) { delete MINE[r.slug]; return null; }
+    MINE[r.slug] = { base: base, f: 1 };
+    var all = compute(r, 'mine', rice).t.protein;
+    var protOnly = r.ingredients.filter(function (i) { return i.plate; }).reduce(function (a, i) { var f = FOOD[i.food]; return a + (f && f.per100.protein ? f.per100.protein * i.plate[base] / 100 : 0); }, 0);
+    if (!protOnly) { delete MINE[r.slug]; return null; }
+    var f = (goal - (all - protOnly)) / protOnly; f = Math.max(0.5, Math.min(1.6, f));
+    MINE[r.slug] = { base: base, f: f, goal: goal, dial: dial };
+    return MINE[r.slug];
+  }
   function compute(r, plate, rice) {
     var t = {}, unk = {}, items = [];
     NUTS.forEach(function (n) { t[n] = 0; unk[n] = []; });
@@ -119,10 +145,10 @@
       NUTS.forEach(function (n) { var v = f.per100[n]; if (v === null || v === undefined) unk[n].push(name); else t[n] += v * g / 100; });
     }
     r.ingredients.forEach(function (i) { add(i.food, plateGrams(r, i, plate), i.label); });
-    ((r.plate_extra || {})[plate] || []).forEach(function (i) { add(i.food, i.g, i.label); });
+    ((r.plate_extra || {})[baseOf(r, plate)] || []).forEach(function (i) { add(i.food, i.g, i.label); });
     if (rice && r.side) add(r.side.food, r.side.g, r.side.label);
     var grams = items.reduce(function (a, x) { return a + (x.f.liquid ? 0 : x.g); }, 0);
-    var fluid = (r.fluid && r.fluid[plate]) || 0;
+    var fluid = (r.fluid && r.fluid[baseOf(r, plate)]) || 0;
     return { t: t, unk: unk, grams: grams, fluid: fluid };
   }
 
@@ -136,7 +162,7 @@
     return '<div class="r' + (cls ? ' ' + cls : '') + '"><span><b>' + lab + '</b> ' + amt + '</span><span class="pct">' + pct + '</span></div>';
   }
   function nfPanel(r, c, plate, rice) {
-    var pl = { nd: 'pre-dialysis plate', hd: 'dialysis plate', family: 'family plate' }[plate];
+    var pl = { nd: 'pre-dialysis plate', hd: 'dialysis plate', family: 'family plate', mine: 'plate sized to my targets' }[plate];
     var missing = [];
     NUTS.forEach(function (n) { c.unk[n].forEach(function (x) { if (missing.indexOf(x) < 0) missing.push(x); }); });
     return '<div class="kk-nf" role="region" aria-label="Nutrition Facts">' +
@@ -235,16 +261,19 @@
   // ── Recipe page ──
   function initRecipe(root) {
     var r = D.recipes[root.getAttribute('data-kk-recipe')]; if (!r) return;
-    var qp = /[?&]plate=(nd|hd|family)/.exec(location.search);
+    var qp = /[?&]plate=(nd|hd|family|mine)/.exec(location.search);
     var p = profile(), state = { plate: qp ? qp[1] : plateFor(p), rice: true, servings: r.servings };
     var dbox = $('#kk-diet', root);
     if (dbox) { var dp = dietPanel(r, prefs()); if (dp) dbox.insertAdjacentHTML('afterbegin', dp); }
     if (!r.side) { var rc = $('.kk-seg [data-rice]', root); if (rc) rc.closest('.kk-ctl').hidden = true; state.rice = false; }
+    var mb = $('.kk-seg [data-plate=mine]', root); if (mb) mb.hidden = !(p && fitMine(r, p, true)); if (state.plate === 'mine' && (!mb || mb.hidden)) state.plate = plateFor(p);
     function render() {
       $$('.kk-seg [data-plate]', root).forEach(function (b) { b.setAttribute('aria-pressed', String(b.getAttribute('data-plate') === state.plate)); });
       $$('.kk-seg [data-rice]', root).forEach(function (b) { b.setAttribute('aria-pressed', String((b.getAttribute('data-rice') === '1') === state.rice)); });
       $('#kk-serv', root).value = state.servings; $('#kk-serv', root).textContent = state.servings;
+      if (state.plate === 'mine') fitMine(r, p, state.rice);
       var c = compute(r, state.plate, state.rice);
+      var mn = $('#kk-minenote', root); if (mn) { var M = MINE[r.slug]; mn.hidden = state.plate !== 'mine' || !M; if (M && state.plate === 'mine') mn.innerHTML = 'Protein foods sized for your profile: about ' + r0(M.goal) + ' g protein for this meal (' + (M.dial ? 'the dialysis minimum per meal' : '90% of your per-meal limit') + '), ' + (M.f >= 1 ? r0((M.f - 1) * 100) + '% more' : r0((1 - M.f) * 100) + '% less') + ' than the ' + { nd: 'pre-dialysis', hd: 'dialysis', family: 'family' }[M.base] + ' plate' + (M.f === 0.5 || M.f === 1.6 ? ' (kept within half to 1.6 times the set plate)' : '') + '. Check the phosphorus and potassium bars too.'; }
       $('#kk-label', root).innerHTML = nfPanel(r, c, state.plate, state.rice) + kidPanel(c, p, state.plate) + costBox();
       var k = state.servings / r.servings, same = k === 1;
       $('#kk-ing', root).innerHTML = r.ingredients.map(function (i) {
@@ -252,9 +281,9 @@
         if (i.plate) q = r0(g / (1 - (i.refuse || 0)) / 10) * 10 + ' g' + (i.refuse ? ' as bought' : '');
         else if (i.liquid) q = r0(g) + ' mL';
         else q = (g < 20 ? Math.round(g * 10) / 10 : r0(g)) + ' g';
-        var sub = i.plate ? 'Edible weight ' + r0(g) + ' g: ' + i.plate.hd + ' g on a dialysis or family plate, ' + i.plate.nd + ' g on a pre-dialysis plate' + (i.refuse ? '. Bone is about ' + r0(i.refuse * 100) + '% of the weight (' + esc(i.refuse_src) + ')' : '') : (same && i.household ? i.household : '');
+        var sub = i.plate ? 'Edible weight ' + r0(g) + ' g: ' + i.plate.hd + ' g on a dialysis or family plate, ' + i.plate.nd + ' g on a pre-dialysis plate' + (state.plate === 'mine' && MINE[r.slug] ? ', ' + plateGrams(r, i, 'mine') + ' g on your plate' : '') + (i.refuse ? '. Bone is about ' + r0(i.refuse * 100) + '% of the weight (' + esc(i.refuse_src) + ')' : '') : (same && i.household ? i.household : '');
         var hv = i.buy_label && i.buy_label !== 'None' ? i.buy_label : '', on = hv && !!pantry()[hv];
-        return '<li' + (hv ? ' class="hv' + (on ? ' have' : '') + '"' : '') + '>' + (hv ? '<input type="checkbox" class="kk-have" data-have="' + esc(hv) + '"' + (on ? ' checked' : '') + ' aria-label="I have ' + esc(hv) + ' at home">' : '') + '<span class="q">' + q + '</span><span class="n">' + esc(i.label) + (sub ? '<small>' + sub + '</small>' : '') + (i.proxy ? '<small>Label note: ' + esc(i.proxy) + '</small>' : '') + '</span></li>';
+        return '<li' + (hv ? ' class="hv' + (on ? ' have' : '') + '"' : '') + '>' + (hv ? '<input type="checkbox" class="kk-have" data-have="' + esc(hv) + '"' + (on ? ' checked' : '') + ' aria-label="I have ' + esc(hv) + ' at home">' : '') + '<span class="q">' + q + '</span><span class="n">' + esc(i.label) + (sub ? '<small>' + sub + '</small>' : '') + (i.proxy ? '<small>Label note: ' + esc(i.proxy) + '</small>' : '') + (FOODPAGE[i.food] ? '<small><a class="kk-fp" href="/guides/' + FOODPAGE[i.food][0] + '">' + FOODPAGE[i.food][1] + ' in CKD: potassium, phosphorus, how much</a></small>' : '') + '</span></li>';
       }).join('') + ((r.plate_extra || {}).hd || []).map(function (i) { return '<li><span class="q">per dialysis plate</span><span class="n">' + esc(i.label) + '</span></li>'; }).join('') +
         (r.side ? '<li><span class="q">per plate</span><span class="n">' + esc(r.side.label) + ' to serve</span></li>' : '');
       haveCountNote(root);
@@ -269,7 +298,7 @@
       else if (b.hasAttribute('data-rice')) { state.rice = b.getAttribute('data-rice') === '1'; render(); }
       else if (b.id === 'kk-minus') { state.servings = Math.max(1, state.servings - 1); render(); }
       else if (b.id === 'kk-plus') { state.servings = Math.min(16, state.servings + 1); render(); }
-      else if (b.id === 'kk-add') { addToList(r.slug, state.servings, state.plate === 'hd' ? 1 : 0); b.textContent = 'Added ✓ · open list'; b.onclick = function () { location.href = '/kidney-kitchen/grocery-list'; }; }
+      else if (b.id === 'kk-add') { addToList(r.slug, state.servings, state.plate === 'hd' || (state.plate === 'mine' && MINE[r.slug] && MINE[r.slug].base === 'hd') ? 1 : 0); b.textContent = 'Added ✓ · open list'; b.onclick = function () { location.href = '/kidney-kitchen/grocery-list'; }; }
       else if (b.id === 'kk-print') { window.print(); }
     });
     render();
@@ -577,6 +606,60 @@
   function stageFromEgfr(e) { return e >= 60 ? '2' : e >= 45 ? '3a' : e >= 30 ? '3b' : e >= 15 ? '4' : '5'; }
   var MAP = { healthy: 'none', '1': 'g1', '2': 'g1', '3a': 'g3a', '3b': 'g3b', '4': 'g4', '5': 'g5', HD: 'hd', PD: 'pd' }, BACK = { g1: '2', g3a: '3a', g3b: '3b', g4: '4', g5: '5', hd: 'HD', pd: 'PD', none: 'healthy' };
   var UO = { high: 800, low: 400, anuric: 100 };
+  // Related guides: keep the best match first, rotate the rest once a day.
+  function rotateRel() {
+    $$('[data-kk-rotate]').forEach(function (ul) {
+      var n = +ul.getAttribute('data-kk-rotate') || 3, li = $$('li', ul); if (li.length <= n) return;
+      var keep = ul.closest('[data-kk-landing]') ? 0 : 1, pool = li.slice(keep), day = Math.floor(Date.now() / 864e5);
+      var seed = (day + location.pathname.length * 7) % pool.length, pick = li.slice(0, keep);
+      for (var i = 0; pick.length < n && i < pool.length; i++) pick.push(pool[(seed + i) % pool.length]);
+      li.forEach(function (x) { x.hidden = pick.indexOf(x) < 0; });
+    });
+  }
+  function psum(p) {
+    var el = $('#kk-psumtxt'); if (!el) return;
+    if (!p) { el.textContent = 'No profile yet. Recipe cards use an example patient with stage 4 CKD.'; return; }
+    var t = null; try { t = N.targets(p); } catch (e) {}
+    var x = prefs(), bits = [];
+    if (t && t.stageLabel) bits.push(t.stageLabel);
+    if (p.weight) bits.push(p.weight + ' kg');
+    if (x.allergies && x.allergies.length) bits.push('allergic to ' + x.allergies.join(', ').replace(/_/g, ' '));
+    if (x.diet) bits.push(x.diet);
+    el.textContent = 'Saved on this device: ' + bits.join(' · ') + '. Recipe cards are checked against it.';
+  }
+  function initDrawer(root) {
+    var d = $('#profile', root), bk = $('#kk-dback', root); if (!d || !d.classList.contains('kk-drawer')) return;
+    var last = null, tabs = $$('[data-kk-drawer]', root);
+    function open(e) {
+      if (e) e.preventDefault(); if (d.classList.contains('open')) return;
+      last = document.activeElement; d.classList.add('open'); d.setAttribute('aria-hidden', 'false'); bk.hidden = false;
+      document.documentElement.classList.add('kk-dopen'); tabs.forEach(function (t) { t.setAttribute('aria-expanded', 'true'); });
+      setTimeout(function () { var f = $('#p-stage', d) || d; f.focus({ preventScroll: true }); }, 60);
+    }
+    function close(e, keepFocus) {
+      if (!d.classList.contains('open')) return;
+      d.classList.remove('open'); d.setAttribute('aria-hidden', 'true'); bk.hidden = true;
+      document.documentElement.classList.remove('kk-dopen'); tabs.forEach(function (t) { t.setAttribute('aria-expanded', 'false'); });
+      if (location.hash === '#profile') history.replaceState(null, '', location.pathname + location.search);
+      if (!keepFocus && last && last.focus) last.focus({ preventScroll: true });
+    }
+    tabs.forEach(function (t) { t.addEventListener('click', open); });
+    $$('a[href="#profile"], a[href="/kidney-kitchen/#profile"]').forEach(function (a) { if (!d.contains(a)) a.addEventListener('click', open); });
+    $$('[data-kk-dclose]', d).forEach(function (b) { b.addEventListener('click', function (e) { var a = b.getAttribute('href'); close(e, !!a); if (a) { e.preventDefault(); var t = $(a); if (t) { var h = 0; $$('.site-header').forEach(function (x) { var r = x.getBoundingClientRect(); if (r.bottom > h && r.top < 5) h = r.bottom; }); window.scrollTo({ top: t.getBoundingClientRect().top + window.scrollY - h - 12, behavior: 'smooth' }); } } }); });
+    bk.addEventListener('click', close);
+    document.addEventListener('keydown', function (e) {
+      if (!d.classList.contains('open')) return;
+      if (e.key === 'Escape') { close(); return; }
+      if (e.key === 'Tab') {
+        var f = $$('a[href],button,input,select,textarea', d).filter(function (x) { return !x.disabled && x.offsetParent !== null; });
+        if (!f.length) return; var a = f[0], z = f[f.length - 1];
+        if (e.shiftKey && document.activeElement === a) { e.preventDefault(); z.focus(); }
+        else if (!e.shiftKey && document.activeElement === z) { e.preventDefault(); a.focus(); }
+      }
+    });
+    if (location.hash === '#profile') open();
+    window.addEventListener('hashchange', function () { if (location.hash === '#profile') open(); });
+  }
   function initLanding(root) {
     var f = $('#kk-pform', root); if (!f) return;
     var v = function (id) { var e = $('#' + id, f); return e ? e.value : ''; };
@@ -645,6 +728,7 @@
     }
     function cards() {
       var p = profile(), x = prefs();
+      psum(p);
       rank(p, x);
       $$('[data-kk-card]', root).forEach(function (el) { var r = D.recipes[el.getAttribute('data-kk-card')]; if (r) $('.kk-fitbox', el).innerHTML = cardBadge(r, p) + dietBadge(r, x, p) + cardBox(r) + (function (c) { return '<div class="kk-small" style="margin-top:4px">' + (c.major.length ? 'Cost not complete: no DA price for ' + esc(c.major.join(', ')) : '≈ ' + peso(c.per) + ' per plate') + '</div>'; })(costPerPlate(r)); });
     }
@@ -691,7 +775,7 @@
   function boot() {
     var rr = $('[data-kk-recipe]'); if (rr) initRecipe(rr);
     var gg = $('[data-kk-grocery]'); if (gg) initGrocery(gg);
-    var ll = $('[data-kk-landing]'); if (ll) initLanding(ll);
+    var ll = $('[data-kk-landing]'); if (ll) { initLanding(ll); initDrawer(ll); } rotateRel();
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot); else boot();
   window.RCMKitchen = { compute: compute, costPerPlate: costPerPlate, potList: potList, dietCheck: dietCheck };

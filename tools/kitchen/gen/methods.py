@@ -125,6 +125,18 @@ STEP.setdefault('chicken-sisig-calamansi', {})['Sizzle'] = dict(t='Toss', d='Hea
 STEP.setdefault('egg-fried-rice-cabbage', {})['Fry the rice'] = dict(t='Stir-fry the rice', d='Add the rice over medium-high heat and toss 3 to 4 minutes until hot and the grains separate.', cue='Grains separate and hot through.', chef='Cold, day-old rice stays separate without extra oil.')
 STEP.setdefault('thai-basil-chicken-green-beans', {})['Sear the chicken'] = dict(t='Stir-fry the chicken', d='Turn the heat to medium-high. Add the chicken and stir-fry 4 to 5 minutes, breaking it up.', cue='No pink left.')
 
+# third pass (Dec 20): swaps, why-lines and ingredient labels the first two passes missed
+_a('chicken-inasal', ('and grill 4 minutes per side', 'and bake at 200°C for 15 to 18 minutes, basting once'))
+_a('chicken-tikka-raita', ('grill 6 minutes', 'bake at 200°C for 12 minutes'))
+_a('herb-lemon-chicken-couscous', ('cabbage wedges, grilled,', 'cabbage wedges, roasted at 180°C,'), ('grilled 3 minutes per side', 'baked at 200°C for 10 to 12 minutes'))
+_a('chicken-sisig-calamansi', ('grilled tuna or bangus belly, flaked', 'poached tuna or bangus belly, flaked'), ('boneless, grilled and finely chopped', 'boneless, simmered and finely chopped'), ('pan-fried crisp and chopped', 'browned in a little oil over medium heat and chopped'))
+_a('crispy-tilapia-sawsawan', ('Shallow-fried in 2 tablespoons of oil for four fillets, not deep-fried', 'Baked with 2 tablespoons of oil brushed over four fillets, never fried'))
+_a('fish-escabeche', ('The fish is pan-fried in 2 tablespoons of oil, all counted on the label', 'The fish is steamed; the 2 tablespoons of oil go into the sauce and are all counted on the label'))
+TXT['*'] = TXT['*'] + [('cubed and pan-fried', 'cubed and browned gently in a little oil'), ('in strips, pan-fried first', 'in strips, browned gently in a little oil first'), ('pan-fried firm tofu', 'gently browned firm tofu'), ('pan-fried tofu', 'gently browned tofu')]
+
+_a('apple-cinnamon-turon', ('shallow-fried in measured oil', 'baked with measured oil'), ('and pan-fry gently; skip the caramel', 'and bake at 200°C for 12 minutes; skip the caramel'))
+_a('lumpiang-sariwa', ('cut into strips and pan-fried', 'cut into strips and browned gently in a little oil'))
+
 def walk(x, f):
     if isinstance(x, str): return f(x)
     if isinstance(x, list): return [walk(v, f) for v in x]

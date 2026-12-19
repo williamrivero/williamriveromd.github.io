@@ -3117,6 +3117,7 @@ window.addEventListener('popstate',function(){if(lb&&lb.classList.contains('open
   </label>
 </div>
 <input type="hidden" id="wg-value" value="maintain"/>
+<div id="rcm-kk-diet" class="hint" style="margin:0 0 14px;padding:10px 12px;border:1px solid var(--border);border-radius:10px"><b>Allergies and eating style:</b> <span id="rcm-kk-diet-v">none saved</span>. Set them in the <a href="/kidney-kitchen/#profile">Kidney Kitchen profile</a>; they are kept with this same profile, and Kidney Kitchen uses them to flag recipes and offer swaps.</div><script>(function(){function show(){try{var o=JSON.parse(localStorage.getItem("rcm-ckd-nutri-profile")||"null"),p=o&&o.p||{},d={};try{d=JSON.parse(localStorage.getItem("rcm-kitchen-diet")||"{}")||{}}catch(e){}var al=(p.allergies||d.allergies||[]),di=p.diet||d.diet||"",dl=p.dislikes||d.dislikes||"",t=[];var N={shellfish:"shellfish",fish:"fish",egg:"egg",peanut:"peanut",tree_nut:"tree nuts",soy:"soy",wheat:"wheat or gluten",dairy:"milk",sesame:"sesame"},D={vegetarian:"vegetarian",vegan:"vegan",pescatarian:"pescatarian",halal:"halal",nopork:"no pork"};if(al.length)t.push("allergic to "+al.map(function(a){return N[a]||a}).join(", "));if(di)t.push(D[di]||di);if(dl)t.push("dislikes: "+dl);var el=document.getElementById("rcm-kk-diet-v");if(el)el.textContent=t.length?t.join("; "):"none saved"}catch(e){}}if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",show);else show();window.addEventListener("storage",show)})();</script>
 <button class="calc-btn" onclick="runCalc()"><span data-lang="en">Calculate My Daily Targets →</span></button>
 <div id="err-msg" style="display:none;color:var(--red);font-size:13px;margin-top:10px;font-weight:600;"></div>
 <div class="hint" style="margin-top:8px">The stage, weight and serum values are also kept in this browser (not sent anywhere) so the <a href="ckd-recipe-analyzer.html">Recipe Analyzer</a> and <a href="ckd-label-scanner.html">Label Scanner</a> judge food against the same targets.</div>
@@ -5440,7 +5441,7 @@ html[data-theme="dark"] .calc-nav-pill>a:hover,html[data-theme="dark"] .calc-nav
   };
 })();
 </script>
-<script src="/assets/ckd-nutrition-core.js?v=9" defer></script>
+<script src="/assets/ckd-nutrition-core.js?v=11" defer></script>
 <script src="/assets/ckd-foods.js?v=3" defer></script>
 <script src="/assets/ckd-mealplan.js?v=5" defer></script>
 </body>

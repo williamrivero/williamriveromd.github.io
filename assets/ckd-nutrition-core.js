@@ -224,7 +224,11 @@
 
   // ───────────────────────── Profile storage ─────────────────────────
   var KEY = 'rcm-ckd-nutri-profile';
+  // Kidney Kitchen keeps allergies, eating style, dislikes, conditions and texture in the same profile. Tools that
+  // save without those keys (the Nutrition Calculator) keep the saved ones instead of wiping them (Dec 20 2026).
+  var KEEP = ['allergies', 'diet', 'dislikes', 'conditions', 'texture'];
   function saveProfile(p) {
+    try { var old = loadProfile(); if (old && old.p && p) KEEP.forEach(function (k) { if (p[k] === undefined && old.p[k] !== undefined) p[k] = old.p[k]; }); } catch (e) {}
     try { localStorage.setItem(KEY, JSON.stringify({ v: 1, at: Date.now(), p: p })); return true; } catch (e) { return false; }
   }
   function loadProfile() {
