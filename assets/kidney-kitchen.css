@@ -216,3 +216,25 @@ html[data-theme="dark"] .kk-wm.ok{color:#7fd6a0}html[data-theme="dark"] .kk-wm.c
 @media print{.kk-stick{display:none!important}}
 /* Filters set the hidden attribute; .kk-card{display:flex} was overriding it, so filtered-out cards stayed on screen */
 .kk [hidden]{display:none!important}
+
+/* "I have this" ticks on recipe ingredients (shared pantry) */
+.kk-ing li.hv{grid-template-columns:28px 118px 1fr;align-items:start}
+.kk-ing li:not(.hv){padding-left:38px}
+.kk-ing li:not(.hv){grid-template-columns:118px 1fr}
+.kk-ing .kk-have{width:22px;height:22px;margin:1px 0 0;accent-color:var(--kk-teal);cursor:pointer}
+.kk-ing li.have .n{color:var(--kk-mute)}
+.kk-ing li.have .q{opacity:.6}
+.kk-hvn{font-weight:700;color:var(--kk-ink)}
+.kk-athome{margin-top:18px;border:1px solid var(--kk-line);border-radius:12px;padding:0 14px;background:var(--kk-card)}
+.kk-athome summary{min-height:44px;display:flex;align-items:center;cursor:pointer;font:600 14px Inter,sans-serif;color:var(--kk-mute)}
+.kk-glist .kk-athome li{grid-template-columns:1fr auto}
+@media print{.kk-ing .kk-have,.kk-athome{display:none!important}.kk-ing li.hv,.kk-ing li:not(.hv){grid-template-columns:70px 1fr;padding-left:0}}
+/* Appearance button (same widget as the guides; theme.js opens Theme / View / Text size) */
+.float-controls{position:fixed;bottom:24px;right:24px;z-index:9999;display:flex;flex-direction:column;gap:12px}
+.float-btn{width:44px;height:44px;border-radius:50%;border:1px solid rgba(31,56,100,.18);background:#fff;color:#1f3864;display:flex;align-items:center;justify-content:center;cursor:pointer;box-shadow:0 6px 20px rgba(15,30,46,.18);position:relative;padding:0}
+.float-btn svg{width:20px;height:20px}
+.float-tooltip{position:absolute;bottom:calc(100% + 8px);right:0;background:rgba(15,30,46,.9);color:#fff;padding:6px 10px;border-radius:6px;font:500 12px Manrope,sans-serif;white-space:nowrap;opacity:0;pointer-events:none;transition:opacity .15s}
+@media(hover:hover){.float-btn:hover .float-tooltip{opacity:1}}
+html[data-theme="dark"] .float-btn{background:#1a2535;color:#e2b95f;border-color:rgba(255,255,255,.18);box-shadow:0 6px 20px rgba(0,0,0,.5)}
+html[data-theme="dark"] .float-tooltip{background:rgba(255,255,255,.92);color:#1f3864}
+@media(max-width:600px){.kk-ing li.hv{grid-template-columns:26px 84px 1fr;gap:8px}.kk-ing li:not(.hv){grid-template-columns:84px 1fr;padding-left:34px}}

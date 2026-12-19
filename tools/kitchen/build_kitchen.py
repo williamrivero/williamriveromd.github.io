@@ -49,7 +49,7 @@ head = re.sub(r'<title>.*?</title>.*?<script type="application/ld\+json">.*?</sc
 body0 = tpl[tpl.find('<body'):]
 header = body0[:body0.find('</header>') + 9]
 footer = '<footer class="guide-footer">\n<div class="footer-inner">\n<p class="rcm-attrib">© 2026 <a href="https://renalcarematters.com">renalcarematters.com</a> · <a href="/terms">Terms of use</a></p>\n</div>\n</footer>'
-V = '20261220b'
+V = '20261220d'
 SCRIPTS = ('<script src="/assets/ckd-nutrition-core.js?v=9" defer></script>\n<script src="/assets/ckd-foods.js?v=3" defer></script>\n<script src="/assets/ckd-filipino.js?v=2" defer></script>\n'
            f'<script src="/assets/kidney-kitchen-data.js?v={V}" defer></script>\n<script src="/assets/kidney-kitchen.js?v={V}" defer></script>\n'
            '<script src="../assets/guide-rail.fda2183cea.js" defer></script>')
@@ -73,11 +73,19 @@ def hero_fig(img, alt, w, h, eager=True):
     return (f'<figure class="hero-figure"><div class="hero-vignette"><picture><source srcset="/images/kitchen/{img}-800.webp 800w, /images/kitchen/{img}.webp {w}w" sizes="(max-width: 900px) 100vw, 860px" type="image/webp">'
             f'<img src="/images/kitchen/{img}.webp" alt="{E(alt)}" width="{w}" height="{h}" {"fetchpriority=\"high\" loading=\"eager\"" if eager else "loading=\"lazy\""} decoding="async"></picture></div></figure>')
 
+APPEAR = ('<div class="float-controls no-print"><button id="darkToggle" class="float-btn" type="button" aria-label="Appearance: theme and text size" title="Appearance">'
+          '<span class="float-tooltip">Appearance</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg></button></div>')
+
+
+MLAB = {'Steam': 'Steamed', 'Simmer': 'Simmered or poached', 'Braise': 'Braised', 'Stir-fry': 'Stir-fried', 'Bake': 'Baked', 'Gentle pan': 'Gentle pan, low heat'}
+def mslug(m): return m.lower().replace(' ', '-')
+
+
 def page(path_out, title, desc, path, og, alt, ld, hero, main, related):
     crumbs_ld = [{'@type': 'ListItem', 'position': 1, 'name': 'Home', 'item': 'https://renalcarematters.com/'}, {'@type': 'ListItem', 'position': 2, 'name': 'Kidney Kitchen', 'item': 'https://renalcarematters.com/kidney-kitchen/'}]
     if path != '/kidney-kitchen/': crumbs_ld.append({'@type': 'ListItem', 'position': 3, 'name': title.split(' | ')[0].replace(' for CKD and Dialysis', ''), 'item': 'https://renalcarematters.com' + path})
     bl = '\n<script type="application/ld+json" id="rcm-crumbs-ld">' + json.dumps({'@context': 'https://schema.org', '@type': 'BreadcrumbList', 'itemListElement': crumbs_ld}, ensure_ascii=False) + '</script>'
-    out = (head.replace('@@META@@', meta(title, desc, path, og, alt, ld) + bl) + '</head>\n' + header + '\n' + hero + '\n' + main + '\n' + related + '\n' + footer + '\n' + SCRIPTS + '\n</body>\n</html>\n')
+    out = (head.replace('@@META@@', meta(title, desc, path, og, alt, ld) + bl) + '</head>\n' + header + '\n' + hero + '\n' + main + '\n' + related + '\n' + footer + '\n' + APPEAR + '\n' + SCRIPTS + '\n</body>\n</html>\n')
     os.makedirs(os.path.dirname(path_out), exist_ok=True); open(path_out, 'w').write(out)
     print('wrote', path_out, len(out))
 
@@ -144,7 +152,7 @@ for r in recipes.values():
     hero = (f'<section class="hero"><div class="container"><div class="hero-grid"><div class="hero-copy">{crumbs()}'
             f'<div class="hero-tag">Kidney Kitchen · {E(r["kicker"])}</div><h1>{E(r["title"])}</h1>'
             f'<p class="hero-sub">{E(r["summary"])}</p>'
-            f'<div class="kk-chips"><span class="kk-chip">{E(r["cuisine"])}</span><span class="kk-chip">{E(r["style"])}</span><span class="kk-chip">{E(r["tier"])} budget</span><span class="kk-chip">Pre-dialysis and dialysis</span></div>'
+            f'<div class="kk-chips"><span class="kk-chip">{E(r["cuisine"])}</span><span class="kk-chip">{E(r["style"])}</span><span class="kk-chip">{E(r["tier"])} budget</span><span class="kk-chip" title="How it is cooked">{E(" · ".join(MLAB[m] for m in r["method"]))}</span><span class="kk-chip">Pre-dialysis and dialysis</span></div>'
             f'<div class="kk-facts"><span><b>Makes</b> {r["servings"]} plates</span><span><b>Prep</b> {r["time"]["prep"]} min</span><span><b>Cook</b> {r["time"]["cook"]} min</span><span><b>You need</b> {E(r["equipment"])}</span></div>'
             f'</div>{hero_fig(img, r["image_alt"], 1536, 1024)}</div></div></section>')
     why = ''.join(f'<li>{E(w)}</li>' for w in r['why'])
@@ -163,7 +171,7 @@ for r in recipes.values():
             f'<section class="kk-sec" style="margin-top:0"><h2>Why it works for kidneys</h2><ul>{why}</ul></section>'
             + (f'<section class="kk-sec"><h2>Where the flavor comes from</h2><p><b>Signature finish:</b> {E(r["flavor"]["name"])}</p><ul>' + ''.join(f'<li>{E(x)}</li>' for x in r['flavor']['layers']) + '</ul></section>' if r.get('flavor') else '') +
             ''
-            '<section class="kk-sec"><h2>Ingredients</h2><ul class="kk-ing" id="kk-ing"></ul>'
+            '<section class="kk-sec"><h2>Ingredients</h2><p class="kk-small kk-noprint" id="kk-havehint">Tick what you already have at home. Unticked items go on your grocery list when you tap <b>Add to grocery list</b>.</p><ul class="kk-ing" id="kk-ing"></ul>'
             f'<h3 style="margin-top:18px">Before you start</h3><ol class="kk-mise">{mise}</ol></section>'
             f'<section class="kk-sec"><h2>Cooking steps</h2><p class="kk-small kk-noprint">Cooking now? Tap <b>Cook mode</b> above for one big step at a time, with the screen kept awake.</p><ol class="kk-steps">{steps}</ol>'
             f'<p class="kk-note chef"><b>The one thing to remember:</b> {E(r["chef_note"])}</p></section>'
@@ -181,7 +189,7 @@ for r in recipes.values():
 # ── Landing ──
 cards = ''
 for r in recipes.values():
-    tags = f'data-cuisine="{"ph" if r["cuisine"].startswith("Filipino") else "intl"}" data-style="{r["style"].lower()}" data-tier="{r["tier"].lower()}" data-tags="{" ".join(r["tags"])}" data-for="{ {"Both": "nd|hd|family", "ND": "nd|family", "HD": "hd|family"}[r["for"]] }"'
+    tags = f'data-cuisine="{"ph" if r["cuisine"].startswith("Filipino") else "intl"}" data-style="{r["style"].lower()}" data-tier="{r["tier"].lower()}" data-method="{"|".join(mslug(m) for m in r["method"])}" data-tags="{" ".join(r["tags"])}" data-for="{ {"Both": "nd|hd|family", "ND": "nd|family", "HD": "hd|family"}[r["for"]] }"'
     cards += (f'<a class="kk-card" href="/kidney-kitchen/{r["slug"]}" data-kk-card="{r["slug"]}" {tags}><img src="/images/kitchen/{r["image"]}-800.webp" alt="" width="800" height="533" loading="lazy" decoding="async">'
               f'<div class="kk-cb"><span class="kk-cmeta">{E(r["kicker"])}</span><h3>{E(r["title"])}</h3>' + (f'<span class="kk-csig">Signature: {E(r["flavor"]["name"])}</span>' if r.get("flavor") else "") + f'<span class="kk-cmeta">{r["time"]["prep"] + r["time"]["cook"]} min · {r["servings"]} plates · {E(r["tier"])} budget</span><div class="kk-fit-wrap kk-fitbox"></div></div></a>')
 soon = ''.join(f'<li><b>{E(n)}</b> · {E(c)}</li>' for n, c in PLANNED)
@@ -217,7 +225,7 @@ hero = ('<section class="hero"><div class="container"><div class="hero-grid"><di
         '<div class="kk-ctas"><a class="kk-btn" href="#profile">Find recipes for me</a><a class="kk-btn alt" href="#recipes">Browse recipes</a><a class="kk-btn alt" href="/kidney-kitchen/grocery-list">Grocery list</a></div>'
         f'<div class="hero-meta"><span class="hero-published"><strong>Published</strong> December 20, 2026 · {len(recipes)} recipes</span></div>'
         '</div>' + hero_fig('kk-hero', 'Photograph of a Filipino home kitchen counter in natural window light with a pot of tinolang manok, steamed fish with ginger and green onion, rice, sayote, calamansi, garlic and onions', 1024, 1024) + '</div></div></section>')
-main = ('<nav class="nav-strip" aria-label="On this page"><div class="nav-pills"><a class="nav-pill" href="#profile">My profile</a><a class="nav-pill" href="#recipes">Recipes</a><a class="nav-pill" href="#week">My week</a><a class="nav-pill" href="#foods">Check a food</a><a class="nav-pill" href="#how">How the numbers work</a><a class="nav-pill" href="/kidney-kitchen/grocery-list">Grocery list</a></div></nav>'
+main = ('<nav class="nav-strip" aria-label="On this page"><div class="nav-pills"><a class="nav-pill" href="#profile">My profile</a><a class="nav-pill" href="#recipes">Recipes</a><a class="nav-pill" href="#week">My week</a><a class="nav-pill" href="#foods">Check a food</a><a class="nav-pill" href="#cooking">How we cook</a><a class="nav-pill" href="#how">How the numbers work</a><a class="nav-pill" href="/kidney-kitchen/grocery-list">Grocery list</a></div></nav>'
         '<main class="container kk" data-kk-landing>'
         '<section class="kk-sec" id="profile"><div class="section-tag">Step 1</div><h2>Your kidney profile</h2>'
         '<p class="kk-lead">The same questions as the <a href="/guides/calc-ckd-nutrition-rx">Nutrition Calculator</a>, and the same saved answers: fill it in once in either tool. Your answers stay on this device.</p>'
@@ -230,6 +238,7 @@ main = ('<nav class="nav-strip" aria-label="On this page"><div class="nav-pills"
         '<select name="plate" aria-label="Who is eating"><option value="nd">Not on dialysis</option><option value="hd">On dialysis (HD or PD)</option></select><select name="cuisine" aria-label="Cuisine"><option value="">All cuisines</option><option value="ph">Filipino</option><option value="intl">International</option></select>'
         '<select name="style" aria-label="Style"><option value="">Comfort, classic, creative</option><option value="comfort">Comfort</option><option value="classic">Classic</option><option value="creative">Creative</option></select>'
         '<select name="tier" aria-label="Budget"><option value="">Every budget</option><option value="tipid">Tipid (budget)</option><option value="sakto">Sakto (everyday)</option><option value="handa">Handa (special)</option></select>'
+        '<select name="method" aria-label="Cooking method"><option value="">Every gentle method</option><option value="steam">Steamed</option><option value="simmer">Simmered or poached</option><option value="braise">Braised</option><option value="stir-fry">Stir-fried</option><option value="bake">Baked</option><option value="gentle-pan">Gentle pan, low heat</option></select>'
         '<details class="kk-rules"><summary>More rules: potassium, phosphorus, sodium, time</summary><div class="kk-rulegrid">'
         '<select name="kmax" data-x aria-label="Potassium per plate"><option value="">Potassium: any</option><option value="300">Potassium under 300 mg</option><option value="400">under 400 mg</option><option value="500">under 500 mg</option></select>'
         '<select name="pmax" data-x aria-label="Phosphorus per plate"><option value="">Phosphorus: any</option><option value="150">Phosphorus under 150 mg</option><option value="200">under 200 mg</option><option value="250">under 250 mg</option></select>'
@@ -254,6 +263,11 @@ main = ('<nav class="nav-strip" aria-label="On this page"><div class="nav-pills"
         '<a class="kk-food" href="/guides/filipino-kidney-foods"><b>All Filipino foods</b><span>32 foods, per 100 g and your portion</span></a>'
         '<a class="kk-food" href="/guides/filipino-food-comparison"><b>Compare two foods</b><span>Same weight, side by side</span></a></div>'
         '<p class="kk-small">Sa Tagalog: <a href="/tl/patola-para-sa-ckd">Patola</a> · <a href="/tl/skyflakes-para-sa-ckd">SkyFlakes</a> · <a href="/tl/pagkain-sa-bato">Lahat ng pagkain</a> · <a href="/tl/ihambing-ang-pagkain">Ihambing</a></p></section>'
+        '<section class="kk-sec" id="cooking"><div class="section-tag">How we cook</div><h2>Gentle heat only</h2>'
+        '<p class="kk-lead">Every recipe here uses one or more of six methods: <b>steaming</b>, <b>simmering or poaching</b>, <b>braising</b>, <b>stir-frying</b> over medium to medium-high heat, <b>baking</b> at 180 to 200°C, and <b>gentle pan cooking</b> over medium-low heat for omelets and crepes. No recipe deep-fries, grills or barbecues (inihaw), broils, chars or sears meat over high heat. Use the cooking-method filter above to pick by method.</p>'
+        '<ul><li><b>Why:</b> dry, high heat that browns and chars meat, fish and fat makes far more advanced glycation end products (AGEs) in food. In a food study led by a nephrologist, dry heat raised AGEs more than 10- to 100-fold above the uncooked food, while moist heat, shorter cooking, lower temperatures and acidic ingredients such as vinegar and calamansi cut new AGE formation (Uribarri and others, J Am Diet Assoc 2010, <a href="https://doi.org/10.1016/j.jada.2010.03.018" target="_blank" rel="noopener">doi:10.1016/j.jada.2010.03.018</a>). AGEs add to oxidative stress and inflammation, and kidneys that work less clear them less well.</li>'
+        '<li><b>Favorites made gentle:</b> chicken inasal, tikka and shawarma are baked; sisig is simmered first, the old Pampanga way, then tossed in a pan; tilapia and turon are oven-crisped; escabeche fish is steamed; the tuna for kinilaw is poached until opaque all the way through.</li>'
+        '<li><b>Flavor without char:</b> marinades, vinegar and calamansi, toasted spices, ginger, garlic warmed over low heat, and a fresh finish on every plate.</li></ul></section>'
         '<section class="kk-sec" id="how"><div class="section-tag">How the numbers work</div><h2>Where every number comes from</h2><ul>'
         '<li><b>Nutrients</b> are computed from each ingredient\'s weight and USDA FoodData Central values (DOST-FNRI Philippine Food Composition Table values for patola), the same food tables used by the Nutrition Calculator and Recipe Analyzer. Nobody types a label by hand.</li>'
         '<li><b>Unknown stays unknown.</b> If a value is missing for an ingredient, the label says "at least" or "not known". It never shows zero.</li>'

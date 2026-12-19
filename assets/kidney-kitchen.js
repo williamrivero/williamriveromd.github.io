@@ -253,9 +253,11 @@
         else if (i.liquid) q = r0(g) + ' mL';
         else q = (g < 20 ? Math.round(g * 10) / 10 : r0(g)) + ' g';
         var sub = i.plate ? 'Edible weight ' + r0(g) + ' g: ' + i.plate.hd + ' g on a dialysis or family plate, ' + i.plate.nd + ' g on a pre-dialysis plate' + (i.refuse ? '. Bone is about ' + r0(i.refuse * 100) + '% of the weight (' + esc(i.refuse_src) + ')' : '') : (same && i.household ? i.household : '');
-        return '<li><span class="q">' + q + '</span><span class="n">' + esc(i.label) + (sub ? '<small>' + sub + '</small>' : '') + (i.proxy ? '<small>Label note: ' + esc(i.proxy) + '</small>' : '') + '</span></li>';
+        var hv = i.buy_label && i.buy_label !== 'None' ? i.buy_label : '', on = hv && !!pantry()[hv];
+        return '<li' + (hv ? ' class="hv' + (on ? ' have' : '') + '"' : '') + '>' + (hv ? '<input type="checkbox" class="kk-have" data-have="' + esc(hv) + '"' + (on ? ' checked' : '') + ' aria-label="I have ' + esc(hv) + ' at home">' : '') + '<span class="q">' + q + '</span><span class="n">' + esc(i.label) + (sub ? '<small>' + sub + '</small>' : '') + (i.proxy ? '<small>Label note: ' + esc(i.proxy) + '</small>' : '') + '</span></li>';
       }).join('') + ((r.plate_extra || {}).hd || []).map(function (i) { return '<li><span class="q">per dialysis plate</span><span class="n">' + esc(i.label) + '</span></li>'; }).join('') +
         (r.side ? '<li><span class="q">per plate</span><span class="n">' + esc(r.side.label) + ' to serve</span></li>' : '');
+      haveCountNote(root);
     }
     function costBox() {
       var c = costPerPlate(r);
@@ -271,7 +273,7 @@
       else if (b.id === 'kk-print') { window.print(); }
     });
     render();
-    recipeBox(root, r);
+    initHave(root); recipeBox(root, r);
   }
 
 
@@ -289,6 +291,20 @@
     if (d < 0) d = 0; p.days[d].push(slug); jset(PLAN_KEY, p); return DAYS[d];
   }
   function pantry() { return jget(PANTRY_KEY, {}); }
+  function haveCountNote(root) {
+    var el = $('#kk-havehint', root); if (!el) return;
+    var c = $$('#kk-ing .kk-have', root), h = c.filter(function (x) { return x.checked; }).length;
+    el.innerHTML = 'Tick what you already have at home. Unticked items go on your grocery list when you tap <b>Add to grocery list</b>.' + (h ? ' <span class="kk-hvn">You have ' + h + ' of ' + c.length + '; ' + (c.length - h) + ' to buy.</span>' : '');
+  }
+  function initHave(root) {
+    var ul = $('#kk-ing', root); if (!ul) return;
+    ul.addEventListener('change', function (e) {
+      var k = e.target.getAttribute && e.target.getAttribute('data-have'); if (k === null || k === undefined) return;
+      var p = pantry(); if (e.target.checked) p[k] = 1; else delete p[k]; jset(PANTRY_KEY, p);
+      $$('#kk-ing .kk-have', root).forEach(function (x) { if (x.getAttribute('data-have') === k) { x.checked = e.target.checked; x.closest('li').classList.toggle('have', x.checked); } });
+      haveCountNote(root);
+    });
+  }
   var LOC = { 'Karne at isda': 'Freezer', 'Gulay': 'Fridge', 'Prutas': 'Fridge', 'Bigas at pantry': 'Shelf', 'Pantry': 'Shelf' };
   var LOC_FIX = { 'Fresh milk': 'Fridge', 'Plain yogurt': 'Fridge', 'Firm tofu (tokwa)': 'Fridge', 'Eggs': 'Fridge', 'Eggs (for whites)': 'Fridge', 'Green peas (frozen)': 'Freezer', 'Coconut milk': 'Shelf', 'Grated coconut': 'Fridge', 'Garlic': 'Shelf', 'Red onion': 'Shelf' };
   function locOf(i) { return LOC_FIX[i.buy_label] || LOC[i.section || 'Pantry'] || 'Shelf'; }
@@ -301,7 +317,7 @@
 
   function cookMode(root, r) {
     var steps = $$('.kk-steps > li', root).map(function (li) { return li.innerHTML; });
-    var first = '<h3>Before you start</h3><ul class="kk-ckl">' + $$('#kk-ing li', root).map(function (li) { return '<li>' + li.innerHTML + '</li>'; }).join('') + '</ul><ol>' + $$('.kk-mise li', root).map(function (li) { return '<li>' + li.innerHTML + '</li>'; }).join('') + '</ol>';
+    var first = '<h3>Before you start</h3><ul class="kk-ckl">' + $$('#kk-ing li', root).map(function (li) { return '<li>' + li.innerHTML.replace(/<input[^>]*>/, '') + '</li>'; }).join('') + '</ul><ol>' + $$('.kk-mise li', root).map(function (li) { return '<li>' + li.innerHTML + '</li>'; }).join('') + '</ol>';
     var m = me(), last = '<h3>Plate it and enjoy</h3><p>' + esc(r.chef_note) + '</p><p><b>How did it turn out?</b></p><div class="kk-stars" role="group" aria-label="Rate this recipe">' + [1, 2, 3, 4, 5].map(function (n) { return '<button type="button" data-star="' + n + '" aria-label="' + n + ' star' + (n > 1 ? 's' : '') + '" aria-pressed="' + ((m.stars[r.slug] || 0) >= n) + '">' + ((m.stars[r.slug] || 0) >= n ? '★' : '☆') + '</button>'; }).join('') + '</div>';
     var pages = [first].concat(steps, [last]), ix = 0, lock = null, prevFocus = document.activeElement;
     var ov = document.createElement('div'); ov.className = 'kk-cook'; ov.setAttribute('role', 'dialog'); ov.setAttribute('aria-modal', 'true'); ov.setAttribute('aria-label', 'Cook mode: ' + r.title);
@@ -511,7 +527,7 @@
       });
       var total = 0, unpriced = [], PT = pantry(), home = 0;
       var html = SECTIONS.map(function (sec) {
-        var keys = order.filter(function (k) { return (agg[k].i.section || 'Pantry') === sec; }); if (!keys.length) return '';
+        var keys = order.filter(function (k) { return (agg[k].i.section || 'Pantry') === sec && !PT[k]; }); if (!keys.length) return '';
         return '<h3>' + sec + '</h3><ul>' + keys.map(function (k) {
           var a = agg[k], c = a.i.price ? priceOf(a.i.price, a.bought, a.i.per_piece) : null, ah = !!PT[k];
           if (ah) home++; else if (c === null) unpriced.push(k); else total += c;
@@ -519,6 +535,8 @@
           return '<li class="' + (on ? 'done' : '') + (ah ? ' home' : '') + '"><input type="checkbox" id="' + id + '"' + (on ? ' checked' : '') + ' aria-label="Got ' + esc(k) + '"><label class="gn" for="' + id + '">' + esc(k) + '<small>' + esc(a.from.join(' · ')) + (a.i.refuse ? ' · includes bone' : '') + (a.i.price_note ? ' · ' + esc(a.i.price_note) : '') + '</small></label><span class="gq">' + buyQty(a) + '<small>' + (ah ? 'at home (pantry)' : c === null ? 'price not listed' : '≈ ' + peso(c)) + '</small></span></li>';
         }).join('') + '</ul>';
       }).join('');
+      var hk = order.filter(function (k) { return PT[k]; }); home = hk.length;
+      if (hk.length) html += '<details class="kk-athome"><summary>Already at home: ' + hk.length + (hk.length === 1 ? ' item' : ' items') + ', not on your list</summary><ul>' + hk.map(function (k) { return '<li class="home"><span class="gn">' + esc(k) + '<small>' + esc(agg[k].from.join(' · ')) + '</small></span><button type="button" class="kk-btn alt sm" data-unhave="' + esc(k) + '">I need to buy it</button></li>'; }).join('') + '</ul></details>';
       $('#kk-glist', root).innerHTML = html;
       $('#kk-gsum', root).innerHTML = '<div><small>Plates</small><b>' + plates + '</b></div><div><small>Estimated cost of priced items</small><b>' + peso(total) + '</b></div><div><small>Per plate</small><b>' + peso(plates ? total / plates : 0) + '</b></div>' + (home ? '<div><small>Already at home</small><b>' + home + '</b><small>not counted in the cost</small></div>' : '');
       $('#kk-gnote', root).innerHTML = (sample ? '<b>Sample list:</b> both recipes for a household of 4 with one person on dialysis. Add recipes from their pages to make your own. ' : '') + 'Prices: ' + esc(D.priceSource) + ' (<a href="' + esc(D.priceUrl) + '" target="_blank" rel="noopener">PDF</a>). Prices change weekly and differ outside NCR. Not priced because the DA list does not include them: ' + esc(unpriced.join(', ')) + '. You may already have pantry items.';
@@ -530,12 +548,13 @@
         if (b.hasAttribute('data-d')) { x.servings = Math.max(1, Math.min(16, x.servings + +b.getAttribute('data-d'))); x.hd = Math.min(x.hd, x.servings); }
         if (b.hasAttribute('data-h')) x.hd = Math.max(0, Math.min(x.servings, x.hd + +b.getAttribute('data-h')));
         if (!sample) setList(L); render();
+      } else if (b.hasAttribute('data-unhave')) { var uk = b.getAttribute('data-unhave'), pp = pantry(); delete pp[uk]; jset(PANTRY_KEY, pp); $$('#kk-pantry [data-pantry]', root).forEach(function (x) { if (x.getAttribute('data-pantry') === uk) x.checked = false; }); render();
       } else if (b.id === 'kk-gprint') window.print();
       else if (b.id === 'kk-gshare') shareList(b);
       else if (b.id === 'kk-gclear') { checks = {}; try { localStorage.removeItem(LIST_KEY + '-ticks'); } catch (e2) {} render(); }
     });
     root.addEventListener('change', function (e) {
-      if (e.target.type !== 'checkbox') return; checks[e.target.id] = e.target.checked; e.target.closest('li').classList.toggle('done', e.target.checked);
+      if (e.target.type !== 'checkbox' || !e.target.closest('#kk-glist')) return; checks[e.target.id] = e.target.checked; e.target.closest('li').classList.toggle('done', e.target.checked);
       try { localStorage.setItem(LIST_KEY + '-ticks', JSON.stringify(checks)); } catch (e2) {}
     });
     function shareList(btn) {
