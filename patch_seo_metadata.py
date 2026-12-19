@@ -91,7 +91,7 @@ GUIDE_META = {
         "keywords": "CKD recipe analyzer Philippines, kidney recipe nutrition calculator, recipe kidney safe checker, dialysis recipe analyzer, kidney diet recipe calculator, recipe phosphorus calculator, recipe potassium calculator, recipe sodium CKD, Filipino recipe kidney check, kidney safe recipe tool, recipe nutrition kidney disease, CKD food app Philippines, recipe analyzer dialysis patient, kidney diet recipe planner, Filipino recipe kidney analyzer, recipe ingredient kidney check, kidney friendly recipe app, nutrition recipe kidney calculator, recipe safety kidney, dialysis friendly recipe checker"
     },
     "ckd-statistics-philippines.html": {
-        "description": "CKD statistics in the Philippines and Asia — why Filipinos are disproportionately affected, mortality data, dialysis access rates, and what the numbers mean for you.",
+        "description": "How many Filipinos have chronic kidney disease? See adult CKD estimates, dialysis patient counts and partial 2026 DOH figures with sources and reporting years.",
         "keywords": "CKD statistics Philippines, kidney disease Philippines data, kidney failure incidence Philippines, dialysis population Philippines, Filipino kidney disease burden, CKD epidemiology Philippines, ESRD Philippines statistics, kidney disease mortality Philippines, chronic kidney disease prevalence Philippines, NKF Philippines data, dialysis centers Philippines, kidney disease ASEAN, Filipino hypertension CKD, diabetes kidney disease Philippines, CKD awareness Philippines, PhilHealth dialysis statistics, kidney disease deaths Philippines, Philippine Society of Nephrology statistics, NKTI patient data, kidney disease public health Philippines"
     },
     "ckd-top5-mistakes.html": {

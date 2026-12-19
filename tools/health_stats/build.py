@@ -415,8 +415,8 @@ def build(d):
         f"that PhilHealth paid in 2025 went to hemodialysis ({hd_amount_share}%)",
         picto([(coins_on, "on"), (4 - coins_on, "")], COIN, "hs-coins"))
     ckd_ph = [r for r in d["compare"]["gbd"] if r["kind"] == "ph"][0]["prev"]
-    g_ckd = story("Nearly 1 in 5",
-        f"Filipino adults has chronic kidney disease ({ckd_ph}%, GBD 2023 estimate)",
+    g_ckd = story(f"{ckd_ph}%",
+        "age-standardized CKD prevalence among adults aged 20+ in the Philippines (GBD 2023)",
         picto([(1, "on"), (4, "")]))
     clus7 = round(100 / kidney_cluster)
     g_cluster = story(f"About 1 in {clus7}",
@@ -1495,7 +1495,7 @@ TEMPLATE = r"""<!DOCTYPE html>
     <p class="sub">The Global Burden of Disease (GBD) study models chronic kidney disease (CKD) the same way in every country, so its figures can be set side by side. Filipino adults have CKD about as often as their neighbors in Southeast Asia, but die of it more often, and far fewer reach dialysis or a transplant.</p>
     <div class="hs-stories">{g_die}{g_treat}</div>
     <div class="hs-kpis">
-      <div class="hs-kpi"><b>{ph_cases}</b><span>Filipino adults estimated to have CKD in 2023 ({ph_row[prev]}%, against {w_row[prev]}% worldwide)</span></div>
+      <div class="hs-kpi"><b>{ph_cases}</b><span>Filipino adults estimated to have CKD in 2023 (age-standardized prevalence {ph_row[prev]}% vs {w_row[prev]}% worldwide)</span></div>
       <div class="hs-kpi"><b>{death_x}×</b><span>the world's CKD death rate: {ph_row[death]} per 100,000 adults in the Philippines, {w_row[death]} worldwide ({ph_ckd_deaths} deaths)</span></div>
       <div class="hs-kpi"><b>{ph_isn}</b><span>Filipinos per million treated for kidney failure, about {isn_frac}% of the world median of {w_isn}</span></div>
       <div class="hs-kpi"><b>{w_cases}</b><span>adults with CKD worldwide; {w_deaths} CKD deaths in 2023, the 9th leading cause of death; {w_kfrt} people on dialysis or with a transplant</span></div>
@@ -1543,6 +1543,7 @@ TEMPLATE = r"""<!DOCTYPE html>
 
   <section class="hs-sec" id="kidney" aria-labelledby="h-kidney">
     <h2 id="h-kidney">Kidney disease at a glance</h2>
+    <p class="hs-note"><a href="/guides/ckd-statistics-philippines">How many Filipinos have CKD?</a> Read the patient guide to understand why national estimates, new dialysis patients and paid claims differ.</p>
     <p class="sub">Dialysis is the single largest item PhilHealth pays for. Kidney failure sits in the top 10 causes of death, and the two conditions that cause most kidney failure, diabetes and high blood pressure, sit at numbers 5 and 6.</p>
     <div class="hs-stories">{g_money}{g_ckd}</div>
     <div class="hs-kpis">

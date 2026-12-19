@@ -53,8 +53,8 @@ EXPANDED = {
         "kidney failure renal disease eGFR creatinine diagnosis staging"
     ),
     "ckd-statistics-philippines.html": (
-        "CKD statistics Philippines epidemiology NKTI dialysis 2024 "
-        "prevalence incidence Filipino patients burden registry PhilHealth "
+        "CKD statistics Philippines epidemiology NKTI PRDR DOH dialysis patients 2025 2026 "
+        "prevalence Filipino patients burden registry GBD CKD cases in the Philippines "
         "cost mortality kidney disease data national statistics"
     ),
     "ckd-top5-mistakes.html": (
