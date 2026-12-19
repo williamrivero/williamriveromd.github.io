@@ -649,7 +649,7 @@
   }
   function initDrawer(root) {
     var d = $('#profile', root), bk = $('#kk-dback', root); if (!d || !d.classList.contains('kk-drawer')) return;
-    var last = null, tabs = $$('[data-kk-drawer]', root);
+    var last = null, tabs = $$('[data-kk-drawer]', document);
     function open(e) {
       if (e) e.preventDefault(); if (d.classList.contains('open')) return;
       last = document.activeElement; d.classList.add('open'); d.setAttribute('aria-hidden', 'false'); bk.hidden = false;
