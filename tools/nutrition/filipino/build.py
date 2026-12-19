@@ -277,7 +277,86 @@ en_js=js.replace('g protina','g protein').replace('Maglagay ng timbang mula 0.5 
 compare='/tl/ihambing-ang-pagkain'
 routes[compare]='/guides/filipino-food-comparison'
 
-def comparison(en):
+# Matched preparation and source within each comparison. Weights are examples.
+pairs={
+ 'upo-sitaw':((169232,169222),50,
+ ('Upo vs sitaw for CKD | Potassium and phosphorus',
+  'Which has less potassium, upo or sitaw?',
+  'For 50 g weighed before cooking, upo (bottle gourd) has 75 mg of potassium and sitaw (yardlong beans) has 120 mg. Upo also has less phosphorus at that weight.',
+  'What if I use both in one dish?',
+  'If your share contains 50 g of each vegetable, the two together contribute 195 mg of potassium before cooking. Weigh the trimmed pieces before adding them to the pan. Add other ingredients separately.',
+  'Can I measure a cooked serving instead?',
+  'These entries use raw weights. For a shared sauté, weigh each vegetable first and divide by the number of equal portions. A ladle of cooked vegetables may hold different amounts of beans, gourd and broth.'),
+ ('Upo o sitaw sa CKD | Potassium at phosphorus',
+  'Alin ang mas mababa sa potassium, upo o sitaw?',
+  'Sa tig-50 g na tinimbang bago lutuin, may 75 mg ng potassium ang upo at 120 mg ang sitaw. Mas mababa rin ang phosphorus ng upo sa parehong timbang.',
+  'Paano kung magkasama sila sa isang ulam?',
+  'Kung may 50 g ng upo at 50 g ng sitaw sa bahagi mo, 195 mg ang pinagsamang potassium bago lutuin. Timbangin ang mga hiniwang gulay bago igisa. Bilangin nang hiwalay ang ibang sahog.',
+  'Puwede bang timbangin kapag luto na?',
+  'Hilaw na gulay ang batayan dito. Kung paghahatian ang ginisa, timbangin muna ang bawat gulay at hatiin ayon sa bilang ng pantay na bahagi. Iba-iba ang dami ng sitaw, upo at sabaw sa bawat sandok.')),
+ 'sayote-ampalaya':((170403,168394),50,
+ ('Sayote vs ampalaya for CKD | Potassium after boiling',
+  'How much potassium is in boiled sayote and ampalaya?',
+  'For 50 g boiled and drained without added salt, sayote (chayote) has 86.5 mg of potassium and ampalaya (bitter melon) has 159.5 mg. These values cover the fruit only.',
+  'What if I eat a smaller portion of ampalaya?',
+  'Try 25 g of ampalaya alongside 50 g of sayote in the calculator. The smaller portion of ampalaya has about 80 mg of potassium. Portion size can change which serving has more.',
+  'Does this include tinola or sautéed ampalaya with egg?',
+  'These records cover drained vegetables. For tinola, track the broth and chicken separately. For ginisang ampalaya, count the egg and seasonings too. A raw weight cannot tell you how much potassium was lost in cooking.'),
+ ('Sayote o ampalaya sa CKD | Potassium sa nilagang gulay',
+  'Gaano karami ang potassium sa nilagang sayote at ampalaya?',
+  'Sa tig-50 g na nilaga nang walang asin at pinatulo, may 86.5 mg ng potassium ang sayote at 159.5 mg ang ampalaya. Bunga lang ang batayan dito.',
+  'Paano kung kaunti lang ang ampalaya ko?',
+  'Subukang ihambing ang 25 g ng ampalaya sa 50 g ng sayote. Mga 80 mg ang potassium sa 25 g ng ampalaya. Depende sa dami ng kakainin kung alin ang mas maraming potassium.',
+  'Kasama ba ang sabaw ng tinola o itlog sa ginisang ampalaya?',
+  'Pinatulong gulay lang ang nasa tala. Sa tinola, bilangin nang hiwalay ang sabaw at manok. Sa ginisang ampalaya, isama rin ang itlog at timpla. Hindi masasabi sa timbang ng hilaw na gulay kung gaano karaming potassium ang nawala sa pagluluto.')),
+ 'bangus-galunggong':((4054,4085),85,
+ ('Bangus vs galunggong for CKD | Protein, phosphorus and sodium',
+  'How do fresh bangus and galunggong compare?',
+  'For 85 g of fresh edible fish, bangus (milkfish) has 16.83 g of protein and galunggong (round scad) has 17.34 g. Bangus has slightly less phosphorus and sodium in these Philippine records.',
+  'Can I use the same numbers for tinapa or daing?',
+  'No. For example, 20 g of fresh galunggong has about 18 mg of sodium, compared with about 296 mg for smoked galunggong in PhilFCT record 4188. Check the label for the fish you buy.',
+  'Which fish has less potassium?',
+  'Neither Philippine record reports potassium, so this comparison cannot rank the two fish for potassium. Weigh fresh flesh without bones before cooking. Count sauces and salted marinades separately.'),
+ ('Bangus o galunggong sa CKD | Protina, phosphorus at sodium',
+  'Ano ang kaibahan ng sariwang bangus at galunggong?',
+  'Sa tig-85 g na laman ng sariwang isda, may 16.83 g ng protina ang bangus at 17.34 g ang galunggong. Sa mga tala ng PhilFCT, bahagyang mas mababa ang phosphorus at sodium ng bangus.',
+  'Pareho ba ang bilang para sa tinapa o daing?',
+  'Hindi. Halimbawa, sa 20 g ng sariwang galunggong, mga 18 mg ang sodium. Sa 20 g ng tinapang galunggong, mga 296 mg ito ayon sa PhilFCT 4188. Tingnan ang etiketa ng binibili mo.',
+  'Aling isda ang mas mababa sa potassium?',
+  'Walang naiulat na potassium sa dalawang talang ito kaya hindi natin matitiyak kung alin ang mas mababa. Timbangin ang sariwang laman nang walang tinik bago lutuin. Bilangin nang hiwalay ang sawsawan at maalat na babad.')),
+ 'pechay-kangkong':((170391,169302),50,
+ ('Pechay vs kangkong for CKD | Potassium and sodium',
+  'Which has less potassium, pechay or kangkong?',
+  'At 50 g boiled and drained without added salt, kangkong (water spinach) has 142 mg of potassium and pechay (bok choy) has 185.5 mg. Pechay has less sodium at that weight.',
+  'Why compare by weight instead of cups?',
+  'Leaves shrink during cooking. USDA lists half a cup of boiled, drained bok choy at 85 g and water spinach at 49 g. Enter those weights to compare equal volumes instead of equal weights.',
+  'What changes when I add sauce?',
+  'The table excludes oyster sauce, soy sauce and bagoong. Measure what went into the pan and divide it among servings. These USDA entries differ from records for only pechay stalks or only kangkong leaves.'),
+ ('Pechay o kangkong sa CKD | Potassium at sodium',
+  'Alin ang mas mababa sa potassium, pechay o kangkong?',
+  'Sa tig-50 g na nilaga nang walang asin at pinatulo, may 142 mg ng potassium ang kangkong at 185.5 mg ang pechay. Mas mababa naman ang sodium ng pechay sa parehong timbang.',
+  'Bakit timbang ang gamit sa halip na tasa?',
+  'Lumiliit ang dahon kapag niluto. Ayon sa USDA, ang kalahating tasa ng nilaga at pinatulong pechay ay 85 g at ang kangkong ay 49 g. Ilagay ang mga timbang na ito kung kalahating tasa ng bawat gulay ang ihahambing.',
+  'Paano kung may sawsawan o pampalasa?',
+  'Hindi kasama sa tala ang oyster sauce, toyo o bagoong. Sukatin ang ginamit sa pagluluto at hatiin ayon sa dami ng kakain. Iba ang mga talang ito sa mga tala para sa tangkay lang ng pechay o dahon lang ng kangkong.'))}
+
+def pair_path(slug):
+    return '/tl/'+slug.replace('-','-o-')+'-para-sa-ckd'
+
+for slug in pairs:
+    routes[pair_path(slug)]='/guides/'+slug.replace('-','-vs-')+'-ckd'
+
+def pair_links(en,food=None,exclude=None):
+    links=[]
+    for slug in pairs:
+        names=slug.split('-')
+        if slug==exclude or (food and food not in names):continue
+        dest=pair_path(slug)
+        text=(' vs ' if en else ' o ').join(n.title() for n in names)
+        links.append(f'<a class="pill" href="{routes[dest] if en else dest}">{text}</a>')
+    return ''.join(links)
+
+def comparison(en,slug=None):
     def tr(a,b):return a if en else b
     data={}
     def add(i,name,form,g):
@@ -292,10 +371,22 @@ def comparison(en):
                  {169757:'Puting kanin',169704:'Brown rice'}.get(i,name))
         add(i,label,tr(eng,tl),g)
     assert len(data)==42 and len({d['name'] for d in data.values()})==30
+    key=compare
     default=['3329','3297']
+    if slug:
+        key=pair_path(slug)
+        ids,grams,eng,tl=pairs[slug]
+        default=list(map(str,ids))
+        data={i:dict(data[i],grams=grams) for i in default}
     names=sorted({d['name'] for d in data.values()})
     def picker(letter,ident):
         d=data[ident]
+        if slug:
+            return f"""<fieldset class="cmp-side"><legend>{tr('Food','Pagkain')} {letter}</legend>
+<select hidden class="cmp-name"><option>{d['name']}</option></select><select hidden class="cmp-form"></select>
+<h3 class="cmp-fixed">{d['name']}</h3><p class="cmp-detail">{d['form']}</p>
+<label>{tr('Serving (g)','Timbang (g)')}<input type="number" inputmode="decimal" min="0.5" max="1000" step="0.5" required value="{d['grams']}"></label>
+<a class="cmp-ref" href="{d['url']}">{d['source']}</a></fieldset>"""
         options=''.join(f'<option{" selected" if n==d["name"] else ""}>{n}</option>' for n in names)
         return f"""<fieldset class="cmp-side"><legend>{tr('Food','Pagkain')} {letter}</legend>
 <label>{tr('Food name','Pangalan')}<select class="cmp-name">{options}</select></label>
@@ -309,8 +400,9 @@ def comparison(en):
         cells=''
         for ident in default:
             d=data[ident]
-            amount=fmt(d['values'][index],d['grams'])
-            cells+=f'<td><span>{amount} {unit}</span><div class="cmp-track" aria-hidden="true" hidden><div></div></div></td>'
+            v=d['values'][index]
+            amount=tr('Not reported','Walang datos') if v is None else fmt(v,d['grams'])+' '+unit
+            cells+=f'<td><span>{amount}</span><div class="cmp-track" aria-hidden="true" hidden><div></div></div></td>'
         rows+=f'<tr data-unit="{unit}"><th scope="row">{label}</th>{cells}</tr>'
     presets=[('3329','3297','Sayote / Ampalaya'),('169757','169704',tr('White / Brown rice','Puti / Brown rice')),
              ('4085','4188',tr('Fresh / Smoked galunggong','Sariwa / Tinapang galunggong'))]
@@ -319,7 +411,26 @@ def comparison(en):
     heading=tr('Compare two Filipino foods','Ihambing ang dalawang pagkain')
     description=tr('Choose two foods and enter the grams you plan to eat. Compare potassium, phosphorus, sodium and protein for each serving.',
                    'Pumili ng dalawang pagkain at ilagay ang timbang ng bawat bahagi sa gramo. Ihambing ang potassium, phosphorus, sodium at protina.')
-    content=f"""<section id="compare">
+    details=''
+    if slug:
+        buttons=''
+        title,heading,description,q1,a1,q2,a2=tr(eng,tl)
+        food_links=[]
+        for food,ident in zip(slug.split('-'),default):
+            url=path(food)
+            if url in routes:
+                dest=tr(routes[url],url)
+            else:
+                dest=tr(routes[catalog],catalog)+'#food-'+ident
+            food_links.append(f'<a class="pill" href="{dest}">{food.title()}</a>')
+        smoked=f' <a href="{link(4188)}">PhilFCT 4188</a>' if slug=='bangus-galunggong' else ''
+        details=f"""<div class="cards"><article><h2>{q1}</h2><p>{a1}{smoked}</p></article>
+<article><h2>{q2}</h2><p>{a2}</p></article></div>
+<section><h2>{tr('Food records and portions','Mga tala at sukat')}</h2>{''.join(food_links)}
+<a class="pill" href="{tr(routes[compare],compare)}">{tr('Compare other foods','Ihambing ang ibang pagkain')}</a></section>"""
+    refs=' · '.join(f'<a href="{data[i]["url"]}">{data[i]["source"]}</a>' for i in default)
+    headers=''.join(f'<th scope="col">{data[i]["name"]} · {data[i]["grams"]} g</th>' for i in default)
+    content=f"""<section id="compare" data-initial="{','.join(default)}">
 <div id="cmp-controls" hidden>
 <div class="cmp-actions">{buttons}</div>
 <div class="cmp-grid">{picker('A',default[0])}{picker('B',default[1])}</div>
@@ -328,10 +439,10 @@ def comparison(en):
 <button type="button" id="cmp-reset">{tr('Reset','Ibalik sa simula')}</button></div>
 <p id="cmp-error" role="alert" hidden>{tr('Enter 0.5 to 1,000 g for each serving in steps of 0.5 g.','Maglagay ng 0.5 hanggang 1,000 g bawat bahagi. Gumamit ng dagdag na 0.5 g.')}</p>
 </div>
-<noscript>{tr('Example only. Enable JavaScript to change foods or weights.','Halimbawa lang ito. I-on ang JavaScript para mapalitan ang pagkain o timbang.')} <a href="{link(3329)}">PhilFCT 3329</a> · <a href="{link(3297)}">PhilFCT 3297</a></noscript>
+<noscript>{tr('Example only. Enable JavaScript to change foods or weights.','Halimbawa lang ito. I-on ang JavaScript para mapalitan ang pagkain o timbang.')} {refs}</noscript>
 <div id="cmp-results" aria-live="polite" aria-atomic="true">
 <table><caption>{tr('Nutrients per serving','Sustansiya bawat bahagi')}</caption>
-<thead><tr><th scope="col">{tr('Nutrient','Sustansiya')}</th><th scope="col">Sayote · 50 g</th><th scope="col">Ampalaya · 50 g</th></tr></thead>
+<thead><tr><th scope="col">{tr('Nutrient','Sustansiya')}</th>{headers}</tr></thead>
 <tbody>{rows}</tbody></table></div>
 <p id="cmp-info">{tr('Compare bars within one row only. A longer bar means a larger amount. If either value is unreported, the bars are hidden for that nutrient. Missing values do not mean zero.',
 'Ihambing ang mga guhit sa iisang hanay lamang. Mas mahaba ang guhit kapag mas marami ang sustansiya. Kung may kulang na datos, walang guhit para sa sustansiyang iyon. Ang kulang na datos ay hindi zero.')}</p>
@@ -339,6 +450,12 @@ def comparison(en):
 'Timbangin lang ang bahaging kakainin ayon sa napiling paghahanda. Halimbawa lang ang mga timbang. Bilangin nang hiwalay ang sawsawan at ibang sangkap.')}</div>
 </section>
 <script type="application/json" id="cmp-data">{json.dumps(data,ensure_ascii=False)}</script>"""
+    content+=details+f"""<section><h2>{tr('Food comparisons','Mga paghahambing')}</h2>{pair_links(en,exclude=slug)}</section>"""
+    if slug:
+        citations=[data[i]['url'] for i in default]
+        if slug=='bangus-galunggong':citations.append(link(4188))
+        render(key,en,title,description,heading,description,content,{'citation':citations,'isPartOf':{'@type':'WebPage','url':site+tr(routes[compare],compare)}})
+        return
     render(compare,en,title,description,heading,description,content,{'@type':'WebApplication','applicationCategory':'HealthApplication','operatingSystem':'Any','inLanguage':tr('en','tl')})
 
 def render(key,en,title,desc,h,sub,content,extra):
@@ -359,12 +476,14 @@ def render(key,en,title,desc,h,sub,content,extra):
     target,label=(weekly,tr('7-day meal plan','Menu sa 7 araw')) if key==catalog else (tr(routes[catalog],catalog),tr('All foods','Lahat ng pagkain'))
     image=re.sub(r'alt="[^"]*"', 'alt="A Filipina cook serving chicken tinola, grilled milkfish and rice alongside a packed lunch"',figure) if en else figure
     widgets='<script src="../assets/guide-rail.fda2183cea.js" defer></script>\n<script src="../assets/symptom-widget.62e7577fca.js" defer></script>\n' if en else ""
-    comparison_page=key==compare
+    comparison_page=key==compare or any(key==pair_path(k) for k in pairs)
     custom='<style>'+ (root/'compare.css').read_text()+'</style>' if comparison_page else ''
     script='<script>'+ (root/'compare.js').read_text()+'</script>' if comparison_page else tr(en_js,js)
     if not comparison_page:
         dest=tr(routes[compare],compare)
         call=tr('Compare two foods side by side','Ihambing ang dalawang pagkain')
+        food=next((k for k in profiles if path(k)==key),None)
+        content=pair_links(en,food)+content
         content=f'<a class="pill" id="compare-foods" style="margin-top:20px" href="{dest}">{call} →</a>'+content
     s=f"""<!doctype html>
 <html lang="{lang}"><head>
@@ -610,3 +729,5 @@ if __name__=='__main__':
     for language in ('tl','en'):
         build(language=='en')
         comparison(language=='en')
+        for slug in pairs:
+            comparison(language=='en',slug)

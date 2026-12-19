@@ -31,7 +31,7 @@ var m=s.getItem('wgmr-theme-mode');if(['auto','light','dim','dark','epaper'].ind
 var t=m;if(m==='auto'){var h=new Date().getHours();t=matchMedia('(prefers-color-scheme: dark)').matches?'dark':(h>=6&&h<18?'light':(h>=18&&h<22?'dim':'dark'));}
 d.setAttribute('data-theme-mode',m);s.setItem('wgmr-dark',t==='dim'||t==='dark'?'1':'0');
 if(t==='dim'||t==='dark')d.setAttribute('data-theme','dark');
-d.setAttribute('data-dimg','im6tbnj imrm464 jwvn5j4 j6z7rhe js9w7ak juq3f1e');if(t==='dim'){d.setAttribute('data-shade','dim');if(document.readyState==='loading'){document.write('<link id="rc-dim-css" rel="stylesheet" href="'+C+'">');}else{var l=document.createElement('link');l.id='rc-dim-css';l.rel='stylesheet';l.href=C;document.head.appendChild(l);}}
+d.setAttribute('data-dimg','im6tbnj in0yggx jwvn5j4 j6z7rhe');if(t==='dim'){d.setAttribute('data-shade','dim');if(document.readyState==='loading'){document.write('<link id="rc-dim-css" rel="stylesheet" href="'+C+'">');}else{var l=document.createElement('link');l.id='rc-dim-css';l.rel='stylesheet';l.href=C;document.head.appendChild(l);}}
 if(t==='epaper'){d.setAttribute('data-shade','epaper');if(document.readyState==='loading'){document.write('<link id="rc-epaper-css" rel="stylesheet" href="'+P+'">');}else{var q=document.createElement('link');q.id='rc-epaper-css';q.rel='stylesheet';q.href=P;document.head.appendChild(q);}}
 }catch(e){}})();</script>
 <script src="/assets/theme.897237e59c.js" defer></script>
@@ -1829,7 +1829,7 @@ html body nav.nav-strip .nav-pills a.nav-pill.rcm-cur[aria-current]{background:#
 <p class="hero-sub">Fresh galunggong makes it easier to control salt. Compare equal weights of edible fish to see how much sodium varies with smoking and drying.</p>
 <a class="food-link" href="/guides/filipino-kidney-foods">All foods →</a></div>
 <figure class="hero-figure">
-      <div class="hero-vignette">
+      <div class="hero-vignette vtrim" style="--vt:1.052">
         <picture>
           <source srcset="../images/resp/filipino-ckd-meal-plan-hero-800.webp 800w, ../images/filipino-ckd-meal-plan-hero.webp 1254w" sizes="(max-width: 900px) 100vw, 860px" type="image/webp">
           <img src="../images/filipino-ckd-meal-plan-hero.webp" alt="A Filipina cook serving chicken tinola, grilled milkfish and rice alongside a packed lunch" width="1254" height="1254" fetchpriority="high" loading="eager" decoding="async">
@@ -1840,7 +1840,7 @@ html body nav.nav-strip .nav-pills a.nav-pill.rcm-cur[aria-current]{background:#
 </div>
 </section>
 <main class="container meals">
-<a class="pill" id="compare-foods" style="margin-top:20px" href="/guides/filipino-food-comparison">Compare two foods side by side →</a><section id="sukat-ko"><h2>What is in your portion?</h2>
+<a class="pill" id="compare-foods" style="margin-top:20px" href="/guides/filipino-food-comparison">Compare two foods side by side →</a><a class="pill" href="/guides/bangus-vs-galunggong-ckd">Bangus vs Galunggong</a><section id="sukat-ko"><h2>What is in your portion?</h2>
 <p>Round scad · GG · tinapa · daing · Weights are examples. Count other ingredients separately for a complete dish.</p>
 <div id="calc" hidden><div><label for="forms">Choose preparation and source for galunggong</label><select id="forms"></select></div>
 <div class="bar"><label for="grams">Weight in grams</label><input required type="number" id="grams" min="0.5" max="1000" step="0.5" value="50"></div><p id="result" role="status"></p></div>

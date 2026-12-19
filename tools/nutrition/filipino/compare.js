@@ -7,9 +7,15 @@
     ref: box.querySelector('.cmp-ref')
   }));
   const missing = document.documentElement.lang === 'tl' ? 'Walang datos' : 'Not reported';
-  const initial = ['3329','3297'];
+  const initial = root.dataset.initial.split(',');
+  const fixed = Object.keys(data).length === 2;
   function showForm(s) {
     const d = data[s.form.value];
+    if (fixed) {
+      s.detail.closest('fieldset').querySelector('.cmp-fixed').textContent = d.name;
+      s.detail.textContent = d.form;
+      return;
+    }
     s.detail.textContent = '';
     const measure = document.createElement('canvas').getContext('2d');
     const style = getComputedStyle(s.form);
@@ -21,6 +27,7 @@
   function setSide(s,id,weight) {
     const d = data[id];
     s.name.value = d.name;
+    s.name.disabled = fixed;
     s.form.replaceChildren();
     for (const [key,row] of Object.entries(data)) {
       if (row.name === d.name) s.form.add(new Option(row.form,key));
@@ -84,6 +91,6 @@
   root.querySelector('#cmp-controls').hidden=false;
   const args = location.hash.slice(1).split(',');
   const known = id => Object.prototype.hasOwnProperty.call(data,id);
-  if (args.length===4 && known(args[0]) && known(args[2])) load([args[0],args[2]],[args[1],args[3]]);
+  if (args.length===4 && known(args[0]) && known(args[2]) && (!fixed || args[0]!==args[2])) load([args[0],args[2]],[args[1],args[3]]);
   else load(initial);
 })();
