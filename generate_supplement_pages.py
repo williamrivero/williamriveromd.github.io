@@ -674,6 +674,46 @@ def search_preview(slug, ps, notes):
     return entry[1:] if fingerprint == entry[0] else None
 
 
+# Product-specific reading paths. Keep links independent of the automatic
+# related-guide ranking and point to relevant guides.
+SUPPLEMENT_PATHS = {
+    "renakult": ("microbiome-directed-supplements-for-kidney-health", "How strong is the evidence for probiotics in CKD?"),
+    "renadyl": ("microbiome-directed-supplements-for-kidney-health", "What do probiotic studies show for people on dialysis?"),
+    "renabio": ("microbiome-probiotics-health#ckd", "How do probiotic studies measure kidney outcomes?"),
+    "flavos": ("managing-kidney-stones#prevention", "How does stone type affect prevention?"),
+    "stimmupro": ("herbal-nephropathy#philippine", "What should I check about Philippine herbal products?"),
+    "sambacur-plus": ("ckd-alternative-holistic-medicine#interactions", "Could an herbal ingredient interact with my medicines?"),
+    "dok-natural": ("herbal-nephropathy#supplements", "What should I ask about herbal drops and kidney injury?"),
+    "simplee-supplements": ("natural-supplements-kidney#check-label", "What should I bring to a supplement review?"),
+    "generiq": ("ckd-alternative-holistic-medicine#how-to-tell", "How can I evaluate a supplement claim?"),
+    "pure-form": ("magnesium-supplements-ckd#label", "How do I read a magnesium label?"),
+    "venamax": ("calcium-iron-vitamin-e-safety", "How should I review vitamins and minerals with my care team?"),
+}
+
+
+def supplement_path(slug, ps):
+    if slug not in SUPPLEMENT_PATHS or not all(is_supp(p) for p in ps):
+        return ""
+    guide, question = SUPPLEMENT_PATHS[slug]
+    return (f'<p class="dd-note" data-supplement-path><a href="/guides/{esc(guide)}">{esc(question)}</a> · '
+            '<a href="/drugs/supplements/#verify-registration">How to check a Philippine FDA registration</a></p>')
+
+
+VERIFY_REGISTRATION = """<section class="dd-sec" id="verify-registration" aria-labelledby="verify-heading" style="scroll-margin-top:10rem">
+<h2 id="verify-heading">How to check a supplement with the Philippine FDA</h2>
+<ol>
+<li><strong>Start with the package.</strong> Copy the full registration number (FR), including the prefix. If you only have a brand, search above and select the exact product and form.</li>
+<li><strong>Check the official record.</strong> Open the <a href="https://verification.fda.gov.ph/">Philippine FDA Verification Portal</a>. Look under food products and search for the registration number or product name.</li>
+<li><strong>Compare the details.</strong> Match the product name, brand and company. Check the expiry date of the registration separately from the expiry date printed on the package. If anything differs or you cannot find a match, ask a pharmacist or the FDA to verify it.</li>
+</ol>
+<p>For example, a <a href="/drugs/supplements/simplee-supplements#find-product">Simplee moringa capsule</a> and a probiotic under the same brand have separate records. You can also compare <a href="/drugs/supplements/pure-form#find-product">Pure Form formulations</a> or <a href="/drugs/supplements/generiq#find-product">Generiq products</a> by FR number.</p>
+<p>A food supplement registration does not establish that the product treats kidney disease. <a href="/guides/natural-supplements-kidney#check-label">Check the label with your kidney team.</a></p>
+<details lang="fil"><summary><strong>Paano malalaman kung rehistrado sa FDA ang supplement?</strong></summary>
+<p>Hanapin ang FR number sa pakete. Sa <a href="https://verification.fda.gov.ph/">FDA Verification Portal</a>, hanapin ito sa mga produktong pagkain. Itugma ang pangalan ng produkto, tatak at kumpanya. Tingnan kung kailan magtatapos ang bisa ng rehistro. Iba pa ito sa expiration date ng produkto.</p>
+<p>Kung walang tugma, magtanong sa parmasyutiko o sa FDA. Kahit rehistrado ang supplement, hindi ibig sabihin na aprubado ito bilang gamot sa sakit sa bato.</p></details>
+</section>"""
+
+
 def brand_page(slug: str, ps: list, sctx: SCtx) -> str:
     ps = sorted(ps, key=lambda p: (p.get("valid_until") or "", p["id"]), reverse=True)
     name = Counter(p["brand"] for p in ps).most_common(1)[0][0]
@@ -856,7 +896,7 @@ and labeling; a food supplement does not, and its content and quality are not ve
 <div class="dd-layout">
 <nav class="dd-toc" aria-label="On this page"><div class="dd-toc-h">On this page</div><ol>{toc}</ol></nav>
 <main class="dd-main" id="main">
-{banner_for(ps)}
+{banner_for(ps)}{supplement_path(slug, ps)}
 {body}
 <div class="disclaimer" role="note"><strong>For health professionals.</strong> Data come from the FDA Philippines food-product
 registration database and may lag behind the official record. {disc} Not a substitute for clinical judgment.</div>
@@ -1013,6 +1053,7 @@ supplementary foods) are marked "Other food registration".</p>
 <label class="dd-hidden" for="ds-q">Search food supplements</label>
 <input id="ds-q" type="search" placeholder="Brand, ingredient, distributor, or FR number (e.g., Renadyl, magnesium, Healthy Options)" autocomplete="off" spellcheck="false">
 </div>
+<p class="dd-note"><a href="#verify-registration">How to verify a Philippine FDA registration</a> · <a href="/guides/natural-supplements-kidney#check-label">Is this supplement safe for my kidneys?</a></p>
 <div class="ds-facets" role="group" aria-label="Filters">
 <label><span class="dd-hidden">Category</span><select id="ds-f-cat"><option value="">All categories</option>{cat_opts}</select></label>
 <label><span class="dd-hidden">Form</span><select id="ds-f-form"><option value="">All forms</option>{form_opts}</select></label>
@@ -1022,6 +1063,7 @@ supplementary foods) are marked "Other food registration".</p>
 <nav class="dd-alpha" id="ds-alpha" aria-label="Filter by first letter">{btns}</nav>
 <p class="dd-note" id="ds-info" aria-live="polite"></p>
 <ul class="dd-list ds-list" id="ds-results" hidden></ul>
+{VERIFY_REGISTRATION}
 <div id="ds-static">
 <section class="dd-sec" id="renal-formulas" aria-labelledby="rf-h">
 <h2 id="rf-h">Renal nutrition formulas</h2>
