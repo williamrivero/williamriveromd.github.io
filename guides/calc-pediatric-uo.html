@@ -49,7 +49,7 @@ if(t==='epaper'){d.setAttribute('data-shade','epaper');if(document.readyState===
 <!-- CALC-APP-END -->
 
 <title>Pediatric Urine Output Calculator (mL/kg/hr) by Age</title>
-<meta name="description" content="Calculate urine output in mL/kg/hr and compare it with the selected age band. Enter mL, weight in kg and time in minutes or hours.">
+<meta name="description" content="Calculate pediatric urine output in mL/kg/hr using volume, weight and time in hours or minutes. Check the age band and follow a 90-minute example.">
 <meta name="keywords" content="chronic kidney disease Philippines, CKD Philippines, sakit sa bato, kidney disease stages, CKD stage 3 4 5, eGFR kidney stages, kidney disease causes Philippines, CKD symptoms Philippines, swollen feet kidney, foamy urine, creatinine kidney disease, kidney disease diet Philippines, CKD management Philippines, kidney disease Filipino, CKD treatment Philippines, kidney failure prevention, nephrologist Philippines, NKTI Philippines, kidney disease hypertension diabetes Philippines, CKD patient guide Philippines">
 <meta name="author" content="Renal Care Matters">
 <meta name="robots" content="index, follow">
@@ -66,7 +66,7 @@ if(t==='epaper'){d.setAttribute('data-shade','epaper');if(document.readyState===
 <meta property="article:modified_time" content="2026-12-19T07:27:00+08:00">
 <meta property="og:site_name" content="renalcarematters.com">
 <meta property="og:title" content="Pediatric Urine Output Calculator (mL/kg/hr) by Age">
-<meta property="og:description" content="Calculate urine output in mL/kg/hr and compare it with the selected age band. Enter mL, weight in kg and time in minutes or hours.">
+<meta property="og:description" content="Calculate pediatric urine output in mL/kg/hr using volume, weight and time in hours or minutes. Check the age band and follow a 90-minute example.">
 <meta property="og:url" content="https://renalcarematters.com/guides/calc-pediatric-uo">
 <meta property="og:image" content="https://renalcarematters.com/images/og/hero-cat-pediatric.jpg">
 <meta property="og:image:type" content="image/jpeg">
@@ -76,7 +76,7 @@ if(t==='epaper'){d.setAttribute('data-shade','epaper');if(document.readyState===
 <meta property="og:locale" content="en_PH">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Pediatric Urine Output Calculator (mL/kg/hr) by Age">
-<meta name="twitter:description" content="Calculate urine output in mL/kg/hr and compare it with the selected age band. Enter mL, weight in kg and time in minutes or hours.">
+<meta name="twitter:description" content="Calculate pediatric urine output in mL/kg/hr using volume, weight and time in hours or minutes. Check the age band and follow a 90-minute example.">
 <meta name="twitter:image" content="https://renalcarematters.com/images/og/hero-cat-pediatric.jpg">
 <!-- FONTS-ASYNC --><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Manrope:wght@300;400;500;600;700;800&amp;family=Inter:wght@500;600;700;800&amp;family=Nunito+Sans:ital,wght@0,400;0,500;0,600;1,400&amp;display=swap" onload="this.onload=null;this.rel='stylesheet'"><noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@300;400;500;600;700;800&amp;family=Inter:wght@500;600;700;800&amp;family=Nunito+Sans:ital,wght@0,400;0,500;0,600;1,400&amp;display=swap"></noscript><!-- /FONTS-ASYNC -->
 <style>
@@ -2138,7 +2138,7 @@ html[data-theme="dark"] [style*=";color: rgb(30, 64, 175)" i]{color:#8cc8f0!impo
     "@type": "MedicalAudience",
     "audienceType": "clinician"
   },
-  "description": "Calculate urine output in mL/kg/hr and compare it with the selected age band. Enter mL, weight in kg and time in minutes or hours."
+  "description": "Calculate pediatric urine output in mL/kg/hr using volume, weight and time in hours or minutes. Check the age band and follow a 90-minute example."
 }</script>
 <style id="mdc-style">
 /* MDCalc-style layout for standalone calculator pages */
@@ -2275,7 +2275,7 @@ html[data-theme="dark"] .mdc-instructions{border-left-color:var(--teal);}
 <div class="alert-icon">🔬</div>
 <div class="alert-body">
 <h4>pRIFLE / pKDIGO link</h4>
-<p>Sustained oliguria (&lt;0.5 mL/kg/hr for ≥8 h, or progressively longer intervals) is the urine-output arm of the pRIFLE and pediatric KDIGO AKI definitions. Pair every borderline rate with a serum creatinine trend — many children meet AKI by creatinine before they cross the urine-output threshold, and a normal rate alone does not exclude AKI.</p>
+<p>The <a href="https://kdigo.org/wp-content/uploads/2019/01/KDIGO-2012-AKI-Guideline-English.pdf#page=11">2012 KDIGO urine output criterion</a> for acute kidney injury is less than 0.5 mL/kg/hr for 6 hours. Assess duration and serum creatinine separately. The age-band label alone cannot diagnose or exclude AKI.</p>
 </div>
 </div>
 <div class="alert alert-red">
@@ -2298,7 +2298,7 @@ html[data-theme="dark"] .mdc-instructions{border-left-color:var(--teal);}
 <section class="section" id="calculator">
 <div class="section-tag">Interactive Tool</div>
 <h2>Urine output rate</h2>
-<p>Enter urine volume, collection time and weight. Check the time unit and select the child’s age group.</p>
+<p>Divide total urine (mL) by weight (kg) and time (hours). Select the age group and check the time unit. <a href="#worked-example">See a 90-minute example</a>.</p>
 <div class="calc-wrap">
 
   <div class="calc-grid">
@@ -2310,13 +2310,13 @@ html[data-theme="dark"] .mdc-instructions{border-left-color:var(--teal);}
     <div class="calc-field">
       <label for="pu-interval">Collection interval</label>
       <div style="display:flex;gap:8px;align-items:stretch;">
-        <input type="number" id="pu-interval" min="0.01" max="48" step="0.1" value="1" placeholder="e.g. 1" oninput="calcPedUO()" style="flex:1;">
+        <input type="number" id="pu-interval" aria-describedby="pu-time-hint" min="0" max="48" step="any" value="1" placeholder="e.g. 1" oninput="calcPedUO()" style="flex:1;">
         <select aria-label="Collection time unit" id="pu-interval-unit" onchange="calcPedUO()" style="flex:0 0 auto;">
           <option value="h" selected>hours</option>
           <option value="min">minutes</option>
         </select>
       </div>
-      <div class="field-hint">Default 1 hour — leave at 1 h to enter a direct mL/hr value above.</div>
+      <div class="field-hint" id="pu-time-hint">Default 1 hour — leave at 1 h to enter a direct mL/hr value above.</div>
     </div>
     <div class="calc-field">
       <label for="pu-weight">Weight (kg)</label>
@@ -2356,9 +2356,12 @@ html[data-theme="dark"] .mdc-instructions{border-left-color:var(--teal);}
     </div>
     <div class="calc-verdict-text" id="pu-verdict"></div>
     <div class="calc-action-text" id="pu-action"></div>
-    <p class="calc-disclaimer">⚕ KDIGO AKI 2012 · Akcan-Arikan A et al. Kidney Int. 2007 (pRIFLE) · Sutherland SM et al. CJASN. 2013. Age-banded urine-output thresholds underlie the pRIFLE / pediatric KDIGO definitions of AKI. Accuracy depends on reliable urine collection (indwelling catheter or weighed diapers) and a recent dry weight. Non-oliguric AKI is common — interpret alongside the serum creatinine trend and clinical context. For licensed clinicians; not a substitute for individualized assessment.</p>
+    <p class="calc-disclaimer">⚕ KDIGO AKI 2012 · Akcan-Arikan A et al. Kidney Int. 2007 (pRIFLE) · Sutherland SM et al. CJASN. 2013. Age bands are descriptive. Use the duration criteria of the staging system you select. Accuracy depends on reliable urine collection (indwelling catheter or weighed diapers) and a recent dry weight. Non-oliguric AKI is common — interpret alongside the serum creatinine trend and clinical context. For licensed clinicians; not a substitute for individualized assessment.</p>
   </div>
 </div>
+<h3 class="mdc-sub" id="worked-example">Pediatric urine output formula in mL/kg/hr</h3>
+<p>A 10 kg child produces 30 mL over 90 minutes. Convert 90 minutes to 1.5 hours, then divide the collected volume by weight and time.</p>
+<p><strong>30 mL ÷ 10 kg ÷ 1.5 hr = 2 mL/kg/hr.</strong> Enter either 90 minutes or 1.5 hours. If you already have an hourly rate of 20 mL/hr, enter 20 mL over 1 hour to avoid dividing by time twice.</p>
 </section>
 
 <details class="mdc-acc" id="nextsteps">
@@ -2541,6 +2544,11 @@ function calcPedUO() {
   var intv = parseFloat(intRaw);
   var wt = parseFloat(wtRaw);
 
+  var timeField = document.getElementById('pu-interval');
+  timeField.max = unit === 'min' ? '2880' : '48';
+  document.getElementById('pu-time-hint').textContent = unit === 'min'
+    ? 'Enter more than 0 and up to 2,880 minutes.'
+    : 'Enter more than 0 and up to 48 hours. Use 1 hour for an hourly volume.';
   // Volume + weight + age category are required; interval defaults to 1 (h)
   if (volRaw === '' || isNaN(vol) || vol < 0 ||
       wtRaw === '' || isNaN(wt) || wt <= 0 ||
@@ -2548,7 +2556,7 @@ function calcPedUO() {
     res.style.display = 'none';
     return;
   }
-  if (isNaN(intv) || intv <= 0) {
+  if (isNaN(intv) || intv <= 0 || intv > Number(timeField.max)) {
     res.style.display = 'none';
     return;
   }

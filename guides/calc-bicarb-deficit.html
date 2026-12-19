@@ -48,8 +48,8 @@ if(t==='epaper'){d.setAttribute('data-shade','epaper');if(document.readyState===
 <script src="/assets/calc-app.js?v=9" defer></script>
 <!-- CALC-APP-END -->
 
-<title>Bicarbonate Deficit Calculator: Formula and Sodium Bicarbonate Estimate</title>
-<meta name="description" content="Estimate the bicarbonate deficit in mEq for a chosen serum bicarbonate target. Review the formula and distribution factor.">
+<title>Bicarbonate Deficit Calculator and Formula (mEq)</title>
+<meta name="description" content="Calculate bicarbonate deficit in mEq from weight, measured HCO₃⁻ and a chosen target. See the formula and a worked example for a 70 kg adult.">
 <meta name="keywords" content="chronic kidney disease Philippines, CKD Philippines, sakit sa bato, kidney disease stages, CKD stage 3 4 5, eGFR kidney stages, kidney disease causes Philippines, CKD symptoms Philippines, swollen feet kidney, foamy urine, creatinine kidney disease, kidney disease diet Philippines, CKD management Philippines, kidney disease Filipino, CKD treatment Philippines, kidney failure prevention, nephrologist Philippines, NKTI Philippines, kidney disease hypertension diabetes Philippines, CKD patient guide Philippines">
 <meta name="author" content="Renal Care Matters">
 <meta name="robots" content="index, follow">
@@ -65,8 +65,8 @@ if(t==='epaper'){d.setAttribute('data-shade','epaper');if(document.readyState===
 <meta property="article:published_time" content="2026-06-23T04:42:42+08:00">
 <meta property="article:modified_time" content="2026-12-19T07:27:00+08:00">
 <meta property="og:site_name" content="renalcarematters.com">
-<meta property="og:title" content="Bicarbonate Deficit Calculator: Formula and Sodium Bicarbonate Estimate">
-<meta property="og:description" content="Estimate the bicarbonate deficit in mEq for a chosen serum bicarbonate target. Review the formula and distribution factor.">
+<meta property="og:title" content="Bicarbonate Deficit Calculator and Formula (mEq)">
+<meta property="og:description" content="Calculate bicarbonate deficit in mEq from weight, measured HCO₃⁻ and a chosen target. See the formula and a worked example for a 70 kg adult.">
 <meta property="og:url" content="https://renalcarematters.com/guides/calc-bicarb-deficit">
 <meta property="og:image" content="https://renalcarematters.com/images/og/hero-cat-electrolytes.jpg">
 <meta property="og:image:type" content="image/jpeg">
@@ -75,8 +75,8 @@ if(t==='epaper'){d.setAttribute('data-shade','epaper');if(document.readyState===
 <meta property="og:image:alt" content="Fluids, Electrolytes & Acid–Base — clinical calculators · renalcarematters.com">
 <meta property="og:locale" content="en_PH">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="Bicarbonate Deficit Calculator: Formula and Sodium Bicarbonate Estimate">
-<meta name="twitter:description" content="Estimate the bicarbonate deficit in mEq for a chosen serum bicarbonate target. Review the formula and distribution factor.">
+<meta name="twitter:title" content="Bicarbonate Deficit Calculator and Formula (mEq)">
+<meta name="twitter:description" content="Calculate bicarbonate deficit in mEq from weight, measured HCO₃⁻ and a chosen target. See the formula and a worked example for a 70 kg adult.">
 <meta name="twitter:image" content="https://renalcarematters.com/images/og/hero-cat-electrolytes.jpg">
 <!-- FONTS-ASYNC --><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Manrope:wght@300;400;500;600;700;800&amp;family=Inter:wght@500;600;700;800&amp;family=Nunito+Sans:ital,wght@0,400;0,500;0,600;1,400&amp;display=swap" onload="this.onload=null;this.rel='stylesheet'"><noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@300;400;500;600;700;800&amp;family=Inter:wght@500;600;700;800&amp;family=Nunito+Sans:ital,wght@0,400;0,500;0,600;1,400&amp;display=swap"></noscript><!-- /FONTS-ASYNC -->
 <style>
@@ -2124,7 +2124,7 @@ html[data-theme="dark"] [style*=";color: rgb(30, 64, 175)" i]{color:#8cc8f0!impo
 <script type="application/ld+json">{
   "@context": "https://schema.org",
   "@type": "MedicalWebPage",
-  "name": "Bicarbonate Deficit Calculator: Formula and Sodium Bicarbonate Estimate",
+  "name": "Bicarbonate Deficit Calculator and Formula (mEq)",
   "url": "https://renalcarematters.com/guides/calc-bicarb-deficit",
   "author": {
     "@type": "Organization",
@@ -2138,7 +2138,7 @@ html[data-theme="dark"] [style*=";color: rgb(30, 64, 175)" i]{color:#8cc8f0!impo
     "@type": "MedicalAudience",
     "audienceType": "clinician"
   },
-  "description": "Estimate the bicarbonate deficit in mEq for a chosen serum bicarbonate target. Review the formula and distribution factor."
+  "description": "Calculate bicarbonate deficit in mEq from weight, measured HCO₃⁻ and a chosen target. See the formula and a worked example for a 70 kg adult."
 }</script>
 <style id="mdc-style">
 /* MDCalc-style layout for standalone calculator pages */
@@ -2314,8 +2314,8 @@ html[data-theme="dark"] .mdc-instructions{border-left-color:var(--teal);}
 
 <section class="section" id="calculator">
 <div class="section-tag">Interactive Tool</div>
-<h2>Deficit and replacement</h2>
-<p>Deficit (mEq) = weight (kg) × distribution factor × (target − measured bicarbonate). Review any replacement estimate clinically.</p>
+<h2>Bicarbonate deficit formula</h2>
+<p>Deficit (mEq) = weight (kg) × distribution factor (L/kg) × (target − measured HCO₃⁻ in mEq/L). <a href="#worked-example">See an example</a>.</p>
 <div class="calc-wrap">
 <div class="calc-grid">
   <div class="calc-field">
@@ -2365,6 +2365,9 @@ html[data-theme="dark"] .mdc-instructions{border-left-color:var(--teal);}
   <p class="calc-disclaimer">⚕ Formula: HCO₃⁻ deficit (mEq) = Vd × weight (kg) × (target − measured HCO₃⁻). Vd = 0.5 standard; 0.7 for severe acidosis (HCO₃ &lt;10). Give only ~½ the deficit initially and re-titrate to ABG. Each standard 50-mL ampule of 8.4% NaHCO₃ = 50 mEq. Sources: Kraut &amp; Madias 2012; Adrogué &amp; Madias 1998. For clinical use by licensed clinicians only — not a substitute for direct patient assessment.</p>
 </div>
 </div>
+<h3 class="mdc-sub" id="worked-example">How to calculate bicarbonate deficit</h3>
+<p>For a 70 kg adult with measured bicarbonate of 16 mEq/L and an illustrative target of 20 mEq/L, the gap is 4 mEq/L. With a distribution factor of 0.5 L/kg, the estimated volume is 35 L.</p>
+<p><strong>35 L × 4 mEq/L = 140 mEq.</strong> This estimates a deficit. It does not establish an indication for sodium bicarbonate or a dose to administer. The target and distribution factor are assumptions that affect the result.</p>
 </section>
 
 <details class="mdc-acc" id="nextsteps">
