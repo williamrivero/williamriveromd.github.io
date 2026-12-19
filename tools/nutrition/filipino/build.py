@@ -83,11 +83,8 @@ def table(k,both):
    if not both: label='100 g'
    elif g==100:label='100 g'
    cells=''.join(f'<td data-value="{n}">{fmt(n,g)}</td>' if n is not None else '<td aria-label="Walang datos">—</td>' for n in values(i))
-   rows+=f'<tr data-weight="{g}"><th scope="row">{form}<br><a href="{link(i)}">{src} {i}</a></th><td class="weight">{label}</td>{cells}</tr>\n'
+   rows+=f'<tr data-record="{i}" data-weight="{g}"><th scope="row">{form}<br><a href="{link(i)}">{src} {i}</a></th><td class="weight">{label}</td>{cells}</tr>\n'
  return f'''<div class="scroll" tabindex="0" role="region" aria-label="Sustansiya ng {k}"><table><caption>{k.title()} · Nakakain na bahagi</caption><thead><tr><th scope="col">Anyo at tala</th><th scope="col">Dami</th><th scope="col">Enerhiya<br>kcal</th><th scope="col">Protina<br>g</th><th scope="col">Potassium<br>mg</th><th scope="col">Phosphorus<br>mg</th><th scope="col">Sodium<br>mg</th></tr></thead><tbody>{rows}</tbody></table></div>'''
-css="""*{box-sizing:border-box}body{margin:0;background:#f9f8f2;color:#183948;font:17px/1.6 system-ui,sans-serif}header{background:#103448;color:white;border-top:5px solid #6cdbbb}main,footer,nav,.hero{width:min(92%,1040px);margin:auto}nav{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:15px 0;border-bottom:1px solid #ffffff40;font-size:15px}a{color:#00635b;text-underline-offset:4px}header a{color:white}nav a:first-child{font-weight:750;text-decoration:none}.hero{padding:32px 0}h1,h2,h3{font:600 2rem/1.15 Georgia,serif;margin:.35em 0;text-wrap:balance}h1{font-size:clamp(2.1rem,5vw,3.8rem)}h3{font-size:1.45rem}p{max-width:76ch;margin:.55em 0 1em}.hero p{color:#e2f3f0;margin-bottom:0}.hero small{color:#91e9ce;font-weight:700;letter-spacing:.08em}section,footer{padding:24px 0}.cards{display:grid;grid-template-columns:1fr 1fr;gap:16px}article,.panel{padding:22px;background:white;border:1px solid #ccdcd5;border-radius:16px;min-width:0}article p{margin:0;color:#4d6465;font-size:.95rem}.bar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:18px 0}input,button,.pill{border:1px solid #678983;border-radius:10px;padding:11px 14px;font:inherit;background:white;color:#133d39;max-width:100%}button,.pill{cursor:pointer;background:#d9f5e9;font-weight:650;font-size:.92rem}button:hover,.pill:hover{background:#ace5d1}.pill{display:inline-block;margin:6px 4px 4px 0}input[type=number]{width:7em}.scroll{overflow:auto;margin:12px 0 20px;max-width:100%;border:1px solid #dbe2d9;border-radius:10px}table{border-collapse:separate;border-spacing:0;min-width:720px;width:100%;font-size:15px;font-variant-numeric:tabular-nums;background:white}caption{text-align:left;padding:10px;background:#e4f2eb;color:#16463e;font-weight:bold}th,td{text-align:right;padding:10px;border-bottom:1px solid #dae5df}th:first-child{position:sticky;left:0;text-align:left;min-width:122px;width:24%;background:#f2f6f2}thead th,thead th:first-child{background:#164657;color:white}th a{font-weight:400;font-size:13px}tr[data-weight="100"] td{background:#f5f9f8}.note{background:#fff0ce;border-left:4px solid #ce8b22;padding:15px;margin:12px 0}footer{border-top:1px solid #c2d3cc;font-size:15px}footer a{display:inline-block;margin:4px 12px 6px 0}:focus-visible{outline:3px solid #cc8127;outline-offset:2px}[hidden]{display:none!important}section{scroll-margin-top:15px}.mobile{display:none}.catalog article{margin-bottom:18px}.catalog h2{margin:0}.catalog .scroll{margin-bottom:5px}#calc{background:#e5f4eb;border-radius:12px;padding:16px}#calc p{margin:0}
-@media(max-width:760px){.cards{grid-template-columns:1fr}article,.panel{padding:14px}.mobile{display:block}th,td{padding:8px}body{font-size:16px}th:first-child{max-width:125px;width:125px}.bar input[type=search]{width:100%}}
-@media print{header,header a,.hero p,.hero small{color:black;background:white}nav,.bar,.mobile,button,.pill{display:none}.scroll{overflow:visible}table{min-width:0;font-size:10pt}th,td{padding:4px}thead th,thead th:first-child{color:black;background:white}article,tr,.panel{break-inside:avoid}.cards{display:block}article{margin-bottom:12px}}"""
 js="""<script>
 const search=document.querySelector('#search');
 if(search){
@@ -96,21 +93,45 @@ if(search){
   const term=search.value.trim().toLowerCase();
   const cards=[...document.querySelectorAll('[data-food]')];
   cards.forEach(card=>card.hidden=!card.dataset.food.toLowerCase().includes(term));
-  document.querySelector('#none').hidden=cards.some(card=>!card.hidden);
+  const first=cards.find(card=>!card.hidden);
+  document.querySelector('#none').hidden=!!first;
+  document.getElementById('sukat-ko').hidden=!first;
+  if(first && term){
+    const select=document.getElementById('forms');
+    select.value=first.querySelector('tr[data-record]').dataset.record;
+    select.dispatchEvent(new Event('change'));
+  }
  });
 }
 const grams=document.querySelector('#grams');
 if(grams){
  const result=document.querySelector('#result');
  const box=document.querySelector('#calc');
+ const transfer=document.createElement('a');
+ transfer.className='pill';
+ transfer.textContent=document.documentElement.lang==='tl'?'Gamitin sa pagsusuri ng resipe →':'Use in recipe analyzer →';
+ box.after(transfer);
+ const source=document.createElement('a');
+ if(search)transfer.after(document.createTextNode(' '),source);
  box.hidden=false;
  function update(){
+  transfer.hidden=true;
+  source.hidden=true;
   const g=grams.valueAsNumber;
   if(!grams.validity.valid||!Number.isFinite(g)){
    result.textContent='Maglagay ng timbang mula 0.5 hanggang 1,000 g, sa hakbang na 0.5 g.';
    return;
   }
-  const row=rows[options.selectedIndex];
+  const row=search ? document.querySelector('tr[data-record="'+options.value+'"][data-weight="100"]') : rows[options.selectedIndex];
+  const id=search ? options.value : row.dataset.record;
+  if(search){
+    const link=row.querySelector('a');
+    source.hidden=false;
+    source.href=link ? link.href : row.closest('article').querySelector('a').href;
+    source.textContent=(document.documentElement.lang==='tl'?'Pinagmulan':'Source')+' · '+id;
+  }
+  transfer.href='/guides/ckd-recipe-analyzer?record='+id+'&grams='+g+'#analyzer';
+  transfer.hidden=false;
   const names=['kcal','g protina','mg potassium','mg phosphorus','mg sodium'];
   const list=[...row.querySelectorAll('td:not(.weight)')].map((td,i)=>{
     const v=td.dataset.value;
@@ -123,11 +144,19 @@ if(grams){
  }
  const options=document.querySelector('#forms');
  const rows=[...document.querySelectorAll('tbody tr[data-weight="100"]')];
- rows.forEach((row,i)=>{
+ if(!search) rows.forEach((row,i)=>{
    const o=document.createElement('option');
    o.value=i;o.textContent=row.querySelector('th').innerText.replace(/\\s+/g,' ');options.appendChild(o);
  });
- options.addEventListener('change',update);
+ function choose(){
+   if(search)grams.value=options.selectedOptions[0].dataset.grams;
+   update();
+ }
+ options.addEventListener('change',choose);
+ document.querySelectorAll('a.choose').forEach(a=>{
+   a.hidden=false;
+   a.addEventListener('click',()=>{options.value=a.dataset.record;choose();options.focus();});
+ });
  grams.addEventListener('input',update);
  update();
 }
@@ -138,51 +167,280 @@ method="""<section id="sukat"><h2>Paano basahin ang mga tala?</h2>
 <p>Magkahiwalay ang mga sukat ng DOST-FNRI Philippine Food Composition Table (PhilFCT) at USDA FoodData Central (SR Legacy, 2018). Maaaring magkaiba ang uri, bahagi, dami ng tubig at paghahanda ng pagkain. Piliin ang pinakamalapit sa aktuwal na kinain mo. Huwag pagsamahin ang dalawang tala para sa iisang pagkain.</p>
 <p>Ang batayan ay 100 g ng nakakain na bahagi. Para makuha ang halaga sa sariling timbang, imultiply ang bawat bilang sa timbang sa gramo at hatiin sa 100. Tinantiya ang mga bilang hanggang dalawang desimal. Ang halimbawa ng dami ay para sa paghahambing, hindi reseta. Hindi masusukat ang nawalang potassium sa pagluluto sa simpleng paghahambing ng dalawang tala.</p>
 <p>Itanong sa dietitian kung paano isasama ang pagkain sa takdang dami ng protina, potassium, phosphorus at sodium ayon sa resulta ng pagsusuri at uri ng dialysis. <a href="/guides/potassium-hyperkalemia-ckd#food-table">Potassium sa pagkain</a> · <a href="/guides/phosphorus-ckd#food-table">Phosphorus sa pagkain</a></p></section>"""
-def page(route,title,desc,h,sub,content,kind,extra):
- url=site+route
- ld={'@context':'https://schema.org','@type':kind,'url':url,'name':title,'description':desc,'inLanguage':'tl','publisher':{'@type':'Organization','name':'Renal Care Matters','url':site},**extra}
- nav=f'<a href="{catalog}">Lahat ng pagkain</a>' if route!=catalog else f'<a href="{plan}">Menu sa 7 araw</a>'
- s=f'''<!doctype html>
-<html lang="tl"><head>
+# English descriptions follow the same food forms, weights and clinical caveats.
+english={
+'sayote':('Can I eat sayote (chayote) with CKD?',
+'Sayote can fit your vegetable and potassium allowance. When you eat chicken tinola, count the sayote as a vegetable and measure the broth separately if you limit fluids.',
+'Why does half a cup have two weights?',
+'USDA lists half a cup of one-inch pieces as about 66 g raw or 80 g boiled and drained. Choose the cooked entry if you measured it on your plate. These records cover the fruit, not the shoots.',
+'Peel, remove the tough core and cut into even pieces. Boil until tender and drain before measuring. For sautéed sayote, add garlic and onion and count the oil and seasonings separately.',
+'Chicken tinola with sayote and ginger (Tagalog)'),
+'ampalaya':('Can I eat ampalaya (bitter melon) with CKD or on dialysis?',
+'Your portion and blood potassium level matter. If you limit potassium, show your dietitian how much you eat in one meal. These values are for the fruit. Leaves have a different nutrient profile.',
+'How much is half a cup?',
+'USDA lists half a cup of half-inch pieces as 46.5 g raw or 62 g boiled and drained. If you share a pan of ampalaya with egg, count your share of the egg and seasoning too.',
+'Halve lengthwise, remove the seeds and pith, then slice. Boil in unsalted water and drain. If you stir-fry it with egg, cook the egg thoroughly. Soaking reduces bitterness but does not tell you how much potassium was removed.',
+'Stir-fried ampalaya with egg (Tagalog)'),
+'bangus':('Can I eat bangus (milkfish) with kidney disease?',
+'Fresh bangus provides protein. If you track protein or phosphorus, remove the bones before weighing your portion. If you limit sodium, ask whether the fish was brined.',
+'How much is one slice?',
+'Slices vary. About 3 oz of edible fish weighs 85 g. Choose dry heat if you weighed grilled fish. These records do not cover belly alone, dried, smoked or stuffed bangus.',
+'Choose fresh fish without a salty marinade. Season with ginger, pepper and calamansi. Grill or bake to 63 °C (145 °F) at the thickest point. Remove bones. For sinigang, count the seasoning and broth separately.',
+'Milkfish sinigang with calamansi (Tagalog)'),
+'pechay':('How can I include pechay (bok choy) in a CKD meal?',
+'Check whether you are eating the stalks alone or the leaves too. Choose the record closest to your dish. These entries are for pak choi, a different vegetable from napa cabbage or pechay Baguio.',
+'Why does a cup weigh more after cooking?',
+'Leaves shrink, so more fit in the cup. USDA lists half a cup of chopped pak choi as about 35 g raw or 85 g boiled and drained. The Philippine entry covers boiled stalks only.',
+'Separate and wash thoroughly. Boil the stalks first, then add the leaves. Drain and measure. Count tofu toward your protein allowance and check the sodium in oyster sauce before seasoning.',
+'Pechay and kangkong in the weekly menu'),
+'galunggong':('Fresh, smoked or dried galunggong (round scad) for CKD?',
+'Fresh galunggong makes it easier to control salt. Compare equal weights of edible fish to see how much sodium varies with smoking and drying.',
+'How much difference does processing make?',
+'For 20 g of edible fish, the Philippine records give about 18 mg of sodium for fresh fish, 296 mg for smoked tinapa and 1,350 mg for dried daing. Salt content varies. Use the package label when available.',
+'Clean fresh fish and grill without added salt to an internal temperature of 63 °C (145 °F). Remove bones. Dip in vinegar with onion and pepper. The fresh entry is for uncooked fish. There is no grilled entry here.',
+'Galunggong meals and dipping sauces'),
+'kangkong':('Can I eat kangkong (water spinach) with CKD?',
+'Your blood potassium level and portion size help determine how kangkong fits your plan. Check whether you are measuring leaves alone or including stalks. For adobong kangkong, count sodium from soy sauce too.',
+'How do I measure leaves and stems?',
+'The Philippine record covers boiled leaves alone. USDA lists half a cup of chopped water spinach as about 28 g raw or 49 g boiled and drained. Measure your serving separately from the whole bunch.',
+'Pick fresh leaves and tender stems. Wash in clean water, chop and cook thoroughly. Drain boiled kangkong before weighing. Try vinegar and garlic. Measure any soy sauce you add.',
+'Swapping vegetables in the weekly menu')}
+forms={3329:'Chayote fruit',3297:'Bitter melon fruit',170402:'Raw fruit',168393:'Raw fruit',
+ 4054:'Fresh milkfish',173675:'Raw milkfish',171995:'Cooked with dry heat',3442:'Boiled stalks only',
+ 170390:'Raw pak choi',4085:'Fresh round scad',4188:'Smoked (tinapa)',4187:'Dried (daing)',
+ 3522:'Boiled leaves only',169301:'Raw water spinach',
+ **dict.fromkeys([170403,168394,170391,169302],'Boiled and drained, no added salt')}
+routes={plan:'/guides/filipino-ckd-meal-plan',catalog:'/guides/filipino-kidney-foods',
+        **{path(k):'/guides/'+k+'-ckd' for k in records}}
+assert len(aliases)==len(records) and records.keys()==english.keys()==copy.keys()
+assert set(forms)=={i for recs in records.values() for i,_,_ in recs}
+
+def nutrient_table(k,both,en):
+    result=table(k,both)
+    if en:
+        for i,form,_ in records[k]:
+            result=result.replace('>'+form+'<','>'+forms[i]+'<')
+        for a,b in [('½ tasa','½ cup'),('Walang datos','Not reported'),('Sustansiya ng','Nutrients in'),
+                    ('Nakakain na bahagi','Edible portion'),('Anyo at tala','Form and source'),
+                    ('Dami','Weight'),('Enerhiya','Energy'),('Protina','Protein')]:
+            result=result.replace(a,b)
+    return result
+
+en_note="""<div class="note"><strong>A dash (—) means no value was reported.</strong> It does not mean zero. Weigh only what you eat. Added sauces, oil and broth are separate.</div>
+<p class="mobile">Swipe left on the table to see all nutrients.</p>"""
+en_method="""<section id="sukat"><h2>How to read these records</h2>
+<p>The DOST-FNRI Philippine Food Composition Table (PhilFCT) and USDA FoodData Central (SR Legacy, 2018) are separate sources. Variety, edible parts, water content and preparation can differ. Choose the closest match to your food. Do not add two records for the same portion.</p>
+<p>Each value starts with 100 g of edible food. Multiply by your portion in grams and divide by 100. Results are rounded to two decimal places. Example weights are for comparison only. Comparing two records cannot tell you how much potassium cooking removed.</p>
+<p>Ask your dietitian how to fit protein, potassium, phosphorus and sodium into your plan based on your lab results and type of dialysis. <a href="/guides/potassium-hyperkalemia-ckd#food-table">Potassium in food</a> · <a href="/guides/phosphorus-ckd#food-table">Phosphorus in food</a></p></section>"""
+
+# Reuse the site's planner frame. Fail loudly if its section boundaries change.
+shell=P(plan[1:]+'.html').read_text()
+def section(start,end):
+    pos=shell.index(start)
+    return shell[pos:shell.index(end,pos)]
+
+frame=section('<header class="site-header">','</nav><div class="hero-tag">')+'</nav>'
+figure=section('<figure class="hero-figure">','</section>')+'</section>'
+footer=section('<footer class="guide-footer">','</footer>')+'</footer>'
+styles=section('<!-- FONTS-ASYNC','@media print{.hero,.site-header')
+css="""
+.food-language{display:flex;gap:4px;margin:12px 0 18px;flex-wrap:wrap}
+.food-language a,.meals .pill{display:inline-block;padding:9px 15px;border:1px solid var(--teal);border-radius:24px;font-size:.92rem;font-weight:700;text-decoration:none;color:var(--teal);background:var(--white)}
+.food-language a[aria-current],.food-language a:hover,.meals .pill:hover{background:#165d63;color:white}
+.meals .pill{margin:4px 6px 10px 0}
+.meals .catalog article{margin:24px 0}
+.meals .catalog h2{margin-bottom:4px}
+.meals .note,#result{padding:16px;background:var(--bg);border-left:4px solid var(--teal);margin:18px 0}
+#result{font-weight:700}
+.meals .scroll{overflow:auto;max-width:100%;margin:14px 0 22px}
+.meals table{width:100%;border-collapse:collapse;color:var(--text);font-size:.94rem;line-height:1.45;min-width:710px;font-variant-numeric:tabular-nums}
+.meals caption{text-align:left;padding-bottom:10px;font-weight:bold}
+.meals th,.meals td{padding:12px 10px;text-align:right;border-bottom:1px solid var(--border);background:var(--white);color:var(--text)}
+.meals th:first-child{text-align:left;position:sticky;left:0;width:24%;max-width:210px}
+.meals thead th{background:#165d63;color:white}
+.meals label{font-weight:700}
+.meals :is(input,select){font:inherit;background:var(--white);color:var(--text);width:100%;max-width:100%;padding:10px;border:1px solid var(--text-muted);border-radius:8px;height:auto}
+#calc,.cards{display:grid;gap:16px;grid-template-columns:minmax(0,2fr) minmax(0,1fr)}
+.cards{grid-template-columns:1fr 1fr;margin:26px 0}
+#calc p{grid-column:1/-1;margin:0}
+.meals #sukat-ko{scroll-margin-top:110px}.meals [hidden]{display:none!important}
+.mobile{display:none}
+@media(max-width:780px){.cards,#calc{grid-template-columns:minmax(0,1fr)}.mobile{display:block}.meals .catalog article{padding:12px}.meals th:first-child{width:124px}.meals th,.meals td{padding:9px 6px}}
+@media print{.food-language,.hero-figure,.food-link,.mobile,.pill,.bar,select{display:none!important}.meals .scroll{overflow:visible}.meals table{min-width:0;font-size:9pt}.meals th,.meals td{padding:4px}.meals tr,.meals article{break-inside:avoid}}
+</style>"""
+boot=section('<!-- rc-theme-boot -->','<!-- /rc-theme-boot -->')+'<!-- /rc-theme-boot -->'
+en_js=js.replace('g protina','g protein').replace('Maglagay ng timbang mula 0.5 hanggang 1,000 g, sa hakbang na 0.5 g.','Enter 0.5 to 1,000 g in steps of 0.5 g.')
+
+def render(key,en,title,desc,h,sub,content,extra):
+    def tr(a,b):return a if en else b
+    lang=tr('en','tl')
+    route=tr(routes[key],key)
+    url=site+route
+    kind='CollectionPage' if key==catalog else 'MedicalWebPage'
+    ld={'@context':'https://schema.org','@type':kind,'url':url,'name':title,'description':desc,'inLanguage':lang,
+        'publisher':{'@type':'Organization','name':'Renal Care Matters','url':site},**extra}
+    links={'en':routes[key],'tl':key}
+    alternate=''.join(f'<link rel="alternate" hreflang="{l}" href="{site}{p}">\n' for l,p in {**links,'x-default':routes[key]}.items())
+    switch=''
+    for code,label in [('en','English'),('tl','Tagalog')]:
+        current=' aria-current="page"' if code==lang else ''
+        switch+=f'<a href="{links[code]}" lang="{code}" hreflang="{code}"{current}>{label}</a>'
+    weekly=plan
+    target,label=(weekly,tr('7-day meal plan (Tagalog)','Menu sa 7 araw')) if key==catalog else (tr(routes[catalog],catalog),tr('All foods','Lahat ng pagkain'))
+    image=figure.replace('Nutrisyon para sa may sakit sa bato','Kidney nutrition') if en else figure
+    s=f"""<!doctype html>
+<html lang="{lang}"><head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+{boot}
 <title>{title}</title>
 <meta name="description" content="{desc}">
 <link rel="canonical" href="{url}">
-<meta property="og:type" content="website">
+{alternate}<meta property="og:type" content="website">
 <meta property="og:title" content="{title}">
 <meta property="og:description" content="{desc}">
 <meta property="og:url" content="{url}">
-<meta property="og:locale" content="tl_PH">
+<meta property="og:locale" content="{lang}_PH">
 <meta name="twitter:card" content="summary">
 <meta name="twitter:title" content="{title}">
 <meta name="twitter:description" content="{desc}">
 <script type="application/ld+json">{json.dumps(ld,ensure_ascii=False)}</script>
-<style>{css}select{{font:inherit;padding:10px;width:100%;max-width:100%;background:white;color:#183948;border-radius:8px}}</style>
 <script defer src="/assets/title-gradient.js?v=3"></script>
-</head><body><header><nav><a href="/">Renal Care Matters</a>{nav}</nav>
-<div class="hero"><small>PAGKAING PINOY · CKD AT DIALYSIS</small><h1>{h}</h1><p>{sub}</p></div></header>
-<main>{content}{method}</main>
-<footer><strong>Gabay sa pagpili at paghahanda</strong><br>
-<a href="{plan}">Lingguhang menu</a><a href="{recipe}">Mga resipe</a>
+{styles}{css}</head>
+<body>
+{frame}
+<div class="food-language">{switch}</div>
+<h1>{h}</h1>
+<p class="hero-sub">{sub}</p>
+<a class="food-link" href="{target}">{label} →</a></div>
+{image}
+<main class="container meals">
+{content}
+{tr(en_method,method)}
+<section class="sources"><h2>{tr('Planning and preparation','Gabay sa pagpili at paghahanda')}</h2>
+<a href="{weekly}">{tr('Weekly menu (Tagalog)','Lingguhang menu')}</a>
+<a href="{tr('/guides/ckd-friendly-recipes',recipe)}">{tr('Recipes','Mga resipe')}</a>
 <a href="https://www.niddk.nih.gov/health-information/kidney-disease/kidney-failure/hemodialysis/eating-nutrition">NIDDK · Hemodialysis</a>
 <a href="https://www.kidney.org/kidney-topics/potassium-your-ckd-diet">National Kidney Foundation · Potassium</a>
-<a href="https://www.foodsafety.gov/blog/safe-selection-and-handling-fish-and-shellfish">FoodSafety.gov · Isda</a>
-<p>Mga tala ng sustansiya mula sa PhilFCT at USDA. Gamitin ang link sa bawat hilera para tingnan ang pinagmulan.</p></footer>{js}</body></html>
-'''
- P(route[1:]+'.html').write_text(s)
-cards=''
-for (k,recs),alias in zip(records.items(),aliases):
- name=k.title()
- q,answer,q2,more,prep,dest,anchor=copy[k]
- cards+=f'<article data-food="{name} {alias}"><h2><a href="{path(k)}">{name}</a></h2><p>{alias}</p>{table(k,False)}<a class="pill" href="{path(k)}#sukat-ko">Kuwentahin ang dami ng {k} →</a></article>\n'
- calc=f'''<div id="calc" hidden><label for="forms">Piliin ang anyo ng {k} at pinagmulan ng datos</label><select id="forms"></select><div class="bar"><label for="grams">Timbang sa gramo</label><input required type="number" id="grams" min="0.5" max="1000" step="0.5" value="{recs[0][2]}"></div><p id="result" role="status"></p></div>'''
- related=''.join(f'<a class="pill" href="{path(x)}">{x.title()}</a>' for x in records if x!=k)
- content=f'''<section id="sukat-ko"><h2>Gaano karami ang nasa plato mo?</h2>
-<p>{alias} · Ang mga timbang sa ibaba ay halimbawa lang. Para sa buong putahe, bilangin din ang ibang sangkap.</p>{calc}{note}{table(k,True)}
-<a href="#sukat">Paano kinuwenta ang mga halaga?</a></section>
+<a href="https://www.foodsafety.gov/blog/safe-selection-and-handling-fish-and-shellfish">FoodSafety.gov · {tr('Fish','Isda')}</a>
+<p>{tr('Each row links to its PhilFCT or USDA source.','Mga tala ng sustansiya mula sa PhilFCT at USDA. Gamitin ang link sa bawat hilera para tingnan ang pinagmulan.')}</p></section>
+</main>{footer}
+{tr(en_js,js)}</body></html>
+"""
+    P(route[1:]+'.html').write_text(s)
+
+# Source ID, Filipino name, English name, measured form (tl/en), example edible grams.
+# Examples illustrate weighed amounts. They are not claims about household measures.
+ph[3004]=[330,10.1,None,75,596]
+ph_macros={3004:(4.2,62.9),3329:(0.1,5.1),3297:(0.2,4.2),4054:(6.4,0),
+           3442:(0.2,1.9),4085:(2.1,0),4187:(3.8,0),4188:(3.5,0),3522:(0.4,4.7)}
+extra=[
+ (3004,'Pandesal','Pan de sal','Tinapay, timbangin ang piraso','Bread roll, weigh your own roll',30),
+ (169742,'Bihon','Rice noodles','Tuyo, bago ibabad o lutuin','Dry, before soaking or cooking',50),
+ (174257,'Monggo','Mung beans','Nilaga nang walang asin, walang sahog','Boiled without salt or other ingredients',80),
+ (169757,'Kanin','White rice','Lutong long-grain, walang asin, hindi enriched','Cooked long-grain, unenriched, no salt',80),
+ (169704,'Kanin na brown rice','Brown rice','Lutong long-grain','Cooked long-grain',80),
+ (168482,'Kamote','Sweet potato','Hilaw, bago lutuin','Raw weight before cooking',100),
+ (169308,'Gabi','Taro','Hilaw na laman, timbangin bago lutuin nang husto','Raw root weight, cook thoroughly before eating',75),
+ (170026,'Patatas','Potato','Hilaw, kasama ang balat, bago lutuin','Raw weight with skin before cooking',100),
+ (168416,'Malunggay','Moringa leaves','Hilaw na dahon, walang tangkay','Raw leaves without stems',20),
+ (169975,'Repolyo','Cabbage','Hilaw, bago igisa','Raw weight before sautéing',50),
+ (169228,'Talong','Eggplant','Hilaw, bago ihawin','Raw weight before grilling',100),
+ (169222,'Sitaw','Yardlong beans','Hilaw, bago lutuin','Raw weight before cooking',50),
+ (169260,'Okra','Okra','Hilaw, bago pakuluan','Raw weight before boiling',50),
+ (169232,'Upo','Bottle gourd','Hilaw, bago igisa','Raw weight before sautéing',75),
+ (168451,'Labanos','Daikon radish','Hilaw, bago ilagay sa sabaw','Raw weight before adding to soup',50),
+ (170393,'Karot','Carrot','Hilaw, bago lutuin','Raw weight before cooking',50),
+ (170457,'Kamatis','Tomato','Pula at hinog, hilaw','Red and ripe, raw',75),
+ (168409,'Pipino','Cucumber','Hilaw, kasama ang balat','Raw with skin',50),
+ (172475,'Tokwa','Firm tofu','Bago lutuin, gawa sa calcium sulfate','Uncooked, set with calcium sulfate',80),
+ (171287,'Itlog','Chicken egg','Buong laman, walang balat, bago lutuin','Whole egg without shell, weighed before cooking',50),
+ (175176,'Tilapia','Tilapia','Hilaw na laman, walang tinik, bago lutuin','Raw edible flesh before cooking, bones removed',85),
+ (171077,'Dibdib ng manok','Chicken breast','Hilaw, walang buto o balat, bago lutuin','Raw weight before cooking, boneless and skinless',85),
+ (171688,'Mansanas','Apple','Hilaw na may balat, walang ubod','Raw with skin, core removed',100),
+ (169124,'Pinya','Pineapple','Sariwang laman, walang balat','Fresh flesh only',100)]
+assert len(extra)+len(records)==30
+def ingredients():
+    for k,rows in records.items():
+        for i,_,w in rows:
+            yield i,k.title(),forms[i],w
+    for i,k,_,_,form,w in extra:
+        yield i,k,form,w
+
+def write_analyzer_data():
+    data=[]
+    for i,name,form,w in ingredients():
+        energy,protein,potassium,phosphorus,sodium=values(i)
+        fat,carb=ph_macros[i] if i in ph else (float(us[i]['fat_g']),float(us[i]['carb_g']))
+        source='PhilFCT' if i in ph else 'USDA'
+        # Source comes first so comma trimming cannot erase the record identifier.
+        data.append(dict(id=f'rcm{i}',name=f'{source} {i} {name} - {form}',group='filipino',
+            aliases=[f'{source} {i} {name}'],portions={},src=f'{source} {i}: {form}',srcType=source.lower(),
+            per100=dict(kcal=energy,protein=protein,potassium=potassium,phosphorus=phosphorus,
+                        sodium=sodium,fat=fat,carb=carb)))
+    assert len({r['id'] for r in data})==len(data)
+    P('assets/ckd-filipino.js').write_text('// Generated by tools/nutrition/filipino/build.py. Per 100 g edible weight.\nwindow.RCM_FILIPINO_FOODS = '+json.dumps(data,ensure_ascii=False,indent=2)+';\n')
+
+def more_foods(en):
+    cards=''
+    for i,k,name,tl,eng,w in extra:
+        source='PhilFCT' if i in ph else 'USDA'
+        form=eng if en else tl
+        rows=''
+        for g in (100,w):
+            cells=''.join(f'<td data-value="{n}">{fmt(n,g)}</td>' if n is not None else '<td>—</td>' for n in values(i))
+            rows+=f'<tr data-record="{i}" data-weight="{g}"><th scope="row">{g} g</th>{cells}</tr>'
+        action='Calculate another weight' if en else 'Kuwentahin sa ibang timbang'
+        cards+=f"""<article data-food="{k} {name} {form}" id="food-{i}"><h2>{k}</h2><p>{name} · {form} · <a href="{link(i)}">{source} {i}</a></p>
+<div class="scroll" role="region" tabindex="0" aria-label="{k}"><table><thead><tr><th scope="col">{'Weight' if en else 'Timbang'}</th><th>kcal</th><th>{'Protein' if en else 'Protina'} (g)</th><th>Potassium (mg)</th><th>Phosphorus (mg)</th><th>Sodium (mg)</th></tr></thead><tbody>{rows}</tbody></table></div>
+<a hidden class="pill choose" href="#sukat-ko" data-record="{i}">{action} →</a></article>
+"""
+    return cards
+
+def build(en):
+    def tr(a,b):return a if en else b
+    def page_url(k):return tr(routes[path(k)],path(k))
+    directory=tr(routes[catalog],catalog)
+    warning=tr(en_note,note)
+    cards=''
+    for (k,recs),alias in zip(records.items(),aliases):
+        name=k.title()
+        q,answer,q2,more,prep,dest,anchor=copy[k]
+        if en:
+            q,answer,q2,more,prep,anchor=english[k]
+            if dest.startswith(plan):anchor+=' (Tagalog)'
+        cards+=f"""<article data-food="{name} {alias}"><h2><a href="{page_url(k)}">{name}</a></h2>
+<p>{alias}</p>{nutrient_table(k,False,en)}
+<a class="pill" href="{page_url(k)}#sukat-ko">{tr('Calculate your portion of','Kuwentahin ang dami ng')} {k} →</a></article>
+"""
+        related=''.join(f'<a class="pill" href="{page_url(x)}">{x.title()}</a>' for x in records if x!=k)
+        content=f"""<section id="sukat-ko"><h2>{tr('What is in your portion?','Gaano karami ang nasa plato mo?')}</h2>
+<p>{alias} · {tr('Weights are examples. Count other ingredients separately for a complete dish.','Ang mga timbang sa ibaba ay halimbawa lang. Para sa buong putahe, bilangin din ang ibang sangkap.')}</p>
+<div id="calc" hidden><div><label for="forms">{tr('Choose preparation and source for','Piliin ang anyo at pinagmulan ng datos para sa')} {k}</label><select id="forms"></select></div>
+<div class="bar"><label for="grams">{tr('Weight in grams','Timbang sa gramo')}</label><input required type="number" id="grams" min="0.5" max="1000" step="0.5" value="{recs[0][2]}"></div><p id="result" role="status"></p></div>
+{warning}{nutrient_table(k,True,en)}
+<a href="#sukat">{tr('How are these values calculated?','Paano kinuwenta ang mga halaga?')}</a></section>
 <div class="cards"><article><h2>{q2}</h2><p>{more}</p></article>
-<article><h2>Paano ihanda ang {k}?</h2><p>{prep}</p><a href="{dest}">{anchor} →</a></article></div>
-<section><h2>Ihambing sa ibang pagkain</h2>{related}<p><a href="{catalog}">Tingnan ang lahat ng tala sa bawat 100 g</a></p></section>'''
- page(path(k),f'{name} para sa CKD: potassium, phosphorus at sodium',f'{q} Tingnan ang protina, potassium, phosphorus at sodium ayon sa timbang at paraan ng paghahanda.',q,answer,content,'MedicalWebPage',{'citation':[link(i) for i,_,_ in recs],'isPartOf':{'@type':'CollectionPage','url':site+catalog}})
-page(catalog,'Pagkaing Pinoy para sa CKD | Sustansiya at sukat','Ihambing ang potassium, phosphorus, sodium at protina sa sayote, ampalaya, bangus, pechay, galunggong at kangkong. Piliin ang pagkain at ilagay ang timbang.','Ano ang nasa pagkain ko?','Ihambing ang anim na pagkain sa bawat 100 g. Pindutin ang pangalan ng pagkain para makuwenta ang sustansiya sa sarili mong bahagi at makita ang paraan ng pagluluto.',f'''<section><div class="bar" hidden><label for="search">Maghanap ng pagkain</label><input id="search" type="search" placeholder="Hal. sayote o milkfish"></div><p id="none" hidden>Walang tumugma. Burahin ang hinahanap para makita ang anim na pagkain.</p>{note}<div class="catalog">{cards}</div></section>''','CollectionPage',{'hasPart':[{'@type':'MedicalWebPage','url':site+path(k),'name':copy[k][0]} for k in records]})
+<article><h2>{tr('How to prepare','Paano ihanda ang')} {k}{tr('','?')}</h2><p>{prep}</p><a href="{dest}">{anchor} →</a></article></div>
+<section><h2>{tr('Compare other foods','Ihambing sa ibang pagkain')}</h2>{related}<p><a href="{directory}">{tr('See all records per 100 g','Tingnan ang lahat ng tala sa bawat 100 g')}</a></p></section>"""
+        title=tr(f'{name} ({alias.split(" · ")[0]}) for CKD | Potassium, phosphorus and sodium',f'{name} para sa CKD: potassium, phosphorus at sodium')
+        desc=q+' '+tr('Compare protein, potassium, phosphorus and sodium by weight and preparation.','Tingnan ang protina, potassium, phosphorus at sodium ayon sa timbang at paraan ng paghahanda.')
+        render(path(k),en,title,desc,q,answer,content,{'citation':[link(i) for i,_,_ in recs],'isPartOf':{'@type':'CollectionPage','url':site+directory}})
+    cards+=more_foods(en)
+    choices=''.join(f'<option value="{i}" data-grams="{w}">{k.title()} · {forms[i] if en else form} · {"PhilFCT" if i in ph else "USDA"}</option>' for k,recs in records.items() for i,form,w in recs)
+    choices+=''.join(f'<option value="{i}" data-grams="{w}">{name} · {form if en else tl}</option>' for i,name,_,tl,form,w in extra)
+    content=f"""<section><div class="bar" hidden><label for="search">{tr('Find a food','Maghanap ng pagkain')}</label><input id="search" type="search" placeholder="{tr('Try sayote or milkfish','Hal. sayote o milkfish')}"></div>
+<p id="none" hidden>{tr('No match. Clear the search to see all 30 foods.','Walang tumugma. Burahin ang hinahanap para makita ang 30 pagkain.')}</p>{warning}
+<div id="sukat-ko"><div id="calc" hidden><div><label for="forms">{tr('Food and preparation','Pagkain at paghahanda')}</label><select id="forms">{choices}</select></div>
+<div class="bar"><label for="grams">{tr('Weight in grams','Timbang sa gramo')}</label><input required type="number" id="grams" min="0.5" max="1000" step="0.5" value="{records["sayote"][0][2]}"></div><p id="result" role="status"></p></div></div>
+<p>{tr('Open a food profile for more cooking tips. For pancit, the bihon record covers dry noodles only. Use the package label for sinigang mix.','Buksan ang pahina ng pagkain para sa mga tip sa pagluluto. Tuyong bihon lang ang kasama sa tala para sa pancit. Tingnan ang etiketa para sa sinigang mix.')}</p><div class="catalog">{cards}</div></section>"""
+    render(catalog,en,tr('Filipino Food Database for CKD | Nutrients and serving sizes','Pagkaing Pinoy para sa CKD | Sustansiya at sukat'),
+        tr('Compare potassium, phosphorus, sodium and protein in 30 Filipino foods including sayote, bangus and pandesal. Calculate nutrients for your portion.','Ihambing ang potassium, phosphorus, sodium at protina sa 30 pagkain gaya ng sayote, bangus at pandesal. Piliin ang pagkain at ilagay ang timbang.'),
+        tr('What’s in my Filipino food?','Ano ang nasa pagkain ko?'),
+        tr('Compare 30 Filipino foods per 100 g. Select a food to calculate nutrients for your portion and see how to prepare it.','Ihambing ang 30 pagkain sa bawat 100 g. Pindutin ang pangalan ng pagkain para makuwenta ang sustansiya sa sarili mong bahagi at makita ang paraan ng pagluluto.'),
+        content,{'hasPart':[{'@type':'MedicalWebPage','url':site+page_url(k),'name':tr(english,copy)[k][0]} for k in records]})
+
+if __name__=='__main__':
+    write_analyzer_data()
+    for language in ('tl','en'):
+        build(language=='en')

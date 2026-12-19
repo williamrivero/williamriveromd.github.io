@@ -5,6 +5,9 @@
   var N = window.RCMNutri, U = window.RCMNutriUI, F = window.RCM_CKD_FOODS;
   var root = document.getElementById('cn-recipe');
   if (!root || !N || !U || !F) return;
+  // Keep source-specific records separate from generic aliases and proxy foods.
+  var catalog = window.RCM_FILIPINO_FOODS || [];
+  F = F.concat(catalog);
   var esc = U.esc, fmt = U.fmt;
   var $ = function (id) { return document.getElementById(id); };
 
@@ -24,7 +27,7 @@
   function foodOptions(sel) {
     var groups = {};
     F.forEach(function (f) { (groups[f.group] = groups[f.group] || []).push(f); });
-    var names = { starch: 'Rice, noodles, bread', vegetable: 'Vegetables', legume: 'Beans, nuts, tofu', fruit: 'Fruit', protein: 'Meat, fish, egg', processed: 'Processed and canned', dairy: 'Milk and cheese', fat: 'Fats and coconut', seasoning: 'Sauces and seasonings', drink: 'Drinks and water' };
+    var names = { filipino: 'Filipino food database (weighed portions)', starch: 'Rice, noodles, bread', vegetable: 'Vegetables', legume: 'Beans, nuts, tofu', fruit: 'Fruit', protein: 'Meat, fish, egg', processed: 'Processed and canned', dairy: 'Milk and cheese', fat: 'Fats and coconut', seasoning: 'Sauces and seasonings', drink: 'Drinks and water' };
     var h = '<option value="">Not matched: choose a food…</option><option value="__skip"' + (sel === '__skip' ? ' selected' : '') + '>Leave out of the totals</option>';
     Object.keys(names).forEach(function (g) {
       if (!groups[g]) return;
@@ -76,7 +79,12 @@
     var avoid = r.lines.filter(function (l) { return l.food && l.food.avoid && !l.skip; });
     if (avoid.some(function (l) { return /Avoid it|Do not use/.test(l.food.avoid); })) worst = 'high';
     if (r.unmatched.length && worst === 'ok') worst = 'unknown';
-    var title = { ok: 'Fits this patient\'s meal budget', caution: 'Use with changes', high: 'Not a good fit as written', unknown: 'Check the unmatched ingredients first' }[worst];
+    var missing = rows.filter(function (x) { return r.unknown[x[0]].length; });
+    if (missing.length && !r.unmatched.length) {
+      if (worst === 'ok') worst = 'unknown';
+      reasons.push('Incomplete nutrient data for ' + missing.map(function (x) { return x[1]; }).join(', ') + '. Check the ingredient details before relying on the totals.');
+    }
+    var title = { ok: 'Fits this patient\'s meal budget', caution: 'Use with changes', high: 'Not a good fit as written', unknown: r.unmatched.length ? 'Check the unmatched ingredients first' : 'Some nutrient values are unknown' }[worst];
     view = { r: r, p: p, t: t, b: b, worst: worst, title: title, reasons: reasons, avoid: avoid, tips: [] };
     var html = avoid.map(function (l) { return '<div class="cn-alert"><b>' + esc(l.food.name) + ':</b> ' + esc(l.food.avoid) + '</div>'; }).join('');
     html += '<div class="cn-verdict ' + worst + '" role="status"><span class="cn-dot" aria-hidden="true"></span><div><h4>' + title + '</h4>' +
@@ -226,6 +234,7 @@
     '<div class="cn-tool">' +
     '<div class="cn-card" id="cnr-prof"></div>' +
     '<div class="cn-card"><h3>Recipe</h3><p class="cn-sub">One ingredient per line, with the amount: "300 g chicken", "2 cups kangkong", "1 tbsp patis", "1 pack sinigang mix". Filipino and English names both work.</p>' +
+    '<p class="cn-sub">Choose a weighed ingredient from the <a href="/guides/filipino-kidney-foods">Filipino food database</a> · <a href="/tl/pagkain-sa-bato" lang="tl">Tagalog</a>. Keep the source number with the food name. Missing nutrients are excluded from totals.</p>' +
     '<div class="cn-grid"><div class="cn-field"><label for="cnr-name">Dish (optional)</label><input id="cnr-name" type="text" placeholder="e.g. Chicken tinola"></div>' +
     '<div class="cn-field"><label for="cnr-serv">Number of servings</label><input id="cnr-serv" type="number" min="1" max="60" value="4" inputmode="numeric"></div></div>' +
     '<div class="cn-field" style="margin-top:12px"><label for="cnr-ing">Ingredients</label><textarea id="cnr-ing" spellcheck="false" placeholder="300 g chicken thighs, bone-in&#10;1 medium sayote&#10;1 cup malunggay leaves&#10;1 tbsp patis&#10;4 cups water"></textarea></div>' +
@@ -238,6 +247,13 @@
     '<p class="cn-disclaimer">An educational estimate for clinicians, dietitians and patients, not a prescription. Amounts and brands change the result; potassium and phosphorus are often missing for Philippine processed foods. Confirm the plan with the nephrologist and renal dietitian.</p>' +
     '</div>';
   profile = U.profileCard($('cnr-prof'), function () { if (last) analyze(); });
+  var query = new URLSearchParams(location.search);
+  var entry = catalog.find(function (food) { return food.id === 'rcm' + query.get('record'); });
+  var weight = Number(query.get('grams'));
+  if (entry && weight >= 0.5 && weight <= 1000 && Number.isInteger(weight * 2) && !$('cnr-ing').value) {
+    $('cnr-ing').value = weight + ' g ' + entry.name;
+    $('cnr-serv').value = 1;
+  }
   $('cnr-go').addEventListener('click', function () { overrides = {}; analyze(); $('cnr-out').scrollIntoView({ behavior: 'smooth', block: 'start' }); });
   $('cnr-print').addEventListener('click', function () {
     if (!last) analyze();
