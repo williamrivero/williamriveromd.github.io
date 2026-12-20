@@ -169,7 +169,7 @@ def patch_text(text: str, tag: str):
 
 def pages():
     for pat in ("*.html", "about/*.html", "guides/*.html", "academy/*.html", "drugs/*.html",
-                "drugs/supplements/*.html", "drugs/category/*.html", "watch/*.html", "paratus/*.html", "journal-club/*.html", "clinical-reasoning/*.html", "atlas/*.html", "downloads/index.html", "downloads/prepare.html", "handouts/*.html", "kidney-care/**/*.html", "kidney-kitchen/*.html"):   # kidney-care/map/ added Dec 11 2026; handouts/ added Dec 12 2026 (its 61 share pages kept a Dec 11 menu script)   # paratus/ added Nov 30 2026 (its copies kept a pruned menu script)
+                "drugs/supplements/*.html", "drugs/category/*.html", "watch/*.html", "paratus/*.html", "journal-club/*.html", "clinical-reasoning/*.html", "atlas/*.html", "downloads/index.html", "downloads/prepare.html", "handouts/*.html", "kidney-care/**/*.html", "kidney-kitchen/*.html", "tl/*.html", "tl/kidney-kitchen/*.html"):   # tl/ added Dec 20 2026 (22 Tagalog food pages kept a menu without Kidney Kitchen)   # kidney-care/map/ added Dec 11 2026; handouts/ added Dec 12 2026 (its 61 share pages kept a Dec 11 menu script)   # paratus/ added Nov 30 2026 (its copies kept a pruned menu script)
         yield from sorted(ROOT.glob(pat))
 
 

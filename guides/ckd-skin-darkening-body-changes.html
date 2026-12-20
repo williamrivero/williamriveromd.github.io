@@ -1800,7 +1800,6 @@ if(t==='epaper'){d.setAttribute('data-shade','epaper');if(document.readyState===
   /* Last Reviewed badge sits outside .hero-meta: same light-mode contrast remap as .hero-meta time */
   html:not([data-theme="dark"]) .hero-copy > span time { color: #1f3864 !important; background: rgba(31,56,100,.08) !important; border-color: rgba(31,56,100,.35) !important; }
 </style>
-<style id="rcm-floating-shape">html body :is(#darkToggle:not(.toggle-btn),#darkToggleF,#darkToggle2,#floatDarkBtn,#dark-toggle,.float-controls .float-btn,.float-controls-left .float-btn,.rcm-lf-main,.print-btn,.dl-fab,.scroll-top-btn,.rcm-srch-fab,.rcn-fab,.rcf-fab,.sc-fab,.atl-theme,.atl-x){border-radius:12px!important}@media(max-width:640px){html body :is(.sch-tab,.pa-tab,.ca-tab,.at-tab,.dd-app-tab,.erd-tab){border-radius:12px!important}}</style>
 <style id="vtrim-css">.hero-vignette{border-color:transparent!important}.hero-vignette.vtrim img{transform:scale(var(--vt,1.14));transform-origin:50% 50%}@media print{.hero-vignette.vtrim img{transform:none}}</style>
 <link rel="stylesheet" href="/assets/title-gradient.css?v=3">
 <script defer src="/assets/title-gradient.js?v=3"></script>
@@ -1819,14 +1818,8 @@ if(t==='epaper'){d.setAttribute('data-shade','epaper');if(document.readyState===
    on every later visit. */
 try{(function(){var v=localStorage.getItem('wgmr-mode');if(v===null){var per=localStorage.getItem('wgmr-visit-persona');if(per==='nephrologist'||per==='internist-gp'||per==='dialysis-staff'||per==='dietitian')v='physician';}if(v==='physician'){document.body.classList.add('physician-mode');document.addEventListener('DOMContentLoaded',function(){var p=document.getElementById('tab-pt'),m=document.getElementById('tab-md');if(p)p.classList.remove('active');if(m)m.classList.add('active');});}})();}catch(e){}</script>
 
-<header style="background:rgba(15,30,46,.97);backdrop-filter:blur(8px);position:sticky;top:0;z-index:200;border-bottom:1px solid rgba(255,255,255,.08);">
-<div style="max-width:860px;margin:0 auto;padding:0 32px;height:56px;display:flex;align-items:center;justify-content:space-between;">
-<a href="https://renalcarematters.com" style="font-size:15px;font-weight:500;color:white;text-decoration:none;">Renal Care Matters</a>
-<div style="display:flex;align-items:center;gap:16px;">
-<a href="/guides/" style="font-size:12px;color:rgba(255,255,255,.65);text-decoration:none;">&#8592; Guides</a>
-<a href="/about.html" style="font-size:12px;color:rgba(255,255,255,.65);text-decoration:none;">About</a>
-</div>
-</div>
+<header class="site-header">
+  <a href="https://renalcarematters.com" class="brand">EXPLORE</a><nav class="header-nav"><a href="/academy/">ACADEMY</a><a href="/guides/kidney-physiology">PHYSIOLOGY</a><a href="/atlas/">ATLAS</a><a href="/guides/">GUIDES</a><a href="/drugs/">DRUGS</a><a href="/guides/calculators">CALCULATORS</a><a href="/about">ABOUT</a></nav><script src="/assets/site-nav.6dd39d8447.js"></script>
 </header>
 
 <div class="guide-toggle-bar">
