@@ -230,7 +230,7 @@
     return '<div class="kk-kid" aria-live="polite"><h3>For your kidneys</h3><div class="who">' + (ex ? esc(prof.label) + '. <a href="/kidney-kitchen/#profile">Add your own profile</a> to see your limits.' : 'Your profile: ' + esc(t.stageLabel) + ', ' + (t.weightBasis.kg || '?') + ' kg. Bars are this plate against one meal (' + plan.share + '% of your day).') + '</div>' +
       badge + html + '<div class="s kk-small" style="margin-top:6px">Targets from KDOQI 2020 and KDIGO 2024 as used by the <a href="/guides/calc-ckd-nutrition-rx">Nutrition Calculator</a>. Education, not a prescription: check with your care team.</div></div>';
   }
-  // My Kidney Fit v1. Local educational heuristic, independent of target generation.
+  // My Kidney-fit Score v1. Local educational heuristic, independent of target generation.
   function fitPlan(r, p, plate, rice) {
     var snack = /^(Merienda|Dessert)/i.test(r.meal);
     var partial = snack || /^Side/i.test(r.meal) || (r.side && !rice);
@@ -283,11 +283,11 @@
   function fitView(r, c, plan, p, detail) {
     var g = gradePlate(r, c, plan, prefs()), letters = 'ABCDE';
     var cls = g.error ? 'unknown' : ['ok','ok','caution','high','high'][g.band];
-    var label = p ? 'My Kidney Fit' : 'Example fit';
-    if (g.error) return '<span class="kk-fit unknown"><strong>' + label + ' · ' + esc(g.error) + '</strong></span>';
-    var qualifier = plan.partial ? ' · partial meal' : '';
+    var label = 'My Kidney-fit Score';
+    if (g.error) return '<span class="kk-fit unknown"><strong>' + label + ': ' + esc(g.error) + '</strong></span>';
+    var qualifier = (p ? '' : ' example') + (plan.partial ? (p ? ' partial meal' : ' · partial meal') : '');
     var badge = '<span class="kk-fit ' + cls + ' mkf" role="img" aria-label="' + label + ' grade ' + letters[g.band] + qualifier + '">' +
-      '<span class="mkf-title">' + label + qualifier + '</span><span class="mkf-track" aria-hidden="true">' +
+      '<span class="mkf-title">' + label + ':' + qualifier + '</span><span class="mkf-track" aria-hidden="true">' +
       letters.split('').map(function (letter, i) {
         return '<span' + (i === g.band ? ' class="is-grade"' : '') + '>' + letter + '</span>';
       }).join('') + '</span></span>';
@@ -311,7 +311,7 @@
       '<p><b>Weighted total ' + num(g.raw) + '/100</b> · final grade ' + letters[g.band] +
       '. Calculations use unrounded values.</p><p>Start at 100 per nutrient. Below a minimum, use the percentage reached. Above a maximum, subtract one point per percentage point over, down to zero. Multiply each score by its share of the active weights and add the results.</p>' +
       '<p>Grade starts at A for 90+, B for 80+, C for 70+, D for 60+, otherwise E. The largest excess sets a ceiling. Above 100% allows at most B, above 125% C, above 150% D and above 200% E.</p>' +
-      '<p>RCM My Kidney Fit v1 is an unvalidated meal planning estimate. Weights vary by dialysis type. Check targets with your kidney care team.</p></details>';
+      '<p>RCM My Kidney-fit Score v1 is an unvalidated meal planning estimate. Weights vary by dialysis type. Check targets with your kidney care team.</p></details>';
   }
 
   // Keep portion selections in this tab only. An explicit plate filter wins.
