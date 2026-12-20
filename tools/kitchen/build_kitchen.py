@@ -118,7 +118,7 @@ body0 = tpl[tpl.find('<body'):]
 header = body0[:body0.find('</header>') + 9]
 footer = '<footer class="guide-footer">\n<div class="footer-inner">\n<p class="rcm-attrib">© 2026 <a href="https://renalcarematters.com">renalcarematters.com</a> · <a href="/terms">Terms of use</a></p>\n</div>\n</footer>'
 SCRIPTS = ('<script src="/assets/ckd-nutrition-core.js?v=11" defer></script>\n<script src="/assets/ckd-foods.js?v=6" defer></script>\n<script src="/assets/ckd-filipino.js?v=2" defer></script>\n'
-           f'<script src="/assets/kidney-kitchen-data.js?v={V}" defer></script>\n<script src="/assets/kidney-kitchen.js?v={V}" defer></script>\n<script src="/assets/share-buttons.js" defer></script>\n<script defer src="/assets/rcm-tool-report.js?v=2"></script>\n'
+           f'<script src="/assets/kidney-kitchen-data.js?v={V}" defer></script>\n<script src="/assets/kidney-kitchen.js?v={V}-fit1" defer></script>\n<script src="/assets/share-buttons.js" defer></script>\n<script defer src="/assets/rcm-tool-report.js?v=2"></script>\n'
            '<script src="../assets/guide-rail.fda2183cea.js" defer></script>')
 
 def meta(title, desc, path, og, alt, ld, og_title=None):
@@ -130,7 +130,7 @@ def meta(title, desc, path, og, alt, ld, og_title=None):
             f'<meta property="og:locale" content="en_PH">\n<meta property="og:image" content="https://renalcarematters.com/images/og/{og}">\n'
             f'<meta property="og:image:width" content="1200">\n<meta property="og:image:height" content="630">\n<meta property="og:image:alt" content="{E(alt)}">\n'
             f'<meta name="twitter:card" content="summary_large_image">\n<meta name="twitter:image" content="https://renalcarematters.com/images/og/{og}">\n'
-            f'<script type="application/ld+json">{json.dumps(ld, ensure_ascii=False)}</script>\n<link rel="stylesheet" href="/assets/kidney-kitchen.css?v={V}">')
+            f'<script type="application/ld+json">{json.dumps(ld, ensure_ascii=False)}</script>\n<link rel="stylesheet" href="/assets/kidney-kitchen.css?v={V}-fit1">')
 
 def crumbs(extra=''):
     return ('<nav class="rcm-crumbs" aria-label="Breadcrumb"><a href="/">Home</a><span aria-hidden="true">›</span>'
@@ -384,7 +384,7 @@ main = ('<nav class="nav-strip" aria-label="On this page"><div class="nav-pills"
         '<div class="kk-search kk-stick" id="kk-searchbar" role="search"><input type="search" name="q" placeholder="Search: a dish, an ingredient, a cuisine or a recipe No." aria-label="Search recipes"></div>'
         '<div class="kk-filters" id="kk-filters" role="group" aria-label="Filter recipes">'
         '<select name="list" data-x aria-label="My recipe box"><option value="">All recipes</option><option value="fav">♥ My saved recipes</option><option value="top">★ Rated by me</option><option value="recent">Recently viewed</option><option value="pantry">Mostly from my pantry</option></select>'
-        '<select name="plate" aria-label="Who is eating"><option value="nd">Not on dialysis</option><option value="hd">On dialysis (HD or PD)</option></select><select name="cuisine" aria-label="Cuisine"><option value="">All cuisines</option><option value="ph">Filipino</option><option value="intl">International</option></select>'
+        '<select name="plate" aria-label="Who is eating"><option value="">My profile and portions</option><option value="nd">Not on dialysis</option><option value="hd">On dialysis (HD or PD)</option></select><select name="cuisine" aria-label="Cuisine"><option value="">All cuisines</option><option value="ph">Filipino</option><option value="intl">International</option></select>'
         '<select name="style" aria-label="Style"><option value="">Comfort, classic, creative</option><option value="comfort">Comfort</option><option value="classic">Classic</option><option value="creative">Creative</option></select>'
         '<select name="tier" aria-label="Budget"><option value="">Every budget</option><option value="tipid">Tipid (budget)</option><option value="sakto">Sakto (everyday)</option><option value="handa">Handa (special)</option></select>'
         '<select name="method" aria-label="Cooking method"><option value="">Every gentle method</option><option value="steam">Steamed</option><option value="simmer">Simmered or poached</option><option value="braise">Braised</option><option value="stir-fry">Stir-fried</option><option value="bake">Baked</option><option value="gentle-pan">Gentle pan, low heat</option><option value="airfry">Air fryer option (with care)</option><option value="no-cook">No cooking</option></select>'
