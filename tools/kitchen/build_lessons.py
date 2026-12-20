@@ -18,7 +18,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)
 os.chdir(ROOT)
 TEMPLATE = 'guides/filipino-ckd-meal-plan.html'
 PUB = '2026-12-20T12:00:00+08:00'
-V = '20261220L1'
+V = "20261220L2"
 E = html.escape
 
 tpl = open(TEMPLATE).read()
@@ -45,7 +45,8 @@ S = {
  'uribarri': ('Uribarri, J., Woodruff, S., Goodman, S., Cai, W., Chen, X., Pyzik, R., Yong, A., Striker, G. E., &amp; Vlassara, H. (2010). Advanced glycation end products in foods and a practical guide to their reduction in the diet. <em>Journal of the American Dietetic Association</em>, <em>110</em>(6), 911–916.e12.', 'https://doi.org/10.1016/j.jada.2010.03.018'),
  'kdoqi': ('Ikizler, T. A., Burrowes, J. D., Byham-Gray, L. D., Campbell, K. L., Carrero, J.-J., Chan, W., Fouque, D., Friedman, A. N., Ghaddar, S., Goldstein-Fuchs, D. J., Kaysen, G. A., Kopple, J. D., Teta, D., Wang, A. Y.-M., &amp; Cuppari, L. (2020). KDOQI clinical practice guideline for nutrition in CKD: 2020 update. <em>American Journal of Kidney Diseases</em>, <em>76</em>(3 Suppl 1), S1–S107.', 'https://doi.org/10.1053/j.ajkd.2020.05.006'),
  'kdigo': ('Kidney Disease: Improving Global Outcomes (KDIGO) CKD Work Group. (2024). KDIGO 2024 clinical practice guideline for the evaluation and management of chronic kidney disease. <em>Kidney International</em>, <em>105</em>(4S), S117–S314.', 'https://doi.org/10.1016/j.kint.2023.10.018'),
- 'niddk': ('National Institute of Diabetes and Digestive and Kidney Diseases. (2018). <em>Tips for people with kidney failure: Eating right</em>. U.S. Department of Health and Human Services.', 'https://www.niddk.nih.gov/-/media/Files/Kidney-Disease/tips_eating_right_kidney_failure_508.pdf'),
+ 'niddk': ('National Institute of Diabetes and Digestive and Kidney Diseases. (2025). <em>Healthy eating for adults with chronic kidney disease</em> (last reviewed January 2025). U.S. Department of Health and Human Services.', 'https://www.niddk.nih.gov/health-information/kidney-disease/chronic-kidney-disease-ckd/eating-nutrition'),
+ 'bertino': ('Bertino, M., Beauchamp, G. K., &amp; Engelman, K. (1982). Long-term reduction in dietary sodium alters the taste of salt. <em>The American Journal of Clinical Nutrition</em>, <em>36</em>(6), 1134–1144.', 'https://doi.org/10.1093/ajcn/36.6.1134'),
  'akf': ('American Kidney Fund. (2025). <em>A guide to smart serving and portion sizes</em>. Kidney Kitchen, American Kidney Fund.', 'https://kitchen.kidneyfund.org/wp-content/uploads/2025/07/SmartPortion-Final-July-2025.pdf'),
  'usda': ('U.S. Department of Agriculture, Agricultural Research Service. (2018). <em>FoodData Central: SR Legacy</em>.', 'https://fdc.nal.usda.gov/'),
  'fsis': ('U.S. Department of Agriculture, Food Safety and Inspection Service. (n.d.). <em>Leftovers and food safety</em>.', 'https://www.fsis.usda.gov/food-safety/safe-food-handling-and-preparation/food-safety-basics/leftovers-and-food-safety'),
@@ -94,8 +95,8 @@ def related(items):
     return f'<div class="related-guides"><div class="container"><h2>Related</h2><div class="related-cards">{cards}</div></div></div>'
 
 TRACKS = [
-    ('learn-basics', '1', 'Kidney kitchen basics', 'Lower potassium in potatoes and root crops, spot phosphate additives on labels, and season without salt.', 'kk-pinakbet',
-     ['Lower the potassium in potatoes and root crops', 'Spot phosphate additives on labels', 'Flavor without salt']),
+    ('learn-basics', '1', 'Kidney kitchen basics', 'Know which limits apply to you, lower potassium in Filipino foods, spot phosphate additives on labels, and cut salt without losing flavor.', 'kk-pinakbet',
+     ['Start here: which limits apply to you', 'Potassium: know your foods and leach root crops', 'Spot phosphate additives on labels', 'Less salt, more flavor', 'Quick answers']),
     ('learn-techniques', '2', 'Cook gently, taste more', 'Five step cards: steaming, braising, simmering, quick stir-fry and baking done well. No deep frying, no high-heat grilling.', 'kk-steamed-fish',
      ['Why gentle heat', 'Steaming', 'Braising', 'Simmering', 'Quick stir-fry', 'Baking and oven roasting', 'Instead of frying or inihaw']),
     ('learn-portions', '3', 'Portions and protein', 'Hand-size portions and how much protein, with separate guidance for people not on dialysis and people on dialysis.', 'kk-tinola',
@@ -147,27 +148,96 @@ def lesson(id_, n, title, body, track):
     return (f'<section class="kk-sec kkl-lesson" id="{id_}" data-kkl="{track}:{id_}"><div class="section-tag">Lesson {n}</div><h2>{title}</h2>{body}'
             f'<label class="kkl-done kk-noprint"><input type="checkbox" data-kkl-done="{track}:{id_}"> I have read this lesson</label></section>')
 
+ICONS = {'kid': ('alert-teal', '💡'), 'chef': ('alert-green', '🍳'), 'warn': ('alert-amber', '⚠️'), 'stop': ('alert-red', '⛔'), 'ok': ('alert-green', '✅')}
+
 def steps(title, items, cls=''):
-    lis = ''.join(f'<li><b>{t}</b><span>{d}</span></li>' for t, d in items)
-    return f'<div class="kkl-card {cls}"><h3>{title}</h3><ol class="kkl-steps">{lis}</ol></div>'
+    body = ''.join(f'<div class="step"><div class="step-num">{i}</div><div class="step-body"><h4>{t}</h4><p>{d}</p></div></div>'
+                   for i, (t, d) in enumerate(items, 1))
+    return f'<div class="kkl-card {cls}"><h3>{title}</h3><div class="steps">{body}</div></div>'
 
 def facts(rows):
-    return '<div class="kkl-facts">' + ''.join(f'<div><b>{a}</b><span>{b}</span></div>' for a, b in rows) + '</div>'
+    return '<div class="stat-grid kkl-stats">' + ''.join(f'<div class="stat-card"><div class="stat-number">{a}</div><div class="stat-label">{b}</div></div>' for a, b in rows) + '</div>'
 
 def note(kind, label, text):
-    return f'<p class="kk-note {kind}"><b>{label}</b> {text}</p>'
+    cls, icon = ICONS[kind]
+    return (f'<div class="alert {cls} kkl-alert"><div class="alert-icon" aria-hidden="true">{icon}</div>'
+            f'<div class="alert-body"><h4>{label.rstrip(":")}</h4><p>{text[:1].upper() + text[1:]}</p></div></div>')
+
+def bullets(kind, label, items):
+    cls, icon = ICONS[kind]
+    lis = ''.join(f'<li>{x}</li>' for x in items)
+    return (f'<div class="alert {cls} kkl-alert"><div class="alert-icon" aria-hidden="true">{icon}</div>'
+            f'<div class="alert-body"><h4>{label}</h4><ul>{lis}</ul></div></div>')
+
+def table(head, rows, cap='', cls=''):
+    th = ''.join(f'<th scope="col">{h}</th>' for h in head)
+    import re as _re
+    lab = [_re.sub('<[^>]+>', '', h) for h in head]
+    tr = ''.join('<tr>' + ''.join(f'<td data-label="{lab[i]}">{c}</td>' for i, c in enumerate(r)) + '</tr>' for r in rows)
+    capt = f'<p class="kkl-cap">{cap}</p>' if cap else ''
+    return f'<div class="table-wrap kkl-tw {cls}"><table class="lab-table"><thead><tr>{th}</tr></thead><tbody>{tr}</tbody></table></div>{capt}'
+
+def checklist(title, items):
+    return f'<div class="checklist kkl-check"><h4>{title}</h4><ul>' + ''.join(f'<li>{x}</li>' for x in items) + '</ul></div>'
+
+def faq(items):
+    return ''.join(f'<div class="faq-item"><details><summary class="faq-q">{q}</summary><div class="faq-a">{a}</div></details></div>' for q, a in items)
+
+def cards(items, cls='kkl-who'):
+    return f'<div class="{cls}">' + ''.join(f'<div><b>{t}</b><span>{d}</span></div>' for t, d in items) + '</div>'
+
 
 def tip_links(pairs):
     return '<p class="kkl-try"><b>Try it:</b> ' + ' · '.join(f'<a href="/kidney-kitchen/{s}">{E(t)}</a>' for s, t in pairs) + '</p>'
 
 # ═══════════════════════ Track 1: basics ═══════════════════════
-PAGE_REFS = ['bethke', 'mp2020', 'picq', 'mp2016', 'kdoqi', 'kz', 'benini', 'sherman', 'kdigo', 'niddk', 'greer', 'fdaph']
+PAGE_REFS = ['kdoqi', 'kdigo', 'niddk', 'usda', 'bethke', 'mp2020', 'picq', 'mp2016', 'kz', 'benini', 'sherman', 'bertino', 'greer']
 t = TRACKS[0]
+USDA_NOTE = 'Values from USDA FoodData Central (SR Legacy), raw food, rounded. Real food varies by variety, ripeness and size.'
+b0 = (
+ '<p class="kk-lead">A kidney diet is not one list of banned foods. Which nutrients you need to watch, and by how much, depends on your blood tests, '
+ 'your stage of chronic kidney disease (CKD), whether you are on dialysis, and your medicines. KDOQI 2020 advises adjusting potassium and phosphorus '
+ f'in the diet to keep your own blood levels in the normal range, rather than one fixed limit for everyone.{cite("kdoqi")}</p>'
+ + facts([('2,000 mg', f'sodium a day at most: the KDIGO 2024 advice for people with CKD.{cite("kdigo")}'),
+          ('1,413 mg', f'sodium in 1 tablespoon of patis, most of a day’s allowance.{cite("usda")}'),
+          ('600 mg', f'potassium in 1 cup (240 mL) of buko juice.{cite("usda")}')])
+ + table(['Nutrient', 'Why it matters', 'Where it hides in Filipino meals', 'Who sets your limit'], [
+     ['<b>Potassium</b>', 'Too much in the blood can cause heart and muscle problems.', 'Root crops, saba and lakatan, buko juice, kalabasa, talbos ng kamote, tomato paste', 'Your doctor, from your blood potassium'],
+     ['<b>Phosphorus</b>', 'Too much can harm blood vessels and make bones thin and weak.', 'Processed meats, cheese spreads, cola and ready mixes (added phosphate); protein foods', 'Your doctor, from your blood phosphate'],
+     ['<b>Sodium</b>', 'Makes the body hold fluid, which raises blood pressure and causes swelling.', 'Patis, toyo, bagoong, seasoning cubes and granules, cured and canned foods', 'KDIGO 2024: under 2 g a day; your doctor may set your fluid'],
+     ['<b>Protein</b>', 'Too much leaves more waste in the blood; too little leads to malnutrition.', 'Chicken, fish, eggs, tofu, beans', 'See <a href="/kidney-kitchen/learn-portions">Track 3</a>']],
+   f'Why it matters: NIDDK, Healthy eating for adults with CKD (reviewed January 2025).{cite("niddk")}', 'kkl-stack')
+ + note('warn', 'Do not cut out foods on your own', f'Cutting too many foods can leave you underfed, and poor intake is a problem of its own in CKD. KDOQI 2020 recommends that a dietitian plan your kidney diet with you.{cite("kdoqi")}')
+ + checklist('Questions to bring to your next checkup', ['What were my last potassium and phosphate results? Do I need to limit either one right now?',
+              'How much sodium a day is right for me? Do I also have a fluid limit?',
+              'How much protein should I eat for my stage of kidney disease? (See <a href="/kidney-kitchen/learn-portions">Track 3</a>.)',
+              'Do I take a phosphate binder? With which meals?',
+              'Do any of my medicines raise potassium?',
+              'Is a “lite” or potassium-based salt substitute safe for me?',
+              'Can I see a dietitian who works with kidney patients?'])
+ + '<p class="kk-small">Write the answers on a printed copy of this page, or save your targets in the <a href="/guides/calc-ckd-nutrition-rx">Nutrition Calculator</a> profile.</p>'
+)
 b1 = (
  '<p class="kk-lead">Potatoes, kamote, gabi and other root crops are rich in potassium. If your doctor has told you your potassium is high, or has put you on a potassium limit, '
- f'cooking them the right way removes a large share of it. Many people with early chronic kidney disease (CKD) do not need a potassium limit at all: the target is a normal blood potassium, set by your own lab results.{cite("kdoqi")}</p>'
+ 'two things help most: knowing which foods carry the most, and cooking root crops the right way, which removes a large share of it.</p>'
+ + '<h3 class="kkl-h3">Know your foods</h3>'
+ + table(['Root crop (raw)', 'Potassium in 1 cup, cubed'], [
+     ['Ube (purple yam)', '1,224 mg'], ['Potato (patatas)', '638 mg'], ['Gabi (taro)', '615 mg'], ['Kamoteng kahoy (cassava)', '558 mg'], ['Kamote (sweet potato)', '448 mg']],
+   USDA_NOTE + cite('usda'), 'kkl-num')
+ + table(['Vegetables, potassium per 100 g raw', 'Foods'], [
+     ['<b>Under 200 mg</b>', 'Sayote 125 · patola 139 · pipino (cucumber) 147 · upo 150 · singkamas 150 · repolyo (cabbage) 170'],
+     ['<b>200 to 299 mg</b>', 'Talong 229 · kamatis 237 · sitaw 240 · pechay 252 · ampalaya 296'],
+     ['<b>300 mg or more</b>', 'Kangkong 312 · malunggay 337 · kalabasa 340 · talbos ng kamote 508']],
+   'Portion size matters as much as the food: a large serving of a lower-potassium food can carry more potassium than a small serving of a higher one.' + cite('niddk') + ' Leafy greens are light: 1 cup of raw kangkong weighs about 56 g, so a cup carries about 175 mg. ' + USDA_NOTE + cite('usda'), 'kkl-stack')
+ + table(['Fruit or drink', 'Amount', 'Potassium'], [
+     ['Apple', '1 medium (180 g)', '193 mg'], ['Watermelon (pakwan)', '1 cup diced', '170 mg'], ['Pineapple (pinya)', '1 cup chunks', '180 mg'],
+     ['Orange (dalandan)', '1 piece (130 g)', '235 mg'], ['Ripe papaya', '1 cup cubed', '264 mg'], ['Ripe mango', '1 cup sliced', '277 mg'],
+     ['Lakatan or latundan', '1 piece (100 g)', '358 mg'], ['Saba', '1 piece (100 g)', '487 mg'], ['Avocado', 'half (100 g)', '485 mg'], ['Buko juice', '1 cup (240 mL)', '600 mg']],
+   USDA_NOTE + cite('usda'), 'kkl-num')
+ + '<h3 class="kkl-h3">Cook root crops the right way</h3>'
  + facts([('About 50%', f'less potassium after boiling potato cut into cubes.{cite("bethke")}'), ('About 75%', f'less after boiling shredded potato.{cite("bethke")}'),
-           ('Up to 70%', f'less when cooked potato is soaked again in fresh water.{cite("mp2020")}'), ('About 73%', f'less after boiling potato in a large amount of water.{cite("picq")}'), ('Little change', f'from soaking raw potato in cold water alone.{cite("bethke", "mp2020")}')])
+          ('Up to 70%', f'less when cooked potato is soaked again in fresh water.{cite("mp2020")}'), ('About 73%', f'less after boiling potato in a large amount of water.{cite("picq")}'),
+          ('Little change', f'from soaking raw potato in cold water alone.{cite("bethke", "mp2020")}')])
  + steps('Step card: double-boil root crops', [
      ('Peel and cut small.', 'Cubes about 1 cm, thin slices or shreds. Smaller pieces lose more potassium, because more surface touches the water.'),
      ('Rinse.', 'Rinse the pieces under running water.'),
@@ -175,32 +245,65 @@ b1 = (
      ('Drain and throw the water away.', 'The potassium is now in that water. Never use it for soup, sauce or rice.'),
      ('Cook or soak again in fresh water.', 'Bring fresh water to a boil and cook a few minutes more, or soak the cooked pieces in fresh warm water, then drain again.'),
      ('Now season and finish the dish.', 'Add the leached pieces to your guisado, sinigang or salad near the end of cooking.')])
+ + '<div class="kkl-card kkl-example"><h3>Worked example: one cup of potato</h3>'
+   f'<p>1 cup of raw potato cubes has about <b>638 mg</b> of potassium.{cite("usda")} Boiling cubes removed about half in the study above,{cite("bethke")} '
+   'so roughly <b>320 mg</b> is left in the cup you eat. Shredding before boiling, or a second boil, takes it lower. It is an estimate, not a lab result, '
+   'and it is still not zero: keep to the portion your care team gives you.</p></div>'
+ + bullets('warn', 'Common mistakes', [
+     'Using the boiling water for soup, gravy or rice. The potassium you removed goes straight back in.',
+     f'Soaking whole raw potatoes and calling it done. Soaking raw potato alone changes little.{cite("bethke", "mp2020")}',
+     'Eating a double serving because it was leached. Leaching lowers potassium; it does not remove it.',
+     'Forgetting drinks. Buko juice and fruit shakes can carry as much potassium as a whole meal.'])
  + note('kid', 'Good to know:', f'Boiling also lowers phosphorus, magnesium, zinc and iron in the potato,{cite("bethke")} and frozen vegetables lose more potassium on cooking than fresh ones.{cite("mp2016")} '
         'The studies measured potatoes, green beans and chard. Kamote, gabi, ube and cassava were not measured, so treat the same method as helpful, and still keep to your portion.')
  + note('chef', 'Chef note:', 'Leached potato is bland and soft. Finish it with toasted garlic, black pepper, calamansi or herbs, and add it late so it keeps its shape.')
-
 )
 b2 = (
  '<p class="kk-lead">Phosphorus that occurs naturally in food is only partly absorbed. Phosphate <em>added</em> by food makers is absorbed almost completely, '
  f'so it raises blood phosphorus faster.{cite("kz", "benini")} It hides in the ingredient list, not in the Nutrition Facts panel.</p>'
+ + '<h3 class="kkl-h3">Three kinds of phosphorus</h3>'
+ + cards([('Animal foods', 'Chicken, fish, eggs and milk. Phosphorus comes with the protein you need, and part of it is absorbed.'),
+          ('Plant foods', 'Beans, nuts and whole grains. Much of it is stored as phytate, which the body absorbs less well.'),
+          ('Added phosphate', 'Processed foods. Inorganic phosphate absorbed most easily, and often missing from nutrient tables.')], 'kkl-who kkl-three')
+ + f'<p class="kk-small">Source: Kalantar-Zadeh and colleagues, 2010.{cite("kz")} KDOQI 2020 also advises thinking about where the phosphorus comes from, not only how much.{cite("kdoqi")}</p>'
  + facts([('About 70%', f'more phosphorus in ham, turkey and chicken products made with phosphate additives than in similar products without them.{cite("benini")}'),
-           ('Up to 2×', f'the phosphorus, and up to 3× the potassium, in raw "enhanced" meat and poultry. 8 of 25 enhanced products did not list the additives.{cite("sherman")}')])
+          ('Up to 2×', f'the phosphorus, and up to 3× the potassium, in raw "enhanced" meat and poultry.{cite("sherman")}'),
+          ('8 of 25', f'enhanced meat and poultry products did not list the additives on the label.{cite("sherman")}')])
  + steps('Step card: the 3-line label check', [
      ('Find the word "phos".', 'Read the ingredients. Any word with <b>phos</b> means added phosphate: sodium phosphate, disodium phosphate, sodium tripolyphosphate, sodium hexametaphosphate, pyrophosphate, calcium phosphate, phosphoric acid.'),
      ('Check the code numbers.', 'Philippine labels may list additives by number instead: <b>INS or E 338</b> (phosphoric acid), <b>339, 340, 341</b> (sodium, potassium, calcium phosphates) and <b>450, 451, 452</b> (di-, tri- and polyphosphates).'),
      ('Look for added potassium too.', 'Potassium chloride, potassium lactate and potassium phosphate add potassium the label rarely counts.')])
+ + '<div class="kkl-card kkl-example"><h3>Worked example: read this label</h3>'
+   '<div class="kkl-label" role="img" aria-label="Example ingredient list for chicken franks, made up for practice"><span class="kkl-label-tag">Example only, not a real product</span>'
+   '<b>CHICKEN FRANKS</b> <span>Ingredients: chicken, water, textured soy protein, salt, sugar, <mark>sodium tripolyphosphate (451)</mark>, <mark class="k">potassium lactate</mark>, spices, sodium erythorbate, sodium nitrite.</span></div>'
+   '<div class="kkl-who kkl-three"><div><b>Line 1: "phos"</b><span>Sodium tripolyphosphate. Added phosphate.</span></div><div><b>Line 2: numbers</b><span>451 confirms it.</span></div><div><b>Line 3: potassium</b><span>Potassium lactate. Added potassium.</span></div></div>'
+   '<p><b>Verdict:</b> put it back. A fresh chicken thigh seasoned at home gives the same meal without either additive.</p></div>'
  + '<div class="kkl-card"><h3>Where added phosphate often turns up</h3><ul class="kkl-two">'
    '<li>Hotdogs, longganisa, tocino, ham, luncheon meat and corned beef</li><li>Raw chicken or meat sold "marinated", "enhanced" or "injected"</li>'
    '<li>Processed cheese and cheese spreads</li><li>Cola and some bottled or powdered drinks</li><li>Ready mixes: pancake, cake and breading mixes</li><li>Some instant and frozen meals</li></ul>'
    '<p class="kk-small">Products differ by brand and batch. The ingredient list on the pack in your hand is the only check that counts.</p></div>'
- + note('kid', 'Choose instead:', 'fresh chicken, fish and eggs that you season yourself. That is why every Kidney Kitchen recipe starts from fresh protein.')
+ + bullets('warn', 'Common mistakes', [
+     'Checking only the Nutrition Facts panel. Phosphorus is usually not listed there; the ingredient list is where added phosphate shows.',
+     '“Natural” or “no preservatives” on the front. That says nothing about phosphate. Turn the pack over.',
+     'Treating marinated raw chicken as fresh. Pre-marinated and “enhanced” meat is a processed food.',
+     'Buying the same brand for years without looking again. Recipes change; read the label each time.'])
+ + note('ok', 'Choose instead:', 'fresh chicken, fish and eggs that you season yourself. That is why every Kidney Kitchen recipe starts from fresh protein.')
  + '<p class="kkl-try"><b>Check a pack now:</b> <a href="/guides/ckd-label-scanner">Food Label Scanner</a> reads a photo of the label and flags phosphate and potassium additives.</p>'
 )
 b3 = (
- f'<p class="kk-lead">KDIGO 2024 advises less than 2 g of sodium a day for people with CKD (about 5 g of salt for the whole day, counting what is already in food).{cite("kdigo")} '
- 'Patis, toyo, bagoong, seasoning cubes and granules are mostly sodium. Flavor can come from other places.</p>'
+ f'<p class="kk-lead">KDIGO 2024 advises less than 2 g (2,000 mg) of sodium a day for people with CKD, counting what is already in food.{cite("kdigo")} '
+ 'Patis, toyo, bagoong, seasoning cubes and granules are mostly sodium, so a few spoonfuls can use up the whole day. Flavor can come from other places.</p>'
+ + table(['Seasoning', 'Amount', 'Sodium', 'Share of 2,000 mg'], [
+     ['Seasoning cube', '1 cube (10 g)', '2,388 mg', '119%'], ['Patis (fish sauce)', '1 tablespoon', '1,413 mg', '71%'],
+     ['Seasoning granules', '1 teaspoon', '955 mg', '48%'], ['Toyo (soy sauce)', '1 tablespoon', '879 mg', '44%'],
+     ['Toyo, reduced sodium', '1 tablespoon', '576 mg', '29%'], ['Oyster sauce', '1 tablespoon', '492 mg', '25%'],
+     ['Ketchup (banana or tomato)', '1 tablespoon', '154 mg', '8%'], ['Suka (vinegar)', '1 tablespoon', '0 mg', '0%']],
+   'Values from USDA FoodData Central (SR Legacy), rounded. Brands differ: check the label on your bottle.' + cite('usda'), 'kkl-num')
+ + note('kid', 'Your taste buds adjust', f'In a study of adults who cut their sodium for several months, the amount of salt they liked in food went down, and the same salty food began to taste saltier.{cite("bertino")} NIDDK gives the same advice: cut down slowly and your taste buds adjust.{cite("niddk")} '
+        'Cut down step by step and give it a few weeks. Food that tastes flat in week one often tastes right by week six.')
+ + '<h3 class="kkl-h3">Where flavor comes from instead</h3>'
  + '<div class="kkl-flavor">'
-   '<div><b>Sour</b><span>Calamansi, vinegar, sampalok broth. Reach for these where you would reach for patis.</span></div>'
+   '<div><b>Sour</b><span>Calamansi and vinegar. Reach for these where you would reach for patis.</span></div>'
    '<div><b>Aromatic</b><span>Garlic, onion, ginger, tanglad (lemongrass). Toast garlic slowly to gold for a deep, nutty taste.</span></div>'
    '<div><b>Herbs</b><span>Green onion, basil, wansoy (cilantro), dill, parsley, malunggay leaves at the end.</span></div>'
    '<div><b>Spice and heat</b><span>Black pepper, paprika, cumin, luyang dilaw (turmeric), siling labuyo.</span></div></div>'
@@ -209,19 +312,43 @@ b3 = (
      ('Add aromatics.', '1 clove garlic, crushed, and thin slices of onion or shallot.'),
      ('Add heat and pepper.', 'Half a siling labuyo, sliced, and a pinch of cracked black pepper.'),
      ('Balance.', 'A small pinch of sugar rounds off sharp vinegar. Taste before adding anything salty.')])
- + note('kid', 'Avoid "lite" or potassium salt substitutes', f'unless your doctor says they are safe for you. They swap sodium for potassium chloride, which can push blood potassium too high when the kidneys cannot remove it.{cite("niddk", "greer")}')
+ + table(['Dish', 'The usual salty step', 'Kidney Kitchen swap'], [
+     ['Tinola', 'Patis in the broth', 'More ginger, garlic and onion in the pot; calamansi at the table'],
+     ['Adobo', 'A lot of toyo', 'More vinegar, garlic, bay leaf and black pepper; a small splash of toyo only at the end, if your plan allows'],
+     ['Ginisang gulay', 'Seasoning granules', 'Toasted garlic, onion, kamatis and black pepper'],
+     ['Sinangag', 'Salt and toyo', 'Plenty of toasted garlic, green onion and pepper'],
+     ['Dips', 'Bagoong or patis', 'The sawsawan above']], '', 'kkl-stack')
+ + bullets('warn', 'Common mistakes', [
+     'Thinking “reduced sodium” means low. Reduced-sodium toyo still has about 576 mg in one tablespoon.' + cite('usda'),
+     'Adding patis or toyo at the table to food that was already seasoned in the pot.',
+     'Counting only the salt you add. Cured, canned and instant foods already carry sodium.',
+     'Using a seasoning cube “just for the broth”. One cube is more than a whole day of sodium.'])
+ + note('stop', 'Avoid “lite” or potassium salt substitutes', f'Unless your doctor says they are safe for you. They swap sodium for potassium chloride, which can push blood potassium too high when the kidneys cannot remove it.{cite("niddk", "greer")}')
  + note('chef', 'Cooking for the whole family?', 'Cook one pot without patis or toyo. Scoop out the kidney plate first, then let others season their own bowls at the table.')
  + '<p class="kk-small">Reading the sodium on a label: see <a href="/kidney-kitchen/learn-caregivers#label">Read the Nutrition Facts panel</a>.</p>'
 )
-main = (nav([('leach', 'Lower potassium'), ('phos', 'Phosphate additives'), ('flavor', 'Flavor without salt')]) +
+b4 = (
+ '<p class="kk-lead">Short answers to what patients and families ask most. When in doubt, the answer that fits you comes from your own lab results and care team.</p>'
+ + faq([
+   ('Do I have to leach every vegetable?', f'<p>No. Leaching matters for high-potassium foods, mainly root crops, when your doctor has set a potassium limit. Many vegetables in the “under 200 mg” row of the table in Lesson 2 can be cooked the usual way. Boiling in plenty of water and draining also lowers potassium in green beans and leafy greens such as chard.{cite("mp2016")}</p>'),
+   ('My potassium is normal. Do I still need to leach?', f'<p>Maybe not. The goal is a normal blood potassium, not the lowest possible intake.{cite("kdoqi")} Fruit and vegetables bring fiber and other benefits, so do not cut them without a reason. Ask your doctor whether you need a potassium limit now, and ask again when your results change.</p>'),
+   ('Is buko juice good for the kidneys?', f'<p>Buko juice is a high-potassium drink: about 600 mg in one cup.{cite("usda")} If you have a potassium limit, or a fluid limit on dialysis, it is not a free drink. Ask your care team before using it, including during hot weather.</p>'),
+   ('Can I still eat banana?', f'<p>Often yes, in a planned portion. One lakatan or latundan (100 g) has about 358 mg of potassium, and one saba about 487 mg.{cite("usda")} Apple, pinya and pakwan have less per serving (see the table in Lesson 2). If you are on a potassium limit, plan the banana into your day instead of adding it on top.</p>'),
+   ('Is reduced-sodium soy sauce safe?', f'<p>It is better than regular toyo but still salty: about 576 mg of sodium per tablespoon, against about 879 mg for regular.{cite("usda")} Use it by the teaspoon, at the end of cooking, and count it.</p>'),
+   ('Are “low sodium” salt substitutes a good swap?', f'<p>Not without your doctor’s OK. Many replace sodium with potassium chloride, which can raise blood potassium in kidney disease.{cite("niddk", "greer")}</p>'),
+   ('Why does Kidney Kitchen use no pork or beef?', '<p>Kidney Kitchen recipes use chicken, fish, eggs and tofu. See <a href="/kidney-kitchen/#protein">What we eat</a> for the reasons and sources.</p>')])
+)
+main = (nav([('limits', 'Your limits'), ('leach', 'Potassium'), ('phos', 'Phosphate additives'), ('flavor', 'Less salt'), ('faq', 'Quick answers')]) +
         '<main class="container kk kkl" data-kkl-track="basics">'
-        + lesson('leach', 1, 'Lower the potassium in potatoes and root crops', b1, 'basics')
-        + lesson('phos', 2, 'Spot phosphate additives on labels', b2, 'basics')
-        + lesson('flavor', 3, 'Flavor without salt', b3, 'basics')
+        + lesson('limits', 1, 'Start here: which limits apply to you', b0, 'basics')
+        + lesson('leach', 2, 'Potassium: know your foods and leach root crops', b1, 'basics')
+        + lesson('phos', 3, 'Spot phosphate additives on labels', b2, 'basics')
+        + lesson('flavor', 4, 'Less salt, more flavor', b3, 'basics')
+        + lesson('faq', 5, 'Quick answers', b4, 'basics')
         + '<p class="kkl-next"><a class="kk-btn" href="/kidney-kitchen/learn-techniques">Next: Track 2, Cook gently, taste more</a></p></main>')
 page('learn-basics', 'Kidney Kitchen Basics: Potassium, Phosphate Additives and Salt | Kidney Kitchen',
-     'How to double-boil potatoes and root crops to lower potassium, spot phosphate additives on Philippine labels, and season food for CKD without salt.',
-     'Kidney Kitchen basics', track_hero(t, 'Three habits that make every recipe safer for your kidneys: lower the potassium in root crops, skip foods with added phosphate, and build flavor without salt.'),
+     'Which kidney diet limits apply to you, potassium in Filipino foods and how to double-boil root crops, how to spot phosphate additives on Philippine labels, and how to cut salt without losing flavor.',
+     'Kidney Kitchen basics', track_hero(t, 'Five short lessons for patients and the people who cook for them: know your limits, lower potassium, skip added phosphate, and cut salt without losing flavor.'),
      main, PAGE_REFS)
 
 # ═══════════════════════ Track 2: techniques ═══════════════════════
@@ -327,7 +454,7 @@ p2 = (f'<p class="kk-lead">Before dialysis, the aim is to ease the kidneys\' wor
         '<li>Protein at a meal is usually <b>less than one palm</b>: Kidney Kitchen\'s pre-dialysis steamed fish plate uses 35 g of raw fish.</li>'
         '<li>Fill the plate with rice, noodles, leached root crops and lower-potassium vegetables so you still get enough energy.</li>'
         '<li>Plant proteins such as tofu count too. Phosphorus in plant foods is less absorbed than phosphorus in meat.' + cite("kz") + '</li></ul></div>'
-      + note('kid', 'Tell your doctor if', f'you are losing weight without trying, or your appetite is poor. A low-protein diet only works when you eat enough energy; KDOQI 2020 advises 25 to 35 kcal per kg a day.{cite("kdoqi")}'))
+      + note('warn', 'Tell your doctor about weight loss', f'Tell your doctor if you are losing weight without trying, or your appetite is poor. A low-protein diet only works when you eat enough energy; KDOQI 2020 advises 25 to 35 kcal per kg a day.{cite("kdoqi")}'))
 p3 = (f'<p class="kk-lead">Dialysis removes protein and amino acids from the body, so the need goes <em>up</em>, not down.</p>'
       + facts([('1.0–1.2 g/kg', f'protein a day: KDOQI 2020 for people on hemodialysis or peritoneal dialysis who are metabolically stable.{cite("kdoqi")}'),
                ('Every meal', 'include a protein food. Kidney Kitchen\'s dialysis steamed fish plate uses 80 g of raw fish, more than twice the pre-dialysis plate.')])
