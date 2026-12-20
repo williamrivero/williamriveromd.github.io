@@ -60,6 +60,7 @@ BY_LABEL = {  # ingredients with no DA/PSA price
  'Lemon': ('Lemon Yellow (CT) approx. 500g', 124.98, 0.5, 'kg', '804704'),
  'Tanglad (lemongrass)': ('Lemongrass (Tanglad) (GO) approx. 200g', 34.99, 0.2, 'kg', '825649'),
  'Tilapia fillet': ('Fishta Tilapia Fillet (Local) 500g/Pack', 518.95, 0.5, 'kg', '833009'),
+ 'Chicken breast (boneless)': ('Selection by Landers Chicken Breast Fillet Skinless approx. 1.3kg', 468.00, 1.3, 'kg', '159522'),
  'Chicken thigh (boneless)': ('Selection by Landers Chicken Thigh Fillet approx. 1.3kg', 466.70, 1.3, 'kg', '159043'),
  'Paprika': ('Dani Sweet Paprika 400g', 299.95, 0.4, 'kg', '133689'),
  'Coconut milk': ('Thai Kitchen Coconut Milk 403mL', 84.95, 0.403, 'L', '132641'),
