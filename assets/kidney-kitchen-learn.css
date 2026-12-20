@@ -1,0 +1,108 @@
+/* Kidney Kitchen "Learn to cook" lessons (tools/kitchen/build_lessons.py). Builds on kidney-kitchen.css variables. */
+.kkl{--kkl-gold:#c9a84c;--kkl-soft:rgba(26,107,114,.07)}
+.kkl .kk-lead{max-width:70ch}
+.kkl-src{font:600 11px Inter,sans-serif;color:var(--kk-mute);margin-left:2px;white-space:nowrap}
+.kkl .section-tag{margin-bottom:6px}
+/* facts row */
+.kkl-facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;margin:14px 0}
+.kkl-facts>div{border:1px solid var(--kk-line);border-radius:14px;background:var(--kk-card);padding:12px 14px}
+.kkl-facts b{display:block;font:800 21px/1.2 Inter,system-ui,sans-serif;color:var(--kk-teal);margin-bottom:4px}
+.kkl-facts span{font-size:14px;line-height:1.5;color:var(--kk-ink)}
+/* step cards */
+.kkl-card{border:1px solid var(--kk-line);border-radius:16px;background:var(--kk-card);padding:16px 18px;margin:16px 0}
+.kkl-card h3{margin:0 0 10px;font:700 17px/1.3 Inter,system-ui,sans-serif}
+.kkl-card ul{margin:0;padding-left:20px}.kkl-card li{margin:4px 0;line-height:1.55}
+.kkl-steps{list-style:none;counter-reset:kkl;margin:0;padding:0;display:grid;gap:10px}
+.kkl-steps li{counter-increment:kkl;display:grid;grid-template-columns:34px 1fr;gap:2px 12px;align-items:start;margin:0}
+.kkl-steps li::before{content:counter(kkl);grid-row:span 2;width:30px;height:30px;border-radius:9px;background:var(--kk-teal);color:#fff;font:800 15px/30px Inter,sans-serif;text-align:center}
+.kkl-steps b{font:700 15px/1.4 Inter,sans-serif}
+.kkl-steps span{font-size:15px;line-height:1.55;color:var(--kk-ink)}
+.kkl .kk-note{margin:12px 0}
+.kkl-try{margin:12px 0;font-size:15px}
+.kkl a:not([class]){color:var(--kk-teal);text-underline-offset:2px}
+html[data-theme="dark"] .kkl a:not([class]){color:#8fd3d8}
+.kkl-two{columns:2;column-gap:28px}@media(max-width:640px){.kkl-two{columns:1}}
+.kkl-two li{break-inside:avoid}
+/* flavor grid, swaps, who */
+.kkl-flavor,.kkl-swap,.kkl-who,.kkl-temps{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px;margin:14px 0}
+.kkl-flavor>div,.kkl-swap>div,.kkl-who>div,.kkl-temps>div{border:1px solid var(--kk-line);border-radius:14px;padding:12px 14px;background:var(--kk-card)}
+.kkl-temps>div{background:var(--kkl-soft)}
+.kkl-flavor b,.kkl-swap b,.kkl-who b,.kkl-temps b{display:block;font:700 15px/1.35 Inter,sans-serif;margin-bottom:4px}
+.kkl-flavor span,.kkl-swap span,.kkl-who span,.kkl-temps span{font-size:14px;line-height:1.5}
+.kkl-temps b{font-size:18px;color:var(--kk-teal)}
+/* technique cards */
+.kkl-tech-h{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 12px}
+.kkl-tech-h h2{margin:0}
+.kkl-local{font:600 13px Inter,sans-serif;color:var(--kk-mute);font-style:italic}
+.kkl-best{margin:6px 0 0}
+/* done tick */
+.kkl-done{display:inline-flex;align-items:center;gap:10px;min-height:44px;margin-top:6px;font:600 14px Inter,sans-serif;color:var(--kk-mute);cursor:pointer}
+.kkl-done input{width:22px;height:22px;accent-color:var(--kk-teal)}
+.kkl-lesson.is-done>.section-tag::after,.kkl-lesson.is-done .kkl-tech>.section-tag::after{content:" · done";color:var(--kk-ok)}
+.kkl-next{display:flex;flex-wrap:wrap;gap:10px;margin:30px 0 10px}
+/* hands */
+.kkl-hands{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin:14px 0}
+.kkl-hands figure{margin:0;border:1px solid var(--kk-line);border-radius:16px;background:var(--kk-card);padding:14px;text-align:center}
+.kkl-hands figure>div{height:120px;display:flex;justify-content:center}
+.kkl-hand{height:120px;width:auto}
+.kkl-hand .h{fill:#f3dcc6;stroke:#8a5a3b;stroke-width:3;stroke-linejoin:round;stroke-linecap:round}
+.kkl-hand .l{fill:none;stroke:#8a5a3b;stroke-width:2.5;stroke-linecap:round;opacity:.6}
+.kkl-hand .f{fill:rgba(26,107,114,.22);stroke:var(--kk-teal);stroke-width:2.5;stroke-dasharray:5 4}
+.kkl-hands figcaption{font-style:normal;text-align:left;font-size:14px;line-height:1.5;margin-top:10px}
+.kkl-hands figcaption b{display:block;font:700 16px Inter,sans-serif;margin-bottom:2px}
+/* split ND / HD */
+.kkl-split{display:grid;grid-template-columns:1fr 1fr;gap:0 28px}
+.kkl-split>.kkl-lesson:first-child{border-top:5px solid #2e7d4f;padding-top:6px}
+.kkl-split>.kkl-lesson:last-child{border-top:5px solid #1f3864;padding-top:6px}
+@media(max-width:900px){.kkl-split{grid-template-columns:1fr}}
+.kkl-split .kkl-facts{grid-template-columns:1fr}
+/* calculator */
+.kkl-calc{background:var(--kkl-soft)}
+.kkl-out{display:block;margin-top:12px;font:600 15px/1.55 Inter,sans-serif}
+.kkl-out b{font-size:20px;color:var(--kk-teal)}
+/* table */
+.kkl-table{overflow-x:auto}
+.kkl-table table{border-collapse:collapse;width:100%;max-width:620px;font-size:15px}
+.kkl-table th,.kkl-table td{border-bottom:1px solid var(--kk-line);padding:9px 10px;text-align:left}
+.kkl-table thead th{font:700 13px Inter,sans-serif;color:var(--kk-mute);text-transform:uppercase;letter-spacing:.04em}
+.kkl-table td:last-child{font-weight:700;color:var(--kk-teal)}
+/* plates */
+.kkl-plates{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:14px 0}
+.kkl-plates>div{border:1px solid var(--kk-line);border-radius:18px;padding:16px 12px 12px;text-align:center;background:var(--kk-card)}
+.kkl-plates b{display:block;font:700 14px Inter,sans-serif}.kkl-plates span{display:block;font:800 20px Inter,sans-serif;color:var(--kk-teal);margin:4px 0}
+.kkl-plates small{color:var(--kk-mute)}
+@media(max-width:560px){.kkl-plates{grid-template-columns:1fr}}
+/* IDDSI */
+.kkl-iddsi{display:grid;gap:8px;margin:14px 0}
+.kkl-iddsi>div{display:grid;grid-template-columns:90px 170px 1fr;gap:4px 12px;align-items:center;border:1px solid var(--kk-line);border-left-width:8px;border-radius:12px;padding:10px 14px;background:var(--kk-card);font-size:14px;line-height:1.5}
+.kkl-iddsi b{font:800 15px Inter,sans-serif}.kkl-iddsi .nm{font-weight:700}
+.kkl-iddsi .lv7{border-left-color:#4b5563}.kkl-iddsi .lv6{border-left-color:#1d4ed8}.kkl-iddsi .lv5{border-left-color:#c2410c}.kkl-iddsi .lv4{border-left-color:#15803d}
+@media(max-width:700px){.kkl-iddsi>div{grid-template-columns:1fr}}
+/* landing */
+.kkl-tracks{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px}
+.kkl-track{display:flex;flex-direction:column;border:1px solid var(--kk-line);border-radius:18px;overflow:hidden;background:var(--kk-card);color:var(--kk-ink)!important;text-decoration:none!important;transition:transform .15s,box-shadow .15s}
+.kkl-track:hover{transform:translateY(-2px);box-shadow:0 8px 22px rgba(15,30,50,.12)}
+.kkl-track img{width:100%;height:150px;object-fit:cover;display:block}
+.kkl-track>div{padding:14px 16px 16px}
+.kkl-track h3{margin:4px 0 6px;font:800 19px/1.25 Inter,sans-serif}
+.kkl-track p{margin:0 0 8px;font-size:14px;line-height:1.5;color:var(--kk-mute)}
+.kkl-track ol{margin:0;padding-left:20px;font-size:14px;line-height:1.6}
+.kkl-prog{display:block;margin-top:10px;font:700 13px Inter,sans-serif;color:var(--kk-ok)}
+.kkl-prog:empty{display:none}
+.kkl-mini{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:10px}
+.kkl-mini a{display:block;border:1px solid var(--kk-line,#d9e1e8);border-radius:14px;padding:12px 14px;background:var(--kk-card,#fff);text-decoration:none!important;color:var(--kk-ink,#1b2733)!important;font:700 15px/1.35 Inter,sans-serif;min-height:44px}
+.kkl-mini a b{display:block;font:700 12px Inter,sans-serif;color:var(--kk-teal,#1a6b72);text-transform:uppercase;letter-spacing:.06em;margin-bottom:2px}
+.kkl-mini a:hover{border-color:var(--kk-teal,#1a6b72)}
+/* dark + dim */
+html[data-theme="dark"] .kkl-facts b,html[data-theme="dark"] .kkl-temps b,html[data-theme="dark"] .kkl-table td:last-child,html[data-theme="dark"] .kkl-plates span,html[data-theme="dark"] .kkl-out b,html[data-theme="dark"] .kkl-mini a b{color:#8fd3d8}
+html[data-theme="dark"] .kkl-steps li::before{background:#0e4a50}
+html[data-theme="dark"] .kkl-hand .h{fill:#5a4536;stroke:#e8c9ad}
+html[data-theme="dark"] .kkl-hand .l{stroke:#e8c9ad}
+html[data-theme="dark"] .kkl-hand .f{fill:rgba(143,211,216,.2);stroke:#8fd3d8}
+html[data-theme="dark"] .kkl-prog,html[data-theme="dark"] .kkl-lesson.is-done>.section-tag::after,html[data-theme="dark"] .kkl-lesson.is-done .kkl-tech>.section-tag::after{color:#7fd6a0}
+html[data-theme="dark"] .kkl-calc,html[data-theme="dark"] .kkl-temps>div{background:rgba(143,211,216,.07)}
+html[data-theme="dark"] .kkl-split>.kkl-lesson:last-child{border-top-color:#8fa8d8}
+html[data-theme="dark"] .kkl-iddsi .lv7{border-left-color:#9ca3af}html[data-theme="dark"] .kkl-iddsi .lv6{border-left-color:#7aa2f7}html[data-theme="dark"] .kkl-iddsi .lv5{border-left-color:#f59e5b}html[data-theme="dark"] .kkl-iddsi .lv4{border-left-color:#4ade80}
+/* print: step cards fit on paper */
+@media print{.kkl-done,.kkl-calc,.nav-strip{display:none!important}.kkl-card,.kkl-facts>div,.kkl-iddsi>div{break-inside:avoid}.kkl-steps li::before{-webkit-print-color-adjust:exact;print-color-adjust:exact}}
+@media (prefers-reduced-motion:reduce){.kkl-track{transition:none}}
