@@ -5,6 +5,8 @@
   var N = window.RCMNutri, FOODS = (window.RCM_CKD_FOODS || []).concat(window.RCM_FILIPINO_FOODS || []), D = window.RCMKitchenData || { recipes: {}, prices: {} };
   if (!N) return;
   var FOOD = {}; FOODS.forEach(function (f) { FOOD[f.id] = f; });
+  // Renal shakes live in the Kitchen data (not the shared food tables): per 100 mL, from the makers' published tables.
+  (D.onsSwaps || []).forEach(function (S) { FOOD[S.food] = { id: S.food, name: S.name, per100: S.per100, src: S.src, group: 'drink' }; });
   var NUTS = ['kcal', 'protein', 'fat', 'carb', 'sodium', 'potassium', 'phosphorus'];
   // Extra label rows (Dec 20 2026): USDA SR Legacy saturated fat, fiber, sugars, cholesterol (MEXT 2020 for sea grapes).
   // An ingredient with no reported value makes a range: low end counts it as 0, high end counts all of its
@@ -171,6 +173,33 @@
     var g = S.basis === 'dry' ? Math.round(r.side.g * (r.side.raw_per_cooked || 0.3562)) : r.side.g;
     return { food: S.food, g: g, label: S.name.charAt(0) + S.name.slice(1) + (S.basis === 'dry' ? ' (' + g + ' g dry)' : ' (' + g + ' g cooked)'), key: S.key, name: S.name.toLowerCase(), S: S,
       step: S.basis === 'dry' ? S.name.toLowerCase().replace(/ \(.*\)$/, '') + ' cooked from ' + g + ' g dry' : '1 cup cooked ' + S.name.toLowerCase().replace(/ \(.*\)$/, '') };
+  }
+  // Renal shake swap (Dec 20 2026). Off by default; the type follows the plate (dialysis plate: dialysis type;
+  // pre-dialysis plate: not-on-dialysis type; family plate: none). The shake replaces the milk volume for volume, and
+  // r.ons.water mL of cooking water is held back, so the dish keeps the same liquid and the same fluid count.
+  var ONS_KEY = 'rcm-kitchen-ons', ONSR = {};
+  function onsOf(key) { return (D.onsSwaps || []).filter(function (S) { return S.key === key; })[0] || null; }
+  function onsRecipe(r, key) {
+    var S = onsOf(key), o = r.ons; if (!S || !o) return r;
+    var id = r.slug + '|' + key; if (ONSR[id]) return ONSR[id];
+    var left = {}; (o.repl || []).forEach(function (x) { left[x[0]] = (left[x[0]] || 0) + x[1]; });
+    var water = o.water || 0, ings = [];
+    r.ingredients.forEach(function (i) {
+      if (!i.plate && left[i.food] > 0) { var take = Math.min(left[i.food], i.g); left[i.food] -= take; if (i.g - take > 1) ings.push(Object.assign({}, i, { g: i.g - take })); return; }
+      if (water > 0 && i.food === 'water' && !i.plate && i.g > water) { ings.push(Object.assign({}, i, { g: i.g - water, label: i.label + ' (' + water + ' mL less, for the shake)' })); water = 0; return; }
+      ings.push(i);
+    });
+    ings.push({ food: S.food, g: o.ml, ml: true, ons: S.key, label: S.label + (o.ml >= 237 ? ', 1 pack (237 mL)' : ', ' + o.ml + ' mL'), buy_label: S.buy, section: 'Bigas at pantry', per_piece: 237,
+      price_note: 'the renal shake is priced from ' + (D.onsPriceSrc || 'a pharmacy listing'), household: '' });
+    return (ONSR[id] = Object.assign({}, r, { ingredients: ings, onsKey: S.key }));
+  }
+  function onsPlateKey(r, plate) { var b = baseOf(r, plate); return b === 'hd' ? 'hd' : b === 'nd' ? 'nd' : null; }
+  function onsBlock(x) {
+    // Why the shake cannot be offered to this reader (allergy, diet), or null.
+    var B = banned(x), hit = ['dairy', 'soy'].filter(function (t) { return B[t]; });
+    if (hit.length) return 'Not for you: both renal shakes contain ' + hit.map(function (t) { return TAGNAME[t]; }).join(' and ') + '.';
+    if (x.diet === 'halal') return 'Off for a halal diet: we could not confirm a halal mark on these packs.';
+    return null;
   }
   function curSwap() { try { return localStorage.getItem(SWAP_KEY) || 'white'; } catch (e) { return 'white'; } }
   function compute(r, plate, rice) {
@@ -530,7 +559,7 @@
 
   // ── Recipe page ──
   function initRecipe(root) {
-    var r = D.recipes[root.getAttribute('data-kk-recipe')]; if (!r) return;
+    var R0 = D.recipes[root.getAttribute('data-kk-recipe')], r = R0; if (!r) return;
     var qp = /[?&]plate=(nd|hd|family|mine)/.exec(location.search);
     var p = profile(), state = selectedServing(r, p, qp && qp[1]); state.swap = 'white';
     function rememberServing() {
@@ -564,7 +593,25 @@
     }
     window.addEventListener('storage', refreshPlate); onProfile.push(refreshPlate);
     window.addEventListener('pageshow', refreshPlate);
+    var onsBox = $('#kk-ons', root);
+    state.ons = false; try { state.ons = !!(R0.ons && localStorage.getItem(ONS_KEY) === '1'); } catch (e) {}
+    if (onsBox) onsBox.addEventListener('change', function () { state.ons = onsBox.checked; try { localStorage.setItem(ONS_KEY, state.ons ? '1' : '0'); } catch (e) {} render(); });
+    function onsUI() {
+      // Decide which recipe version to show and fill in the switch. Returns nothing; sets r.
+      if (!R0.ons || !onsBox) { r = R0; return; }
+      var why = onsBlock(prefs()), key = onsPlateKey(R0, state.plate), S = key && onsOf(key);
+      var on = state.ons && !why && !!S;
+      onsBox.disabled = !!why || !S; onsBox.checked = on;
+      $('#kk-onstype', root).textContent = S ? '(' + S.short + ', for your ' + (key === 'hd' ? 'dialysis' : 'pre-dialysis') + ' plate)' : '';
+      var note = $('#kk-onsnote', root);
+      if (why) note.innerHTML = esc(why);
+      else if (!S) note.innerHTML = 'Pick the <b>Pre-dialysis</b> or <b>Dialysis</b> plate to see the matching type. Not sure which fits you, or had a kidney transplant? Ask your care team first.';
+      else if (on) note.innerHTML = esc(R0.ons.how) + ' Each plate has ' + esc(R0.ons.share) + ', and it counts toward your shakes for the day. <a href="#renal-shake">Safety notes and sources</a>';
+      else note.innerHTML = 'Only if your doctor or dietitian has prescribed a renal shake. This plate would use the ' + esc(S.short) + '. <a href="#renal-shake">Read the safety notes</a>';
+      r = on ? onsRecipe(R0, key) : R0;
+    }
     function render() {
+      onsUI();
       $$('.kk-seg [data-plate]', root).forEach(function (b) { b.setAttribute('aria-pressed', String(b.getAttribute('data-plate') === state.plate)); });
       $$('.kk-seg [data-rice]', root).forEach(function (b) { b.setAttribute('aria-pressed', String((b.getAttribute('data-rice') === '1') === state.rice)); });
       $('#kk-serv', root).value = state.servings; $('#kk-serv', root).textContent = state.servings;
@@ -581,7 +628,7 @@
       $('#kk-ing', root).innerHTML = r.ingredients.map(function (i) {
         var g = i.plate ? i.plate.family * state.servings : i.g * k, q;
         if (i.plate) q = r0(g / (1 - (i.refuse || 0)) / 10) * 10 + ' g' + (i.refuse ? ' as bought' : '');
-        else if (i.liquid) q = r0(g) + ' mL';
+        else if (i.liquid || i.ml) q = r0(g) + ' mL';
         else q = (g < 20 ? Math.round(g * 10) / 10 : r0(g)) + ' g';
         var sub = i.plate ? 'Edible weight ' + r0(g) + ' g: ' + i.plate.hd + ' g on a dialysis or family plate, ' + i.plate.nd + ' g on a pre-dialysis plate' + (state.plate === 'mine' && MINE[r.slug] ? ', ' + plateGrams(r, i, 'mine') + ' g on your plate' : '') + (i.refuse ? '. Bone is about ' + r0(i.refuse * 100) + '% of the weight (' + esc(i.refuse_src) + ')' : '') : (same && i.household ? i.household : '');
         var hv = i.buy_label && i.buy_label !== 'None' ? i.buy_label : '', on = hv && !!pantry()[hv];
@@ -617,7 +664,7 @@
       else if (b.hasAttribute('data-rice')) { state.rice = b.getAttribute('data-rice') === '1'; rememberServing(); }
       else if (b.id === 'kk-minus') { state.servings = Math.max(1, state.servings - 1); render(); }
       else if (b.id === 'kk-plus') { state.servings = Math.min(16, state.servings + 1); render(); }
-      else if (b.id === 'kk-add') { addToList(r.slug, state.servings, state.plate === 'hd' || (state.plate === 'mine' && MINE[r.slug] && MINE[r.slug].base === 'hd') ? 1 : 0); b.textContent = 'Added ✓ · open list'; b.onclick = function () { location.href = '/kidney-kitchen/grocery-list'; }; }
+      else if (b.id === 'kk-add') { addToList(r.slug, state.servings, state.plate === 'hd' || (state.plate === 'mine' && MINE[r.slug] && MINE[r.slug].base === 'hd') ? 1 : 0, r.onsKey); b.textContent = 'Added ✓ · open list'; b.onclick = function () { location.href = '/kidney-kitchen/grocery-list'; }; }
       else if (b.id === 'kk-print') { window.print(); }
     });
     render(); onRegion.push(render);
@@ -966,9 +1013,9 @@
   // ── Grocery list ──
   function getList() { try { var x = JSON.parse(localStorage.getItem(LIST_KEY) || 'null'); return Array.isArray(x) ? x : null; } catch (e) { return null; } }
   function setList(x) { try { localStorage.setItem(LIST_KEY, JSON.stringify(x)); } catch (e) {} }
-  function addToList(slug, servings, hd) {
+  function addToList(slug, servings, hd, ons) {
     var L = getList() || [], f = L.filter(function (x) { return x.slug === slug; })[0];
-    if (f) { f.servings = servings; f.hd = hd; } else L.push({ slug: slug, servings: servings, hd: hd });
+    if (f) { f.servings = servings; f.hd = hd; if (ons) f.ons = ons; else delete f.ons; } else { f = { slug: slug, servings: servings, hd: hd }; if (ons) f.ons = ons; L.push(f); }
     setList(L);
   }
   var SAMPLE = [{ slug: 'tinolang-manok-sayote', servings: 4, hd: 1 }, { slug: 'thai-basil-chicken-green-beans', servings: 4, hd: 1 }];
@@ -997,6 +1044,7 @@
       }).join('');
       L.forEach(function (e) {
         var r = D.recipes[e.slug]; if (!r) return;
+        if (e.ons && r.ons) r = onsRecipe(r, e.ons);
         potList(r, e.servings, e.hd).forEach(function (x) {
           var key = x.i.buy_label; if (!key) return;
           if (!agg[key]) { agg[key] = { i: x.i, g: 0, bought: 0, from: [] }; order.push(key); }

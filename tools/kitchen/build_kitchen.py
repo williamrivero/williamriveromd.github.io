@@ -132,13 +132,47 @@ RICE_SWAPS = [
     dict(key='konjac', buy='Konjac rice', cook='Rinse well under running water, then heat in a dry pan 3 minutes.', food='konjac_rice', basis='same', name='Konjac rice', src='MEXT',
          note='Almost no calories, protein, potassium or phosphorus: mostly water and fiber. It helps blood sugar and weight, but on dialysis or with a poor appetite it can leave the meal short of energy. Brands differ, so check the pack for sodium.'),
 ]
-data = {'riceSwaps': RICE_SWAPS, 'tags': TAGS, 'recipes': recipes, 'prices': da['prices'], 'priceSource': da['source'], 'priceUrl': da['url'],
+# Renal shake (oral nutrition supplement) swaps (Dec 20 2026, William: "renal ONS substitutions in some recipes", plan
+# https://claude.ai/artifact/LNv3EPpCn2w4PsYHjPn3kc). No brand names on the page. Both products are registered with
+# FDA Philippines as foods for special medical purposes and sold in the Philippines as 237 mL vanilla drinks (Abbott PH
+# product pages give 19.1 g and 10.6 g protein per 237 mL). Nutrient values per 100 mL are Abbott's published tables for
+# the same 237 mL formulas (US pages, checked Dec 20 2026), whose protein matches the PH pages. Prices: Southstar Drug
+# online listing, Dec 20 2026 (its terms were cleared for Drug Reference prices). Off by default; the type follows the plate.
+def _per100(pack):
+    return {k: round(v * 100 / 237, 3) for k, v in pack.items()}
+ONS_SWAPS = [
+    dict(key='hd', food='renal_shake_hd', plate='hd', name='Renal shake, dialysis type', short='dialysis-type renal shake',
+         label='renal shake, dialysis type (higher protein)', buy='Renal shake, dialysis type (237 mL pack)', price=265.0,
+         per100=_per100(dict(kcal=420, protein=19, fat=23, carb=38, sodium=250, potassium=225, phosphorus=170, satfat=2, fiber=6, sugar=8.4, chol=7)),
+         pack=dict(kcal=420, protein=19, sodium=250, potassium=225, phosphorus=170, water=172),
+         src='Maker\'s published nutrient table for its 237 mL dialysis-type renal drink (protein 19 g; the Philippine product page gives 19.1 g)',
+         url='https://www.nepro.com/products/vanilla-bottle', ph='https://www.ph.abbott/products/nutrition/list-of-products/neprohp.html'),
+    dict(key='nd', food='renal_shake_nd', plate='nd', name='Renal shake, not-on-dialysis type', short='not-on-dialysis renal shake',
+         label='renal shake, not-on-dialysis type (lower protein)', buy='Renal shake, not-on-dialysis type (237 mL pack)', price=239.0,
+         per100=_per100(dict(kcal=420, protein=10.6, fat=23, carb=46, sodium=190, potassium=250, phosphorus=170, satfat=2, fiber=6, sugar=14.8, chol=5.8)),
+         pack=dict(kcal=420, protein=10.6, sodium=190, potassium=250, phosphorus=170, water=172),
+         src='Maker\'s published nutrient table for its 237 mL lower-protein renal drink (protein 10.6 g, the same as the Philippine product page)',
+         url='https://www.abbottnutrition.com/our-products/suplena-with-carbsteady', ph='https://www.ph.abbott/products/nutrition/list-of-products/neprolp.html'),
+]
+ONS_PRICE_SRC = 'Southstar Drug online listing, checked Dec 20 2026'
+for _S in ONS_SWAPS: TAGS[_S['food']] = ['dairy', 'soy']  # milk protein, caseinate, soy lecithin on both labels
+# Which recipes take a shake, and how. repl = (food, mL of it the shake replaces); water = mL of cooking water to hold back
+# so the dish keeps the same total liquid (and the same fluid count). Cold or gently warmed dishes only (Tier A).
+ONS_RECIPES = {
+    'overnight-oats-apple-cinnamon': dict(repl=[('milk', 240)], how='Use 1 pack (237 mL) of renal shake instead of the fresh milk. Stir it in cold; no cooking needed.', share='a quarter of a pack in each jar'),
+    'knickerbocker-light': dict(repl=[('milk', 240)], how='Use 1 pack (237 mL) of renal shake, well chilled, instead of the fresh milk. Skip the sugar if the shake is sweet enough for you.', share='a quarter of a pack in each glass'),
+    'champorado-light': dict(repl=[('evap', 60)], water=177, how='Cook the porridge with 177 mL (about 3/4 cup) less water. Take the pot off the heat, let it stop bubbling, then stir in 1 pack (237 mL) of renal shake instead of the evaporated milk. Do not boil it.', share='a quarter of a pack in each bowl'),
+}
+for _slug, _c in ONS_RECIPES.items():
+    if _slug in recipes: recipes[_slug]['ons'] = dict(_c, ml=_c.get('ml', 237))
+data = {'riceSwaps': RICE_SWAPS, 'onsSwaps': ONS_SWAPS, 'onsPriceSrc': ONS_PRICE_SRC, 'tags': TAGS, 'recipes': recipes, 'prices': da['prices'], 'priceSource': da['source'], 'priceUrl': da['url'],
         'priceWeek': da.get('date', da['source']), 'v': V,
         'psa': {'source': psa['source'], 'url': psa['url'], 'month': psa['month'], 'regions': psa['regions'], 'national': psa.get('national', {})},
         'landers': json.load(open('tools/kitchen/landers_prices_2026-12-20.json'))}
 shelf = data['landers']['by_label']
 shelf['Chicken breast'] = shelf['Chicken breast (boneless)']
 shelf.update(json.load(open('tools/kitchen/supplemental_prices_2026-12-20.json')))
+for _S in ONS_SWAPS: shelf[_S['buy']] = {'name': '237 mL pack, ' + ONS_PRICE_SRC, 'price': _S['price'], 'qty': 1, 'unit': 'pc', 'per': _S['price'], 'url': 'https://southstardrug.com.ph/'}
 open('assets/kidney-kitchen-data.js', 'w').write('/* GENERATED by tools/kitchen/build_kitchen.py from tools/kitchen/recipes/*.json and the DA NCR price sheet. Do not edit. */\nwindow.RCMKitchenData=' + json.dumps(data, ensure_ascii=False, separators=(',', ':')) + ';\n')
 
 tpl = open(TEMPLATE).read()
@@ -342,6 +376,35 @@ def diet_static(r):
     return out
 
 TEXNAME = {'soft': 'Soft and bite-sized (IDDSI 6)', 'minced': 'Minced and moist (IDDSI 5)', 'pureed': 'Pureed (IDDSI 4)'}
+def ons_html(r):
+    """Renal shake switch (filled in by kidney-kitchen.js: which type, disabled reasons, notes)."""
+    if not r.get('ons'): return ''
+    return ('<div class="kk-onsrow" id="kk-onsrow"><label class="kk-onsl"><input type="checkbox" id="kk-ons"> '
+            '<span><b>Make it with a renal shake</b> <span class="kk-small" id="kk-onstype"></span></span></label>'
+            '<p class="kk-small kk-cnote" id="kk-onsnote">Only if your doctor or dietitian has prescribed a renal shake (an oral nutrition supplement). '
+            'Pick the <b>Pre-dialysis</b> or <b>Dialysis</b> plate to see the matching type.</p></div>')
+
+def ons_section(r):
+    """Static safety notes and sources for recipes that take a renal shake."""
+    if not r.get('ons'): return ''
+    o = r['ons']
+    rows = ''.join(f'<div class="kk-onsc"><b>{E(S["name"])}, 237 mL pack</b><span>{S["pack"]["kcal"]} kcal · {S["pack"]["protein"]} g protein</span><span>Sodium {S["pack"]["sodium"]} mg · potassium {S["pack"]["potassium"]} mg · phosphorus {S["pack"]["phosphorus"]} mg</span><span>About ₱{S["price"]:.0f} a pack</span></div>' for S in ONS_SWAPS)
+    src = '; '.join(f'<a href="{S["url"]}" target="_blank" rel="noopener">{E(S["src"])}</a> (<a href="{S["ph"]}" target="_blank" rel="noopener">Philippine product page</a>)' for S in ONS_SWAPS)
+    return ('<section class="kk-sec" id="renal-shake"><h2>With a renal shake</h2>'
+            f'<p><b>How:</b> {E(o["how"])} Each plate then has {E(o["share"])}.</p>'
+            '<ol class="kk-onssafe">'
+            '<li>Use a renal shake only if your doctor or dietitian told you to. This recipe helps you finish it; it does not decide whether you need one.</li>'
+            '<li>There are two kinds. The higher-protein kind is for people on dialysis. The lower-protein kind is for kidney disease before dialysis. The wrong one can give you too much or too little protein, so the switch follows your plate.</li>'
+            '<li>The shake in this dish counts toward your shakes for the day. It is not an extra one.</li>'
+            '<li>It counts as fluid. The dish keeps the same amount of liquid as the plain recipe, so its fluid line does not change.</li>'
+            '<li>If you take a phosphate binder with meals, take it with this dish too, unless your doctor says otherwise.</li>'
+            '<li>If you have diabetes: the shake still has carbohydrate. Check your sugar as you usually do.</li>'
+            '<li>Both shakes contain milk protein and soy. They are not for a milk or soy allergy, or a vegan diet. We could not confirm a halal mark, so the switch is off for a halal diet.</li>'
+            '<li>Once opened, keep it covered in the fridge and use it within the time printed on the pack. Warm it gently; do not boil it.</li></ol>'
+            f'<div class="kk-onsgrid">{rows}</div>'
+            f'<p class="kk-small">Both are registered with FDA Philippines as foods for special medical purposes. Values: {src}. If the label on your pack shows different numbers, your pack wins. Prices: {E(ONS_PRICE_SRC)}. '
+            'Oral supplements are advised for adults with CKD at risk of or with protein-energy wasting when diet advice alone does not meet their needs (<a href="https://doi.org/10.1053/j.ajkd.2020.05.006" target="_blank" rel="noopener">KDOQI 2020</a>).</p></section>')
+
 def texture_static(r):
     t = r.get('texture') or {}
     rows = ''.join(f'<div data-tex="{k}"><b>{TEXNAME[k]}</b>{E(t[k]) if t.get(k) else "Not suited to this level. Choose another recipe."}</div>' for k in TEXNAME)
@@ -397,7 +460,7 @@ for r in recipes.values():
     hero = (f'<section class="hero"><div class="container"><div class="hero-grid"><div class="hero-copy">{crumbs()}'
             f'<div class="hero-tag">Kidney Kitchen · {E(r["kicker"])}</div><h1>{E(r["title"])}</h1>'
             f'<p class="hero-sub">{E(r["summary"])}</p>'
-            f'<div class="kk-chips"><span class="kk-chip kk-nochip" title="Recipe number">Recipe {NO(r)}</span><span class="kk-chip">{E(r["cuisine"])}</span><span class="kk-chip">{E(r["style"])}</span><span class="kk-chip">{E(r["tier"])} budget</span><span class="kk-chip" title="How it is cooked">{E(" · ".join(MLAB[m] for m in r["method"]))}</span><span class="kk-chip">Pre-dialysis and dialysis</span></div>'
+            f'<div class="kk-chips"><span class="kk-chip kk-nochip" title="Recipe number">Recipe {NO(r)}</span><span class="kk-chip">{E(r["cuisine"])}</span><span class="kk-chip">{E(r["style"])}</span><span class="kk-chip">{E(r["tier"])} budget</span><span class="kk-chip" title="How it is cooked">{E(" · ".join(MLAB[m] for m in r["method"]))}</span><span class="kk-chip">Pre-dialysis and dialysis</span>' + ('<a class="kk-chip" href="#kk-onsrow">Renal shake option</a>' if r.get("ons") else '') + f'</div>'
             f'<div class="kk-facts"><span><b>Makes</b> {r["servings"]} plates</span><span><b>Prep</b> {r["time"]["prep"]} min</span><span><b>Cook</b> {r["time"]["cook"]} min</span><span><b>You need</b> {E(r["equipment"])}</span></div>'
             f'</div>{hero_fig(img, r["image_alt"], 1536, 1024)}</div></div></section>')
     why = ''.join(f'<li>{E(w)}</li>' for w in r['why'])
@@ -413,6 +476,7 @@ for r in recipes.values():
             '<div class="kk-ctl kk-c-rice"><span class="kk-cl" id="kk-l-rice">Rice</span><div class="kk-ricerow"><div class="kk-seg" role="group" aria-labelledby="kk-l-rice"><button type="button" data-rice="1">With 1 cup</button><button type="button" data-rice="0">Dish only</button></div>'
             '<label class="kk-swapw" for="kk-swap"><span class="kk-swapl" aria-hidden="true">Swap</span><select id="kk-swap" class="kk-sel" aria-label="Swap your rice">' + ''.join(f'<option value="{x["key"]}">{html.escape(x["name"])}</option>' for x in RICE_SWAPS) + '</select></label></div><p class="kk-small kk-cnote" id="kk-swapnote" hidden></p></div>'
             '<div class="kk-ctl kk-c-serv"><label class="kk-cl" for="kk-serv">Cook for</label><div class="kk-servrow"><span class="kk-step"><button type="button" id="kk-minus" aria-label="Fewer plates">−</button><output id="kk-serv" aria-live="polite"></output><button type="button" id="kk-plus" aria-label="More plates">+</button></span><span class="kk-small">plates</span></div></div></div>'
+            + ons_html(r)
             + '<div class="kk-cfoot"><span class="kk-cl">My recipe box</span><span class="kk-boxrow"><button type="button" class="kk-btn sm" id="kk-cook">▶ Cook mode</button><button type="button" class="kk-btn alt sm" id="kk-fav" aria-pressed="false">♡ Save</button></span><span class="kk-stars" id="kk-stars" role="group" aria-label="Your rating">' + ''.join(f'<button type="button" data-star="{n}" aria-label="{n} star{"s" if n > 1 else ""}" aria-pressed="false">☆</button>' for n in range(1, 6)) + '</span></div></div>' +
             '<div class="kk-two"><div>'
             f'<section class="kk-sec" style="margin-top:0"><h2>Why it works for kidneys</h2><ul>{why}</ul></section>'
@@ -425,6 +489,7 @@ for r in recipes.values():
             '<section class="kk-sec" id="texture"><h2>Softer textures</h2>' + texture_static(r) + '</section>'
             '<section class="kk-sec" id="diet"><h2>Allergies and special diets</h2><div id="kk-diet">' + diet_static(r) + '</div></section>'
             f'<section class="kk-sec"><h2>Kidney swaps</h2><div class="kk-swaps">{swaps}</div></section>'
+            + ons_section(r) +
             f'<section class="kk-sec"><h2>Leftovers</h2><p>{E(r["leftovers"])}</p></section>'
             f'<section class="kk-sec kk-noprint"><h2>Learn more</h2><ul>{links}</ul></section>' + rel_html(rel_guides(r), 4) +
             '</div><aside class="kk-labels"><div id="kk-label"><noscript><p>Turn on JavaScript to see the Nutrition Facts label for your plate.</p></noscript></div>'

@@ -490,3 +490,14 @@ html[data-theme="dark"] .kk-sday li a{color:#8fd3d8}
 /* Profile drawer on every Kitchen page (Dec 20 2026) */
 html.kk-cooking .kk-dtab{display:none}
 .kk-dfoot{display:flex;flex-wrap:wrap;gap:8px}
+/* Renal shake switch + notes (Dec 20 2026) */
+.kk-onsrow{padding:12px 18px;border-top:1px solid var(--kk-line)}
+.kk-onsl{display:flex;align-items:flex-start;gap:10px;cursor:pointer;min-height:44px}
+.kk-onsl input{width:22px;height:22px;margin:2px 0 0;flex:none;accent-color:var(--kk-teal)}
+.kk-onsl input:disabled+span{opacity:.6}
+.kk-onsrow .kk-cnote{max-width:68ch;margin-top:6px}
+.kk-onsgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px;margin:14px 0}
+.kk-onsc{border:1px solid var(--kk-line);border-radius:12px;padding:12px 14px;background:var(--kk-card);display:flex;flex-direction:column;gap:4px;font-size:15px;line-height:1.45}
+.kk-onssafe{padding-left:1.3em}
+.kk-onssafe li{margin:6px 0}
+#kk-onsnote a,#renal-shake a{color:var(--kk-teal);text-underline-offset:2px}
