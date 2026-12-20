@@ -1,6 +1,6 @@
 import sys; sys.path.insert(0,'/home/user/kkgen')
 from common import *
-L_MEAL=['/guides/filipino-ckd-meal-plan','7-day Filipino meal plan for CKD']
+L_MEAL=['/guides/filipino-kidney-foods','Filipino foods for CKD: portions and nutrients']
 HALAL='Use halal-certified chicken.'
 TOFU_V='Vegetarian: use 400 g firm tofu (contains soy) instead of chicken.'
 SPICE=lambda g,h,l,what: I('spices_dried',g,h,l,what,None,'Pantry',proxy='Counted as dried oregano, the closest dried-spice record we have; the amount is small.')

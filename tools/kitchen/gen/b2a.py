@@ -1,6 +1,6 @@
 import sys; sys.path.insert(0,'/home/user/kkgen')
 from common import *
-L_MEAL=['/guides/filipino-ckd-meal-plan','7-day Filipino meal plan for CKD']
+L_MEAL=['/guides/filipino-kidney-foods','Filipino foods for CKD: portions and nutrients']
 TURM=lambda g=2,h='¾ tsp': I('spices_dried',g,h,'ground turmeric (kalawag / luyang dilaw)','Ground turmeric',None,'Pantry',proxy='Counted as dried oregano, the closest dried-spice record we have; the amount is too small to change the label much.')
 LEMON=lambda g=15,h='2 stalks': I('lemongrass',g,h,'tanglad (lemongrass), white part, bruised','Tanglad (lemongrass)')
 CHILI=lambda g=10,h='1 long green chili',l='long green chili, sliced': I('chili',g,h,l,'Long green chili')

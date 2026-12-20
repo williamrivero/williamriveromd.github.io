@@ -13,7 +13,7 @@ COR = 'Filipino (Cordillera)'
 IVA = 'Filipino (Ivatan)'
 WAR = 'Filipino (Waray)'
 GATA = lambda g, h, l='coconut milk (gata)': I('coconut_milk', g, h, l, 'Coconut milk', None, 'Pantry')
-L_SWEET = ['/guides/filipino-ckd-meal-plan', 'Filipino CKD meal plan']
+L_SWEET = ['/guides/filipino-kidney-foods','Filipino foods for CKD: portions and nutrients']
 TEX_KAKANIN = dict(soft='Cut into small cubes; chew well.', minced='Not suitable: sticky rice is a choking risk.', pureed='Not suitable.')
 KAK_NOTE = 'Sticky rice cakes are a choking risk for anyone on a texture-modified diet.'
 
