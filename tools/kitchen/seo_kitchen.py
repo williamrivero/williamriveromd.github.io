@@ -107,11 +107,11 @@ def ing_static(r, lang='en', tl=None):
                 P = i['plate']; head = (f"{gg} g kung walang balat: " if T else f"{gg} g without the shell: ") if gg else ''
                 if T: mid = f"{eg(P['hd'])} sa plato ng nagda-dialysis o ng pamilya, " if P['family'] == P['hd'] else f"{eg(P['family'])} sa plato ng pamilya, {eg(P['hd'])} sa plato ng nagda-dialysis, "
                 else: mid = f"{eg(P['hd'])} on a dialysis or family plate, " if P['family'] == P['hd'] else f"{eg(P['family'])} on a family plate, {eg(P['hd'])} on a dialysis plate, "
-                sub = head + mid + (f"{eg(P['nd'])} sa plato ng hindi pa nagda-dialysis. Large eggs ang bilang (timbang ng USDA)" if T else f"{eg(P['nd'])} on a pre-dialysis plate. Counted as large eggs (USDA weights)")
+                sub = head + mid + (f"{eg(P['nd'])} sa plato ng hindi pa nagda-dialysis. Medium hanggang large na itlog ang bilang (timbang ng USDA para sa large)" if T else f"{eg(P['nd'])} on a pre-dialysis plate. Counted as medium to large eggs (USDA large-egg weights)")
             else:
                 hh = sub if sub and not COUNT_ONLY.match(i.get('household', '').strip()) else ''
-                sub = (hh + '. ' if hh else '') + (f"{gg} g kung walang balat, large eggs ang bilang (USDA: {EGG_G[i['food']]} g bawat isa)" if T else
-                       f"{gg} g without the shell, counted as large {EGG_W['en'][i['food']][1]} (USDA: {EGG_G[i['food']]} g each)")
+                sub = (hh + '. ' if hh else '') + (f"{gg} g kung walang balat, medium hanggang large na itlog ang bilang (USDA large: {EGG_G[i['food']]} g bawat isa)" if T else
+                       f"{gg} g without the shell, counted from medium to large eggs (USDA large: {EGG_G[i['food']]} g each)")
             q = ec.replace('about ', '~').replace('mga ', '~')
         out.append(f'<li><span class="q">{q}</span><span class="n">{E(label)}' + (f'<small>{sub if i.get("plate") else E(sub)}</small>' if sub else '') + '</span></li>')
     if r.get('side'):

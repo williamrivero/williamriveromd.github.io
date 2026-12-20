@@ -653,8 +653,8 @@
         else if (i.liquid || i.ml) q = r0(g) + ' mL';
         else q = (g < 20 ? Math.round(g * 10) / 10 : r0(g)) + ' g';
         var ec = EGG_G[i.food] ? (g > 0 ? eggCount(i.food, g) : 'per plate') : null, eg = function (x) { return x ? eggCount(i.food, x) + ' (' + r0(x) + ' g)' : 'none'; };
-        var sub = ec && i.plate ? (g > 0 ? r0(g) + ' g without the shell: ' : '') + (i.plate.family === i.plate.hd ? eg(i.plate.hd) + ' on a dialysis or family plate, ' : eg(i.plate.family) + ' on a family plate, ' + eg(i.plate.hd) + ' on a dialysis plate, ') + eg(i.plate.nd) + ' on a pre-dialysis plate' + (state.plate === 'mine' && MINE[r.slug] ? ', ' + eg(plateGrams(r, i, 'mine')) + ' on your plate' : '') + '. Counted as large eggs (USDA weights)'
-          : ec ? (same && i.household && !isCountOnly(i.household) ? i.household + '. ' : '') + q + ' without the shell, counted as large ' + EGG_W[i.food][1] + ' (USDA: ' + EGG_G[i.food] + ' g each)'
+        var sub = ec && i.plate ? (g > 0 ? r0(g) + ' g without the shell: ' : '') + (i.plate.family === i.plate.hd ? eg(i.plate.hd) + ' on a dialysis or family plate, ' : eg(i.plate.family) + ' on a family plate, ' + eg(i.plate.hd) + ' on a dialysis plate, ') + eg(i.plate.nd) + ' on a pre-dialysis plate' + (state.plate === 'mine' && MINE[r.slug] ? ', ' + eg(plateGrams(r, i, 'mine')) + ' on your plate' : '') + '. Counted as medium to large eggs (USDA large-egg weights)'
+          : ec ? (same && i.household && !isCountOnly(i.household) ? i.household + '. ' : '') + q + ' without the shell, counted from medium to large eggs (USDA large: ' + EGG_G[i.food] + ' g each)'
           : i.plate ? 'Edible weight ' + r0(g) + ' g: ' + i.plate.hd + ' g on a dialysis or family plate, ' + i.plate.nd + ' g on a pre-dialysis plate' + (state.plate === 'mine' && MINE[r.slug] ? ', ' + plateGrams(r, i, 'mine') + ' g on your plate' : '') + (i.refuse ? '. Bone is about ' + r0(i.refuse * 100) + '% of the weight (' + esc(i.refuse_src) + ')' : '') : (same && i.household ? i.household : '');
         if (ec) q = ec.replace(/^about /, '~');
         var hv = i.buy_label && i.buy_label !== 'None' ? i.buy_label : '', on = hv && !!pantry()[hv];
@@ -1049,7 +1049,7 @@
   function eggNote(x) { // which of the eggs to buy go only to whites or only to yolks
     if (!x.eggs) return ''; var c = function (v) { return v > 0.05 ? Math.max(1, Math.ceil(v - 0.05)) : 0; }, n = c(x.eggs.n), w = c(x.eggs.w), y = c(x.eggs.y), p = [];
     if (w) p.push(w >= n ? 'whites only' : w + ' for whites only'); if (y) p.push(y >= n ? 'yolks only' : y + ' for yolks only');
-    return ' · large eggs' + (p.length ? ', ' + p.join(', ') : '');
+    return ' · medium or large eggs' + (p.length ? ', ' + p.join(', ') : '');
   }
   function buyQty(x) {
     var g = x.bought, i = x.i;
