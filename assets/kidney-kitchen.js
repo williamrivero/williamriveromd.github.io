@@ -633,7 +633,137 @@
   function addToWeek(slug) {
     var p = getPlan(), d = -1;
     for (var i = 0; i < 7 && d < 0; i++) if (p.days[i].length < 2) d = i;
-    if (d < 0) d = 0; p.days[d].push(slug); jset(PLAN_KEY, p); return DAYS[d];
+    if (d < 0) d = 0; p.days[d].push(slug); savePlan(p); return DAYS[d];
+  }
+  // ── Week plan everywhere (Dec 20 2026): card buttons, jump-bar counts, floating "My week" tray, calendar file ──
+  var planHooks = [];
+  function savePlan(p) { jset(PLAN_KEY, p); planChanged(); }
+  function planChanged() { planHooks.forEach(function (f) { try { f(); } catch (e) {} }); }
+  function planCount(P) { P = P || getPlan(); return P.days.reduce(function (n, l) { return n + l.filter(function (s) { return D.recipes[s]; }).length; }, 0); }
+  function dayOf(slug, P) { P = P || getPlan(); for (var i = 0; i < 7; i++) if (P.days[i].indexOf(slug) >= 0) return i; return -1; }
+  function weekToGrocery() {
+    var P = getPlan(), n = {}; P.days.forEach(function (l) { l.forEach(function (s) { if (D.recipes[s]) n[s] = (n[s] || 0) + 1; }); });
+    var L = []; Object.keys(n).forEach(function (s) { L.push({ slug: s, servings: Math.min(16, n[s] * P.people), hd: Math.min(16, n[s] * P.hd) }); });
+    if (!L.length) return false; setList(L); location.href = '/kidney-kitchen/grocery-list'; return true;
+  }
+  function syncWeekUI() {
+    var P = getPlan(), n = planCount(P), L = getList() || [];
+    $$('[data-kk-weekn]').forEach(function (b) { b.hidden = !n; b.innerHTML = n + '<span class="kk-vh">' + (n === 1 ? ' dish' : ' dishes') + ' planned</span>'; });
+    $$('[data-kk-listn]').forEach(function (b) { b.hidden = !L.length; b.innerHTML = L.length + '<span class="kk-vh">' + (L.length === 1 ? ' recipe' : ' recipes') + ' on the list</span>'; });
+    $$('[data-kk-addweek]').forEach(function (b) {
+      var slug = b.getAttribute('data-kk-addweek'), r = D.recipes[slug], d = dayOf(slug, P), on = d >= 0;
+      b.classList.toggle('on', on);
+      b.innerHTML = on ? '<span aria-hidden="true">✓</span> In my week · ' + DAYS[d] : '<span aria-hidden="true">+</span> Add to my week';
+      if (r) b.setAttribute('aria-label', on ? esc(r.title) + ' is in my week on ' + DAYS[d] + '. Open my week' : 'Add ' + esc(r.title) + ' to my week');
+    });
+    var rb = $('#kk-week.kk-btn'); if (rb) { var rs = (rb.closest('[data-kk-recipe]') || {}).getAttribute && rb.closest('[data-kk-recipe]').getAttribute('data-kk-recipe'), rd = rs ? dayOf(rs, P) : -1; rb.textContent = rd >= 0 ? '✓ In my week (' + DAYS[rd] + ') · open' : 'Add to my week'; }
+    var t = $('.kk-tray'); if (t) { $('.kk-tn', t).textContent = n + (n === 1 ? ' dish' : ' dishes'); t.classList.toggle('empty', !n); }
+  }
+  function pad2(n) { return (n < 10 ? '0' : '') + n; }
+  function nextMonday() { var d = new Date(); d.setHours(0, 0, 0, 0); var w = d.getDay(); d.setDate(d.getDate() + (w === 1 ? 0 : (8 - w) % 7)); return d; }
+  function isoDay(d) { return d.getFullYear() + '-' + pad2(d.getMonth() + 1) + '-' + pad2(d.getDate()); }
+  var MEALS = { 1: [[18, 0, 'dinner']], 2: [[12, 0, 'lunch'], [18, 0, 'dinner']], 3: [[7, 30, 'breakfast'], [12, 0, 'lunch'], [18, 0, 'dinner']] };
+  function makeIcs(start) {
+    var P = getPlan(), out = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Renal Care Matters//Kidney Kitchen//EN', 'CALSCALE:GREGORIAN', 'METHOD:PUBLISH', 'X-WR-CALNAME:Kidney Kitchen week'], n = 0;
+    var ic = function (t) { return String(t).replace(/\\/g, '\\\\').replace(/;/g, '\\;').replace(/,/g, '\\,').replace(/\r?\n/g, '\\n'); };
+    var dt = function (d) { return d.getFullYear() + pad2(d.getMonth() + 1) + pad2(d.getDate()) + 'T' + pad2(d.getHours()) + pad2(d.getMinutes()) + '00'; };
+    var now = new Date(), stamp = now.getUTCFullYear() + pad2(now.getUTCMonth() + 1) + pad2(now.getUTCDate()) + 'T' + pad2(now.getUTCHours()) + pad2(now.getUTCMinutes()) + pad2(now.getUTCSeconds()) + 'Z';
+    P.days.forEach(function (list, d) {
+      var l = list.filter(function (s) { return D.recipes[s]; }), slots = MEALS[Math.min(3, l.length)] || [];
+      l.slice(0, 3).forEach(function (slug, j) {
+        var r = D.recipes[slug], m = slots[j], mins = Math.max(15, (r.time.prep || 0) + (r.time.cook || 0));
+        var end = new Date(start); end.setDate(end.getDate() + d); end.setHours(m[0], m[1], 0, 0);
+        var beg = new Date(end.getTime() - mins * 60000), url = 'https://renalcarematters.com/kidney-kitchen/' + slug;
+        out.push('BEGIN:VEVENT', 'UID:kk-' + slug + '-' + isoDay(end) + '-' + j + '@renalcarematters.com', 'DTSTAMP:' + stamp, 'DTSTART:' + dt(beg), 'DTEND:' + dt(end),
+          'SUMMARY:' + ic('Cook: ' + r.title), 'DESCRIPTION:' + ic('Ready by ' + (m[0] > 12 ? m[0] - 12 : m[0]) + ':' + pad2(m[1]) + (m[0] >= 12 ? ' PM' : ' AM') + ' for ' + m[2] + '. ' + mins + ' minutes, ' + P.people + (P.people === 1 ? ' plate' : ' plates') + (P.hd ? ', ' + P.hd + ' on dialysis' : '') + '.\nRecipe and your kidney check: ' + url + '\nKidney Kitchen, renalcarematters.com'), 'URL:' + url, 'END:VEVENT');
+        n++;
+      });
+    });
+    out.push('END:VCALENDAR');
+    var enc = window.TextEncoder ? new TextEncoder() : null, folded = [];
+    out.forEach(function (line) { // fold at 75 octets (RFC 5545)
+      if (!enc || enc.encode(line).length <= 75) { folded.push(line); return; }
+      var cur = '', first = true;
+      Array.from(line).forEach(function (ch) { if (enc.encode(cur + ch).length > (first ? 75 : 74)) { folded.push((first ? '' : ' ') + cur); cur = ch; first = false; } else cur += ch; });
+      folded.push((first ? '' : ' ') + cur);
+    });
+    return { text: folded.join('\r\n') + '\r\n', n: n };
+  }
+  function icsBox(btn) {
+    var host = btn.parentNode, box = host.nextElementSibling && host.nextElementSibling.classList.contains('kk-icsbox') ? host.nextElementSibling : null;
+    if (box) { box.remove(); btn.setAttribute('aria-expanded', 'false'); return; }
+    var id = 'kk-icsd-' + Math.random().toString(36).slice(2, 7);
+    box = document.createElement('div'); box.className = 'kk-icsbox';
+    box.innerHTML = '<label for="' + id + '"><b>Week starting (Monday)</b></label><input type="date" id="' + id + '" value="' + isoDay(nextMonday()) + '">'
+      + '<p class="kk-small">Each dish becomes a cooking reminder that ends at mealtime: one dish a day at 6 PM dinner, two at 12 noon and 6 PM, three adds a 7:30 AM breakfast. Each event links to its recipe. Move any of them in your calendar after.</p>'
+      + '<button type="button" class="kk-btn" data-kk-icsgo>Download calendar file (.ics)</button><p class="kk-small" role="status" aria-live="polite"></p>'
+      + '<p class="kk-small">iPhone: tap <b>Add All</b>. Android: open the downloaded file with Google Calendar or your calendar app. Nothing is sent anywhere; the file is made on this device.</p>';
+    host.parentNode.insertBefore(box, host.nextSibling); btn.setAttribute('aria-expanded', 'true'); $('input', box).focus();
+    $('[data-kk-icsgo]', box).addEventListener('click', function () {
+      var v = $('input', box).value.split('-'), st = $('[role=status]', box);
+      if (v.length !== 3) { st.textContent = 'Pick a date first.'; return; }
+      var start = new Date(+v[0], +v[1] - 1, +v[2]); start.setDate(start.getDate() - ((start.getDay() + 6) % 7));
+      var c = makeIcs(start); if (!c.n) { st.textContent = 'Your week has no dishes yet.'; return; }
+      var name = 'kidney-kitchen-week-' + isoDay(start) + '.ics', ios = /iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+      if (ios) location.href = 'data:text/calendar;charset=utf-8,' + encodeURIComponent(c.text);
+      else { var a = document.createElement('a'), u = URL.createObjectURL(new Blob([c.text], { type: 'text/calendar;charset=utf-8' })); a.href = u; a.download = name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(function () { URL.revokeObjectURL(u); }, 4000); }
+      st.textContent = c.n + (c.n === 1 ? ' cooking reminder' : ' cooking reminders') + ' for the week of ' + start.toLocaleDateString('en-US', { month: 'long', day: 'numeric' }) + ' saved as ' + name + '.';
+    });
+  }
+  function weekSheet(trigger) {
+    var old = $('.kk-sheet'); if (old) return;
+    var back = document.createElement('div'); back.className = 'kk-sback';
+    var sh = document.createElement('div'); sh.className = 'kk kk-sheet kk-noprint'; sh.setAttribute('role', 'dialog'); sh.setAttribute('aria-modal', 'true'); sh.setAttribute('aria-labelledby', 'kk-sht');
+    var onLanding = !!$('[data-kk-landing] #kk-week');
+    function render() {
+      var P = getPlan(), n = planCount(P);
+      var days = P.days.map(function (l, d) {
+        var rows = l.map(function (s, j) { var r = D.recipes[s]; return r ? '<li><a href="/kidney-kitchen/' + r.slug + '">' + esc(ntitle(r)) + '</a><button type="button" class="kk-x" data-sdel="' + d + ':' + j + '" aria-label="Remove ' + esc(r.title) + ' from ' + DAYS[d] + '">✕</button></li>' : ''; }).join('');
+        return rows ? '<div class="kk-sday"><h3>' + DAYS[d] + '</h3><ul>' + rows + '</ul></div>' : '';
+      }).join('');
+      sh.innerHTML = '<div class="kk-shead"><div><h2 id="kk-sht">My week</h2><span class="kk-small">' + n + (n === 1 ? ' dish' : ' dishes') + ' · cooking for ' + P.people + (P.hd ? ', ' + P.hd + ' on dialysis' : '') + '</span></div><button type="button" class="kk-dclose" data-sclose aria-label="Close my week">×</button></div>'
+        + '<div class="kk-sbody">' + (days || '<p class="kk-lead">No dishes yet. Tap <b>Add to my week</b> on any recipe card or recipe page.</p>') + '</div>'
+        + '<div class="kk-sact"><a class="kk-btn" href="/kidney-kitchen/#week" data-sweek>' + (onLanding ? 'Open the full planner' : 'Open the full planner and day totals') + '</a>'
+        + (n ? '<button type="button" class="kk-btn alt" data-slist>Make my grocery list</button><button type="button" class="kk-btn alt" data-kk-ics aria-expanded="false">Add to my calendar</button>' : '') + '</div>';
+    }
+    function close() { planHooks.splice(planHooks.indexOf(render), 1); sh.remove(); back.remove(); document.removeEventListener('keydown', key); document.documentElement.classList.remove('kk-sopen'); if (trigger && trigger.focus) trigger.focus({ preventScroll: true }); }
+    function key(e) {
+      if (e.key === 'Escape') { close(); return; }
+      if (e.key !== 'Tab') return; var f = $$('a[href],button,input', sh).filter(function (x) { return !x.disabled && x.offsetParent !== null; }); if (!f.length) return;
+      if (e.shiftKey && document.activeElement === f[0]) { e.preventDefault(); f[f.length - 1].focus(); } else if (!e.shiftKey && document.activeElement === f[f.length - 1]) { e.preventDefault(); f[0].focus(); }
+    }
+    sh.addEventListener('click', function (e) {
+      var b = e.target.closest('a,button'); if (!b) return;
+      if (b.hasAttribute('data-sclose')) close();
+      else if (b.hasAttribute('data-sdel')) { var a = b.getAttribute('data-sdel').split(':'), P = getPlan(); P.days[+a[0]].splice(+a[1], 1); savePlan(P); var nx = $('[data-sdel]', sh) || $('[data-sclose]', sh); nx.focus(); }
+      else if (b.hasAttribute('data-slist')) weekToGrocery();
+      else if (b.hasAttribute('data-kk-ics')) icsBox(b);
+      else if (b.hasAttribute('data-sweek') && onLanding) { e.preventDefault(); close(); var w = $('#week'); if (w) w.scrollIntoView({ behavior: 'smooth' }); }
+    });
+    back.addEventListener('click', close);
+    render(); planHooks.push(render);
+    document.body.appendChild(back); document.body.appendChild(sh); document.documentElement.classList.add('kk-sopen');
+    document.addEventListener('keydown', key); $('[data-sclose]', sh).focus();
+  }
+  function initWeekUI() {
+    if (!$('[data-kk-landing], [data-kk-recipe], [data-kk-grocery]')) return;
+    var t = document.createElement('button'); t.type = 'button'; t.className = 'kk kk-tray kk-noprint empty'; t.setAttribute('aria-haspopup', 'dialog');
+    t.innerHTML = '<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false"><path d="M4 6h16v14H4zM4 10h16M8 3v5M16 3v5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><span>My week</span><b class="kk-tn"></b>';
+    document.body.appendChild(t); t.addEventListener('click', function () { weekSheet(t); });
+    var wk = $('[data-kk-landing] #week');
+    if (wk && window.IntersectionObserver) new IntersectionObserver(function (es) { t.classList.toggle('away', es[0].isIntersecting); }).observe(wk);
+    document.addEventListener('click', function (e) {
+      var b = e.target.closest('[data-kk-addweek], #kk-week.kk-btn, [data-kk-ics]'); if (!b || b.closest('.kk-sheet')) return;
+      if (b.hasAttribute('data-kk-ics')) { icsBox(b); return; }
+      var slug = b.getAttribute('data-kk-addweek') || (b.closest('[data-kk-recipe]') || {}).getAttribute && b.closest('[data-kk-recipe]').getAttribute('data-kk-recipe');
+      if (!slug || !D.recipes[slug]) return; e.preventDefault();
+      if (dayOf(slug) >= 0) { weekSheet(b); return; }
+      addToWeek(slug); t.classList.remove('pulse'); void t.offsetWidth; t.classList.add('pulse');
+    });
+    var lastY = window.scrollY, tk = false; // phones: slide away while scrolling down, back on scrolling up, like the site's bottom dock
+    window.addEventListener('scroll', function () { if (tk) return; tk = true; requestAnimationFrame(function () { tk = false; var y = window.scrollY, dy = y - lastY; if (Math.abs(dy) < 8) return; t.classList.toggle('down', dy > 0 && y > 200 && window.innerWidth <= 640); lastY = y; }); }, { passive: true });
+    window.addEventListener('storage', function (e) { if (e.key === PLAN_KEY || e.key === LIST_KEY) planChanged(); });
+    planHooks.push(syncWeekUI); syncWeekUI();
   }
   function pantry() { return jget(PANTRY_KEY, {}); }
   function haveCountNote(root) {
@@ -707,7 +837,6 @@
       if (b.id === 'kk-cook') cookMode(root, r);
       else if (b.id === 'kk-fav') { var m2 = me(); if (m2.fav[r.slug]) delete m2.fav[r.slug]; else m2.fav[r.slug] = Date.now(); jset(ME_KEY, m2); syncBox(root, r); }
       else if (b.hasAttribute('data-star') && b.closest('#kk-stars')) { setStars(r.slug, +b.getAttribute('data-star')); syncBox(root, r); }
-      else if (b.id === 'kk-week') { var day = addToWeek(r.slug); b.textContent = 'Added to ' + day + ' ✓ · open my week'; b.onclick = function () { location.href = '/kidney-kitchen/#week'; }; }
     });
   }
 
@@ -801,19 +930,15 @@
       else if (s.id === 'kk-wpeople') P.people = Math.max(1, Math.min(16, +s.value || 1));
       else if (s.id === 'kk-whd') P.hd = Math.max(0, Math.min(P.people, +s.value || 0));
       else return;
-      jset(PLAN_KEY, P); render();
+      savePlan(P);
     });
     box.addEventListener('click', function (e) {
       var b = e.target.closest('button'); if (!b) return; var P = getPlan();
-      if (b.hasAttribute('data-del')) { var a = b.getAttribute('data-del').split(':'); P.days[+a[0]].splice(+a[1], 1); jset(PLAN_KEY, P); render(); }
-      else if (b.id === 'kk-wclear') { jset(PLAN_KEY, { days: [[], [], [], [], [], [], []], people: P.people, hd: P.hd }); render(); }
-      else if (b.id === 'kk-wlist') {
-        var n = {}; P.days.forEach(function (l) { l.forEach(function (s) { n[s] = (n[s] || 0) + 1; }); });
-        var L = []; Object.keys(n).forEach(function (s) { L.push({ slug: s, servings: Math.min(16, n[s] * P.people), hd: Math.min(16, n[s] * P.hd) }); });
-        if (!L.length) return; setList(L); location.href = '/kidney-kitchen/grocery-list';
-      }
+      if (b.hasAttribute('data-del')) { var a = b.getAttribute('data-del').split(':'); P.days[+a[0]].splice(+a[1], 1); savePlan(P); }
+      else if (b.id === 'kk-wclear') savePlan({ days: [[], [], [], [], [], [], []], people: P.people, hd: P.hd });
+      else if (b.id === 'kk-wlist') weekToGrocery();
     });
-    render();
+    planHooks.push(render); render();
     return render;
   }
 
@@ -875,6 +1000,7 @@
           agg[key].g += x.g; agg[key].bought += x.bought; if (agg[key].from.indexOf(ntitle(r)) < 0) agg[key].from.push(ntitle(r));
         });
       });
+      order = order.filter(function (k) { return agg[k].bought > 0; }); // a plate-only extra (e.g. dialysis egg white) with no dialysis plates adds nothing to buy
       var total = 0, totalH = 0, unpriced = [], PT = pantry(), home = 0, gNcr = [], shelfG = []; var packT = 0, packP = 0, Ld = D.landers || {}; order.forEach(function (k) { if (PT[k]) return; var a = agg[k], i = a.i, e = (i.price && (Ld.by_price || {})[i.price]) || (Ld.by_label || {})[k], c = null; if (e) { var pg = e.unit === 'pc' ? e.qty * (i.per_piece || 50) : e.unit === 'L' ? e.qty * 1000 * (i.price === 'palm_oil_per_L' ? 0.92 : 1) : e.qty * 1000; c = Math.max(1, Math.ceil(a.bought / pg - 0.02)) * e.price; } else if (i.price) c = priceOf(i.price, a.bought, i.per_piece, null, k); if (c === null) return; if ((i.section || 'Pantry') === 'Pantry') packP += c; else packT += c; });
       var html = SECTIONS.map(function (sec) {
         var keys = order.filter(function (k) { return (agg[k].i.section || 'Pantry') === sec && !PT[k]; }); if (!keys.length) return '';
@@ -902,12 +1028,32 @@
       } else if (b.hasAttribute('data-unhave')) { var uk = b.getAttribute('data-unhave'), pp = pantry(); delete pp[uk]; jset(PANTRY_KEY, pp); $$('#kk-pantry [data-pantry]', root).forEach(function (x) { if (x.getAttribute('data-pantry') === uk) x.checked = false; }); render();
       } else if (b.id === 'kk-gprint') window.print();
       else if (b.id === 'kk-gshare') shareList(b);
+      else if (b.id === 'kk-gsend') { var gx = $('#kk-gexport', root), op = gx.hidden; gx.hidden = !op; b.setAttribute('aria-expanded', String(op)); if (op) $('[data-kk-copy]', gx).focus(); }
+      else if (b.hasAttribute('data-kk-copy')) copyList(b.getAttribute('data-kk-copy'));
       else if (b.id === 'kk-gclear') { checks = {}; try { localStorage.removeItem(LIST_KEY + '-ticks'); } catch (e2) {} render(); }
     });
     root.addEventListener('change', function (e) {
       if (e.target.type !== 'checkbox' || !e.target.closest('#kk-glist')) return; checks[e.target.id] = e.target.checked; e.target.closest('li').classList.toggle('done', e.target.checked);
       try { localStorage.setItem(LIST_KEY + '-ticks', JSON.stringify(checks)); } catch (e2) {}
     });
+    function listLines(notes) { // items still to buy (not ticked, not at home), one per line
+      var out = []; if (notes) out.push('Kidney Kitchen grocery list');
+      $$('.kk-glist > h3, .kk-glist > ul > li', root).forEach(function (el) {
+        if (el.tagName === 'H3') { if (notes) out.push('', el.textContent); return; }
+        if (el.classList.contains('done') || el.classList.contains('home')) return;
+        out.push($('.gn', el).firstChild.textContent.trim() + ', ' + $('.gq', el).firstChild.textContent.trim());
+      });
+      return out.filter(function (x, i, a) { return !(notes && x === '' && (a[i + 1] === undefined || a[i + 1] === '')); });
+    }
+    function copyText(text) {
+      if (navigator.clipboard && window.isSecureContext) return navigator.clipboard.writeText(text);
+      return new Promise(function (ok, no) { var ta = document.createElement('textarea'); ta.value = text; ta.setAttribute('readonly', ''); ta.style.position = 'fixed'; ta.style.opacity = '0'; document.body.appendChild(ta); ta.select(); try { document.execCommand('copy') ? ok() : no(); } catch (e) { no(e); } ta.remove(); });
+    }
+    function copyList(kind) {
+      var lines = listLines(kind === 'notes'), st = $('#kk-gxstat', root), items = lines.filter(function (x) { return /, /.test(x); }).length;
+      if (!items) { st.textContent = 'Nothing left to buy: every item is ticked or at home.'; return; }
+      copyText(lines.join('\n')).then(function () { st.textContent = 'Copied ' + items + (items === 1 ? ' item' : ' items') + '. ' + (kind === 'notes' ? 'Open Notes and paste.' : 'Open Reminders or Google Keep and paste.'); }, function () { st.textContent = 'Could not copy on this browser. Use Share on Viber or copy instead.'; });
+    }
     function shareList(btn) {
       var lines = ['Kidney Kitchen grocery list'], dishes = L.map(function (e) { var r = D.recipes[e.slug]; return r ? ntitle(r) + ' (' + e.servings + ' plates)' : ''; }).filter(Boolean);
       if (dishes.length) lines.push('For: ' + dishes.join('; '));
@@ -1088,7 +1234,7 @@
       var pv = $('select[name=plate]', fl) ? $('select[name=plate]', fl).value : '';
       PLATE = pv || null; var who = PLATE || ownPlate(profile());
       if (who !== 'family') sel['for'] = who;
-      $$('[data-kk-card]', root).forEach(function (el) { el.href = el.href.split('?')[0] + (PLATE ? '?plate=' + PLATE : ''); });
+      $$('[data-kk-card]', root).forEach(function (el) { var a = $('.kk-clink', el) || el; a.href = a.href.split('?')[0] + (PLATE ? '?plate=' + PLATE : ''); });
       cards();
       var fit = $('#kk-fitonly', fl) && $('#kk-fitonly', fl).checked, x = prefs(), shown = 0;
       var hal = $('#kk-halal', fl) && $('#kk-halal', fl).checked, xh = { allergies: [], diet: 'halal', dislikes: '', texture: 'regular' };
@@ -1126,6 +1272,7 @@
     var rr = $('[data-kk-recipe]'); if (rr) initRecipe(rr);
     var gg = $('[data-kk-grocery]'); if (gg) initGrocery(gg);
     var ll = $('[data-kk-landing]'); if (ll) { initLanding(ll); initDrawer(ll); initFolds(); } rotateRel();
+    initWeekUI();
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot); else boot();
   window.RCMKitchen = { compute: compute, costPerPlate: costPerPlate, shopTrip: shopTrip, potList: potList, dietCheck: dietCheck };

@@ -250,7 +250,7 @@ def patch_landing():
     if m:
         d = json.loads(m.group(1))
         d.pop('hasPart', None)
-        order = re.findall(r'<a class="kk-card" href="/kidney-kitchen/([a-z0-9-]+)"', t)
+        order = re.findall(r'data-kk-card="([a-z0-9-]+)"', t)
         d['mainEntity'] = {'@type': 'ItemList', 'numberOfItems': len(order), 'itemListOrder': 'https://schema.org/ItemListUnordered',
                            'itemListElement': [{'@type': 'ListItem', 'position': n + 1, 'url': f'{SITE}/kidney-kitchen/{s}', 'name': recipes[s]['title']} for n, s in enumerate(order)]}
         d['inLanguage'] = 'en'

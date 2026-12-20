@@ -102,7 +102,7 @@ for r in recipes.values():
     for i in r['ingredients'] + [i for v in (r.get('plate_extra') or {}).values() for i in v]:
         _fill_price(i)
         purchase_basis(i)
-V = '20261220zg'
+V = '20261220wk'
 da = json.load(open(PRICES))
 psa = json.load(open('tools/kitchen/psa_retail_2026-11.json'))
 da['prices']['bell_pepper_avg'] = round((da['prices']['bell_pepper_green'] + da['prices']['bell_pepper_red']) / 2, 2)
@@ -399,8 +399,10 @@ for r in recipes.values():
 cards = ''
 for r in sorted(recipes.values(), key=lambda r: r['no']):
     tags = f'data-cuisine="{"ph" if r["cuisine"].startswith("Filipino") else "intl"}" data-style="{r["style"].lower()}" data-tier="{r["tier"].lower()}" data-method="{"|".join([mslug(m) for m in r["method"]] + (["airfry"] if ("Bake" in r["method"] or "Air fry" in r["method"]) else []))}" data-tags="{" ".join(r["tags"])}" data-for="{ {"Both": "nd|hd|family", "ND": "nd|family", "HD": "hd|family"}[r["for"]] }"'
-    cards += (f'<a class="kk-card" href="/kidney-kitchen/{r["slug"]}" data-kk-card="{r["slug"]}" {tags}><img src="/images/kitchen/{r["image"]}-800.webp" alt="" width="800" height="533" loading="lazy" decoding="async">'
-              f'<div class="kk-cb"><span class="kk-cmeta"><b class="kk-no">{NO(r)}</b> · {E(r["kicker"])}</span><h3>{E(r["title"])}</h3>' + (f'<span class="kk-csig">Signature: {E(r["flavor"]["name"])}</span>' if r.get("flavor") else "") + f'<span class="kk-cmeta">{r["time"]["prep"] + r["time"]["cook"]} min · {r["servings"]} plates · {E(r["tier"])} budget</span><div class="kk-fit-wrap kk-fitbox"></div></div></a>')
+    # Card = <article> with a stretched title link, so the "Add to my week" button is not nested inside a link (Dec 20 2026).
+    cards += (f'<article class="kk-card" data-kk-card="{r["slug"]}" {tags}><img src="/images/kitchen/{r["image"]}-800.webp" alt="" width="800" height="533" loading="lazy" decoding="async">'
+              f'<div class="kk-cb"><span class="kk-cmeta"><b class="kk-no">{NO(r)}</b> · {E(r["kicker"])}</span><h3><a class="kk-clink" href="/kidney-kitchen/{r["slug"]}">{E(r["title"])}</a></h3>' + (f'<span class="kk-csig">Signature: {E(r["flavor"]["name"])}</span>' if r.get("flavor") else "") + f'<span class="kk-cmeta">{r["time"]["prep"] + r["time"]["cook"]} min · {r["servings"]} plates · {E(r["tier"])} budget</span><div class="kk-fit-wrap kk-fitbox"></div>'
+              f'<button type="button" class="kk-cadd kk-noprint" data-kk-addweek="{r["slug"]}" aria-label="Add {E(r["title"])} to my week"><span aria-hidden="true">+</span> Add to my week</button></div></article>')
 soon = ''.join(f'<li><b>{E(n)}</b> · {E(c)}</li>' for n, c in PLANNED)
 SOON_HTML = (f'<details style="margin-top:18px"><summary style="cursor:pointer;font-weight:700;min-height:44px;display:flex;align-items:center">Coming next: the rest of the 50 starter recipes</summary><ul class="kk-soon">{soon}</ul><p class="kk-small">And 18 more across Waray, Mindanao, Korean, Thai and Western kitchens, plus merienda and dialysis-day snacks.</p></details></section>' if PLANNED else '</section>')
 opt = lambda pairs: ''.join(f'<option value="{v}">{E(t)}</option>' for v, t in pairs)
@@ -464,7 +466,14 @@ def rice_swaps_html():
             f'<div class="kk-swgrid">{cards}</div>'
             '<p class="kk-small">Plain grains cooked in water, no salt. Values are for the raw or cooked form named, from USDA FoodData Central SR Legacy or the Standard Tables of Food Composition in Japan 2020 (MEXT), the same tables the labels use. Whole grains carry their phosphorus mostly as phytate, which the gut absorbs less than the phosphorus in meat or additives, but their potassium is absorbed almost fully (see What your gut actually absorbs above). If your potassium or phosphorus runs high, or you are on dialysis, ask your nephrologist or dietitian before switching to a whole grain every day. Mixing half white rice with half of a swap halves the difference.</p></section>')
 
-main = ('<nav class="nav-strip" aria-label="On this page"><div class="nav-pills"><a class="nav-pill" href="#kk-pbar" data-kk-drawer aria-controls="profile">My profile</a><a class="nav-pill" href="#recipes">Recipes</a><a class="nav-pill" href="#week">My week</a><a class="nav-pill" href="#cooking">How we cook</a><a class="nav-pill" href="#protein">What we eat</a><a class="nav-pill" href="#rice-swaps">Rice swaps</a><a class="nav-pill" href="#how">How the numbers work</a><a class="nav-pill" href="/kidney-kitchen/grocery-list">Grocery list</a></div></nav>'
+# Jump bar (Dec 20 2026): the four things people come back for lead the sticky page menu, with live counts.
+JI = lambda d: f'<svg class="kk-ji" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false"><path d="{d}" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>'
+JUMP = ('<a class="nav-pill kk-jp" href="#recipes">' + JI('M4 11h16a8 8 0 0 1-16 0zM7 7c0-1 1-1 1-2M12 7c0-1 1-1 1-2M17 7c0-1 1-1 1-2') + 'Recipes</a>'
+        '<a class="nav-pill kk-jp kk-jp-week" href="#week">' + JI('M4 6h16v14H4zM4 10h16M8 3v5M16 3v5') + 'Plan my week<span class="kk-jn" data-kk-weekn hidden></span></a>'
+        '<a class="nav-pill kk-jp" href="/kidney-kitchen/grocery-list">' + JI('M5 8h14l-1.5 12h-11zM9 8V6a3 3 0 0 1 6 0v2') + 'Grocery list<span class="kk-jn" data-kk-listn hidden></span></a>'
+        '<a class="nav-pill kk-jp" href="#rice-swaps">' + JI('M4 12h16a8 8 0 0 1-16 0zM8 8l1-2M12 8V5M16 8l-1-2') + 'Rice swaps</a>'
+        '<span class="kk-jsep" aria-hidden="true"></span>')
+main = ('<nav class="nav-strip kk-jump" aria-label="On this page"><div class="nav-pills">' + JUMP + '<a class="nav-pill" href="#kk-pbar" data-kk-drawer aria-controls="profile">My profile</a><a class="nav-pill" href="#cooking">How we cook</a><a class="nav-pill" href="#protein">What we eat</a><a class="nav-pill" href="#how">How the numbers work</a></div></nav>'
         '<main class="container kk" data-kk-landing>'
         '<section class="kk-sec kk-pbar" id="kk-pbar"><div class="section-tag">Step 1</div><h2>Your kidney profile</h2>'
         '<div class="kk-pbar-row"><p id="kk-psumtxt" class="kk-lead" style="margin:0">No profile yet. Recipe cards use an example patient with stage 4 CKD.</p>'
@@ -498,9 +507,9 @@ main = ('<nav class="nav-strip" aria-label="On this page"><div class="nav-pills"
         f'<div class="kk-cards">{cards}</div>'
         f'{SOON_HTML}'
         '<section class="kk-sec" id="week"><div class="section-tag">Step 3</div><h2>Plan my week</h2>'
-        '<p class="kk-lead">Pick up to three dishes a day. Each day adds up potassium, phosphorus, sodium and protein against your daily targets, so you can spread the heavier dishes out. Then send the whole week to the grocery list.</p>'
+        '<p class="kk-lead">Pick up to three dishes a day, here or with <b>Add to my week</b> on any recipe card. Each day adds up potassium, phosphorus, sodium and protein against your daily targets, so you can spread the heavier dishes out. Then send the whole week to the grocery list or to your phone\'s calendar.</p>'
         '<div id="kk-week"><div class="kk-wctl"><label>People eating <input type="number" id="kk-wpeople" min="1" max="16" inputmode="numeric"></label><label>of whom on dialysis <input type="number" id="kk-whd" min="0" max="16" inputmode="numeric"></label>'
-        '<button type="button" class="kk-btn" id="kk-wlist">Make my grocery list</button><button type="button" class="kk-btn alt sm" id="kk-wclear">Clear the week</button></div>'
+        '<button type="button" class="kk-btn" id="kk-wlist">Make my grocery list</button><button type="button" class="kk-btn alt" data-kk-ics>Add to my calendar</button><button type="button" class="kk-btn alt sm" id="kk-wclear">Clear the week</button></div>'
         '<div class="kk-wgrid" id="kk-wgrid"></div><p class="kk-small" id="kk-wnote"></p></div></section>'
         '<section class="kk-sec" id="cooking"><div class="section-tag">How we cook</div><h2>Gentle heat only</h2>'
         '<p class="kk-lead">Every recipe here uses one or more of six methods: <b>steaming</b>, <b>simmering or poaching</b>, <b>braising</b>, <b>stir-frying</b> over medium to medium-high heat, <b>baking</b> at 180 to 200°C, and <b>gentle pan cooking</b> over medium-low heat for omelets and crepes. No recipe deep-fries, grills or barbecues (inihaw), broils, chars or sears meat over high heat. Use the cooking-method filter above to pick by method. An air fryer can stand in for the oven, with care (below).</p>'
@@ -557,8 +566,8 @@ hero = ('<section class="hero"><div class="container"><div class="hero-grid"><di
         '</div>' + hero_fig('kk-grocery', 'Photograph of a woven bayong bag and bilao tray on a market counter holding chicken, eggs, sayote, patola, misua, green beans, basil, ginger, garlic, onions, calamansi, malunggay and rice', 1536, 1024) + '</div></div></section>')
 main = ('<main class="container kk" data-kk-grocery><section class="kk-sec" style="margin-top:0">'
         '<h2>What you are cooking</h2><div id="kk-plans"></div><div class="kk-gsum" id="kk-gsum"></div>'
-        '<div class="kk-actions kk-noprint"><button type="button" class="kk-btn" id="kk-gprint">Print list</button><button type="button" class="kk-btn alt" id="kk-gshare">Share on Viber or copy</button><button type="button" class="kk-btn alt sm" id="kk-gclear">Untick all</button></div>'
-        '<div class="kk-glist" id="kk-glist"></div><div class="kk-small" id="kk-gnote" style="margin-top:14px"></div>'
+        '<div class="kk-actions kk-noprint"><button type="button" class="kk-btn" id="kk-gprint">Print list</button><button type="button" class="kk-btn alt" id="kk-gsend" aria-expanded="false" aria-controls="kk-gexport">Send to Reminders or Notes</button><button type="button" class="kk-btn alt" id="kk-gshare">Share on Viber or copy</button><button type="button" class="kk-btn alt sm" id="kk-gclear">Untick all</button></div>'
+        '<div class="kk-gexport kk-noprint" id="kk-gexport" hidden><h3>Put this list on your phone</h3><p class="kk-small">Copies only the items you still need to buy, one per line, so each becomes a box you can tick.</p><div class="kk-gexb"><button type="button" class="kk-btn" data-kk-copy="reminders">Copy for Reminders or Google Keep</button><button type="button" class="kk-btn alt" data-kk-copy="notes">Copy for Notes</button></div><p class="kk-small" id="kk-gxstat" role="status" aria-live="polite"></p><ul class="kk-gxtips"><li><b>iPhone Reminders:</b> open a list, tap <b>New Reminder</b>, then paste. Each line becomes its own reminder.</li><li><b>Google Keep (Android):</b> make a new list (the checkbox icon), tap the first item and paste. Each line becomes a checkbox.</li><li><b>iPhone Notes:</b> paste into a new note, select the items, then tap the checklist button.</li></ul></div><div class="kk-glist" id="kk-glist"></div><div class="kk-small" id="kk-gnote" style="margin-top:14px"></div>'
         '<p class="kk-small">Weights are what you buy. Bone-in chicken includes the bone (USDA SR Legacy refuse, about 32%). Rice is uncooked: 1 cup cooked rice needs about 56 g uncooked.</p></section>'
         + '<section class="kk-sec" id="kk-pantry"><h2>Pantry check: what I already have</h2><p class="kk-lead">Tick what is already in your fridge, freezer or cupboard. Those items drop off the list and the cost, and the Kidney Kitchen filter "Mostly from my pantry" uses them. Saved on this device.</p><div id="kk-pbody"></div></section>' + '</main>' + refs_html(REFS[3:4]))
 page('kidney-kitchen/grocery-list.html', 'Grocery List | Kidney Kitchen', 'A market list for your Kidney Kitchen recipes, grouped by section with market and supermarket prices.',
