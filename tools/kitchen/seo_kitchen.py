@@ -98,25 +98,27 @@ def nutrition_section(r, rec, lang='en'):
     lis = ''.join(f'<li><span class="q">{val(v, u)}</span><span class="n">{E(lab)}</span></li>' for lab, v, u in rows)
     serv = f"about {rec['serving_g']} g of food" + (f" + {rec['fluid_ml']} mL broth or sauce" if rec['fluid_ml'] else '')
     rs = rec.get('rice_side'); c = rec['cost']
+    amount = f'₱{c["per_plate_php"]:.2f}'
+    if c['upper_php'] - c['per_plate_php'] >= 0.5:
+        amount += (' hanggang ' if T else ' to ') + f'₱{c["upper_php"]:.2f}'
+    missing = E(', '.join(c['not_priced']))
     if T:
         serv = f"mga {rec['serving_g']} g na pagkain" + (f" + {rec['fluid_ml']} mL na sabaw o sarsa" if rec['fluid_ml'] else '')
         head = '<h2>Nutrisyon bawat plato, ayon sa resipe</h2>'
         lead = f'<p class="kk-lead">Ang isang plato ay 1 sa {r["servings"]} na plato ng resipeng ito ({serv}), ulam lang, walang kanin.</p>'
         rice = (f'<p>Kung may 1 tasang lutong puting kanin ({rs["g"]} g), dagdagan ng mga {rs["kcal"]} kcal, {g1(rs["protein"])} g protein, {rs["carb"]} g carbohydrate, {rs["potassium"]} mg potassium, {rs["phosphorus"]} mg phosphorus at {rs["sodium"]} mg sodium.</p>' if rs else '')
-        cost = (f'<p><b>Tantiyang gastos:</b> mga ₱{c["per_plate_php"]:.2f} bawat plato' + (' kasama ang kanin' if c['includes_rice'] else '') + f', mula sa average retail prices ng DA Bantay Presyo sa NCR, {E(REF["price_week"].replace("week of ", "linggo ng ").replace("December", "Disyembre"))}.</p>' if c['complete'] else
-                f'<p><b>Gastos:</b> hindi kumpleto, dahil walang presyo sa listahan ng DA para sa {E(", ".join(c["not_priced_major"]))}.</p>')
+        cost = (f'<p><b>Tantiyang gastos:</b> {amount} bawat plato para sa pamilya' + (' kasama ang kanin' if c['includes_rice'] else '') +
+                f'. Batay sa presyo sa NCR at mga tindahan, {E(REF["price_week"].replace("December", "Disyembre"))}.' +
+                (f' Hindi kasama ang {missing}.' if missing else '') + '</p>')
         lim = ('<p class="kk-small">Galing sa USDA FoodData Central SR Legacy (at DOST-FNRI PhilFCT para sa patola) ang mga value para sa hilaw na sangkap. Hindi binilang ang nababawas sa pagluluto o pagbababad. '
                'Iba-iba ang limit ng bawat tao ayon sa kidney function, lab results at reseta; itanong sa inyong nephrologist o dietitian. Ang Nutrition Facts label sa English na pahina ay nagbabago ayon sa inyong plato.</p>')
         return f'<section class="kk-sec" id="nutrition">{head}{lead}<ul class="kk-ing kk-refn">{lis}</ul>{rice}{cost}{lim}</section>'
     lead = (f'<p class="kk-lead">One plate as written is 1 of the {r["servings"]} plates this recipe makes ({serv}), dish only, without rice. '
             'These are the fixed reference values for this recipe. The Nutrition Facts label on this page changes with the plate you choose, rice and the number of plates; your own limits come from your profile.</p>')
     rice = (f'<p>With {E(rs["label"])} ({rs["g"]} g), add about {rs["kcal"]} kcal, {g1(rs["protein"])} g protein, {rs["carb"]} g carbohydrate, {rs["potassium"]} mg potassium, {rs["phosphorus"]} mg phosphorus and {rs["sodium"]} mg sodium.</p>' if rs else '')
-    if c['complete']:
-        cost = (f'<p><b>Estimated cost:</b> about ₱{c["per_plate_php"]:.2f} per plate' + (' with 1 cup of rice' if c['includes_rice'] else '') +
-                f', from DA Bantay Presyo average retail prices in NCR markets, {E(REF["price_week"])} (<a href="{E(REF["price_url"])}" target="_blank" rel="noopener">source</a>). '
-                'Prices change weekly and differ outside Metro Manila. Pantry items such as salt and spices are not priced.</p>')
-    else:
-        cost = (f'<p><b>Estimated cost:</b> not complete. The DA NCR price list for {E(REF["price_week"])} has no price for {E(", ".join(c["not_priced_major"]))}, so no per-plate cost is shown here.</p>')
+    cost = (f'<p><b>Estimated cost:</b> {amount} per family-size plate' + (' with 1 cup of rice' if c['includes_rice'] else '') +
+            f', based on <a href="{E(REF["price_url"])}" target="_blank" rel="noopener">NCR market prices</a> ({E(REF["price_week"])}), PSA data and retail listings.' +
+            (f' Excludes {missing}.' if missing else '') + '</p>')
     prox = (' ' + ' '.join(E(x) for x in rec['proxies'])) if rec['proxies'] else ''
     lim = ('<p class="kk-small">Values are computed from USDA FoodData Central SR Legacy raw-ingredient values (DOST-FNRI Philippine Food Composition Table for patola). '
            'Cooking losses, leaching and brand differences are not counted, so treat them as estimates.' + prox +

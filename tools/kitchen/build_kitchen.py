@@ -6,7 +6,7 @@ import json, re, glob, html, os
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 os.chdir(ROOT)
 TEMPLATE = 'guides/filipino-ckd-meal-plan.html'
-PRICES = os.environ.get('KK_PRICES', 'tools/kitchen/da_prices_2026-12-07_13.json')
+PRICES = os.environ.get('KK_PRICES', 'tools/kitchen/da_prices_2026-12-18.json')
 PUB = '2026-12-20T06:00:00+08:00'
 E = html.escape
 
@@ -37,13 +37,12 @@ for r in recipes.values():
     assert not unknown, (r['slug'], 'tag these foods', unknown)
     r['tags'] = sorted({t for i in items for t in TAGS.get(i['food'], [])})
 
-# Foods priced only from PSA monthly retail prices (not on the DA NCR weekly list). Value: (price key, note shown in the grocery list).
-PSA_FOOD = {'cucumber': ('cucumber', None), 'upo': ('upo', None), 'rcm3498': ('patola', None), 'okra': ('okra', None), 'kangkong': ('kangkong', None),
+# Regional price keys with DA daily overrides in NCR. Value: (price key, note shown in the grocery list).
+MARKET_FOOD = {'cucumber': ('cucumber', None), 'upo': ('upo', None), 'rcm3498': ('patola', None), 'okra': ('okra', None), 'kangkong': ('kangkong', None),
             'malunggay': ('malunggay', None), 'green_onion': ('onion_leaves', None), 'labanos': ('labanos', None), 'singkamas': ('singkamas', None),
             'kamote': ('kamote', None), 'peanuts': ('peanut_raw', 'raw shelled peanut price'), 'apple': ('apple_red', None), 'pineapple': ('pineapple', None),
             'guava': ('guava', None), 'chicken_liver': ('chicken_liver', None), 'chicken_gizzard': ('chicken_gizzard', None), 'squid': ('squid', None),
-            'chicken_breast': ('chicken_breast', 'priced at the market price for chicken breast as sold; boneless costs more'),
-            'shrimp': ('shrimp', 'priced as whole shrimp; peeled costs more'),
+            'green_papaya': ('green_papaya', None),
             'rice_raw': ('rice_local_wellmilled', None), 'malagkit': ('rice_local_glutinous', None)}
 # Fill DA prices for foods the generators left unpriced (DA NCR list items only; dried chili and corn on the cob are not matched).
 def _fill_price(i):
@@ -58,18 +57,46 @@ def _fill_price(i):
     elif f == 'brown_sugar': i['price'] = 'sugar_brown'
     elif f == 'cauliflower': i['price'] = 'cauliflower'
     elif f == 'rice_raw' and 'flour' in l: return
-    elif f == 'chicken_breast' and 'boneless' in (i.get('buy_label') or '').lower(): return  # no market price for boneless fillet: Landers fillet price only
-    elif f in PSA_FOOD: i['price'], note = PSA_FOOD[f]; (note and i.setdefault('price_note', note))
+    # Use matching retail cuts for boneless breast, ground chicken and peeled shrimp.
+    elif f in MARKET_FOOD: i['price'], note = MARKET_FOOD[f]; (note and i.setdefault('price_note', note))
+# USDA SR28 FOOD_DES.txt, Refuse % for raw produce (outer leaves, peel, stems, etc.).
+# https://www.ars.usda.gov/ARSUserFiles/80400525/Data/SR/SR28/dnload/sr28asc.zip
+# Keep purchase weights separate from edible quantities used for nutrition.
+TRIM = {'cabbage': 20, 'carrot': 11, 'green_onion': 4, 'garlic': 13, 'ginger': 7,
+        'onion': 10, 'tomato': 9, 'pechay': 12, 'bell_pepper': 18, 'ampalaya': 17,
+        'okra': 14, 'labanos': 21, 'talong': 19, 'zucchini': 5, 'baguio_beans': 12,
+        'upo': 30, 'rcm3498': 27, 'sayote': 1, 'cucumber': 3, 'kalabasa': 29}
+# Grams used per purchased unit. Buko water and meat come from the same fruit.
+UNITS = {
+    'Buko (young coconut)': (280, 'one buko pack for 240 g water and 40 g meat'),
+    'Pako (fern)': (200, 'assumes one pack yields 200 g of pako tips'),
+    'Pita bread': (60, 'two wraps from a six-piece pack'),
+    'Soba noodles': (150, 'one 100 g frozen soba portion per 150 g cooked'),
+}
+def purchase_basis(i):
+    label = i.get('buy_label')
+    if label in UNITS:
+        i['per_piece'], i['price_note'] = UNITS[label]
+    elif i['food'] == 'couscous_ck':
+        i.update(buy_factor=217/560, price_note='about 217 g dry couscous for 560 g cooked')
+    elif i['food'] in TRIM and not i.get('refuse'):
+        i['buy_factor'] = 100 / (100 - TRIM[i['food']])
+
 for r in recipes.values():
-    for i in r['ingredients'] + [i for v in (r.get('plate_extra') or {}).values() for i in v]: _fill_price(i)
-V = '20261220y'
+    for i in r['ingredients'] + [i for v in (r.get('plate_extra') or {}).values() for i in v]:
+        _fill_price(i)
+        purchase_basis(i)
+V = '20261220z'
 da = json.load(open(PRICES))
 psa = json.load(open('tools/kitchen/psa_retail_2026-11.json'))
 da['prices']['bell_pepper_avg'] = round((da['prices']['bell_pepper_green'] + da['prices']['bell_pepper_red']) / 2, 2)
 data = {'tags': TAGS, 'recipes': recipes, 'prices': da['prices'], 'priceSource': da['source'], 'priceUrl': da['url'],
-        'priceWeek': 'week of December 7–13, 2026', 'v': V,
+        'priceWeek': da.get('date', da['source']), 'v': V,
         'psa': {'source': psa['source'], 'url': psa['url'], 'month': psa['month'], 'regions': psa['regions'], 'national': psa.get('national', {})},
         'landers': json.load(open('tools/kitchen/landers_prices_2026-12-20.json'))}
+shelf = data['landers']['by_label']
+shelf['Chicken breast'] = shelf['Chicken breast (boneless)']
+shelf.update(json.load(open('tools/kitchen/supplemental_prices_2026-12-20.json')))
 open('assets/kidney-kitchen-data.js', 'w').write('/* GENERATED by tools/kitchen/build_kitchen.py from tools/kitchen/recipes/*.json and the DA NCR price sheet. Do not edit. */\nwindow.RCMKitchenData=' + json.dumps(data, ensure_ascii=False, separators=(',', ':')) + ';\n')
 
 tpl = open(TEMPLATE).read()
@@ -130,7 +157,7 @@ REFS = [
     ('U.S. Department of Agriculture, Agricultural Research Service. (2018). <i>FoodData Central: SR Legacy</i>.', 'https://fdc.nal.usda.gov/'),
     ('Ikizler, T. A., et al. (2020). KDOQI clinical practice guideline for nutrition in CKD: 2020 update. <i>American Journal of Kidney Diseases, 76</i>(3 Suppl 1), S1–S107.', 'https://doi.org/10.1053/j.ajkd.2020.05.006'),
     ('Kidney Disease: Improving Global Outcomes (KDIGO) CKD Work Group. (2024). KDIGO 2024 clinical practice guideline for the evaluation and management of chronic kidney disease. <i>Kidney International, 105</i>(4S), S117–S314.', 'https://doi.org/10.1016/j.kint.2023.10.018'),
-    ('Department of Agriculture, Bantay Presyo. (2026). <i>Weekly average retail prices of selected agri-fishery commodities in NCR markets, December 7–13, 2026</i>.', da['url']),
+    ('Department of Agriculture, Bantay Presyo. (2026). <i>Daily Price Index, National Capital Region, December 18, 2026</i>.', da['url']),
     ('Philippine Statistics Authority. (2026). <i>Retail prices of agricultural commodities by geolocation, commodity, year and period</i> (OpenSTAT, 2018-based, November 2026).', psa['url']),
     ('Landers Superstore. (2026). <i>Online store product prices</i> (members\' prices, retrieved December 20, 2026).', 'https://www.landers.ph/'),
     ('Food and Drug Administration Philippines. (2023). <i>FDA Circular No. 2023-009: Nutrition labeling reference values (PDRI 2015)</i>.', 'https://www.fda.gov.ph/'),
@@ -387,7 +414,7 @@ main = ('<nav class="nav-strip" aria-label="On this page"><div class="nav-pills"
         '<li><b>Nutrients</b> are computed from each ingredient\'s weight and USDA FoodData Central values (DOST-FNRI Philippine Food Composition Table values for patola), the same food tables used by the Nutrition Calculator and Recipe Analyzer. Nobody types a label by hand.</li>'
         '<li><b>Unknown stays unknown.</b> If a value is missing for an ingredient, the label says "at least" or "not known". It never shows zero.</li>'
         '<li><b>Your plate:</b> a dialysis plate gets more protein, a pre-dialysis plate less. The bars compare one plate with one meal (30% of your day) from your profile, using KDOQI 2020 and KDIGO 2024 targets.</li>'
-        '<li><b>Cost</b> is shown as a range, from the lower to the higher of two prices for each ingredient. One is the Department of Agriculture\'s weekly average retail prices for NCR markets and the Philippine Statistics Authority\'s monthly average retail prices for each region: these are retail prices in public markets, not farm-gate prices. The other is Landers Superstore online shelf prices (members\' prices, household pack sizes), checked December 20, 2026; for items with no government price, the Landers price is the only one used. Pick your region, or tap "Use my location": your location is matched to a region on your own device and is never sent or saved, only the region name is kept. When your region has no price for an item, the Metro Manila price is used, then the PSA Philippine national average, and the cost note names those items. Items with no published price are marked, not guessed.</li>'
+        '<li><b>Cost</b> uses the lowest and highest available prices for each ingredient. We use DA wet market prices for Metro Manila, monthly PSA retail prices for each region and Landers member prices. Shop Suki, Healthy Options and Nishikiken supply additional prices for selected items. Store prices were checked December 20, 2026. Some vegetables include an allowance for trimming based on USDA estimates. Pick your region, or tap "Use my location": your location is matched to a region on your own device and is never sent or saved, only the region name is kept. When your region has no price for an item, the Metro Manila price is used, then the PSA Philippine national average, and the cost note names those items. Items with no published price are marked, not guessed.</li>'
         '<li><b>Never in Kidney Kitchen:</b> star fruit (balimbing), kamias, potassium salt substitutes, seasoning cubes and granules.</li></ul></section>'
         '</main>' + refs_html(REFS + REFS_PROT))
 ld = {'@context': 'https://schema.org', '@type': 'CollectionPage', 'name': 'Kidney Kitchen', 'url': 'https://renalcarematters.com/kidney-kitchen/',
@@ -400,13 +427,13 @@ page('kidney-kitchen/index.html', 'Kidney Kitchen | Recipes for CKD and Dialysis
 # ── Grocery list ──
 hero = ('<section class="hero"><div class="container"><div class="hero-grid"><div class="hero-copy">' + crumbs() +
         '<div class="hero-tag">Kidney Kitchen · Market list</div><h1>Your grocery <em>list</em></h1>'
-        '<p class="hero-sub">Everything for the recipes you picked, added up, grouped by market section and priced from this week\'s DA market averages. Tick items as you shop.</p>'
+        '<p class="hero-sub">Everything for the recipes you picked, added up, grouped by section with market and supermarket prices. Tick items as you shop.</p>'
         '</div>' + hero_fig('kk-grocery', 'Photograph of a woven bayong bag and bilao tray on a market counter holding chicken, eggs, sayote, patola, misua, green beans, basil, ginger, garlic, onions, calamansi, malunggay and rice', 1536, 1024) + '</div></div></section>')
 main = ('<main class="container kk" data-kk-grocery><section class="kk-sec" style="margin-top:0">'
         '<h2>What you are cooking</h2><div id="kk-plans"></div><div class="kk-gsum" id="kk-gsum"></div>'
         '<div class="kk-actions kk-noprint"><button type="button" class="kk-btn" id="kk-gprint">Print list</button><button type="button" class="kk-btn alt" id="kk-gshare">Share on Viber or copy</button><button type="button" class="kk-btn alt sm" id="kk-gclear">Untick all</button></div>'
         '<div class="kk-glist" id="kk-glist"></div><div class="kk-small" id="kk-gnote" style="margin-top:14px"></div>'
-        '<p class="kk-small">Weights are what you buy. Chicken includes the bone (USDA SR Legacy refuse, about 32%). Rice is uncooked: 1 cup cooked rice needs about 56 g uncooked.</p></section>'
+        '<p class="kk-small">Weights are what you buy. Bone-in chicken includes the bone (USDA SR Legacy refuse, about 32%). Rice is uncooked: 1 cup cooked rice needs about 56 g uncooked.</p></section>'
         + '<section class="kk-sec" id="kk-pantry"><h2>Pantry check: what I already have</h2><p class="kk-lead">Tick what is already in your fridge, freezer or cupboard. Those items drop off the list and the cost, and the Kidney Kitchen filter "Mostly from my pantry" uses them. Saved on this device.</p><div id="kk-pbody"></div></section>' + '</main>' + refs_html(REFS[3:4]))
-page('kidney-kitchen/grocery-list.html', 'Grocery List | Kidney Kitchen', 'A market list for your Kidney Kitchen recipes, grouped by section and priced from DA NCR weekly averages.',
+page('kidney-kitchen/grocery-list.html', 'Grocery List | Kidney Kitchen', 'A market list for your Kidney Kitchen recipes, grouped by section with market and supermarket prices.',
      '/kidney-kitchen/grocery-list', 'kidney-kitchen.jpg', 'Kidney Kitchen grocery list', {'@context': 'https://schema.org', '@type': 'WebPage', 'name': 'Kidney Kitchen grocery list'}, hero, main, related(REL[:4]))
