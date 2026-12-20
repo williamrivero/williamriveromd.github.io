@@ -358,3 +358,50 @@ html[data-theme="epaper"] .kk .kk-region select{border-color:#111;background:#ff
 .kk-sws div{display:flex;flex-direction:column;font-size:12px;color:var(--kk-mute)}
 .kk-sws b{font-size:14.5px;color:var(--kk-ink);font-weight:700}
 .kk .kk-swn{margin:6px 0 0;font-size:13.5px;line-height:1.5}
+/* Recipe control bar v2 (Dec 20 2026): grouped, top-aligned, equal 44px controls */
+.kk-controls{display:block;padding:0;overflow:hidden;background:var(--kk-card);border-radius:16px;box-shadow:0 1px 2px rgba(16,24,32,.05)}
+.kk-cgrid{display:flex;flex-wrap:wrap;align-items:flex-start;gap:18px 32px;padding:16px 18px 18px;background:var(--kk-soft)}
+.kk-ctl{min-width:0}
+.kk-controls .kk-cl,.kk-controls label.kk-cl{display:block;font:700 12px/1 Inter,sans-serif;color:var(--kk-mute);margin:0 0 8px;text-transform:uppercase;letter-spacing:.06em}
+.kk-controls .kk-seg{border-radius:12px;background:var(--kk-card);height:44px}
+.kk-controls .kk-seg button{min-height:0;height:100%;padding:0 16px;white-space:nowrap}
+.kk-controls .kk-seg button+button{border-left:1px solid color-mix(in srgb,var(--kk-teal) 35%,transparent)}
+.kk-controls .kk-seg button[aria-pressed="true"]+button,.kk-controls .kk-seg button+button[aria-pressed="true"]{border-left-color:transparent}
+.kk-ricerow,.kk-servrow{display:flex;flex-wrap:wrap;align-items:center;gap:10px}
+.kk-swapw{display:inline-flex;align-items:stretch;height:44px;margin:0;border:1.5px solid var(--kk-teal);border-radius:12px;background:var(--kk-card);overflow:hidden;position:relative;cursor:pointer}
+.kk-swapw[hidden]{display:none}
+.kk-swapl{display:flex;align-items:center;padding:0 12px;background:var(--kk-soft);color:var(--kk-teal);font:700 12px Inter,sans-serif;text-transform:uppercase;letter-spacing:.05em;border-right:1px solid color-mix(in srgb,var(--kk-teal) 35%,transparent)}
+.kk-swapw::after{content:"";position:absolute;right:14px;top:50%;width:8px;height:8px;margin-top:-6px;border:solid var(--kk-teal);border-width:0 2px 2px 0;transform:rotate(45deg);pointer-events:none}
+.kk-controls .kk-sel,.kk-controls .kk-swapw .kk-sel{-webkit-appearance:none;appearance:none;height:100%;min-height:0;border:0;border-radius:0;background:transparent;color:var(--kk-ink);font:600 14px Inter,sans-serif;padding:0 38px 0 12px;min-width:12.5em;cursor:pointer}
+.kk-controls .kk-sel:focus-visible{outline:none}.kk-swapw:focus-within{outline:3px solid #f2b705;outline-offset:2px}
+.kk-controls .kk-step{height:44px;border-color:var(--kk-line)}
+.kk-controls .kk-step button{height:100%}
+.kk-servrow .kk-small{font-weight:600}
+.kk-cnote{max-width:44ch;margin:8px 0 0;line-height:1.45}
+.kk-cfoot{display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px;padding:12px 18px;border-top:1px solid var(--kk-line)}
+.kk-cfoot .kk-cl{margin:0 6px 0 0}
+.kk-cfoot .kk-boxrow{gap:10px}
+.kk-cfoot .kk-stars{margin-left:2px;padding-left:10px;border-left:1px solid var(--kk-line)}
+.kk-cfoot .kk-stars button{width:40px;height:44px;font-size:24px}
+html[data-theme="dark"] .kk-swapw,html[data-theme="dark"] .kk-controls .kk-seg{border-color:#8fd3d8}
+html[data-theme="dark"] .kk-swapl{color:#8fd3d8;border-right-color:rgba(143,211,216,.4)}
+html[data-theme="dark"] .kk-swapw::after{border-color:#8fd3d8}
+html[data-theme="dark"] .kk-controls .kk-seg button+button{border-left-color:rgba(143,211,216,.4)}
+[data-shade="epaper"] .kk-controls{box-shadow:none;border-color:#111}
+[data-shade="epaper"] .kk-swapw,[data-shade="epaper"] .kk-controls .kk-seg{border-color:#111}
+[data-shade="epaper"] .kk-swapl{color:#111;background:#fff;border-right-color:#111}
+[data-shade="epaper"] .kk-swapw::after{border-color:#111}
+[data-shade="epaper"] .kk-controls .kk-seg button+button{border-left-color:#111}
+@media (max-width:640px){
+ .kk-cgrid{gap:16px;padding:14px}
+ .kk-ctl,.kk-c-plate,.kk-c-rice{flex:1 1 100%}
+ .kk-controls .kk-seg{display:flex;width:100%}
+ .kk-controls .kk-seg button{flex:1 1 0;padding:0 8px}
+ .kk-ricerow{flex-direction:column;align-items:stretch}
+ .kk-swapw{width:100%}.kk-controls .kk-swapw .kk-sel{flex:1;min-width:0}
+ .kk-cfoot{padding:12px 14px}
+ .kk-cfoot .kk-cl{flex:1 1 100%;margin:0}
+ .kk-cfoot .kk-boxrow{flex:1 1 100%}.kk-cfoot .kk-boxrow .kk-btn{flex:1;justify-content:center}
+ .kk-cfoot .kk-stars{margin:0 auto;padding:0;border:0}
+}
+html[data-shade="dim"] .kk .kk-btn:not(.alt){background:#26767c;border-color:#26767c}

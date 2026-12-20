@@ -96,7 +96,7 @@ for r in recipes.values():
     for i in r['ingredients'] + [i for v in (r.get('plate_extra') or {}).values() for i in v]:
         _fill_price(i)
         purchase_basis(i)
-V = '20261220zc'
+V = '20261220zd'
 da = json.load(open(PRICES))
 psa = json.load(open('tools/kitchen/psa_retail_2026-11.json'))
 da['prices']['bell_pepper_avg'] = round((da['prices']['bell_pepper_green'] + da['prices']['bell_pepper_red']) / 2, 2)
@@ -329,12 +329,12 @@ for r in recipes.values():
     swaps = ''.join(f'<div><b>{E(s["if"])}</b>{E(s["do"])}</div>' for s in r['swaps'])
     links = ''.join(f'<li><a href="{h}">{E(t)}</a></li>' for h, t in r['links'])
     main = (f'<main class="container kk" data-kk-recipe="{r["slug"]}">'
-            '<div class="kk-controls kk-noprint" role="group" aria-label="Recipe options">'
-            '<div class="kk-ctl"><label class="kk-cl">My plate</label><div class="kk-seg"><button type="button" data-plate="nd">Pre-dialysis</button><button type="button" data-plate="hd">Dialysis</button><button type="button" data-plate="family">Family</button><button type="button" data-plate="mine" hidden>My targets</button></div><p class="kk-small" id="kk-minenote" hidden></p></div>'
-            '<div class="kk-ctl"><label class="kk-cl">Rice</label><div class="kk-seg"><button type="button" data-rice="1">With 1 cup</button><button type="button" data-rice="0">Dish only</button></div>'
-            '<span class="kk-swapw"><label class="kk-small" for="kk-swap">Swap your rice</label> <select id="kk-swap" class="kk-sel">' + ''.join(f'<option value="{x["key"]}">{html.escape(x["name"])}</option>' for x in RICE_SWAPS) + '</select></span><p class="kk-small" id="kk-swapnote" hidden></p></div>'
-            '<div class="kk-ctl"><label class="kk-cl">Cook for</label><span class="kk-step"><button type="button" id="kk-minus" aria-label="Fewer plates">−</button><output id="kk-serv" aria-live="polite"></output><button type="button" id="kk-plus" aria-label="More plates">+</button></span> <span class="kk-small">plates</span></div>'
-            + '<div class="kk-ctl"><label class="kk-cl">My recipe box</label><span class="kk-boxrow"><button type="button" class="kk-btn sm" id="kk-cook">▶ Cook mode</button><button type="button" class="kk-btn alt sm" id="kk-fav" aria-pressed="false">♡ Save</button><span class="kk-stars" id="kk-stars" role="group" aria-label="Your rating">' + ''.join(f'<button type="button" data-star="{n}" aria-label="{n} star{"s" if n > 1 else ""}" aria-pressed="false">☆</button>' for n in range(1, 6)) + '</span></span></div></div>' +
+            '<div class="kk-controls kk-noprint" role="group" aria-label="Recipe options"><div class="kk-cgrid">'
+            '<div class="kk-ctl kk-c-plate"><span class="kk-cl" id="kk-l-plate">My plate</span><div class="kk-seg" role="group" aria-labelledby="kk-l-plate"><button type="button" data-plate="nd">Pre-dialysis</button><button type="button" data-plate="hd">Dialysis</button><button type="button" data-plate="family">Family</button><button type="button" data-plate="mine" hidden>My targets</button></div><p class="kk-small kk-cnote" id="kk-minenote" hidden></p></div>'
+            '<div class="kk-ctl kk-c-rice"><span class="kk-cl" id="kk-l-rice">Rice</span><div class="kk-ricerow"><div class="kk-seg" role="group" aria-labelledby="kk-l-rice"><button type="button" data-rice="1">With 1 cup</button><button type="button" data-rice="0">Dish only</button></div>'
+            '<label class="kk-swapw" for="kk-swap"><span class="kk-swapl" aria-hidden="true">Swap</span><select id="kk-swap" class="kk-sel" aria-label="Swap your rice">' + ''.join(f'<option value="{x["key"]}">{html.escape(x["name"])}</option>' for x in RICE_SWAPS) + '</select></label></div><p class="kk-small kk-cnote" id="kk-swapnote" hidden></p></div>'
+            '<div class="kk-ctl kk-c-serv"><label class="kk-cl" for="kk-serv">Cook for</label><div class="kk-servrow"><span class="kk-step"><button type="button" id="kk-minus" aria-label="Fewer plates">−</button><output id="kk-serv" aria-live="polite"></output><button type="button" id="kk-plus" aria-label="More plates">+</button></span><span class="kk-small">plates</span></div></div></div>'
+            + '<div class="kk-cfoot"><span class="kk-cl">My recipe box</span><span class="kk-boxrow"><button type="button" class="kk-btn sm" id="kk-cook">▶ Cook mode</button><button type="button" class="kk-btn alt sm" id="kk-fav" aria-pressed="false">♡ Save</button></span><span class="kk-stars" id="kk-stars" role="group" aria-label="Your rating">' + ''.join(f'<button type="button" data-star="{n}" aria-label="{n} star{"s" if n > 1 else ""}" aria-pressed="false">☆</button>' for n in range(1, 6)) + '</span></div></div>' +
             '<div class="kk-two"><div>'
             f'<section class="kk-sec" style="margin-top:0"><h2>Why it works for kidneys</h2><ul>{why}</ul></section>'
             + (f'<section class="kk-sec"><h2>Where the flavor comes from</h2><p><b>Signature finish:</b> {E(r["flavor"]["name"])}</p><ul>' + ''.join(f'<li>{E(x)}</li>' for x in r['flavor']['layers']) + '</ul></section>' if r.get('flavor') else '') +
