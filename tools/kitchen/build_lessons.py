@@ -559,6 +559,8 @@ DAIRY = [
  ('171265', 'Fresh milk, whole', '1 cup', 244, 'milk', ''),
  ('171267', 'Fresh milk, reduced fat (2%)', '1 cup', 244, 'milk', ''),
  ('171269', 'Fresh milk, nonfat (skim)', '1 cup', 245, 'milk', 'Less fat, but a little more phosphorus and potassium than whole milk.'),
+ ('171278', "Goat's milk", '1 cup', 244, 'milk', 'Not lower in phosphorus or potassium than cow’s milk: per cup it has more of both, especially potassium.'),
+ ('171280', "Carabao (water buffalo) milk", '1 cup', 244, 'milk', 'USDA values for buffalo milk analyzed outside the Philippines; local carabao milk may differ. Richer in fat than whole cow’s milk.'),
  ('170876', 'Powdered milk, full cream', '¼ cup powder (makes about 1 cup)', 32, 'milk', ''),
  ('171276', 'Evaporated milk', '2 tbsp', 31.5, 'cook', 'Often added to coffee, leche flan and sauces: measure it.'),
  ('171275', 'Condensed milk, sweetened', '2 tbsp', 38.2, 'cook', 'Mostly sugar; a concern with diabetes.'),
@@ -602,7 +604,7 @@ _low = sorted(((_v(f, 'phosphorus_mg', g) or 0, n, por) for f, n, por, g, gr, _ 
 hero = ('<section class="hero"><div class="container"><div class="hero-grid"><div class="hero-copy">' + crumbs('Dairy choices', mid=False) +
         '<div class="hero-tag">Kidney Kitchen · Resource</div><h1>Dairy choices for <em>CKD</em></h1>'
         '<p class="hero-sub">Milk, yogurt, cheese, evaporated milk and non-dairy milks, side by side: phosphorus, potassium, sodium and protein per usual portion, and what to check on the label.</p>'
-        '<div class="kk-chips"><span class="kk-chip">Pre-dialysis and dialysis</span><span class="kk-chip">22 foods, USDA values</span><span class="kk-chip">No brands</span></div>'
+        '<div class="kk-chips"><span class="kk-chip">Pre-dialysis and dialysis</span><span class="kk-chip">24 foods, USDA values</span><span class="kk-chip">No brands</span></div>'
         '<div class="hero-meta"><span class="hero-published"><strong>Published</strong> December 20, 2026</span></div>'
         '</div>' + hero_fig('kk-hero', ALTS['kk-hero'], 1024, 1024) + '</div></div></section>')
 main = ('<main class="container kk kkl">' + nav([('why', 'Why dairy matters'), ('compare', 'Compare'), ('labels', 'Read the label'), ('tips', 'How to fit it in'), ('faq', 'Quick answers')]) +
@@ -618,7 +620,7 @@ main = ('<main class="container kk kkl">' + nav([('why', 'Why dairy matters'), (
  '<section class="kk-sec" id="compare"><h2>Compare by portion</h2>'
  f'<p class="kk-lead">Values are for the portion shown, from USDA FoodData Central (SR Legacy).{cite("usda")} The last column, phosphorus per gram of protein, helps when you need protein but must watch phosphorus: lower is better. Products differ: always check the label of the one you buy.</p>'
  + _tables +
- '<p class="kkl-cap">"Not reported" means USDA has no value for that nutrient in this food; we do not fill in a guess. Kesong puti and carabao milk are not in our food table yet.</p></section>'
+ '<p class="kkl-cap">"Not reported" means USDA has no value for that nutrient in this food; we do not fill in a guess. Kesong puti is not in our food table yet.</p></section>'
  '<section class="kk-sec" id="labels"><h2>Read the label</h2>'
  + checklist('Before you buy dairy or a milk substitute', [
      'Ingredients: look for words with <b>"phos"</b>: sodium phosphate, disodium phosphate, dipotassium phosphate, tricalcium phosphate, sodium hexametaphosphate, polyphosphates. These are phosphate additives.',
@@ -642,7 +644,8 @@ main = ('<main class="container kk kkl">' + nav([('why', 'Why dairy matters'), (
      ('Is lactose-free milk lower in phosphorus?', 'No. Lactose-free milk has the lactose split, not the minerals removed. Treat it like regular milk.'),
      ('Is skim milk better for my kidneys?', 'Not for phosphorus or potassium: per cup, skim milk has a little more of both than whole milk (see the table). It is lower in saturated fat.'),
      ('Can I use dairy in Kidney Kitchen recipes?', 'Yes. Recipes that use milk, yogurt, cheese or evaporated milk count them on the Nutrition Facts label for your plate.'),
-     ('What about kesong puti and carabao milk?', 'We do not have verified values for them yet, so they are not in the table. Treat kesong puti as a salted fresh cheese and keep the portion small.'),
+     ('Are carabao or goat milk better for my kidneys?', 'No. Per cup, both have as much or more phosphorus and potassium than cow’s milk (see the table), and carabao milk has more fat. Count them the same way.'),
+     ('What about kesong puti?', 'We do not have verified values for it yet, so it is not in the table. Treat kesong puti as a salted fresh cheese and keep the portion small.'),
  ]) + f'<p class="kk-small">Sources for general CKD eating advice: NIDDK.{cite("niddk")}</p></section></main>')
 page('dairy', 'CKD-Friendly Dairy Choices: Milk, Yogurt, Cheese and Plant Milks | Kidney Kitchen',
      'Phosphorus, potassium, sodium and protein in milk, yogurt, cheese, evaporated milk and non-dairy milks per portion, phosphate additives to avoid, and how to fit dairy into a kidney diet.',
