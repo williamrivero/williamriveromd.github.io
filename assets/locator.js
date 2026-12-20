@@ -1993,14 +1993,18 @@
 
   var markerOn = {hd:true, kt:true, pd:true};
   function markerVisible(c) { return located(c); }
-  function markerType(c) {
-    if (c._type === "assist-local") return c._sub;
-    if (state.hd && isHdInquiry(c)) return "hospitals";
-    // One facility, several roles: the pin shows the role of a selected filter, hospital first, then dialysis, then
-    // programs (William, Dec 20 2026: Hospital, then HD, then YAKAP, then GAMOT as filters change).
+  function markerType(c) { return markerRoles(c)[0]; }
+  // One facility, several roles: the pin shows the role of a selected filter, hospital first, then dialysis, then
+  // programs (William, Dec 20 2026: Hospital, then HD, then YAKAP, then GAMOT as filters change). The selected pin
+  // shows the next role at each half turn (syncSelectedOverlay).
+  function markerRoles(c) {
+    if (c._type === "assist-local") return [c._sub];
+    if (state.hd && isHdInquiry(c)) return ["hospitals"];
     var active = services(c).filter(function(t) { return state[t]; });
     if (state["assist-local"] && c._malasakit && faSub.malasakit) active.push("malasakit");
-    return PIN_ORDER.find(function(t) { return active.indexOf(t) >= 0; }) || active[0] || (c.z ? hasKT(c) ? "kt" : "pd" : "hd");
+    var roles = PIN_ORDER.filter(function(t) { return active.indexOf(t) >= 0; });
+    active.forEach(function(t) { if (roles.indexOf(t) < 0) roles.push(t); });
+    return roles.length ? roles : [c.z ? hasKT(c) ? "kt" : "pd" : "hd"];
   }
   var PIN_ORDER = ["hospitals","hd","kt","pd","malasakit","yakap","gamot","tbdots","cancer","abtc","hiv","asc","laboratories","blood","ambulance"];
   function geojson() {
@@ -2437,12 +2441,44 @@
     if (window.requestIdleCallback) window.requestIdleCallback(initHero); else setTimeout(initHero, 500);
   });
 
-  var selectedMarker = null, selectedElement = null, selectedOverlayId = null;
+  var selectedMarker = null, selectedElement = null, selectedOverlayId = null, selectedRoles = null, selectedFaces = [-1,-1], roleTimer = 0;
+  // A selected pin with several active roles turns once every 4 s (CSS lc-pin-turn). Its front face carries the role
+  // of each even half turn and its back face the role of each odd one; a face is redrawn only while it is turned away,
+  // so the pin shows hospital, then hemodialysis, then YAKAP, then GAMOT, one per 180 degrees (William, Dec 20 2026).
+  function pinFaceCss() {
+    if (document.getElementById("lc-pinface-css")) return;
+    var st = document.createElement("style"); st.id = "lc-pinface-css";
+    st.textContent = ".lc-selected-marker.lc-pin-roles .lc-pin-face{position:absolute;inset:0;display:block;backface-visibility:hidden;-webkit-backface-visibility:hidden}" +
+      ".lc-selected-marker.lc-pin-roles .lc-pin-back{transform:rotateY(180deg)}" +
+      ".lc-selected-marker.lc-pin-roles .lc-pin-face>.lc-marker-icon{width:100%;height:100%}" +
+      ".lc-selected-marker.lc-pin-roles .lc-pin-turn{position:relative}";
+    document.head.appendChild(st);
+  }
+  function turnRoles() {
+    clearTimeout(roleTimer);
+    if (!selectedRoles || !selectedElement) return;
+    var turn = selectedElement.querySelector(".lc-pin-turn"), faces = selectedElement.querySelectorAll(".lc-pin-face");
+    var anim = turn && turn.getAnimations ? turn.getAnimations()[0] : null;
+    var period = anim && anim.effect && anim.effect.getTiming ? Number(anim.effect.getTiming().duration) || 4000 : 4000;
+    var t = anim && anim.currentTime != null ? Number(anim.currentTime) : 0;
+    // Half turn h is centred on h * 180 degrees; the front shows even halves, the back odd ones.
+    var half = Math.floor((t + period / 4) / (period / 2)), n = selectedRoles.length;
+    var want = [half % 2 ? half + 1 : half, half % 2 ? half : half + 1];
+    for (var i = 0; i < 2; i++) {
+      var r = want[i] % n;
+      if (faces[i] && selectedFaces[i] !== r) { faces[i].innerHTML = selectedRoles[r].svg; selectedFaces[i] = r; }
+    }
+    var shown = selectedRoles[half % n].type;
+    selectedElement.style.setProperty("--lc-pin-color", markerColors[shown] || markerColors.hd);
+    var left = period / 2 - ((t + period / 4) % (period / 2));
+    roleTimer = setTimeout(turnRoles, Math.max(60, Math.min(left + 40, 500)));
+  }
   var mapMoving = false, gestureMoving = false, statusDirty = false, updateDirty = false;
   function syncSelectedOverlay() {
     var c = state.selected && BYID[state.selected];
     if (!c || !detailsExpanded || !located(c) || !map || !mapReady) {
       if (selectedMarker) selectedMarker.remove();
+      clearTimeout(roleTimer); selectedRoles = null;
       selectedMarker = selectedElement = selectedOverlayId = null; return;
     }
     if (!window.maplibregl || !map.project) return;
@@ -2450,10 +2486,15 @@
       selectedElement = document.createElement("div"); selectedElement.className = "lc-selected-marker"; selectedElement.setAttribute("aria-hidden","true");
       selectedMarker = new maplibregl.Marker({element:selectedElement,anchor:"bottom"}).setLngLat([c.x,c.y]).addTo(map);
     }
-    var type = markerType(c), key = c.id + spriteType(c) + document.documentElement.getAttribute("data-shade");
+    var type = markerType(c), shade = document.documentElement.getAttribute("data-shade");
+    var roles = shade === "epaper" || reduce ? [] : markerRoles(c), key = c.id + spriteType(c) + shade + roles.join();
     if (selectedOverlayId !== key) {
-      selectedOverlayId = key; selectedElement.style.setProperty("--lc-pin-color",document.documentElement.getAttribute("data-shade") === "epaper" ? "#111111" : markerColors[type]);
-      selectedElement.innerHTML = '<i class="lc-beacon"></i><i class="lc-beacon"></i><span class="lc-pin-turn">' + spriteSvg(spriteType(c),!isPrecise(c)) + '</span>';
+      selectedOverlayId = key; selectedElement.style.setProperty("--lc-pin-color",shade === "epaper" ? "#111111" : markerColors[type]);
+      selectedRoles = roles.length > 1 ? roles.map(function(t) { return {type:t, svg:spriteSvg(t === "hd" && c.g === "G" ? "hd-public" : t,!isPrecise(c))}; }) : null;
+      selectedElement.innerHTML = '<i class="lc-beacon"></i><i class="lc-beacon"></i><span class="lc-pin-turn">' + (selectedRoles ?
+        '<span class="lc-pin-face"></span><span class="lc-pin-face lc-pin-back"></span>' : spriteSvg(spriteType(c),!isPrecise(c))) + '</span>';
+      selectedElement.classList.toggle("lc-pin-roles", !!selectedRoles);
+      if (selectedRoles) { pinFaceCss(); selectedFaces = [-1,-1]; turnRoles(); }
       selectedMarker.setLngLat([c.x,c.y]);
     }
     var p = map.project([c.x,c.y]), padding = mapPadding();
