@@ -6,6 +6,11 @@
   if (!N) return;
   var FOOD = {}; FOODS.forEach(function (f) { FOOD[f.id] = f; });
   var NUTS = ['kcal', 'protein', 'fat', 'carb', 'sodium', 'potassium', 'phosphorus'];
+  // Extra label rows (Dec 20 2026): USDA SR Legacy saturated fat, fiber, sugars, cholesterol (MEXT 2020 for sea grapes).
+  // An ingredient with no reported value makes a range: low end counts it as 0, high end counts all of its
+  // fat (saturated fat) or all of its carbohydrate (fiber, sugars). Cholesterol has no such cap, so it shows "at least".
+  var XNUTS = ['satfat', 'fiber', 'sugar', 'chol'], XCAP = { satfat: 'fat', fiber: 'carb', sugar: 'carb' };
+  var XOVR = { rcm3498: { chol: 0, fiber: 1.0, satfat: 0.01 } };   // patola (PhilFCT 3498): plant food, no cholesterol; fiber + sat fat from MEXT 06265 sponge gourd, raw
   var LIST_KEY = 'rcm-kitchen-list';
   // Ingredients that have their own CKD food page (EN guides; Tagalog pages link from there)
   var FOODPAGE = { ampalaya: ['ampalaya-ckd', 'Ampalaya'], bangus: ['bangus-ckd', 'Bangus'], bihon: ['bihon-ckd', 'Bihon'], galunggong: ['galunggong-ckd', 'Galunggong'],
@@ -137,28 +142,48 @@
     MINE[r.slug] = { base: base, f: f, goal: goal, dial: dial };
     return MINE[r.slug];
   }
+  // Rice swaps (Dec 20 2026): rice === true is the recipe's own rice; a swap key ('brown', 'adlai', ...) replaces it.
+  // Cooked swaps use the same weight as the rice; dry grains use the dry weight of rice in that cup (raw_per_cooked).
+  var SWAP_KEY = 'rcm-kitchen-riceswap';
+  function swapOf(r, rice) {
+    var S = (D.riceSwaps || []).filter(function (x) { return x.key === rice; })[0];
+    if (!S || S.key === 'white' || !FOOD[S.food]) return { food: r.side.food, g: r.side.g, label: r.side.label, key: 'white', name: 'white rice' };
+    var g = S.basis === 'dry' ? Math.round(r.side.g * (r.side.raw_per_cooked || 0.3562)) : r.side.g;
+    return { food: S.food, g: g, label: S.name.charAt(0) + S.name.slice(1) + (S.basis === 'dry' ? ' (' + g + ' g dry)' : ' (' + g + ' g cooked)'), key: S.key, name: S.name.toLowerCase(), S: S };
+  }
   function compute(r, plate, rice) {
     var t = {}, unk = {}, items = [];
-    NUTS.forEach(function (n) { t[n] = 0; unk[n] = []; });
+    var hi = {};
+    NUTS.concat(XNUTS).forEach(function (n) { t[n] = 0; unk[n] = []; hi[n] = 0; });
     function add(fid, g, name) {
-      var f = FOOD[fid]; if (!f) { NUTS.forEach(function (n) { unk[n].push(name); }); return; }
+      var f = FOOD[fid]; if (!f) { NUTS.concat(XNUTS).forEach(function (n) { unk[n].push(name); hi[n] = Infinity; }); return; }
       items.push({ f: f, g: g });
       NUTS.forEach(function (n) { var v = f.per100[n]; if (v === null || v === undefined) unk[n].push(name); else t[n] += v * g / 100; });
+      XNUTS.forEach(function (n) {
+        var v = f.per100[n]; if ((v === null || v === undefined) && XOVR[fid]) v = XOVR[fid][n];
+        if (v !== null && v !== undefined) { t[n] += v * g / 100; hi[n] += v * g / 100; return; }
+        unk[n].push(name);
+        var cap = XCAP[n] ? f.per100[XCAP[n]] : null;
+        hi[n] += (cap === null || cap === undefined) ? Infinity : cap * g / 100;
+      });
     }
     r.ingredients.forEach(function (i) { add(i.food, plateGrams(r, i, plate), i.label); });
     ((r.plate_extra || {})[baseOf(r, plate)] || []).forEach(function (i) { add(i.food, i.g, i.label); });
-    if (rice && r.side) add(r.side.food, r.side.g, r.side.label);
+    if (rice && r.side) { var sw = swapOf(r, rice); add(sw.food, sw.g, sw.label); }
     var grams = items.reduce(function (a, x) { return a + (x.f.liquid ? 0 : x.g); }, 0);
     var fluid = (r.fluid && r.fluid[baseOf(r, plate)]) || 0;
-    return { base:baseOf(r, plate), t: t, unk: unk, grams: grams, fluid: fluid };
+    var xs = items.filter(function (x, i) { return (x.f.xsrc || XOVR[x.f.id]) && items.findIndex(function (y) { return y.f === x.f; }) === i; })
+      .map(function (x) { return x.f.xsrc ? x.f.name + ': ' + x.f.xsrc : 'patola: MEXT 06265 sponge gourd, raw (fiber, saturated fat)'; });
+    var mx = items.filter(function (x, i) { return x.f.id !== 'lato' && /MEXT/.test(x.f.src || '') && items.findIndex(function (y) { return y.f === x.f; }) === i; }).map(function (x) { return x.f.name; });
+    return { base:baseOf(r, plate), t: t, unk: unk, hi: hi, xs: xs, mx: mx, grams: grams, fluid: fluid };
   }
 
   // ── Nutrition Facts (Panel A) ──
   // Label format: Philippines (FDA PH Circular 2023-009, % REI/RNI from PDRI 2015) or International (US FDA 2016 format, % Daily Value).
-  // US DVs for fat (78 g) and carbohydrate (275 g) are from 21 CFR 101.9(c), 2016 rule; the rest come from the shared LABEL_REFS.dv.
+  // US DVs for fat (78 g), saturated fat (20 g), cholesterol (300 mg), carbohydrate (275 g) and fiber (28 g) are from 21 CFR 101.9(c), 2016 rule; the rest come from the shared LABEL_REFS.dv.
   var NF_KEY = 'rcm-kitchen-labelfmt', NFMT = 'ph';
   try { NFMT = localStorage.getItem(NF_KEY) === 'intl' ? 'intl' : 'ph'; } catch (e) {}
-  var DV16 = { kcal: 2000, protein: 50, sodium: 2300, potassium: 4700, phosphorus: 1250, fat: 78, carb: 275 };
+  var DV16 = { kcal: 2000, protein: 50, sodium: 2300, potassium: 4700, phosphorus: 1250, fat: 78, carb: 275, satfat: 20, chol: 300, fiber: 28 };
   for (var dk in N.LABEL_REFS.dv.values) DV16[dk] = N.LABEL_REFS.dv.values[dk];
   var REF = N.LABEL_REFS.pdri;
   function setFmt(f) { NFMT = f; REF = f === 'intl' ? { values: DV16 } : N.LABEL_REFS.pdri; try { localStorage.setItem(NF_KEY, f); } catch (e) {} }
@@ -170,6 +195,27 @@
     var pct = refKey && known && REF.values[refKey] ? r0(v / REF.values[refKey] * 100) + '%' : '';
     return '<div class="r' + (cls ? ' ' + cls : '') + '"><span><b>' + lab + '</b> ' + amt + '</span><span class="pct">' + pct + '</span></div>';
   }
+  function xAmt(v, unit) { return unit === 'mg' ? fmt(v) : (v < 10 ? String(Math.round(v * 10) / 10) : fmt(v)); }
+  function nfXRow(lab, n, unit, c, refKey) {
+    var lo = c.t[n], hi = c.hi[n], amt, exact = !c.unk[n].length;
+    if (exact) amt = xAmt(lo, unit) + ' ' + unit;
+    else if (hi === Infinity) amt = lo > 0 ? 'at least ' + xAmt(lo, unit) + ' ' + unit + '*' : 'not known*';
+    else if (xAmt(lo, unit) === xAmt(hi, unit)) { amt = xAmt(lo, unit) + ' ' + unit; exact = true; }
+    else amt = xAmt(lo, unit) + ' to ' + xAmt(hi, unit) + ' ' + unit + '*';
+    var pct = refKey && exact && REF.values[refKey] ? r0(lo / REF.values[refKey] * 100) + '%' : '';
+    return '<div class="r sub"><span>' + lab + ' ' + amt + '</span><span class="pct">' + pct + '</span></div>';
+  }
+  function xNote(c) {
+    var names = { satfat: 'saturated fat', fiber: 'fiber', sugar: 'sugars', chol: 'cholesterol' }, parts = [];
+    XNUTS.forEach(function (n) {
+      if (!c.unk[n].length) return;
+      if (c.hi[n] !== Infinity && xAmt(c.t[n], n === 'chol' ? 'mg' : 'g') === xAmt(c.hi[n], n === 'chol' ? 'mg' : 'g')) return;
+      parts.push(names[n] + ' (' + c.unk[n].filter(function (x, i, a) { return a.indexOf(x) === i; }).join(', ') + ')');
+    });
+    var pre = c.xs && c.xs.length ? ' Where USDA leaves saturated fat, fiber or sugars blank, the value comes from the Japan food tables (MEXT 2020): ' + esc(c.xs.join('; ')) + '.' : '';
+    if (c.mx && c.mx.length) pre += ' All values for ' + esc(c.mx.join(', ')) + ' come from the Japan food tables (MEXT 2020).';
+    return pre + (parts.length ? ' *No reported value for ' + esc(parts.join('; ')) + ': the range counts each of these from zero up to all of its fat (saturated fat) or all of its carbohydrate (fiber, sugars).' : '');
+  }
   function nfPanel(r, c, plate, rice) {
     var pl = { nd: 'pre-dialysis plate', hd: 'dialysis plate', family: 'family plate', mine: 'plate sized to my targets' }[plate];
     var missing = [], intl = NFMT === 'intl';
@@ -177,31 +223,31 @@
     var unkRow = function (lab) { return '<div class="r sub"><span>' + lab + ' <span class="unk">not in our food table yet</span></span><span></span></div>'; };
     var tog = '<div class="kk-nftog kk-noprint" role="group" aria-label="Label format"><button type="button" data-nffmt="ph" aria-pressed="' + !intl + '">Philippines</button><button type="button" data-nffmt="intl" aria-pressed="' + intl + '">International</button></div>';
     var head = '<h3>Nutrition Facts</h3>' +
-      '<div style="font-size:13px">1 ' + pl + (rice ? ' with 1 cup rice' : ', dish only') + ' · recipe makes ' + r.servings + ' plates</div>' +
+      '<div style="font-size:13px">1 ' + pl + (rice ? (rice === true || rice === 'white' || !r.side ? ' with 1 cup rice' : ' with ' + esc(swapOf(r, rice).label.replace(/^[A-Z][a-z]/, function (m) { return m.toLowerCase(); }))) : ', dish only') + ' · recipe makes ' + r.servings + ' plates</div>' +
       '<div class="r thick"><span><b>Serving size</b></span><span><b>about ' + r0(c.grams / 5) * 5 + ' g</b> food' + (c.fluid ? ' + ' + c.fluid + ' mL broth/sauce' : '') + '</span></div>';
     var cal = intl ? '<div class="cal"><span>Calories</span><span>' + (c.unk.kcal.length ? 'at least ' : '') + fmt(c.t.kcal) + '</span></div>'
       : '<div class="cal"><span>Energy</span><span>' + (c.unk.kcal.length ? 'at least ' : '') + fmt(c.t.kcal) + ' kcal</span></div>';
     var rows = intl
       ? '<div class="r med" style="justify-content:flex-end;font-size:11.5px"><b>% Daily Value*</b></div>' +
-        nfRow('Total fat', 'fat', 'g', c, '', 'fat') + unkRow('Saturated fat') + unkRow('Trans fat') + unkRow('Cholesterol') +
+        nfRow('Total fat', 'fat', 'g', c, '', 'fat') + nfXRow('Saturated fat', 'satfat', 'g', c, 'satfat') + unkRow('Trans fat') + nfXRow('<b>Cholesterol</b>', 'chol', 'mg', c, 'chol').replace('r sub', 'r') +
         nfRow('Sodium', 'sodium', 'mg', c, '', 'sodium') +
-        nfRow('Total carbohydrate', 'carb', 'g', c, '', 'carb') + unkRow('Dietary fiber') + unkRow('Total sugars') +
+        nfRow('Total carbohydrate', 'carb', 'g', c, '', 'carb') + nfXRow('Dietary fiber', 'fiber', 'g', c, 'fiber') + nfXRow('Total sugars', 'sugar', 'g', c) +
         nfRow('Protein', 'protein', 'g', c, 'thick', 'protein') +
         nfRow('Potassium', 'potassium', 'mg', c, '', 'potassium') +
         nfRow('Phosphorus', 'phosphorus', 'mg', c, '', 'phosphorus')
       : '<div class="r med" style="justify-content:flex-end;font-size:11.5px"><b>% REI/RNI*</b></div>' +
-        nfRow('Total fat', 'fat', 'g', c) + unkRow('Saturated fat') +
-        nfRow('Total carbohydrate', 'carb', 'g', c) + unkRow('Dietary fiber') + unkRow('Sugars') +
+        nfRow('Total fat', 'fat', 'g', c) + nfXRow('Saturated fat', 'satfat', 'g', c) +
+        nfRow('Total carbohydrate', 'carb', 'g', c) + nfXRow('Dietary fiber', 'fiber', 'g', c) + nfXRow('Sugars', 'sugar', 'g', c) +
         nfRow('Protein', 'protein', 'g', c, '', 'protein') +
         nfRow('Sodium', 'sodium', 'mg', c, 'thick', 'sodium') +
         nfRow('Potassium', 'potassium', 'mg', c, '', 'potassium') +
         nfRow('Phosphorus', 'phosphorus', 'mg', c, '', 'phosphorus');
     var refTxt = intl
-      ? '*The % Daily Value (DV) tells you how much a nutrient in one serving adds to a daily diet; 2,000 calories a day is used for general advice (US FDA format, 2016 rule: fat 78 g, carbohydrate 275 g, protein 50 g, sodium 2,300 mg, potassium 4,700 mg, phosphorus 1,250 mg). These DVs are for healthy adults, not kidney limits: use the For your kidneys panel for that.'
+      ? '*The % Daily Value (DV) tells you how much a nutrient in one serving adds to a daily diet; 2,000 calories a day is used for general advice (US FDA format, 2016 rule: fat 78 g, saturated fat 20 g, cholesterol 300 mg, carbohydrate 275 g, fiber 28 g, protein 50 g, sodium 2,300 mg, potassium 4,700 mg, phosphorus 1,250 mg). These DVs are for healthy adults, not kidney limits: use the For your kidneys panel for that.'
       : '*Percent of the Philippine Recommended Energy and Nutrient Intakes (PDRI 2015, men 19–29 years: 2,530 kcal, protein 71 g, sodium 2,000 mg, potassium 2,000 mg, phosphorus 700 mg), the reference on Philippine food labels (FDA Circular 2023-009).';
     return '<div class="kk-nf" role="region" aria-label="Nutrition Facts">' + tog + head + cal + rows +
       '<div class="r"><span><b>Fluid served</b> ' + (c.fluid || 0) + ' mL</span><span></span></div>' +
-      '<div class="foot">' + refTxt + ' Computed from USDA FoodData Central SR Legacy values (DOST-FNRI PhilFCT values for patola) for the raw ingredients; cooking losses are not counted. Saturated fat, fiber and sugars are not yet in the site\'s food table, so they are shown as not known rather than guessed.' +
+      '<div class="foot">' + refTxt + ' Computed from USDA FoodData Central SR Legacy values (DOST-FNRI PhilFCT values for patola and pako, Japan MEXT 2020 for sea grapes) for the raw ingredients; cooking losses are not counted. Trans fat is not in the site\'s food table yet, so it is shown as not known rather than guessed.' + xNote(c) +
       (missing.length ? ' *Not known for: ' + esc(missing.join(', ')) + '.' : '') + (r.ingredients.some(function (i) { return i.proxy; }) ? ' ' + esc(r.ingredients.filter(function (i) { return i.proxy; }).map(function (i) { return i.proxy.replace(/\.$/, ''); }).join('. ')) + '.' : '') + '</div></div>';
   }
 
@@ -458,11 +504,14 @@
   function initRecipe(root) {
     var r = D.recipes[root.getAttribute('data-kk-recipe')]; if (!r) return;
     var qp = /[?&]plate=(nd|hd|family|mine)/.exec(location.search);
-    var p = profile(), state = selectedServing(r, p, qp && qp[1]);
+    var p = profile(), state = selectedServing(r, p, qp && qp[1]); state.swap = 'white';
     function rememberServing() {
       try { sessionStorage.setItem('kk-serving-' + r.slug, JSON.stringify({plate:state.plate, rice:state.rice})); } catch (e) {}
       render();
     }
+    try { var sv = localStorage.getItem(SWAP_KEY); if (sv && (D.riceSwaps || []).some(function (x) { return x.key === sv; })) state.swap = sv; } catch (e) {}
+    var swSel = $('#kk-swap', root);
+    if (swSel) { swSel.value = state.swap; swSel.addEventListener('change', function () { state.swap = swSel.value; try { localStorage.setItem(SWAP_KEY, state.swap); } catch (e) {} render(); }); }
     var dbox = $('#kk-diet', root);
     if (dbox) { var dp = dietPanel(r, prefs()); if (dp) dbox.insertAdjacentHTML('afterbegin', dp); }
     if (!r.side) { var rc = $('.kk-seg [data-rice]', root); if (rc) rc.closest('.kk-ctl').hidden = true; state.rice = false; }
@@ -486,10 +535,12 @@
       $$('.kk-seg [data-rice]', root).forEach(function (b) { b.setAttribute('aria-pressed', String((b.getAttribute('data-rice') === '1') === state.rice)); });
       $('#kk-serv', root).value = state.servings; $('#kk-serv', root).textContent = state.servings;
       if (state.plate === 'mine') fitMine(r, p, state.rice);
-      var c = compute(r, state.plate, state.rice);
+      var riceArg = state.rice ? (state.swap === 'white' ? true : state.swap) : false;
+      if (swSel) { swSel.closest('.kk-swapw').hidden = !state.rice; var swn = $('#kk-swapnote', root); if (swn) { var so = state.rice && r.side ? swapOf(r, riceArg) : null; swn.hidden = !so || so.key === 'white'; if (so && so.S) swn.innerHTML = esc(so.S.note) + ' <a href="/kidney-kitchen/#rice-swaps">Compare all swaps</a>'; } }
+      var c = compute(r, state.plate, riceArg);
       var mn = $('#kk-minenote', root); if (mn) { var M = MINE[r.slug]; mn.hidden = state.plate !== 'mine' || !M; if (M && state.plate === 'mine') mn.innerHTML = 'Protein foods sized for your profile: about ' + r0(M.goal) + ' g protein for this meal (' + (M.dial ? 'the dialysis minimum per meal' : '90% of your per-meal limit') + '), ' + (M.f >= 1 ? r0((M.f - 1) * 100) + '% more' : r0((1 - M.f) * 100) + '% less') + ' than the ' + { nd: 'pre-dialysis', hd: 'dialysis', family: 'family' }[M.base] + ' plate' + (M.f === 0.5 || M.f === 1.6 ? ' (kept within half to 1.6 times the set plate)' : '') + '. Check the phosphorus and potassium bars too.'; }
       var expanded = $('[data-fit-math][open]', root);
-      $('#kk-label', root).innerHTML = nfPanel(r, c, state.plate, state.rice) + kidPanel(r, c, p, state.plate, state.rice) + costBox();
+      $('#kk-label', root).innerHTML = nfPanel(r, c, state.plate, riceArg) + kidPanel(r, c, p, state.plate, riceArg) + costBox();
       var math = $('[data-fit-math]', root);
       if (expanded && math) math.open = true;
       var k = state.servings / r.servings, same = k === 1;
@@ -512,7 +563,7 @@
       var wl = costPerPlate(r, 'family', 'low'), wh = costPerPlate(r, 'family', 'high');
       var notes = []; r.ingredients.forEach(function (i) { if (i.refuse && notes.indexOf('bone') < 0) notes.push('bone'); if (i.price_note && notes.indexOf(i.price_note) < 0) notes.push(i.price_note); });
       var extra = notes.map(function (n) { return n === 'bone' ? 'Purchase weights include bones or shells.' : n.charAt(0).toUpperCase() + n.slice(1) + '.'; }).join(' ');
-      var head = r.side && state.rice ? 'Estimated ingredient cost per ' + who + ' plate, with 1 cup rice' : 'Estimated ingredient cost per ' + (r.meal && /merienda|dessert/i.test(r.meal) && !/lunch|dinner/i.test(r.meal) ? 'serving' : who + ' serving');
+      var head = r.side && state.rice ? 'Estimated ingredient cost per ' + who + ' plate, with 1 cup rice' + (state.swap !== 'white' ? ' (priced as white rice: no price yet for your rice swap)' : '') : 'Estimated ingredient cost per ' + (r.meal && /merienda|dessert/i.test(r.meal) && !/lunch|dinner/i.test(r.meal) ? 'serving' : who + ' serving');
       var basis = 'The range combines the lowest and highest available prices for each item. Produce costs allow for trimming. <b>Market:</b> ' + priceNote(lo.fromNcr) + ' These are retail prices in public markets, not farm-gate prices. <b>Supermarket:</b> Landers member prices and selected listings from Shop Suki, Healthy Options and Nishikiken, checked ' + esc(fmtDate((D.landers || {}).checked)) + '.' + (lo.shelf.length ? ' No matching market price for ' + esc(lo.shelf.join(', ')) + ', so the shelf price is used at both ends.' : '');
       var left = lo.unpriced.length ? ' Not counted, no price found: ' + esc(lo.unpriced.join(', ')) + '.' : '';
       var body;

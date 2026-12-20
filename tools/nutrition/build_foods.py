@@ -4,10 +4,13 @@ A blank USDA cell stays null (unknown), never 0."""
 import csv, json, os, re, sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
-from foods_src import FOODS
+from foods_src import FOODS, XFILL
 ROOT = os.path.abspath(os.path.join(HERE, '..', '..'))
 OUT = os.path.join(ROOT, 'assets', 'ckd-foods.js')
 COLS = dict(kcal='energy_kcal', protein='protein_g', fat='fat_g', carb='carb_g', sodium='sodium_mg', potassium='potassium_mg', phosphorus='phosphorus_mg')
+# Extra label nutrients (Dec 20 2026): usda/sr_extra.csv from the same SR Legacy 2018-04 release, nutrient ids
+# 1258 saturated fat, 1079 total dietary fiber, 2000 total sugars, 1253 cholesterol (joined by fdc_id). Blank stays null.
+XCOLS = dict(satfat='satfat_g', fiber='fiber_g', sugar='sugar_g', chol='chol_mg')
 SUFFIX = re.compile(r"\s*\(Includes foods for USDA's Food Distribution Program\)$")
 
 def load():
@@ -17,6 +20,16 @@ def load():
         rows.setdefault(SUFFIX.sub('', r['description']), r)
     return rows
 
+def load_extra():
+    return {r['fdc_id']: r for r in csv.DictReader(open(os.path.join(HERE, 'usda', 'sr_extra.csv'), encoding='utf-8'))}
+
+def fill_logical(p):
+    # Only facts that follow from the record itself: sugars and fiber are part of carbohydrate, saturated fat is part of fat.
+    if p.get('carb') == 0:
+        for k in ('fiber', 'sugar'):
+            if p.get(k) is None: p[k] = 0
+    if p.get('fat') == 0 and p.get('satfat') is None: p['satfat'] = 0
+
 def val(x):
     x = (x or '').strip()
     if x == '': return None
@@ -24,23 +37,30 @@ def val(x):
     return round(v, 2) if v < 10 else round(v, 1) if v < 100 else round(v)
 
 def build():
-    rows = load(); out = []; errors = []
+    rows = load(); extra = load_extra(); out = []; errors = []
     ids = set()
     for f in FOODS:
         if f['id'] in ids: errors.append('duplicate id ' + f['id'])
         ids.add(f['id'])
         rec = dict(id=f['id'], name=f['name'], group=f['group'], aliases=f.get('aliases', []), portions=f.get('portions', {}))
         if f.get('label'):
-            rec['per100'] = {k: f['label'].get(k) for k in COLS}
+            rec['per100'] = {k: f['label'].get(k) for k in list(COLS) + list(XCOLS)}
             rec['src'] = f['label_src']; rec['srcType'] = 'label'
         elif f.get('sr'):
             r = rows.get(f['sr'])
             if not r: errors.append('no USDA match: %s | %s' % (f['id'], f['sr'])); continue
             rec['per100'] = {k: val(r[c]) for k, c in COLS.items()}
+            x = extra.get(r['fdc_id'], {})
+            for k, c in XCOLS.items(): rec['per100'][k] = val(x.get(c))
             rec['src'] = 'USDA SR Legacy %s: %s' % (r['fdc_id'], SUFFIX.sub('', r['description']))
             rec['fdc'] = int(r['fdc_id']); rec['srcType'] = 'usda'
         else:
             errors.append('no source: ' + f['id']); continue
+        if f['id'] in XFILL:
+            vals, src = XFILL[f['id']]; used = [k for k, v in vals.items() if rec['per100'].get(k) is None]
+            for k in used: rec['per100'][k] = vals[k]
+            if used: rec['xsrc'] = src + ' (' + ', '.join({'satfat': 'saturated fat'}.get(k, k + ('s' if k == 'sugar' else '')) for k in used) + ')'
+        fill_logical(rec['per100'])
         for k in ('proxy', 'liquid', 'density', 'bone', 'leach', 'infuse', 'additive', 'avoid'):
             if f.get(k) is not None: rec[k] = f[k]
         if f.get('bone_default'): rec['boneDefault'] = 1

@@ -30,7 +30,7 @@ FOODS = [
        sr="Rice, white, long-grain, regular, raw, unenriched", portions=dict(cup=185, tbsp=12)),
   dict(id="rice_ck", name="Rice, white, cooked (kanin)", aliases=["kanin", "cooked rice", "steamed rice", "rice cooked", "plain rice", "boiled rice", "sinaing"], group="starch",
        sr="Rice, white, long-grain, regular, unenriched, cooked without salt", portions=dict(cup=158, tbsp=10)),
-  dict(id="brown_rice_raw", name="Rice, brown, uncooked", aliases=["brown rice", "pinawa", "red rice", "uncooked brown rice"], group="starch",
+  dict(id="brown_rice_raw", name="Rice, brown, uncooked", aliases=["brown rice", "pinawa", "uncooked brown rice"], group="starch",
        sr="Rice, brown, long-grain, raw", portions=dict(cup=185)),
   dict(id="brown_rice_ck", name="Rice, brown, cooked", aliases=["cooked brown rice"], group="starch",
        sr="Rice, brown, long-grain, cooked", portions=dict(cup=195)),
@@ -434,7 +434,7 @@ FOODS = [
 
   # ── Liquids ──
   dict(id="water", name="Water", aliases=["water", "tubig", "hugas bigas", "rice washing", "rice water", "hot water", "cold water"], group="drink",
-       sr=None, label=dict(kcal=0, protein=0, fat=0, carb=0, sodium=0, potassium=0, phosphorus=0), label_src="Water (tap water minerals ignored)",
+       sr=None, label=dict(kcal=0, protein=0, fat=0, carb=0, sodium=0, potassium=0, phosphorus=0, satfat=0, fiber=0, sugar=0, chol=0), label_src="Water (tap water minerals ignored)",
        portions=dict(cup=240, tbsp=15, tsp=5), density=1.0, liquid=True),
   dict(id="broth_canned", name="Chicken or beef broth, store-bought", aliases=["chicken broth", "beef broth", "pork broth", "broth", "chicken stock", "beef stock", "stock", "bone broth", "canned broth", "mushroom stock", "vegetable stock", "vegetable broth", "fish stock", "pork stock", "shrimp stock", "dashi"], group="processed",
        sr="Soup, chicken broth, ready-to-serve", portions=dict(cup=240, can=411, tbsp=15), density=1.0, liquid=True),
@@ -519,10 +519,10 @@ FOODS = [
   dict(id="hummus", name="Hummus, home-made", aliases=["hummus", "houmous", "hommus"], group="legume",
        sr="Hummus, home prepared", portions=dict(tbsp=15, cup=246)),
   dict(id="pako", name="Pako (vegetable fern) leaves", aliases=["pako", "pako fern", "paco", "fiddlehead fern", "vegetable fern", "edible fern"], group="vegetable",
-       label=dict(kcal=31, protein=3.2, fat=0.4, carb=3.7, sodium=6, potassium=434, phosphorus=64),
+       label=dict(kcal=31, protein=3.2, fat=0.4, carb=3.7, sodium=6, potassium=434, phosphorus=64, chol=0),  # chol 0: plant food; satfat/fiber/sugar not in the PhilFCT record we have
        label_src="PhilFCT (FNRI-DOST) food D149, report 3428: pako fern leaves, Diplazium esculentum, per 100 g edible portion", portions=dict(cup=40, bunch=250)),
   dict(id="lato", name="Lato (sea grapes), fresh", aliases=["lato", "ar-arosep", "arosep", "sea grapes", "seagrapes", "sea grape", "umibudo", "green caviar"], group="vegetable",
-       label=dict(kcal=6, protein=0.5, fat=0.1, carb=1.2, sodium=330, potassium=39, phosphorus=10),
+       label=dict(kcal=6, protein=0.5, fat=0.1, carb=1.2, sodium=330, potassium=39, phosphorus=10, satfat=0.02, fiber=0.8, chol=0),  # MEXT 09012 main table (FIB- 0.8, CHOLE 0) + fatty acid table (FASAT 0.02); no sugars column
        label_src="Standard Tables of Food Composition in Japan 2020 (8th ed., MEXT), food 09012: umibudo (Caulerpa lentillifera), raw, per 100 g", portions=dict(cup=80)),
   dict(id="tahini", name="Tahini (sesame paste)", aliases=["tahini", "tahina", "sesame paste", "sesame butter"], group="fat",
        sr="Seeds, sesame butter, tahini, from roasted and toasted kernels (most common type)", portions=dict(tbsp=15, tsp=5)),
@@ -542,4 +542,40 @@ FOODS = [
        sr="Fish, mahimahi, raw", portions=dict(pc=150)),
   dict(id="arrowroot_flour", name="Arrowroot flour (uraro)", aliases=["arrowroot flour", "uraro", "uraro flour", "arrowroot starch"], group="starch",
        sr="Arrowroot flour", portions=dict(cup=128, tbsp=8)),
+  # Rice swaps (Dec 20 2026, William: couscous, konjac rice, corn grits, cauliflower rice, red/brown/black rice, adlai, sorghum, millet)
+  dict(id="rice_red_ck", name="Red rice, cooked", aliases=["red rice", "cooked red rice", "pulang bigas"], group="starch",
+       label=dict(kcal=150, protein=3.8, fat=1.3, carb=32.7, sodium=1, potassium=120, phosphorus=150, fiber=3.4, sugar=0.4, chol=0),
+       label_src="Standard Tables of Food Composition in Japan 2020 (8th ed., MEXT), food 01183: red rice (akamai), cooked, per 100 g", portions=dict(cup=158)),
+  dict(id="rice_black_ck", name="Black rice, cooked", aliases=["black rice", "cooked black rice", "purple rice"], group="starch",
+       label=dict(kcal=150, protein=3.6, fat=1.4, carb=32.2, sodium=0, potassium=130, phosphorus=150, fiber=3.3, sugar=0.4, chol=0),
+       label_src="Standard Tables of Food Composition in Japan 2020 (8th ed., MEXT), food 01184: black rice (kuromai), cooked, per 100 g (sodium: trace)", portions=dict(cup=158)),
+  dict(id="adlai_dry", name="Adlai (Job's tears), polished, dry", aliases=["adlai", "adlay", "job's tears", "jobs tears", "hatomugi"], group="starch",
+       label=dict(kcal=353, protein=13.3, fat=1.3, carb=72.2, sodium=1, potassium=85, phosphorus=20, fiber=0.6, chol=0),
+       label_src="Standard Tables of Food Composition in Japan 2020 (8th ed., MEXT), food 01138: Job's tears (hatomugi), polished grain, per 100 g", portions=dict(cup=180)),
+  dict(id="sorghum_dry", name="Sorghum grain, dry", aliases=["sorghum", "sorghum grain", "batad"], group="starch",
+       sr="Sorghum grain", portions=dict(cup=192)),
+  dict(id="millet_ck", name="Millet, cooked", aliases=["millet", "cooked millet", "dawa"], group="starch",
+       sr="Millet, cooked", portions=dict(cup=174)),
+  dict(id="corn_grits_dry", name="Corn grits (corn rice), dry", aliases=["corn grits", "corn rice", "bigas mais", "mais rice", "binlid mais"], group="starch",
+       sr="Cereals, corn grits, white, regular and quick, enriched, dry", portions=dict(cup=156)),
+  dict(id="cauliflower_ck", name="Cauliflower rice, cooked", aliases=["cauliflower rice", "riced cauliflower", "cauliflower, cooked"], group="vegetable",
+       sr="Cauliflower, cooked, boiled, drained, without salt", portions=dict(cup=124)),
+  dict(id="konjac_rice", name="Konjac rice (shirataki), plain", aliases=["konjac rice", "shirataki rice", "konjac", "shirataki", "konnyaku"], group="starch",
+       label=dict(kcal=7, protein=0.2, fat=0, carb=3.0, sodium=10, potassium=12, phosphorus=10, fiber=2.9, satfat=0, chol=0),
+       label_src="Standard Tables of Food Composition in Japan 2020 (8th ed., MEXT), food 02005: shirataki (plain konjac), per 100 g (fat: trace). Store brands of konjac rice vary: check the pack label", portions=dict(cup=158)),
 ]
+
+# Gaps in USDA SR Legacy for saturated fat / fiber / sugars (Dec 20 2026), filled from the Standard Tables of Food
+# Composition in Japan 2020 (8th ed., MEXT): carbohydrate table (sugars = glucose + fructose + galactose + sucrose +
+# maltose + lactose + trehalose, as MEXT sums them), fiber table (Prosky total), fatty acid table. Only fills a null.
+XFILL = {
+    'malagkit': (dict(sugar=0.3), 'MEXT 01151 glutinous rice, polished'),
+    'soba_ck': (dict(fiber=2.0, sugar=0.2), 'MEXT 01128 soba, boiled (MEXT estimate)'),
+    'sitaw': (dict(fiber=4.2), 'MEXT 06097 yardlong bean pods, raw'),
+    'ampalaya': (dict(sugar=0.3, satfat=0.01), 'MEXT 06205 bitter gourd, raw'),
+    'kangkong': (dict(sugar=0.5), 'MEXT 06298 water spinach, raw (MEXT estimate)'),
+    'tofu': (dict(sugar=0.6), 'MEXT 04032 firm (momen) tofu'),
+    'misua': (dict(sugar=2.7), 'MEXT 01043 somen, dry'),
+    'wrappers': (dict(sugar=0.3), 'MEXT 01074 gyoza wrappers (MEXT estimate)'),
+}
+

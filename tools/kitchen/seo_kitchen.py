@@ -131,6 +131,10 @@ def nutrition_ld(rec):
     for k, key, u in (('kcal', 'calories', 'calories'), ('protein', 'proteinContent', 'g'), ('carb', 'carbohydrateContent', 'g'), ('fat', 'fatContent', 'g'), ('sodium', 'sodiumContent', 'mg')):
         if p[k] is not None:
             n[key] = f"{round(p[k])} {u}" if u in ('calories', 'mg') else f"{g1(p[k])} {u}"
+    x = rec.get('extra') or {}
+    for k, key, u in (('satfat', 'saturatedFatContent', 'g'), ('fiber', 'fiberContent', 'g'), ('sugar', 'sugarContent', 'g'), ('chol', 'cholesterolContent', 'mg')):
+        if x.get(k) is not None:   # only values that are known (no range)
+            n[key] = f"{round(x[k])} {u}" if u == 'mg' else f"{g1(x[k])} {u}"
     return n
 
 def iso_min(m): return f'PT{m}M'
