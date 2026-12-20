@@ -13,6 +13,8 @@ for name in NAMES:
     im = Image.open(src).convert('RGB')
     im.save(f'{OUT}/{name}.webp', quality=84, method=6)
     im.resize((800, round(800 * im.height / im.width)), Image.LANCZOS).save(f'{OUT}/{name}-800.webp', quality=82, method=6)
+    # small tile for the Plan my week lists and the sample week (about 6 KB)
+    im.resize((240, round(240 * im.height / im.width)), Image.LANCZOS).save(f'{OUT}/{name}-240.webp', quality=74, method=6)
     print('ok', name, im.size)
 # OG card 1200x630
 F = 'assets/fonts/inter-pdf/'

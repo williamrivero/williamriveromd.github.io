@@ -57,11 +57,11 @@ R = {}
 for _, ds in WEEK:
     for s in ds:
         R[s] = json.load(open(f'tools/kitchen/recipes/{s}.json'))
-        assert os.path.exists(f'images/kitchen/{R[s]["image"]}-800.webp'), s
+        assert os.path.exists(f'images/kitchen/{R[s]["image"]}-240.webp'), s
 
 def dish(s, meal):
     r = R[s]
-    return (f'<li><img src="/images/kitchen/{r["image"]}-800.webp" alt="" width="800" height="533" loading="lazy" decoding="async">'
+    return (f'<li><img src="/images/kitchen/{r["image"]}-240.webp" alt="" width="240" height="160" loading="lazy" decoding="async">'
             f'<div><span class="kkw-meal">{meal}</span><a href="/kidney-kitchen/{s}">{E(r["title"])}</a></div></li>')
 
 days = ''.join(f'<div class="kk-day kkw-day" data-kkw-day="{i}"><h3>{d}</h3><ul>' + ''.join(dish(s, MEALS[j]) for j, s in enumerate(ds)) +

@@ -786,6 +786,9 @@
       st.textContent = c.n + (c.n === 1 ? ' cooking reminder' : ' cooking reminders') + ' for the week of ' + start.toLocaleDateString('en-US', { month: 'long', day: 'numeric' }) + ' saved as ' + name + '.';
     });
   }
+  // Small dish photo for the week lists (240 px wide, about 6 KB; decorative, the link text names the dish)
+  function wthumb(r) { return r.image ? '<img class="kk-wthumb" src="/images/kitchen/' + r.image + '-240.webp" alt="" width="240" height="160" loading="lazy" decoding="async">' : '<span class="kk-wthumb kk-wthumb-none" aria-hidden="true"></span>'; }
+  function wtitle(r) { return '<span class="kk-wtt">' + (r.no ? '<small>' + num(r) + '</small>' : '') + '<span>' + esc(r.title) + '</span></span>'; }
   function weekSheet(trigger) {
     var old = $('.kk-sheet'); if (old) return;
     var back = document.createElement('div'); back.className = 'kk-sback';
@@ -794,7 +797,7 @@
     function render() {
       var P = getPlan(), n = planCount(P);
       var days = P.days.map(function (l, d) {
-        var rows = l.map(function (s, j) { var r = D.recipes[s]; return r ? '<li><a href="/kidney-kitchen/' + r.slug + '">' + esc(ntitle(r)) + '</a><button type="button" class="kk-x" data-sdel="' + d + ':' + j + '" aria-label="Remove ' + esc(r.title) + ' from ' + DAYS[d] + '">✕</button></li>' : ''; }).join('');
+        var rows = l.map(function (s, j) { var r = D.recipes[s]; return r ? '<li><a href="/kidney-kitchen/' + r.slug + '">' + wthumb(r) + wtitle(r) + '</a><button type="button" class="kk-x" data-sdel="' + d + ':' + j + '" aria-label="Remove ' + esc(r.title) + ' from ' + DAYS[d] + '">✕</button></li>' : ''; }).join('');
         return rows ? '<div class="kk-sday"><h3>' + DAYS[d] + '</h3><ul>' + rows + '</ul></div>' : '';
       }).join('');
       sh.innerHTML = '<div class="kk-shead"><div><h2 id="kk-sht">My week</h2><span class="kk-small">' + n + (n === 1 ? ' dish' : ' dishes') + ' · cooking for ' + P.people + (P.hd ? ', ' + P.hd + ' on dialysis' : '') + '</span></div><button type="button" class="kk-dclose" data-sclose aria-label="Close my week">×</button></div>'
@@ -988,7 +991,7 @@
         var rows = list.map(function (slug, j) {
           var r = D.recipes[slug]; if (!r) return '';
           var c = compute(r, plate, true); Object.keys(tot).forEach(function (k) { tot[k] += c.t[k]; if (c.unk[k].length) unk = true; });
-          return '<li><a href="/kidney-kitchen/' + r.slug + (PLATE ? '?plate=' + PLATE : '') + '">' + esc(ntitle(r)) + '</a><button type="button" class="kk-x" data-del="' + d + ':' + j + '" aria-label="Remove ' + esc(r.title) + ' from ' + DAYS[d] + '">✕</button></li>';
+          return '<li><a href="/kidney-kitchen/' + r.slug + (PLATE ? '?plate=' + PLATE : '') + '">' + wthumb(r) + wtitle(r) + '</a><button type="button" class="kk-x" data-del="' + d + ':' + j + '" aria-label="Remove ' + esc(r.title) + ' from ' + DAYS[d] + '">✕</button></li>';
         }).join('');
         var meters = list.length ? '<div class="kk-wtot">' + [['potassium', 'K', 'mg'], ['phosphorus', 'P', 'mg'], ['sodium', 'Na', 'mg'], ['protein', 'Protein', 'g']].map(function (x) {
           var v = tot[x[0]], L = lim[x[0]], pct = L ? v / L : 0, cls = !L ? '' : pct > 0.85 ? 'high' : pct > 0.6 ? 'caution' : 'ok';
