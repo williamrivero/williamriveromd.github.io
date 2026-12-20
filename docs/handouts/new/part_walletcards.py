@@ -133,7 +133,7 @@ def pd_card(f):
     fr = front('pd', 'I AM ON PERITONEAL DIALYSIS', 'NAGPE-PD AKO', [
         ('Type', ticks(f, ['CAPD (bags)', 'APD (cycler)'], 'pdtype')),
         ('Icodextrin', ticks(f, ['yes (Extraneal)', 'no'], 'pdico'))],
-        'Cloudy bag or belly pain = peritonitis until proven otherwise. Call my PD unit today; keep the bag.',
+        'Cloudy bag or belly pain = peritonitis until proven otherwise. Call my PD team now, even at night. Keep the cloudy bag.',
         ['<b>On icodextrin:</b> check glucose by lab or a glucose-specific meter; some meters read falsely high.',
          'Do not cut, pull or uncap my PD catheter.',
          'Dose all medicines for kidney failure.'])
@@ -146,7 +146,7 @@ def tx_card(f):
     fr = front('tx', 'I HAVE A KIDNEY TRANSPLANT', 'MAY TRANSPLANT AKO SA BATO', [
         ('I take', ticks(f, ['tacrolimus', 'cyclosporine', 'prednisone'], 'txmed') + '<br>'
          + ticks(f, ['mycophenolate', 'azathioprine', 'sirolimus/everolimus'], 'txmed'))],
-        'Do not stop my anti-rejection medicines. Cannot take them by mouth? Call my transplant team today.',
+        'Do not stop my anti-rejection medicines. Cannot keep them down? Call my transplant team now, even at night.',
         ['Check drug interactions first (clarithromycin, azoles, rifampicin).',
          '<b>No live vaccines. No NSAIDs.</b>',
          'On prednisone: I may need a stress dose in severe illness or surgery.'], lw='10mm')
@@ -224,7 +224,7 @@ def builder():
              + tag('tx', 'Kidney transplant') + tx_card(f), 'teal', divider=False)
     s5 = sec(5, 'Check your card <em>before you laminate</em>',
              f.chklist(['My name is spelled as on my government ID.',
-                        'I called the after-hours number once, and someone answered.',
+                        'My unit confirmed the after-hours number on my card, and I called it once and someone answered.',
                         'The access side ticked on my card is the arm my dialysis team uses.',
                         'The medicines ticked match what I take today.',
                         'My emergency contact knows they are on my card.',
