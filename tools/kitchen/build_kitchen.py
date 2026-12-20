@@ -13,6 +13,16 @@ E = html.escape
 recipes = {}
 for f in sorted(glob.glob('tools/kitchen/recipes/*.json')):
     r = json.load(open(f)); recipes[r['slug']] = r
+# Permanent recipe numbers (William, Dec 20 2026): assigned in the order recipes were added; never reused or renumbered.
+NUMF = 'tools/kitchen/recipe_numbers.json'
+_nums = json.load(open(NUMF))
+_nn = _nums['numbers']
+for _s in sorted(recipes, key=lambda s: os.path.getmtime(f'tools/kitchen/recipes/{s}.json')):
+    if _s not in _nn: _nn[_s] = max(_nn.values(), default=0) + 1
+assert len(set(_nn.values())) == len(_nn), 'duplicate recipe numbers'
+json.dump(_nums, open(NUMF, 'w'), indent=1)
+for _s, _r in recipes.items(): _r['no'] = _nn[_s]
+NO = lambda r: f'No. {r["no"]:03d}'
 KNOWN_FREE = {'sayote', 'ginger', 'onion', 'garlic', 'oil', 'malunggay', 'black_pepper', 'water', 'baguio_beans', 'chili',
               'herbs_fresh', 'sugar', 'calamansi', 'green_onion', 'rcm3498', 'rice_ck',
               'tamarind', 'labanos', 'sitaw', 'tomato', 'kangkong', 'rice_raw', 'malagkit', 'vinegar', 'spices_dried', 'bay_leaf', 'salt',
@@ -111,11 +121,11 @@ SCRIPTS = ('<script src="/assets/ckd-nutrition-core.js?v=11" defer></script>\n<s
            f'<script src="/assets/kidney-kitchen-data.js?v={V}" defer></script>\n<script src="/assets/kidney-kitchen.js?v={V}" defer></script>\n<script src="/assets/share-buttons.js" defer></script>\n<script defer src="/assets/rcm-tool-report.js?v=2"></script>\n'
            '<script src="../assets/guide-rail.fda2183cea.js" defer></script>')
 
-def meta(title, desc, path, og, alt, ld):
+def meta(title, desc, path, og, alt, ld, og_title=None):
     url = 'https://renalcarematters.com' + path
     return (f'<meta charset="utf-8">\n<meta name="viewport" content="width=device-width,initial-scale=1">\n<title>{E(title)}</title>\n'
             f'<meta name="description" content="{E(desc)}">\n<link rel="canonical" href="{url}">\n'
-            f'<meta property="og:title" content="{E(title)}">\n<meta property="og:description" content="{E(desc)}">\n<meta property="og:url" content="{url}">\n'
+            f'<meta property="og:title" content="{E(og_title or title)}">\n<meta property="og:description" content="{E(desc)}">\n<meta property="og:url" content="{url}">\n'
             f'<meta property="og:site_name" content="Renal Care Matters">\n<meta property="og:type" content="website">\n<meta property="article:published_time" content="{PUB}">\n'
             f'<meta property="og:locale" content="en_PH">\n<meta property="og:image" content="https://renalcarematters.com/images/og/{og}">\n'
             f'<meta property="og:image:width" content="1200">\n<meta property="og:image:height" content="630">\n<meta property="og:image:alt" content="{E(alt)}">\n'
@@ -144,11 +154,11 @@ AIRFRY_NOTE = ('<p class="kk-note"><b>Air fryer option, with care:</b> you can u
                'no dark brown edges and no char. <a href="/kidney-kitchen/#cooking">Why these limits</a></p>')
 
 
-def page(path_out, title, desc, path, og, alt, ld, hero, main, related):
+def page(path_out, title, desc, path, og, alt, ld, hero, main, related, og_title=None):
     crumbs_ld = [{'@type': 'ListItem', 'position': 1, 'name': 'Home', 'item': 'https://renalcarematters.com/'}, {'@type': 'ListItem', 'position': 2, 'name': 'Kidney Kitchen', 'item': 'https://renalcarematters.com/kidney-kitchen/'}]
     if path != '/kidney-kitchen/': crumbs_ld.append({'@type': 'ListItem', 'position': 3, 'name': title.split(' | ')[0].replace(' for CKD and Dialysis', ''), 'item': 'https://renalcarematters.com' + path})
     bl = '\n<script type="application/ld+json" id="rcm-crumbs-ld">' + json.dumps({'@context': 'https://schema.org', '@type': 'BreadcrumbList', 'itemListElement': crumbs_ld}, ensure_ascii=False) + '</script>'
-    out = (head.replace('@@META@@', meta(title, desc, path, og, alt, ld) + bl) + '</head>\n' + header + '\n' + hero + '\n' + main.replace('</main>', TOOLNOTE + '</main>', 1) + '\n' + related + '\n' + footer + '\n' + APPEAR + '\n' + SCRIPTS + '\n</body>\n</html>\n')
+    out = (head.replace('@@META@@', meta(title, desc, path, og, alt, ld, og_title) + bl) + '</head>\n' + header + '\n' + hero + '\n' + main.replace('</main>', TOOLNOTE + '</main>', 1) + '\n' + related + '\n' + footer + '\n' + APPEAR + '\n' + SCRIPTS + '\n</body>\n</html>\n')
     os.makedirs(os.path.dirname(path_out), exist_ok=True); open(path_out, 'w').write(out)
     print('wrote', path_out, len(out))
 
@@ -279,11 +289,11 @@ for r in recipes.values():
           'recipeYield': f'{r["servings"]} plates', 'prepTime': f'PT{r["time"]["prep"]}M', 'cookTime': f'PT{r["time"]["cook"]}M',
           'image': f'https://renalcarematters.com/images/kitchen/{img}.webp',
           'recipeIngredient': [i['label'] for i in r['ingredients']], 'recipeInstructions': [{'@type': 'HowToStep', 'name': s['t'], 'text': s['d']} for s in r['steps']],
-          'publisher': {'@type': 'Organization', 'name': 'Renal Care Matters', 'url': 'https://renalcarematters.com/'}}
+          'identifier': f'Kidney Kitchen {NO(r)}', 'publisher': {'@type': 'Organization', 'name': 'Renal Care Matters', 'url': 'https://renalcarematters.com/'}}
     hero = (f'<section class="hero"><div class="container"><div class="hero-grid"><div class="hero-copy">{crumbs()}'
             f'<div class="hero-tag">Kidney Kitchen · {E(r["kicker"])}</div><h1>{E(r["title"])}</h1>'
             f'<p class="hero-sub">{E(r["summary"])}</p>'
-            f'<div class="kk-chips"><span class="kk-chip">{E(r["cuisine"])}</span><span class="kk-chip">{E(r["style"])}</span><span class="kk-chip">{E(r["tier"])} budget</span><span class="kk-chip" title="How it is cooked">{E(" · ".join(MLAB[m] for m in r["method"]))}</span><span class="kk-chip">Pre-dialysis and dialysis</span></div>'
+            f'<div class="kk-chips"><span class="kk-chip kk-nochip" title="Recipe number">Recipe {NO(r)}</span><span class="kk-chip">{E(r["cuisine"])}</span><span class="kk-chip">{E(r["style"])}</span><span class="kk-chip">{E(r["tier"])} budget</span><span class="kk-chip" title="How it is cooked">{E(" · ".join(MLAB[m] for m in r["method"]))}</span><span class="kk-chip">Pre-dialysis and dialysis</span></div>'
             f'<div class="kk-facts"><span><b>Makes</b> {r["servings"]} plates</span><span><b>Prep</b> {r["time"]["prep"]} min</span><span><b>Cook</b> {r["time"]["cook"]} min</span><span><b>You need</b> {E(r["equipment"])}</span></div>'
             f'</div>{hero_fig(img, r["image_alt"], 1536, 1024)}</div></div></section>')
     why = ''.join(f'<li>{E(w)}</li>' for w in r['why'])
@@ -315,14 +325,14 @@ for r in recipes.values():
             '<div class="kk-actions kk-noprint"><button type="button" class="kk-btn" id="kk-add">Add to grocery list</button><button type="button" class="kk-btn alt" id="kk-week">Add to my week</button><button type="button" class="kk-btn alt" id="kk-print">Print recipe card</button></div></aside></div>'
             '</main>' + refs_html(REFS[:5] + ([PHILFCT] if any(i['food'].startswith('rcm') for i in r['ingredients']) else [])))
     page(f'kidney-kitchen/{r["slug"]}.html', f'{r["title"]} for CKD and Dialysis | Kidney Kitchen', r['summary'][:155], path,
-         'kidney-kitchen.jpg', f'Kidney Kitchen: {r["title"]}', ld, hero, main, related(REL[:4]))
+         'kidney-kitchen.jpg', f'Kidney Kitchen {NO(r)}: {r["title"]}', ld, hero, main, related(REL[:4]), og_title=f'{r["title"]} · Kidney Kitchen {NO(r)}')
 
 # ── Landing ──
 cards = ''
 for r in recipes.values():
     tags = f'data-cuisine="{"ph" if r["cuisine"].startswith("Filipino") else "intl"}" data-style="{r["style"].lower()}" data-tier="{r["tier"].lower()}" data-method="{"|".join([mslug(m) for m in r["method"]] + (["airfry"] if "Bake" in r["method"] else []))}" data-tags="{" ".join(r["tags"])}" data-for="{ {"Both": "nd|hd|family", "ND": "nd|family", "HD": "hd|family"}[r["for"]] }"'
     cards += (f'<a class="kk-card" href="/kidney-kitchen/{r["slug"]}" data-kk-card="{r["slug"]}" {tags}><img src="/images/kitchen/{r["image"]}-800.webp" alt="" width="800" height="533" loading="lazy" decoding="async">'
-              f'<div class="kk-cb"><span class="kk-cmeta">{E(r["kicker"])}</span><h3>{E(r["title"])}</h3>' + (f'<span class="kk-csig">Signature: {E(r["flavor"]["name"])}</span>' if r.get("flavor") else "") + f'<span class="kk-cmeta">{r["time"]["prep"] + r["time"]["cook"]} min · {r["servings"]} plates · {E(r["tier"])} budget</span><div class="kk-fit-wrap kk-fitbox"></div></div></a>')
+              f'<div class="kk-cb"><span class="kk-cmeta"><b class="kk-no">{NO(r)}</b> · {E(r["kicker"])}</span><h3>{E(r["title"])}</h3>' + (f'<span class="kk-csig">Signature: {E(r["flavor"]["name"])}</span>' if r.get("flavor") else "") + f'<span class="kk-cmeta">{r["time"]["prep"] + r["time"]["cook"]} min · {r["servings"]} plates · {E(r["tier"])} budget</span><div class="kk-fit-wrap kk-fitbox"></div></div></a>')
 soon = ''.join(f'<li><b>{E(n)}</b> · {E(c)}</li>' for n, c in PLANNED)
 SOON_HTML = (f'<details style="margin-top:18px"><summary style="cursor:pointer;font-weight:700;min-height:44px;display:flex;align-items:center">Coming next: the rest of the 50 starter recipes</summary><ul class="kk-soon">{soon}</ul><p class="kk-small">And 18 more across Waray, Mindanao, Korean, Thai and Western kitchens, plus merienda and dialysis-day snacks.</p></details></section>' if PLANNED else '</section>')
 opt = lambda pairs: ''.join(f'<option value="{v}">{E(t)}</option>' for v, t in pairs)
@@ -371,7 +381,7 @@ main = ('<nav class="nav-strip" aria-label="On this page"><div class="nav-pills"
         '<section class="kk-sec" id="recipes"><div class="section-tag">Step 2</div><h2>Recipes</h2>'
         '<p class="kk-lead">Most recipes use chicken, fish, eggs or tofu; pork and other red meat stay occasional. Each card checks one plate, with rice, against your profile. No profile yet? Cards use an example patient with stage 4 CKD.</p>'
         '<div id="kk-regbox"></div>'
-        '<div class="kk-search kk-stick" id="kk-searchbar" role="search"><input type="search" name="q" placeholder="Search: a dish, an ingredient, a cuisine" aria-label="Search recipes"></div>'
+        '<div class="kk-search kk-stick" id="kk-searchbar" role="search"><input type="search" name="q" placeholder="Search: a dish, an ingredient, a cuisine or a recipe No." aria-label="Search recipes"></div>'
         '<div class="kk-filters" id="kk-filters" role="group" aria-label="Filter recipes">'
         '<select name="list" data-x aria-label="My recipe box"><option value="">All recipes</option><option value="fav">♥ My saved recipes</option><option value="top">★ Rated by me</option><option value="recent">Recently viewed</option><option value="pantry">Mostly from my pantry</option></select>'
         '<select name="plate" aria-label="Who is eating"><option value="nd">Not on dialysis</option><option value="hd">On dialysis (HD or PD)</option></select><select name="cuisine" aria-label="Cuisine"><option value="">All cuisines</option><option value="ph">Filipino</option><option value="intl">International</option></select>'

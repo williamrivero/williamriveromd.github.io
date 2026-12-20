@@ -487,7 +487,7 @@
     var m = me(), last = '<h3>Plate it and enjoy</h3><p>' + esc(r.chef_note) + '</p><p><b>How did it turn out?</b></p><div class="kk-stars" role="group" aria-label="Rate this recipe">' + [1, 2, 3, 4, 5].map(function (n) { return '<button type="button" data-star="' + n + '" aria-label="' + n + ' star' + (n > 1 ? 's' : '') + '" aria-pressed="' + ((m.stars[r.slug] || 0) >= n) + '">' + ((m.stars[r.slug] || 0) >= n ? '★' : '☆') + '</button>'; }).join('') + '</div>';
     var pages = [first].concat(steps, [last]), ix = 0, lock = null, prevFocus = document.activeElement;
     var ov = document.createElement('div'); ov.className = 'kk-cook'; ov.setAttribute('role', 'dialog'); ov.setAttribute('aria-modal', 'true'); ov.setAttribute('aria-label', 'Cook mode: ' + r.title);
-    ov.innerHTML = '<div class="kk-cook-top"><span class="kk-cook-t">' + esc(r.title) + '</span><span class="kk-cook-n" aria-live="polite"></span><button type="button" class="kk-cook-x" aria-label="Close cook mode">✕</button></div><div class="kk-cook-bar"><i></i></div><div class="kk-cook-body" tabindex="-1"></div><div class="kk-cook-nav"><button type="button" class="kk-btn alt" data-go="-1">← Back</button><button type="button" class="kk-btn" data-go="1">Next step →</button></div>';
+    ov.innerHTML = '<div class="kk-cook-top"><span class="kk-cook-t">' + esc(ntitle(r)) + '</span><span class="kk-cook-n" aria-live="polite"></span><button type="button" class="kk-cook-x" aria-label="Close cook mode">✕</button></div><div class="kk-cook-bar"><i></i></div><div class="kk-cook-body" tabindex="-1"></div><div class="kk-cook-nav"><button type="button" class="kk-btn alt" data-go="-1">← Back</button><button type="button" class="kk-btn" data-go="1">Next step →</button></div>';
     document.body.appendChild(ov); document.documentElement.classList.add('kk-cooking');
     function show() {
       $('.kk-cook-body', ov).innerHTML = pages[ix]; $('.kk-cook-body', ov).scrollTop = 0;
@@ -559,6 +559,8 @@
   }
 
   // Landing: smart lists, combined search and pantry rules
+  function num(r) { return r && r.no ? 'No. ' + ('00' + r.no).slice(-3) : ''; }
+  function ntitle(r) { return (r.no ? num(r) + ' · ' : '') + r.title; }
   function extrasOk(r, fl) {
     var g = function (n) { var e = $('[name=' + n + ']', fl) || $('#kk-searchbar [name=' + n + ']'); return e ? e.value : ''; };
     var list = g('list'), q = g('q').trim().toLowerCase(), m = me();
@@ -566,6 +568,8 @@
     if (list === 'top' && !m.stars[r.slug]) return false;
     if (list === 'recent' && !m.seen[r.slug]) return false;
     if (list === 'pantry') { var h = haveCount(r, pantry()), miss = h.of - h.have; if (!h.have || miss > 2 || miss > h.have) return false; }
+    var qn = q.match(/^(?:no\.?\s*|#)?0*(\d{1,4})$/);
+    if (qn) return +qn[1] === r.no;
     if (q) {
       var hay = [r.title, r.title_tl, r.kicker, r.cuisine, r.style, (r.flavor || {}).name].concat(r.ingredients.map(function (i) { return i.label; })).join(' ').toLowerCase();
       if (!q.split(/\s+/).every(function (w) { return hay.indexOf(w) >= 0; })) return false;
@@ -591,7 +595,7 @@
   // Landing: week plan
   function initWeek(root) {
     var box = $('#kk-week', root); if (!box) return;
-    var opts = '<option value="">+ Add a dish…</option>' + Object.keys(D.recipes).map(function (s) { return D.recipes[s]; }).sort(function (a, b) { return a.title < b.title ? -1 : 1; }).map(function (r) { return '<option value="' + r.slug + '">' + esc(r.title) + '</option>'; }).join('');
+    var opts = '<option value="">+ Add a dish…</option>' + Object.keys(D.recipes).map(function (s) { return D.recipes[s]; }).sort(function (a, b) { return (a.no || 0) - (b.no || 0); }).map(function (r) { return '<option value="' + r.slug + '">' + esc(ntitle(r)) + '</option>'; }).join('');
     function render() {
       var P = getPlan(), p = profile(), plate = plateFor(p), prof = (p && ownPlate(p) === plate) ? p : EXAMPLES[plate === 'hd' ? 'hd' : 'nd'], t = N.targets(prof);
       var lim = { potassium: t.potassium && t.potassium.restrict ? t.potassium.max : null, phosphorus: t.phosphorus && t.phosphorus.restrict ? t.phosphorus.max : null, sodium: t.sodium ? t.sodium.max : null, protein: t.protein ? t.protein.hi : null };
@@ -600,7 +604,7 @@
         var rows = list.map(function (slug, j) {
           var r = D.recipes[slug]; if (!r) return '';
           var c = compute(r, plate, true); Object.keys(tot).forEach(function (k) { tot[k] += c.t[k]; if (c.unk[k].length) unk = true; });
-          return '<li><a href="/kidney-kitchen/' + r.slug + (PLATE ? '?plate=' + PLATE : '') + '">' + esc(r.title) + '</a><button type="button" class="kk-x" data-del="' + d + ':' + j + '" aria-label="Remove ' + esc(r.title) + ' from ' + DAYS[d] + '">✕</button></li>';
+          return '<li><a href="/kidney-kitchen/' + r.slug + (PLATE ? '?plate=' + PLATE : '') + '">' + esc(ntitle(r)) + '</a><button type="button" class="kk-x" data-del="' + d + ':' + j + '" aria-label="Remove ' + esc(r.title) + ' from ' + DAYS[d] + '">✕</button></li>';
         }).join('');
         var meters = list.length ? '<div class="kk-wtot">' + [['potassium', 'K', 'mg'], ['phosphorus', 'P', 'mg'], ['sodium', 'Na', 'mg'], ['protein', 'Protein', 'g']].map(function (x) {
           var v = tot[x[0]], L = lim[x[0]], pct = L ? v / L : 0, cls = !L ? '' : pct > 0.85 ? 'high' : pct > 0.6 ? 'caution' : 'ok';
@@ -681,14 +685,14 @@
       $('#kk-plans', root).innerHTML = L.map(function (e, ix) {
         var r = D.recipes[e.slug]; if (!r) return '';
         plates += e.servings;
-        return '<div class="kk-planrow"><a href="/kidney-kitchen/' + r.slug + '">' + esc(r.title) + '</a><span class="kk-step"><button type="button" data-ix="' + ix + '" data-d="-1" aria-label="Fewer plates">−</button><output>' + e.servings + '</output><button type="button" data-ix="' + ix + '" data-d="1" aria-label="More plates">+</button></span><span class="kk-small">plates, of which ' + e.hd + ' dialysis</span><span class="kk-step"><button type="button" data-ix="' + ix + '" data-h="-1" aria-label="Fewer dialysis plates">−</button><output>' + e.hd + '</output><button type="button" data-ix="' + ix + '" data-h="1" aria-label="More dialysis plates">+</button></span></div>';
+        return '<div class="kk-planrow"><a href="/kidney-kitchen/' + r.slug + '">' + esc(ntitle(r)) + '</a><span class="kk-step"><button type="button" data-ix="' + ix + '" data-d="-1" aria-label="Fewer plates">−</button><output>' + e.servings + '</output><button type="button" data-ix="' + ix + '" data-d="1" aria-label="More plates">+</button></span><span class="kk-small">plates, of which ' + e.hd + ' dialysis</span><span class="kk-step"><button type="button" data-ix="' + ix + '" data-h="-1" aria-label="Fewer dialysis plates">−</button><output>' + e.hd + '</output><button type="button" data-ix="' + ix + '" data-h="1" aria-label="More dialysis plates">+</button></span></div>';
       }).join('');
       L.forEach(function (e) {
         var r = D.recipes[e.slug]; if (!r) return;
         potList(r, e.servings, e.hd).forEach(function (x) {
           var key = x.i.buy_label; if (!key) return;
           if (!agg[key]) { agg[key] = { i: x.i, g: 0, bought: 0, from: [] }; order.push(key); }
-          agg[key].g += x.g; agg[key].bought += x.bought; if (agg[key].from.indexOf(r.title) < 0) agg[key].from.push(r.title);
+          agg[key].g += x.g; agg[key].bought += x.bought; if (agg[key].from.indexOf(ntitle(r)) < 0) agg[key].from.push(ntitle(r));
         });
       });
       var total = 0, totalH = 0, unpriced = [], PT = pantry(), home = 0, gNcr = [], shelfG = []; var packT = 0, packP = 0, Ld = D.landers || {}; order.forEach(function (k) { if (PT[k]) return; var a = agg[k], i = a.i, e = (i.price && (Ld.by_price || {})[i.price]) || (Ld.by_label || {})[k], c = null; if (e) { var pg = e.unit === 'pc' ? e.qty * (i.per_piece || 50) : e.unit === 'L' ? e.qty * 1000 * (i.price === 'palm_oil_per_L' ? 0.92 : 1) : e.qty * 1000; c = Math.max(1, Math.ceil(a.bought / pg - 0.02)) * e.price; } else if (i.price) c = priceOf(i.price, a.bought, i.per_piece, null, k); if (c === null) return; if ((i.section || 'Pantry') === 'Pantry') packP += c; else packT += c; });
@@ -725,7 +729,8 @@
       try { localStorage.setItem(LIST_KEY + '-ticks', JSON.stringify(checks)); } catch (e2) {}
     });
     function shareList(btn) {
-      var lines = ['Kidney Kitchen grocery list'];
+      var lines = ['Kidney Kitchen grocery list'], dishes = L.map(function (e) { var r = D.recipes[e.slug]; return r ? ntitle(r) + ' (' + e.servings + ' plates)' : ''; }).filter(Boolean);
+      if (dishes.length) lines.push('For: ' + dishes.join('; '));
       $$('.kk-glist h3, .kk-glist li:not(.home)', root).forEach(function (el) { if (el.tagName === 'H3') lines.push('', el.textContent.toUpperCase()); else lines.push('☐ ' + $('.gn', el).firstChild.textContent + ': ' + $('.gq', el).firstChild.textContent); });
       lines.push('', 'renalcarematters.com/kidney-kitchen/grocery-list');
       var text = lines.join('\n');
