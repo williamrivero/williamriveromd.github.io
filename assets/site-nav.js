@@ -1028,7 +1028,9 @@
     ["/guides/nephrology-atlas-pathology", "Biopsy Cases", "#f08cb5"], ["/guides/nephrology-atlas-radiology", "Radiology Cases", "#8fb0e8"],
     ["/guides/nephrology-atlas-videos", "Video Lessons", "#7fd3c8"]];
   // a real mouse or trackpad only: on a touch tablet, sub-links that open on hover could not be reached by a tap
-  var hoverable = !!(window.matchMedia && window.matchMedia("(hover: hover) and (pointer: fine)").matches);
+  // Dec 20 2026 (Dr. Rivero: "on android mobile, the menu subcategories do not seem to collapse and expand"): any touch
+  // screen counts as touch, even one that also reports a fine pointer (some Samsung phones, styluses, touch laptops)
+  var hoverable = !!(window.matchMedia && window.matchMedia("(hover: hover) and (pointer: fine)").matches && !window.matchMedia("(any-pointer: coarse)").matches);
   var SUBS = { atlas: ATLAS_LINKS, physiology: PHYS_LINKS, academy: TRACKS, emergency: EMERGENCY_LINKS, guides: GUIDE_LINKS, journal: JOURNAL_LINKS, reasoning: [["/clinical-reasoning/#cases", "Choose a case", "#81d8c8"], ["/clinical-reasoning/#how", "How to use it", "#b9a3e3"], ["/clinical-reasoning/#method", "How cases are built", "#ecd08a"]], handouts: HANDOUT_LINKS, drugs: DRUG_LINKS, calculators: CALC_LINKS, nutrition: NUTRI_LINKS,
     review: [["/review", "Rate the site", "#ecd08a"], ["/visitor-reviews", "What visitors say", "#8fd19e"]] };   // results on their own page so they never anchor a rating (Dr. Rivero, Dec 14 2026)
   function subRow(list) {
@@ -1109,12 +1111,14 @@
         var bt = document.createElement("span"); bt.className = "rsn-beta"; bt.textContent = "Beta";
         a.querySelector(".rsn-nl").appendChild(bt);
       }
-      if (SUBS[k] && withTitle) {
+      if (SUBS[k] && (withTitle || !hoverable)) {
         // Phone menu (Dr. Rivero, Nov 28 2026): the sub-links fold under their card; a chevron button beside it
         // opens them. All start folded (Dr. Rivero, Nov 30 2026); the current card still shows "You are here".
+        // Dec 20 2026: the same chevrons in the top-bar dropdowns on touch screens wider than a phone (phones turned
+        // sideways, tablets, foldables), where the sub-links used to show fully open with no way to fold them.
         var row = document.createElement("div");
         row.className = "rsn-cw";
-        var sub = subRow(SUBS[k]), sid = "rsn-sub-" + k, open = false;   // all folded on phones (Dr. Rivero, Nov 30 2026)
+        var sub = subRow(SUBS[k]), sid = (withTitle ? "rsn-sub-" : "rsn-dsub-") + k, open = false;   // all folded on phones (Dr. Rivero, Nov 30 2026)
         sub.id = sid;
         if (!open) sub.hidden = true;
         var tg = document.createElement("button");
