@@ -94,7 +94,7 @@ save(dict(slug='lemon-rice-with-egg', title='South Indian lemon rice with egg', 
 
 save(dict(slug='chicken-tikka-raita', title='Chicken tikka with cucumber-mint raita', kicker='Indian classic · Spiced yogurt',
  cuisine='Indian', style='Classic', tier='Sakto', meal='Lunch or dinner', time=dict(prep=15, cook=20), equipment='Oven or grill pan',
- image='kk-tikka', image_alt='Photograph of charred spiced chicken tikka pieces with a bowl of cucumber-mint raita, onion rings, lemon and rice',
+ image='kk-tikka', image_alt='Photograph of yogurt-spiced chicken tikka pieces with a bowl of cucumber-mint raita, onion rings, lemon and rice',
  summary='Chicken marinated in spiced yogurt, ginger and garlic, then charred. Cooling cucumber-mint raita on the side. Yogurt is measured because it carries phosphorus.',
  why=['Spices, ginger, garlic and char carry the flavor with ¼ teaspoon salt for four plates.',
       'Yogurt is measured: about 4 tablespoons per plate across marinade and raita.',

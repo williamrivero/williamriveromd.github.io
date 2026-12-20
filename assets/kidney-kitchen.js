@@ -254,9 +254,58 @@
   }
 
   // ── Prices ──
-  function priceOf(key, g, perPiece) {
-    var P = D.prices[key]; if (P == null) return null;
-    if (key === 'palm_oil_per_L') return P * (g / 0.92) / 1000;
+  // Price region: NCR uses DA weekly NCR prices (PSA monthly NCR for items DA does not list). Other regions use PSA monthly
+  // regional prices, with Metro Manila prices for items the region has none for. Only the region code is saved, never coordinates.
+  var REGION_KEY = 'rcm-kitchen-region', REG_ORDER = ['NCR', 'CAR', 'I', 'II', 'III', 'IVA', 'MIMAROPA', 'V', 'VI', 'NIR', 'VII', 'VIII', 'IX', 'X', 'XI', 'XII', 'XIII', 'BARMM'];
+  var PT_CACHE = null, onRegion = [];
+  function ls(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
+  function lsSet(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
+  function region() { var c = ls(REGION_KEY); return c && D.psa && D.psa.regions[c] ? c : 'NCR'; }
+  function regionName(c) { return D.psa && D.psa.regions[c] ? D.psa.regions[c].name : 'Metro Manila (NCR)'; }
+  function priceTable() {
+    var c = region(); if (PT_CACHE && PT_CACHE.c === c) return PT_CACHE;
+    var R = (D.psa && D.psa.regions[c] || {}).prices || {}, P = {}, src = {}, k, NAT = (D.psa && D.psa.national) || {};
+    for (k in NAT) { P[k] = NAT[k]; src[k] = 'ph'; }
+    if (c === 'NCR') { for (k in R) { P[k] = R[k]; src[k] = 'psa'; } for (k in D.prices) { P[k] = D.prices[k]; src[k] = 'da'; } }
+    else { var N = (D.psa.regions.NCR || {}).prices || {}; for (k in N) { P[k] = N[k]; src[k] = 'ncr'; } for (k in D.prices) { P[k] = D.prices[k]; src[k] = 'ncr'; } for (k in R) { P[k] = R[k]; src[k] = 'psa'; } }
+    PT_CACHE = { c: c, P: P, src: src }; return PT_CACHE;
+  }
+  function setRegion(c, how) { if (!D.psa || !D.psa.regions[c]) return; lsSet(REGION_KEY, c); lsSet(REGION_KEY + '-how', how || 'picked'); PT_CACHE = null; onRegion.forEach(function (fn) { fn(); }); }
+  function regionPicker() {
+    var c = region(), how = ls(REGION_KEY + '-how');
+    return '<div class="kk-region"><label for="kk-reg-' + (++REG_N) + '">Prices for</label> <select id="kk-reg-' + REG_N + '" data-kk-region>' + REG_ORDER.filter(function (x) { return D.psa && D.psa.regions[x]; }).map(function (x) { return '<option value="' + x + '"' + (x === c ? ' selected' : '') + '>' + esc(regionName(x)) + '</option>'; }).join('') + '</select> <button type="button" class="kk-btn alt sm" data-kk-locate>Use my location</button>' + (how === 'location' ? ' <span class="kk-small">(set from your location)</span>' : '') + '<span class="kk-small kk-locmsg" role="status" aria-live="polite"></span></div>';
+  }
+  var REG_N = 0;
+  function priceNote(fromNcr) {
+    var c = region(), ps = D.psa || {};
+    var ph = fromNcr && fromNcr.ph && fromNcr.ph.length ? ' No ' + (c === 'NCR' ? 'Metro Manila' : 'regional or Metro Manila') + ' price for ' + esc(fromNcr.ph.join(', ')) + ', so the PSA Philippine national average for ' + esc(ps.month || '') + ' is used.' : '';
+    if (c === 'NCR') return 'DA NCR average retail prices, ' + esc(D.priceWeek) + ', with PSA NCR averages for ' + esc(ps.month || '') + ' for items the DA list leaves out.' + ph;
+    return 'PSA average retail prices for ' + esc(regionName(c)) + ', ' + esc(ps.month || '') + '.' + (fromNcr && fromNcr.length ? ' No ' + esc(regionName(c)) + ' price for ' + esc(fromNcr.join(', ')) + ', so the Metro Manila price is used.' : '') + ph;
+  }
+  function locate(btn) {
+    var box = btn.parentNode, msg = box.querySelector('.kk-locmsg');
+    function say(t) { if (msg) msg.textContent = ' ' + t; }
+    if (!navigator.geolocation) { say('Location is not available in this browser. Pick your region from the list.'); return; }
+    say('Finding your region…');
+    function withGrid(fn) { if (window.RCMKitchenRegions) return fn(); var sc = document.createElement('script'); sc.src = '/assets/kidney-kitchen-regions.js?v=' + (D.v || '1'); sc.onload = fn; sc.onerror = function () { say('Could not load the region map. Pick your region from the list.'); }; document.head.appendChild(sc); }
+    navigator.geolocation.getCurrentPosition(function (pos) {
+      var la = pos.coords.latitude, lo = pos.coords.longitude;
+      withGrid(function () {
+        var G = window.RCMKitchenRegions, y = Math.round(la * 10), x = Math.round(lo * 10), best = null, bd = 1e9;
+        for (var dy = -6; dy <= 6; dy++) for (var dx = -6; dx <= 6; dx++) { var v = G[(y + dy) + ',' + (x + dx)]; if (v) { var d = dy * dy + dx * dx; if (d < bd) { bd = d; best = v; } } }
+        la = lo = null;
+        if (!best) { say('Your location does not match a Philippine region. Pick one from the list.'); return; }
+        setRegion(best, 'location');
+      });
+    }, function () { say('Location was not shared. Pick your region from the list.'); }, { enableHighAccuracy: false, timeout: 15000, maximumAge: 3600000 });
+  }
+  document.addEventListener('change', function (e) { var t = e.target; if (t && t.hasAttribute && t.hasAttribute('data-kk-region')) setRegion(t.value, 'picked'); });
+  document.addEventListener('click', function (e) { var b = e.target.closest && e.target.closest('[data-kk-locate]'); if (b) locate(b); });
+  function priceOf(key, g, perPiece, fromNcr, label) {
+    var T = priceTable(), P = T.P[key]; if (P == null) return null;
+    if (fromNcr && T.src[key] === 'ncr' && label && fromNcr.indexOf(label) < 0) fromNcr.push(label);
+    if (fromNcr && T.src[key] === 'ph' && label) { fromNcr.ph = fromNcr.ph || []; if (fromNcr.ph.indexOf(label) < 0) fromNcr.ph.push(label); }
+    if (/_per_L$/.test(key)) return P * (g / 0.92) / 1000;
     if (/_pc$/.test(key)) return P * g / (perPiece || 50);
     return P * g / 1000;
   }
@@ -271,10 +320,13 @@
     if (r.side) { var cooked = r.side.g * servings, raw = cooked * r.side.raw_per_cooked; out.push({ i: { food: 'rice_raw', buy_label: 'Rice, uncooked (well-milled)', price: r.side.price, section: 'Bigas at pantry' }, g: raw, bought: raw, rice: cooked }); }
     return out;
   }
-  function costPerPlate(r) {
-    var L = potList(r, r.servings, 0), tot = 0, unpriced = [], major = [];
-    L.forEach(function (x) { var c = x.i.price ? priceOf(x.i.price, x.bought, x.i.per_piece) : null; if (c === null) { unpriced.push(x.i.buy_label); if (x.bought >= 40 && x.i.section !== 'Pantry') major.push(x.i.buy_label); } else tot += c; });
-    return { per: tot / r.servings, unpriced: unpriced, major: major };
+  function costPerPlate(r, plate) {
+    // One plate of the chosen size (protein as served on that plate; dialysis plates include their extra egg whites).
+    plate = plate === 'nd' || plate === 'hd' ? plate : 'family';
+    var L = potList(r, r.servings, plate === 'hd' ? r.servings : 0), tot = 0, unpriced = [], major = [];
+    L.forEach(function (x) { if (x.i.plate) { x.g = x.i.plate[plate] * r.servings; x.bought = x.g / (1 - (x.i.refuse || 0)); } });
+    var fromNcr = [], gAll = 0, gMaj = 0, protMiss = false; L.forEach(function (x) { gAll += x.bought; var c = x.i.price ? priceOf(x.i.price, x.bought, x.i.per_piece, fromNcr, x.i.buy_label) : null; if (c === null) { unpriced.push(x.i.buy_label); if (x.bought >= 40 && x.i.section !== 'Pantry') { major.push(x.i.buy_label); gMaj += x.bought; if (x.i.role === 'protein') protMiss = true; } } else tot += c; });
+    return { per: tot / r.servings, unpriced: unpriced, major: major, fromNcr: fromNcr, thin: protMiss || gMaj > gAll * 0.15 };
   }
 
   // ── Recipe page ──
@@ -309,8 +361,12 @@
       haveCountNote(root);
     }
     function costBox() {
-      var c = costPerPlate(r);
-      return '<div class="kk-cost"><span class="kk-small">Estimated cost per plate, with rice</span><b class="big">' + peso(c.per) + '</b><span class="kk-chip">' + esc(r.tier) + '</span> <span class="kk-small">DA NCR average retail prices, ' + esc(D.priceWeek) + '. Not priced (not in the DA list): ' + esc(c.unpriced.join(', ')) + '.</span></div>';
+      var pl = state.plate === 'mine' ? (MINE[r.slug] ? MINE[r.slug].base : 'family') : state.plate;
+      var c = costPerPlate(r, pl), who = { nd: 'pre-dialysis', hd: 'dialysis', family: 'family-size' }[pl];
+      var notes = []; r.ingredients.forEach(function (i) { if (i.refuse && notes.indexOf('bone') < 0) notes.push('bone'); if (i.price_note && notes.indexOf(i.price_note) < 0) notes.push(i.price_note); });
+      var extra = notes.map(function (n) { return n === 'bone' ? 'Bone-in chicken is priced on its bought weight.' : n.charAt(0).toUpperCase() + n.slice(1) + '.'; }).join(' ');
+      var pant = c.unpriced.length ? ' Items with no market price (' + esc(c.unpriced.join(', ')) + ') are not counted and add a little more.' : '';
+      return '<div class="kk-cost"><span class="kk-small">' + (r.side ? 'Estimated ingredient cost per ' + who + ' plate, with 1 cup rice' : 'Estimated ingredient cost per ' + (r.meal && /merienda|dessert/i.test(r.meal) && !/lunch|dinner/i.test(r.meal) ? 'serving' : who + ' serving')) + '</span>' + (c.thin ? '<b class="big" style="font-size:18px">Not enough market prices to estimate</b><span class="kk-chip">' + esc(r.tier) + '</span> <span class="kk-small">No government market price is published for ' + esc(c.major.join(', ')) + ', a main part of this dish, so a total would mislead. ' + priceNote(c.fromNcr) + '</span>' : c.major.length ? '<b class="big">At least ' + peso(c.per) + '</b><span class="kk-chip">' + esc(r.tier) + '</span> <span class="kk-small">Not counted: ' + esc(c.major.join(', ')) + ', because no government market price is published for ' + (c.major.length > 1 ? 'them' : 'it') + '. ' + priceNote(c.fromNcr) + ' ' + esc(extra) + '</span>' : '<b class="big">' + peso(c.per) + '</b><span class="kk-chip">' + esc(r.tier) + '</span> <span class="kk-small">Home cost of the ingredients on this plate, not a carinderia or restaurant price; cooking gas is not included. ' + priceNote(c.fromNcr) + ' ' + esc(extra) + pant + '</span>') + regionPicker() + '</div>';
     }
     root.addEventListener('click', function (e) {
       var b = e.target.closest('button'); if (!b) return;
@@ -321,7 +377,7 @@
       else if (b.id === 'kk-add') { addToList(r.slug, state.servings, state.plate === 'hd' || (state.plate === 'mine' && MINE[r.slug] && MINE[r.slug].base === 'hd') ? 1 : 0); b.textContent = 'Added ✓ · open list'; b.onclick = function () { location.href = '/kidney-kitchen/grocery-list'; }; }
       else if (b.id === 'kk-print') { window.print(); }
     });
-    render();
+    render(); onRegion.push(render);
     initHave(root); recipeBox(root, r);
   }
 
@@ -574,11 +630,11 @@
           agg[key].g += x.g; agg[key].bought += x.bought; if (agg[key].from.indexOf(r.title) < 0) agg[key].from.push(r.title);
         });
       });
-      var total = 0, unpriced = [], PT = pantry(), home = 0;
+      var total = 0, unpriced = [], PT = pantry(), home = 0, gNcr = [];
       var html = SECTIONS.map(function (sec) {
         var keys = order.filter(function (k) { return (agg[k].i.section || 'Pantry') === sec && !PT[k]; }); if (!keys.length) return '';
         return '<h3>' + sec + '</h3><ul>' + keys.map(function (k) {
-          var a = agg[k], c = a.i.price ? priceOf(a.i.price, a.bought, a.i.per_piece) : null, ah = !!PT[k];
+          var a = agg[k], c = a.i.price ? priceOf(a.i.price, a.bought, a.i.per_piece, gNcr, k) : null, ah = !!PT[k];
           if (ah) home++; else if (c === null) unpriced.push(k); else total += c;
           var id = 'g-' + k.replace(/\W+/g, '-').toLowerCase(), on = !!checks[id] || ah;
           return '<li class="' + (on ? 'done' : '') + (ah ? ' home' : '') + '"><input type="checkbox" id="' + id + '"' + (on ? ' checked' : '') + ' aria-label="Got ' + esc(k) + '"><label class="gn" for="' + id + '">' + esc(k) + '<small>' + esc(a.from.join(' · ')) + (a.i.refuse ? ' · includes bone' : '') + (a.i.price_note ? ' · ' + esc(a.i.price_note) : '') + '</small></label><span class="gq">' + buyQty(a) + '<small>' + (ah ? 'at home (pantry)' : c === null ? 'price not listed' : '≈ ' + peso(c)) + '</small></span></li>';
@@ -588,7 +644,7 @@
       if (hk.length) html += '<details class="kk-athome"><summary>Already at home: ' + hk.length + (hk.length === 1 ? ' item' : ' items') + ', not on your list</summary><ul>' + hk.map(function (k) { return '<li class="home"><span class="gn">' + esc(k) + '<small>' + esc(agg[k].from.join(' · ')) + '</small></span><button type="button" class="kk-btn alt sm" data-unhave="' + esc(k) + '">I need to buy it</button></li>'; }).join('') + '</ul></details>';
       $('#kk-glist', root).innerHTML = html;
       $('#kk-gsum', root).innerHTML = '<div><small>Plates</small><b>' + plates + '</b></div><div><small>Estimated cost of priced items</small><b>' + peso(total) + '</b></div><div><small>Per plate</small><b>' + peso(plates ? total / plates : 0) + '</b></div>' + (home ? '<div><small>Already at home</small><b>' + home + '</b><small>not counted in the cost</small></div>' : '');
-      $('#kk-gnote', root).innerHTML = (sample ? '<b>Sample list:</b> both recipes for a household of 4 with one person on dialysis. Add recipes from their pages to make your own. ' : '') + 'Prices: ' + esc(D.priceSource) + ' (<a href="' + esc(D.priceUrl) + '" target="_blank" rel="noopener">PDF</a>). Prices change weekly and differ outside NCR. Not priced because the DA list does not include them: ' + esc(unpriced.join(', ')) + '. You may already have pantry items.';
+      $('#kk-gnote', root).innerHTML = (sample ? '<b>Sample list:</b> both recipes for a household of 4 with one person on dialysis. Add recipes from their pages to make your own. ' : '') + 'Prices: ' + priceNote(gNcr) + ' Sources: <a href="' + esc(D.priceUrl) + '" target="_blank" rel="noopener">DA weekly NCR prices (PDF)</a>, <a href="' + esc(D.psa.url) + '" target="_blank" rel="noopener">PSA OpenSTAT retail prices</a>. Prices change every week and month.' + (unpriced.length ? ' Not priced because no government market price is published for them: ' + esc(unpriced.join(', ')) + '.' : '') + ' You may already have pantry items.' + regionPicker();
     }
     root.addEventListener('click', function (e) {
       var b = e.target.closest('button'); if (!b) return;
@@ -614,7 +670,7 @@
       if (navigator.share) navigator.share({ title: 'Grocery list', text: text }).catch(function () {});
       else if (navigator.clipboard) navigator.clipboard.writeText(text).then(function () { btn.textContent = 'Copied ✓'; });
     }
-    render();
+    render(); onRegion.push(render);
     initPantry(root, render);
   }
 
@@ -750,9 +806,10 @@
       var p = profile(), x = prefs();
       psum(p);
       rank(p, x);
-      $$('[data-kk-card]', root).forEach(function (el) { var r = D.recipes[el.getAttribute('data-kk-card')]; if (r) $('.kk-fitbox', el).innerHTML = cardBadge(r, p) + dietBadge(r, x, p) + cardBox(r) + (function (c) { return '<div class="kk-small" style="margin-top:4px">' + (c.major.length ? 'Cost not complete: no DA price for ' + esc(c.major.join(', ')) : '≈ ' + peso(c.per) + ' per plate') + '</div>'; })(costPerPlate(r)); });
+      $$('[data-kk-card]', root).forEach(function (el) { var r = D.recipes[el.getAttribute('data-kk-card')]; if (r) $('.kk-fitbox', el).innerHTML = cardBadge(r, p) + dietBadge(r, x, p) + cardBox(r) + (function (c) { return '<div class="kk-small" style="margin-top:4px">' + (c.thin ? 'Cost: no market price for ' + esc(c.major.join(', ')) : (c.major.length ? 'At least ' + peso(c.per) : '≈ ' + peso(c.per)) + (r.side ? ' per plate with rice' : ' per serving')) + (c.major.length && !c.thin ? ' (no market price for ' + esc(c.major.join(', ')) + ')' : '') + (region() !== 'NCR' ? ' · ' + esc(regionName(region())) : '') + '</div>'; })(costPerPlate(r, plateFor(p))); });
     }
-    cards();
+    cards(); onRegion.push(cards);
+    var rgb = $('#kk-regbox', root); if (rgb) { rgb.innerHTML = regionPicker(); onRegion.push(function () { rgb.innerHTML = regionPicker(); }); }
     // Recommended order: recipes you can make first, then better fit for one meal, then lower sodium when blood pressure or heart failure is ticked.
     function rank(p, x) {
       var wrap = $('.kk-cards', root); if (!wrap) return;

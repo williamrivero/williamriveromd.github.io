@@ -41,7 +41,7 @@ save(dict(slug='apple-cinnamon-turon', title='Apple-cinnamon turon', title_tl='T
  ingredients=[I('apple',300,'2 medium','apples, peeled and cut into 8 wedges each','Apples',None,'Prutas'),
   I('wrappers',80,'8 spring-roll (lumpia) wrappers, about 10 g each','spring-roll (lumpia) wrappers','Lumpia wrappers',None,'Bigas at pantry'),
   I('brown_sugar',40,'3 tbsp','brown sugar','Brown sugar',None,'Pantry'), SPICE(1,'½ tsp','ground cinnamon','Ground cinnamon'),
-  oil(40,'3 tbsp','cooking oil for shallow frying'), water(10,'2 tsp','water, to seal')],
+  oil(40,'3 tbsp','cooking oil, for brushing'), water(10,'2 tsp','water, to seal')],
  fluid=dict(family=0, nd=0, hd=0, note='No liquid'), side=None,
  mise=['Toss the apple wedges with cinnamon and half the brown sugar.'],
  steps=[dict(t='Roll', d='Put 2 apple wedges on each wrapper, fold the sides and roll tightly; seal with water.'),

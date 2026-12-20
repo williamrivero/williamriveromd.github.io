@@ -9,7 +9,7 @@ UNSUITED_PUREE='Not suited to pureed texture; choose arroz caldo or a soup inste
 
 save(dict(slug='chicken-sisig-calamansi', title='Chicken sisig with calamansi', title_tl='Sisig na manok', kicker='Kapampangan favorite · Sizzling',
  cuisine='Filipino (Kapampangan)', style='Comfort', tier='Sakto', meal='Lunch or dinner', time=dict(prep=15, cook=30), equipment='Grill pan or broiler, cast-iron or sizzling plate',
- image='kk-chicken-sisig', image_alt='Photograph of chopped grilled chicken sisig with onion and chili on a sizzling plate, a raw egg yolk on top and calamansi halves',
+ image='kk-chicken-sisig', image_alt='Photograph of finely diced chicken sisig with red onion, chili and scallion, rice and calamansi halves',
  summary='Sisig without pork face, liver or mayonnaise. Grilled chicken thigh chopped fine with lots of onion, chili and calamansi; the egg goes only on dialysis plates.',
  why=['Chicken thigh instead of pork face and ears, and no liver: no organ meat, and red meat stays off the everyday list.',
       'No mayonnaise. Calamansi and onion give the sharp, rich taste.',
@@ -37,7 +37,7 @@ save(dict(slug='chicken-sisig-calamansi', title='Chicken sisig with calamansi', 
 
 save(dict(slug='chicken-inasal', title='Chicken inasal', title_tl='Inasal na manok', kicker='Ilonggo classic · Grill',
  cuisine='Filipino (Ilonggo)', style='Classic', tier='Sakto', meal='Lunch or dinner', time=dict(prep=15, cook=35), equipment='Charcoal grill, grill pan or oven broiler',
- image='kk-inasal', image_alt='Photograph of a grilled orange-glazed chicken leg with char marks, rice, cucumber slices and a calamansi-vinegar dip',
+ image='kk-inasal', image_alt='Photograph of a golden-yellow oven-baked chicken leg with rice, cucumber slices and a calamansi-vinegar dip',
  summary='Bacolod-style grilled chicken marinated in vinegar, calamansi, lemongrass and ginger, basted with atsuete oil. No soy in the marinade and no chicken oil on the rice.',
  why=['The marinade gets its taste from vinegar, calamansi, lemongrass, ginger and garlic, with ⅓ teaspoon salt for four pieces.',
       'The classic chicken-oil drizzle on rice is left out; the atsuete oil is brushed on the chicken only.',

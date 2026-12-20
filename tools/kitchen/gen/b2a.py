@@ -102,7 +102,7 @@ save(dict(slug='crispy-tilapia-sawsawan', title='Crispy pan-fried tilapia with v
       'Cucumber and tomato salad on the side instead of salted eggs or bagoong.'],
  ingredients=[P('tilapia',100,35,100,'tilapia fillet, patted very dry','Tilapia fillet',None),
   I('cornstarch',30,'3 tbsp','cornstarch for dredging','Cornstarch',None,'Pantry'), salt(1,'⅙ tsp (a pinch)'), pepper(),
-  oil(27,'2 tbsp','cooking oil for shallow frying'),
+  oil(27,'2 tbsp','cooking oil, for brushing'),
   I('vinegar',60,'¼ cup','cane vinegar, for the sawsawan','Vinegar',None,'Pantry'), garlic(6,'2 cloves','garlic, minced, for the sawsawan'),
   onion(20,'¼ small','red onion, minced, for the sawsawan'), CHILI(5,'1 siling labuyo','siling labuyo, minced'),
   I('cucumber',200,'1 medium','cucumber, sliced','Cucumber'), I('tomato',100,'1 large','tomato, sliced','Tomato','tomato')],

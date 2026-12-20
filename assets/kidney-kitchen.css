@@ -311,3 +311,12 @@ html[data-theme="dark"] .kk-absi h4{background:rgba(143,211,216,.08)}
 .kk :is(#protein,#cooking,#how,#foods) a:not([class]){color:var(--kk-teal);font-weight:600;text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:2px}
 html[data-theme="dark"] .kk :is(#protein,#cooking,#how,#foods) a:not([class]){color:#8fd3d8}
 [data-shade="epaper"] .kk :is(#protein,#cooking,#how,#foods) a:not([class]){color:#000}
+/* Price region picker (cost box, landing, grocery list) */
+.kk .kk-region{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:10px;font-size:14px}
+.kk .kk-region label{font-weight:600}
+.kk .kk-region select{min-height:40px;padding:6px 10px;border-radius:10px;border:1.5px solid var(--teal,#1a6b72);background:transparent;color:inherit;font:inherit;max-width:100%}
+html[data-theme="dark"] .kk .kk-region select,html[data-theme="dim"] .kk .kk-region select{border-color:#8fd3d8;background:#0f1a24}
+html[data-theme="epaper"] .kk .kk-region select{border-color:#111;background:#fff;color:#111}
+.kk .kk-region .kk-locmsg{flex-basis:100%}
+.kk .kk-region .kk-locmsg:empty{display:none}
+#kk-regbox .kk-region{margin:4px 0 10px}
