@@ -90,7 +90,7 @@ save(dict(slug='tokwa-bicol-express', title='Tokwa Bicol express, light gata', t
  texture_note='Serve the sauce on the food, not as a drink.'))
 
 save(dict(slug='lumpiang-sariwa', title='Lumpiang sariwa with homemade wrapper', title_tl='Lumpiang sariwa', kicker='Filipino merienda · Fresh',
- cuisine='Filipino', style='Classic', tier='Sakto', meal='Merienda or light lunch', time=dict(prep=30, cook=25), equipment='Nonstick pan, wok',
+ cuisine='Filipino', style='Classic', tier='Sakto', meal='Light lunch or merienda', time=dict(prep=30, cook=25), equipment='Nonstick pan, wok',
  image='kk-lumpiang-sariwa', image_alt='Photograph of fresh lumpia: a soft egg crepe wrapped around lettuce and sautéed vegetables, with brown garlic sauce and crushed peanuts',
  summary='Soft egg crepes wrapped around sautéed singkamas, cabbage, carrot, beans and tofu, with a sweet garlic sauce. The wrapper is made at home, so there is no store wrapper salt.',
  why=['Singkamas and cabbage are the base of the filling: both are on the lower side for potassium.',
