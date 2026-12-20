@@ -6266,6 +6266,12 @@ def page_for(slug: str, g: dict, ctx: Ctx) -> tuple[str, dict, dict]:
                        "logo": {"@type": "ImageObject", "url": f"{SITE}/android-chrome-512x512.png"}},
          "about": {"@id": canonical + "#drug"}}, drug]}, ensure_ascii=False).replace("</", "<\\/")
     title = f"{name}: Philippine Brands, Dosing & Prescribing Information"
+    # brand searches (e.g. "sanare 50mg") match the title: lead with up to 3 top-ranked PH brands that fit (Search Console gap, Dec 2026)
+    for k in (3, 2, 1):
+        bt = f"{name} ({', '.join(brands_ranked[:k])}): Philippine Brands, Dosing & Prescribing Information"
+        if brands_ranked and len(bt) <= 95:
+            title = bt
+            break
     if len(title) > 95:
         title = f"{name[:60].rstrip()}…: PH Brands & Prescribing Info"
     brand_txt = ", ".join(brands_ranked[:6]) + ("…" if len(brands) > 6 else "")
