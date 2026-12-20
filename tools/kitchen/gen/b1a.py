@@ -1,6 +1,6 @@
 import sys; sys.path.insert(0,'/home/user/kkgen')
 from common import *
-L_MEAL=['/guides/filipino-ckd-meal-plan','7-day Filipino meal plan for CKD']
+L_MEAL=['/guides/filipino-kidney-foods','Filipino foods for CKD: portions and nutrients']
 
 save(dict(slug='sinigang-na-isda-sampalok', title='Sinigang na isda sa sampalok', title_tl='Sinigang na isda', kicker='Filipino classic · Tagalog',
  cuisine='Filipino (Tagalog)', style='Classic', tier='Sakto', meal='Lunch or dinner', time=dict(prep=20, cook=30), equipment='One medium pot and a strainer',

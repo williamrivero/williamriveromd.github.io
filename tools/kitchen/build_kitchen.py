@@ -5,7 +5,7 @@ Usage: python3 tools/kitchen/build_kitchen.py   (run from the repo root)"""
 import json, re, glob, html, os
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 os.chdir(ROOT)
-TEMPLATE = 'guides/filipino-ckd-meal-plan.html'
+TEMPLATE = 'tools/kitchen/page_template.html'
 PRICES = os.environ.get('KK_PRICES', 'tools/kitchen/da_prices_2026-12-18.json')
 PUB = '2026-12-20T06:00:00+08:00'
 E = html.escape
@@ -277,7 +277,6 @@ def related(items):
     return f'<div class="related-guides"><div class="container"><h2>Related</h2><div class="related-cards">{cards}</div></div></div>'
 REL = [('/guides/calc-ckd-nutrition-rx', 'Tool', 'Nutrition Calculator & Meal Planner', 'Daily targets and a 7-day plan from the same profile.'),
        ('/guides/ckd-recipe-analyzer', 'Tool', 'Recipe Analyzer', 'Paste your own family recipe and check it.'),
-       ('/guides/filipino-ckd-meal-plan', 'Guide', '7-Day Filipino Meal Plan for CKD', 'A week of menus with a market list.'),
        ('/guides/filipino-food-comparison', 'Guide', 'Compare Filipino Foods', 'Potassium, phosphorus and sodium side by side.'),
        ('/handouts/kidney-meal-plans-on-a-budget', 'Handout', 'Kidney Meal Plans on a Budget', 'Three daily plans priced from DA market data.'),
        ('/handouts/carinderia-pocket-guide', 'Handout', 'Carinderia Pocket Guide', 'What to order when you eat out.')]
@@ -458,7 +457,7 @@ main = ('<nav class="nav-strip" aria-label="On this page"><div class="nav-pills"
         f'<div class="kk-cards">{cards}</div>'
         f'{SOON_HTML}'
         '<section class="kk-sec" id="week"><div class="section-tag">Step 3</div><h2>Plan my week</h2>'
-        '<p class="kk-lead">Pick up to three dishes a day. Each day adds up potassium, phosphorus, sodium and protein against your daily targets, so you can spread the heavier dishes out. Then send the whole week to the grocery list. Want a ready start? The <a href="/guides/filipino-ckd-meal-plan#menu">7-day Filipino meal plan</a> (<a href="/tl/pagkain-para-sa-ckd#menu">Tagalog</a>) can load its dishes into this week.</p>'
+        '<p class="kk-lead">Pick up to three dishes a day. Each day adds up potassium, phosphorus, sodium and protein against your daily targets, so you can spread the heavier dishes out. Then send the whole week to the grocery list.</p>'
         '<div id="kk-week"><div class="kk-wctl"><label>People eating <input type="number" id="kk-wpeople" min="1" max="16" inputmode="numeric"></label><label>of whom on dialysis <input type="number" id="kk-whd" min="0" max="16" inputmode="numeric"></label>'
         '<button type="button" class="kk-btn" id="kk-wlist">Make my grocery list</button><button type="button" class="kk-btn alt sm" id="kk-wclear">Clear the week</button></div>'
         '<div class="kk-wgrid" id="kk-wgrid"></div><p class="kk-small" id="kk-wnote"></p></div></section>'

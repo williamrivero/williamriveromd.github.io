@@ -1,6 +1,6 @@
 import sys; sys.path.insert(0,'/home/user/kkgen')
 from common import *
-L_MEAL=['/guides/filipino-ckd-meal-plan','7-day Filipino meal plan for CKD']
+L_MEAL=['/guides/filipino-kidney-foods','Filipino foods for CKD: portions and nutrients']
 EGG = lambda: P('egg',50,50,50,'eggs, beaten','Eggs','egg_white_medium_pc',per_piece=50)
 
 save(dict(slug='ginisang-pechay-tofu', title='Ginisang pechay with tofu', title_tl='Ginisang pechay at tokwa', kicker='Filipino everyday · Meatless',
@@ -54,7 +54,7 @@ save(dict(slug='tortang-talong', title='Tortang talong', title_tl='Tortang talon
  swaps_for={'egg':'No eggs: dip the eggplant in a batter of 4 tbsp flour (contains wheat) and 6 tbsp water, then fry.','vegan':'Dip in a batter of 4 tbsp flour (contains wheat) and 6 tbsp water; add 300 g firm tofu (contains soy) on the side for protein.'},
  leftovers='Best fresh. Refrigerate within 2 hours and eat within 2 days; reheat in a dry pan.',
  chef_note='Black skin, golden egg. Char hard, fry gently.',
- links=[['/guides/filipino-ckd-meal-plan','7-day Filipino meal plan for CKD'],['/guides/rice-ckd','Rice for CKD']],
+ links=[['/guides/filipino-kidney-foods','Filipino foods for CKD: portions and nutrients'],['/guides/rice-ckd','Rice for CKD']],
  texture=dict(soft='Cut the torta into 1.5 cm pieces. The eggplant is already soft.', minced='Chop the torta to 4 mm pieces.',
    pureed='Blend the torta with a little water until smooth.'),
  texture_note='No thin liquid in this dish.'))

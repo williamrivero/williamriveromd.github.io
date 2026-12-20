@@ -1,6 +1,6 @@
 import sys; sys.path.insert(0,'/home/user/kkgen')
 from common import *
-L_MEAL=['/guides/filipino-ckd-meal-plan','7-day Filipino meal plan for CKD']
+L_MEAL=['/guides/filipino-kidney-foods','Filipino foods for CKD: portions and nutrients']
 HALAL='Use halal-certified chicken.'
 CHILI=lambda g=10,h='1 long green chili',l='long green chili, sliced': I('chili',g,h,l,'Chili')
 CAL=lambda g=30,h='6 pieces': I('calamansi',g,h,'calamansi juice','Calamansi','calamansi','Prutas')

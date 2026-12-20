@@ -1,6 +1,6 @@
 import sys; sys.path.insert(0,'/home/user/kkgen')
 from common import *
-L_MEAL=['/guides/filipino-ckd-meal-plan','7-day Filipino meal plan for CKD']
+L_MEAL=['/guides/filipino-kidney-foods','Filipino foods for CKD: portions and nutrients']
 CB = P('chicken_breast',80,25,90,'chicken breast, boneless and skinless, finely chopped or ground','Chicken breast (boneless)',None)
 
 save(dict(slug='chicken-giniling-sayote', title='Chicken giniling with sayote', title_tl='Giniling na manok', kicker='Filipino comfort · Weeknight',

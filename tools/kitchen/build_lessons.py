@@ -16,7 +16,7 @@ Every number on these pages comes from a listed source; nothing is estimated."""
 import html, json, os, re
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 os.chdir(ROOT)
-TEMPLATE = 'guides/filipino-ckd-meal-plan.html'
+TEMPLATE = 'tools/kitchen/page_template.html'
 PUB = '2026-12-20T12:00:00+08:00'
 V = "20261220L2"
 E = html.escape
