@@ -273,7 +273,7 @@
         '<div class="b"><i style="width:' + (pct === null ? 0 : pct) + '%"></i></div>' + (bud ? '' : '<div class="s">' + (row[0] === 'Fluid' && !dial ? 'No routine fluid limit before dialysis' : 'No limit set for this nutrient at these lab values') + '</div>') + '</div>';
     }).join('');
     var badge = fitView(r, c, plan, p, true);
-    return '<div class="kk-kid" aria-live="polite"><h3>For your kidneys</h3><div class="who">' + (ex ? esc(prof.label) + '. <a href="/kidney-kitchen/#profile">Add your own profile</a> to see your limits.' : 'Your profile: ' + esc(t.stageLabel) + ', ' + (t.weightBasis.kg || '?') + ' kg. Bars are this plate against one meal (' + plan.share + '% of your day).') + '</div>' +
+    return '<div class="kk-kid" aria-live="polite"><h3>For your kidneys</h3><div class="who">' + (ex ? esc(prof.label) + '. <a href="/kidney-kitchen/#profile">Add your own profile</a> to see your limits.' : 'Your profile: ' + esc(t.stageLabel) + ', ' + (t.weightBasis.kg || '?') + ' kg' + (/^Adjusted/.test(t.weightBasis.note || '') ? ' adjusted body weight (from ' + N.weightKg(prof.weight) + ' kg, BMI ' + t.weightBasis.bmi.toFixed(1) + ')' : '') + '. Bars are this plate against one meal (' + plan.share + '% of your day).') + '</div>' +
       badge + html + '<div class="s kk-small" style="margin-top:6px">Targets from KDOQI 2020 and KDIGO 2024 as used by the <a href="/guides/calc-ckd-nutrition-rx">Nutrition Calculator</a>. Education, not a prescription: check with your care team.</div></div>';
   }
   // My Kidney-fit Score v1. Local educational heuristic, independent of target generation.
@@ -988,11 +988,18 @@
         box('Phosphorus', t.phosphorus.max ? 'about ' + fmt(t.phosphorus.max) + ' mg' : 'no set limit', t.phosphorus.src) +
         box('Fluid', t.fluid.max ? fmt(t.fluid.max) + ' mL' : 'no routine limit', t.fluid.src) + '</div>';
     }
-    f.addEventListener('input', show); f.addEventListener('change', show);
-    f.addEventListener('submit', function (e) {
-      e.preventDefault(); var p = read(); if (!p.stage || !p.weight) { show(); return; }
+    // Dec 20 2026: the profile saves itself as soon as kidney status and weight are filled, so My Kidney-fit Score,
+    // the cards and every recipe page follow each edit without a Save press (William: the score kept an old profile).
+    function persist(msg) {
+      var p = read(); if (!p.stage || !p.weight) return false;
       var px = prefs(); ['allergies', 'diet', 'dislikes', 'conditions', 'texture'].forEach(function (k) { p[k] = px[k]; });
-      p.save = true; N.saveProfile(p); $('#p-saved', f).textContent = 'Saved on this device. The Nutrition Calculator will use it too.'; filter();
+      p.save = true; N.saveProfile(p); $('#p-saved', f).textContent = msg; filter(); cards(); return true;
+    }
+    var saveT = null;
+    function autosave() { clearTimeout(saveT); saveT = setTimeout(function () { persist('Saved automatically on this device. Every recipe and the Nutrition Calculator use it.'); }, 350); }
+    f.addEventListener('input', function () { show(); autosave(); }); f.addEventListener('change', function () { show(); autosave(); });
+    f.addEventListener('submit', function (e) {
+      e.preventDefault(); clearTimeout(saveT); if (!persist('Saved on this device. The Nutrition Calculator will use it too.')) show();
     });
     $('#p-clear', f).addEventListener('click', function () { N.clearProfile(); try { localStorage.removeItem(DIET_KEY); } catch (e) {} f.reset(); $('#p-saved', f).textContent = 'Cleared.'; show(); filter(); });
     show();
