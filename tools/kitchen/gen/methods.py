@@ -146,7 +146,7 @@ def walk(x, f):
 changed = []
 for fn in sorted(glob.glob(OUT + '*.json')):
     r = json.load(open(fn)); s = r['slug']; before = json.dumps(r, ensure_ascii=False)
-    r['method'] = METHOD[s]
+    r['method'] = METHOD.get(s) or r['method']
     steps = []
     for st in r['steps']:
         rw = STEP.get(s, {})
