@@ -403,7 +403,8 @@
   // Price region: NCR uses DA daily NCR prices (PSA monthly NCR for items DA does not list). Other regions use PSA monthly
   // regional prices, with Metro Manila prices for items the region has none for. Only the region code is saved, never coordinates.
   var REGION_KEY = 'rcm-kitchen-region', REG_ORDER = ['NCR', 'CAR', 'I', 'II', 'III', 'IVA', 'MIMAROPA', 'V', 'VI', 'NIR', 'VII', 'VIII', 'IX', 'X', 'XI', 'XII', 'XIII', 'BARMM'];
-  var PT_CACHE = null, onRegion = [];
+  var PT_CACHE = null, onRegion = [], onProfile = [];
+  function profileChanged() { onProfile.forEach(function (f) { try { f(); } catch (e) {} }); }
   function ls(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
   function lsSet(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
   function region() { var c = ls(REGION_KEY); return c && D.psa && D.psa.regions[c] ? c : 'NCR'; }
@@ -544,7 +545,8 @@
       if (S && (D.tags[S.food] || []).some(function (t) { return B0[t]; })) { o.disabled = true; o.textContent += ' (not for your allergies)'; if (state.swap === o.value) { state.swap = 'white'; swSel.value = 'white'; } }
     }); }
     var dbox = $('#kk-diet', root);
-    if (dbox) { var dp = dietPanel(r, prefs()); if (dp) dbox.insertAdjacentHTML('afterbegin', dp); }
+    function dietUI() { if (!dbox) return; var o = $('.kk-dyn', dbox); if (o) o.remove(); var dp = dietPanel(r, prefs()); if (dp) dbox.insertAdjacentHTML('afterbegin', '<div class="kk-dyn">' + dp + '</div>'); }
+    dietUI();
     if (!r.side) { var rc = $('.kk-seg [data-rice]', root); if (rc) rc.closest('.kk-ctl').hidden = true; state.rice = false; }
     var mb = $('.kk-seg [data-plate=mine]', root); if (mb) mb.hidden = !(p && fitMine(r, p, true)); if (state.plate === 'mine' && (!mb || mb.hidden)) state.plate = plateFor(p);
     $('#kk-label', root).addEventListener('click', function (e) { var b = e.target.closest('[data-nffmt]'); if (!b) return; setFmt(b.getAttribute('data-nffmt')); render(); var nb = $('#kk-label [data-nffmt="' + NFMT + '"]', root); if (nb) nb.focus(); });
@@ -553,13 +555,14 @@
       var next = profile();
       if (lastProfile === JSON.stringify([next, prefs()])) return;
       lastProfile = JSON.stringify([next, prefs()]);
+      dietUI();
       if (!qp && state.plate === ownPlate(p)) state.plate = selectedServing(r, next).plate;
       p = next;
       if (mb) mb.hidden = !(p && fitMine(r, p, state.rice));
       if (state.plate === 'mine' && (!mb || mb.hidden)) state.plate = plateFor(p);
       render();
     }
-    window.addEventListener('storage', refreshPlate);
+    window.addEventListener('storage', refreshPlate); onProfile.push(refreshPlate);
     window.addEventListener('pageshow', refreshPlate);
     function render() {
       $$('.kk-seg [data-plate]', root).forEach(function (b) { b.setAttribute('aria-pressed', String(b.getAttribute('data-plate') === state.plate)); });
@@ -902,7 +905,7 @@
 
   // Landing: week plan
   function initWeek(root) {
-    var box = $('#kk-week', root); if (!box) return;
+    var box = $('#kk-week', root); if (!box || box.tagName !== 'DIV') return;
     var opts = '<option value="">+ Add a dish…</option>' + Object.keys(D.recipes).map(function (s) { return D.recipes[s]; }).sort(function (a, b) { return (a.no || 0) - (b.no || 0); }).map(function (r) { return '<option value="' + r.slug + '">' + esc(ntitle(r)) + '</option>'; }).join('');
     function render() {
       var P = getPlan(), p = profile(), plate = plateFor(p), prof = (p && ownPlate(p) === plate) ? p : EXAMPLES[plate === 'hd' ? 'hd' : 'nd'], t = N.targets(prof);
@@ -1172,7 +1175,7 @@
     function persist(msg) {
       var p = read(); if (!p.stage || !p.weight) return false;
       var px = rawPrefs(); ['allergies', 'diet', 'dislikes', 'conditions', 'texture'].forEach(function (k) { p[k] = px[k]; });
-      p.save = true; N.saveProfile(p); $('#p-saved', f).textContent = msg; filter(); cards(); return true;
+      p.save = true; N.saveProfile(p); $('#p-saved', f).textContent = msg; filter(); cards(); profileChanged(); return true;
     }
     var saveT = null;
     function autosave() { clearTimeout(saveT); saveT = setTimeout(function () { persist('Saved automatically on this device. Every recipe and the Nutrition Calculator use it.'); }, 350); }
@@ -1180,7 +1183,7 @@
     f.addEventListener('submit', function (e) {
       e.preventDefault(); clearTimeout(saveT); if (!persist('Saved on this device. The Nutrition Calculator will use it too.')) show();
     });
-    $('#p-clear', f).addEventListener('click', function () { N.clearProfile(); try { localStorage.removeItem(DIET_KEY); } catch (e) {} f.reset(); $('#p-saved', f).textContent = 'Cleared.'; show(); filter(); });
+    $('#p-clear', f).addEventListener('click', function () { N.clearProfile(); try { localStorage.removeItem(DIET_KEY); } catch (e) {} f.reset(); $('#p-saved', f).textContent = 'Cleared.'; show(); filter(); profileChanged(); });
     show();
     var df = $('#p-diet', f);
     if (df) {
@@ -1197,11 +1200,11 @@
         var cd = {}; $$('input[name=cond]', f).forEach(function (c) { if (c.checked) cd[c.value] = true; });
         return { allergies: $$('input[name=allergy]', df).filter(function (c) { return c.checked; }).map(function (c) { return c.value; }), diet: $('#p-dietsel', df).value, dislikes: $('#p-dislike', df).value.trim(), conditions: cd, texture: $('#p-texture', f) ? $('#p-texture', f).value : 'regular' };
       };
-      onDiet = function () { savePrefs(collect()); cards(); filter(); };
+      onDiet = function () { savePrefs(collect()); cards(); filter(); profileChanged(); };
       df.addEventListener('change', onDiet); $('#p-dislike', df).addEventListener('input', onDiet);
       $$('input[name=cond]', f).forEach(function (c) { c.addEventListener('change', onDiet); });
       if ($('#p-texture', f)) $('#p-texture', f).addEventListener('change', onDiet);
-      $('#p-dm', f).addEventListener('change', function () { var s0 = N.loadProfile(); if (s0 && s0.p) { s0.p.diabetes = $('#p-dm', f).checked; N.saveProfile(s0.p); } cards(); });
+      $('#p-dm', f).addEventListener('change', function () { var s0 = N.loadProfile(); if (s0 && s0.p) { s0.p.diabetes = $('#p-dm', f).checked; N.saveProfile(s0.p); } cards(); profileChanged(); });
     }
     function cards() {
       var p = profile(), x = prefs();
@@ -1271,7 +1274,9 @@
   function boot() {
     var rr = $('[data-kk-recipe]'); if (rr) initRecipe(rr);
     var gg = $('[data-kk-grocery]'); if (gg) initGrocery(gg);
-    var ll = $('[data-kk-landing]'); if (ll) { initLanding(ll); initDrawer(ll); initFolds(); } rotateRel();
+    var ll = $('[data-kk-landing]'); if (ll) { initLanding(ll); initDrawer(ll); initFolds(); }
+    else { var sm = $('main.kk'); if (sm && $('#kk-pform', sm)) { initLanding(sm); initDrawer(sm); } }
+    rotateRel();
     initWeekUI();
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot); else boot();

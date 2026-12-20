@@ -190,7 +190,7 @@ def page(path_out, title, desc, path, og, alt, ld, hero, main, related, og_title
     crumbs_ld = [{'@type': 'ListItem', 'position': 1, 'name': 'Home', 'item': 'https://renalcarematters.com/'}, {'@type': 'ListItem', 'position': 2, 'name': 'Kidney Kitchen', 'item': 'https://renalcarematters.com/kidney-kitchen/'}]
     if path != '/kidney-kitchen/': crumbs_ld.append({'@type': 'ListItem', 'position': 3, 'name': title.split(' | ')[0].replace(' for CKD and Dialysis', ''), 'item': 'https://renalcarematters.com' + path})
     bl = '\n<script type="application/ld+json" id="rcm-crumbs-ld">' + json.dumps({'@context': 'https://schema.org', '@type': 'BreadcrumbList', 'itemListElement': crumbs_ld}, ensure_ascii=False) + '</script>'
-    out = (head.replace('@@META@@', meta(title, desc, path, og, alt, ld, og_title) + bl) + '</head>\n' + header + '\n' + hero + '\n' + main.replace('</main>', TOOLNOTE + '</main>', 1) + '\n' + related + '\n' + footer + '\n' + APPEAR + '\n' + SCRIPTS + '\n</body>\n</html>\n')
+    out = (head.replace('@@META@@', meta(title, desc, path, og, alt, ld, og_title) + bl) + '</head>\n' + header + '\n' + hero + '\n' + (main if path == '/kidney-kitchen/' or 'data-kk-landing' in main else re.sub(r'(<main\b[^>]*>)', lambda m: m.group(1) + drawer_html(True), main, count=1)).replace('</main>', TOOLNOTE + '</main>', 1) + '\n' + related + '\n' + footer + '\n' + APPEAR + '\n' + SCRIPTS + '\n</body>\n</html>\n')
     os.makedirs(os.path.dirname(path_out), exist_ok=True); open(path_out, 'w').write(out)
     print('wrote', path_out, len(out))
 
@@ -347,6 +347,44 @@ def texture_static(r):
     rows = ''.join(f'<div data-tex="{k}"><b>{TEXNAME[k]}</b>{E(t[k]) if t.get(k) else "Not suited to this level. Choose another recipe."}</div>' for k in TEXNAME)
     return f'<div class="kk-swaps">{rows}</div><p class="kk-small">{E(r.get("texture_note", ""))} Levels follow the International Dysphagia Diet Standardisation Initiative (IDDSI). Test each plate the way your care team showed you.</p>'
 
+opt = lambda pairs: ''.join(f'<option value="{v}">{E(t)}</option>' for v, t in pairs)
+profile = ('<form id="kk-pform" class="kk-grid-wrap" novalidate><div class="kk-grid">'
+    '<div class="kk-field"><label for="p-stage">Kidney status</label><select id="p-stage"><option value="">Choose…</option>' + opt([('healthy', 'No CKD (family member)'), ('1', 'CKD stage 1 (eGFR 90+)'), ('2', 'Stage 2 (60–89)'), ('3a', 'Stage 3a (45–59)'), ('3b', 'Stage 3b (30–44)'), ('4', 'Stage 4 (15–29)'), ('5', 'Stage 5, not on dialysis'), ('HD', 'Hemodialysis'), ('PD', 'Peritoneal dialysis')]) + '</select></div>'
+    '<div class="kk-field"><label for="p-wt">Weight, kg</label><input id="p-wt" inputmode="decimal" placeholder="e.g. 60"><div class="kk-hint">On dialysis, use your dry weight.</div></div>'
+    '<div class="kk-field"><label for="p-ht">Height, cm</label><input id="p-ht" inputmode="decimal" placeholder="e.g. 158"></div>'
+    '<div class="kk-field"><label for="p-age">Age</label><input id="p-age" inputmode="numeric" placeholder="e.g. 58"></div>'
+    '<div class="kk-field"><label for="p-sex">Sex</label><select id="p-sex"><option value="">Choose…</option><option value="F">Female</option><option value="M">Male</option></select></div>'
+    '<div class="kk-field"><label for="p-act">Activity</label><select id="p-act">' + opt([('light', 'Lightly active'), ('sedentary', 'Sedentary'), ('active', 'Active, exercises most days')]) + '</select></div>'
+    '<div class="kk-field"><label for="p-scr">Creatinine, mg/dL <span class="kk-small">(optional)</span></label><input id="p-scr" inputmode="decimal" placeholder="e.g. 2.4"><div class="kk-hint">Gives your eGFR to check the stage.</div></div>'
+    '<div class="kk-field"><label for="p-sk">Potassium, mmol/L <span class="kk-small">(optional)</span></label><input id="p-sk" inputmode="decimal" placeholder="e.g. 4.8"></div>'
+    '<div class="kk-field"><label for="p-sp">Phosphorus, mg/dL <span class="kk-small">(optional)</span></label><input id="p-sp" inputmode="decimal" placeholder="e.g. 4.2"></div>'
+    '<div class="kk-field" id="p-uo-row" hidden><label for="p-uo">Urine per day</label><select id="p-uo">' + opt([('high', 'More than 800 mL'), ('low', '200–800 mL'), ('anuric', 'Less than 200 mL')]) + '</select></div>'
+    '<div class="kk-field" id="p-pstrat-row" hidden><label for="p-pstrat">Protein plan (from your doctor)</label><select id="p-pstrat">' + opt([('kdigo', 'Standard 0.8 g/kg (KDIGO 2024)'), ('lpd', 'Low-protein 0.55–0.6 g/kg'), ('vlpd', 'Very low-protein + ketoanalogues'), ('dm', 'Diabetes 0.6–0.8 g/kg')]) + '</select></div>'
+    '</div><div class="kk-checks"><label><input type="checkbox" id="p-dm"> Diabetes</label><label><input type="checkbox" id="p-hk"> Told I have high potassium</label>'
+    + ''.join(f'<label><input type="checkbox" name="cond" value="{a}"> {l}</label>' for a, l in [('hp', 'Told I have high phosphorus'), ('htn', 'High blood pressure'), ('hf', 'Heart failure'), ('gout', 'Gout or high uric acid'), ('stones', 'Kidney stones'), ('pew', 'Underweight or poor appetite')]) + '</div>'
+    '<div class="kk-grid" style="margin-top:10px"><div class="kk-field"><label for="p-texture">Food texture</label><select id="p-texture">' + opt([('regular', 'Regular'), ('soft', 'Soft and bite-sized (IDDSI 6)'), ('minced', 'Minced and moist (IDDSI 5)'), ('pureed', 'Pureed (IDDSI 4)'), ('liquid', 'Liquids only (formula or tube)')]) + '</select><div class="kk-hint">Use the level your doctor or speech-language pathologist gave you.</div></div></div>'
+    '<fieldset class="kk-diet-f" id="p-diet"><legend>Allergies and food choices</legend>'
+    + (LANDING_PAUSE if ALLERGY_PAUSED else '<div class="kk-checks">' + ''.join(f'<label><input type="checkbox" name="allergy" value="{a}"> {l}</label>' for a, l in [('shellfish', 'Shellfish'), ('fish', 'Fish (incl. patis)'), ('egg', 'Egg'), ('peanut', 'Peanut'), ('tree_nut', 'Tree nuts'), ('soy', 'Soy'), ('wheat', 'Wheat or gluten (oats count too)'), ('dairy', 'Milk'), ('sesame', 'Sesame')]) + '</div>') +
+    '<div class="kk-grid" style="margin-top:10px"><div class="kk-field"><label for="p-dietsel">Eating style</label><select id="p-dietsel">' + opt([('', 'No restriction'), ('vegetarian', 'Vegetarian (eggs and milk OK)'), ('vegan', 'Vegan'), ('pescatarian', 'Pescatarian (fish, no meat)'), ('halal', 'Halal (no pork, halal meat)'), ('nopork', 'No pork')]) + '</select></div>'
+    '<div class="kk-field"><label for="p-dislike">Foods I do not eat</label><input id="p-dislike" placeholder="e.g. ampalaya, ginger"><div class="kk-hint">Separate with commas.</div></div></div>'
+    '<p class="kk-small">Saved with your profile as you choose. Gluten-free: tick Wheat or gluten. Not offered yet, because we found no open, checkable values for these dishes: low-FODMAP, low glycemic index and low oxalate. Diabetes uses the checkbox above and shows carbohydrate per plate.</p></fieldset>'
+    '<div class="kk-derived" id="p-derived" aria-live="polite"></div>'
+    '<div class="kk-actions"><button class="kk-btn" type="submit">Save my profile</button><button class="kk-btn alt" type="button" id="p-clear">Clear</button><span class="kk-small" id="p-saved" role="status"></span></div></form>'
+    '<h3 style="margin-top:20px">Your daily targets</h3><div id="p-targets"></div>')
+
+# Profile drawer (Dec 20 2026, William: "the my kidney profile drawer on the landing page should persist throughout the
+# subpages of this section"): the same tab, form and saved answers on the landing page, every recipe page and the grocery list.
+def drawer_html(sub=False):
+    foot = ('<div class="kk-dfoot"><button type="button" class="kk-btn" data-kk-dclose>Done</button><a class="kk-btn alt" href="/kidney-kitchen/#recipes">Find recipes for me</a></div>' if sub
+            else '<div class="kk-dfoot"><a class="kk-btn" href="#recipes" data-kk-dclose>Show my recipes</a></div>')
+    return ('<button type="button" class="kk-dtab kk-noprint" data-kk-drawer aria-controls="profile" aria-expanded="false"><span>My kidney profile</span></button>'
+            '<div class="kk-dback" id="kk-dback" hidden></div>'
+            '<aside class="kk-drawer" id="profile" role="dialog" aria-modal="true" aria-labelledby="kk-dtitle" aria-hidden="true" tabindex="-1">'
+            '<div class="kk-dhead"><div><div class="section-tag">' + ('Kidney Kitchen' if sub else 'Step 1') + '</div><h2 id="kk-dtitle">Your kidney profile</h2></div><button type="button" class="kk-dclose" data-kk-dclose aria-label="Close my profile">×</button></div>'
+            '<p class="kk-lead">The same questions as the <a href="/guides/calc-ckd-nutrition-rx">Nutrition Calculator</a>, and the same saved answers: fill it in once in either tool. Your answers stay on this device.'
+            + (' Changes apply to this page right away.' if sub else '') + '</p>'
+            '<div class="kk-profile">' + profile + '</div>' + foot + '</aside>')
+
 # ── Recipe pages ──
 for r in recipes.values():
     path = f'/kidney-kitchen/{r["slug"]}'
@@ -405,30 +443,6 @@ for r in sorted(recipes.values(), key=lambda r: r['no']):
               f'<button type="button" class="kk-cadd kk-noprint" data-kk-addweek="{r["slug"]}" aria-label="Add {E(r["title"])} to my week"><span aria-hidden="true">+</span> Add to my week</button></div></article>')
 soon = ''.join(f'<li><b>{E(n)}</b> · {E(c)}</li>' for n, c in PLANNED)
 SOON_HTML = (f'<details style="margin-top:18px"><summary style="cursor:pointer;font-weight:700;min-height:44px;display:flex;align-items:center">Coming next: the rest of the 50 starter recipes</summary><ul class="kk-soon">{soon}</ul><p class="kk-small">And 18 more across Waray, Mindanao, Korean, Thai and Western kitchens, plus merienda and dialysis-day snacks.</p></details></section>' if PLANNED else '</section>')
-opt = lambda pairs: ''.join(f'<option value="{v}">{E(t)}</option>' for v, t in pairs)
-profile = ('<form id="kk-pform" class="kk-grid-wrap" novalidate><div class="kk-grid">'
-    '<div class="kk-field"><label for="p-stage">Kidney status</label><select id="p-stage"><option value="">Choose…</option>' + opt([('healthy', 'No CKD (family member)'), ('1', 'CKD stage 1 (eGFR 90+)'), ('2', 'Stage 2 (60–89)'), ('3a', 'Stage 3a (45–59)'), ('3b', 'Stage 3b (30–44)'), ('4', 'Stage 4 (15–29)'), ('5', 'Stage 5, not on dialysis'), ('HD', 'Hemodialysis'), ('PD', 'Peritoneal dialysis')]) + '</select></div>'
-    '<div class="kk-field"><label for="p-wt">Weight, kg</label><input id="p-wt" inputmode="decimal" placeholder="e.g. 60"><div class="kk-hint">On dialysis, use your dry weight.</div></div>'
-    '<div class="kk-field"><label for="p-ht">Height, cm</label><input id="p-ht" inputmode="decimal" placeholder="e.g. 158"></div>'
-    '<div class="kk-field"><label for="p-age">Age</label><input id="p-age" inputmode="numeric" placeholder="e.g. 58"></div>'
-    '<div class="kk-field"><label for="p-sex">Sex</label><select id="p-sex"><option value="">Choose…</option><option value="F">Female</option><option value="M">Male</option></select></div>'
-    '<div class="kk-field"><label for="p-act">Activity</label><select id="p-act">' + opt([('light', 'Lightly active'), ('sedentary', 'Sedentary'), ('active', 'Active, exercises most days')]) + '</select></div>'
-    '<div class="kk-field"><label for="p-scr">Creatinine, mg/dL <span class="kk-small">(optional)</span></label><input id="p-scr" inputmode="decimal" placeholder="e.g. 2.4"><div class="kk-hint">Gives your eGFR to check the stage.</div></div>'
-    '<div class="kk-field"><label for="p-sk">Potassium, mmol/L <span class="kk-small">(optional)</span></label><input id="p-sk" inputmode="decimal" placeholder="e.g. 4.8"></div>'
-    '<div class="kk-field"><label for="p-sp">Phosphorus, mg/dL <span class="kk-small">(optional)</span></label><input id="p-sp" inputmode="decimal" placeholder="e.g. 4.2"></div>'
-    '<div class="kk-field" id="p-uo-row" hidden><label for="p-uo">Urine per day</label><select id="p-uo">' + opt([('high', 'More than 800 mL'), ('low', '200–800 mL'), ('anuric', 'Less than 200 mL')]) + '</select></div>'
-    '<div class="kk-field" id="p-pstrat-row" hidden><label for="p-pstrat">Protein plan (from your doctor)</label><select id="p-pstrat">' + opt([('kdigo', 'Standard 0.8 g/kg (KDIGO 2024)'), ('lpd', 'Low-protein 0.55–0.6 g/kg'), ('vlpd', 'Very low-protein + ketoanalogues'), ('dm', 'Diabetes 0.6–0.8 g/kg')]) + '</select></div>'
-    '</div><div class="kk-checks"><label><input type="checkbox" id="p-dm"> Diabetes</label><label><input type="checkbox" id="p-hk"> Told I have high potassium</label>'
-    + ''.join(f'<label><input type="checkbox" name="cond" value="{a}"> {l}</label>' for a, l in [('hp', 'Told I have high phosphorus'), ('htn', 'High blood pressure'), ('hf', 'Heart failure'), ('gout', 'Gout or high uric acid'), ('stones', 'Kidney stones'), ('pew', 'Underweight or poor appetite')]) + '</div>'
-    '<div class="kk-grid" style="margin-top:10px"><div class="kk-field"><label for="p-texture">Food texture</label><select id="p-texture">' + opt([('regular', 'Regular'), ('soft', 'Soft and bite-sized (IDDSI 6)'), ('minced', 'Minced and moist (IDDSI 5)'), ('pureed', 'Pureed (IDDSI 4)'), ('liquid', 'Liquids only (formula or tube)')]) + '</select><div class="kk-hint">Use the level your doctor or speech-language pathologist gave you.</div></div></div>'
-    '<fieldset class="kk-diet-f" id="p-diet"><legend>Allergies and food choices</legend>'
-    + (LANDING_PAUSE if ALLERGY_PAUSED else '<div class="kk-checks">' + ''.join(f'<label><input type="checkbox" name="allergy" value="{a}"> {l}</label>' for a, l in [('shellfish', 'Shellfish'), ('fish', 'Fish (incl. patis)'), ('egg', 'Egg'), ('peanut', 'Peanut'), ('tree_nut', 'Tree nuts'), ('soy', 'Soy'), ('wheat', 'Wheat or gluten (oats count too)'), ('dairy', 'Milk'), ('sesame', 'Sesame')]) + '</div>') +
-    '<div class="kk-grid" style="margin-top:10px"><div class="kk-field"><label for="p-dietsel">Eating style</label><select id="p-dietsel">' + opt([('', 'No restriction'), ('vegetarian', 'Vegetarian (eggs and milk OK)'), ('vegan', 'Vegan'), ('pescatarian', 'Pescatarian (fish, no meat)'), ('halal', 'Halal (no pork, halal meat)'), ('nopork', 'No pork')]) + '</select></div>'
-    '<div class="kk-field"><label for="p-dislike">Foods I do not eat</label><input id="p-dislike" placeholder="e.g. ampalaya, ginger"><div class="kk-hint">Separate with commas.</div></div></div>'
-    '<p class="kk-small">Saved with your profile as you choose. Gluten-free: tick Wheat or gluten. Not offered yet, because we found no open, checkable values for these dishes: low-FODMAP, low glycemic index and low oxalate. Diabetes uses the checkbox above and shows carbohydrate per plate.</p></fieldset>'
-    '<div class="kk-derived" id="p-derived" aria-live="polite"></div>'
-    '<div class="kk-actions"><button class="kk-btn" type="submit">Save my profile</button><button class="kk-btn alt" type="button" id="p-clear">Clear</button><span class="kk-small" id="p-saved" role="status"></span></div></form>'
-    '<h3 style="margin-top:20px">Your daily targets</h3><div id="p-targets"></div>')
 hero = ('<section class="hero"><div class="container"><div class="hero-grid"><div class="hero-copy">'
         '<nav class="rcm-crumbs" aria-label="Breadcrumb"><a href="/">Home</a><span aria-hidden="true">›</span><span aria-current="page">Kidney Kitchen</span></nav>'
         '<div class="hero-tag">Explore · Recipes</div><h1>The Kidney <em>Kitchen</em></h1><p class="kk-tagline">Real food, made kidney-friendly.</p>'
@@ -478,13 +492,7 @@ main = ('<nav class="nav-strip kk-jump" aria-label="On this page"><div class="na
         '<section class="kk-sec kk-pbar" id="kk-pbar"><div class="section-tag">Step 1</div><h2>Your kidney profile</h2>'
         '<div class="kk-pbar-row"><p id="kk-psumtxt" class="kk-lead" style="margin:0">No profile yet. Recipe cards use an example patient with stage 4 CKD.</p>'
         '<button type="button" class="kk-btn" data-kk-drawer>Open my profile</button></div></section>'
-        '<button type="button" class="kk-dtab kk-noprint" data-kk-drawer aria-controls="profile" aria-expanded="false"><span>My kidney profile</span></button>'
-        '<div class="kk-dback" id="kk-dback" hidden></div>'
-        '<aside class="kk-drawer" id="profile" role="dialog" aria-modal="true" aria-labelledby="kk-dtitle" aria-hidden="true" tabindex="-1">'
-        '<div class="kk-dhead"><div><div class="section-tag">Step 1</div><h2 id="kk-dtitle">Your kidney profile</h2></div><button type="button" class="kk-dclose" data-kk-dclose aria-label="Close my profile">×</button></div>'
-        '<p class="kk-lead">The same questions as the <a href="/guides/calc-ckd-nutrition-rx">Nutrition Calculator</a>, and the same saved answers: fill it in once in either tool. Your answers stay on this device.</p>'
-        '<div class="kk-profile">' + profile + '</div>'
-        '<div class="kk-dfoot"><a class="kk-btn" href="#recipes" data-kk-dclose>Show my recipes</a></div></aside>'
+        + drawer_html() +
         '<section class="kk-sec" id="recipes"><div class="section-tag">Step 2</div><h2>Recipes</h2>'
         '<p class="kk-lead">Most recipes use chicken, fish, eggs or tofu; pork and other red meat stay occasional. Each card checks one plate, with rice, against your profile. No profile yet? Cards use an example patient with stage 4 CKD.</p>'
         '<div id="kk-regbox"></div>'
