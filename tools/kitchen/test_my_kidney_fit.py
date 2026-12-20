@@ -34,14 +34,14 @@ def test_kitchen():
             page = context.new_page()
             page.goto(URL)
             count = page.locator('[data-kk-card]').count()
-            assert count > 0 and page.locator('.mkf[aria-label^="Example fit"]').count() == count
+            assert count > 0 and page.locator('.mkf[aria-label*="example"]').count() == count
             save = """(el, stage) => {
               el.value=stage;
               document.querySelector('#p-wt').value=60;
               el.form.requestSubmit();
             }"""
             page.eval_on_selector('#p-stage', save, '4')
-            assert page.locator('.mkf[aria-label^="My Kidney Fit"]').count() == count
+            assert page.locator('.mkf[aria-label^="My Kidney-fit Score"]:not([aria-label*="example"])').count() == count
             page.evaluate("""() => {
               const {gradePlate,compute,fitPlan,fitView} = testFit;
               const r = RCMKitchenData.recipes['tinolang-manok-sayote'];
