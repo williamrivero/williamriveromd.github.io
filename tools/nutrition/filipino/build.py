@@ -759,6 +759,17 @@ def more_foods(en):
 """
     return cards
 
+# Kidney Kitchen recipes that cook with this food (map written by tools/kitchen/seo_kitchen.py; Phase 26, Dec 20 2026)
+_KK=P('tools/kitchen/food_recipes.json')
+KITCHEN=json.loads(_KK.read_text()) if _KK.exists() else {}
+def kitchen_card(k,en):
+    items=KITCHEN.get(k) or []
+    if not items:return ''
+    lis=''.join(f'<li><a href="{(tl or en_url) if not en else en_url}">{html.escape(t_en if en or not tl else t_tl)}</a></li>' for en_url,t_en,tl,t_tl in items)
+    head='Cook it in Kidney Kitchen' if en else 'Lutuin sa Kidney Kitchen'
+    lead=('Step-by-step recipes that use this food, with a Nutrition Facts label for each plate.' if en else 'Mga resipe na may ganitong sangkap, sunod-sunod ang pagluluto at may Nutrition Facts label bawat plato.')
+    return f'\n<article><h2>{head}</h2><p>{lead}</p><ul>{lis}</ul></article>'
+
 def build(en):
     def tr(a,b):return a if en else b
     def page_url(k):return tr(routes[path(k)],path(k))
@@ -785,7 +796,7 @@ def build(en):
 {warning}{nutrient_table(k,True,en)}
 <a href="#sukat">{tr('How are these values calculated?','Paano kinuwenta ang mga halaga?')}</a></section>
 <div class="cards"><article><h2>{q2}</h2><p>{more}</p></article>
-<article><h2>{tr('How to prepare','Paano ihanda ang')} {k}{tr('','?')}</h2><p>{prep}</p><a href="{dest}">{anchor} →</a></article></div>
+<article><h2>{tr('How to prepare','Paano ihanda ang')} {k}{tr('','?')}</h2><p>{prep}</p><a href="{dest}">{anchor} →</a></article>{kitchen_card(k,en)}</div>
 <section><h2>{tr('Compare other foods','Ihambing sa ibang pagkain')}</h2>{related}<p><a href="{directory}">{tr('See all records per 100 g','Tingnan ang lahat ng tala sa bawat 100 g')}</a></p></section>"""
         title=tr(f'{name} ({alias.split(" · ")[0]}) for CKD | Potassium, phosphorus and sodium',f'{name} para sa CKD: potassium, phosphorus at sodium')
         desc=q+' '+tr('Compare protein, potassium, phosphorus and sodium by weight and preparation.','Tingnan ang protina, potassium, phosphorus at sodium ayon sa timbang at paraan ng paghahanda.')
