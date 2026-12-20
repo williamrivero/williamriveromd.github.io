@@ -24,6 +24,16 @@
   function $$(s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); }
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
   function r0(x) { return Math.round(x); }
+  // Eggs by count beside grams. USDA SR Legacy weights for one LARGE egg without the shell: whole 50 g, white 33 g, yolk 17 g.
+  // Display only: nutrient and cost math still runs on the grams.
+  var EGG_G = { egg: 50, egg_white: 33, egg_yolk: 17 }, EGG_W = { egg: ['egg', 'eggs'], egg_white: ['egg white', 'egg whites'], egg_yolk: ['egg yolk', 'egg yolks'] };
+  function qfrac(n) { var w = Math.floor(n + 1e-9), f = Math.round((n - w) * 4); if (f === 4) { w++; f = 0; } return (w || !f ? String(w || (f ? '' : '0')) : '') + ['', '¼', '½', '¾'][f]; }
+  function eggCount(food, g) { // '2 eggs', '½ egg', 'about ¾ egg'; null when the food is not an egg
+    var each = EGG_G[food]; if (!each || !(g > 0)) return null;
+    var n = g / each, q = Math.round(n * 4) / 4; if (q === 0) q = 0.25;
+    return (Math.abs(n - q) > 0.03 ? 'about ' : '') + qfrac(q) + ' ' + EGG_W[food][q > 1 ? 1 : 0];
+  }
+  function isCountOnly(h) { return !h || /^(about\s+)?[\d½¼¾⅓⅔\s\/.]+(large\s+|medium\s+)?(eggs?|egg whites?|whites?|egg yolks?|yolks?)?$/i.test(String(h).trim()); }
   function fmt(n) { return r0(n).toLocaleString('en-US'); }
   function fmtDate(d) { if (!d) return ''; var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(d); return m ? ['January','February','March','April','May','June','July','August','September','October','November','December'][+m[2] - 1] + ' ' + (+m[3]) + ', ' + m[1] : d; }
   function peso(x) { return '₱' + (Math.round(x * 100) / 100).toFixed(2); }
@@ -642,7 +652,11 @@
         if (i.plate) q = r0(g / (1 - (i.refuse || 0)) / 10) * 10 + ' g' + (i.refuse ? ' as bought' : '');
         else if (i.liquid || i.ml) q = r0(g) + ' mL';
         else q = (g < 20 ? Math.round(g * 10) / 10 : r0(g)) + ' g';
-        var sub = i.plate ? 'Edible weight ' + r0(g) + ' g: ' + i.plate.hd + ' g on a dialysis or family plate, ' + i.plate.nd + ' g on a pre-dialysis plate' + (state.plate === 'mine' && MINE[r.slug] ? ', ' + plateGrams(r, i, 'mine') + ' g on your plate' : '') + (i.refuse ? '. Bone is about ' + r0(i.refuse * 100) + '% of the weight (' + esc(i.refuse_src) + ')' : '') : (same && i.household ? i.household : '');
+        var ec = EGG_G[i.food] ? (g > 0 ? eggCount(i.food, g) : 'per plate') : null, eg = function (x) { return x ? eggCount(i.food, x) + ' (' + r0(x) + ' g)' : 'none'; };
+        var sub = ec && i.plate ? (g > 0 ? r0(g) + ' g without the shell: ' : '') + (i.plate.family === i.plate.hd ? eg(i.plate.hd) + ' on a dialysis or family plate, ' : eg(i.plate.family) + ' on a family plate, ' + eg(i.plate.hd) + ' on a dialysis plate, ') + eg(i.plate.nd) + ' on a pre-dialysis plate' + (state.plate === 'mine' && MINE[r.slug] ? ', ' + eg(plateGrams(r, i, 'mine')) + ' on your plate' : '') + '. Counted as large eggs (USDA weights)'
+          : ec ? (same && i.household && !isCountOnly(i.household) ? i.household + '. ' : '') + q + ' without the shell, counted as large ' + EGG_W[i.food][1] + ' (USDA: ' + EGG_G[i.food] + ' g each)'
+          : i.plate ? 'Edible weight ' + r0(g) + ' g: ' + i.plate.hd + ' g on a dialysis or family plate, ' + i.plate.nd + ' g on a pre-dialysis plate' + (state.plate === 'mine' && MINE[r.slug] ? ', ' + plateGrams(r, i, 'mine') + ' g on your plate' : '') + (i.refuse ? '. Bone is about ' + r0(i.refuse * 100) + '% of the weight (' + esc(i.refuse_src) + ')' : '') : (same && i.household ? i.household : '');
+        if (ec) q = ec.replace(/^about /, '~');
         var hv = i.buy_label && i.buy_label !== 'None' ? i.buy_label : '', on = hv && !!pantry()[hv];
         return '<li' + (hv ? ' class="hv' + (on ? ' have' : '') + '"' : '') + '>' + (hv ? '<input type="checkbox" class="kk-have" data-have="' + esc(hv) + '"' + (on ? ' checked' : '') + ' aria-label="I have ' + esc(hv) + ' at home">' : '') + '<span class="q">' + q + '</span><span class="n">' + esc(i.label) + (sub ? '<small>' + sub + '</small>' : '') + (i.proxy ? '<small>Label note: ' + esc(i.proxy) + '</small>' : '') + (FOODPAGE[i.food] ? '<small><a class="kk-fp" href="/guides/' + FOODPAGE[i.food][0] + '">' + FOODPAGE[i.food][1] + ' in CKD: potassium, phosphorus, how much</a></small>' : '') + '</span></li>';
       }).join('') + ((r.plate_extra || {}).hd || []).map(function (i) { return '<li><span class="q">per dialysis plate</span><span class="n">' + esc(i.label) + '</span></li>'; }).join('') +
@@ -1032,9 +1046,15 @@
   }
   var SAMPLE = [{ slug: 'tinolang-manok-sayote', servings: 4, hd: 1 }, { slug: 'thai-basil-chicken-green-beans', servings: 4, hd: 1 }];
   var SECTIONS = ['Karne at isda', 'Gulay', 'Prutas', 'Bigas at pantry', 'Pantry'];
+  function eggNote(x) { // which of the eggs to buy go only to whites or only to yolks
+    if (!x.eggs) return ''; var c = function (v) { return v > 0.05 ? Math.max(1, Math.ceil(v - 0.05)) : 0; }, n = c(x.eggs.n), w = c(x.eggs.w), y = c(x.eggs.y), p = [];
+    if (w) p.push(w >= n ? 'whites only' : w + ' for whites only'); if (y) p.push(y >= n ? 'yolks only' : y + ' for yolks only');
+    return ' · large eggs' + (p.length ? ', ' + p.join(', ') : '');
+  }
   function buyQty(x) {
     var g = x.bought, i = x.i;
     if (i.makes_cooked) return 'enough for ' + r0(g * i.makes_cooked) + ' g cooked';
+    if (x.eggs) { var ne = Math.max(1, Math.ceil(x.eggs.n - 0.05)); return ne + (ne > 1 ? ' eggs' : ' egg'); }
     if (i.per_piece) { var n = Math.ceil(g / i.per_piece); return n + (n === 1 ? ' piece' : ' pieces'); }
     if (i.food === 'oil') return r0(g / 0.92) + ' mL (about ' + Math.max(1, Math.round(g / 13.6)) + ' tbsp)';
     var f = FOOD[i.food];
@@ -1060,7 +1080,9 @@
         potList(r, e.servings, e.hd).forEach(function (x) {
           var key = x.i.buy_label; if (!key) return;
           if (!agg[key]) { agg[key] = { i: x.i, g: 0, bought: 0, from: [] }; order.push(key); }
-          agg[key].g += x.g; agg[key].bought += x.bought; if (agg[key].from.indexOf(ntitle(r)) < 0) agg[key].from.push(ntitle(r));
+          agg[key].g += x.g; agg[key].bought += x.bought;
+          if (EGG_G[x.i.food]) { var E = agg[key].eggs || (agg[key].eggs = { n: 0, w: 0, y: 0 }), pcs = x.bought / EGG_G[x.i.food]; E.n += pcs; if (x.i.food === 'egg_white') E.w += pcs; if (x.i.food === 'egg_yolk') E.y += pcs; } // one white or one yolk still means buying one egg
+          if (agg[key].from.indexOf(ntitle(r)) < 0) agg[key].from.push(ntitle(r));
         });
       });
       order = order.filter(function (k) { return agg[k].bought > 0; }); // a plate-only extra (e.g. dialysis egg white) with no dialysis plates adds nothing to buy
@@ -1072,7 +1094,7 @@
           if (gv === null && ld !== null && !ah) shelfG.push(k);
           if (ah) home++; else if (c === null) unpriced.push(k); else { total += c; totalH += ch; }
           var id = 'g-' + k.replace(/\W+/g, '-').toLowerCase(), on = !!checks[id] || ah;
-          return '<li class="' + (on ? 'done' : '') + (ah ? ' home' : '') + '"><input type="checkbox" id="' + id + '"' + (on ? ' checked' : '') + ' aria-label="Got ' + esc(k) + '"><label class="gn" for="' + id + '">' + esc(k) + '<small>' + esc(a.from.join(' · ')) + (a.i.refuse ? ' · includes bones or shells' : '') + (a.i.price_note ? ' · ' + esc(a.i.price_note) : '') + '</small></label><span class="gq">' + buyQty(a) + '<small>' + (ah ? 'at home (pantry)' : c === null ? 'price not listed' : Math.abs(ch - c) < 0.5 ? '≈ ' + peso(c) : peso(c) + ' to ' + peso(ch)) + '</small></span></li>';
+          return '<li class="' + (on ? 'done' : '') + (ah ? ' home' : '') + '"><input type="checkbox" id="' + id + '"' + (on ? ' checked' : '') + ' aria-label="Got ' + esc(k) + '"><label class="gn" for="' + id + '">' + esc(k) + '<small>' + esc(a.from.join(' · ')) + (a.i.refuse ? ' · includes bones or shells' : '') + (a.i.price_note ? ' · ' + esc(a.i.price_note) : '') + esc(eggNote(a)) + '</small></label><span class="gq">' + buyQty(a) + '<small>' + (ah ? 'at home (pantry)' : c === null ? 'price not listed' : Math.abs(ch - c) < 0.5 ? '≈ ' + peso(c) : peso(c) + ' to ' + peso(ch)) + '</small></span></li>';
         }).join('') + '</ul>';
       }).join('');
       var hk = order.filter(function (k) { return PT[k]; }); home = hk.length;

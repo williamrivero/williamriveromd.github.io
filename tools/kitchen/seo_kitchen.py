@@ -62,6 +62,22 @@ def category(r):
         if m.startswith(k): return v
     return m or 'Main course'
 
+# ── Eggs by count beside grams (display only; nutrients and costs stay on grams). Same rule as eggCount() in
+# assets/kidney-kitchen.js. USDA SR Legacy weights for one LARGE egg without the shell: whole 50 g, white 33 g, yolk 17 g.
+EGG_G = {'egg': 50, 'egg_white': 33, 'egg_yolk': 17}
+EGG_W = {'en': {'egg': ('egg', 'eggs'), 'egg_white': ('egg white', 'egg whites'), 'egg_yolk': ('egg yolk', 'egg yolks')},
+         'tl': {'egg': ('itlog', 'itlog'), 'egg_white': ('puti ng itlog', 'puti ng itlog'), 'egg_yolk': ('pula ng itlog', 'pula ng itlog')}}
+def qfrac(n):
+    w = int(n + 1e-9); f = round((n - w) * 4)
+    if f == 4: w, f = w + 1, 0
+    return (str(w) if w or not f else '') + ['', '¼', '½', '¾'][f]
+def egg_count(food, g, lang='en'):
+    each = EGG_G.get(food)
+    if not each or not g or g <= 0: return None
+    n = g / each; q = round(n * 4) / 4 or 0.25
+    return (('mga ' if lang == 'tl' else 'about ') if abs(n - q) > 0.03 else '') + qfrac(q) + ' ' + EGG_W[lang][food][1 if q > 1 else 0]
+COUNT_ONLY = re.compile(r'^(about\s+)?[\d½¼¾⅓⅔\s/.]+(large\s+|medium\s+)?(eggs?|egg whites?|whites?|egg yolks?|yolks?)?$', re.I)
+
 # ── Static ingredient list: same numbers the script shows at the recipe's own plate count ──
 def ing_static(r, lang='en', tl=None):
     out = []
@@ -81,6 +97,22 @@ def ing_static(r, lang='en', tl=None):
             g = i['g']; q = (f"{round(g * 10) / 10:g}" if g < 20 else f"{round(g)}") + ' g'
             hh = i.get('household', '')
             sub = (tl or {}).get('household', {}).get(hh, hh) if lang == 'tl' else hh
+        eg_g = i['plate']['family'] * r['servings'] if i.get('plate') else i.get('g')
+        ec = (egg_count(i['food'], eg_g, lang) if eg_g else ('bawat plato' if lang == 'tl' else 'per plate')) if i['food'] in EGG_G else None
+        if ec:
+            T = lang == 'tl'
+            def eg(x): return f"{egg_count(i['food'], x, lang)} ({x} g)" if x else ('wala' if T else 'none')
+            gg = round(i['plate']['family'] * r['servings'] if i.get('plate') else i['g'])
+            if i.get('plate'):
+                P = i['plate']; head = (f"{gg} g kung walang balat: " if T else f"{gg} g without the shell: ") if gg else ''
+                if T: mid = f"{eg(P['hd'])} sa plato ng nagda-dialysis o ng pamilya, " if P['family'] == P['hd'] else f"{eg(P['family'])} sa plato ng pamilya, {eg(P['hd'])} sa plato ng nagda-dialysis, "
+                else: mid = f"{eg(P['hd'])} on a dialysis or family plate, " if P['family'] == P['hd'] else f"{eg(P['family'])} on a family plate, {eg(P['hd'])} on a dialysis plate, "
+                sub = head + mid + (f"{eg(P['nd'])} sa plato ng hindi pa nagda-dialysis. Large eggs ang bilang (timbang ng USDA)" if T else f"{eg(P['nd'])} on a pre-dialysis plate. Counted as large eggs (USDA weights)")
+            else:
+                hh = sub if sub and not COUNT_ONLY.match(i.get('household', '').strip()) else ''
+                sub = (hh + '. ' if hh else '') + (f"{gg} g kung walang balat, large eggs ang bilang (USDA: {EGG_G[i['food']]} g bawat isa)" if T else
+                       f"{gg} g without the shell, counted as large {EGG_W['en'][i['food']][1]} (USDA: {EGG_G[i['food']]} g each)")
+            q = ec.replace('about ', '~').replace('mga ', '~')
         out.append(f'<li><span class="q">{q}</span><span class="n">{E(label)}' + (f'<small>{sub if i.get("plate") else E(sub)}</small>' if sub else '') + '</span></li>')
     if r.get('side'):
         side = (tl or {}).get('side') if lang == 'tl' else r['side']['label'] + ' to serve'
@@ -146,7 +178,11 @@ def recipe_ld(r, rec, lang='en', tl=None, url=None):
     labels = (tl or {}).get('ingredients') or []
     for ix, i in enumerate(r['ingredients']):
         lab = labels[ix] if T and ix < len(labels) else i['label']
-        if i.get('plate'):
+        ec = egg_count(i['food'], i['plate']['family'] * r['servings'] if i.get('plate') else i.get('g'), 'tl' if T else 'en')
+        if i['food'] in EGG_G and not ec: ings.append(lab)
+        elif ec:
+            ings.append(f"{ec} ({round(i['plate']['family'] * r['servings'] if i.get('plate') else i['g'])} g), {lab}")
+        elif i.get('plate'):
             ings.append(f"{round(i['plate']['family'] * r['servings'] / (1 - (i.get('refuse') or 0)) / 10) * 10} g {lab}")
         elif i.get('liquid'): ings.append(f"{round(i['g'])} mL {lab}")
         else:
