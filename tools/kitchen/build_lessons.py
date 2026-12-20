@@ -583,12 +583,12 @@ block = ('<!-- KK-LEARN-START --><section class="kk-sec kkl-promo" id="learn"><d
          + ''.join(f'<a href="/kidney-kitchen/{s_}"><b>Track {n}</b>{E(nm)}</a>' for s_, n, nm, *_ in TRACKS) +
          f'</div><link rel="stylesheet" href="/assets/kidney-kitchen-learn.css?v={V}"></section><!-- KK-LEARN-END -->')
 s = re.sub(r'<!-- KK-LEARN-START -->.*?<!-- KK-LEARN-END -->', '', s, flags=re.S)
-anchor = '<section class="kk-sec" id="foods">'
+anchor = '<section class="kk-sec kk-fold" id="cooking">'
 assert anchor in s, 'Kitchen landing changed: update the anchor in build_lessons.py'
 s = s.replace(anchor, block + anchor, 1)
 pill = '<a class="nav-pill" href="/kidney-kitchen/learn">Learn to cook</a>'
 if pill not in s:
-    s = s.replace('<a class="nav-pill" href="#foods">', pill + '<a class="nav-pill" href="#foods">', 1)
+    s = s.replace('<a class="nav-pill" href="#cooking">', pill + '<a class="nav-pill" href="#cooking">', 1)
 cta = '<a class="kk-btn alt" href="/kidney-kitchen/learn">Learn to cook</a>'
 if cta not in s:
     s = s.replace('<a class="kk-btn alt" href="/kidney-kitchen/grocery-list">Grocery list</a></div>', '<a class="kk-btn alt" href="/kidney-kitchen/grocery-list">Grocery list</a>' + cta + '</div>', 1)

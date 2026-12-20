@@ -16,7 +16,7 @@
   var FOODPAGE = { ampalaya: ['ampalaya-ckd', 'Ampalaya'], bangus: ['bangus-ckd', 'Bangus'], bihon: ['bihon-ckd', 'Bihon'], galunggong: ['galunggong-ckd', 'Galunggong'],
     kangkong: ['kangkong-ckd', 'Kangkong'], labanos: ['labanos-ckd', 'Labanos'], monggo_dry: ['monggo-ckd', 'Monggo'], pandesal: ['pandesal-ckd', 'Pandesal'],
     patola: ['patola-ckd', 'Patola'], rcm3498: ['patola-ckd', 'Patola'], pechay: ['pechay-ckd', 'Pechay'], rice_ck: ['rice-ckd', 'Rice'], rice_raw: ['rice-ckd', 'Rice'],
-    malagkit: ['rice-ckd', 'Rice'], sayote: ['sayote-ckd', 'Sayote'], sitaw: ['sitaw-ckd', 'Sitaw'], upo: ['upo-ckd', 'Upo'], crackers: ['skyflakes-ckd', 'Crackers'], 'rcmskyflakes-sg': ['skyflakes-ckd', 'SkyFlakes'] };
+    malagkit: ['rice-ckd', 'Rice'], sayote: ['sayote-ckd', 'Sayote'], sitaw: ['sitaw-ckd', 'Sitaw'], upo: ['upo-ckd', 'Upo'], crackers: ['skyflakes-ckd', 'Crackers'], 'rcmskyflakes-sg': ['skyflakes-ckd', 'Crackers'] };
 
   function $(s, r) { return (r || document).querySelector(s); }
   function $$(s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); }
@@ -1083,10 +1083,24 @@
     if (fl) { fl.addEventListener('change', filter); var qq = $('#kk-searchbar [name=q]', root), qt; stickSearch(root); if (qq) qq.addEventListener('input', function () { clearTimeout(qt); qt = setTimeout(function () { filter(); var sb = $('#kk-searchbar', root); if (sb && fl.getBoundingClientRect().top < sb.getBoundingClientRect().bottom) { var y = fl.getBoundingClientRect().top + window.scrollY - sb.getBoundingClientRect().height - (parseInt(sb.style.top, 10) || 0) - 8; window.scrollTo(0, Math.max(0, y)); } }, 200); }); filter(); }
   }
 
+  // Landing folds: open the fold a link points into; open all for printing.
+  function initFolds() {
+    var folds = $$('details.kk-more');
+    if (!folds.length) return;
+    function show() {
+      var id = decodeURIComponent(location.hash.slice(1)); if (!id) return;
+      var el = document.getElementById(id); if (!el) return;
+      var d = el.closest('details.kk-more') || (id === 'rice-swaps' ? $('details.kk-more', el) : null);
+      if (d && !d.open) { d.open = true; el.scrollIntoView(); }
+    }
+    show(); window.addEventListener('hashchange', show);
+    window.addEventListener('beforeprint', function () { folds.forEach(function (d) { d.dataset.wasOpen = d.open ? '1' : ''; d.open = true; }); });
+    window.addEventListener('afterprint', function () { folds.forEach(function (d) { d.open = d.dataset.wasOpen === '1'; }); });
+  }
   function boot() {
     var rr = $('[data-kk-recipe]'); if (rr) initRecipe(rr);
     var gg = $('[data-kk-grocery]'); if (gg) initGrocery(gg);
-    var ll = $('[data-kk-landing]'); if (ll) { initLanding(ll); initDrawer(ll); } rotateRel();
+    var ll = $('[data-kk-landing]'); if (ll) { initLanding(ll); initDrawer(ll); initFolds(); } rotateRel();
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot); else boot();
   window.RCMKitchen = { compute: compute, costPerPlate: costPerPlate, shopTrip: shopTrip, potList: potList, dietCheck: dietCheck };

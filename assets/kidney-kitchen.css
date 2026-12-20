@@ -409,3 +409,24 @@ html[data-shade="dim"] .kk .kk-btn:not(.alt){background:#26767c;border-color:#26
 html[data-theme="dark"] .kk-rice.is-swapped{color:#8fd3d8}
 [data-shade="epaper"] .kk-rice.is-swapped{color:#111;text-decoration:underline}
 .kk-ing li.kk-swapli{background:var(--kk-soft);border-radius:10px}
+
+/* Landing folds (Dec 20 2026): heading, lead and key points stay visible; detail folds away */
+.kk .kk-fold{border-top:1px solid var(--kk-line);padding-top:26px}
+.kk .kk-fold .kk-lead{max-width:68ch}
+.kk ul.kk-keys{list-style:none;margin:12px 0 0;padding:0;display:flex;flex-wrap:wrap;gap:8px}
+.kk ul.kk-keys li{margin:0;padding:6px 12px 6px 30px;border-radius:999px;background:var(--kk-soft);color:var(--kk-ink);font-size:14px;line-height:1.35;font-weight:600;position:relative}
+.kk ul.kk-keys li::before{content:"";position:absolute;left:12px;top:50%;width:8px;height:8px;margin-top:-4px;border-radius:50%;background:var(--kk-teal)}
+.kk details.kk-more{margin-top:14px}
+.kk details.kk-more>summary{list-style:none;display:inline-flex;align-items:center;gap:10px;min-height:44px;padding:0 16px;border:1.5px solid var(--kk-teal);border-radius:12px;color:var(--kk-teal);font-weight:700;font-size:15px;cursor:pointer;background:var(--kk-card)}
+.kk details.kk-more>summary::-webkit-details-marker{display:none}
+.kk details.kk-more>summary::after{content:"";width:8px;height:8px;border-right:2px solid currentColor;border-bottom:2px solid currentColor;transform:rotate(45deg) translateY(-2px);transition:transform .2s}
+.kk details.kk-more[open]>summary::after{transform:rotate(-135deg) translateY(-2px)}
+.kk details.kk-more>summary:hover{background:var(--kk-soft)}
+.kk details.kk-more>summary:focus-visible{outline:3px solid var(--kk-teal);outline-offset:2px}
+.kk details.kk-more[open]>summary span::after{content:" (hide)";font-weight:500}
+.kk .kk-more-b{margin-top:16px}
+@media (prefers-reduced-motion:reduce){.kk details.kk-more>summary::after{transition:none}}
+@media (max-width:640px){.kk ul.kk-keys li{font-size:13.5px}.kk details.kk-more>summary{width:100%;justify-content:space-between}}
+html[data-shade="epaper"] .kk ul.kk-keys li{background:transparent;border:1px solid currentColor}
+html[data-shade="dim"] .kk details.kk-more>summary{color:var(--kk-ink);border-color:var(--kk-line)}
+@media print{.kk details.kk-more>summary{display:none}.kk ul.kk-keys{display:none}}
