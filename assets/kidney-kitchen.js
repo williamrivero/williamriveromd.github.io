@@ -39,7 +39,11 @@
   var DIETS = { vegetarian: ['pork', 'poultry', 'beef', 'fish', 'shellfish'], vegan: ['pork', 'poultry', 'beef', 'fish', 'shellfish', 'egg', 'dairy'],
     pescatarian: ['pork', 'poultry', 'beef'], halal: ['pork', 'alcohol'], nopork: ['pork'] };
   var DIETNAME = { vegetarian: 'vegetarian', vegan: 'vegan', pescatarian: 'pescatarian', halal: 'halal', nopork: 'no pork' };
-  function prefs() {
+  // Allergy filtering and allergy swaps are PAUSED (William, Dec 20 2026): a swap was offered that contained another
+  // selected allergen. Saved allergies are kept on the device but not used until every swap is rechecked.
+  var ALLERGY_PAUSED = true;
+  function prefs() { var x = rawPrefs(); if (ALLERGY_PAUSED) x.allergies = []; return x; }
+  function rawPrefs() {
     var p = profile() || {}, m = null;
     try { m = JSON.parse(localStorage.getItem(DIET_KEY) || 'null'); } catch (e) {}
     var has = function (o) { return o && (o.allergies || o.diet || o.dislikes || o.conditions || o.texture); };
@@ -47,6 +51,7 @@
     return { allergies: src.allergies || [], diet: src.diet || '', dislikes: src.dislikes || '', conditions: src.conditions || {}, texture: src.texture || 'regular' };
   }
   function savePrefs(x) {
+    if (ALLERGY_PAUSED) x.allergies = rawPrefs().allergies;
     try { localStorage.setItem(DIET_KEY, JSON.stringify(x)); } catch (e) {}
     var s = N.loadProfile(); if (s && s.p) { ['allergies', 'diet', 'dislikes', 'conditions', 'texture'].forEach(function (k) { s.p[k] = x[k]; }); N.saveProfile(s.p); }
   }
@@ -1000,7 +1005,7 @@
     // the cards and every recipe page follow each edit without a Save press (William: the score kept an old profile).
     function persist(msg) {
       var p = read(); if (!p.stage || !p.weight) return false;
-      var px = prefs(); ['allergies', 'diet', 'dislikes', 'conditions', 'texture'].forEach(function (k) { p[k] = px[k]; });
+      var px = rawPrefs(); ['allergies', 'diet', 'dislikes', 'conditions', 'texture'].forEach(function (k) { p[k] = px[k]; });
       p.save = true; N.saveProfile(p); $('#p-saved', f).textContent = msg; filter(); cards(); return true;
     }
     var saveT = null;
