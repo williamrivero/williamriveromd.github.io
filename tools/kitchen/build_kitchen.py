@@ -23,7 +23,7 @@ assert len(set(_nn.values())) == len(_nn), 'duplicate recipe numbers'
 json.dump(_nums, open(NUMF, 'w'), indent=1)
 for _s, _r in recipes.items(): _r['no'] = _nn[_s]
 NO = lambda r: f'No. {r["no"]:03d}'
-KNOWN_FREE = {'sayote', 'ginger', 'onion', 'garlic', 'oil', 'malunggay', 'black_pepper', 'water', 'baguio_beans', 'chili',
+KNOWN_FREE = {'watermelon', 'pineapple', 'mango', 'cucumber', 'turmeric', 'pomelo', 'cocoa', 'yeast', 'arrowroot_flour', 'sayote', 'ginger', 'onion', 'garlic', 'oil', 'malunggay', 'black_pepper', 'water', 'baguio_beans', 'chili',
               'herbs_fresh', 'sugar', 'calamansi', 'green_onion', 'rcm3498', 'rice_ck',
               'tamarind', 'labanos', 'sitaw', 'tomato', 'kangkong', 'rice_raw', 'malagkit', 'vinegar', 'spices_dried', 'bay_leaf', 'salt',
               'carrot', 'peas', 'cabbage', 'bihon', 'talong', 'ampalaya', 'pechay',
@@ -36,7 +36,7 @@ TAGS = {'chicken': ['poultry'], 'chicken_breast': ['poultry'], 'chicken_thigh': 
         'patis': ['fish'], 'galunggong': ['fish'], 'bagoong': ['shellfish'], 'shrimp': ['shellfish'], 'egg': ['egg'],
         'toyo': ['soy', 'wheat'], 'toyo_low': ['soy', 'wheat'], 'misua': ['wheat'], 'canton': ['wheat', 'egg'],
         'tokwa': ['soy'], 'mirin': ['alcohol'], 'wine': ['alcohol'], 'rcmskyflakes-sg': ['wheat'], 'chicken_liver': ['poultry', 'organ'], 'chicken_gizzard': ['poultry', 'organ'],
-        'beef': ['beef'], 'pork': ['pork'], 'tilapia': ['fish'], 'bangus': ['fish'], 'tofu': ['soy'], 'egg_white': ['egg'], 'tuna': ['fish'], 'mackerel': ['fish'], 'cod': ['fish'], 'salmon': ['fish'], 'squid': ['shellfish'], 'crab': ['shellfish'], 'pompano': ['fish'],
+        'beef': ['beef'], 'pork': ['pork'], 'tilapia': ['fish'], 'bangus': ['fish'], 'tofu': ['soy'], 'egg_white': ['egg'], 'tuna': ['fish'], 'mackerel': ['fish'], 'cod': ['fish'], 'salmon': ['fish'], 'squid': ['shellfish'], 'crab': ['shellfish'], 'pompano': ['fish'], 'mahimahi': ['fish'], 'scallops': ['shellfish'],
         'flour': ['wheat'], 'spaghetti': ['wheat'], 'couscous_ck': ['wheat'], 'pita': ['wheat'], 'tortilla_flour': ['wheat'], 'wrappers': ['wheat', 'egg'],
         'bread_crumbs': ['wheat'], 'pandesal': ['wheat'], 'bread_white': ['wheat'], 'bread_wheat': ['wheat'], 'macaroni': ['wheat'],
         'yogurt': ['dairy'], 'shrimp': ['shellfish'], 'milk': ['dairy'], 'evap': ['dairy'], 'butter_unsalted': ['dairy'], 'butter': ['dairy'], 'ghee': ['dairy'], 'cheddar': ['dairy'],
@@ -117,7 +117,7 @@ head = re.sub(r'<title>.*?</title>.*?<script type="application/ld\+json">.*?</sc
 body0 = tpl[tpl.find('<body'):]
 header = body0[:body0.find('</header>') + 9]
 footer = '<footer class="guide-footer">\n<div class="footer-inner">\n<p class="rcm-attrib">© 2026 <a href="https://renalcarematters.com">renalcarematters.com</a> · <a href="/terms">Terms of use</a></p>\n</div>\n</footer>'
-SCRIPTS = ('<script src="/assets/ckd-nutrition-core.js?v=11" defer></script>\n<script src="/assets/ckd-foods.js?v=5" defer></script>\n<script src="/assets/ckd-filipino.js?v=2" defer></script>\n'
+SCRIPTS = ('<script src="/assets/ckd-nutrition-core.js?v=11" defer></script>\n<script src="/assets/ckd-foods.js?v=6" defer></script>\n<script src="/assets/ckd-filipino.js?v=2" defer></script>\n'
            f'<script src="/assets/kidney-kitchen-data.js?v={V}" defer></script>\n<script src="/assets/kidney-kitchen.js?v={V}" defer></script>\n<script src="/assets/share-buttons.js" defer></script>\n<script defer src="/assets/rcm-tool-report.js?v=2"></script>\n'
            '<script src="../assets/guide-rail.fda2183cea.js" defer></script>')
 
@@ -147,7 +147,7 @@ APPEAR = ('<div class="float-controls no-print"><button id="darkToggle" class="f
           '<span class="float-tooltip">Appearance</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg></button></div>')
 
 
-MLAB = {'Steam': 'Steamed', 'Simmer': 'Simmered or poached', 'Braise': 'Braised', 'Stir-fry': 'Stir-fried', 'Bake': 'Baked', 'Gentle pan': 'Gentle pan, low heat'}
+MLAB = {'Steam': 'Steamed', 'Simmer': 'Simmered or poached', 'Braise': 'Braised', 'Stir-fry': 'Stir-fried', 'Bake': 'Baked', 'Gentle pan': 'Gentle pan, low heat', 'Air fry': 'Air fryer, with care', 'No-cook': 'No cooking'}
 def mslug(m): return m.lower().replace(' ', '-')
 AIRFRY_NOTE = ('<p class="kk-note"><b>Air fryer option, with care:</b> you can use an air fryer instead of the oven. Cook in one layer at 160 to 180°C '
                'and start checking 5 to 10 minutes before the oven time. Chicken is done at 74°C (165°F) in the thickest part. Stop at light golden: '
@@ -225,7 +225,7 @@ def rel_guides(r):
     add('sugar-control-kidney-disease', 'merienda' in meal or 'dessert' in meal or F & {'brown_sugar'})
     add('rice-ckd', any(f.startswith('rice') for f in F) or r.get('side'))
     add('cholesterol-diet-guide', F & {'egg', 'coconut_milk', 'coconut_meat', 'shrimp'})
-    add('gout-uric-acid', F & {'shrimp', 'tuna', 'bangus', 'tilapia', 'squid', 'crab', 'salmon', 'pompano'})
+    add('gout-uric-acid', F & {'shrimp', 'tuna', 'bangus', 'tilapia', 'squid', 'crab', 'salmon', 'pompano', 'mahimahi', 'scallops'})
     add('plant-forward-renal-diet', F & {'tofu'} or 'vegetarian' in sw)
     add('potassium-hyperkalemia-ckd', F & {'tomato', 'malunggay', 'kangkong', 'pechay', 'sayote', 'talong', 'ampalaya', 'okra', 'bamboo', 'corn', 'peas'})
     add('fluid-management-dialysis', fl >= 100)
@@ -315,7 +315,7 @@ for r in recipes.values():
             '<section class="kk-sec"><h2>Ingredients</h2><p class="kk-small kk-noprint" id="kk-havehint">Tick what you already have at home. Unticked items go on your grocery list when you tap <b>Add to grocery list</b>.</p><ul class="kk-ing" id="kk-ing"></ul>'
             f'<h3 style="margin-top:18px">Before you start</h3><ol class="kk-mise">{mise}</ol></section>'
             f'<section class="kk-sec"><h2>Cooking steps</h2><p class="kk-small kk-noprint">Cooking now? Tap <b>Cook mode</b> above for one big step at a time, with the screen kept awake.</p><ol class="kk-steps">{steps}</ol>'
-            f'<p class="kk-note chef"><b>The one thing to remember:</b> {E(r["chef_note"])}</p>' + (AIRFRY_NOTE if 'Bake' in r['method'] else '') + '</section>'
+            f'<p class="kk-note chef"><b>The one thing to remember:</b> {E(r["chef_note"])}</p>' + (AIRFRY_NOTE if ('Bake' in r['method'] or 'Air fry' in r['method']) else '') + '</section>'
             '<section class="kk-sec" id="texture"><h2>Softer textures</h2>' + texture_static(r) + '</section>'
             '<section class="kk-sec" id="diet"><h2>Allergies and special diets</h2><div id="kk-diet">' + diet_static(r) + '</div></section>'
             f'<section class="kk-sec"><h2>Kidney swaps</h2><div class="kk-swaps">{swaps}</div></section>'
@@ -330,7 +330,7 @@ for r in recipes.values():
 # ── Landing ──
 cards = ''
 for r in sorted(recipes.values(), key=lambda r: r['no']):
-    tags = f'data-cuisine="{"ph" if r["cuisine"].startswith("Filipino") else "intl"}" data-style="{r["style"].lower()}" data-tier="{r["tier"].lower()}" data-method="{"|".join([mslug(m) for m in r["method"]] + (["airfry"] if "Bake" in r["method"] else []))}" data-tags="{" ".join(r["tags"])}" data-for="{ {"Both": "nd|hd|family", "ND": "nd|family", "HD": "hd|family"}[r["for"]] }"'
+    tags = f'data-cuisine="{"ph" if r["cuisine"].startswith("Filipino") else "intl"}" data-style="{r["style"].lower()}" data-tier="{r["tier"].lower()}" data-method="{"|".join([mslug(m) for m in r["method"]] + (["airfry"] if ("Bake" in r["method"] or "Air fry" in r["method"]) else []))}" data-tags="{" ".join(r["tags"])}" data-for="{ {"Both": "nd|hd|family", "ND": "nd|family", "HD": "hd|family"}[r["for"]] }"'
     cards += (f'<a class="kk-card" href="/kidney-kitchen/{r["slug"]}" data-kk-card="{r["slug"]}" {tags}><img src="/images/kitchen/{r["image"]}-800.webp" alt="" width="800" height="533" loading="lazy" decoding="async">'
               f'<div class="kk-cb"><span class="kk-cmeta"><b class="kk-no">{NO(r)}</b> · {E(r["kicker"])}</span><h3>{E(r["title"])}</h3>' + (f'<span class="kk-csig">Signature: {E(r["flavor"]["name"])}</span>' if r.get("flavor") else "") + f'<span class="kk-cmeta">{r["time"]["prep"] + r["time"]["cook"]} min · {r["servings"]} plates · {E(r["tier"])} budget</span><div class="kk-fit-wrap kk-fitbox"></div></div></a>')
 soon = ''.join(f'<li><b>{E(n)}</b> · {E(c)}</li>' for n, c in PLANNED)
@@ -387,7 +387,7 @@ main = ('<nav class="nav-strip" aria-label="On this page"><div class="nav-pills"
         '<select name="plate" aria-label="Who is eating"><option value="nd">Not on dialysis</option><option value="hd">On dialysis (HD or PD)</option></select><select name="cuisine" aria-label="Cuisine"><option value="">All cuisines</option><option value="ph">Filipino</option><option value="intl">International</option></select>'
         '<select name="style" aria-label="Style"><option value="">Comfort, classic, creative</option><option value="comfort">Comfort</option><option value="classic">Classic</option><option value="creative">Creative</option></select>'
         '<select name="tier" aria-label="Budget"><option value="">Every budget</option><option value="tipid">Tipid (budget)</option><option value="sakto">Sakto (everyday)</option><option value="handa">Handa (special)</option></select>'
-        '<select name="method" aria-label="Cooking method"><option value="">Every gentle method</option><option value="steam">Steamed</option><option value="simmer">Simmered or poached</option><option value="braise">Braised</option><option value="stir-fry">Stir-fried</option><option value="bake">Baked</option><option value="gentle-pan">Gentle pan, low heat</option><option value="airfry">Air fryer option (with care)</option></select>'
+        '<select name="method" aria-label="Cooking method"><option value="">Every gentle method</option><option value="steam">Steamed</option><option value="simmer">Simmered or poached</option><option value="braise">Braised</option><option value="stir-fry">Stir-fried</option><option value="bake">Baked</option><option value="gentle-pan">Gentle pan, low heat</option><option value="airfry">Air fryer option (with care)</option><option value="no-cook">No cooking</option></select>'
         '<details class="kk-rules"><summary>More rules: potassium, phosphorus, sodium, time</summary><div class="kk-rulegrid">'
         '<select name="kmax" data-x aria-label="Potassium per plate"><option value="">Potassium: any</option><option value="300">Potassium under 300 mg</option><option value="400">under 400 mg</option><option value="500">under 500 mg</option></select>'
         '<select name="pmax" data-x aria-label="Phosphorus per plate"><option value="">Phosphorus: any</option><option value="150">Phosphorus under 150 mg</option><option value="200">under 200 mg</option><option value="250">under 250 mg</option></select>'
