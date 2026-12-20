@@ -548,6 +548,108 @@ page('learn-caregivers', 'For Caregivers and Cooks: Batch Prep, Labels, Allergen
      'Kidney Kitchen for caregivers and cooks', track_hero(t, 'For the person who shops, cooks and plates the food. Four lessons that make a kidney diet easier to run in a busy household.'),
      main, PAGE_REFS)
 
+# ═══════════════════════ Resource: CKD-friendly dairy choices (William, Dec 20 2026) ═══════════════════════
+# Every number is read from tools/nutrition/usda/sr_extract.csv (USDA SR Legacy) by fdc_id and multiplied by the USDA
+# portion weight (sr_portions.csv). A value USDA does not report stays "not reported". No brands in visible text.
+import csv as _csv
+_SR = {r['fdc_id']: r for r in _csv.DictReader(open('tools/nutrition/usda/sr_extract.csv', encoding='utf-8'))}
+S['lyles'] = ('Lyles, A. L., Sture, E., &amp; Walker, R. (2025). Ultra-violet spectrophotometric analysis of phosphate content in plant-based milk alternatives in relation to advanced chronic kidney disease. <em>Journal of Renal Nutrition</em>, <em>36</em>(1), 83–89.', 'https://doi.org/10.1053/j.jrn.2025.07.002')
+# (fdc_id, name shown, portion text, grams, group, note)
+DAIRY = [
+ ('171265', 'Fresh milk, whole', '1 cup', 244, 'milk', ''),
+ ('171267', 'Fresh milk, reduced fat (2%)', '1 cup', 244, 'milk', ''),
+ ('171269', 'Fresh milk, nonfat (skim)', '1 cup', 245, 'milk', 'Less fat, but a little more phosphorus and potassium than whole milk.'),
+ ('170876', 'Powdered milk, full cream', '¼ cup powder (makes about 1 cup)', 32, 'milk', ''),
+ ('171276', 'Evaporated milk', '2 tbsp', 31.5, 'cook', 'Often added to coffee, leche flan and sauces: measure it.'),
+ ('171275', 'Condensed milk, sweetened', '2 tbsp', 38.2, 'cook', 'Mostly sugar; a concern with diabetes.'),
+ ('170857', 'Light cream', '2 tbsp', 30, 'cook', 'Coffee or table cream. Lower in potassium and phosphorus than milk, but higher in saturated fat. Canned all-purpose cream is richer than this: check its label.'),
+ ('171284', 'Yogurt, plain, whole milk', '½ cup', 122.5, 'yog', ''),
+ ('170886', 'Yogurt, plain, low fat', '½ cup', 122.5, 'yog', ''),
+ ('170894', 'Greek yogurt, plain, nonfat', '½ cup', 113, 'yog', 'More protein per spoon; potassium and phosphorus similar to regular yogurt.'),
+ ('173418', 'Cream cheese', '2 tbsp', 29, 'cheese', 'Among the lowest in phosphorus per serving.'),
+ ('170851', 'Ricotta, whole milk', '¼ cup', 62, 'cheese', ''),
+ ('172179', 'Cottage cheese', '½ cup', 113, 'cheese', 'Sodium is high; look for a no-salt-added version.'),
+ ('170847', 'Mozzarella, part skim', '1 oz (28 g)', 28.35, 'cheese', ''),
+ ('173414', 'Cheddar', '1 oz (28 g)', 28.35, 'cheese', ''),
+ ('170853', 'Processed cheese (block or slices)', '1 slice (28 g)', 28, 'cheese', 'Made with phosphate emulsifying salts, the form of phosphorus the gut absorbs almost completely.'),
+ ('172456', 'Soy milk, fortified', '1 cup', 243, 'plant', 'Check the label for added phosphate (for example, tricalcium or dipotassium phosphate).'),
+ ('173768', 'Soy milk, light, unsweetened, fortified', '1 cup', 243, 'plant', ''),
+ ('174832', 'Almond milk, unsweetened', '1 cup', 262, 'plant', 'Low in potassium and phosphorus only when the label has no phosphate additives. Almonds are high in oxalate.'),
+ ('171942', 'Rice milk, unsweetened', '1 cup', 240, 'plant', 'Low protein. Not a milk substitute for infants and young children.'),
+ ('174116', 'Coconut milk drink (carton), sweetened, fortified', '1 cup', 240, 'plant', 'This is the carton drink, not cooking gata.'),
+ ('168097', 'Liquid non-dairy creamer', '1 tbsp', 15, 'plant', 'Most creamers carry phosphate additives; read the label.'),
+]
+def _v(fid, k, g):
+    x = _SR[fid][k]
+    return None if x == '' else float(x) * g / 100
+def _f(x, unit=''):
+    return '<span class="kkl-na">not reported</span>' if x is None else f'{x:,.0f}{unit}'
+def _f1(x):
+    return '<span class="kkl-na">not reported</span>' if x is None else f'{x:.1f}'
+GROUPS = [('milk', 'Milk'), ('cook', 'Cooking dairy'), ('yog', 'Yogurt'), ('cheese', 'Cheese'), ('plant', 'Non-dairy milks and creamer')]
+PAGE_REFS = ['usda', 'kdoqi', 'kz', 'benini', 'lyles', 'niddk']
+def _rows(grp):
+    out = []
+    for fid, nm, por, g, gr, nt in DAIRY:
+        if gr != grp: continue
+        p, k, na, pr = _v(fid, 'phosphorus_mg', g), _v(fid, 'potassium_mg', g), _v(fid, 'sodium_mg', g), _v(fid, 'protein_g', g)
+        ratio = None if p is None or not pr else p / pr
+        out.append([f'<b>{E(nm)}</b>' + (f'<br><span class="kk-small">{E(nt)}</span>' if nt else ''), E(por), _f(p), _f(k), _f(na), _f1(pr), _f(ratio)])
+    return out
+_head = ['Food', 'Portion', 'Phosphorus (mg)', 'Potassium (mg)', 'Sodium (mg)', 'Protein (g)', 'mg phosphorus per g protein']
+_tables = ''.join(f'<h3>{E(t)}</h3>' + table(_head, _rows(gk), '', 'kkl-stack') for gk, t in GROUPS)
+_low = sorted(((_v(f, 'phosphorus_mg', g) or 0, n, por) for f, n, por, g, gr, _ in DAIRY if gr != 'plant'), key=lambda x: x[0])[:4]
+hero = ('<section class="hero"><div class="container"><div class="hero-grid"><div class="hero-copy">' + crumbs('Dairy choices', mid=False) +
+        '<div class="hero-tag">Kidney Kitchen · Resource</div><h1>Dairy choices for <em>CKD</em></h1>'
+        '<p class="hero-sub">Milk, yogurt, cheese, evaporated milk and non-dairy milks, side by side: phosphorus, potassium, sodium and protein per usual portion, and what to check on the label.</p>'
+        '<div class="kk-chips"><span class="kk-chip">Pre-dialysis and dialysis</span><span class="kk-chip">22 foods, USDA values</span><span class="kk-chip">No brands</span></div>'
+        '<div class="hero-meta"><span class="hero-published"><strong>Published</strong> December 20, 2026</span></div>'
+        '</div>' + hero_fig('kk-hero', ALTS['kk-hero'], 1024, 1024) + '</div></div></section>')
+main = ('<main class="container kk kkl">' + nav([('why', 'Why dairy matters'), ('compare', 'Compare'), ('labels', 'Read the label'), ('tips', 'How to fit it in'), ('faq', 'Quick answers')]) +
+ '<section class="kk-sec" id="why" style="margin-top:0"><h2>Why dairy needs a plan, not a ban</h2>'
+ '<p class="kk-lead">Dairy is a good source of protein and calcium, and you do not have to give it up. But milk, yogurt and cheese carry a lot of phosphorus for the protein they give, '
+ 'and some carry potassium and salt too. KDOQI 2020 advises adjusting phosphorus and potassium in the diet to keep your own blood levels in range, so how much dairy fits depends on your '
+ f'blood tests, your stage of chronic kidney disease (CKD) and whether you are on dialysis.{cite("kdoqi")}</p>'
+ + facts([('Natural', 'Phosphorus in plain milk, yogurt and cheese: well absorbed, but you control the portion'),
+           ('Added', 'Phosphate salts in processed cheese, some creamers and some fortified non-dairy milks: absorbed almost completely'),
+           ('Portion', 'The amount, not the food, decides whether it fits your day')]) +
+ f'<p>Phosphorus from additives is absorbed far more completely than phosphorus that occurs naturally in food, so the same number on a label can weigh more for your blood level.{cite("kz", "benini")} '
+ 'If you are on dialysis and take a phosphate binder, take it with the meal or snack that has the dairy, as your doctor prescribed.</p></section>'
+ '<section class="kk-sec" id="compare"><h2>Compare by portion</h2>'
+ f'<p class="kk-lead">Values are for the portion shown, from USDA FoodData Central (SR Legacy).{cite("usda")} The last column, phosphorus per gram of protein, helps when you need protein but must watch phosphorus: lower is better. Products differ: always check the label of the one you buy.</p>'
+ + _tables +
+ '<p class="kkl-cap">"Not reported" means USDA has no value for that nutrient in this food; we do not fill in a guess. Kesong puti and carabao milk are not in our food table yet.</p></section>'
+ '<section class="kk-sec" id="labels"><h2>Read the label</h2>'
+ + checklist('Before you buy dairy or a milk substitute', [
+     'Ingredients: look for words with <b>"phos"</b>: sodium phosphate, disodium phosphate, dipotassium phosphate, tricalcium phosphate, sodium hexametaphosphate, polyphosphates. These are phosphate additives.',
+     'Ingredients: <b>potassium</b> salts (potassium citrate, potassium chloride) add potassium that may not show on the Nutrition Facts panel.',
+     'Nutrition Facts: compare <b>sodium</b> per serving. Cheeses differ several-fold.',
+     'Serving size: check it matches what you really pour or spread.',
+     'Non-dairy milks: choose unsweetened, and versions with no phosphate in the ingredient list.']) +
+ f'<p>In a 2025 laboratory study, plant milks with phosphate additives held far more phosphate than additive-free ones.{cite("lyles")} The ingredient list is the only place you can see the difference.</p>'
+ '<p>See also: <a href="/guides/plant-milk-kidney-disease">Plant milk and kidney disease</a> and the <a href="/guides/ckd-label-scanner">Food Label Scanner</a>.</p></section>'
+ '<section class="kk-sec" id="tips"><h2>How to fit dairy in</h2>'
+ + steps('Practical swaps', [
+     ('Keep portions small and planned', 'A splash of milk in coffee or ½ cup of yogurt fits more easily than a big glass of milk. Count dairy in your day like any other protein.'),
+     ('Choose the lower-phosphorus forms', 'Per serving, the lowest dairy choices in the table are ' + '; '.join(f'{E(n.lower())} ({E(por)}, {p:,.0f} mg)' for p, n, por in _low) + '.'),
+     ('Skip processed cheese', 'Use a small, measured amount of natural cheese instead of processed slices or spreads, which carry phosphate additives.'),
+     ('Measure evaporated and condensed milk', 'Two tablespoons in a recipe is very different from half a can. Our recipes list the measured amount.'),
+     ('Pick plant milks by label, not by name', 'An unsweetened plant milk with no phosphate additives is usually low in phosphorus; one with additives may not be.'),
+ ]) +
+ note('kid', 'On dialysis', 'You need more protein than before dialysis, so dairy can still have a place. Plan it with your dietitian against your phosphorus results and binder.') +
+ note('warn', 'Potassium', 'Milk and yogurt carry potassium too. If your potassium runs high, check the potassium column, not only phosphorus.') +
+ '</section><section class="kk-sec" id="faq"><h2>Quick answers</h2>' + faq([
+     ('Is lactose-free milk lower in phosphorus?', 'No. Lactose-free milk has the lactose split, not the minerals removed. Treat it like regular milk.'),
+     ('Is skim milk better for my kidneys?', 'Not for phosphorus or potassium: per cup, skim milk has a little more of both than whole milk (see the table). It is lower in saturated fat.'),
+     ('Can I use dairy in Kidney Kitchen recipes?', 'Yes. Recipes that use milk, yogurt, cheese or evaporated milk count them on the Nutrition Facts label for your plate.'),
+     ('What about kesong puti and carabao milk?', 'We do not have verified values for them yet, so they are not in the table. Treat kesong puti as a salted fresh cheese and keep the portion small.'),
+ ]) + f'<p class="kk-small">Sources for general CKD eating advice: NIDDK.{cite("niddk")}</p></section></main>')
+page('dairy', 'CKD-Friendly Dairy Choices: Milk, Yogurt, Cheese and Plant Milks | Kidney Kitchen',
+     'Phosphorus, potassium, sodium and protein in milk, yogurt, cheese, evaporated milk and non-dairy milks per portion, phosphate additives to avoid, and how to fit dairy into a kidney diet.',
+     'Kidney Kitchen: dairy choices for CKD', hero, main, PAGE_REFS)
+DAIRY_LINK = '<a class="kk-btn alt" href="/kidney-kitchen/dairy">Dairy choices</a>'
+
+
 # ═══════════════════════ Landing ═══════════════════════
 PAGE_REFS = ['kdoqi', 'kdigo', 'uribarri', 'iddsi17']
 cards = ''.join(f'<a class="kkl-track" href="/kidney-kitchen/{s}" data-kkl-trackcard="{s[6:]}"><img src="/images/kitchen/{img}-800.webp" alt="" width="800" height="533" loading="lazy" decoding="async">'
@@ -556,7 +658,7 @@ cards = ''.join(f'<a class="kkl-track" href="/kidney-kitchen/{s}" data-kkl-track
 hero = ('<section class="hero"><div class="container"><div class="hero-grid"><div class="hero-copy">' + crumbs('Learn to cook', mid=False) +
         '<div class="hero-tag">Kidney Kitchen · Learn</div><h1>Learn to <em>cook</em></h1>'
         '<p class="hero-sub">Short, practical lessons for people with chronic kidney disease (CKD), the people who cook for them, and cooks in canteens and care homes. Before dialysis and on dialysis.</p>'
-        '<div class="kk-ctas"><a class="kk-btn" href="/kidney-kitchen/learn-basics">Start with the basics</a><a class="kk-btn alt" href="/kidney-kitchen/">Back to recipes</a></div>'
+        '<div class="kk-ctas"><a class="kk-btn" href="/kidney-kitchen/learn-basics">Start with the basics</a><a class="kk-btn alt" href="/kidney-kitchen/dairy">Dairy choices</a><a class="kk-btn alt" href="/kidney-kitchen/">Back to recipes</a></div>'
         '<div class="hero-meta"><span class="hero-published"><strong>Published</strong> December 20, 2026 · 4 tracks · 19 lessons</span></div>'
         '</div>' + hero_fig('kk-hero', ALTS['kk-hero'], 1024, 1024) + '</div></div></section>')
 main = ('<main class="container kk kkl" data-kkl-landing>'
@@ -580,7 +682,7 @@ LAND = 'kidney-kitchen/index.html'
 s = open(LAND).read()
 block = ('<!-- KK-LEARN-START --><section class="kk-sec kkl-promo" id="learn"><div class="section-tag">Learn to cook</div><h2>Cooking lessons for kidneys</h2>'
          '<p class="kk-lead">Four short tracks: kitchen basics, gentle cooking methods, portions and protein, and skills for caregivers and cooks.</p><div class="kkl-mini">'
-         + ''.join(f'<a href="/kidney-kitchen/{s_}"><b>Track {n}</b>{E(nm)}</a>' for s_, n, nm, *_ in TRACKS) +
+         + ''.join(f'<a href="/kidney-kitchen/{s_}"><b>Track {n}</b>{E(nm)}</a>' for s_, n, nm, *_ in TRACKS) + '<a href="/kidney-kitchen/dairy"><b>Resource</b>Dairy choices for CKD</a>' +
          f'</div><link rel="stylesheet" href="/assets/kidney-kitchen-learn.css?v={V}"></section><!-- KK-LEARN-END -->')
 s = re.sub(r'<!-- KK-LEARN-START -->.*?<!-- KK-LEARN-END -->', '', s, flags=re.S)
 anchor = '<section class="kk-sec kk-fold" id="cooking">'
