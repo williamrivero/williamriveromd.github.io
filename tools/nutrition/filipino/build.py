@@ -67,7 +67,7 @@ portions=list(csv.DictReader((root.parent/'usda/sr_portions.csv').open()))
 branded={'skyflakes-sg':dict(values=[480,8,None,None,680],macros=(20,64),basis=25,
   url='https://www.fairprice.com.sg/product/my-san-sky-flakes-crackers-200g-11936234',
   name='FairPrice SG label')}
-NAMES={'skyflakes':'SkyFlakes'}
+NAMES={'skyflakes':'Plain crackers'}
 def nm(k):return NAMES.get(k.lower(),k.title())
 def src(i):return 'PhilFCT' if i in ph else 'Label' if i in branded else 'USDA'
 def srcname(i):return branded[i]['name'] if i in branded else f'{src(i)} {i}'
@@ -421,7 +421,7 @@ def comparison(en,slug=None):
         rows+=f'<tr data-unit="{unit}"><th scope="row">{label}</th>{cells}</tr>'
     presets=[('3329','3297','Sayote / Ampalaya'),('169757','169704',tr('White / Brown rice','Puti / Brown rice')),
              ('4085','4188',tr('Fresh / Smoked galunggong','Sariwa / Tinapang galunggong')),
-             ('3498','169232','Patola / Upo'),('skyflakes-sg','3004','SkyFlakes / Pandesal')]
+             ('3498','169232','Patola / Upo'),('skyflakes-sg','3004','Crackers / Pandesal')]
     buttons=''.join(f'<button type="button" data-pair="{a},{b}">{label}</button>' for a,b,label in presets)
     title=tr('Compare Filipino Foods for CKD | Nutrients per serving','Ihambing ang Pagkaing Pinoy para sa CKD | Sustansiya')
     heading=tr('Compare two Filipino foods','Ihambing ang dalawang pagkain')
@@ -578,7 +578,7 @@ extra=[
  (171688,'Mansanas','Apple','Hilaw na may balat, walang ubod','Raw with skin, core removed',100),
  (169124,'Pinya','Pineapple','Sariwang laman, walang balat','Fresh flesh only',100),
  (3498,'Patola','Sponge gourd','Bunga, binalatan at hiniwa, hilaw','Fruit, peeled and sliced, raw',50),
- ('skyflakes-sg','SkyFlakes','Crackers, Original','Original, mula sa etiketa sa Singapore (halimbawa)','Original, Singapore label listing (worked example)',25)]
+ ('skyflakes-sg','Plain crackers','Original','Original, mula sa etiketa sa Singapore (halimbawa)','Original, Singapore label listing (worked example)',25)]
 N_FOODS=len(extra)+len(records)
 N_FORMS=len(extra)+sum(len(v) for v in records.values())
 def ingredients():
@@ -695,7 +695,7 @@ staples={
   'Lutong kanin lang ang gamitin. Nagbabago ang timbang dahil sa tubig. Para sa lugaw, itala ang lahat ng sangkap sa kaldero at hatiin ayon sa dami ng serving. Magkaiba ang sustansiya ng magkaparehong timbang ng lugaw at kanin.',
   'Magsaing nang walang timpla. Ilagay ang mangkok sa timbangan at ibalik sa zero bago sandukan. Piliin ang puting kanin o brown rice. Sa sinangag, bilangin din ang mantika, timpla at sahog. Isama ang bihon o tinapay sa bilang ng carbohydrates kung may kasabay na ganito.',
   'Dami ng kanin kung may diabetes'))}
-# Phase 21 (Dec 19 2026): patola (PhilFCT 3498) and SkyFlakes (label worked example).
+# Phase 21 (Dec 19 2026): patola (PhilFCT 3498) and plain crackers (label worked example).
 staples['patola']=([3498],'Sponge gourd · Luffa · Patola bunga','potassium',
  ('Can I eat patola with CKD?',
   'A 50 g portion of trimmed patola provides about 59 mg of potassium. Whether that portion fits depends on your blood potassium and your care team’s plan. For misua with patola, count the noodles, broth and seasonings separately.',
@@ -709,17 +709,17 @@ staples['patola']=([3498],'Sponge gourd · Luffa · Patola bunga','potassium',
   'Timbangin ang patola pagkatapos balatan at hiwain, bago ilagay sa kaldero. Kung 200 g ng nalinis na patola ang paghahatian nang pantay ng apat, ilagay ang 50 g. May mga 59 mg ng potassium ang bahaging iyon. Ang sodium mula sa pampalasang cube at patis ay hindi galing sa patola, kaya bilangin ito nang hiwalay. Para sa hilaw na bunga ng patola ang talang ito, hindi para sa upo o ibang gulay.',
   'Balatan ang patola, putulin ang mga dulo at hiwain nang pabilog. Timbangin bago lutuin. Igisa ang bawang at sibuyas, idagdag ang tubig at patola at pakuluan hanggang lumambot. Sukatin ang patis at bilangin nang hiwalay. Hindi nagpapababa ng creatinine ang patola. Bilangin ito gaya ng ibang gulay.',
   'Pagpaplano ng pagkain kung mataas ang potassium'))
-staples['skyflakes']=(['skyflakes-sg'],'Sky Flakes · Skyflakes · Crackers','sinigang-mix',
- ('Can I eat SkyFlakes with CKD?',
+staples['skyflakes']=(['skyflakes-sg'],'Plain crackers · Crackers · Biskwit','sinigang-mix',
+ ('Can I eat plain crackers with CKD?',
   'Check the sodium per serving on your pack. In the Singapore listing for Original, 25 g contains 170 mg of sodium. Two servings provide 340 mg before toppings. Compare that amount with your own sodium allowance.',
   'Are these Philippine label values?',
-  'Not yet. These numbers come from a Singapore retail listing for SkyFlakes Original and serve as a worked example. Philippine packs and the Fit, flavored and sandwich products can differ. The listing gives no potassium or phosphorus, so those show as not reported. That does not mean zero. Use the label on the pack you buy.',
+  'Not yet. These numbers come from a Singapore retail listing for one popular brand\'s Original crackers and serve as a worked example. Philippine packs and the Fit, flavored and sandwich products can differ. The listing gives no potassium or phosphorus, so those show as not reported. That does not mean zero. Use the label on the pack you buy.',
   'Weigh the crackers instead of counting pieces, because piece weight varies. Start from the 25 g serving on the label. Count toppings such as cheese, peanut butter or sardines separately. Even unsalted crackers can contain sodium, so compare labels for the amount you plan to eat.',
   'Reading sodium on a package label'),
- ('Puwede ba ang SkyFlakes sa may sakit sa bato?',
-  'Tingnan ang sodium sa bawat serving sa pakete mo. Ayon sa tala ng FairPrice sa Singapore, ang 25 g ng SkyFlakes Original ay may 170 mg ng sodium. Sa dalawang serving, 340 mg na iyon bago pa idagdag ang palaman. Ihambing ito sa dami ng sodium na itinakda para sa iyo.',
+ ('Puwede ba ang crackers sa may sakit sa bato?',
+  'Tingnan ang sodium sa bawat serving sa pakete mo. Ayon sa tala ng FairPrice sa Singapore, ang 25 g ng Original crackers ng isang kilalang brand ay may 170 mg ng sodium. Sa dalawang serving, 340 mg na iyon bago pa idagdag ang palaman. Ihambing ito sa dami ng sodium na itinakda para sa iyo.',
   'Galing ba sa etiketa sa Pilipinas ang mga bilang na ito?',
-  'Hindi pa. Mula ito sa listahan ng FairPrice sa Singapore para sa SkyFlakes Original at halimbawa lamang. Maaaring iba ang pakete sa Pilipinas, pati ang Fit, may lasa at sandwich na crackers. Walang nakasulat na potassium o phosphorus sa listahan kaya “Walang datos” ang lumalabas. Hindi ito zero. Sundin ang etiketa ng binili mo.',
+  'Hindi pa. Mula ito sa listahan ng FairPrice sa Singapore para sa Original crackers ng isang kilalang brand at halimbawa lamang. Maaaring iba ang pakete sa Pilipinas, pati ang Fit, may lasa at sandwich na crackers. Walang nakasulat na potassium o phosphorus sa listahan kaya “Walang datos” ang lumalabas. Hindi ito zero. Sundin ang etiketa ng binili mo.',
   'Timbangin ang crackers sa halip na bilangin ang piraso dahil nag-iiba ang bigat. Magsimula sa 25 g na serving sa etiketa. Bilangin nang hiwalay ang palaman gaya ng keso, peanut butter o sardinas. Kahit walang asin ang crackers, maaaring may sodium pa rin, kaya ihambing ang etiketa ayon sa dami ng kakainin mo.',
   'Pagbasa ng sodium sa etiketa'))
 profiles=dict(records)
@@ -804,12 +804,12 @@ def build(en):
             if en and k=='kanin':
                 content=content.replace('How to prepare kanin','How to measure cooked rice').replace('source for kanin','source for rice')
             if k=='skyflakes':
-                for a,b in [('How to prepare skyflakes','How to fit SkyFlakes into a meal'),('Paano ihanda ang skyflakes?','Paano isasama ang SkyFlakes sa pagkain?'),
-                            ('source for skyflakes','source for SkyFlakes'),('pinagmulan ng datos para sa skyflakes','pinagmulan ng datos para sa SkyFlakes')]:
+                for a,b in [('How to fit plain crackers into a meal','How to fit plain crackers into a meal'),('Paano isasama ang crackers sa pagkain?','Paano isasama ang crackers sa pagkain?'),
+                            ('source for skyflakes','source for plain crackers'),('pinagmulan ng datos para sa crackers','pinagmulan ng datos para sa crackers')]:
                     content=content.replace(a,b)
             title,desc={
                 'patola':tr(('Is patola good for CKD? | Potassium in sponge gourd per serving','Can you eat patola with CKD or high creatinine? See potassium in a weighed 50 g portion, count misua and broth separately and compare with upo.'),('Patola sa CKD | Potassium sa bawat serving','Puwede ba ang patola sa may CKD o mataas na creatinine? Tingnan ang potassium sa 50 g na patola at ihambing ito sa upo.')),
-                'skyflakes':tr(('SkyFlakes and CKD | Sodium per serving and label check','Is SkyFlakes good for kidney patients? Check sodium in a 25 g serving, see what two servings add up to and compare with your own pack label.'),('SkyFlakes sa may sakit sa bato | Sodium bawat serving','Puwede ba ang SkyFlakes sa may sakit sa bato? Tingnan ang sodium sa 25 g na serving at sa dalawang serving, at ihambing sa etiketa ng pakete mo.')),
+                'skyflakes':tr(('Plain crackers and CKD | Sodium per serving and label check','Are plain crackers good for kidney patients? Check sodium in a 25 g serving, see what two servings add up to and compare with your own pack label.'),('Crackers sa may sakit sa bato | Sodium bawat serving','Puwede ba ang crackers sa may sakit sa bato? Tingnan ang sodium sa 25 g na serving at sa dalawang serving, at ihambing sa etiketa ng pakete mo.')),
                 'upo':tr(('Upo for CKD | Bottle gourd, potassium and high creatinine','Check potassium in half a cup of upo, compare it with sitaw and calculate nutrients for your portion before cooking.'),('Upo sa CKD | Potassium at mataas na creatinine','Puwede ba ang upo kung mataas ang creatinine? Tingnan ang potassium sa kalahating tasa at ihambing ang upo sa sitaw.')),
                 'sitaw':tr(('Sitaw for CKD | Potassium in yardlong beans and pinakbet','Can you eat sitaw with stage 4 CKD? Estimate potassium per serving and work out your share of a pan of pinakbet.'),('Sitaw sa CKD stage 4 | Potassium at sukat sa pinakbet','Tingnan ang potassium ng sitaw sa kalahating tasa at kuwentahin ang bahagi mo sa pinakbet o adobong sitaw.')),
                 'labanos':tr(('Labanos for CKD | Potassium and sodium in daikon radish','Compare fresh and pickled labanos, calculate potassium for your portion and count sodium from sinigang seasonings.'),('Labanos sa CKD | Potassium at sodium sa sinigang','Puwede ba ang labanos sa may sakit sa bato? Sukatin ang labanos sa sinigang at alamin kung paano isasama ang sodium sa timpla.')),

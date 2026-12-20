@@ -62,7 +62,7 @@ FOODS = [
        sr="Cereals, oats, regular and quick, not fortified, dry", portions=dict(cup=81, tbsp=5)),
   dict(id="sago", name="Sago / tapioca pearls, dry", aliases=["sago", "tapioca pearls", "tapioca"], group="starch",
        sr="Tapioca, pearl, dry", portions=dict(cup=152, tbsp=10)),
-  dict(id="crackers", name="Saltine crackers (e.g., SkyFlakes)", aliases=["crackers", "skyflakes", "sky flakes", "saltines", "soda crackers", "biskwit", "graham crackers", "graham cracker", "graham", "grahams", "honey maid"], group="processed",
+  dict(id="crackers", name="Saltine crackers", aliases=["crackers", "skyflakes", "sky flakes", "saltines", "soda crackers", "biskwit", "graham crackers", "graham cracker", "graham", "grahams", "honey maid"], group="processed",
        sr="Crackers, saltines (includes oyster, soda, soup)", portions=dict(pack=25, pc=5), proxy="USDA saltines used for local soda crackers"),
   dict(id="potato", name="Potato (patatas), raw", aliases=["potato", "patatas", "potatoes"], group="vegetable",
        sr="Potatoes, flesh and skin, raw", portions=dict(pc=170, cup=150), leach=LEACH_ROOT),

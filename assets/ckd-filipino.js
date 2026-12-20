@@ -862,10 +862,10 @@ window.RCM_FILIPINO_FOODS = [
   },
   {
     "id": "rcmskyflakes-sg",
-    "name": "FairPrice SG label SkyFlakes - Original, Singapore label listing (worked example)",
+    "name": "FairPrice SG label plain crackers - Original, Singapore label listing (worked example)",
     "group": "filipino",
     "aliases": [
-      "FairPrice SG label SkyFlakes",
+      "FairPrice SG label plain crackers",
       "Sky Flakes",
       "Skyflakes"
     ],
