@@ -29,7 +29,11 @@ head = re.sub(r'<title>.*?</title>.*?<script type="application/ld\+json">.*?</sc
 body0 = tpl[tpl.find('<body'):]
 header = body0[:body0.find('</header>') + 9]
 footer = '<footer class="guide-footer">\n<div class="footer-inner">\n<p class="rcm-attrib">© 2026 <a href="https://renalcarematters.com">renalcarematters.com</a> · <a href="/terms">Terms of use</a></p>\n</div>\n</footer>'
-SCRIPTS = (f'<script src="/assets/kidney-kitchen-learn.js?v={V}" defer></script>\n'
+# Profile drawer on every Kitchen page (Dec 20 2026): the shared engine + Kitchen script, at the landing's asset version.
+_KV = re.search(r'kidney-kitchen\.js\?v=([^"]+)', open('kidney-kitchen/index.html', encoding='utf-8').read()).group(1)
+SCRIPTS = ('<script src="/assets/ckd-nutrition-core.js?v=11" defer></script>\n'
+           f'<script src="/assets/kidney-kitchen.js?v={_KV}" defer></script>\n'
+           f'<script src="/assets/kidney-kitchen-learn.js?v={V}" defer></script>\n'
            '<script src="../assets/guide-rail.fda2183cea.js" defer></script>')
 
 # ── Sources (each verified: PubMed metadata or the publisher's own page, Dec 20 2026) ──
@@ -79,7 +83,7 @@ def meta(title, desc, path, alt, ld):
             f'<meta property="og:image:width" content="1200">\n<meta property="og:image:height" content="630">\n<meta property="og:image:alt" content="{E(alt)}">\n'
             f'<meta name="twitter:card" content="summary_large_image">\n<meta name="twitter:image" content="https://renalcarematters.com/images/og/{og}">\n'
             f'<script type="application/ld+json">{json.dumps(ld, ensure_ascii=False)}</script>\n'
-            f'<link rel="stylesheet" href="/assets/kidney-kitchen.css?v=20261220b">\n<link rel="stylesheet" href="/assets/kidney-kitchen-learn.css?v={V}">')
+            f'<link rel="stylesheet" href="/assets/kidney-kitchen.css?v={_KV}">\n<link rel="stylesheet" href="/assets/kidney-kitchen-learn.css?v={V}">')
 
 def crumbs(cur, mid=True):
     m = '<a href="/kidney-kitchen/learn">Learn to cook</a><span aria-hidden="true">›</span>' if mid else ''

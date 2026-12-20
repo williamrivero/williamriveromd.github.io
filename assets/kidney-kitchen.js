@@ -1275,7 +1275,14 @@
     var rr = $('[data-kk-recipe]'); if (rr) initRecipe(rr);
     var gg = $('[data-kk-grocery]'); if (gg) initGrocery(gg);
     var ll = $('[data-kk-landing]'); if (ll) { initLanding(ll); initDrawer(ll); initFolds(); }
-    else { var sm = $('main.kk'); if (sm && $('#kk-pform', sm)) { initLanding(sm); initDrawer(sm); } }
+    else {
+      var sm = $('main.kk');
+      var go = function () { if (!$('#kk-pform', sm)) { if (!window.RCMKitchenDrawer) return; sm.insertAdjacentHTML('afterbegin', window.RCMKitchenDrawer); } initLanding(sm); initDrawer(sm); };
+      // Pages from other builders (Learn to cook, Sample week, Before you start) get the same drawer from a small file.
+      if (sm && ($('#kk-pform', sm) || window.RCMKitchenDrawer)) go();
+      else if (sm) { var me = $('script[src*="/assets/kidney-kitchen.js"]'), v = me ? (/[?&]v=([^&]+)/.exec(me.getAttribute('src')) || ['', ''])[1].replace(/-fit1$/, '') : '';
+        var sc = document.createElement('script'); sc.src = '/assets/kidney-kitchen-profile.js' + (v ? '?v=' + v : ''); sc.onload = go; document.head.appendChild(sc); }
+    }
     rotateRel();
     initWeekUI();
   }
