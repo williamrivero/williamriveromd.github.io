@@ -34,7 +34,12 @@ def test_kitchen():
             page = context.new_page()
             page.goto(URL)
             count = page.locator('[data-kk-card]').count()
-            assert count > 0 and page.locator('.mkf[aria-label*="example"]').count() == count
+            message = 'Based on a sample profile. Complete your kidney profile to personalize your score.'
+            assert count > 0 and page.locator('.mkf + .mkf-sample').all_text_contents() == [message] * count
+            assert not page.locator('.mkf-title', has_text='example').count()
+            sample = context.new_page()
+            sample.goto(URL+'tinolang-manok-sayote.html')
+            assert sample.inner_text('.kk-kid .mkf + .mkf-sample') == message
             save = """(el, stage) => {
               el.value=stage;
               document.querySelector('#p-wt').value=60;
@@ -42,6 +47,9 @@ def test_kitchen():
             }"""
             page.eval_on_selector('#p-stage', save, '4')
             assert page.locator('.mkf[aria-label^="My Kidney-fit Score"]:not([aria-label*="example"])').count() == count
+            assert page.locator('.mkf-sample').count() == 0
+            sample.locator('.mkf-sample').wait_for(state='detached')
+            sample.close()
             page.evaluate("""() => {
               const {gradePlate,compute,fitPlan,fitView} = testFit;
               const r = RCMKitchenData.recipes['tinolang-manok-sayote'];

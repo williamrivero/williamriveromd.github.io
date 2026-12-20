@@ -331,12 +331,13 @@
     var cls = g.error ? 'unknown' : ['ok','ok','caution','high','high'][g.band];
     var label = 'My Kidney-fit Score';
     if (g.error) return '<span class="kk-fit unknown"><strong>' + label + ': ' + esc(g.error) + '</strong></span>';
-    var qualifier = (p ? '' : ' example') + (plan.partial ? (p ? ' partial meal' : ' · partial meal') : '');
+    var qualifier = plan.partial ? ' partial meal' : '';
     var badge = '<span class="kk-fit ' + cls + ' mkf" role="img" aria-label="' + label + ' grade ' + letters[g.band] + qualifier + '">' +
       '<span class="mkf-title">' + label + ':' + qualifier + '</span><span class="mkf-track" aria-hidden="true">' +
       letters.split('').map(function (letter, i) {
         return '<span' + (i === g.band ? ' class="is-grade"' : '') + '>' + letter + '</span>';
       }).join('') + '</span></span>';
+    if (!p) badge += '<div class="kk-small mkf-sample">Based on a sample profile. Complete your kidney profile to personalize your score.</div>';
     var note = g.cap ? g.cause.join(' and ') + ' above budget · grade capped at ' + letters[g.cap] :
       plan.partial ? 'Within upper limits' : ['Excellent fit','Good fit','Consider adjustments','Review portions','Poor fit'][g.band];
     badge += '<div class="kk-small">' + note + (plan.partial ? '. Calories and minimum protein aren’t graded.' : '') + '</div>';
