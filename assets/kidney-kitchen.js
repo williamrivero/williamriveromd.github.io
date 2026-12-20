@@ -327,12 +327,24 @@
     return '<div class="kk-kid" aria-live="polite"><h3>For your kidneys</h3><div class="who">' + (ex ? esc(prof.label) + '. <a href="/kidney-kitchen/#profile">Add your own profile</a> to see your limits.' : 'Your profile: ' + esc(t.stageLabel) + ', ' + (t.weightBasis.kg || '?') + ' kg' + (/^Adjusted/.test(t.weightBasis.note || '') ? ' adjusted body weight (from ' + N.weightKg(prof.weight) + ' kg, BMI ' + t.weightBasis.bmi.toFixed(1) + ')' : '') + '. Bars are this plate against one meal (' + plan.share + '% of your day).') + '</div>' +
       badge + html + '<div class="s kk-small" style="margin-top:6px">Targets from KDOQI 2020 and KDIGO 2024 as used by the <a href="/guides/calc-ckd-nutrition-rx">Nutrition Calculator</a>. Education, not a prescription: check with your care team.</div></div>';
   }
+  // "Told I have high phosphorus" (Kitchen condition hp) counts like a high serum P: the shared targets only restrict
+  // phosphorus when the entered serum P is above 4.5 mg/dL, which left a ticked box with no limit to grade against.
+  function hpTargets(t, p) {
+    var C = p && !p.label ? (p.conditions || rawPrefs().conditions || {}) : {};
+    if (!C.hp || !t || (t.phosphorus && t.phosphorus.restrict)) return t;
+    var ph = p.serumP != null && String(p.serumP).trim() !== '' ? N.phosMgdl(p.serumP, p.serumPUnit) : null;
+    t.phosphorus = { max: 1000, restrict: true, told: true, unit: 'mg/day',
+      src: 'Told you have high phosphorus: 800–1,000 mg/day starting point; avoid phosphate additives' +
+        (ph != null ? '. Your entered phosphorus, ' + ph + ' mg/dL, is in range: ask your care team if you still need this limit' : '') };
+    return t;
+  }
+  function kTargets(p) { return hpTargets(N.targets(p), p); }
   // My Kidney-fit Score v1. Local educational heuristic, independent of target generation.
   function fitPlan(r, p, plate, rice) {
     var snack = /^(Merienda|Dessert)/i.test(r.meal);
     var partial = snack || /^Side/i.test(r.meal) || (r.side && !rice);
     var share = snack ? .15 : /^Breakfast/i.test(r.meal) ? .25 : .30;
-    var t = N.targets(p || EXAMPLES[plate === 'hd' ? 'hd' : 'nd']);
+    var t = kTargets(p || EXAMPLES[plate === 'hd' ? 'hd' : 'nd']);
     var b = N.mealBudget(t, share);
     var mid = Math.round((b.energyLo + b.energyHi) / (2 * share)) * share;
     if (p && p.activity === 'active') b.energyLo = mid;
@@ -955,7 +967,7 @@
     var box = $('#kk-week', root); if (!box || box.tagName !== 'DIV') return;
     var opts = '<option value="">+ Add a dish…</option>' + Object.keys(D.recipes).map(function (s) { return D.recipes[s]; }).sort(function (a, b) { return (a.no || 0) - (b.no || 0); }).map(function (r) { return '<option value="' + r.slug + '">' + esc(ntitle(r)) + '</option>'; }).join('');
     function render() {
-      var P = getPlan(), p = profile(), plate = plateFor(p), prof = (p && ownPlate(p) === plate) ? p : EXAMPLES[plate === 'hd' ? 'hd' : 'nd'], t = N.targets(prof);
+      var P = getPlan(), p = profile(), plate = plateFor(p), prof = (p && ownPlate(p) === plate) ? p : EXAMPLES[plate === 'hd' ? 'hd' : 'nd'], t = kTargets(prof);
       var lim = { potassium: t.potassium && t.potassium.restrict ? t.potassium.max : null, phosphorus: t.phosphorus && t.phosphorus.restrict ? t.phosphorus.max : null, sodium: t.sodium ? t.sodium.max : null, protein: t.protein ? t.protein.hi : null };
       var html = P.days.map(function (list, d) {
         var tot = { potassium: 0, phosphorus: 0, sodium: 0, protein: 0 }, unk = false;
@@ -1207,7 +1219,7 @@
       if (e) d.push('eGFR ' + r0(e) + ' mL/min/1.73 m² (CKD-EPI 2021)' + (st && !/HD|PD|healthy/.test(st) && stageFromEgfr(e) !== st && !(st === '1' && e >= 90) ? ': matches stage ' + stageFromEgfr(e) + ', you chose ' + st : ''));
       $('#p-derived', f).innerHTML = d.map(function (x) { return '<span>' + esc(x) + '</span>'; }).join('');
       if (!p.stage || !p.weight) { $('#p-targets', root).innerHTML = '<p class="kk-small">Choose your kidney status and weight to see your daily targets.</p>'; return; }
-      var t = N.targets(p), act = v('p-act'), ek = t.energy;
+      var hpc = $('input[name=cond][value=hp]', f), t = hpTargets(N.targets(p), Object.assign({}, p, { conditions: { hp: hpc ? hpc.checked : !!rawPrefs().conditions.hp } })), act = v('p-act'), ek = t.energy;
       var en = ek ? (act === 'sedentary' ? ek.lo + '–' + r0((ek.lo + ek.hi) / 2) : act === 'active' ? r0((ek.lo + ek.hi) / 2) + '–' + ek.hi : ek.lo + '–' + ek.hi) : '?';
       var box = function (lab, val, sub) { return '<div><small>' + lab + '</small><b>' + val + '</b><small>' + esc(sub || '') + '</small></div>'; };
       $('#p-targets', root).innerHTML = '<div class="kk-targets">' +
@@ -1242,7 +1254,7 @@
         savePrefs({ allergies: $$('input[name=allergy]', df).filter(function (c) { return c.checked; }).map(function (c) { return c.value; }), diet: $('#p-dietsel', df).value, dislikes: $('#p-dislike', df).value.trim() });
         cards(); filter();
       };
-      $$('input[name=cond]', f).forEach(function (c) { c.checked = !!x0.conditions[c.value]; });
+      $$('input[name=cond]', f).forEach(function (c) { c.checked = !!x0.conditions[c.value]; }); show();
       if ($('#p-texture', f)) $('#p-texture', f).value = x0.texture;
       var collect = function () {
         var cd = {}; $$('input[name=cond]', f).forEach(function (c) { if (c.checked) cd[c.value] = true; });
@@ -1335,5 +1347,5 @@
     initWeekUI();
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot); else boot();
-  window.RCMKitchen = { compute: compute, costPerPlate: costPerPlate, shopTrip: shopTrip, potList: potList, dietCheck: dietCheck };
+  window.RCMKitchen = { targets: kTargets, compute: compute, costPerPlate: costPerPlate, shopTrip: shopTrip, potList: potList, dietCheck: dietCheck };
 })();

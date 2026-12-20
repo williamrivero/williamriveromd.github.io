@@ -22,7 +22,7 @@
     var K = window.RCMKitchen, N = window.RCMNutri, D = window.RCMKitchenData;
     document.querySelectorAll('[data-kkw-plate]').forEach(function (b) { b.setAttribute('aria-pressed', String(b.getAttribute('data-kkw-plate') === plate)); });
     if (!K || !N || !D) return;
-    var prof = (mine && plateOf(mine) === plate) ? mine : EX[plate], t = N.targets(prof);
+    var prof = (mine && plateOf(mine) === plate) ? mine : EX[plate], t = K.targets ? K.targets(prof) : N.targets(prof);
     var lim = { potassium: t.potassium && t.potassium.restrict ? t.potassium.max : null, phosphorus: t.phosphorus && t.phosphorus.restrict ? t.phosphorus.max : null,
       sodium: t.sodium ? t.sodium.max : null, protein: t.protein ? t.protein.hi : null };
     WEEK.forEach(function (list, d) {
