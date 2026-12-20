@@ -149,8 +149,10 @@
     var S = (D.riceSwaps || []).filter(function (x) { return x.key === rice; })[0];
     if (!S || S.key === 'white' || !FOOD[S.food]) return { food: r.side.food, g: r.side.g, label: r.side.label, key: 'white', name: 'white rice' };
     var g = S.basis === 'dry' ? Math.round(r.side.g * (r.side.raw_per_cooked || 0.3562)) : r.side.g;
-    return { food: S.food, g: g, label: S.name.charAt(0) + S.name.slice(1) + (S.basis === 'dry' ? ' (' + g + ' g dry)' : ' (' + g + ' g cooked)'), key: S.key, name: S.name.toLowerCase(), S: S };
+    return { food: S.food, g: g, label: S.name.charAt(0) + S.name.slice(1) + (S.basis === 'dry' ? ' (' + g + ' g dry)' : ' (' + g + ' g cooked)'), key: S.key, name: S.name.toLowerCase(), S: S,
+      step: S.basis === 'dry' ? S.name.toLowerCase().replace(/ \(.*\)$/, '') + ' cooked from ' + g + ' g dry' : '1 cup cooked ' + S.name.toLowerCase().replace(/ \(.*\)$/, '') };
   }
+  function curSwap() { try { return localStorage.getItem(SWAP_KEY) || 'white'; } catch (e) { return 'white'; } }
   function compute(r, plate, rice) {
     var t = {}, unk = {}, items = [];
     var hi = {};
@@ -441,7 +443,11 @@
       out.push({ i: i, g: g, bought: g * (i.buy_factor || 1) / (1 - (i.refuse || 0)) });
     });
     ((r.plate_extra || {}).hd || []).forEach(function (i) { var g = i.g * hdPlates; out.push({ i: i, g: g, bought: g }); });
-    if (r.side) { var cooked = r.side.g * servings, raw = cooked * r.side.raw_per_cooked; out.push({ i: { food: 'rice_raw', buy_label: 'Rice, uncooked (well-milled)', price: r.side.price, section: 'Bigas at pantry' }, g: raw, bought: raw, rice: cooked }); }
+    if (r.side) {
+      var cooked = r.side.g * servings, raw = cooked * r.side.raw_per_cooked, sw = swapOf(r, curSwap());
+      if (sw.key === 'white') out.push({ i: { food: 'rice_raw', buy_label: 'Rice, uncooked (well-milled)', price: r.side.price, section: 'Bigas at pantry' }, g: raw, bought: raw, rice: cooked });
+      else out.push({ i: { food: sw.food, buy_label: sw.S.buy, price: r.side.price, section: 'Bigas at pantry', price_note: 'priced as white rice: no price yet for ' + sw.name, makes_cooked: sw.S.basis === 'dry' ? 0 : 1 / r.side.raw_per_cooked, swap: sw.key }, g: raw, bought: raw, rice: cooked });
+    }
     return out;
   }
   function landersOf(i, g) {
@@ -554,7 +560,8 @@
         var hv = i.buy_label && i.buy_label !== 'None' ? i.buy_label : '', on = hv && !!pantry()[hv];
         return '<li' + (hv ? ' class="hv' + (on ? ' have' : '') + '"' : '') + '>' + (hv ? '<input type="checkbox" class="kk-have" data-have="' + esc(hv) + '"' + (on ? ' checked' : '') + ' aria-label="I have ' + esc(hv) + ' at home">' : '') + '<span class="q">' + q + '</span><span class="n">' + esc(i.label) + (sub ? '<small>' + sub + '</small>' : '') + (i.proxy ? '<small>Label note: ' + esc(i.proxy) + '</small>' : '') + (FOODPAGE[i.food] ? '<small><a class="kk-fp" href="/guides/' + FOODPAGE[i.food][0] + '">' + FOODPAGE[i.food][1] + ' in CKD: potassium, phosphorus, how much</a></small>' : '') + '</span></li>';
       }).join('') + ((r.plate_extra || {}).hd || []).map(function (i) { return '<li><span class="q">per dialysis plate</span><span class="n">' + esc(i.label) + '</span></li>'; }).join('') +
-        (r.side ? '<li><span class="q">per plate</span><span class="n">' + esc(r.side.label) + ' to serve</span></li>' : '');
+        (r.side ? (function () { var so = swapOf(r, state.rice ? state.swap : 'white'); if (!state.rice) return '<li><span class="q">per plate</span><span class="n">No rice: dish only<small>Switch Rice to "With 1 cup" to add it back.</small></span></li>'; if (so.key === 'white') return '<li><span class="q">per plate</span><span class="n">' + esc(r.side.label) + ' to serve</span></li>'; return '<li class="kk-swapli"><span class="q">' + so.g + ' g ' + (so.S.basis === 'dry' ? 'dry' : 'cooked') + '</span><span class="n">' + esc(so.S.name) + ' per plate, instead of 1 cup white rice<small>' + esc(so.S.cook || '') + '</small></span></li>'; })() : '');
+      $$('.kk-rice', root).forEach(function (el) { if (!el.hasAttribute('data-o')) el.setAttribute('data-o', el.textContent); var so = state.rice && r.side ? swapOf(r, state.swap) : null; el.textContent = so && so.key !== 'white' ? so.step : el.getAttribute('data-o'); el.classList.toggle('is-swapped', !!(so && so.key !== 'white')); });
       haveCountNote(root);
     }
     function rng(lo, hi) { return Math.abs(hi - lo) < 0.5 ? peso(lo) : peso(Math.min(lo, hi)) + ' to ' + peso(Math.max(lo, hi)); }
@@ -564,7 +571,7 @@
       var wl = costPerPlate(r, 'family', 'low'), wh = costPerPlate(r, 'family', 'high');
       var notes = []; r.ingredients.forEach(function (i) { if (i.refuse && notes.indexOf('bone') < 0) notes.push('bone'); if (i.price_note && notes.indexOf(i.price_note) < 0) notes.push(i.price_note); });
       var extra = notes.map(function (n) { return n === 'bone' ? 'Purchase weights include bones or shells.' : n.charAt(0).toUpperCase() + n.slice(1) + '.'; }).join(' ');
-      var head = r.side && state.rice ? 'Estimated ingredient cost per ' + who + ' plate, with 1 cup rice' + (state.swap !== 'white' ? ' (priced as white rice: no price yet for your rice swap)' : '') : 'Estimated ingredient cost per ' + (r.meal && /merienda|dessert/i.test(r.meal) && !/lunch|dinner/i.test(r.meal) ? 'serving' : who + ' serving');
+      var head = r.side && state.rice ? 'Estimated ingredient cost per ' + who + ' plate, with ' + (state.swap !== 'white' ? esc(swapOf(r, state.swap).name) + ' (priced as white rice: no price yet for your rice swap)' : '1 cup rice') : 'Estimated ingredient cost per ' + (r.meal && /merienda|dessert/i.test(r.meal) && !/lunch|dinner/i.test(r.meal) ? 'serving' : who + ' serving');
       var basis = 'The range combines the lowest and highest available prices for each item. Produce costs allow for trimming. <b>Market:</b> ' + priceNote(lo.fromNcr) + ' These are retail prices in public markets, not farm-gate prices. <b>Supermarket:</b> Landers member prices and selected listings from Shop Suki, Healthy Options and Nishikiken, checked ' + esc(fmtDate((D.landers || {}).checked)) + '.' + (lo.shelf.length ? ' No matching market price for ' + esc(lo.shelf.join(', ')) + ', so the shelf price is used at both ends.' : '');
       var left = lo.unpriced.length ? ' Not counted, no price found: ' + esc(lo.unpriced.join(', ')) + '.' : '';
       var body;
@@ -816,6 +823,7 @@
   var SECTIONS = ['Karne at isda', 'Gulay', 'Prutas', 'Bigas at pantry', 'Pantry'];
   function buyQty(x) {
     var g = x.bought, i = x.i;
+    if (i.makes_cooked) return 'enough for ' + r0(g * i.makes_cooked) + ' g cooked';
     if (i.per_piece) { var n = Math.ceil(g / i.per_piece); return n + (n === 1 ? ' piece' : ' pieces'); }
     if (i.food === 'oil') return r0(g / 0.92) + ' mL (about ' + Math.max(1, Math.round(g / 13.6)) + ' tbsp)';
     var f = FOOD[i.food];
