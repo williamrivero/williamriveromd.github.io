@@ -73,7 +73,7 @@ hero = ('<section class="hero"><div class="container"><div class="hero-grid"><di
         '<div class="hero-tag">Kidney Kitchen · Plan</div><h1>A sample <em>week</em></h1>'
         '<p class="hero-sub">Seven days of everyday Filipino home cooking for people with chronic kidney disease (CKD): breakfast, lunch and dinner, '
         'all from Kidney Kitchen recipes. Put the whole week in your planner with one tap, then change any dish you like.</p>'
-        '<div class="kk-ctas"><button type="button" class="kk-btn" data-kkw-load>Put this week in My week</button><a class="kk-btn alt" href="#fit">Make it fit you</a></div>'
+        '<div class="kk-ctas"><button type="button" class="kk-btn" data-kkw-load>Put this week in My week</button><a class="kk-btn alt" href="/kidney-kitchen/before-you-start">Before you start</a></div>'
         '<p class="kk-small kkw-msg" data-kkw-msg aria-live="polite"></p>'
         '<div class="hero-meta"><span class="hero-published"><strong>Published</strong> December 20, 2026 · 21 dishes · free, no sign-up</span></div>'
         '</div>' + hero_fig('kk-tinola', 'Photograph of a bowl of tinolang manok with sayote and malunggay leaves') + '</div></div></section>')
@@ -91,7 +91,7 @@ main = (nav + '<main class="container kk kkl kkw">'
  'sautéed or baked. Each recipe page shows the Nutrition Facts for your plate.</p>'
  + note('kid', 'Before you follow it', 'Ask your doctor or dietitian how much rice, protein and fluid fits you, and whether you need to watch potassium or phosphorus. '
         'Then set up <a href="/kidney-kitchen/#kk-pbar" data-kk-drawer>your kidney profile</a> so the labels and the totals below match you. '
-        'If you are pregnant, have a kidney transplant, are on peritoneal dialysis or were told your potassium is high, check with your care team first; <a href="#fit">Make it fit you</a> shows the usual changes.') +
+        'If you are pregnant, have a kidney transplant, are on peritoneal dialysis or were told your potassium is high, check with your care team first: <a href="/kidney-kitchen/before-you-start#ask">Before you start</a> lists when to ask, and <a href="#fit">Make it fit you</a> shows the usual changes.') +
  '<div class="kkw-ctl kk-noprint" role="group" aria-label="Show day totals for"><span>Day totals for</span>'
  '<button type="button" class="kk-btn alt sm" data-kkw-plate="nd" aria-pressed="true">Not on dialysis</button>'
  '<button type="button" class="kk-btn alt sm" data-kkw-plate="hd" aria-pressed="false">On dialysis</button></div>'
@@ -138,7 +138,7 @@ main = (nav + '<main class="container kk kkl kkw">'
  '<p>The day totals leave room on purpose, because snacks, drinks and condiments add more. If you need a snack, sliced apple, pineapple or a small piece of bread are usual choices '
  'if they are part of your plan. If you have diabetes, count fruit and bread in your carbohydrates.</p>'
  '<p>If your fluids are limited, decide your drinks for the day before you start, and remember that soup, lugaw and ice count too. '
- 'For eating at a carinderia, a fiesta or work, see <a href="/guides/meal-prep-fastfood-ckd#carinderia">eating out with kidney disease</a>.</p></section>'
+ 'For eating at a carinderia, a fiesta or work, see <a href="/kidney-kitchen/before-you-start#away">Before you start</a>.</p></section>'
  # FAQ
  '<section class="kk-sec" id="faq"><h2>Quick answers</h2>' + faq([
    ('Why rice with every dish?', 'Most Filipino meals are eaten with rice, so the totals include 1 cup of cooked white rice per plate. If you eat less, or swap it, your numbers go down. '
@@ -179,7 +179,7 @@ CSS = ('<style id="kkw-css">.kkw-ctl{display:flex;flex-wrap:wrap;align-items:cen
        '.kkw-msg:empty{display:none}.kkw-cards>div span a{color:var(--kk-teal)}'
        '@media print{.kkw-day img{display:none}.kkw-day li{grid-template-columns:1fr}.hero-figure,.nav-strip,.related-guides{display:none}}</style>')
 REL = [('/kidney-kitchen/', 'Recipes', 'Kidney Kitchen recipes', 'Every dish with a Nutrition Facts label for your plate.'),
-       ('/guides/meal-prep-fastfood-ckd', 'Guide', 'Meal prep and eating out', 'Carinderia, fast food and batch cooking with kidney disease.'),
+       ('/kidney-kitchen/before-you-start', 'Resource', 'Before you start', 'Who should ask first, warning signs, and eating out.'),
        ('/kidney-kitchen/learn', 'Learn', 'Learn to cook', 'Four short tracks on basics, gentle methods, portions and caregiving.'),
        ('/guides/calc-ckd-nutrition-rx', 'Tool', 'Nutrition Calculator & Meal Planner', 'Daily targets from the same kidney profile.')]
 SCRIPTS = ('<script src="/assets/ckd-nutrition-core.js?v=11"></script>\n<script src="/assets/ckd-foods.js?v=8"></script>\n<script src="/assets/ckd-filipino.js?v=2"></script>\n'
