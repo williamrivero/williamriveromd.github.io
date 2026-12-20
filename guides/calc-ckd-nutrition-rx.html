@@ -31,7 +31,7 @@ var m=s.getItem('wgmr-theme-mode');if(['auto','light','dim','dark','epaper'].ind
 var t=m;if(m==='auto'){var h=new Date().getHours();t=matchMedia('(prefers-color-scheme: dark)').matches?'dark':(h>=6&&h<18?'light':(h>=18&&h<22?'dim':'dark'));}
 d.setAttribute('data-theme-mode',m);s.setItem('wgmr-dark',t==='dim'||t==='dark'?'1':'0');
 if(t==='dim'||t==='dark')d.setAttribute('data-theme','dark');
-d.setAttribute('data-dimg','im6tbnj ifijqqf i9psz83 ikxr3ga ijunfog iv5cxiw if1gpf4 ia9i2yt i4bdmz0 icyk0o2 ctj9t44 cdu69xg jwvn5j4 jk902h8 j6z7rhe joa4zqd js9w7ak');if(t==='dim'){d.setAttribute('data-shade','dim');if(document.readyState==='loading'){document.write('<link id="rc-dim-css" rel="stylesheet" href="'+C+'">');}else{var l=document.createElement('link');l.id='rc-dim-css';l.rel='stylesheet';l.href=C;document.head.appendChild(l);}}
+d.setAttribute('data-dimg','im6tbnj ifijqqf izymdsa ikxr3ga ijunfog iv5cxiw if1gpf4 ia9i2yt ig5ip2m icyk0o2 ctj9t44 cdu69xg jwvn5j4 jk902h8 j6z7rhe joa4zqd js9w7ak');if(t==='dim'){d.setAttribute('data-shade','dim');if(document.readyState==='loading'){document.write('<link id="rc-dim-css" rel="stylesheet" href="'+C+'">');}else{var l=document.createElement('link');l.id='rc-dim-css';l.rel='stylesheet';l.href=C;document.head.appendChild(l);}}
 if(t==='epaper'){d.setAttribute('data-shade','epaper');if(document.readyState==='loading'){document.write('<link id="rc-epaper-css" rel="stylesheet" href="'+P+'">');}else{var q=document.createElement('link');q.id='rc-epaper-css';q.rel='stylesheet';q.href=P;document.head.appendChild(q);}}
 }catch(e){}})();</script>
 <script src="/assets/theme.897237e59c.js" defer></script>
@@ -2291,6 +2291,31 @@ html[data-theme="dark"] .rx-sign-f input[data-rcm-sample],html[data-theme="dark"
 html[data-theme="dark"] .rx-sign-btn{background:#fff !important;color:#1a6b72 !important;border-color:#1a6b72 !important;}
 html[data-theme="dark"] .rx-sign-btn.rx-sign-pdf{background:#1a6b72 !important;color:#fff !important;}
 @media(max-width:560px){.rx-sign-grid{grid-template-columns:1fr;}}
+.fq-box{border-top:1px solid #e5e7eb;}
+.fq-box .rx-divider{display:flex;align-items:center;gap:8px;}
+.fq-tag{font-size:10px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#1e2a38;background:#eef2f6;border:1px solid #cfd6df;border-radius:999px;padding:1px 8px;}
+.fq-why[hidden]{display:none;}
+.fq-why{margin:0 20px 6px;padding:9px 12px;border-left:3px solid #b45309;background:#fff8eb;color:#4a3410;font-size:12.5px;line-height:1.5;border-radius:0 8px 8px 0;}
+.fq-cols{display:grid;grid-template-columns:1fr 1fr;gap:6px 22px;padding:8px 20px 4px;}
+.fq-cols.fq-one{grid-template-columns:1fr;}
+.fq-col h5{margin:0 0 6px;font:700 12px/1.3 'Inter',sans-serif;letter-spacing:.02em;color:#1a6b72;}
+.fq-col.fq-lim h5{color:#9a3412;}
+.fq-col ul{list-style:none;margin:0;padding:0;}
+.fq-col li{display:flex;gap:8px;font-size:12.5px;line-height:1.5;color:#374151;padding:4px 0;}
+.fq-col li b{color:#1e2a38;}
+.fq-ic{flex-shrink:0;width:18px;height:18px;border-radius:5px;display:inline-flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;margin-top:1px;}
+.fq-more .fq-ic{background:#e3f1f2;color:#0e4a50;}
+.fq-lim .fq-ic{background:#fdeee5;color:#9a3412;}
+.fq-note{margin:6px 20px 14px;font-size:11.5px;line-height:1.5;color:#4a5568;}
+html[data-theme="dark"] .fq-box{border-color:#e5e7eb !important;}
+html[data-theme="dark"] .fq-tag{color:#1e2a38 !important;background:#eef2f6 !important;border-color:#cfd6df !important;}
+html[data-theme="dark"] .fq-why{background:#fff8eb !important;color:#4a3410 !important;border-color:#b45309 !important;}
+html[data-theme="dark"] .fq-col h5{color:#1a6b72 !important;}
+html[data-theme="dark"] .fq-col.fq-lim h5{color:#9a3412 !important;}
+html[data-theme="dark"] .fq-col li{color:#374151 !important;}
+html[data-theme="dark"] .fq-col li b{color:#1e2a38 !important;}
+html[data-theme="dark"] .fq-note{color:#4a5568 !important;}
+@media(max-width:560px){.fq-cols{grid-template-columns:1fr;}}
 @media print{.rx-sign{display:none;}}
 .rx-notes-box{padding:16px 20px;}
 .rx-notes-box ul{list-style:none;padding:0;margin:0;display:grid;grid-template-columns:1fr 1fr;gap:4px 20px;}
@@ -3200,6 +3225,12 @@ window.addEventListener('popstate',function(){if(lb&&lb.classList.contains('open
   <div class="rx-grid" id="rx-grid"></div>
   <div class="rx-divider">Key Dietary Instructions</div>
   <div class="rx-notes-box"><ul id="rx-notes"></ul></div>
+  <div class="fq-box" id="fq-box" hidden>
+    <div class="rx-divider">Food-quality check <span class="fq-tag">No score</span></div>
+    <div class="fq-why" id="fq-why" hidden></div>
+    <div class="fq-cols" id="fq-cols"></div>
+    <div class="fq-note" id="fq-note"></div>
+  </div>
   <div class="rx-sign" id="rx-sign">
     <div class="rx-sign-head">Before you print or download <span>These fill in the signature block and the orders box of the PDF. Leave any blank to write it by hand.</span></div>
     <div class="rx-sign-grid">
@@ -3689,6 +3720,27 @@ function toggleDesktop(){const on=document.documentElement.getAttribute('data-vi
 })();
 
 // ── PRINT RX ────────────────────────────────────────────────────────
+// ── Food-quality check (Dec 19 2026): no score; dialysis / hyperkalemia see the limit items only ──
+function renderFoodQuality(stage, hk, hp, cells){
+  const box = document.getElementById('fq-box');
+  if(!box || !window.RCMNutri || !RCMNutri.foodQuality){ if(box) box.hidden = true; return; }
+  const tmp = document.createElement('div');
+  const cv = l => { const c = (cells||[]).find(x => x.label === l); if(!c) return ''; tmp.innerHTML = String(c.val); return tmp.textContent.replace(/\s*g$/,'').replace(/\u2009/g,'').trim(); };
+  const q = RCMNutri.foodQuality({ stage: stage, hyperkalemia: hk, hyperphosphatemia: hp, protein: cv('Protein'), potassium: cv('Potassium'), sodium: cv('Sodium') });
+  const e = t => String(t).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+  const li = (x, ic) => `<li><span class="fq-ic" aria-hidden="true">${ic}</span><span><b>${e(x.title)}.</b> ${e(x.text)}</span></li>`;
+  let h = '';
+  if(q.more.length) h += `<div class="fq-col fq-more"><h5>Aim for, within your prescription</h5><ul>${q.more.map(x => li(x,'✓')).join('')}</ul></div>`;
+  h += `<div class="fq-col fq-lim"><h5>Keep to a minimum</h5><ul>${q.limit.map(x => li(x,'✕')).join('')}</ul></div>`;
+  const cols = document.getElementById('fq-cols');
+  cols.innerHTML = h; cols.classList.toggle('fq-one', !q.more.length);
+  const why = document.getElementById('fq-why');
+  why.hidden = !q.why; why.textContent = q.why || '';
+  document.getElementById('fq-note').textContent = q.note;
+  box.hidden = false;
+  window._fq = q;
+}
+
 function printRx(){
   const box = document.getElementById('diet-rx-box');
   if(!box) return;
@@ -3766,6 +3818,17 @@ function printRx(){
   #rx-notes{list-style:none;padding:6px 12px 10px;display:grid;grid-template-columns:1fr 1fr;gap:2px 16px;}
   #rx-notes li{font-size:11px;color:#374151;padding:2px 0;display:flex;gap:6px;line-height:1.4;}
   #rx-notes li::before{content:'•';color:#1a6b72;font-weight:700;flex-shrink:0;}
+  .fq-p{border:1px solid #dde;border-radius:8px;padding:8px 12px;margin-bottom:14px;page-break-inside:avoid;}
+  .fq-p .rx-notes-head{border-top:none;padding:0 0 4px;}
+  .fq-p .fq-why{font-size:10.5px;color:#4a3410;background:#fff8eb;border-left:3px solid #b45309;padding:5px 8px;margin:2px 0 6px;-webkit-print-color-adjust:exact;print-color-adjust:exact;}
+  .fq-p .fq-cols{display:grid;grid-template-columns:1fr 1fr;gap:2px 16px;}
+  .fq-p .fq-cols.fq-one{grid-template-columns:1fr;}
+  .fq-p h5{margin:2px 0 3px;font-size:10px;color:#1a6b72;}
+  .fq-p .fq-lim h5{color:#9a3412;}
+  .fq-p ul{list-style:none;margin:0;padding:0;}
+  .fq-p li{font-size:10.5px;color:#374151;padding:1px 0;display:flex;gap:5px;line-height:1.35;}
+  .fq-p .fq-ic{font-weight:700;}
+  .fq-p .fq-note{font-size:9.5px;color:#4a5568;margin:5px 0 0;}
 
   /* ── Tables ── */
   .section-head{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.07em;color:#fff;background:#1a6b72;padding:6px 10px;-webkit-print-color-adjust:exact;print-color-adjust:exact;}
@@ -3863,6 +3926,7 @@ html[data-theme="dark"] .mp-flag.high{color:#fca5a5;}
   <div class="rx-notes-head">Key Dietary Instructions</div>
   <div class="rx-notes">${document.getElementById('rx-notes').outerHTML}</div>
 </div>
+${(function(){ const fb=document.getElementById('fq-box'); if(!fb||fb.hidden) return ''; return `<div class="fq-p"><div class="rx-notes-head">Food-quality check · patient handout, no score · not part of the signed prescription</div>${document.getElementById('fq-why').hidden?'':`<p class="fq-why">${document.getElementById('fq-why').innerHTML}</p>`}<div class="${document.getElementById('fq-cols').className}">${document.getElementById('fq-cols').innerHTML}</div><p class="fq-note">${document.getElementById('fq-note').innerHTML}</p></div>`; })()}
 
 ${wgSummaryHtml || ''}
 <div class="section-head">Macronutrients &amp; Energy</div>
@@ -4214,6 +4278,7 @@ function _doExportDietPDF(logo) {
   var notes = []; document.querySelectorAll('#rx-notes li').forEach(function(li){ var t=clean(li.textContent).replace(/^•\s*/,''); if(t) notes.push(t); });
   if (notes.length) { K.section('Dietary instructions', ++sec, 40); K.list(notes, {cols:2, size:7.6}); }
 
+
   // ── orders + signature ──
   K.ensure(54);   // keep the orders box and the signature together
   K.writeBox('Additional orders, plans and remarks', 3, val('f-remarks'));
@@ -4222,6 +4287,19 @@ function _doExportDietPDF(logo) {
     {label:'PRC license no.', value: val('f-prc')},
     {label:'Date', value: dateStr}
   ]);
+
+  // ── 7 food-quality check (no score) ──
+  var fq = window._fq, fqb = $('fq-box');
+  if (fq && fqb && !fqb.hidden) {
+    K.ensure(999);
+    K.section('Attachment: food-quality check (patient handout)', null, 40);
+    K.para('Patient education only, with no score. It is not part of the signed prescription above.', {size:7.6, color:C.muted, after:3});
+    if (fq.why) K.para(fq.why, {size:7.6, color:C.muted, after:3});
+    if (fq.more.length) { K.para('Aim for, within your prescription', {size:7.8, bold:true, color:C.teal, after:1}); K.list(fq.more.map(function(x){ return '<b>' + x.title + '.</b> ' + x.text; }), {cols:2, size:7.4}); }
+    K.para('Keep to a minimum', {size:7.8, bold:true, after:1});
+    K.list(fq.limit.map(function(x){ return '<b>' + x.title + '.</b> ' + x.text; }), {cols:2, size:7.4});
+    K.para(fq.note, {size:7, color:C.muted, after:3});
+  }
 
   // ── attachment: feeding plan (tube feeding or full liquid) / clear-liquid note ──
   var fdp = window._mp && window._mp.feed, mpw = $('meal-plan-wrap');
@@ -4781,12 +4859,12 @@ function runCalc(){
     clinItems.push({icon:'🔴',text:'<strong>Daily renal B-complex required</strong>'});
   } else if(isPreD){
     clinItems.push({icon:'🥩',text:`<strong>Protein restriction ${protMin}–${protMax} g/day</strong> — reduces uremic toxin production and slows GFR decline. Increase to 1.0+ g/kg when starting dialysis.`});
-    clinItems.push({icon:'🧂',text:`<strong>Sodium &lt;2,300 mg/day</strong>${htn?' — especially important with resistant hypertension':''}`});
+    clinItems.push({icon:'🧂',text:`<strong>Sodium &lt;2,000 mg/day (KDIGO 2024)</strong>${htn?' — especially important with resistant hypertension':''}`});
     if(!isEarly) clinItems.push({icon:'🍌',text:'<strong>Begin potassium monitoring</strong> — check serum K every 1–3 months; avoid high-K foods if elevated'});
     clinItems.push({icon:'💊',text:'<strong>Phosphate restriction 800–1,000 mg/day</strong> — eliminate phosphate food additives'});
   } else {
     clinItems.push({icon:'🥩',text:'<strong>Protein 0.8 g/kg/day</strong> — standard adult target; restriction not yet needed in early CKD'});
-    clinItems.push({icon:'🧂',text:'<strong>Sodium &lt;2,300 mg/day</strong> — controls blood pressure and slows CKD progression'});
+    clinItems.push({icon:'🧂',text:'<strong>Sodium &lt;2,000 mg/day (KDIGO 2024)</strong> — controls blood pressure and slows CKD progression'});
     clinItems.push({icon:'📊',text:'<strong>Monitor labs every 3–6 months</strong> — eGFR, potassium, phosphorus, albumin, urine protein'});
   }
   if(wg==='loss' && !pew) clinItems.push({icon:'⬇',text:isHealthy
@@ -4831,7 +4909,7 @@ function runCalc(){
     {label:'Carbohydrates',val:`${carbMin}–${carbMax}`,unit:'g / day',cls:''},
     {label:'Total Fat',val:`${fatMin}–${fatMax}`,unit:'g / day',cls:''},
     {label:'Dietary Fiber',val:fiberTarget+'',unit:'g / day',cls:''},
-    {label:'Sodium',val:isHealthy?'< 2,300':isDialysis||htn?'< 2,000':'< 2,300',unit:'mg / day',cls:'rx-restrict'},
+    {label:'Sodium',val:isHealthy?'< 2,300':'< 2,000',unit:'mg / day',cls:'rx-restrict'},
     {label:'Potassium',val:isHealthy?'3,500–4,700':hk||isDialysis?'≤ 2,000':isPreD?'2,000–3,000':'3,000–4,000',unit:'mg / day',cls:hk||isDialysis?'rx-restrict':isHealthy?'rx-increase':''},
     {label:'Phosphorus',val:isHealthy?'700':hp||isDialysis||isPreD?'800–1,000':'800–1,000',unit:'mg / day',cls:(!isHealthy)?'rx-restrict':''},
     {label:'Calcium',val:isHealthy?(age>=51&&sex==='F'?'1,200':'1,000'):'800–1,000',unit:'mg / day',cls:''},
@@ -4895,6 +4973,7 @@ function runCalc(){
     if(TXN[tx]) rxNotes.unshift(TXN[tx]);
   }
   document.getElementById('rx-notes').innerHTML = rxNotes.map(n=>`<li>${n}</li>`).join('');
+  renderFoodQuality(stage, hk, hp, rxCells);
 
   // ── Weight Goal Summary Panel ──
   const wgPanel = document.getElementById('wg-summary');
@@ -5441,7 +5520,7 @@ html[data-theme="dark"] .calc-nav-pill>a:hover,html[data-theme="dark"] .calc-nav
   };
 })();
 </script>
-<script src="/assets/ckd-nutrition-core.js?v=11" defer></script>
+<script src="/assets/ckd-nutrition-core.js?v=12" defer></script>
 <script src="/assets/ckd-foods.js?v=3" defer></script>
 <script src="/assets/ckd-mealplan.js?v=5" defer></script>
 </body>

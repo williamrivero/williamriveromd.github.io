@@ -701,13 +701,64 @@
     return res;
   }
 
+  // ── Food-quality check (Dec 19 2026) ──
+  // A no-number checklist built from components shared by AHEI-2010, the alternate Mediterranean score,
+  // DASH and the healthful plant-based diet index. Every "aim for" item is framed WITHIN the patient's
+  // own prescription, so it can never earn credit for going past a potassium, phosphorus, protein or
+  // fluid target. On dialysis, or with the hyperkalemia flag, only the limit items are shown.
+  // o: { stage, hyperkalemia, hyperphosphatemia, potassium:'≤ 2,000', protein:'45–50', sodium:'< 2,000' }
+  function foodQuality(o) {
+    o = o || {};
+    var sk = stageKey(o.stage) || 'g3a', st = STAGES[sk];
+    var dial = !!st.dialysis, hk = !!o.hyperkalemia, hp = !!o.hyperphosphatemia;
+    var mode = (dial || hk) ? 'limits' : 'full';
+    var kRestrict = hk || dial || sk === 'g3b' || sk === 'g4' || sk === 'g5';
+    var pTxt = o.protein ? ' (' + o.protein + ' g a day)' : '';
+    var kTxt = o.potassium ? ' (' + o.potassium + ' mg a day)' : '';
+    var naTxt = o.sodium ? ' (' + o.sodium + ' mg a day)' : '';
+    var more = [], limit = [];
+    if (mode === 'full') {
+      more.push({ key: 'veg', title: 'Vegetables at most meals',
+        text: st.ckd ? 'Pick them from your allowed list' + (kRestrict ? ', soak and boil the higher-potassium ones, and stay inside your potassium limit' + kTxt : '') + '.' : 'A variety of colors through the day.' });
+      more.push({ key: 'fruit', title: 'Whole fruit, not juice',
+        text: st.ckd ? '1 to 2 servings a day from your allowed list' + (kRestrict ? ', choosing the lower-potassium fruits' : '') + '.' : '2 or more servings a day.' });
+      more.push({ key: 'grains', title: 'Some whole grains',
+        text: 'Brown or red rice, oats or whole-wheat bread for part of your rice and bread' + (st.ckd && (hp || kRestrict) ? '; they carry more phosphorus and potassium, so count them in your limits' : '') + '.' });
+      more.push({ key: 'legumes', title: 'Beans, tofu and unsalted nuts as part of your protein',
+        text: st.ckd ? 'Counted inside your protein target' + pTxt + (kRestrict ? ' and your potassium limit' : '') + ', not added on top. Plant phosphorus is less well absorbed than phosphorus from meat or additives.' : 'Monggo, tofu and unsalted nuts a few times a week.' });
+      more.push({ key: 'fish', title: 'Fish about twice a week',
+        text: 'Fresh fish, counted in your protein' + pTxt + '. Dried, salted fish (tuyo, daing) counts as salty food.' });
+      more.push({ key: 'oils', title: 'Vegetable oils for cooking',
+        text: 'Canola, olive or soybean oil in place of lard, butter or oil reused for deep frying.' });
+    }
+    limit.push({ key: 'salt', title: 'Salt and salty condiments',
+      text: 'Patis, toyo, bagoong, seasoning cubes and powders' + (naTxt ? '; sodium limit' + naTxt : '') + '.' });
+    limit.push({ key: 'processed', title: 'Processed meat',
+      text: 'Hotdog, longganisa, tocino, ham, luncheon meat and corned beef: high in salt and phosphate additives.' });
+    limit.push({ key: 'additives', title: 'Phosphate additives',
+      text: 'Ingredient names with "phos" (sodium phosphate, phosphoric acid). Nearly all of this phosphorus is absorbed.' });
+    limit.push({ key: 'drinks', title: 'Sugary drinks',
+      text: 'Soft drinks (dark colas also carry phosphoric acid), sweetened juice drinks, milk tea and 3-in-1 coffee.' });
+    limit.push({ key: 'upf', title: 'Ultra-processed and instant food',
+      text: 'Instant noodles, chips, packaged snacks and ready meals.' });
+    if (st.ckd) limit.push({ key: 'starfruit', title: 'Star fruit (balimbing) and kamias',
+      text: 'Avoid completely: they can harm the kidneys and the brain when kidney function is low.' });
+    var why = mode === 'limits'
+      ? (dial ? 'On dialysis' : 'With high potassium') + ', the "eat more" parts of these diet scores can push potassium, phosphorus or fluid past your targets' + (dial ? ', and in a large hemodialysis study these scores did not predict survival' : '') + '. Only the foods to limit are shown. Your dietitian adds healthy foods that fit your limits.'
+      : null;
+    return {
+      mode: mode, more: more, limit: limit, why: why,
+      note: 'Built from parts of validated diet-quality scores (AHEI-2010, Mediterranean, DASH and the healthful plant-based diet index). This check itself is not validated and has no score. Your targets above always come first: nothing here counts if it takes you past a potassium, phosphorus, protein or fluid target.'
+    };
+  }
+
   root.RCMNutri = {
     STAGES: STAGES, PROTEIN: PROTEIN, MEAL_SHARE: MEAL_SHARE, NUTRIENTS: NUTRIENTS,
     num: num, stageKey: stageKey, sexKey: sexKey, heightCm: heightCm, weightKg: weightKg, phosMgdl: phosMgdl, weightBasis: weightBasis, targets: targets, mealBudget: mealBudget, rate: rate,
     saveProfile: saveProfile, loadProfile: loadProfile, clearProfile: clearProfile,
     words: words, parseQty: parseQty, matchFood: matchFood, parseLine: parseLine,
     lineNutrients: lineNutrients, analyzeRecipe: analyzeRecipe,
-    scanIngredients: scanIngredients, parseLabel: parseLabel, LABEL_REFS: LABEL_REFS
+    scanIngredients: scanIngredients, parseLabel: parseLabel, LABEL_REFS: LABEL_REFS, foodQuality: foodQuality
   };
   if (typeof module !== 'undefined' && module.exports) module.exports = root.RCMNutri;
 })(typeof window !== 'undefined' ? window : globalThis);

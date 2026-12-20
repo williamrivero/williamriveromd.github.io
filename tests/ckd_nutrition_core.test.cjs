@@ -219,5 +219,18 @@ ok(N.parseLabel('Sangkap / INGREDIENTS: Pork, water, salt, sugar, sodium nitrite
 ok(N.parseLabel('Protein 7g\n\nINGREDIENTS\n\nPork, Water,\nSalt, Sodium Phosphates').ingredients === 'Pork, Water, Salt, Sodium Phosphates', 'label: header on its own line (white-on-dark panels)');
 ok(N.parseLabel('INGREDIENTS: NOODLES: WHEAT, SALT.\n\nSEASONING: SUGAR, MSG.\n\nCONTAINS: WHEAT').ingredients === 'NOODLES: WHEAT, SALT. SEASONING: SUGAR, MSG.', 'label: list continues past a blank line into SEASONING:');
 ok(N.parseLabel('No artificial ingredients\nSodium 200 mg').ingredients === null, 'label: the word ingredients in prose is not a header');
+
+// ── Food-quality check (Dec 19 2026) ──
+{ const q = N.foodQuality({ stage: '3a', protein: '45–50', potassium: '3,000–4,000', sodium: '< 2,000' });
+  ok(q.mode === 'full' && q.more.length === 6 && q.limit.length === 6, 'G3a: full checklist');
+  ok(/45–50 g/.test(q.more.find(x => x.key === 'legumes').text) && /not added on top/.test(q.more.find(x => x.key === 'legumes').text), 'legumes counted inside the protein target');
+  ok(!/potassium limit/.test(q.more.find(x => x.key === 'veg').text), 'G3a, no K flag: no potassium caveat');
+  ok(!('score' in q) && !/\d+\s*\/\s*\d+\s*points/.test(JSON.stringify(q)), 'no numeric score'); }
+{ const q = N.foodQuality({ stage: '4', potassium: '2,000–3,000' }); ok(q.mode === 'full' && /potassium limit \(2,000–3,000 mg/.test(q.more[0].text), 'G4: vegetables tied to the potassium limit'); }
+['HD', 'PD', 'hd', 'pd'].forEach(s => { const q = N.foodQuality({ stage: s }); ok(q.mode === 'limits' && q.more.length === 0 && /dialysis/i.test(q.why), s + ': limit items only'); });
+{ const q = N.foodQuality({ stage: '3a', hyperkalemia: true }); ok(q.mode === 'limits' && q.more.length === 0 && /high potassium/.test(q.why), 'hyperkalemia flag: limit items only'); }
+{ const q = N.foodQuality({ stage: 'tx' }); ok(q.mode === 'full' && q.limit.some(x => x.key === 'starfruit'), 'transplant: full checklist, star fruit warning'); }
+{ const q = N.foodQuality({ stage: 'healthy' }); ok(q.mode === 'full' && !q.limit.some(x => x.key === 'starfruit') && /variety/.test(q.more[0].text), 'no CKD: plain healthy-eating wording'); }
+ok(/not validated/.test(N.foodQuality({ stage: 'g4' }).note) && /targets above always come first/.test(N.foodQuality({ stage: 'hd' }).note), 'label says not validated, targets win');
 console.log(pass + ' passed, ' + fail + ' failed');
 process.exit(fail ? 1 : 0);
