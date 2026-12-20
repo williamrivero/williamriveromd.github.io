@@ -117,7 +117,7 @@ main = (nav + '<main class="container kk kkl kkw">'
    ('If your phosphorus is high', 'Keep processed meats, cheese spreads and colas out of the week. Look for "phos" in the ingredients of packaged foods. '
     'See <a href="/guides/phosphorus-ckd#additives">phosphate additives</a>. If you take a binder, take it with meals as prescribed.'),
    ('If you also have diabetes', 'Keep to your usual rice measure. Pandesal, bihon, lugaw and fruit count as carbohydrate too, so spread them across the day. '
-    'The rice swaps on the <a href="/kidney-kitchen/#rice-swaps">Kidney Kitchen page</a> and the guide to <a href="/guides/filipino-diabetic-diet#rice">rice and blood sugar</a> can help.'),
+    'The <a href="/kidney-kitchen/rice-swaps">Kidney Kitchen rice swaps</a> and the guide to <a href="/guides/filipino-diabetic-diet#rice">rice and blood sugar</a> can help.'),
  ]) +
  f'<p class="kk-small">For everyone with CKD, KDIGO 2024 advises less than 2 g of sodium a day (about 5 g of salt).{cite("kdigo")} '
  'None of the dishes in this week use seasoning cubes, granules or sinigang mix.</p></section>'

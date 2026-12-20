@@ -18,7 +18,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)
 os.chdir(ROOT)
 TEMPLATE = 'tools/kitchen/page_template.html'
 PUB = '2026-12-20T12:00:00+08:00'
-V = "20261220L2"
+V = "20261221L3"
 E = html.escape
 
 tpl = open(TEMPLATE).read()
@@ -102,7 +102,7 @@ TRACKS = [
     ('learn-basics', '1', 'Kidney kitchen basics', 'Know which limits apply to you, lower potassium in Filipino foods, spot phosphate additives on labels, and cut salt without losing flavor.', 'kk-pinakbet',
      ['Start here: which limits apply to you', 'Potassium: know your foods and leach root crops', 'Spot phosphate additives on labels', 'Less salt, more flavor', 'Quick answers']),
     ('learn-techniques', '2', 'Cook gently, taste more', 'Five step cards: steaming, braising, simmering, quick stir-fry and baking done well. No deep frying, no high-heat grilling.', 'kk-steamed-fish',
-     ['Why gentle heat', 'Steaming', 'Braising', 'Simmering', 'Quick stir-fry', 'Baking and oven roasting', 'Instead of frying or inihaw']),
+     ['Why gentle heat', 'Steaming', 'Braising', 'Simmering', 'Quick stir-fry', 'Baking and oven roasting', 'Air fryer, with care', 'Instead of frying or inihaw']),
     ('learn-portions', '3', 'Portions and protein', 'Hand-size portions and how much protein, with separate guidance for people not on dialysis and people on dialysis.', 'kk-tinola',
      ['Portions you can see', 'Not on dialysis', 'On dialysis', 'Protein in common foods', 'One pot, different plates']),
     ('learn-caregivers', '4', 'For caregivers and cooks', 'Batch prep for the week, reading the Nutrition Facts panel, keeping allergens apart, and softer textures for swallowing problems (IDDSI).', 'kk-arroz-caldo',
@@ -356,7 +356,10 @@ page('learn-basics', 'Kidney Kitchen Basics: Potassium, Phosphate Additives and 
      main, PAGE_REFS)
 
 # ═══════════════════════ Track 2: techniques ═══════════════════════
-PAGE_REFS = ['uribarri', 'temps', 'kdoqi', 'niddk']
+S['sansano'] = ('Sansano, M., Juan-Borrás, M., Escriche, I., Andrés, A., &amp; Heredia, A. (2015). Effect of pretreatments and air-frying, a novel technology, on acrylamide generation in fried potatoes. <em>Journal of Food Science</em>, <em>80</em>(5), T1120–T1128.', 'https://doi.org/10.1111/1750-3841.12843')
+S['navruz'] = ('Navruz-Varlı, S., &amp; Mortaş, H. (2023). Acrylamide formation in air-fried versus deep and oven-fried potatoes. <em>Frontiers in Nutrition</em>, <em>10</em>, 1297069.', 'https://doi.org/10.3389/fnut.2023.1297069')
+S['leon'] = ('León, J. B., Sullivan, C. M., &amp; Sehgal, A. R. (2013). The prevalence of phosphorus-containing food additives in top-selling foods in grocery stores. <em>Journal of Renal Nutrition</em>, <em>23</em>(4), 265–270.', 'https://doi.org/10.1053/j.jrn.2012.12.003')
+PAGE_REFS = ['uribarri', 'temps', 'kdoqi', 'niddk', 'sansano', 'navruz', 'picq', 'leon']
 t = TRACKS[1]
 def tech(id_, name, local, best, sts, done, kid, tries):
     return (f'<section class="kk-sec kkl-lesson" id="{id_}" data-kkl="techniques:{id_}"><div class="kkl-tech"><div class="kkl-tech-h"><h2>{name}</h2><span class="kkl-local">{local}</span></div>'
@@ -369,6 +372,14 @@ why = ('<section class="kk-sec kkl-lesson" id="why" data-kkl="techniques:why"><d
        + facts([('Moist heat', 'Steam, braise, simmer: water keeps the surface cool.'), ('Shorter time', 'Quick stir-fry and thin cuts cook through fast.'),
                 ('Lower heat', 'A moderate oven instead of a grill or deep fryer.'), ('Acid first', 'Calamansi or vinegar in the marinade.')])
        + note('kid', 'Why this matters with CKD:', f'AGEs in the diet add to oxidative stress and inflammation.{cite("uribarri")} Kidney Kitchen therefore leaves out deep frying and high-heat grilling (inihaw) and teaches the five methods below.')
+       + '<div class="kkl-card"><h3>The six methods behind every Kidney Kitchen recipe</h3><div class="kkl-swap kkl-methods">'
+       '<div><b>Steaming</b><span>Lesson 2. The gentlest: no browning at all.</span></div>'
+       '<div><b>Braising</b><span>Lesson 3. Adobo and paksiw style, low and covered.</span></div>'
+       '<div><b>Simmering or poaching</b><span>Lesson 4. Tinola, sinigang, lugaw.</span></div>'
+       '<div><b>Quick stir-fry</b><span>Lesson 5. Medium to medium-high heat, short time.</span></div>'
+       '<div><b>Baking</b><span>Lesson 6. A moderate oven, 180 to 200 °C, covered first.</span></div>'
+       '<div><b>Gentle pan cooking</b><span>Medium-low heat for omelets, crepes and pancakes, no browning past light gold.</span></div></div>'
+       '<p class="kk-small">No recipe deep-fries, grills or barbecues (inihaw), broils, chars or sears meat over high heat. On the <a href="/kidney-kitchen/#recipes">recipe list</a>, the cooking-method filter picks recipes by method.</p></div>'
        + '<div class="kkl-card"><h3>Safe internal temperatures (use a food thermometer)</h3><div class="kkl-temps">'
        f'<div><b>74 °C / 165 °F</b><span>Chicken and all poultry, leftovers, casseroles</span></div><div><b>71 °C / 160 °F</b><span>Ground meat, egg dishes</span></div>'
        f'<div><b>63 °C / 145 °F</b><span>Fish, or until no longer translucent and it flakes with a fork</span></div></div><p class="kk-small">Source: FoodSafety.gov.{cite("temps")}</p></div>'
@@ -416,17 +427,33 @@ T = [
       'Covering and an acidic marinade cut AGE formation; long uncovered roasting at high heat raises it.',
       [('herb-roast-chicken', 'Herb-roast chicken with roasted cabbage and carrots'), ('lemon-rice-with-egg', 'Lemon rice with egg')]),
 ]
-instead = ('<section class="kk-sec kkl-lesson" id="instead" data-kkl="techniques:instead"><div class="section-tag">Lesson 7</div><h2>Instead of frying or inihaw</h2>'
+airfry = ('<section class="kk-sec kkl-lesson" id="airfry" data-kkl="techniques:airfry"><div class="section-tag">Lesson 7</div><h2>Air fryer, with care</h2>'
+          f'<p class="kk-lead">Every baked recipe can go in an air fryer instead of the oven. It is still dry, high heat, so it is not one of our everyday methods. Use it the way you would bake: moderate heat, light color, food you prepared yourself.</p>'
+          + steps('Step card', [('One layer, moderate heat.', 'Spread the food in one layer at 160 to 180 °C. Do not crowd the basket.'),
+                                ('Marinate with acid first.', 'Calamansi or vinegar with garlic and herbs, like the baking marinade in Lesson 6.'),
+                                ('Check early.', 'Start checking 5 to 10 minutes before the oven time in the recipe.'),
+                                ('Stop at light golden.', 'No dark brown edges and no char. Chicken is done at 74 °C (165 °F) in the thickest part.')])
+          + '<div class="kkl-card"><h3>What the studies show</h3><div class="kkl-swap">'
+          f'<div><b>Less oil</b><span>Air frying uses far less oil than deep frying.</span></div>'
+          f'<div><b>Acrylamide: mixed results</b><span>One study of fried potatoes found about 90% less acrylamide with air frying than with deep frying.{cite("sansano")} A later home-cooking study found no significant difference between air, deep and oven frying.{cite("navruz")}</span></div>'
+          f'<div><b>AGEs</b><span>Dry heat raises AGEs; a vinegar or calamansi marinade lowers them.{cite("uribarri")}</span></div>'
+          f'<div><b>Potassium stays in</b><span>Air frying removes no potassium. In one study, boiling potato in plenty of water removed 73% of its potassium and soaking removed 16%.{cite("picq")} On a potassium limit, cut and boil potato, kamote or gabi first.</span></div></div></div>'
+          + note('warn', 'Skip the ready-made frozen foods:', f'breaded and frozen foods often carry phosphate additives. In one US survey of best-selling grocery foods, 72% of prepared frozen foods did.{cite("leon")} Air-fry food you prepared yourself.')
+          + tip_links([('herb-roast-chicken', 'Herb-roast chicken'), ('lemon-rice-with-egg', 'Lemon rice with egg')]) +
+          '<label class="kkl-done kk-noprint"><input type="checkbox" data-kkl-done="techniques:airfry"> I have read this lesson</label></section>')
+instead = ('<section class="kk-sec kkl-lesson" id="instead" data-kkl="techniques:instead"><div class="section-tag">Lesson 8</div><h2>Instead of frying or inihaw</h2>'
            '<p class="kk-lead">The same Filipino flavors, cooked a gentler way.</p><div class="kkl-swap">'
            '<div><b>Pritong isda (deep-fried fish)</b><span>Steam it with ginger and calamansi, or bake it in a foil parcel with tomato and onion.</span></div>'
            '<div><b>Inihaw na manok (chicken on the grill)</b><span>Marinate in calamansi, tanglad and garlic, bake covered at 180 °C, then uncover for color. Brush with atsuete oil at the end.</span></div>'
            '<div><b>Fried chicken</b><span>Braise in adobo sauce, or oven-roast pieces covered, then uncovered briefly.</span></div>'
            '<div><b>Crispy pata, lechon kawali</b><span>Kidney Kitchen keeps pork and red meat occasional. Try chicken humba for the same sweet-sour comfort.</span></div></div>'
+           '<div class="kkl-card"><h3>Favorites made gentle in our recipes</h3><p>Chicken inasal, tikka and shawarma are baked. Sisig is simmered first, the old Pampanga way, then tossed in a pan. Tilapia and turon are oven-crisped. Escabeche fish is steamed. The tuna for kinilaw is poached until opaque all the way through.</p></div>'
+           + note('chef', 'Flavor without char:', 'marinades, vinegar and calamansi, toasted spices, ginger, garlic warmed over low heat, and a fresh finish on every plate.') +
            '<label class="kkl-done kk-noprint"><input type="checkbox" data-kkl-done="techniques:instead"> I have read this lesson</label></section>')
 labels = {'steam': 2, 'braise': 3, 'simmer': 4, 'stirfry': 5, 'bake': 6}
 Tb = ''.join(x.replace('<div class="kkl-tech"><div class="kkl-tech-h">', f'<div class="kkl-tech"><div class="section-tag">Lesson {labels[i]}</div><div class="kkl-tech-h">', 1) for x, i in zip(T, labels))
-main = (nav([('why', 'Why gentle heat'), ('steam', 'Steam'), ('braise', 'Braise'), ('simmer', 'Simmer'), ('stirfry', 'Stir-fry'), ('bake', 'Bake'), ('instead', 'Instead of frying')]) +
-        '<main class="container kk kkl" data-kkl-track="techniques">' + why + Tb + instead +
+main = (nav([('why', 'Why gentle heat'), ('steam', 'Steam'), ('braise', 'Braise'), ('simmer', 'Simmer'), ('stirfry', 'Stir-fry'), ('bake', 'Bake'), ('airfry', 'Air fryer'), ('instead', 'Instead of frying')]) +
+        '<main class="container kk kkl" data-kkl-track="techniques">' + why + Tb + airfry + instead +
         '<p class="kkl-next"><a class="kk-btn" href="/kidney-kitchen/learn-portions">Next: Track 3, Portions and protein</a></p></main>')
 page('learn-techniques', 'Cooking Methods for CKD: Steam, Braise, Simmer, Stir-fry, Bake | Kidney Kitchen',
      'Step cards for kidney-friendly cooking: steaming, braising, simmering, quick stir-fry and baking done well, with no deep frying or high-heat grilling.',
@@ -704,6 +731,234 @@ page('before-you-start', 'Before You Start: When to Ask Your Doctor, and Eating 
      'Who should check with their doctor or dietitian before cooking for CKD, warning signs that need care right away, and practical tips for carinderias, fiestas and work.',
      'Kidney Kitchen: before you start', hero, main, PAGE_REFS)
 
+# ═══════════════════════ Resource: rice swaps (William, Dec 21 2026: moved here from the Kitchen landing) ═══════════════════════
+# Same numbers the recipe labels use: RICE_SWAPS (written by build_kitchen.py into kidney-kitchen-data.js) x the food table
+# in assets/ckd-foods.js. One plate's rice: 158 g cooked, or the dry weight that makes it (56 g).
+_kd = open('assets/kidney-kitchen-data.js', encoding='utf-8').read()
+_kd = json.loads(_kd[_kd.index('window.RCMKitchenData=') + len('window.RCMKitchenData='):].rstrip().rstrip(';'))
+RICE = _kd['riceSwaps']
+_cf = open('assets/ckd-foods.js', encoding='utf-8').read()
+_FD = {f['id']: f for f in json.loads(re.search(r'var F=(\[.*?\]);r\.', _cf, re.S).group(1))}
+S['mext'] = ('Ministry of Education, Culture, Sports, Science and Technology, Japan. (2020). <em>Standard tables of food composition in Japan 2020</em> (8th rev. ed.).', 'https://www.mext.go.jp/a_menu/syokuhinseibun/mext_01110.html')
+_COOKED = 158; _DRY = round(_COOKED * 0.3562)
+def _rs(x):
+    g = _DRY if x['basis'] == 'dry' else _COOKED; p = _FD[x['food']]['per100']
+    return g, {n: (None if p.get(n) is None else p[n] * g / 100) for n in ('kcal', 'carb', 'fiber', 'protein', 'potassium', 'phosphorus', 'sodium')}
+_, _W = _rs(RICE[0])
+def _rbadge(x, v):
+    if x['key'] == 'white': return '<span class="kk-fit info">Our default</span>'
+    r = max(v['potassium'] / _W['potassium'], v['phosphorus'] / _W['phosphorus'])
+    return ('<span class="kk-fit ok">Lower or similar K and P</span>' if r <= 1.25 else
+            '<span class="kk-fit caution">Somewhat more K or P</span>' if r <= 2.2 else '<span class="kk-fit high">Much more K or P</span>')
+def _rrows():
+    out = []
+    for x in sorted(RICE, key=lambda x: (x['key'] != 'white', _rs(x)[1]['potassium'] or 0)):
+        g, v = _rs(x)
+        out.append([f'<b>{E(x["name"])}</b><br>{_rbadge(x, v)}<br><span class="kk-small">{E(x["note"])}</span>',
+                    f'{g} g {"dry" if x["basis"] == "dry" else "cooked"}', _f(v['potassium']), _f(v['phosphorus']), _f(v['sodium']),
+                    _f(v['kcal']), _f(v['carb']), _f1(v['fiber']), _f1(v['protein']), 'USDA' if x['src'] == 'USDA' else 'MEXT 2020'])
+    return out
+PAGE_REFS = ['usda', 'mext', 'kdoqi', 'kdigo', 'niddk']
+_lowk = [x['name'] for x in RICE if x['key'] != 'white' and max(_rs(x)[1]['potassium'] / _W['potassium'], _rs(x)[1]['phosphorus'] / _W['phosphorus']) <= 1.25]
+hero = ('<section class="hero"><div class="container"><div class="hero-grid"><div class="hero-copy">' + crumbs('Rice swaps', mid=False) +
+        '<div class="hero-tag">Kidney Kitchen · Resource</div><h1>Rice swaps for <em>CKD</em></h1>'
+        f'<p class="hero-sub">White rice, brown, red and black rice, adlai, corn grits, millet, sorghum, couscous, cauliflower and konjac rice, side by side for one plate: potassium, phosphorus, sodium, calories and fiber.</p>'
+        f'<div class="kk-chips"><span class="kk-chip">{len(RICE)} rices and grains</span><span class="kk-chip">Same numbers as the recipe labels</span><span class="kk-chip">No brands</span></div>'
+        '<div class="hero-meta"><span class="hero-published"><strong>Published</strong> December 21, 2026</span></div>'
+        '</div>' + hero_fig('kk-hero', ALTS['kk-hero'], 1024, 1024) + '</div></div></section>')
+main = ('<main class="container kk kkl">' + nav([('why', 'Why swap'), ('compare', 'Compare'), ('use', 'Use it in a recipe'), ('cook', 'How to cook them'), ('faq', 'Quick answers')]) +
+ '<section class="kk-sec" id="why" style="margin-top:0"><h2>Rice is the biggest part of the plate</h2>'
+ '<p class="kk-lead">One cup of cooked rice is the base of most Filipino meals, so the grain you choose moves the whole plate. Whole grains bring more fiber, which helps blood sugar and the bowels, '
+ 'but they also carry more potassium and phosphorus than white rice. Whether that trade suits you depends on your blood tests, your stage of chronic kidney disease (CKD), diabetes and whether you are on dialysis.'
+ f'{cite("kdoqi", "kdigo")}</p>'
+ + facts([('White rice', 'Our default: the lowest potassium and phosphorus of the everyday grains'), ('Whole grains', 'More fiber, but often 2 to 4 times the potassium and phosphorus'),
+           ('Low-calorie swaps', 'Konjac and cauliflower rice help blood sugar and weight, but can leave a dialysis meal short of energy')]) +
+ '<p>Much of the phosphorus in whole grains is phytate, which the gut absorbs less than the phosphorus in meat or in additives. Their potassium, however, counts in full.</p></section>'
+ '<section class="kk-sec" id="compare"><h2>Compare one plate of rice</h2>'
+ f'<p class="kk-lead">Each row is one plate\'s rice: {_COOKED} g cooked, or {_DRY} g dry for grains counted dry (the dry rice that makes 1 cup of cooked white rice). '
+ f'The tag compares potassium (K) and phosphorus (P) with white rice. Values from USDA FoodData Central (SR Legacy){cite("usda")} or the Japan food composition tables (MEXT 2020){cite("mext")}, the same tables the recipe labels use.</p>'
+ + table(['Rice or grain', 'Portion', 'Potassium (mg)', 'Phosphorus (mg)', 'Sodium (mg)', 'Calories', 'Carbs (g)', 'Fiber (g)', 'Protein (g)', 'Table'], _rrows(), '', 'kkl-stack') +
+ '<p class="kkl-cap">Plain grains cooked in water, no salt. "Not reported" means the food table has no value; we do not fill in a guess. Adlai has no Philippine record we could verify, and local adlai may differ.</p></section>'
+ '<section class="kk-sec" id="use"><h2>Use a swap in any recipe</h2>'
+ + steps('On any recipe served with rice', [
+     ('Open the recipe', 'Every recipe served with rice has a <b>Swap your rice</b> menu next to the rice buttons.'),
+     ('Pick a swap', 'The Nutrition Facts label, the kidney check and My Kidney-fit Score update for your plate.'),
+     ('It stays chosen', 'Your choice is saved on this device and carries to the ingredient list, the steps and the grocery list.'),
+     ('Price', 'Costs stay priced as white rice, and the page says so: shelf prices for many of these grains are not in the government price lists.')]) +
+ note('kid', 'Mix half and half', 'Half white rice and half brown or red rice halves the difference in potassium and phosphorus and still adds fiber. A good first step if you are not sure.') +
+ note('warn', 'On dialysis or with high potassium or phosphorus', 'Ask your doctor or dietitian before switching to brown, red or black rice, sorghum, millet or cauliflower rice every day.') +
+ '<p><a class="kk-btn" href="/kidney-kitchen/#recipes">Browse recipes</a></p></section>'
+ '<section class="kk-sec" id="cook"><h2>How to cook them</h2>'
+ + cards([(E(x['name']), E(x['cook'])) for x in RICE], 'kkl-who kkl-cook') + '</section>'
+ '<section class="kk-sec" id="faq"><h2>Quick answers</h2>' + faq([
+     ('Is brown rice better for my kidneys?', 'Not for potassium or phosphorus: per plate it has about 2.5 times as much of both as white rice (see the table). It has more fiber. Whether it fits depends on your blood tests.'),
+     ('Which swaps are lower or similar to white rice in potassium and phosphorus?', ('In our tables: ' + ', '.join(E(n.lower()) for n in _lowk) + '. Check the tag in the table.') if _lowk else 'None of the swaps in our tables; white rice stays the lowest.'),
+     ('Is konjac rice a good everyday swap?', 'It is almost all water and fiber, so it helps blood sugar and weight. On dialysis or with a poor appetite, a plate of konjac rice can leave the meal short of calories. Check the pack for sodium.'),
+     ('Does rinsing or soaking rice lower its potassium?', 'Soaking and boiling in plenty of water lowers potassium in root crops (Track 1). We have no measured values for rice cooked that way, so our labels count rice as cooked normally.'),
+     ('Why is pirurutong not listed?', 'It is a glutinous black rice, different from the black rice in our table, and we have no verified values for it yet.'),
+ ]) + f'<p class="kk-small">General CKD eating advice: NIDDK.{cite("niddk")}</p></section></main>')
+page('rice-swaps', 'Rice Swaps for CKD: Brown, Red, Adlai, Konjac and More | Kidney Kitchen',
+     'Potassium, phosphorus, sodium, calories and fiber in one plate of white rice and 10 swaps, from brown and red rice to adlai, corn grits and konjac rice, and how to use a swap in any Kidney Kitchen recipe.',
+     'Kidney Kitchen: rice swaps for CKD', hero, main, PAGE_REFS)
+
+# ═══════════════════════ Resource: fruits and drinks (William, Dec 21 2026: "about fruits and beverages") ═══════════════════════
+# Every number: USDA SR Legacy (sr_extract.csv / sr_extra.csv) by fdc_id x a USDA portion weight (sr_portions.csv).
+# Potassium flag: NKF "high-potassium" = 200 mg or more per serving (½ cup unless noted). Blanks stay "not reported". No brands.
+_SX = {r['fdc_id']: r for r in _csv.DictReader(open('tools/nutrition/usda/sr_extra.csv', encoding='utf-8'))}
+def _x(fid, k, g):
+    v = _SX.get(fid, {}).get(k, '')
+    return None if v == '' else float(v) * g / 100
+S['tsai'] = ('Tsai, M.-H., Chang, W.-N., Lui, C.-C., Chung, K.-J., Hsu, K.-T., Huang, C.-R., Lu, C.-H., &amp; Chuang, Y.-C. (2005). Status epilepticus induced by star fruit intoxication in patients with chronic renal disease. <em>Seizure</em>, <em>14</em>(7), 521–525.', 'https://doi.org/10.1016/j.seizure.2005.08.004')
+S['bakul'] = ('Bakul, G., Unni, V. N., Seethaleksmy, N. V., Mathew, A., Rajesh, R., Kurien, G., Rajesh, J., Jayaraj, P. M., Kishore, D. S., &amp; Jose, P. P. (2013). Acute oxalate nephropathy due to \'Averrhoa bilimbi\' fruit juice ingestion. <em>Indian Journal of Nephrology</em>, <em>23</em>(4), 297–300.', 'https://doi.org/10.4103/0971-4065.114481')
+S['egashira'] = ('Egashira, K., Fukuda, E., Onga, T., Yogi, Y., Matsuya, F., Koyabu, N., Ohtani, H., &amp; Sawada, Y. (2003). Pomelo-induced increase in the blood level of tacrolimus in a renal transplant patient. <em>Transplantation</em>, <em>75</em>(7), 1057.', 'https://doi.org/10.1097/01.TP.0000058545.35041.BE')
+S['rees'] = ('Rees, R., Barnett, J., Marks, D., &amp; George, M. (2012). Coconut water-induced hyperkalaemia. <em>British Journal of Hospital Medicine</em>, <em>73</em>(9), 534.', 'https://doi.org/10.12968/hmed.2012.73.9.534')
+S['hemachandra'] = ('Hemachandra, K. H. D. T., Chandimal Dayasiri, M. B. K., &amp; Kannangara, T. (2018). Acute ascending flaccid paralysis secondary to multiple trigger factor induced hyperkalemia. <em>Case Reports in Neurological Medicine</em>, <em>2018</em>, 6360381.', 'https://doi.org/10.1155/2018/6360381')
+S['ada25'] = ('American Diabetes Association Professional Practice Committee. (2025). 5. Facilitating positive health behaviors and well-being to improve health outcomes: Standards of care in diabetes—2025. <em>Diabetes Care</em>, <em>48</em>(Suppl. 1), S86–S127.', 'https://doi.org/10.2337/dc25-S005')
+# (fdc_id, name, portion text, grams, group, note)
+FRUITS = [
+ ('173944', 'Banana (lakatan, latundan)', '½ medium', 59, 'fresh', ''),
+ ('169131', 'Saba, cooked', '½ cup', 69.5, 'fresh', 'USDA record for baked ripe plantain, the closest match to cooked saba.'),
+ ('169910', 'Mango, ripe', '½ cup pieces', 82.5, 'fresh', 'Carabao mango is not analyzed separately in USDA.'),
+ ('169926', 'Papaya, ripe', '½ cup', 72.5, 'fresh', ''),
+ ('169124', 'Pineapple', '½ cup chunks', 82.5, 'fresh', ''),
+ ('167765', 'Watermelon', '½ cup diced', 76, 'fresh', 'Mostly water: count a big serving toward a fluid limit.'),
+ ('171688', 'Apple, with skin', '½ cup chopped', 62.5, 'fresh', ''),
+ ('167776', 'Pear', '½ cup sliced', 70, 'fresh', ''),
+ ('174683', 'Grapes', '½ cup', 75.5, 'fresh', ''),
+ ('169097', 'Orange', '1 medium', 131, 'fresh', ''),
+ ('167754', 'Pomelo (suha)', '½ cup sections', 95, 'fresh', 'Kidney transplant: see the warning below.'),
+ ('173044', 'Guava (bayabas)', '1 fruit', 55, 'fresh', ''),
+ ('169086', 'Lychee', '½ cup', 95, 'fresh', ''),
+ ('169089', 'Longan', '10 fruits', 32, 'fresh', ''),
+ ('174687', 'Jackfruit (langka), ripe', '½ cup sliced', 82.5, 'fresh', ''),
+ ('168192', 'Durian', '½ cup', 121.5, 'fresh', ''),
+ ('171705', 'Avocado', '¼ fruit', 50.25, 'fresh', ''),
+ ('167759', 'Chico (sapodilla)', '½ cup pulp', 120.5, 'fresh', ''),
+ ('168175', 'Atis (sugar-apple)', '½ cup pulp', 125, 'fresh', ''),
+ ('167761', 'Guyabano (soursop)', '½ cup pulp', 112.5, 'fresh', ''),
+ ('168150', 'Duhat (java plum)', '½ cup', 67.5, 'fresh', ''),
+ ('169092', 'Cantaloupe', '½ cup cubes', 80, 'fresh', ''),
+ ('169911', 'Honeydew melon', '½ cup diced', 85, 'fresh', ''),
+ ('167762', 'Strawberries', '½ cup halves', 76, 'fresh', ''),
+ ('168153', 'Kiwi', '1 fruit', 69, 'fresh', ''),
+ ('168178', 'Fruit cocktail, canned, drained', '½ cup', 107, 'other', 'Drain the syrup: the liquid holds potassium and sugar.'),
+ ('170169', 'Coconut meat (buko), fresh', '½ cup shredded', 40, 'other', ''),
+ ('167763', 'Tamarind (sampalok) pulp', '¼ cup', 30, 'other', 'In sinigang the broth holds part of it; as candy, mostly sugar.'),
+ ('171726', 'Dates, dried', '3 dates', 21.3, 'other', ''),
+ ('168165', 'Raisins', '1 small box (43 g)', 43, 'other', ''),
+]
+DRINKS = [
+ ('173647', 'Water', '1 cup (240 mL)', 237, 'plain', ''),
+ ('171890', 'Coffee, brewed, black', '1 cup', 237, 'plain', 'Creamer, milk and 3-in-1 mixes add phosphorus and sugar. Our food table has no 3-in-1 mix yet.'),
+ ('173227', 'Tea, black, brewed', '1 cup', 237, 'plain', ''),
+ ('173232', 'Herbal tea, brewed', '1 cup', 237, 'plain', 'Ask about herbal remedies first; some herbs are not safe with CKD.'),
+ ('169098', 'Orange juice', '1 cup', 248, 'juice', ''),
+ ('167753', 'Prune juice', '1 cup', 256, 'juice', ''),
+ ('169110', 'Passion fruit juice', '1 cup', 247, 'juice', ''),
+ ('168187', 'Pineapple juice', '1 cup', 250, 'juice', ''),
+ ('173042', 'Grape juice', '1 cup', 253, 'juice', ''),
+ ('167771', 'Apple juice', '1 cup', 248, 'juice', ''),
+ ('167785', 'Mango nectar', '1 cup', 251, 'juice', ''),
+ ('170545', 'Tomato juice, no salt added', '1 cup', 243, 'juice', ''),
+ ('170458', 'Tomato juice, salted', '1 cup', 243, 'juice', ''),
+ ('170063', 'Vegetable juice', '1 cup', 253, 'juice', ''),
+ ('170174', 'Coconut water, fresh (buko juice)', '1 cup', 240, 'coco', 'A whole young coconut yields about 206 g. See the warning below.'),
+ ('174831', 'Coconut water, packaged, unsweetened', '1 cup', 245, 'coco', 'Brands differ; check the label for potassium.'),
+ ('174851', 'Cola', '1 can (355 mL)', 368, 'sweet', 'Colas carry phosphoric acid, a phosphate additive. This USDA record is caffeine-free cola.'),
+ ('175099', 'Diet cola', '1 can (355 mL)', 355, 'sweet', 'No sugar, but still phosphoric acid.'),
+ ('173205', 'Lemon-lime soda', '1 can (355 mL)', 368, 'sweet', ''),
+ ('174859', 'Lemonade from powder', '1 cup', 264, 'sweet', ''),
+ ('173236', 'Orange-flavor powdered drink', '¾ cup', 203, 'sweet', 'Some powdered drinks list a phosphate or potassium salt: read the label.'),
+ ('174123', 'Hot cocoa from mix, with water', '¾ cup', 206, 'sweet', ''),
+ ('174865', 'Chocolate malt drink with whole milk', '1 cup', 265, 'sweet', ''),
+ ('168746', 'Beer', '1 can (355 mL)', 356, 'sweet', 'Ask your doctor about alcohol with your medicines.'),
+]
+PAGE_REFS = ['usda', 'nkfk', 'kdoqi', 'kz', 'tsai', 'bakul', 'egashira', 'rees', 'hemachandra', 'niddkhd', 'ada25']
+def _kflag(k):
+    return '' if k is None or k < 200 else '<br><span class="kk-fit high">200 mg or more</span>'
+def _frows(grp):
+    out = []
+    for fid, nm, por, g, gr, nt in sorted((r for r in FRUITS if r[4] == grp), key=lambda r: _v(r[0], 'potassium_mg', r[3]) or 0):
+        k = _v(fid, 'potassium_mg', g)
+        out.append([f'<b>{E(nm)}</b>' + (f'<br><span class="kk-small">{E(nt)}</span>' if nt else ''), E(por), _f(k) + _kflag(k),
+                    _f(_v(fid, 'phosphorus_mg', g)), _f1(_x(fid, 'sugar_g', g)), _f1(_x(fid, 'fiber_g', g))])
+    return out
+def _drows(grp):
+    out = []
+    for fid, nm, por, g, gr, nt in [r for r in DRINKS if r[4] == grp]:
+        k = _v(fid, 'potassium_mg', g)
+        out.append([f'<b>{E(nm)}</b>' + (f'<br><span class="kk-small">{E(nt)}</span>' if nt else ''), E(por), _f(k) + _kflag(k),
+                    _f(_v(fid, 'phosphorus_mg', g)), _f(_v(fid, 'sodium_mg', g)), _f1(_x(fid, 'sugar_g', g)), _f(_v(fid, 'water_g', g))])
+    return out
+_fh = ['Fruit', 'Portion', 'Potassium (mg)', 'Phosphorus (mg)', 'Sugars (g)', 'Fiber (g)']
+_dh = ['Drink', 'Portion', 'Potassium (mg)', 'Phosphorus (mg)', 'Sodium (mg)', 'Sugars (g)', 'Fluid (mL)']
+_fl = [n for f, n, p, g, gr, _ in FRUITS if gr == 'fresh' and (_v(f, 'potassium_mg', g) or 999) < 150]
+_fh_hi = [n for f, n, p, g, gr, _ in FRUITS if gr == 'fresh' and (_v(f, 'potassium_mg', g) or 0) >= 200]
+hero = ('<section class="hero"><div class="container"><div class="hero-grid"><div class="hero-copy">' + crumbs('Fruits and drinks', mid=False) +
+        '<div class="hero-tag">Kidney Kitchen · Resource</div><h1>Fruits and drinks for <em>CKD</em></h1>'
+        '<p class="hero-sub">Filipino and imported fruits, juices, coconut water, coffee, tea and soft drinks, side by side: potassium, phosphorus, sodium, sugar and fluid per usual portion, the fruits to never eat, and what to check on the label.</p>'
+        f'<div class="kk-chips"><span class="kk-chip">Pre-dialysis and dialysis</span><span class="kk-chip">{len(FRUITS)} fruits, {len(DRINKS)} drinks, USDA values</span><span class="kk-chip">No brands</span></div>'
+        '<div class="hero-meta"><span class="hero-published"><strong>Published</strong> December 21, 2026</span></div>'
+        '</div>' + hero_fig('kk-hero', ALTS['kk-hero'], 1024, 1024) + '</div></div></section>')
+main = ('<main class="container kk kkl">' + nav([('never', 'Never eat'), ('fruits', 'Fruits'), ('drinks', 'Drinks'), ('labels', 'Read the label'), ('tips', 'How to fit them in'), ('faq', 'Quick answers')]) +
+ '<section class="kk-sec" id="never" style="margin-top:0"><h2>First: three fruits to avoid</h2>'
+ + note('stop', 'Balimbing (star fruit) and kamias: never, with any stage of CKD',
+        f'Star fruit carries a toxin that weak kidneys cannot clear. In a review of 53 people with kidney disease who ate it, 16 had seizures, and most of those with seizures died.{cite("tsai")} '
+        f'Kamias (bilimbi) is the same plant family and is very high in oxalate: in one report, 10 people developed kidney failure after drinking concentrated kamias juice, and 7 needed dialysis.{cite("bakul")} Kidney Kitchen never uses either, not even in sinigang.')
+ + note('warn', 'Pomelo (suha) and grapefruit with a kidney transplant',
+        f'Pomelo raised the blood level of tacrolimus in a kidney transplant patient. If you take tacrolimus or cyclosporine, avoid pomelo and grapefruit unless your transplant team says otherwise.{cite("egashira")}')
+ + '</section>'
+ '<section class="kk-sec" id="fruits"><h2>Fruits, by potassium</h2>'
+ f'<p class="kk-lead">A serving of fruit is ½ cup unless noted. The National Kidney Foundation counts a food as high in potassium when one serving has 200 mg or more.{cite("nkfk")} '
+ f'Values are for the portion shown, from USDA FoodData Central (SR Legacy),{cite("usda")} lowest potassium first. Real fruit varies by variety, ripeness and size.</p>'
+ + '<h3>Fresh fruits</h3>' + table(_fh, _frows('fresh'), '', 'kkl-stack')
+ + '<h3>Canned, dried and other</h3>' + table(_fh, _frows('other'), '', 'kkl-stack') +
+ '<p class="kkl-cap">"Not reported" means USDA has no value for that nutrient in this food; we do not fill in a guess. Calamansi, lanzones, santol, rambutan, mangosteen, siniguelas and macopa are not in our food table yet.</p></section>'
+ '<section class="kk-sec" id="drinks"><h2>Drinks</h2>'
+ f'<p class="kk-lead">Every drink counts toward a fluid limit. Fluid is the water in the portion, in mL.{cite("niddkhd")} Values from USDA FoodData Central (SR Legacy).{cite("usda")}</p>'
+ + '<h3>Water, coffee and tea</h3>' + table(_dh, _drows('plain'), '', 'kkl-stack')
+ + '<h3>Juices</h3>' + table(_dh, _drows('juice'), '', 'kkl-stack')
+ + '<h3>Coconut water</h3>' + table(_dh, _drows('coco'), '', 'kkl-stack')
+ + note('warn', 'Coconut water is not a safe "kidney cleanser"',
+        f'Buko juice is high in potassium. Large amounts have caused dangerous high potassium, including paralysis in an older man who drank it daily while taking losartan and spironolactone.{cite("rees", "hemachandra")} '
+        'If you have CKD, are on dialysis, or take medicines that raise potassium, ask your doctor before drinking it.')
+ + '<h3>Soft drinks, powdered drinks and others</h3>' + table(_dh, _drows('sweet'), '', 'kkl-stack') +
+ f'<p>Colas list phosphoric acid among their ingredients. Phosphorus from additives is absorbed far more completely than phosphorus that occurs naturally in food.{cite("kz")} '
+ f'Sugar-sweetened drinks, including juices, also raise blood sugar quickly; the American Diabetes Association advises water over sugar-sweetened drinks.{cite("ada25")}</p>'
+ '<p class="kkl-cap">Sports drinks, energy drinks, milk tea and 3-in-1 coffee mixes are not in our food table yet: read their labels.</p></section>'
+ '<section class="kk-sec" id="labels"><h2>Read the label</h2>'
+ + checklist('Before you buy a juice, powdered drink or canned fruit', [
+     'Ingredients: words with <b>"phos"</b> (phosphoric acid, sodium phosphate, tricalcium phosphate, dipotassium phosphate) are phosphate additives.',
+     'Ingredients: <b>potassium</b> salts (potassium citrate, potassium chloride, potassium sorbate, acesulfame potassium) add potassium that may not show on the Nutrition Facts panel.',
+     'Nutrition Facts: <b>sodium</b>. Vegetable and tomato juices, sports and "electrolyte" drinks can be salty.',
+     'Nutrition Facts: <b>sugars</b> per serving, and the serving size against what you really pour.',
+     'Canned fruit: choose fruit in juice or light syrup, and drain it.']) +
+ '<p>See also the <a href="/guides/ckd-label-scanner">Food Label Scanner</a> and <a href="/kidney-kitchen/learn-basics">Track 1: phosphate additives on labels</a>.</p></section>'
+ '<section class="kk-sec" id="tips"><h2>How to fit fruit and drinks in</h2>'
+ + steps('Practical swaps', [
+     ('Pick the lower-potassium fruits most days', 'In our table, the lowest per serving are ' + ', '.join(E(n.lower()) for n in _fl[:6]) + '.'),
+     ('Keep high-potassium fruits small and occasional', 'Fruits with 200 mg or more per serving in our table include ' + ', '.join(E(n.lower()) for n in _fh_hi[:8]) + '. A smaller piece, and not every day, if your potassium runs high.'),
+     ('Eat the fruit, skip the juice', 'A glass of juice packs the potassium and sugar of several fruits without the fiber, and counts as fluid.'),
+     ('Drain canned fruit', f'The syrup or juice holds potassium and sugar.{cite("nkfk")}'),
+     ('Quench thirst with less', 'Small cups, ice chips counted as fluid, a slice of lemon or calamansi in water, and less salt in food, which drives thirst.'),
+ ]) +
+ note('kid', 'Your potassium decides', f'KDOQI 2020 advises adjusting potassium in the diet to keep your own blood level in range, so the right amount of fruit depends on your blood tests.{cite("kdoqi")} If your potassium is normal, fruit is a healthy part of the day.') +
+ '</section><section class="kk-sec" id="faq"><h2>Quick answers</h2>' + faq([
+     ('Is fruit bad for the kidneys?', 'No. Most fruit is good food. With CKD, the question is which fruit and how much, depending on your potassium level and whether you are on dialysis.'),
+     ('Can I eat banana?', 'Banana is high in potassium per serving. If your potassium is high, choose a lower-potassium fruit or a small piece occasionally, as your care team advises.'),
+     ('Is buko juice good for kidney stones or "cleansing"?', 'There is no proof that it cleanses the kidneys, and it is high in potassium. With CKD, ask your doctor first.'),
+     ('Is diet soda safe?', 'It has no sugar, but colas still carry phosphoric acid. Water is the better everyday drink.'),
+     ('How much coffee or tea can I drink?', f'Plain coffee and tea are low in potassium per cup, but the cups add up, and every cup counts toward a fluid limit. Ask how much fits your fluid allowance.{cite("niddkhd")}'),
+ ]) + '</section></main>')
+page('fruits-drinks', 'Fruits and Drinks for CKD: Potassium, Phosphorus, Sugar and Fluid | Kidney Kitchen',
+     'Potassium, phosphorus, sodium, sugar and fluid in Filipino and imported fruits, juices, coconut water, coffee, tea and soft drinks per portion, plus star fruit, kamias and pomelo warnings and label tips.',
+     'Kidney Kitchen: fruits and drinks for CKD', hero, main, PAGE_REFS)
+
+RESOURCES = [('before-you-start', 'Before you start', 'Who should ask a doctor first, warning signs, and eating out.'),
+             ('dairy', 'Dairy choices', 'Milk, yogurt, cheese and plant milks, side by side.'),
+             ('rice-swaps', 'Rice swaps', 'White rice and 10 swaps for one plate, and how to use them in recipes.'),
+             ('fruits-drinks', 'Fruits and drinks', 'Fruits, juices, coconut water, coffee and soft drinks, plus fruits to avoid.')]
+NLESSONS = sum(len(t_[5]) for t_ in TRACKS)
 # ═══════════════════════ Landing ═══════════════════════
 PAGE_REFS = ['kdoqi', 'kdigo', 'uribarri', 'iddsi17']
 cards = ''.join(f'<a class="kkl-track" href="/kidney-kitchen/{s}" data-kkl-trackcard="{s[6:]}"><img src="/images/kitchen/{img}-800.webp" alt="" width="800" height="533" loading="lazy" decoding="async">'
@@ -712,12 +967,14 @@ cards = ''.join(f'<a class="kkl-track" href="/kidney-kitchen/{s}" data-kkl-track
 hero = ('<section class="hero"><div class="container"><div class="hero-grid"><div class="hero-copy">' + crumbs('Learn to cook', mid=False) +
         '<div class="hero-tag">Kidney Kitchen · Learn</div><h1>Learn to <em>cook</em></h1>'
         '<p class="hero-sub">Short, practical lessons for people with chronic kidney disease (CKD), the people who cook for them, and cooks in canteens and care homes. Before dialysis and on dialysis.</p>'
-        '<div class="kk-ctas"><a class="kk-btn" href="/kidney-kitchen/learn-basics">Start with the basics</a><a class="kk-btn alt" href="/kidney-kitchen/before-you-start">Before you start</a><a class="kk-btn alt" href="/kidney-kitchen/dairy">Dairy choices</a><a class="kk-btn alt" href="/kidney-kitchen/">Back to recipes</a></div>'
-        '<div class="hero-meta"><span class="hero-published"><strong>Published</strong> December 20, 2026 · 4 tracks · 19 lessons</span></div>'
+        '<div class="kk-ctas"><a class="kk-btn" href="/kidney-kitchen/learn-basics">Start with the basics</a><a class="kk-btn alt" href="#resources">Resources</a><a class="kk-btn alt" href="/kidney-kitchen/">Back to recipes</a></div>'
+        '<div class="hero-meta"><span class="hero-published"><strong>Published</strong> December 20, 2026 · 4 tracks · ' + str(NLESSONS) + ' lessons · ' + str(len(RESOURCES)) + ' resources</span></div>'
         '</div>' + hero_fig('kk-hero', ALTS['kk-hero'], 1024, 1024) + '</div></div></section>')
 main = ('<main class="container kk kkl" data-kkl-landing>'
         '<section class="kk-sec" style="margin-top:0"><h2>Four tracks</h2><p class="kk-lead">Take them in order, or jump to what you need. Tick lessons as you go; your progress stays on this device.</p>'
         f'<div class="kkl-tracks">{cards}</div></section>'
+        '<section class="kk-sec" id="resources"><h2>Resources</h2><p class="kk-lead">Quick references to keep open while you shop and cook.</p><div class="kkl-mini kkl-res">'
+        + ''.join(f'<a href="/kidney-kitchen/{s_}"><b>Resource</b>{E(nm)}<span>{E(d)}</span></a>' for s_, nm, d in RESOURCES) + '</div></section>'
         '<section class="kk-sec"><h2>Who these lessons are for</h2><div class="kkl-who">'
         '<div><b>People with CKD</b><span>Not on dialysis yet: start with Tracks 1 and 3. On dialysis: Track 3 has its own section for you.</span></div>'
         '<div><b>Family caregivers</b><span>Track 4 covers batch prep, labels, allergies and soft textures.</span></div>'
@@ -735,16 +992,16 @@ page('learn', 'Learn to Cook for CKD and Dialysis | Kidney Kitchen',
 LAND = 'kidney-kitchen/index.html'
 s = open(LAND).read()
 block = ('<!-- KK-LEARN-START --><section class="kk-sec kkl-promo" id="learn"><div class="section-tag">Learn to cook</div><h2>Cooking lessons for kidneys</h2>'
-         '<p class="kk-lead">Four short tracks: kitchen basics, gentle cooking methods, portions and protein, and skills for caregivers and cooks.</p><div class="kkl-mini">'
-         + ''.join(f'<a href="/kidney-kitchen/{s_}"><b>Track {n}</b>{E(nm)}</a>' for s_, n, nm, *_ in TRACKS) + '<a href="/kidney-kitchen/dairy"><b>Resource</b>Dairy choices for CKD</a>' +
+         '<p class="kk-lead">Four short tracks: kitchen basics, gentle cooking methods (including the air fryer), portions and protein, and skills for caregivers and cooks. Plus quick references for dairy, rice swaps, and fruits and drinks.</p><div class="kkl-mini">'
+         + ''.join(f'<a href="/kidney-kitchen/{s_}"><b>Track {n}</b>{E(nm)}</a>' for s_, n, nm, *_ in TRACKS) + ''.join(f'<a href="/kidney-kitchen/{s_}"><b>Resource</b>{E(nm)}</a>' for s_, nm, _ in RESOURCES) +
          f'</div><link rel="stylesheet" href="/assets/kidney-kitchen-learn.css?v={V}"></section><!-- KK-LEARN-END -->')
 s = re.sub(r'<!-- KK-LEARN-START -->.*?<!-- KK-LEARN-END -->', '', s, flags=re.S)
-anchor = '<section class="kk-sec kk-fold" id="cooking">'
+anchor = '<section class="kk-sec kk-open" id="protein">'
 assert anchor in s, 'Kitchen landing changed: update the anchor in build_lessons.py'
 s = s.replace(anchor, block + anchor, 1)
 pill = '<a class="nav-pill" href="/kidney-kitchen/learn">Learn to cook</a>'
 if pill not in s:
-    s = s.replace('<a class="nav-pill" href="#cooking">', pill + '<a class="nav-pill" href="#cooking">', 1)
+    s = s.replace('<a class="nav-pill" href="#protein">', pill + '<a class="nav-pill" href="#protein">', 1)
 cta = '<a class="kk-btn alt" href="/kidney-kitchen/learn">Learn to cook</a>'
 if cta not in s:
     s = s.replace('<a class="kk-btn alt" href="/kidney-kitchen/grocery-list">Grocery list</a></div>', '<a class="kk-btn alt" href="/kidney-kitchen/grocery-list">Grocery list</a>' + cta + '</div>', 1)

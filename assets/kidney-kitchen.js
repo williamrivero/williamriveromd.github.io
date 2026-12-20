@@ -617,7 +617,7 @@
       $('#kk-serv', root).value = state.servings; $('#kk-serv', root).textContent = state.servings;
       if (state.plate === 'mine') fitMine(r, p, state.rice);
       var riceArg = state.rice ? (state.swap === 'white' ? true : state.swap) : false;
-      if (swSel) { swSel.closest('.kk-swapw').hidden = !state.rice; var swn = $('#kk-swapnote', root); if (swn) { var so = state.rice && r.side ? swapOf(r, riceArg) : null; swn.hidden = !so || so.key === 'white'; if (so && so.S) swn.innerHTML = esc(so.S.note) + ' <a href="/kidney-kitchen/#rice-swaps">Compare all swaps</a>'; } }
+      if (swSel) { swSel.closest('.kk-swapw').hidden = !state.rice; var swn = $('#kk-swapnote', root); if (swn) { var so = state.rice && r.side ? swapOf(r, riceArg) : null; swn.hidden = !so || so.key === 'white'; if (so && so.S) swn.innerHTML = esc(so.S.note) + ' <a href="/kidney-kitchen/rice-swaps">Compare all swaps</a>'; } }
       var c = compute(r, state.plate, riceArg);
       var mn = $('#kk-minenote', root); if (mn) { var M = MINE[r.slug]; mn.hidden = state.plate !== 'mine' || !M; if (M && state.plate === 'mine') mn.innerHTML = 'Protein foods sized for your profile: about ' + r0(M.goal) + ' g protein for this meal (' + (M.dial ? 'the dialysis minimum per meal' : '90% of your per-meal limit') + '), ' + (M.f >= 1 ? r0((M.f - 1) * 100) + '% more' : r0((1 - M.f) * 100) + '% less') + ' than the ' + { nd: 'pre-dialysis', hd: 'dialysis', family: 'family' }[M.base] + ' plate' + (M.f === 0.5 || M.f === 1.6 ? ' (kept within half to 1.6 times the set plate)' : '') + '. Check the phosphorus and potassium bars too.'; }
       var expanded = $('[data-fit-math][open]', root);
