@@ -276,7 +276,7 @@ save(dict(slug='chao-long-palawan-chicken', title='Chao long with chicken, Puert
  image='kk-chao-long', image_alt='Photograph of a bowl of rice noodles in clear spiced broth with sliced chicken, bean sprouts, basil, green onion and calamansi',
  summary='Puerto Princesa\u2019s chao long came with Vietnamese refugees in the 1970s and became a local breakfast. This version uses chicken in a star anise and ginger broth, with rice noodles, togue and basil.',
  why=['Chicken replaces beef and pork.', 'Star anise, ginger and onion flavor the broth, so no bouillon cubes.', 'Broth is measured per plate.'],
- ingredients=[I('bihon', 200, '200 g', 'flat or thin rice noodles', 'Rice noodles (bihon)', None, 'Bigas at pantry'), CHK(70, 25, 60, 'chicken breast, whole'),
+ ingredients=[I('bihon', 200, '200 g', 'flat or thin rice noodles', 'Rice noodles', None, 'Bigas at pantry'), CHK(70, 25, 60, 'chicken breast, whole'),
   ginger(30), onion(80, '1 medium', 'onion, halved and charred in a dry pan'), I('spices_dried', 2, '2 star anise', 'whole star anise', 'Star anise', None, 'Pantry', proxy='Counted as the dried-spice record; star anise is used whole and removed.'),
   I('togue', 100, '1 cup', 'togue (mung bean sprouts)', 'Togue'), HERBS(10, '1 handful', 'Thai basil or mint'), GO(10, '2 stalks'), patis(9, '1½ tsp'), CAL(20, '4 pieces'),
   I('chili', 5, '1 siling labuyo', 'siling labuyo', 'Siling labuyo', 'chili_red_local'), water(1500, '6 cups')],
