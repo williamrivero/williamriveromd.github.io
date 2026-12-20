@@ -128,16 +128,40 @@
     for (var j = 2; j < r.length; j++) PINS[r[j]] = p;
   });
   function applyPin(c) {
-    var p = PINS[c.id];
+    // A hospital's dialysis unit (DOH 2025 license add-on, facility_id = the NHFR hospital) shares the hospital's reported pin (Dec 20 2026).
+    var p = PINS[c.id] || (c.facility_id && PINS[c.facility_id]);
     if (!p || c._pinned) return;
     if (typeof p.x === "number") { c.x = p.x; c.y = p.y; c.q = "building"; c.pr = "p"; c.source_kind = "reported"; c.label = p.label; c.checked = p.checked; }
     if (p.web && !c.public_website && !c.website) c.ov_website = p.web;
-    c._fk = "pin|" + p.group; c._pinned = true;
+    c._nameFk = facilityKey(c); c._fk = "pin|" + p.group; c._pinned = true;
   }
+  // Merging is rebuilt from every single listing each time, in a fixed order, so one facility gets the same card
+  // whichever service loaded first (William, Dec 20 2026: Dr. Fe del Mundo showed as a dialysis pin only, and its
+  // hospital, dialysis and GAMOT listings joined or split depending on load order). Fields a merge overwrites are
+  // restored from each listing's own values first.
+  var OWN_FIELDS = ["x","y","q","pr","record_ids","zp","ov_website","hospital_level","_h"], MERGE_RANK = {hospitals:1,laboratories:2,blood:3,ambulance:4,yakap:5,gamot:6,tbdots:7,"assist-local":9};
+  var malasakitIds = new Set(), malasakitBadges = [];
+  function ownListing(c) {
+    if (!c._own) { c._own = {}; OWN_FIELDS.forEach(function(k) { c._own[k] = c[k]; }); return c; }
+    OWN_FIELDS.forEach(function(k) { if (c._own[k] === undefined) delete c[k]; else c[k] = c._own[k]; });
+    if (hospitalLevels[c.id]) c.hospital_level = hospitalLevels[c.id];
+    delete c._optional; delete c._services; delete c._coordinateId; delete c._zRecord; delete c._malasakit;
+    return c;
+  }
+  function markMalasakit(hospital, badge) {
+    malasakitIds.add(hospital.id);
+    if (badge) { badge._badgeOf = hospital.id; malasakitBadges.push(badge); hospital._optional = (hospital._optional || []).concat(badge); }
+    hospital._services = Array.from(new Set(services(hospital).concat(["assist-local"]))); hospital._malasakit = true;
+  }
+  function mergeRank(c) { return !c._type ? 0 : MERGE_RANK[c._type] || 8; }
   function mergeServices() {
     searchNarrow = null;
-    var identities = {}, merged = [];
+    var identities = {}, merged = [], listings = [], listed = {}, place = {};
+    EVERY.forEach(function(lead, i) { [lead].concat(lead._optional || []).forEach(function(r) { if (!listed[r.id] && !r._badgeOf) { listed[r.id] = true; place[r.id] = i; listings.push(r); } }); });
+    listings.forEach(ownListing);
+    EVERY = listings.sort(function(a, b) { return mergeRank(a) - mergeRank(b) || (a.id < b.id ? -1 : a.id > b.id ? 1 : 0); });
     EVERY.forEach(applyPin);
+    EVERY.forEach(function(c) { if (c._pinned && c._own) ["x","y","q","pr","ov_website"].forEach(function(k) { c._own[k] = c[k]; }); });
     // A name repeated inside one list in one city is a chain (several branches); those join other lists only by distance.
     var fkSeen = {}, chainFk = {};
     EVERY.forEach(function(c) {
@@ -145,12 +169,67 @@
       var k = fk + "#" + (/^nhfr-/.test(c.id) ? "nhfr:" : "") + (c._type || (c.z ? "z" : "fdc"));
       if (fkSeen[k]) chainFk[fk] = true; else fkSeen[k] = true;
     });
+    // Cards by facility name: several same-name cards can exist far apart (a hospital and a same-name clinic in
+    // another town); a listing joins the nearest one within reach, not just the first one seen.
+    var byName = {};
+    function addNamed(fk, card) {
+      [fk].concat(/^pin\|/.test(fk) ? [] : ["B|" + fk.split("|")[0]]).forEach(function(k) { var list = byName[k] || (byName[k] = []); if (list.indexOf(card) < 0) list.push(card); });
+    }
+    // Same hospital name, town written two ways ("Pozorubio"/"Pozorrubio", "Tondo I/II"/"Tondo, Manila"): join only at the same spot.
+    function sameSpotNamed(fk, c) {
+      var base = fk.split("|")[0];
+      if (/^pin\|/.test(fk) || chainFk[fk] || !/hospital|medical|infirmary|doctors|health|clinic|cent(er|re)/.test(base) || !located(c)) return null;
+      var hit = null;
+      (byName["B|" + base] || []).forEach(function(card) { if (!hit && located(card) && kmApart(card, c) <= 0.15) hit = card; });
+      return hit;
+    }
+    function swapNamed(from, to) { Object.keys(byName).forEach(function(k) { var list = byName[k], i = list.indexOf(from); if (i < 0) return; if (list.indexOf(to) < 0) list[i] = to; else list.splice(i, 1); }); }
+    function phoneTails(r) { return (String(r.phone || "").replace(/[^0-9\/]/g, "").match(/[0-9]{7,}/g) || []).map(function(n) { return n.slice(-7); }); }
+    function streetWords(r) { return fold(r.s || r._publishedAddress || "").split(" ").filter(function(w) { return w.length > 2; }); }
+    function sameContact(card, c) {
+      var mine = phoneTails(c), words = streetWords(c);
+      return [card].concat(card._optional || []).some(function(r) {
+        if (mine.length && phoneTails(r).some(function(t) { return mine.indexOf(t) >= 0; })) return true;
+        var theirs = streetWords(r); if (!words.length || !theirs.length) return false;
+        return words.filter(function(w) { return theirs.indexOf(w) >= 0; }).length / Math.min(words.length, theirs.length) >= 0.6;
+      });
+    }
+    function nearestNamed(fk, c) {
+      var best = null, bestKm = Infinity;
+      (byName[fk] || []).forEach(function(card) {
+        if (!nearEnough(card, c)) return;
+        // Branches of one chain often share a city pin; the branch with the same phone or street wins the tie.
+        var km = (located(card) && located(c) ? kmApart(card, c) : 99) - (sameContact(card, c) ? 5 : 0);
+        if (!best || km < bestKm) { best = card; bestKm = km; }
+      });
+      return best;
+    }
+    function absorb(lead, other) {
+      lead._optional = (lead._optional || []).concat([other].concat(other._optional || [])).filter(function(record,i,rows) { return record.id !== lead.id && rows.findIndex(function(v) { return v.id === record.id; }) === i; });
+      lead._services = Array.from(new Set(services(lead).concat(services(other))));
+      lead._h = (lead._h || hay(lead)) + " " + (other._h || hay(other));
+      if (!lead.hospital_level && other.hospital_level) lead.hospital_level = other.hospital_level;
+      if (!lead.ov_website && other.ov_website && !lead.public_website) lead.ov_website = other.ov_website;
+      if (!lead._zRecord) lead._zRecord = other.z ? other : other._zRecord;
+      if (!lead._zRecord) delete lead._zRecord;
+      if (located(other) && (!located(lead) || pinRank(other) > pinRank(lead))) { lead.x = other.x; lead.y = other.y; lead.q = other.q; lead.pr = other.pr; lead._coordinateId = other._coordinateId || other.id; }
+      lead.record_ids = Object.assign({}, other.record_ids || {}, lead.record_ids || {});
+      lead.zp = Array.from(new Set((lead.zp || []).concat(other.zp || [])));
+      merged.splice(merged.indexOf(other), 1);
+      Object.keys(identities).forEach(function(k) { if (identities[k] === other) identities[k] = lead; });
+      swapNamed(other, lead);
+      return lead;
+    }
     EVERY.forEach(function(c) {
       var key = c.facility_id || (/^(hospitals|laboratories|blood|ambulance)$/.test(c._type) ? c.id : c._pending ? c.id : c.ukey || serviceKey(c));
       if (c.ukey_ambiguous && !c.facility_id) key = c.id;
       var fk = facilityKey(c), old = identities[c.f] || identities[key];
-      if (!old && fk && identities["F|" + fk] && nearEnough(identities["F|" + fk], c)) {
-        old = identities["F|" + fk];
+      var near = fk && nearestNamed(fk, c);
+      // A reported pin also keeps its name key: same-name listings within 1 km join it.
+      if (!near && c._nameFk) { near = nearestNamed(c._nameFk, c); if (near && located(near) && located(c) && kmApart(near, c) > 1) near = null; }
+      if (!near && (c._nameFk || fk)) near = sameSpotNamed(c._nameFk || fk, c);
+      if (!old && near) {
+        old = near;
         // Name matching joins different lists; two listings in the same list stay separate (chain branches) unless the street matches.
         var base = function(r) { return (/^nhfr-/.test(r.id) ? "nhfr:" : "") + (r._type || (r.z ? "z" : "fdc")); }, mine = base(c);
         if (!c._pinned && mine === "gamot" && !/hospital|medical|health|clinic|infirmary|cent(er|re)|doctors|rhu/i.test(c.n) && [old].concat(old._optional || []).some(function(r) { return base(r) === mine; }) && !(old.s && c.s && fold(old.s) === fold(c.s))) old = null;
@@ -167,6 +246,14 @@
         if (split) { key += "|" + fold(c.s); old = identities[key]; }
       }
       if (!old && c.zf) old = identities[c.zf];
+      // One listing can tie two cards together: the hospital record's id matches its dialysis unit's facility_id
+      // while its name matches the Z Benefits, YAKAP or GAMOT listing. Join both cards so the result never
+      // depends on which list loaded first (Dec 20 2026).
+      var named = near;
+      if (old && named && named !== old && merged.indexOf(named) >= 0 && nearEnough(named, c) && (!chainFk[fk] || located(named) && located(c) && kmApart(named, c) <= 0.2)) {
+        var first = merged.indexOf(named) < merged.indexOf(old) ? named : old;
+        old = absorb(first, first === named ? old : named);
+      }
       if (old && c._pinned && old._pinned && c._type === "hospitals" && old._type !== "hospitals") {
         // A reported pin's card is led by the DOH hospital record (license, level, address, phones).
         var rows = [old].concat(old._optional || [], c._optional || []);
@@ -180,8 +267,10 @@
         if (old._zRecord) c._zRecord = old._zRecord;
         merged[merged.indexOf(old)] = c;
         Object.keys(identities).forEach(function(k) { if (identities[k] === old) identities[k] = c; });
+        swapNamed(old, c);
         rows.forEach(function(record) { BYID[record.id] = c; });
         identities[key] = c; identities[c.id] = c; BYID[c.id] = c;
+        if (fk) addNamed(fk, c); if (c._nameFk) addNamed(c._nameFk, c);
         return;
       }
       if (old) {
@@ -195,10 +284,19 @@
         old.record_ids = Object.assign({}, old.record_ids || {}, c.record_ids || {});
         old.zp = Array.from(new Set((old.zp || []).concat(c.zp || [])));
         identities[c.id] = old; BYID[c.id] = old;
-        if (fk && !identities["F|" + fk]) identities["F|" + fk] = old;
-      } else { c._services = services(c); identities[key] = c; identities[c.id] = c; if (fk && !identities["F|" + fk]) identities["F|" + fk] = c; merged.push(c); }
+        // Keep the joined listing's own key too, so a listing that names it (a hospital id) finds this card.
+        if (!identities[key]) identities[key] = old;
+        if (fk) addNamed(fk, old);
+        if (c._nameFk) addNamed(c._nameFk, old);
+      } else { c._services = services(c); identities[key] = c; identities[c.id] = c; if (fk) addNamed(fk, c); if (c._nameFk) addNamed(c._nameFk, c); merged.push(c); }
     });
-    EVERY = merged;
+    // Keep the list's existing order (region, province, town, name at boot; new listings after).
+    var at = function(c) { return [c].concat(c._optional || []).reduce(function(m, r) { return Math.min(m, place[r.id]); }, Infinity); };
+    merged.forEach(function(c) { c._at = at(c); if (!c._h) c._h = hay(c); });
+    EVERY = merged.sort(function(a, b) { return a._at - b._at; });
+    EVERY.forEach(function(c) { BYID[c.id] = c; (c._optional || []).forEach(function(r) { BYID[r.id] = c; }); });
+    malasakitIds.forEach(function(id) { var hospital = BYID[id]; if (hospital) { hospital._services = Array.from(new Set(services(hospital).concat(["assist-local"]))); hospital._malasakit = true; } });
+    malasakitBadges.forEach(function(badge) { var hospital = BYID[badge._badgeOf]; if (hospital) { hospital._optional = (hospital._optional || []).concat(badge); BYID[badge.id] = badge; } });
   }
   function readShow() {
     var params = new URLSearchParams(location.search), chosen = params.has("show") ? params.get("show").split(",") : ["hd","pd","kt"];
@@ -299,7 +397,11 @@
       if (!raw) throw new Error("Record missing from detail shard: " + c.id);
       var linked = { _services:c._services, _optional:c._optional };
       if (c._coordinateId) ["x","y","q","pr","_coordinateId"].forEach(function(key) { linked[key] = c[key]; });
-      Object.assign(c, normalizeOptional(raw,c._type), linked); c._pending = false;
+      var full = normalizeOptional(raw,c._type);
+      // The full listing replaces the compact one's own values; a reported pin keeps its coordinates.
+      if (c._own) OWN_FIELDS.forEach(function(k) { if (!(c._pinned && /^(x|y|q|pr|ov_website)$/.test(k))) c._own[k] = full[k]; });
+      if (c._pinned) ["x","y","q","pr"].forEach(function(k) { delete full[k]; });
+      Object.assign(c, full, linked); c._pending = false;
       return c;
     });
   }
@@ -466,16 +568,15 @@
         Object.keys(manifest.badges || {}).forEach(function(id) {
           var badge = manifest.badges[id], hospital = BYID[id] || EVERY.find(function(c) { return c.id === id || (c._zRecord && c._zRecord.id === id); });
           if (!hospital) return;
-          hospital._services = Array.from(new Set(services(hospital).concat(["assist-local"]))); hospital._malasakit = true;
           var record = normalizeOptional({id:badge.id,n:badge.name,a:badge.address,c:hospital.m,p:hospital.p,r:hospital.r,subtype:"malasakit",source_url:badge.source,service_url:badge.url,service_confirmed:true,phone:badge.phone || null},"assist-local");
           record._meta = {source_name:"Official assistance directory",source_url:badge.source,published:null,extracted:manifest.snapshot,coverage:manifest.coverage};
-          hospital._optional = (hospital._optional || []).concat(record); BYID[record.id] = record;
+          markMalasakit(hospital, record); BYID[record.id] = record;
         });
         var seen = new Set();
         shards.forEach(function(collection) { collection.features.forEach(function(feature) {
           var p = feature.properties; if (seen.has(p.id)) return; seen.add(p.id);
           var hospital = p.type === "malasakit" && EVERY.find(function(c) { return fold(c.n) === fold(p.name) || c.id === p.match; });
-          if (hospital) { hospital._services = Array.from(new Set(services(hospital).concat(["assist-local"]))); hospital._malasakit = true; return; }
+          if (hospital) { markMalasakit(hospital); return; }
           var precise = /building|grounds|rooftop|verified/i.test(p.precision || "") && !/approximate|unverified/i.test(p.precision || "");
           var c = normalizeOptional({id:p.id,n:p.name,a:p.address,c:p.city || null,p:p.province || null,r:p.region || null,
             x:feature.geometry.coordinates[0],y:feature.geometry.coordinates[1],pr:precise ? "p" : null,subtype:p.type,
@@ -1412,7 +1513,18 @@
   }
 
   var hospitalSelection = false, pendingScopeFit = false;
+  // An open card's header icon follows the selected filters too (same role as its map pin).
+  function refreshCardRole() {
+    var c = state.selected && BYID[state.selected], head = c && document.querySelector(".lc-facility-header"), icon = head && head.querySelector("svg.lc-marker-icon");
+    if (!icon) return;
+    var type = c._type === "assist-local" ? c._sub || "assist-local" : markerType(c);
+    if (type === "hd" && c.g === "G") type = "hd-public";
+    if (icon.getAttribute("data-marker-type") === type) return;
+    icon.outerHTML = markerSvg(type);
+    head.style.setProperty("--lc-type-color", "var(--lc-marker-" + (markerColors[type] ? type : "hd") + ")");
+  }
   function update(opts) {
+    refreshCardRole();
     var hospitalSelected = !!state.hospitals;
     if (hospitalSelected !== hospitalSelection) window.dispatchEvent(new CustomEvent("lc:hospital-selection", {detail:{selected:hospitalSelected}}));
     hospitalSelection = hospitalSelected;
@@ -1583,7 +1695,7 @@
     [[".lc-search","locator-search-row"],[".lc-quick","locator-title-row"],["#lc-count","locator-count-note"],["#lc-pop-map-legend","locator-pop-legend"],["#lc-map","locator-map"],["#lc-details","locator-filters"],["#lc-centers","locator-index"]].forEach(function(pair) { var node = document.querySelector(pair[0]); if (node) node.dataset.testid = pair[1]; });
     layout(true);
   }
-  function cardContext() { return {favoriteButton, NHFR_TYPES, META, ZMETA, typeMeta, services, esc, safeLink, displayName, formatAddress, markerColors, markerSvg, badgesHtml, buildingPin, located, directionsAddress, approximateExplanation, precText, exactAddressRequest, zNote, TYPE_NAMES, PROGRAM_URLS, homeLookup, uniq, EVERY, zSourceLine, sourceLine, reportHref, allowedTypes, state, copy, address, zLabel, fmtDate, SITE, today, actionIcon}; }
+  function cardContext() { return {favoriteButton, NHFR_TYPES, META, ZMETA, typeMeta, services, esc, safeLink, displayName, formatAddress, markerColors, markerSvg, badgesHtml, buildingPin, located, directionsAddress, approximateExplanation, precText, exactAddressRequest, zNote, TYPE_NAMES, PROGRAM_URLS, homeLookup, uniq, EVERY, zSourceLine, sourceLine, reportHref, allowedTypes, state, copy, address, zLabel, fmtDate, SITE, today, actionIcon, markerType}; }
   function ensureCard() {
     if (cardModule) return Promise.resolve(cardModule);
     if (!cardLoading) cardLoading = Promise.all([
@@ -1882,12 +1994,15 @@
   var markerOn = {hd:true, kt:true, pd:true};
   function markerVisible(c) { return located(c); }
   function markerType(c) {
-    if (state["assist-local"] && c._malasakit && faSub.malasakit) return "malasakit";
     if (c._type === "assist-local") return c._sub;
     if (state.hd && isHdInquiry(c)) return "hospitals";
+    // One facility, several roles: the pin shows the role of a selected filter, hospital first, then dialysis, then
+    // programs (William, Dec 20 2026: Hospital, then HD, then YAKAP, then GAMOT as filters change).
     var active = services(c).filter(function(t) { return state[t]; });
-    return active.indexOf("hd") >= 0 ? "hd" : active[0] || (c.z ? hasKT(c) ? "kt" : "pd" : "hd");
+    if (state["assist-local"] && c._malasakit && faSub.malasakit) active.push("malasakit");
+    return PIN_ORDER.find(function(t) { return active.indexOf(t) >= 0; }) || active[0] || (c.z ? hasKT(c) ? "kt" : "pd" : "hd");
   }
+  var PIN_ORDER = ["hospitals","hd","kt","pd","malasakit","yakap","gamot","tbdots","cancer","abtc","hiv","asc","laboratories","blood","ambulance"];
   function geojson() {
     return {type:"FeatureCollection",features:(state.mapResults || state.results).filter(function(c) { return c.id !== state.selected && located(c); }).map(function(c) {
       var type = markerType(c), symbol = true;
@@ -1908,8 +2023,9 @@
     return svg.replace('<svg ', '<svg class="lc-marker-icon" data-marker-type="' + type + '" ').replace(/aria-label="[^"]*"/, 'aria-label="' + esc(TYPE_NAMES[type] || FA_NAMES[type] || TYPE_NAMES.hd) + '"');
   }
   function spriteType(c) {
-    var types = services(c).filter(function(t) { return state[t] && /^(yakap|gamot|tbdots)$/.test(t); }).sort();
-    return types.length > 1 ? "multi-" + types.join("-") : markerType(c) === "hd" && c.g === "G" ? "hd-public" : markerType(c);
+    var type = markerType(c);
+    var types = /^(yakap|gamot|tbdots)$/.test(type) ? services(c).filter(function(t) { return state[t] && /^(yakap|gamot|tbdots)$/.test(t); }).sort() : [];
+    return types.length > 1 ? "multi-" + types.join("-") : type === "hd" && c.g === "G" ? "hd-public" : type;
   }
   function spriteSvg(type, hollow) {
     var types = type.indexOf("multi-") === 0 ? type.slice(6).split("-") : [type];

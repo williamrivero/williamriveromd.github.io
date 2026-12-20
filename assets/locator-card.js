@@ -68,7 +68,7 @@ window.RCMLocatorCard = function(context) {
     return body ? '<section class="lc-grp ' + (cls || '') + '"><h3><span aria-hidden="true">' + icon + '</span> ' + title + '</h3>' + body + '</section>' : '';
   }
   function facilityType(c) {
-    var {NHFR_TYPES, META, ZMETA, typeMeta, services, esc, safeLink, displayName, markerColors, markerSvg, badgesHtml, buildingPin, located, directionsAddress, approximateExplanation, precText, exactAddressRequest, zNote, TYPE_NAMES, PROGRAM_URLS, homeLookup, uniq, EVERY, zSourceLine, sourceLine, reportHref, allowedTypes, state, copy, address, zLabel, fmtDate, SITE, today, actionIcon} = context(); return c._type === "assist-local" ? c._sub || "assist-local" : services(c)[0] || "hd"; }
+    var {NHFR_TYPES, META, ZMETA, typeMeta, services, esc, safeLink, displayName, markerColors, markerSvg, badgesHtml, buildingPin, located, directionsAddress, approximateExplanation, precText, exactAddressRequest, zNote, TYPE_NAMES, PROGRAM_URLS, homeLookup, uniq, EVERY, zSourceLine, sourceLine, reportHref, allowedTypes, state, copy, address, zLabel, fmtDate, SITE, today, actionIcon} = context(); return c._type === "assist-local" ? c._sub || "assist-local" : context().markerType ? context().markerType(c) : services(c)[0] || "hd"; }
   function editorialHeader(c) {
     var {esc, displayName, formatAddress, markerColors, markerSvg, badgesHtml, favoriteButton} = context();
     var type = facilityType(c); if (type === "hd" && c.g === "G") type = "hd-public"; var color = "var(--lc-marker-" + (markerColors[type] ? type : "hd") + ")";
