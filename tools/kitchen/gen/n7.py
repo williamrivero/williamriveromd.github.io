@@ -22,7 +22,7 @@ save(dict(slug='ginisang-monggo-hipon-malunggay', title='Ginisang monggo with sh
       'Plant phosphorus is partly bound as phytate, so the body absorbs less of it than from meat or dairy.',
       'Shrimp is shellfish, and mung beans and shrimp both carry purines: keep the portion if you have gout.'],
  ingredients=[P('monggo_dry', 40, 25, 35, 'monggo (mung beans), dry', 'Monggo', 'monggo', section='Bigas at pantry'),
-  P('shrimp', 25, 10, 30, 'small shrimp, peeled', 'Shrimp', 'shrimp'), garlic(12, '4 cloves'), onion(80, '1 medium'),
+  P('shrimp', 25, 10, 30, 'small shrimp, peeled', 'Shrimp', None), garlic(12, '4 cloves'), onion(80, '1 medium'),
   I('tomato', 150, '2 medium', 'tomato, sliced', 'Tomato', 'tomato'), I('malunggay', 30, '1 cup leaves', 'malunggay leaves', 'Malunggay'),
   patis(6, '1 tsp'), pepper(), oil(13.6, '1 tbsp'), water(900, '3½ cups', 'fresh water, for simmering')],
  fluid=dict(family=150, nd=150, hd=80, note='Broth'), side=RICE, plate_extra={'hd': EGG_HD},
