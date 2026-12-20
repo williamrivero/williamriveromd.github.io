@@ -155,7 +155,7 @@ FOODS = [
   dict(id="green_papaya", name="Green papaya, raw", aliases=["green papaya", "papaya", "hilaw na papaya", "unripe papaya", "papaya hilaw"], group="vegetable",
        sr="Papayas, raw", portions=dict(cup=145, pc=500), proxy="USDA papaya (ripe) values used for green papaya"),
   dict(id="langka", name="Jackfruit (langka), raw", aliases=["langka", "jackfruit", "unripe jackfruit", "nangka"], group="vegetable",
-       sr="Jackfruit, raw", portions=dict(cup=165)),
+       sr="Jackfruit, raw", portions=dict(cup=165), proxy="USDA ripe jackfruit used for young (unripe) langka: no published potassium value for young langka was found"),
   dict(id="bamboo", name="Bamboo shoots (labong), canned", aliases=["bamboo shoots", "labong", "bamboo shoot"], group="vegetable",
        sr="Bamboo shoots, canned, drained solids", portions=dict(cup=131, can=227)),
   dict(id="celery", name="Celery (kintsay), raw", aliases=["celery", "kintsay", "chinese celery"], group="vegetable",
