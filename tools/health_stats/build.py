@@ -29,7 +29,7 @@ ROOT = Path(__file__).resolve().parents[2]
 DATA = ROOT / "data" / "health-statistics.json"
 OUT = ROOT / "health-statistics.html"
 URL = "https://renalcarematters.com/health-statistics"
-OG = "https://renalcarematters.com/images/og/health-statistics.jpg?v=20261214b"
+OG = "https://renalcarematters.com/images/og/health-statistics.jpg?v=20261220"
 
 esc = html.escape
 
@@ -1000,7 +1000,7 @@ def build(d):
         "src_gbdtool": src_named(d, "gbd_results_2023", "IHME GBD Results tool, GBD 2023"),
         "src_pids_oop": src_named(d, "pids_dp_2023_01", "Tolin and Ulep, PIDS DP 2023-01 (2018 NHES)"),
         "kc_gbd_total": n(kc_gt), "ncd_oop": oop, "kc_gbd_1990": n(kc["gbd_total_1990"]), "kc_asr_90": kc["gbd_asr"]["1990"], "kc_asr_10": kc["gbd_asr"]["2010"], "kc_asr_23": kc["gbd_asr"]["2023"],
-        "kc_who_23": n(kc["who_trend"][-1][1]), "kc_who_00": n(kc["who_trend"][0][1]),
+        "gu_rank_psa": gu["rank"], "kc_who_23": n(kc["who_trend"][-1][1]), "kc_who_00": n(kc["who_trend"][0][1]),
         "kc_dm00": n(kc["who_dm_ckd"]["2000"]), "kc_dm23": n(kc["who_dm_ckd"]["2023"]),
         "kc_gdm": kc_gbd_rows[0], "kc_ghtn": kc_gbd_rows[1],
         "hd_pt_years": n(int(hd_pt_years)), "hd_claims_m": f'{hd["claims"] / 1e6:,.1f} million',
@@ -1062,9 +1062,9 @@ def layers(hd_amt, hd_claims, gu_rank, ph_row, w_row, ncr, barmm, n_none, none_p
          f'of Filipino adults have chronic kidney disease, against {w_row["prev"]:g}% worldwide', ""),
         ("level-ph", "Philippines", f"{hd_amt:g}%",
          f"of PhilHealth benefit payments went to hemodialysis, from {hd_claims:g}% of all claims",
-         f"Kidney failure and other urinary diseases rank #{gu_rank} among causes of death"),
+         f"Kidney failure and other urinary diseases rank #{gu_rank} among registered causes of death (PSA, 2025)"),
         ("level-regions", "Regions", f'{ncr["pm"]:g} <i>vs</i> {barmm["pm"]:g}',
-         "nephrologists per million people in Metro Manila, against none listed in BARMM", ""),
+         "nephrologists per million people: Metro Manila against BARMM, where none are listed", ""),
         ("level-provinces", "Provinces", f"{n_none}",
          f"provinces and areas with no dialysis center listed, home to {none_pop / 1e6:,.1f} million people", ""),
     ]
@@ -1739,7 +1739,7 @@ TEMPLATE = r"""<!DOCTYPE html>
     <p class="hs-note">Provisional as of April 30, 2026; the PSA final report is due January 2027. Deaths with ill-defined causes (R00–R99) are left out of the ranking. Registered deaths fell 11.4% from 2024, and late registrations for 2025 are still being added, so compare ranks and shares rather than counts.</p>
     <div class="hs-card" style="margin-top:16px">
       <h3>Deaths from kidney diseases, 2000 to 2023</h3>
-      <p class="cap">All ages, both sexes, WHO modeled estimates. Kidney diseases ranked #{kc[who_rank_2000]} among causes of death in 2000 and #{kc[who_rank_2023]} in 2023.</p>
+      <p class="cap">All ages, both sexes, WHO modeled estimates. Kidney diseases ranked #{kc[who_rank_2000]} among causes of death in 2000 and #{kc[who_rank_2023]} in 2023. The two ranks count differently: WHO’s modeled kidney deaths include chronic kidney disease due to diabetes, while the PSA ranks registered deaths by the cause written on the record (#{gu_rank_psa} in 2025, above).</p>
       {kc_trend_chart}
       {kc_trend_table}
       {src_ghe}
