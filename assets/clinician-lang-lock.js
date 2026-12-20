@@ -20,6 +20,11 @@
   var LANG_KEY = 'wgmr-lang';
 
   function storedLang() {
+    var edition = document.documentElement.getAttribute('data-edition');
+    if (edition === 'en' || edition === 'tl') {
+      var chosen = document.querySelector('#glb-ceb.active, #glb-kap.active');
+      return chosen ? chosen.id.slice(4) : edition;
+    }
     try {
       var v = localStorage.getItem(LANG_KEY);
       return LANGS.indexOf(v) >= 0 ? v : 'en';
@@ -72,6 +77,11 @@
   if (typeof window.setLang !== 'function') window.setLang = publicSetLang;
 
   function init() {
+    var audioLink = document.getElementById('english-listen-link');
+    var meta = document.querySelector('.hero .hero-meta');
+    if (audioLink && meta) {
+      window.addEventListener('load', function () { meta.after(audioLink); }, { once: true });
+    }
     // React to Patient/Clinician tab toggles (they flip body.physician-mode).
     try {
       var mo = new MutationObserver(function (muts) {
