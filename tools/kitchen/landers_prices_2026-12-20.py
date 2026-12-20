@@ -113,6 +113,7 @@ BY_LABEL = {  # ingredients with no DA/PSA price
  'Squid': ('Squid Sliced (GG) 1kg', 328.95, 1.0, 'kg', '800573'),
  'Parsley': ('Parsley (EP) approx. 100g', 32.00, 0.1, 'kg', '827609'),
  'Fresh herbs': ('Parsley (EP) approx. 100g', 32.00, 0.1, 'kg', '827609'),
+ 'Crab (alimasag)': ('FF Cooked Crab Whole 1kg (frozen, whole crab)', 639.95, 1.0, 'kg', ''),
  'Pompano': ('Sarangani Prime Seafood Golden Pompano 550g', 312.95, 0.55, 'kg', '128722'),
 }
 def row(t):

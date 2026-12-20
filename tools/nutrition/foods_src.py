@@ -326,6 +326,8 @@ FOODS = [
        sr="Fish, sardine, Atlantic, canned in oil, drained solids with bone", portions=dict(can=106, pc=12)),
   dict(id="salmon", name="Salmon, raw", aliases=["salmon", "salmon belly", "salmon head"], group="protein",
        sr="Fish, salmon, Atlantic, farmed, raw", portions=dict(pc=150), bone=0.8),
+  dict(id="pompano", name="Pompano (pampano), raw", aliases=["pompano", "pampano", "golden pompano", "pompano fish"], group="protein",
+       sr="Fish, pompano, florida, raw", portions=dict(pc=400)),
   dict(id="shrimp", name="Shrimp (hipon), raw", aliases=["shrimp", "hipon", "prawn", "prawns", "sugpo", "suahe", "shrimps"], group="protein",
        sr="Crustaceans, shrimp, mixed species, raw (may contain additives to retain moisture)", portions=dict(pc=15, cup=145), bone=0.6),
   dict(id="squid", name="Squid (pusit), raw", aliases=["squid", "pusit", "calamares", "calamari", "baby squid"], group="protein",
