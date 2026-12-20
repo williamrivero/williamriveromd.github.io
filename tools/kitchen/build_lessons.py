@@ -650,6 +650,53 @@ page('dairy', 'CKD-Friendly Dairy Choices: Milk, Yogurt, Cheese and Plant Milks 
 DAIRY_LINK = '<a class="kk-btn alt" href="/kidney-kitchen/dairy">Dairy choices</a>'
 
 
+# ═══════════════════════ Resource: before you start + eating out (William, Dec 20 2026) ═══════════════════════
+# Wording carried over from the retired 7-day meal plan (git e5d8c8ed), adapted to the Kitchen. No grilling advice.
+S['niddkhd'] = ('National Institute of Diabetes and Digestive and Kidney Diseases. (n.d.). <em>Eating &amp; nutrition for hemodialysis</em>. U.S. Department of Health and Human Services.', 'https://www.niddk.nih.gov/health-information/kidney-disease/kidney-failure/hemodialysis/eating-nutrition')
+S['niddkpd'] = ('National Institute of Diabetes and Digestive and Kidney Diseases. (n.d.). <em>Eating &amp; nutrition for peritoneal dialysis</em>. U.S. Department of Health and Human Services.', 'https://www.niddk.nih.gov/health-information/kidney-disease/kidney-failure/peritoneal-dialysis/eating-nutrition')
+S['nkfdine'] = ('National Kidney Foundation. (n.d.). <em>Dining out with confidence on dialysis</em>.', 'https://www.kidney.org/kidney-topics/dining-out-confidence-dialysis')
+S['nkfk'] = ('National Kidney Foundation. (n.d.). <em>Potassium and your CKD diet</em>.', 'https://www.kidney.org/kidney-topics/potassium-your-ckd-diet')
+PAGE_REFS = ['niddk', 'niddkhd', 'niddkpd', 'nkfk', 'nkfdine', 'fsis']
+hero = ('<section class="hero"><div class="container"><div class="hero-grid"><div class="hero-copy">' + crumbs('Before you start', mid=False) +
+        '<div class="hero-tag">Kidney Kitchen · Resource</div><h1>Before you <em>start</em></h1>'
+        '<p class="hero-sub">Who should check with their doctor or dietitian before cooking from Kidney Kitchen, the warning signs that need care right away, and how to eat well at a carinderia, a fiesta or work.</p>'
+        '<div class="kk-ctas"><a class="kk-btn" href="/kidney-kitchen/#kk-pbar">Set up my kidney profile</a><a class="kk-btn alt" href="/kidney-kitchen/#recipes">Browse recipes</a></div>'
+        '<div class="hero-meta"><span class="hero-published"><strong>Published</strong> December 20, 2026</span></div>'
+        '</div>' + hero_fig('kk-hero', ALTS['kk-hero'], 1024, 1024) + '</div></div></section>')
+main = ('<main class="container kk kkl">' + nav([('ask', 'Ask first'), ('urgent', 'Get care now'), ('away', 'Eating out'), ('faq', 'Quick answers')]) +
+ '<section class="kk-sec" id="ask" style="margin-top:0"><h2>When to ask your doctor or dietitian first</h2>'
+ '<p class="kk-lead">Kidney Kitchen recipes are written for adults with chronic kidney disease (CKD) who eat ordinary home meals. The labels use your kidney profile, but they cannot see your whole history. '
+ f'Ask your doctor or dietitian before following them if you:{cite("niddk")}</p>'
+ + bullets('warn', 'Check with your care team first if you', [
+     'are a child or teenager with kidney disease',
+     'are pregnant or breastfeeding',
+     'have a kidney transplant',
+     f'are on peritoneal dialysis (PD): the PD eating plan may be less strict about potassium and fluid than hemodialysis, but PD removes more protein, and the sugar in the dialysis solution adds calories{cite("niddkpd")}',
+     'were told your potassium is very high, or were recently admitted for it',
+     'are losing weight without trying or have a poor appetite',
+     'have a fluid limit or a prescription for a low-protein diet']) +
+ '<p>Bring your latest blood results. Ask how much rice, protein and fluid fits you, and whether you need to watch potassium or phosphorus. Then enter those details in <a href="/kidney-kitchen/#kk-pbar">your kidney profile</a> so the recipe labels match you.</p></section>'
+ '<section class="kk-sec" id="urgent"><h2>Get care right away</h2>'
+ + note('stop', 'Do not wait for your next visit', f'Seek care promptly if you have muscle weakness, a racing or irregular heartbeat, or swelling with shortness of breath. These can be signs of high potassium or too much fluid.{cite("nkfk", "niddkhd")}') +
+ '<p>Read more: <a href="/guides/potassium-hyperkalemia-ckd">High potassium in CKD</a>.</p></section>'
+ '<section class="kk-sec" id="away"><h2>Away from home: carinderia, fiestas and work</h2>'
+ f'<p class="kk-lead">You can still eat out. Plan the meal before you order, and keep salt, potassium and fluid in mind.{cite("nkfdine")}</p>'
+ + steps('Three common situations', [
+     ('At a carinderia', 'Choose one main ulam with rice rather than several. It is easier to see what you are eating with steamed, boiled or ginisa (sautéed) dishes than with dishes swimming in sauce. Ask for less sabaw and sauce, and skip the extra patis, toyo and sawsawan. See <a href="/guides/meal-prep-fastfood-ckd#carinderia">choosing dishes at a carinderia</a>.'),
+     ('At a fiesta', 'Put your main dish on the plate first, then add vegetables. If your fluids are limited, plan your drinks ahead, and remember that soup and ice count too. If you take a phosphate or potassium binder, bring it and take it with the meal as prescribed. See the <a href="/guides/surviving-fiestas-holidays-ckd#plate">guide to filling your plate at a fiesta</a>.'),
+     ('At work', f'Pack the sawsawan separately and use only a little. Refrigerate cooked rice, chicken and fish right away if you will not eat them yet; if your baon is eaten cold, use an insulated bag with an ice pack. If you cannot keep it cold, it is safer to buy freshly cooked food at lunchtime.{cite("fsis")} If your fluids are limited, decide ahead how much you will drink during the workday.'),
+ ]) +
+ note('chef', 'Cook once, pack twice', 'Many Kidney Kitchen dishes keep well for baon. Cook a batch, cool it quickly, and pack single plates for the next two days. See <a href="/kidney-kitchen/learn-caregivers#batch">Batch prep for the week</a>.') +
+ '</section><section class="kk-sec" id="faq"><h2>Quick answers</h2>' + faq([
+     ('Can the whole family eat the same dishes?', 'Yes. Cook with less salt and let others in the household season their own plates at the table. Each recipe shows a family plate next to the pre-dialysis and dialysis plates.'),
+     ('Do I still need to take my medicines?', 'Yes. Recipes do not replace your prescriptions. If you take a phosphate binder, ask when to take it with your meals.'),
+     ('Can I use a salt substitute?', 'Ask first. Many salt substitutes contain potassium chloride, which can raise your potassium. Kidney Kitchen recipes use garlic, ginger, kalamansi, vinegar and herbs instead.'),
+     ('How long can cooked food stay out?', f'Refrigerate it within two hours. Throw away cooked food left at room temperature for more than two hours.{cite("fsis")}'),
+ ]) + '</section></main>')
+page('before-you-start', 'Before You Start: When to Ask Your Doctor, and Eating Out with CKD | Kidney Kitchen',
+     'Who should check with their doctor or dietitian before cooking for CKD, warning signs that need care right away, and practical tips for carinderias, fiestas and work.',
+     'Kidney Kitchen: before you start', hero, main, PAGE_REFS)
+
 # ═══════════════════════ Landing ═══════════════════════
 PAGE_REFS = ['kdoqi', 'kdigo', 'uribarri', 'iddsi17']
 cards = ''.join(f'<a class="kkl-track" href="/kidney-kitchen/{s}" data-kkl-trackcard="{s[6:]}"><img src="/images/kitchen/{img}-800.webp" alt="" width="800" height="533" loading="lazy" decoding="async">'
@@ -658,7 +705,7 @@ cards = ''.join(f'<a class="kkl-track" href="/kidney-kitchen/{s}" data-kkl-track
 hero = ('<section class="hero"><div class="container"><div class="hero-grid"><div class="hero-copy">' + crumbs('Learn to cook', mid=False) +
         '<div class="hero-tag">Kidney Kitchen · Learn</div><h1>Learn to <em>cook</em></h1>'
         '<p class="hero-sub">Short, practical lessons for people with chronic kidney disease (CKD), the people who cook for them, and cooks in canteens and care homes. Before dialysis and on dialysis.</p>'
-        '<div class="kk-ctas"><a class="kk-btn" href="/kidney-kitchen/learn-basics">Start with the basics</a><a class="kk-btn alt" href="/kidney-kitchen/dairy">Dairy choices</a><a class="kk-btn alt" href="/kidney-kitchen/">Back to recipes</a></div>'
+        '<div class="kk-ctas"><a class="kk-btn" href="/kidney-kitchen/learn-basics">Start with the basics</a><a class="kk-btn alt" href="/kidney-kitchen/before-you-start">Before you start</a><a class="kk-btn alt" href="/kidney-kitchen/dairy">Dairy choices</a><a class="kk-btn alt" href="/kidney-kitchen/">Back to recipes</a></div>'
         '<div class="hero-meta"><span class="hero-published"><strong>Published</strong> December 20, 2026 · 4 tracks · 19 lessons</span></div>'
         '</div>' + hero_fig('kk-hero', ALTS['kk-hero'], 1024, 1024) + '</div></div></section>')
 main = ('<main class="container kk kkl" data-kkl-landing>'
