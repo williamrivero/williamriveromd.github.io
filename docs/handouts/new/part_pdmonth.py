@@ -144,11 +144,12 @@ def builder():
                     'Clean it the way your unit taught you. Put on the <b>antibiotic cream</b> if one was prescribed (many units use one daily).',
                     'Keep the catheter <b>taped or held</b> so it does not pull or swing. Never use scissors near the tube.',
                     'Shower when your team says the site has healed. Avoid tub baths, rivers, the sea and swimming pools unless your team says yes.'])),
-                box('red', 'Call your PD unit today if you see', ul([
+                box('red', 'Call your PD team right away if you see', ul([
                     '<b>Pus</b> or wet discharge from the exit site: this is an infection.',
                     'Redness spreading around the tube, swelling, pain or new crusting.',
                     'Pain or a lump along the tunnel under the skin.',
-                    'A crack, a cut, a leak or a loose part on the catheter.'])))
+                    'A crack, a cut, a leak or a loose part on the catheter.',
+                    'With <b>fever or belly pain</b>: call now, even at night.'])))
     s5 = sec(5, 'Caring for <em>your exit site</em>', exit_, 'teal')
     perit = two(box('red', 'Cloudy bag = call your PD unit now', ul([
                     'A <b>cloudy</b> drain bag, with or without belly pain or fever, can mean <b>peritonitis</b>, an infection inside the belly.',
@@ -217,11 +218,13 @@ def builder():
 
     call = ('<table class="nh-tbl"><tr><th style="width:62mm">Whom to call</th><th>Name and number</th></tr>'
             + ''.join('<tr%s><td class="lbl">%s</td><td>%s</td></tr>' % (' class="alt"' if k % 2 else '', lab, f.i('wc'))
-                      for k, lab in enumerate(['My PD unit (day)', 'PD nurse or after-hours line', 'My nephrologist',
+                      for k, lab in enumerate(['My PD unit (day)', 'PD nurse or after-hours line',
+                                               'PD supplier hotline (Baxter or Fresenius)', 'My nephrologist',
                                                'My supplier and delivery day', 'My bag strengths and exchanges a day',
                                                'My target weight', 'Nearest emergency room', 'Family member who can help with exchanges']))
             + '</table>')
     s12 = sec(12, 'Whom <em>to call</em>', call
+              + p('Baxter and Fresenius run hotlines for their PD patients. Ask for yours and write it above.', 'nh-small')
               + box('red', 'Call 911 or go to the emergency room now', ul([
                   '<b>Chest pain</b>, severe shortness of breath, or you cannot lie flat.',
                   'Fainting, confusion, or new weakness of the face, arm or leg.',

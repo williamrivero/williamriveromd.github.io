@@ -138,6 +138,7 @@ def pd_card(f):
          'Do not cut, pull or uncap my PD catheter.',
          'Dose all medicines for kidney failure.'])
     bk = back(f, 'MY PD DETAILS', SHARED_TOP + [('PD unit, phone', 'unit'), ('After-hours number', 'ah'),
+                                               ('PD supplier hotline', 'sup'),
                                                ('Bags or cycler plan', 'plan')] + SHARED_END)
     return cardrow(fr, bk, fold=True)
 
