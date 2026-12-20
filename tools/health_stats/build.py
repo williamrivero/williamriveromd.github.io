@@ -11,6 +11,7 @@ Philippine National Health Accounts.
 After building for the first time, run patch_theme_modes.py and patch_site_nav.py --page health-statistics.html.
 The theme bootstrap block and the site-nav script tag already in the page are kept as they are on rebuilds.
 """
+import math
 import argparse
 import datetime
 import html
@@ -101,6 +102,12 @@ def picto(groups, icon=PERSON, cls=""):
     for count, c in groups:
         out.extend(f'<span class="hs-pi {c}">{icon}</span>' for _ in range(count))
     return f'<div class="hs-picto {cls}" aria-hidden="true">{"".join(out)}</div>'
+
+
+def or_list(items):
+    """Caraga; Caraga or BARMM; A, B or C."""
+    items = list(items)
+    return items[0] if len(items) < 2 else ", ".join(items[:-1]) + " or " + items[-1]
 
 
 def story(big, text, graphic, legend="", aria=""):
@@ -423,15 +430,25 @@ def build(d):
     g_cluster = story(f"About 1 in {clus7}",
         f"deaths in 2025 was from diabetes, hypertensive disease or kidney and urinary disease ({kidney_cluster}%)",
         picto([(1, "on"), (clus7 - 1, "")]))
-    c_ctrl = round(ht["controlled"] / 10)
-    c_trt = round(ht["treated"] / 10) - c_ctrl
-    c_know = round(ht["diagnosed"] / 10) - c_ctrl - c_trt
-    c_unaware = 10 - c_ctrl - c_trt - c_know
-    g_bp = story(f"Only {c_ctrl} in 10",
-        f"adults with high blood pressure have it under control. About {c_ctrl + c_trt + c_know} in 10 know they have it, and about {c_ctrl + c_trt} in 10 take treatment",
+    # One in N, the same wording as the cascade note ("about 1 in 6"); the
+    # pictogram uses N people so the icons match the headline.
+    bp_n = round(100 / ht["controlled"])
+    c_ctrl = 1
+    c_trt = round(ht["treated"] * bp_n / 100) - c_ctrl
+    c_know = round(ht["diagnosed"] * bp_n / 100) - c_ctrl - c_trt
+    c_unaware = bp_n - c_ctrl - c_trt - c_know
+    def frac(p):
+        k = round(p * bp_n / 100)
+        g = math.gcd(k, bp_n)
+        return "about half" if 2 * k == bp_n else f"about {k // g} in {bp_n // g}"
+    bp_text = (f"adults with high blood pressure have it under control ({ht['controlled']:g}%). "
+               f"{frac(ht['diagnosed']).capitalize()} know they have it ({ht['diagnosed']:g}%), and "
+               f"{frac(ht['treated'])} take treatment ({ht['treated']:g}%)")
+    g_bp = story(f"Only about 1 in {bp_n}", bp_text,
         picto([(c_ctrl, "on"), (c_trt, "mid"), (c_know, "lo"), (c_unaware, "")]),
         '<ul class="hs-legend sm"><li><span class="hs-sw k"></span>Controlled</li><li><span class="hs-sw m"></span>Treated, not controlled</li>'
-        '<li><span class="hs-sw l"></span>Knows, not treated</li><li><span class="hs-sw o"></span>Does not know</li></ul>')
+        '<li><span class="hs-sw l"></span>Knows, not treated</li><li><span class="hs-sw o"></span>Does not know</li></ul>',
+        aria=f"Only about 1 in {bp_n} {bp_text}")
     tr10 = round(10 * ph_isn / w_isn)
     g_treat = story(f"About {tr10} in 10",
         f"is all the Philippines treats for kidney failure, for every 10 people treated in a typical country ({ph_isn} against {w_isn} per million)",
@@ -1030,7 +1047,7 @@ def build(d):
         "fo_ncr_24_gap": n(fo["years"]["2024"]["NCR"][10] - ner["hd_region"]["2024"]["NCR"][7]),
         "wf_total_s": n(wf_total), "wf_in_ph_s": n(wf_in_ph), "wf_adult": n(wf["totals"]["adult"]), "wf_peds": wf["totals"]["peds"],
         "barmm_pop": f'{barmm["pop"] / 1e6:,.1f} million', "neg_vi": n(neg["to_vi"]), "neg_vii": n(neg["to_vii"]),
-        "peds_none_s": ", ".join(short(r["name"]) for r in peds_none),
+        "peds_none_s": or_list(["BARMM" if "BARMM" in r["name"] else short(r["name"]) for r in peds_none]),
         "wf_unknown_pct": round(100 * wf_unknown / wf_total),
     }})
 
@@ -1875,7 +1892,7 @@ TEMPLATE = r"""<!DOCTYPE html>
       <div class="hs-kpi"><b>{wf_nat_pm}</b><span>nephrologists per million Filipinos ({wf_in_ph_s} practicing in the country, for {nat_pop_m} people)</span></div>
       <div class="hs-kpi"><b>{ncr[pm]}</b><span>per million in Metro Manila, against {rest_pm} per million everywhere else</span></div>
       <div class="hs-kpi"><b>0</b><span>nephrologists listed in BARMM, home to {barmm_pop} people</span></div>
-      <div class="hs-kpi"><b>{wf_peds}</b><span>pediatric nephrologists on the full PSN list, including those abroad. None listed in {peds_none_s} or BARMM</span></div>
+      <div class="hs-kpi"><b>{wf_peds}</b><span>pediatric nephrologists on the full PSN list, including those abroad. None listed in {peds_none_s}</span></div>
     </div>
     <div class="hs-card">
       <h3>Nephrologists per million people</h3>

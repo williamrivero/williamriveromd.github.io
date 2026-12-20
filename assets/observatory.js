@@ -128,7 +128,7 @@
   panel.innerHTML = `
     <div class="ob-line"><strong>Explore the numbers</strong>
       <div class="ob-switch" role="group" aria-label="Reading mode">
-        <button aria-pressed="false">Simple view</button><button aria-pressed="true">Detailed view</button>
+        <button aria-pressed="true">Simple view</button><button aria-pressed="false">Detailed view</button>
       </div>
     </div>
     <div class="ob-find"><input type="search" aria-label="Find a statistic" placeholder="Search stats or places" autocomplete="off" maxlength="100" aria-controls="ob-results"><button id="ob-clear">Clear</button></div>
@@ -185,11 +185,15 @@
     b.setAttribute('aria-expanded',String(on));
     translate(b,on?'Hide details':'See charts and sources',on?'Itago ang detalye':'Tingnan ang mga tsart at sanggunian');
   }
+  // Simple view first (phone readers found Detailed overwhelming); a link's
+  // ?view= wins, then the visitor's last choice.
+  const VIEW_KEY = 'rcm-observatory-view';
   const modes = all('.ob-switch button',panel);
   modes.forEach((b,i) => b.onclick = () => {
     document.body.classList.toggle('ob-simple', i===0);
     modes.forEach(m => m.setAttribute('aria-pressed',String(m===b)));
     sections.forEach(s => expand(s,false));
+    try { localStorage.setItem(VIEW_KEY, i===0?'simple':'detailed'); } catch {}
     save(panel.id);
   });
   function reveal(hash) {
@@ -1948,7 +1952,9 @@
   function restore() {
     const q=new URLSearchParams(location.search);
     language(q.get('lang')==='fil');
-    const simple=q.get('view')==='simple';
+    let saved=null;
+    try { saved=localStorage.getItem(VIEW_KEY); } catch {}
+    const simple=q.has('view')?q.get('view')!=='detailed':saved!=='detailed';
     document.body.classList.toggle('ob-simple',simple);
     modes.forEach((b,i)=>b.setAttribute('aria-pressed',String(simple===(i===0))));
     sections.forEach(s=>expand(s,false));

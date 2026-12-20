@@ -314,6 +314,13 @@ def check(browser, engine, folder):
     page.route("**/*", local)
     page.goto(URL)
     loc = page.locator
+    # First visit opens in Simple view; the checks below read the charts, so
+    # they run with Detailed remembered as the visitor's choice.
+    assert loc("body.ob-simple").count()
+    assert loc(".ob-switch button").first.get_attribute("aria-pressed") == "true"
+    page.evaluate("localStorage.setItem('rcm-observatory-view','detailed')")
+    page.goto(URL)
+    assert not loc("body.ob-simple").count()
     validate_data(page)
     validate_access(page, engine, folder)
     validate_research(page, engine, folder)
@@ -322,7 +329,17 @@ def check(browser, engine, folder):
     assert loc(".ob-note").count() == loc(".hs-card .ob-quality").count() == loc(".hs-sec h3").count() == 38
     validate_charts(page)
     page.goto(URL)
+    # Simple view is the default; a Detailed choice is remembered across visits.
+    page.evaluate("localStorage.removeItem('rcm-observatory-view')")
+    page.goto(URL)
+    assert loc(".ob-switch button").first.get_attribute("aria-pressed") == "true"
+    assert loc("body.ob-simple").count() and not loc("#risk h3").first.is_visible()
+    loc(".ob-switch button").last.click()
+    page.goto(URL)
     assert loc(".ob-switch button").last.get_attribute("aria-pressed") == "true"
+    assert loc("#risk h3").first.is_visible()
+    page.goto(URL + "?view=simple#risk-chart-1")
+    assert loc("#risk-chart-1").is_visible()
     loc(".ob-switch button").first.click()
     assert not loc("#risk h3").first.is_visible()
     loc('.ob-navgrid [aria-controls="ob-questions"]').click()
