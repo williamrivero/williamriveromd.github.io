@@ -41,7 +41,7 @@
   var DIETNAME = { vegetarian: 'vegetarian', vegan: 'vegan', pescatarian: 'pescatarian', halal: 'halal', nopork: 'no pork' };
   // Allergy filtering and allergy swaps are PAUSED (William, Dec 20 2026): a swap was offered that contained another
   // selected allergen. Saved allergies are kept on the device but not used until every swap is rechecked.
-  var ALLERGY_PAUSED = true;
+  var ALLERGY_PAUSED = false; // re-enabled Dec 20 2026 after the full combination test passed
   function prefs() { var x = rawPrefs(); if (ALLERGY_PAUSED) x.allergies = []; return x; }
   function rawPrefs() {
     var p = profile() || {}, m = null;
@@ -57,15 +57,28 @@
   }
   function words(x) { return String(x || '').toLowerCase().split(',').map(function (w) { return w.trim(); }).filter(Boolean); }
   // For one recipe: which tags conflict with the person's choices, whether the recipe has a swap for each, and disliked ingredients.
+  // Every allergen and diet tag the reader excludes. A swap is offered only when it brings in none of them
+  // (Dec 20 2026: the egg swap for tortang talong offered wheat flour to a reader who had selected Egg and Wheat).
+  function banned(x) {
+    var b = {}; (x.allergies || []).forEach(function (a) { b[a] = 1; }); (DIETS[x.diet] || []).forEach(function (t) { b[t] = 1; });
+    return b;
+  }
+  function swapOk(r, key, b) {
+    var sw = r.swaps_for || {}; if (!sw[key]) return false;
+    var has = (r.swap_has || {})[key];
+    if (!has) return false; // no record of what the swap contains: do not offer it
+    return !has.some(function (t) { return b[t]; });
+  }
   function dietCheck(r, x) {
-    var tags = r.tags || [], sw = r.swaps_for || {}, out = [], seen = {};
+    var tags = r.tags || [], sw = r.swaps_for || {}, out = [], seen = {}, B = banned(x);
+    function pick(keys) { for (var i = 0; i < keys.length; i++) if (keys[i] && swapOk(r, keys[i], B)) return sw[keys[i]]; return null; }
     function hit(t, why) {
       if (seen[t] || tags.indexOf(t) < 0) return; seen[t] = 1;
       var meat = /pork|poultry|beef/.test(t), swap = null;
-      if (!why) swap = sw[t] || null;
-      else if (why === 'vegetarian' || why === 'vegan') swap = meat ? (sw.vegetarian || (t === 'poultry' ? sw.poultry : null) || null) : /fish|shellfish/.test(t) ? (sw.vegetarian || sw.poultry || null) : (/egg|dairy/.test(t) ? (why === 'vegan' && sw.vegan) || 'Leave it out of the plate.' : sw[t] || null);
-      else if (why === 'pescatarian') swap = sw.pescatarian || null;
-      else swap = sw[t] || sw.halal || null;
+      if (!why) swap = pick([t]);
+      else if (why === 'vegetarian' || why === 'vegan') swap = meat ? pick(['vegetarian', t === 'poultry' ? 'poultry' : null]) : /fish|shellfish/.test(t) ? pick(['vegetarian', 'poultry']) : (/egg|dairy/.test(t) ? ((why === 'vegan' && pick(['vegan'])) || (B[t] && (x.allergies || []).indexOf(t) >= 0 ? null : 'Leave it out of the plate.')) : pick([t]));
+      else if (why === 'pescatarian') swap = pick(['pescatarian']);
+      else swap = pick([t, 'halal']);
       out.push({ tag: t, why: why, swap: swap, src: srcOf(r, t) });
     }
     (x.allergies || []).forEach(function (a) { hit(a, null); });
@@ -75,7 +88,9 @@
     var tex = x.texture && x.texture !== 'regular' ? x.texture : null, texOk = tex && tex !== 'liquid' ? !!(r.texture || {})[tex] : false;
     if (tex) out.push({ tag: 'texture', why: tex, swap: texOk ? (r.texture || {})[tex] : null, src: [] });
     var halalNote = x.diet === 'halal' && tags.some(function (t) { return t === 'poultry' || t === 'beef'; });
-    return { hits: out, blocked: out.some(function (h) { return !h.swap; }), dislikes: dis, halal: halalNote };
+    // allergen: the recipe as written holds something the reader is allergic to (filtered out of "fits my choices")
+    var allergen = out.some(function (h) { return !h.why && h.tag !== 'texture'; });
+    return { hits: out, blocked: out.some(function (h) { return !h.swap; }), allergen: allergen, dislikes: dis, halal: halalNote };
   }
   function srcOf(r, t) {
     var T = D.tags || {}, items = r.ingredients.concat(((r.plate_extra || {}).hd) || []);
@@ -524,6 +539,10 @@
     try { var sv = localStorage.getItem(SWAP_KEY); if (sv && (D.riceSwaps || []).some(function (x) { return x.key === sv; })) state.swap = sv; } catch (e) {}
     var swSel = $('#kk-swap', root);
     if (swSel) { swSel.value = state.swap; swSel.addEventListener('change', function () { state.swap = swSel.value; try { localStorage.setItem(SWAP_KEY, state.swap); } catch (e) {} render(); }); }
+    if (swSel) { var B0 = banned(prefs()); $$('option', swSel).forEach(function (o) {
+      var S = (D.riceSwaps || []).filter(function (x) { return x.key === o.value; })[0];
+      if (S && (D.tags[S.food] || []).some(function (t) { return B0[t]; })) { o.disabled = true; o.textContent += ' (not for your allergies)'; if (state.swap === o.value) { state.swap = 'white'; swSel.value = 'white'; } }
+    }); }
     var dbox = $('#kk-diet', root);
     if (dbox) { var dp = dietPanel(r, prefs()); if (dp) dbox.insertAdjacentHTML('afterbegin', dp); }
     if (!r.side) { var rc = $('.kk-seg [data-rice]', root); if (rc) rc.closest('.kk-ctl').hidden = true; state.rice = false; }
@@ -1055,7 +1074,7 @@
       var C = x.conditions || {}, lv = { ok: 0, unknown: 1, caution: 2, high: 3 };
       var els = $$('[data-kk-card]', wrap).map(function (el, i) {
         var r = D.recipes[el.getAttribute('data-kk-card')], k = [1, 1, 9, 0, i];
-        if (r) { var b = cardBadge(r, p), m = /kk-fit (\w+)/.exec(b); k = [dietCheck(r, x).blocked ? 1 : 0, (r.tags || []).some(function (t) { return t === 'pork' || t === 'beef'; }) ? 1 : 0, m ? lv[m[1]] : 1, (C.htn || C.hf) ? condNotes(r, x, p).sodium : 0, i]; }
+        if (r) { var b = cardBadge(r, p), m = /kk-fit (\w+)/.exec(b); k = [(function (d) { return d.blocked || d.allergen ? 1 : 0; })(dietCheck(r, x)), (r.tags || []).some(function (t) { return t === 'pork' || t === 'beef'; }) ? 1 : 0, m ? lv[m[1]] : 1, (C.htn || C.hf) ? condNotes(r, x, p).sodium : 0, i]; }
         return { el: el, k: k };
       });
       els.sort(function (a, b) { for (var j = 0; j < 5; j++) if (a.k[j] !== b.k[j]) return a.k[j] - b.k[j]; return 0; });
@@ -1075,7 +1094,7 @@
       $$('[data-kk-card]', root).forEach(function (el) {
         var ok = Object.keys(sel).every(function (k) { return !sel[k] || (el.getAttribute('data-' + k) || '').split('|').indexOf(sel[k]) >= 0; });
         var r = D.recipes[el.getAttribute('data-kk-card')];
-        if (ok && fit && r && dietCheck(r, x).blocked) ok = false;
+        if (ok && fit && r) { var dc = dietCheck(r, x); if (dc.blocked || dc.allergen) ok = false; }
         if (ok && hal && r && dietCheck(r, xh).blocked) ok = false;
         if (ok && r && !extrasOk(r, fl)) ok = false;
         el.hidden = !ok; if (ok) shown++;

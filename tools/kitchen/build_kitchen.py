@@ -2,7 +2,9 @@
 """Build Kidney Kitchen pages (landing, recipe pages, grocery list) + assets/kidney-kitchen-data.js.
 Head/footer template is borrowed from a current guide so theme modes, nav and fonts match the site.
 Usage: python3 tools/kitchen/build_kitchen.py   (run from the repo root)"""
-import json, re, glob, html, os
+import json, re, glob, html, os, sys
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import allergen_scan
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 os.chdir(ROOT)
 TEMPLATE = 'tools/kitchen/page_template.html'
@@ -32,7 +34,7 @@ KNOWN_FREE = {'agar_dry', 'fruit_cocktail', 'pineapple_canned', 'watermelon', 'p
               'honey', 'paprika', 'spices_dried', 'herbs_fresh', 'kamote', 'saba', 'mango', 'pineapple', 'banana', 'tomato_paste', 'chickpeas', 'lentils_ck', 'monggo_dry', 'pako', 'lato', 'tomatoes_nsa', 'baking_powder', 'bamboo', 'broccoli', 'cauliflower', 'tortilla_corn', 'shiitake', 'guava', 'talbos_kamote', 'alugbati', 'saluyot', 'langka', 'green_papaya', 'cassava', 'napa', 'celery', 'ube', 'gabi', 'tomato_sauce', 'coconut_water', 'sotanghon', 'oats', 'raisins'}
 # Allergen and diet tags per food key. Allergens: shellfish, fish, egg, peanut, tree_nut, soy, wheat, dairy, sesame.
 # Animal sources drive diets: pork, poultry, beef, fish, shellfish, egg, dairy. Halal also excludes alcohol.
-TAGS = {'cream': ['dairy'], 'tofu_silken': ['soy'], 'grouper': ['fish'], 'mayo_light': ['egg'], 'chicken': ['poultry'], 'chicken_breast': ['poultry'], 'chicken_thigh': ['poultry'], 'ground_pork': ['pork'],
+TAGS = {'oats': ['wheat'], 'cream': ['dairy'], 'tofu_silken': ['soy'], 'grouper': ['fish'], 'mayo_light': ['egg'], 'chicken': ['poultry'], 'chicken_breast': ['poultry'], 'chicken_thigh': ['poultry'], 'ground_pork': ['pork'],
         'patis': ['fish'], 'galunggong': ['fish'], 'bagoong': ['shellfish'], 'shrimp': ['shellfish'], 'egg': ['egg'],
         'toyo': ['soy', 'wheat'], 'toyo_low': ['soy', 'wheat'], 'misua': ['wheat'], 'canton': ['wheat', 'egg'],
         'tokwa': ['soy'], 'mirin': ['alcohol'], 'wine': ['alcohol'], 'rcmskyflakes-sg': ['wheat'], 'chicken_liver': ['poultry', 'organ'], 'chicken_gizzard': ['poultry', 'organ'],
@@ -45,7 +47,11 @@ for r in recipes.values():
     items = r['ingredients'] + [i for v in (r.get('plate_extra') or {}).values() for i in v]
     unknown = [i['food'] for i in items if i['food'] not in TAGS and i['food'] not in KNOWN_FREE]
     assert not unknown, (r['slug'], 'tag these foods', unknown)
-    r['tags'] = sorted({t for i in items for t in TAGS.get(i['food'], [])})
+    r['tags'] = sorted({t for i in items for t in TAGS.get(i['food'], [])}
+                       # an optional ingredient named in a label ("sesame or cooking oil") still counts for the nut and seed allergies
+                       | {t for i in items for t in allergen_scan.found(i.get('label', '')) if t in ('sesame', 'peanut', 'tree_nut')})
+    # allergens each swap brings in (Dec 20 2026): the page offers a swap only when it holds none of the reader's allergies
+    r['swap_has'] = {k: sorted(allergen_scan.found(v)) for k, v in (r.get('swaps_for') or {}).items()}
 
 # Regional price keys with DA daily overrides in NCR. Value: (price key, note shown in the grocery list).
 MARKET_FOOD = {'cucumber': ('cucumber', None), 'upo': ('upo', None), 'rcm3498': ('patola', None), 'okra': ('okra', None), 'kangkong': ('kangkong', None),
@@ -96,7 +102,7 @@ for r in recipes.values():
     for i in r['ingredients'] + [i for v in (r.get('plate_extra') or {}).values() for i in v]:
         _fill_price(i)
         purchase_basis(i)
-V = '20261220zf'
+V = '20261220zf3'
 da = json.load(open(PRICES))
 psa = json.load(open('tools/kitchen/psa_retail_2026-11.json'))
 da['prices']['bell_pepper_avg'] = round((da['prices']['bell_pepper_green'] + da['prices']['bell_pepper_red']) / 2, 2)
@@ -286,6 +292,12 @@ PLANNED = []
 TAGNAME = {'shellfish': 'shellfish', 'fish': 'fish', 'egg': 'egg', 'peanut': 'peanut', 'tree_nut': 'tree nuts', 'soy': 'soy',
            'wheat': 'wheat (gluten)', 'dairy': 'milk', 'sesame': 'sesame', 'pork': 'pork', 'poultry': 'chicken', 'beef': 'beef', 'alcohol': 'alcohol'}
 ALLERGENS = ['shellfish', 'fish', 'egg', 'peanut', 'tree_nut', 'soy', 'wheat', 'dairy', 'sesame']
+# Allergy filtering and allergy swaps paused on William's request (Dec 20 2026) until the new checks are reviewed.
+ALLERGY_PAUSED = False  # re-enabled Dec 20 2026 (William, card) after test_allergy_filter.cjs passed
+PAUSE_NOTE = ('<p class="kk-dflag swap kk-allergy-paused"><b>Allergy swaps are paused.</b> We are rechecking every swap against every allergy. '
+              'The Contains line above lists the allergens we track. If you have a food allergy, check every package label and ask your doctor or dietitian before cooking this recipe.</p>')
+LANDING_PAUSE = ('<p class="kk-dflag swap kk-allergy-paused"><b>Allergy filtering is paused.</b> We are rechecking every recipe and swap against every allergy, '
+                 'so recipe cards will not filter or flag allergens for now. Each recipe page still lists the allergens it contains. Check every package label and ask your doctor or dietitian.</p>')
 def diet_static(r):
     al = [t for t in r['tags'] if t in ALLERGENS]
     meat = [t for t in r['tags'] if t in ('pork', 'poultry', 'beef')]
@@ -295,9 +307,15 @@ def diet_static(r):
     if not haram: out += ' <b>Halal:</b> yes' + (', with halal-certified ' + ' and '.join(TAGNAME[t] for t in meat) if meat else '') + '.'
     elif (r.get('swaps_for') or {}).get('halal'): out += ' <b>Halal:</b> with the swap below.'
     else: out += ' <b>Halal:</b> no.'
+    if any(i['food'] == 'oats' for i in r['ingredients']): out += ' Oats are counted with wheat (gluten): most oats share mills with wheat. Gluten-free labeled oats are the exception.'
     out += '</p><p class="kk-small">Tracked: shellfish, fish, egg, peanut, tree nuts, soy, wheat (gluten), milk and sesame. Check every package label too; recipes cannot rule out cross-contact.</p>'
     sw = r.get('swaps_for') or {}
-    if sw: out += '<div class="kk-swaps">' + ''.join(f'<div data-swap="{k}"><b>{E(TAGNAME.get(k, k).capitalize())}</b>{E(v)}</div>' for k, v in sw.items()) + '</div>'
+    if ALLERGY_PAUSED: sw = {k: v for k, v in sw.items() if k not in ALLERGENS}
+    def has(k):
+        h = [TAGNAME[t] for t in r.get('swap_has', {}).get(k, []) if t in ALLERGENS and t != k]
+        return f' <span class="kk-small">This swap contains {E(", ".join(h))}.</span>' if h else ''
+    if sw: out += '<div class="kk-swaps">' + ''.join(f'<div data-swap="{k}"><b>{E(TAGNAME.get(k, k).capitalize())}</b>{E(v)}{has(k)}</div>' for k, v in sw.items()) + '</div>'
+    if ALLERGY_PAUSED: out += PAUSE_NOTE
     return out
 
 TEXNAME = {'soft': 'Soft and bite-sized (IDDSI 6)', 'minced': 'Minced and moist (IDDSI 5)', 'pureed': 'Pureed (IDDSI 4)'}
@@ -379,7 +397,7 @@ profile = ('<form id="kk-pform" class="kk-grid-wrap" novalidate><div class="kk-g
     + ''.join(f'<label><input type="checkbox" name="cond" value="{a}"> {l}</label>' for a, l in [('hp', 'Told I have high phosphorus'), ('htn', 'High blood pressure'), ('hf', 'Heart failure'), ('gout', 'Gout or high uric acid'), ('stones', 'Kidney stones'), ('pew', 'Underweight or poor appetite')]) + '</div>'
     '<div class="kk-grid" style="margin-top:10px"><div class="kk-field"><label for="p-texture">Food texture</label><select id="p-texture">' + opt([('regular', 'Regular'), ('soft', 'Soft and bite-sized (IDDSI 6)'), ('minced', 'Minced and moist (IDDSI 5)'), ('pureed', 'Pureed (IDDSI 4)'), ('liquid', 'Liquids only (formula or tube)')]) + '</select><div class="kk-hint">Use the level your doctor or speech-language pathologist gave you.</div></div></div>'
     '<fieldset class="kk-diet-f" id="p-diet"><legend>Allergies and food choices</legend>'
-    '<div class="kk-checks">' + ''.join(f'<label><input type="checkbox" name="allergy" value="{a}"> {l}</label>' for a, l in [('shellfish', 'Shellfish'), ('fish', 'Fish (incl. patis)'), ('egg', 'Egg'), ('peanut', 'Peanut'), ('tree_nut', 'Tree nuts'), ('soy', 'Soy'), ('wheat', 'Wheat or gluten'), ('dairy', 'Milk'), ('sesame', 'Sesame')]) + '</div>'
+    + (LANDING_PAUSE if ALLERGY_PAUSED else '<div class="kk-checks">' + ''.join(f'<label><input type="checkbox" name="allergy" value="{a}"> {l}</label>' for a, l in [('shellfish', 'Shellfish'), ('fish', 'Fish (incl. patis)'), ('egg', 'Egg'), ('peanut', 'Peanut'), ('tree_nut', 'Tree nuts'), ('soy', 'Soy'), ('wheat', 'Wheat or gluten (oats count too)'), ('dairy', 'Milk'), ('sesame', 'Sesame')]) + '</div>') +
     '<div class="kk-grid" style="margin-top:10px"><div class="kk-field"><label for="p-dietsel">Eating style</label><select id="p-dietsel">' + opt([('', 'No restriction'), ('vegetarian', 'Vegetarian (eggs and milk OK)'), ('vegan', 'Vegan'), ('pescatarian', 'Pescatarian (fish, no meat)'), ('halal', 'Halal (no pork, halal meat)'), ('nopork', 'No pork')]) + '</select></div>'
     '<div class="kk-field"><label for="p-dislike">Foods I do not eat</label><input id="p-dislike" placeholder="e.g. ampalaya, ginger"><div class="kk-hint">Separate with commas.</div></div></div>'
     '<p class="kk-small">Saved with your profile as you choose. Gluten-free: tick Wheat or gluten. Not offered yet, because we found no open, checkable values for these dishes: low-FODMAP, low glycemic index and low oxalate. Diabetes uses the checkbox above and shows carbohydrate per plate.</p></fieldset>'
