@@ -326,6 +326,23 @@
     if (e.unit === 'pc') return e.per * g / (i.per_piece || 50);
     return e.per * (i.price === 'palm_oil_per_L' ? g / 0.92 : g) / 1000;
   }
+  function shopTrip(r, servings, hdPlates) {
+    // What a household pays at the store for this recipe: each ingredient rounded up to whole packs (Landers pack sizes),
+    // or the exact weight when there is no pack size (market items sold loose by weight). Pantry staples kept apart.
+    var L = potList(r, servings || r.servings, hdPlates || 0), G = {}, order = [], Ld = D.landers || {};
+    L.forEach(function (x) { var k = x.i.buy_label; if (!k) return; if (!G[k]) { G[k] = { i: x.i, g: 0 }; order.push(k); } G[k].g += x.bought; });
+    var out = { buy: 0, pantry: 0, items: [], loose: [] };
+    order.forEach(function (k) {
+      var a = G[k], i = a.i, e = (i.price && (Ld.by_price || {})[i.price]) || (Ld.by_label || {})[k], packG = null, c = null, packs = 0, pname = '';
+      if (e) { packG = e.unit === 'pc' ? e.qty * (i.per_piece || 50) : e.unit === 'L' ? e.qty * 1000 * (i.price === 'palm_oil_per_L' ? 0.92 : 1) : e.qty * 1000; }
+      if (e && packG) { packs = Math.max(1, Math.ceil(a.g / packG - 0.02)); c = packs * e.price; pname = e.name; }
+      else if (i.price) { c = priceOf(i.price, a.g, i.per_piece, null, k); if (c !== null) out.loose.push(k); }
+      var pantry = i.section === 'Pantry';
+      out.items.push({ label: k, g: a.g, packs: packs, pack: pname, cost: c, pantry: pantry });
+      if (c !== null) { if (pantry) out.pantry += c; else out.buy += c; }
+    });
+    return out;
+  }
   function costPerPlate(r, plate, mode) {
     // One plate of the chosen size (protein as served on that plate; dialysis plates include their extra egg whites).
     plate = plate === 'nd' || plate === 'hd' ? plate : 'family';
@@ -368,7 +385,7 @@
     }
     function rng(lo, hi) { return Math.abs(hi - lo) < 0.5 ? peso(lo) : peso(Math.min(lo, hi)) + ' to ' + peso(Math.max(lo, hi)); }
     function costBox() {
-      var pl = state.plate === 'mine' ? (MINE[r.slug] ? MINE[r.slug].base : 'family') : state.plate;
+      var pl = !p && !qp && !state.picked ? 'family' : state.plate === 'mine' ? (MINE[r.slug] ? MINE[r.slug].base : 'family') : state.plate;
       var lo = costPerPlate(r, pl, 'low'), hi = costPerPlate(r, pl, 'high'), who = { nd: 'pre-dialysis', hd: 'dialysis', family: 'family-size' }[pl];
       var wl = costPerPlate(r, 'family', 'low'), wh = costPerPlate(r, 'family', 'high');
       var notes = []; r.ingredients.forEach(function (i) { if (i.refuse && notes.indexOf('bone') < 0) notes.push('bone'); if (i.price_note && notes.indexOf(i.price_note) < 0) notes.push(i.price_note); });
@@ -382,13 +399,13 @@
         var al = lo.major.length ? 'At least ' : '';
         body = '<b class="big">' + al + rng(lo.per, hi.per) + '</b><span class="kk-chip">' + esc(r.tier) + '</span>' +
           (wl.thin ? '' : '<span class="kk-whole">Whole recipe as written, ' + r.servings + ' family-size servings' + (r.side ? ' with rice' : '') + ': <b>' + (wl.major.length ? 'at least ' : '') + rng(wl.whole, wh.whole) + '</b></span>') +
-          ' <span class="kk-small">Home cost of the ingredients, from market to supermarket prices; not a carinderia or restaurant price, and cooking gas is not included. ' + basis + ' ' + esc(extra) + left + '</span>';
+          ' <span class="kk-small">Ingredients only, at the amounts the recipe uses, from market to supermarket prices. Not a carinderia or restaurant price; cooking gas or electricity is not included, and neither is what stays in the packs you buy. ' + basis + ' ' + esc(extra) + left + '</span>';
       }
       return '<div class="kk-cost"><span class="kk-small">' + head + '</span>' + body + regionPicker() + '</div>';
     }
     root.addEventListener('click', function (e) {
       var b = e.target.closest('button'); if (!b) return;
-      if (b.hasAttribute('data-plate')) { state.plate = b.getAttribute('data-plate'); render(); }
+      if (b.hasAttribute('data-plate')) { state.plate = b.getAttribute('data-plate'); state.picked = true; render(); }
       else if (b.hasAttribute('data-rice')) { state.rice = b.getAttribute('data-rice') === '1'; render(); }
       else if (b.id === 'kk-minus') { state.servings = Math.max(1, state.servings - 1); render(); }
       else if (b.id === 'kk-plus') { state.servings = Math.min(16, state.servings + 1); render(); }
@@ -648,7 +665,7 @@
           agg[key].g += x.g; agg[key].bought += x.bought; if (agg[key].from.indexOf(r.title) < 0) agg[key].from.push(r.title);
         });
       });
-      var total = 0, totalH = 0, unpriced = [], PT = pantry(), home = 0, gNcr = [], shelfG = [];
+      var total = 0, totalH = 0, unpriced = [], PT = pantry(), home = 0, gNcr = [], shelfG = []; var packT = 0, packP = 0, Ld = D.landers || {}; order.forEach(function (k) { if (PT[k]) return; var a = agg[k], i = a.i, e = (i.price && (Ld.by_price || {})[i.price]) || (Ld.by_label || {})[k], c = null; if (e) { var pg = e.unit === 'pc' ? e.qty * (i.per_piece || 50) : e.unit === 'L' ? e.qty * 1000 * (i.price === 'palm_oil_per_L' ? 0.92 : 1) : e.qty * 1000; c = Math.max(1, Math.ceil(a.bought / pg - 0.02)) * e.price; } else if (i.price) c = priceOf(i.price, a.bought, i.per_piece, null, k); if (c === null) return; if ((i.section || 'Pantry') === 'Pantry') packP += c; else packT += c; });
       var html = SECTIONS.map(function (sec) {
         var keys = order.filter(function (k) { return (agg[k].i.section || 'Pantry') === sec && !PT[k]; }); if (!keys.length) return '';
         return '<h3>' + sec + '</h3><ul>' + keys.map(function (k) {
@@ -662,7 +679,7 @@
       var hk = order.filter(function (k) { return PT[k]; }); home = hk.length;
       if (hk.length) html += '<details class="kk-athome"><summary>Already at home: ' + hk.length + (hk.length === 1 ? ' item' : ' items') + ', not on your list</summary><ul>' + hk.map(function (k) { return '<li class="home"><span class="gn">' + esc(k) + '<small>' + esc(agg[k].from.join(' · ')) + '</small></span><button type="button" class="kk-btn alt sm" data-unhave="' + esc(k) + '">I need to buy it</button></li>'; }).join('') + '</ul></details>';
       $('#kk-glist', root).innerHTML = html;
-      $('#kk-gsum', root).innerHTML = '<div><small>Plates</small><b>' + plates + '</b></div><div><small>Estimated cost, market to supermarket</small><b>' + peso(total) + ' to ' + peso(totalH) + '</b></div><div><small>Per plate</small><b>' + peso(plates ? total / plates : 0) + ' to ' + peso(plates ? totalH / plates : 0) + '</b></div>' + (home ? '<div><small>Already at home</small><b>' + home + '</b><small>not counted in the cost</small></div>' : '');
+      $('#kk-gsum', root).innerHTML = '<div><small>Plates</small><b>' + plates + '</b></div><div><small>Ingredients used, market to supermarket</small><b>' + peso(total) + ' to ' + peso(totalH) + '</b></div><div><small>Per plate</small><b>' + peso(plates ? total / plates : 0) + ' to ' + peso(plates ? totalH / plates : 0) + '</b></div>' + '<div><small>If you buy whole supermarket packs</small><b>' + peso(packT) + '</b><small>Landers pack sizes; you keep what is left. Pantry staples add ' + peso(packP) + ' if you have none.</small></div>' + (home ? '<div><small>Already at home</small><b>' + home + '</b><small>not counted in the cost</small></div>' : '');
       $('#kk-gnote', root).innerHTML = (sample ? '<b>Sample list:</b> both recipes for a household of 4 with one person on dialysis. Add recipes from their pages to make your own. ' : '') + 'Each item runs from the lower to the higher of two prices. Market: ' + priceNote(gNcr) + ' These are retail prices in public markets, not farm-gate prices. Supermarket: Landers Superstore online shelf prices (members\u2019 prices), checked ' + esc(fmtDate((D.landers || {}).checked)) + (shelfG.length ? '; Landers is the only price for ' + esc(shelfG.join(', ')) : '') + '. Sources: <a href="' + esc(D.priceUrl) + '" target="_blank" rel="noopener">DA weekly NCR prices (PDF)</a>, <a href="' + esc(D.psa.url) + '" target="_blank" rel="noopener">PSA OpenSTAT retail prices</a>, <a href="https://www.landers.ph/" target="_blank" rel="noopener">Landers online store</a>. Prices change every week and month.' + (unpriced.length ? ' Not priced, no price found: ' + esc(unpriced.join(', ')) + '.' : '') + ' You may already have pantry items.' + regionPicker();
     }
     root.addEventListener('click', function (e) {
@@ -825,7 +842,7 @@
       var p = profile(), x = prefs();
       psum(p);
       rank(p, x);
-      $$('[data-kk-card]', root).forEach(function (el) { var r = D.recipes[el.getAttribute('data-kk-card')]; if (r) $('.kk-fitbox', el).innerHTML = cardBadge(r, p) + dietBadge(r, x, p) + cardBox(r) + (function (c, h) { return '<div class="kk-small" style="margin-top:4px">' + (c.thin ? 'Cost: no price found for ' + esc(c.major.join(', ')) : (c.major.length ? 'At least ' : '') + peso(c.per) + (Math.abs(h.per - c.per) < 0.5 ? '' : ' to ' + peso(h.per)) + (r.side ? ' per plate with rice' : ' per serving')) + (c.major.length && !c.thin ? ' (no price for ' + esc(c.major.join(', ')) + ')' : '') + (region() !== 'NCR' ? ' · ' + esc(regionName(region())) : '') + '</div>'; })(costPerPlate(r, plateFor(p), 'low'), costPerPlate(r, plateFor(p), 'high')); });
+      $$('[data-kk-card]', root).forEach(function (el) { var r = D.recipes[el.getAttribute('data-kk-card')]; if (r) $('.kk-fitbox', el).innerHTML = cardBadge(r, p) + dietBadge(r, x, p) + cardBox(r) + (function (c, h) { return '<div class="kk-small" style="margin-top:4px">' + (c.thin ? 'Cost: no price found for ' + esc(c.major.join(', ')) : (c.major.length ? 'At least ' : '') + peso(c.per) + (Math.abs(h.per - c.per) < 0.5 ? '' : ' to ' + peso(h.per)) + (r.side ? ' per ' + ({ nd: 'pre-dialysis', hd: 'dialysis', family: 'family-size' }[p ? plateFor(p) : 'family'] || '') + ' plate with rice' : ' per serving')) + (c.major.length && !c.thin ? ' (no price for ' + esc(c.major.join(', ')) + ')' : '') + (function () { var wl = costPerPlate(r, 'family', 'low'), wh = costPerPlate(r, 'family', 'high'); return c.thin || wl.thin ? '' : ' · whole pot ' + (wl.major.length ? 'at least ' : '') + peso(wl.whole) + (Math.abs(wh.whole - wl.whole) < 0.5 ? '' : ' to ' + peso(wh.whole)) + ' (' + r.servings + ' plates)'; })() + (region() !== 'NCR' ? ' · ' + esc(regionName(region())) : '') + '</div>'; })(costPerPlate(r, p ? plateFor(p) : 'family', 'low'), costPerPlate(r, p ? plateFor(p) : 'family', 'high')); });
     }
     cards(); onRegion.push(cards);
     var rgb = $('#kk-regbox', root); if (rgb) { rgb.innerHTML = regionPicker(); onRegion.push(function () { rgb.innerHTML = regionPicker(); }); }
@@ -874,5 +891,5 @@
     var ll = $('[data-kk-landing]'); if (ll) { initLanding(ll); initDrawer(ll); } rotateRel();
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot); else boot();
-  window.RCMKitchen = { compute: compute, costPerPlate: costPerPlate, potList: potList, dietCheck: dietCheck };
+  window.RCMKitchen = { compute: compute, costPerPlate: costPerPlate, shopTrip: shopTrip, potList: potList, dietCheck: dietCheck };
 })();

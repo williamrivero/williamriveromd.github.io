@@ -26,7 +26,6 @@ BY_PRICE = {  # recipe price keys (already priced from DA/PSA): Landers = superm
  'bangus_medium': ('Bangus (MYCO) approx. 1.2kg', 455.94, 1.2, 'kg', '834593'),
  'chili_red_local': ('Chili Espada (KBJS) approx. 200g', 36.19, 0.2, 'kg', '829431'),
  'chili_green_local': ('Chili Espada (KBJS) approx. 200g', 36.19, 0.2, 'kg', '829431'),
- 'pechay_native': ('Pechay Wombok (FP) approx. 500g', 16.88, 0.5, 'kg', '800304'),
  'singkamas': ('Fresh Singkamas (LU) approx. 900g', 89.06, 0.9, 'kg', '825548'),
  'carrot': ('Carrots Big approx. 700g', 135.98, 0.7, 'kg', '142030'),
  'guava': ('Guava (RS) approx. 1kg', 119.95, 1.0, 'kg', '806460'),
