@@ -452,16 +452,19 @@
   function curLang() { for (var i = 0; i < LANGS.length; i++) { var b = D.getElementById("glb-" + LANGS[i]); if (b && b.classList.contains("active")) return LANGS[i]; } return "en"; }
   function ml(o) {
     var c = curLang();
-    if (!D.getElementById("glb-en")) return esc(o.en);
+    if (!D.getElementById("glb-en")) return esc(H.lang === "tl" && o.tl ? o.tl : o.en);   // standalone /tl/ pages (Dec 20 2026)
     return LANGS.map(function (l) { return '<span data-lang="' + l + '"' + (l === c ? "" : ' class="lang-hidden"') + ">" + esc(o[l] || o.en) + "</span>"; }).join("");
   }
   function keepGoing() {
-    if (!/^\/guides\/[a-z0-9-]+$/.test(path) || /^\/guides\/(calc|mdcalc)-/.test(path) || !W.fetch) return;
+    // A standalone Filipino page (/tl/<slug>, Dec 20 2026) shows the list of its English guide (hreflang="en").
+    var key = path, alt = /^\/tl\/[a-z0-9-]+$/.test(path) && D.querySelector('link[rel="alternate"][hreflang="en"]');
+    if (alt) { try { key = new URL(alt.href).pathname; } catch (e) {} }
+    if (!/^\/guides\/[a-z0-9-]+$/.test(key) || /^\/guides\/(calc|mdcalc)-/.test(key) || !W.fetch) return;
     var main = D.querySelector("main.container") || D.querySelector("main");
     if (!main || main.querySelector(".rcm-keep")) return;
     var go = function () {
       fetch("/data/nav-aids.json", { cache: "no-cache" }).then(function (r) { return r.ok ? r.json() : null; }).then(function (j) {
-        var list = j && j.k && j.k[path];
+        var list = j && j.k && j.k[key];
         if (!list || !list.length) return;
         var KIND = { handout: ["Handout", I.doc], tool: ["Tool", I.tool], calculator: ["Calculator", I.calc], video: ["Video", I.video] };
         var s = D.createElement("section");

@@ -1,5 +1,5 @@
 """Run python3 tools/nutrition/filipino/build.py from the repo root. Add new foods to the sitemap when publishing."""
-import csv,json,html,re
+import csv,json,html,re,sys
 from decimal import Decimal as D, ROUND_HALF_UP
 from pathlib import Path as P
 import sys as _sys; _sys.path.insert(0,str(P(__file__).resolve().parent)); import retired_plan
@@ -492,7 +492,8 @@ def render(key,en,title,desc,h,sub,content,extra):
     weekly=tr(routes[plan],plan)
     target,label=(weekly,tr('7-day meal plan','Menu sa 7 araw')) if key==catalog else (tr(routes[catalog],catalog),tr('All foods','Lahat ng pagkain'))
     image=re.sub(r'alt="[^"]*"', 'alt="A Filipina cook serving chicken tinola, grilled milkfish and rice alongside a packed lunch"',figure) if en else figure
-    widgets='<script src="../assets/guide-rail.fda2183cea.js" defer></script>\n<script src="../assets/symptom-widget.62e7577fca.js" defer></script>\n' if en else ""
+    # Side rail + Symptom Check on both languages (Dec 20 2026, Filipino pages restyled to match the English ones).
+    widgets=WIDGETS
     comparison_page=key==compare or any(key==pair_path(k) for k in pairs)
     custom='<style>'+ (root/'compare.css').read_text()+'</style>' if comparison_page else ''
     script='<script>'+ (root/'compare.js').read_text()+'</script>' if comparison_page else tr(en_js,js)
@@ -834,6 +835,18 @@ def build(en):
         tr(f'Compare {N_FOODS} Filipino foods per 100 g. Select a food to calculate nutrients for your portion and see how to prepare it.',f'Ihambing ang {N_FOODS} pagkain sa bawat 100 g. Pindutin ang pangalan ng pagkain para makuwenta ang sustansiya sa sarili mong bahagi at makita ang paraan ng pagluluto.'),
         content,{'hasPart':[{'@type':'MedicalWebPage','url':site+page_url(k),'name':tr(english,copy)[k][0]} for k in profiles]})
 
+WIDGETS='<script src="../assets/guide-rail.fda2183cea.js" defer></script>\n<script src="../assets/symptom-widget.62e7577fca.js" defer></script>\n'
+def tl_widgets():
+    """Add the side rail + Symptom Check tags to the existing /tl/ food pages without a full rebuild (a full run
+    also refreshes Kitchen cards and labels that other work owns). Idempotent; render() writes the same tags."""
+    for f in sorted(P('tl').glob('*.html')):
+        s=f.read_text()
+        if 'RCM_FILIPINO' not in s and 'compare-foods' not in s and 'food-language' not in s:continue
+        if 'guide-rail.' in s:continue
+        i=s.rindex('</body>');f.write_text(s[:i]+WIDGETS+s[i:]);print('widgets',f)
+
+if __name__=='__main__' and sys.argv[1:]==['--tl-widgets']:
+    tl_widgets();sys.exit()
 if __name__=='__main__':
     write_analyzer_data()
     for language in ('tl','en'):
