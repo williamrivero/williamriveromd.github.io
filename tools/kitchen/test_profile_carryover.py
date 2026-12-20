@@ -1,3 +1,4 @@
+import glob
 """Run with python3 tools/kitchen/test_profile_carryover.py. Uses Playwright without network access.
 William's report (Dec 20 2026): he changed his kidney profile to hemodialysis, 65 kg, 146 cm, female, lightly active,
 age blank, and My Kidney-fit Score still showed the old CKD G3a profile. The profile now saves itself on every edit;
@@ -52,7 +53,7 @@ def test_profile_carryover():
             assert who.startswith('Your profile: Hemodialysis, 54.1 kg adjusted body weight (from 65 kg, BMI 30.5)'), who
             cards = home.locator('[data-kk-card]')
             n = cards.count()
-            assert n == 152, n
+            assert n == len(glob.glob(str(Path(__file__).resolve().parent / 'recipes' / '*.json'))), n
             texts = cards.locator('.kk-fitbox').all_inner_texts()
             assert all('Based on a sample profile' not in t for t in texts)
             assert all(('Dialysis plate' in t) or ('per serving' in t) or ('Personalized' in t) for t in texts), [t[:80] for t in texts if 'Dialysis plate' not in t][:3]
