@@ -2,6 +2,7 @@
 import csv,json,html,re
 from decimal import Decimal as D, ROUND_HALF_UP
 from pathlib import Path as P
+import sys as _sys; _sys.path.insert(0,str(P(__file__).resolve().parent)); import retired_plan
 root=P(__file__).resolve().parent
 site='https://renalcarematters.com'
 catalog='/tl/pagkain-sa-bato'
@@ -251,7 +252,7 @@ en_method="""<section id="sukat"><h2>How to read these records</h2>
 <p>Ask your dietitian how to fit protein, potassium, phosphorus and sodium into your plan based on your lab results and type of dialysis. <a href="/guides/potassium-hyperkalemia-ckd#food-table">Potassium in food</a> · <a href="/guides/phosphorus-ckd#food-table">Phosphorus in food</a></p></section>"""
 
 # Reuse the site's planner frame. Fail loudly if its section boundaries change.
-shell=P(plan[1:]+'.html').read_text()
+shell=(root/'shell.tmpl').read_text()  # frame of the retired /tl/pagkain-para-sa-ckd page (Dec 20 2026)
 def section(start,end):
     pos=shell.index(start)
     return shell[pos:shell.index(end,pos)]
@@ -542,7 +543,7 @@ def render(key,en,title,desc,h,sub,content,extra):
 </main>{footer}
 {script}{widgets}</body></html>
 """
-    P(route[1:]+'.html').write_text(s)
+    P(route[1:]+'.html').write_text(retired_plan.fix(s))
 
 # Source ID, Filipino name, English name, measured form (tl/en), example edible grams.
 # Examples illustrate weighed amounts. They are not claims about household measures.

@@ -34,7 +34,7 @@ KNOWN_FREE = {'agar_dry', 'fruit_cocktail', 'pineapple_canned', 'watermelon', 'p
               'honey', 'paprika', 'spices_dried', 'herbs_fresh', 'kamote', 'saba', 'mango', 'pineapple', 'banana', 'tomato_paste', 'chickpeas', 'lentils_ck', 'monggo_dry', 'pako', 'lato', 'tomatoes_nsa', 'baking_powder', 'bamboo', 'broccoli', 'cauliflower', 'tortilla_corn', 'shiitake', 'guava', 'talbos_kamote', 'alugbati', 'saluyot', 'langka', 'green_papaya', 'cassava', 'napa', 'celery', 'ube', 'gabi', 'tomato_sauce', 'coconut_water', 'sotanghon', 'oats', 'raisins'}
 # Allergen and diet tags per food key. Allergens: shellfish, fish, egg, peanut, tree_nut, soy, wheat, dairy, sesame.
 # Animal sources drive diets: pork, poultry, beef, fish, shellfish, egg, dairy. Halal also excludes alcohol.
-TAGS = {'cream': ['dairy'], 'tofu_silken': ['soy'], 'grouper': ['fish'], 'mayo_light': ['egg'], 'chicken': ['poultry'], 'chicken_breast': ['poultry'], 'chicken_thigh': ['poultry'], 'ground_pork': ['pork'],
+TAGS = {'oats': ['wheat'], 'cream': ['dairy'], 'tofu_silken': ['soy'], 'grouper': ['fish'], 'mayo_light': ['egg'], 'chicken': ['poultry'], 'chicken_breast': ['poultry'], 'chicken_thigh': ['poultry'], 'ground_pork': ['pork'],
         'patis': ['fish'], 'galunggong': ['fish'], 'bagoong': ['shellfish'], 'shrimp': ['shellfish'], 'egg': ['egg'],
         'toyo': ['soy', 'wheat'], 'toyo_low': ['soy', 'wheat'], 'misua': ['wheat'], 'canton': ['wheat', 'egg'],
         'tokwa': ['soy'], 'mirin': ['alcohol'], 'wine': ['alcohol'], 'rcmskyflakes-sg': ['wheat'], 'chicken_liver': ['poultry', 'organ'], 'chicken_gizzard': ['poultry', 'organ'],
@@ -316,7 +316,7 @@ TAGNAME = {'shellfish': 'shellfish', 'fish': 'fish', 'egg': 'egg', 'peanut': 'pe
            'wheat': 'wheat (gluten)', 'dairy': 'milk', 'sesame': 'sesame', 'pork': 'pork', 'poultry': 'chicken', 'beef': 'beef', 'alcohol': 'alcohol'}
 ALLERGENS = ['shellfish', 'fish', 'egg', 'peanut', 'tree_nut', 'soy', 'wheat', 'dairy', 'sesame']
 # Allergy filtering and allergy swaps paused on William's request (Dec 20 2026) until the new checks are reviewed.
-ALLERGY_PAUSED = True
+ALLERGY_PAUSED = False  # re-enabled Dec 20 2026 (William, card) after test_allergy_filter.cjs passed
 PAUSE_NOTE = ('<p class="kk-dflag swap kk-allergy-paused"><b>Allergy swaps are paused.</b> We are rechecking every swap against every allergy. '
               'The Contains line above lists the allergens we track. If you have a food allergy, check every package label and ask your doctor or dietitian before cooking this recipe.</p>')
 LANDING_PAUSE = ('<p class="kk-dflag swap kk-allergy-paused"><b>Allergy filtering is paused.</b> We are rechecking every recipe and swap against every allergy, '
@@ -330,6 +330,7 @@ def diet_static(r):
     if not haram: out += ' <b>Halal:</b> yes' + (', with halal-certified ' + ' and '.join(TAGNAME[t] for t in meat) if meat else '') + '.'
     elif (r.get('swaps_for') or {}).get('halal'): out += ' <b>Halal:</b> with the swap below.'
     else: out += ' <b>Halal:</b> no.'
+    if any(i['food'] == 'oats' for i in r['ingredients']): out += ' Oats are counted with wheat (gluten): most oats share mills with wheat. Gluten-free labeled oats are the exception.'
     out += '</p><p class="kk-small">Tracked: shellfish, fish, egg, peanut, tree nuts, soy, wheat (gluten), milk and sesame. Check every package label too; recipes cannot rule out cross-contact.</p>'
     sw = r.get('swaps_for') or {}
     if ALLERGY_PAUSED: sw = {k: v for k, v in sw.items() if k not in ALLERGENS}
@@ -419,7 +420,7 @@ profile = ('<form id="kk-pform" class="kk-grid-wrap" novalidate><div class="kk-g
     + ''.join(f'<label><input type="checkbox" name="cond" value="{a}"> {l}</label>' for a, l in [('hp', 'Told I have high phosphorus'), ('htn', 'High blood pressure'), ('hf', 'Heart failure'), ('gout', 'Gout or high uric acid'), ('stones', 'Kidney stones'), ('pew', 'Underweight or poor appetite')]) + '</div>'
     '<div class="kk-grid" style="margin-top:10px"><div class="kk-field"><label for="p-texture">Food texture</label><select id="p-texture">' + opt([('regular', 'Regular'), ('soft', 'Soft and bite-sized (IDDSI 6)'), ('minced', 'Minced and moist (IDDSI 5)'), ('pureed', 'Pureed (IDDSI 4)'), ('liquid', 'Liquids only (formula or tube)')]) + '</select><div class="kk-hint">Use the level your doctor or speech-language pathologist gave you.</div></div></div>'
     '<fieldset class="kk-diet-f" id="p-diet"><legend>Allergies and food choices</legend>'
-    + (LANDING_PAUSE if ALLERGY_PAUSED else '<div class="kk-checks">' + ''.join(f'<label><input type="checkbox" name="allergy" value="{a}"> {l}</label>' for a, l in [('shellfish', 'Shellfish'), ('fish', 'Fish (incl. patis)'), ('egg', 'Egg'), ('peanut', 'Peanut'), ('tree_nut', 'Tree nuts'), ('soy', 'Soy'), ('wheat', 'Wheat or gluten'), ('dairy', 'Milk'), ('sesame', 'Sesame')]) + '</div>') +
+    + (LANDING_PAUSE if ALLERGY_PAUSED else '<div class="kk-checks">' + ''.join(f'<label><input type="checkbox" name="allergy" value="{a}"> {l}</label>' for a, l in [('shellfish', 'Shellfish'), ('fish', 'Fish (incl. patis)'), ('egg', 'Egg'), ('peanut', 'Peanut'), ('tree_nut', 'Tree nuts'), ('soy', 'Soy'), ('wheat', 'Wheat or gluten (oats count too)'), ('dairy', 'Milk'), ('sesame', 'Sesame')]) + '</div>') +
     '<div class="kk-grid" style="margin-top:10px"><div class="kk-field"><label for="p-dietsel">Eating style</label><select id="p-dietsel">' + opt([('', 'No restriction'), ('vegetarian', 'Vegetarian (eggs and milk OK)'), ('vegan', 'Vegan'), ('pescatarian', 'Pescatarian (fish, no meat)'), ('halal', 'Halal (no pork, halal meat)'), ('nopork', 'No pork')]) + '</select></div>'
     '<div class="kk-field"><label for="p-dislike">Foods I do not eat</label><input id="p-dislike" placeholder="e.g. ampalaya, ginger"><div class="kk-hint">Separate with commas.</div></div></div>'
     '<p class="kk-small">Saved with your profile as you choose. Gluten-free: tick Wheat or gluten. Not offered yet, because we found no open, checkable values for these dishes: low-FODMAP, low glycemic index and low oxalate. Diabetes uses the checkbox above and shows carbohydrate per plate.</p></fieldset>'

@@ -41,7 +41,7 @@
   var DIETNAME = { vegetarian: 'vegetarian', vegan: 'vegan', pescatarian: 'pescatarian', halal: 'halal', nopork: 'no pork' };
   // Allergy filtering and allergy swaps are PAUSED (William, Dec 20 2026): a swap was offered that contained another
   // selected allergen. Saved allergies are kept on the device but not used until every swap is rechecked.
-  var ALLERGY_PAUSED = true;
+  var ALLERGY_PAUSED = false; // re-enabled Dec 20 2026 after the full combination test passed
   function prefs() { var x = rawPrefs(); if (ALLERGY_PAUSED) x.allergies = []; return x; }
   function rawPrefs() {
     var p = profile() || {}, m = null;
