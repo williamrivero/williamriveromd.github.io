@@ -31,5 +31,11 @@ if [ $step = all -o $step = final ]; then
   ffmpeg -y -loglevel error -i silent.mp4 -i $AUD -map 0:v -map 1:a \
     -vf "drawtext=text='© renalcarematters.com':x=w-tw-30:y=10:fontsize=$FS:fontcolor=white@0.9:box=1:boxcolor=0x1f3864@0.55:boxborderw=8" \
     -c:v libx264 -preset medium -crf 21 -pix_fmt yuv420p -c:a aac -b:a 128k -af loudnorm=I=-16:TP=-1.5 -movflags +faststart -shortest "$OUT.mp4"
+  # Cloudflare Pages refuses any file over 25 MiB: re-encode two-pass to about 22 MB when needed
+  if [ $(stat -c %s "$OUT.mp4") -gt 23000000 ]; then
+    d=$(ffprobe -v error -show_entries format=duration -of csv=p=0 "$OUT.mp4"); vb=$(python3 -c "print(int(22e6*8/$d/1000)-110)")
+    ffmpeg -y -loglevel error -i "$OUT.mp4" -c:v libx264 -preset slow -b:v ${vb}k -pass 1 -passlogfile p2 -an -f null /dev/null
+    ffmpeg -y -loglevel error -i "$OUT.mp4" -c:v libx264 -preset slow -b:v ${vb}k -pass 2 -passlogfile p2 -pix_fmt yuv420p -c:a aac -b:a 96k -movflags +faststart small.mp4
+    mv small.mp4 "$OUT.mp4"; rm -f p2*; fi
   ffmpeg -y -loglevel error -ss 2.5 -i "$OUT.mp4" -frames:v 1 -q:v 3 "$OUT.jpg"
   ffprobe -v error -show_entries format=duration -of csv=p=0 "$OUT.mp4"; fi
