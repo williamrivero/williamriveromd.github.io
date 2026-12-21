@@ -454,6 +454,10 @@ FOODS = [
   dict(id="tea", name="Tea, brewed", aliases=["tea", "tsaa", "salabat", "ginger tea", "green tea"], group="drink",
        sr="Beverages, tea, black, brewed, prepared with tap water", portions=dict(cup=237), density=1.0, liquid=True),
   # ── Added Dec 8 2026 from William's Paprika recipe test ──
+  dict(id="mozzarella", name="Fresh mozzarella cheese", aliases=["mozzarella", "fresh mozzarella", "mozzarella cheese", "bocconcini"], group="protein",
+       sr="Cheese, mozzarella, whole milk", portions=dict(cup=112, oz=28.4)),
+  dict(id="cranberries_dried", name="Cranberries, dried, sweetened", aliases=["dried cranberries", "craisins"], group="fruit",
+       sr="Cranberries, dried, sweetened", portions=dict(cup=120, tbsp=8)),
   dict(id="parmesan", name="Parmesan cheese, grated", aliases=["parmesan", "parmesan cheese", "parmigiano", "parmigiano reggiano", "grana padano", "pecorino", "pecorino romano", "romano cheese"], group="protein",
        sr="Cheese, parmesan, grated", portions=dict(cup=100, tbsp=5, tsp=1.7)),
   dict(id="peas", name="Green peas, frozen", aliases=["peas", "green peas", "sweet peas", "frozen peas", "garden peas", "gisantes", "chicharo"], group="vegetable",

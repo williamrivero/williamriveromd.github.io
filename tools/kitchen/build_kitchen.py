@@ -27,7 +27,7 @@ assert len(set(_nn.values())) == len(_nn), 'duplicate recipe numbers'
 json.dump(_nums, open(NUMF, 'w'), indent=1)
 for _s, _r in recipes.items(): _r['no'] = _nn[_s]
 NO = lambda r: f'No. {r["no"]:03d}'
-KNOWN_FREE = {'potato_leached', 'kalabasa_flower', 'agar_dry', 'fruit_cocktail', 'pineapple_canned', 'watermelon', 'pineapple', 'mango', 'cucumber', 'turmeric', 'pomelo', 'cocoa', 'yeast', 'arrowroot_flour', 'sayote', 'ginger', 'onion', 'garlic', 'oil', 'malunggay', 'black_pepper', 'water', 'baguio_beans', 'chili',
+KNOWN_FREE = {'cranberries_dried', 'potato_leached', 'kalabasa_flower', 'agar_dry', 'fruit_cocktail', 'pineapple_canned', 'watermelon', 'pineapple', 'mango', 'cucumber', 'turmeric', 'pomelo', 'cocoa', 'yeast', 'arrowroot_flour', 'sayote', 'ginger', 'onion', 'garlic', 'oil', 'malunggay', 'black_pepper', 'water', 'baguio_beans', 'chili',
               'herbs_fresh', 'sugar', 'calamansi', 'green_onion', 'rcm3498', 'rice_ck',
               'tamarind', 'labanos', 'sitaw', 'tomato', 'kangkong', 'rice_raw', 'malagkit', 'vinegar', 'spices_dried', 'bay_leaf', 'salt',
               'carrot', 'peas', 'cabbage', 'bihon', 'talong', 'ampalaya', 'pechay',
@@ -44,7 +44,7 @@ TAGS = {'oats': ['wheat'], 'cream': ['dairy'], 'tofu_silken': ['soy'], 'grouper'
         'flour': ['wheat'], 'spaghetti': ['wheat'], 'couscous_ck': ['wheat'], 'pita': ['wheat'], 'tortilla_flour': ['wheat'], 'wrappers': ['wheat', 'egg'],
         'bread_crumbs': ['wheat'], 'pandesal': ['wheat'], 'bread_white': ['wheat'], 'bread_wheat': ['wheat'], 'macaroni': ['wheat'],
         'yogurt': ['dairy'], 'shrimp': ['shellfish'], 'milk': ['dairy'], 'evap': ['dairy'], 'butter_unsalted': ['dairy'], 'butter': ['dairy'], 'ghee': ['dairy'], 'cheddar': ['dairy'],
-        'peanut_butter': ['peanut'], 'peanuts': ['peanut'], 'sesame_seeds': ['sesame'], 'tahini': ['sesame'], 'turkey': ['poultry'], 'egg_yolk': ['egg'], 'mayonnaise': ['egg'], 'parmesan': ['dairy'], 'pine_nuts': ['tree_nut'], 'soba_ck': ['wheat'], 'miso': ['soy'], 'walnuts': ['tree_nut'], 'cheese_process': ['dairy'], 'evap': ['dairy']}
+        'peanut_butter': ['peanut'], 'peanuts': ['peanut'], 'sesame_seeds': ['sesame'], 'tahini': ['sesame'], 'turkey': ['poultry'], 'egg_yolk': ['egg'], 'mayonnaise': ['egg'], 'parmesan': ['dairy'], 'mozzarella': ['dairy'], 'pine_nuts': ['tree_nut'], 'soba_ck': ['wheat'], 'miso': ['soy'], 'walnuts': ['tree_nut'], 'cheese_process': ['dairy'], 'evap': ['dairy']}
 for r in recipes.values():
     items = r['ingredients'] + [i for v in (r.get('plate_extra') or {}).values() for i in v]
     unknown = [i['food'] for i in items if i['food'] not in TAGS and i['food'] not in KNOWN_FREE]
@@ -104,7 +104,7 @@ for r in recipes.values():
     for i in r['ingredients'] + [i for v in (r.get('plate_extra') or {}).values() for i in v]:
         _fill_price(i)
         purchase_basis(i)
-V = '20261222sb'
+V = '20261222sg'
 da = json.load(open(PRICES))
 psa = json.load(open('tools/kitchen/psa_retail_2026-11.json'))
 da['prices']['bell_pepper_avg'] = round((da['prices']['bell_pepper_green'] + da['prices']['bell_pepper_red']) / 2, 2)
@@ -185,7 +185,7 @@ head = re.sub(r'<title>.*?</title>.*?<script type="application/ld\+json">.*?</sc
 body0 = tpl[tpl.find('<body'):]
 header = body0[:body0.find('</header>') + 9]
 footer = '<footer class="guide-footer">\n<div class="footer-inner">\n<p class="rcm-attrib">© 2026 <a href="https://renalcarematters.com">renalcarematters.com</a> · <a href="/terms">Terms of use</a></p>\n</div>\n</footer>'
-SCRIPTS = ('<script src="/assets/ckd-nutrition-core.js?v=11" defer></script>\n<script src="/assets/ckd-foods.js?v=9" defer></script>\n<script src="/assets/ckd-filipino.js?v=2" defer></script>\n'
+SCRIPTS = ('<script src="/assets/ckd-nutrition-core.js?v=11" defer></script>\n<script src="/assets/ckd-foods.js?v=10" defer></script>\n<script src="/assets/ckd-filipino.js?v=2" defer></script>\n'
            f'<script src="/assets/kidney-kitchen-data.js?v={V}" defer></script>\n<script src="/assets/kidney-kitchen.js?v={V}-fit1" defer></script>\n<script src="/assets/share-buttons.js" defer></script>\n<script defer src="/assets/rcm-tool-report.js?v=2"></script>\n'
            '<script src="../assets/guide-rail.fda2183cea.js" defer></script>')
 

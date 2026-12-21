@@ -148,6 +148,9 @@ BY_LABEL = {  # ingredients with no DA/PSA price
  'Parsley': ('Parsley (EP) approx. 100g', 32.00, 0.1, 'kg', '827609'),
  'Fresh herbs': ('Parsley (EP) approx. 100g', 32.00, 0.1, 'kg', '827609'),
  'Crab (alimasag)': ('FF Cooked Crab Whole 1kg (frozen, whole crab)', 639.95, 1.0, 'kg', ''),
+ 'Fresh mozzarella': ('Bayernland Mozzarella Fresca 100g', 194.95, 0.1, 'kg', '138285'),  # three added Dec 22 2026
+ 'Dried cranberries': ('Mariani Sweetened Dried Cranberries 225g', 274.95, 0.225, 'kg', '115040'),
+ 'Rice paper': ('Fat & Thin Spring Roll Wrapper Rice Paper 250g', 98.95, 0.25, 'kg', '138611'),
  'Pompano': ('Sarangani Prime Seafood Golden Pompano 550g', 312.95, 0.55, 'kg', '128722'),
 }
 def row(t):
