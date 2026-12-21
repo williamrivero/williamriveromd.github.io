@@ -284,7 +284,14 @@ def crumb_ld(cat, st, title):
 def patch_guide(text, st, cat):
     t = CRUMB_RE.sub("", text)
     t = LD_RE.sub("", t)
-    nav = crumb_html(cat)
+    # Keep the full category names in structured data and the navigation index.
+    # These guides use compact visible labels to fit the four links on phones.
+    display = list(cat)
+    if st == "acute-kidney-injury-on-ckd" and cat[3] == "crit-aki":
+        display[0], display[2] = "AKI", "AKI and CKD"
+    elif st in ("organ-donation-philippines", "transplant-allograft-failure") and cat[3] == "neph-transplant":
+        display[0], display[2] = "Nephrology", "Transplant"
+    nav = crumb_html(display)
     # before each hero label that opens a hero (patient hero, separate clinician hero)
     t = t.replace('<div class="hero-tag', nav + '<div class="hero-tag')
     if 'rcm-crumbs' not in t:
