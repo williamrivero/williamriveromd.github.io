@@ -1240,7 +1240,11 @@
   "Filipino comfort · Breakfast to dinner": "Lutong-bahay na Pinoy · Almusal hanggang hapunan",
   "1 egg, beaten (half in the crust, half to brush)": "1 itlog, binati (kalahati sa crust, kalahati pampahid)",
   "whites only": "puti lang",
-  "yolks only": "pula lang"
+  "yolks only": "pula lang",
+  "Computed from USDA FoodData Central SR Legacy values (DOST-FNRI PhilFCT values for patola and pako, Japan MEXT 2020 for sea grapes) for the raw ingredients; cooking losses are not counted, except that the leached potato counts half its raw potassium.": "Kinuwenta mula sa USDA FoodData Central SR Legacy (DOST-FNRI PhilFCT para sa patola at pako, Japan MEXT 2020 para sa lato) para sa hilaw na sangkap; hindi kasama ang nawawala sa pagluluto, maliban sa na-leach na patatas: kalahati ng potassium ng hilaw ang binilang.",
+  "The exception is the leached potato: its potassium is counted at half the raw value.": "Maliban sa na-leach na patatas: kalahati ng potassium ng hilaw ang binilang.",
+  "Online produce shop price; market bundles (tali) are priced by the bundle.": "Presyo ng online na tindahan ng gulay; sa palengke, bawat tali ang presyo.",
+  "online produce shop price; market bundles (tali) are priced by the bundle.": "Presyo ng online na tindahan ng gulay; sa palengke, bawat tali ang presyo."
  },
  "pat": [
   [
@@ -1616,8 +1620,16 @@
    "Nakakaing timbang \\1 g: \\2 g sa plato ng nagda-dialysis o pamilya, \\3 g sa plato ng hindi pa nagda-dialysis. Mga \\5% ng timbang ang buto o balat (\\6)"
   ],
   [
+   "Edible weight ([\\d,.]+) g: ([\\d,.]+) g on a family plate, ([\\d,.]+) g on a dialysis plate, ([\\d,.]+) g on a pre-dialysis plate\\. (Bone|Bones|Shell|Shells|Head and bones|Bones and head) (?:is|are) about (\\d+)% of the weight \\((.*)\\)",
+   "Nakakaing timbang \\1 g: \\2 g sa platong pampamilya, \\3 g sa plato ng nagda-dialysis, \\4 g sa plato ng hindi pa nagda-dialysis. Mga \\6% ng timbang ang buto o balat (\\7)"
+  ],
+  [
    "Edible weight ([\\d,.]+) g: ([\\d,.]+) g on a dialysis or family plate, ([\\d,.]+) g on a pre-dialysis plate",
    "Nakakaing timbang \\1 g: \\2 g sa plato ng nagda-dialysis o pamilya, \\3 g sa plato ng hindi pa nagda-dialysis"
+  ],
+  [
+   "Edible weight ([\\d,.]+) g: ([\\d,.]+) g on a family plate, ([\\d,.]+) g on a dialysis plate, ([\\d,.]+) g on a pre-dialysis plate",
+   "Nakakaing timbang \\1 g: \\2 g sa platong pampamilya, \\3 g sa plato ng nagda-dialysis, \\4 g sa plato ng hindi pa nagda-dialysis"
   ],
   [
    "Signature finish: (.*)",
@@ -1850,6 +1862,10 @@
   [
    "none",
    "wala"
+  ],
+  [
+   "Where USDA leaves saturated fat, fiber or sugars blank, the value comes from the source named here: (.+)\\.",
+   "Kung walang value ang USDA para sa saturated fat, fiber o sugars, galing ito sa source na nakasulat dito: \\1."
   ]
  ],
  "keep": [

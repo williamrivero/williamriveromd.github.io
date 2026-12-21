@@ -27,7 +27,7 @@ assert len(set(_nn.values())) == len(_nn), 'duplicate recipe numbers'
 json.dump(_nums, open(NUMF, 'w'), indent=1)
 for _s, _r in recipes.items(): _r['no'] = _nn[_s]
 NO = lambda r: f'No. {r["no"]:03d}'
-KNOWN_FREE = {'agar_dry', 'fruit_cocktail', 'pineapple_canned', 'watermelon', 'pineapple', 'mango', 'cucumber', 'turmeric', 'pomelo', 'cocoa', 'yeast', 'arrowroot_flour', 'sayote', 'ginger', 'onion', 'garlic', 'oil', 'malunggay', 'black_pepper', 'water', 'baguio_beans', 'chili',
+KNOWN_FREE = {'potato_leached', 'kalabasa_flower', 'agar_dry', 'fruit_cocktail', 'pineapple_canned', 'watermelon', 'pineapple', 'mango', 'cucumber', 'turmeric', 'pomelo', 'cocoa', 'yeast', 'arrowroot_flour', 'sayote', 'ginger', 'onion', 'garlic', 'oil', 'malunggay', 'black_pepper', 'water', 'baguio_beans', 'chili',
               'herbs_fresh', 'sugar', 'calamansi', 'green_onion', 'rcm3498', 'rice_ck',
               'tamarind', 'labanos', 'sitaw', 'tomato', 'kangkong', 'rice_raw', 'malagkit', 'vinegar', 'spices_dried', 'bay_leaf', 'salt',
               'carrot', 'peas', 'cabbage', 'bihon', 'talong', 'ampalaya', 'pechay',
@@ -104,7 +104,7 @@ for r in recipes.values():
     for i in r['ingredients'] + [i for v in (r.get('plate_extra') or {}).values() for i in v]:
         _fill_price(i)
         purchase_basis(i)
-V = '20261221ph'
+V = '20261222sb'
 da = json.load(open(PRICES))
 psa = json.load(open('tools/kitchen/psa_retail_2026-11.json'))
 da['prices']['bell_pepper_avg'] = round((da['prices']['bell_pepper_green'] + da['prices']['bell_pepper_red']) / 2, 2)
@@ -185,7 +185,7 @@ head = re.sub(r'<title>.*?</title>.*?<script type="application/ld\+json">.*?</sc
 body0 = tpl[tpl.find('<body'):]
 header = body0[:body0.find('</header>') + 9]
 footer = '<footer class="guide-footer">\n<div class="footer-inner">\n<p class="rcm-attrib">© 2026 <a href="https://renalcarematters.com">renalcarematters.com</a> · <a href="/terms">Terms of use</a></p>\n</div>\n</footer>'
-SCRIPTS = ('<script src="/assets/ckd-nutrition-core.js?v=11" defer></script>\n<script src="/assets/ckd-foods.js?v=8" defer></script>\n<script src="/assets/ckd-filipino.js?v=2" defer></script>\n'
+SCRIPTS = ('<script src="/assets/ckd-nutrition-core.js?v=11" defer></script>\n<script src="/assets/ckd-foods.js?v=9" defer></script>\n<script src="/assets/ckd-filipino.js?v=2" defer></script>\n'
            f'<script src="/assets/kidney-kitchen-data.js?v={V}" defer></script>\n<script src="/assets/kidney-kitchen.js?v={V}-fit1" defer></script>\n<script src="/assets/share-buttons.js" defer></script>\n<script defer src="/assets/rcm-tool-report.js?v=2"></script>\n'
            '<script src="../assets/guide-rail.fda2183cea.js" defer></script>')
 
@@ -502,7 +502,7 @@ for r in recipes.values():
             f'<section class="kk-sec kk-noprint"><h2>Learn more</h2><ul>{links}</ul></section>' + rel_html(rel_guides(r), 4) +
             '</div><aside class="kk-labels"><div id="kk-label"><noscript><p>Turn on JavaScript to see the Nutrition Facts label for your plate.</p></noscript></div>'
             '<div class="kk-actions kk-noprint"><button type="button" class="kk-btn" id="kk-add">Add to grocery list</button><button type="button" class="kk-btn alt" id="kk-week">Add to my week</button><button type="button" class="kk-btn alt" id="kk-print">Print recipe card</button></div></aside></div>'
-            '</main>' + refs_html(REFS[:5] + ([PHILFCT] if any(i['food'].startswith('rcm') for i in r['ingredients']) else [])))
+            '</main>' + refs_html(REFS[:5] + ([PHILFCT] if any(i['food'].startswith('rcm') for i in r['ingredients']) else []) + [tuple(x) for x in r.get('refs', [])]))
     page(f'kidney-kitchen/{r["slug"]}.html', f'{r["title"]} for CKD and Dialysis | Kidney Kitchen', r['summary'][:155], path,
          'kidney-kitchen.jpg', f'Kidney Kitchen {NO(r)}: {r["title"]}', ld, hero, main, related(REL[:4]), og_title=f'{r["title"]} · Kidney Kitchen {NO(r)}')
 

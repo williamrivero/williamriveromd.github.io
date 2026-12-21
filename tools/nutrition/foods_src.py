@@ -66,6 +66,9 @@ FOODS = [
        sr="Crackers, saltines (includes oyster, soda, soup)", portions=dict(pack=25, pc=5), proxy="USDA saltines used for local soda crackers"),
   dict(id="potato", name="Potato (patatas), raw", aliases=["potato", "patatas", "potatoes"], group="vegetable",
        sr="Potatoes, flesh and skin, raw", portions=dict(pc=170, cup=150), leach=LEACH_ROOT),
+  dict(id="potato_leached", name="Potato, peeled, cut small and double-boiled (leached)", aliases=["leached potato", "leached potatoes", "double-boiled potato", "double-boiled potatoes"], group="vegetable",
+       label=dict(kcal=86, protein=1.71, fat=0.1, carb=20, sodium=5, potassium=213, phosphorus=40, satfat=0.03, fiber=1.8, sugar=0.89, chol=0),
+       label_src="USDA SR Legacy 170440 (potatoes, boiled without skin, flesh, without salt), with potassium set at half of raw potato (USDA 170026, 425 mg per 100 g): boiling cubes lowered potassium by 50% in Bethke & Jansky 2008, doi 10.1111/j.1750-3841.2008.00782.x", portions=dict(cup=156)),
   dict(id="kamote", name="Sweet potato (kamote), raw", aliases=["kamote", "camote", "sweet potato", "yellow kamote", "purple kamote"], group="vegetable",
        sr="Sweet potato, raw, unprepared", portions=dict(pc=130, cup=133), leach=LEACH_ROOT),
   dict(id="gabi", name="Taro (gabi), raw", aliases=["gabi", "taro"], group="vegetable",
@@ -102,6 +105,8 @@ FOODS = [
        sr="Beans, snap, green, raw", portions=dict(cup=100, pc=6, bunch=250), leach=LEACH_ROOT),
   dict(id="okra", name="Okra, raw", aliases=["okra", "lady fingers", "ladyfinger"], group="vegetable",
        sr="Okra, raw", portions=dict(pc=12, cup=100), leach=LEACH_ROOT),
+  dict(id="kalabasa_flower", name="Squash blossoms (bulaklak ng kalabasa), raw", aliases=["bulaklak ng kalabasa", "kalabasa flowers", "kalabasa blossoms", "squash blossoms", "squash flowers", "pumpkin flowers", "zucchini flowers"], group="vegetable",
+       sr="Pumpkin flowers, raw", portions=dict(cup=33), proxy="USDA pumpkin flowers used for bulaklak ng kalabasa"),
   dict(id="kalabasa", name="Squash (kalabasa), raw", aliases=["kalabasa", "squash", "pumpkin", "calabaza"], group="vegetable",
        sr="Pumpkin, raw", portions=dict(cup=116, pc=1000), leach=LEACH_ROOT, proxy="USDA pumpkin used for kalabasa"),
   dict(id="upo", name="Bottle gourd (upo), raw", aliases=["upo", "bottle gourd", "calabash", "opo"], group="vegetable",
@@ -581,6 +586,7 @@ FOODS = [
 # Composition in Japan 2020 (8th ed., MEXT): carbohydrate table (sugars = glucose + fructose + galactose + sucrose +
 # maltose + lactose + trehalose, as MEXT sums them), fiber table (Prosky total), fatty acid table. Only fills a null.
 XFILL = {
+    'kalabasa_flower': (dict(fiber=0.9, sugar=2.4), 'USDA SR Legacy 169271 pumpkin flowers, boiled, drained'),
     'malagkit': (dict(sugar=0.3), 'MEXT 01151 glutinous rice, polished'),
     'soba_ck': (dict(fiber=2.0, sugar=0.2), 'MEXT 01128 soba, boiled (MEXT estimate)'),
     'sitaw': (dict(fiber=4.2), 'MEXT 06097 yardlong bean pods, raw'),

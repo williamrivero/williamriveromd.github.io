@@ -90,7 +90,7 @@ def ing_static(r, lang='en', tl=None):
             if lang == 'tl':
                 sub = f"Bigat na kinakain {round(g)} g: {i['plate']['hd']} g sa plato ng nagda-dialysis o ng pamilya, {i['plate']['nd']} g sa plato ng hindi pa nagda-dialysis"
             else:
-                sub = f"Edible weight {round(g)} g: {i['plate']['hd']} g on a dialysis or family plate, {i['plate']['nd']} g on a pre-dialysis plate" + (f". Bone is about {round(i['refuse'] * 100)}% of the weight ({E(i['refuse_src'])})" if i.get('refuse') else '')
+                sub = f"Edible weight {round(g)} g: " + (f"{i['plate']['hd']} g on a dialysis or family plate, " if i['plate']['family'] == i['plate']['hd'] else f"{i['plate']['family']} g on a family plate, {i['plate']['hd']} g on a dialysis plate, ") + f"{i['plate']['nd']} g on a pre-dialysis plate" + (f". Bone is about {round(i['refuse'] * 100)}% of the weight ({E(i['refuse_src'])})" if i.get('refuse') else '')
         elif i.get('liquid'):
             q = f"{round(i['g'])} mL"; sub = (tl or {}).get('household', {}).get(i.get('household', ''), i.get('household', '')) if lang == 'tl' else i.get('household', '')
         else:
@@ -152,6 +152,7 @@ def nutrition_section(r, rec, lang='en'):
             f', based on <a href="{E(REF["price_url"])}" target="_blank" rel="noopener">NCR market prices</a> ({E(REF["price_week"])}), PSA data and retail listings.' +
             (f' Excludes {missing}.' if missing else '') + '</p>')
     prox = (' ' + ' '.join(E(x) for x in rec['proxies'])) if rec['proxies'] else ''
+    if any(i['food'] == 'potato_leached' for i in r['ingredients']): prox = ' The exception is the leached potato: its potassium is counted at half the raw value.' + prox
     lim = ('<p class="kk-small">Values are computed from USDA FoodData Central SR Legacy raw-ingredient values (DOST-FNRI Philippine Food Composition Table for patola). '
            'Cooking losses, leaching and brand differences are not counted, so treat them as estimates.' + prox +
            ' Limits differ from person to person with kidney function, lab results, dialysis and prescription: follow your nephrologist and dietitian.</p>')

@@ -273,7 +273,7 @@
       if (c.hi[n] !== Infinity && xAmt(c.t[n], n === 'chol' ? 'mg' : 'g') === xAmt(c.hi[n], n === 'chol' ? 'mg' : 'g')) return;
       parts.push(names[n] + ' (' + c.unk[n].filter(function (x, i, a) { return a.indexOf(x) === i; }).join(', ') + ')');
     });
-    var pre = c.xs && c.xs.length ? ' Where USDA leaves saturated fat, fiber or sugars blank, the value comes from the Japan food tables (MEXT 2020): ' + esc(c.xs.join('; ')) + '.' : '';
+    var pre = c.xs && c.xs.length ? ' Where USDA leaves saturated fat, fiber or sugars blank, the value comes from the source named here: ' + esc(c.xs.join('; ')) + '.' : '';
     if (c.mx && c.mx.length) pre += ' All values for ' + esc(c.mx.join(', ')) + ' come from the Japan food tables (MEXT 2020).';
     return pre + (parts.length ? ' *No reported value for ' + esc(parts.join('; ')) + ': the range counts each of these from zero up to all of its fat (saturated fat) or all of its carbohydrate (fiber, sugars).' : '');
   }
@@ -308,7 +308,7 @@
       : '*Percent of the Philippine Recommended Energy and Nutrient Intakes (PDRI 2015, men 19–29 years: 2,530 kcal, protein 71 g, sodium 2,000 mg, potassium 2,000 mg, phosphorus 700 mg), the reference on Philippine food labels (FDA Circular 2023-009).';
     return '<div class="kk-nf" role="region" aria-label="Nutrition Facts">' + tog + head + cal + rows +
       '<div class="r"><span><b>Fluid served</b> ' + (c.fluid || 0) + ' mL</span><span></span></div>' +
-      '<div class="foot">' + refTxt + ' Computed from USDA FoodData Central SR Legacy values (DOST-FNRI PhilFCT values for patola and pako, Japan MEXT 2020 for sea grapes) for the raw ingredients; cooking losses are not counted. Trans fat is not in the site\'s food table yet, so it is shown as not known rather than guessed.' + xNote(c) +
+      '<div class="foot">' + refTxt + ' Computed from USDA FoodData Central SR Legacy values (DOST-FNRI PhilFCT values for patola and pako, Japan MEXT 2020 for sea grapes) for the raw ingredients; cooking losses are not counted' + (r.ingredients.some(function (i) { return i.food === 'potato_leached'; }) ? ', except that the leached potato counts half its raw potassium' : '') + '. Trans fat is not in the site\'s food table yet, so it is shown as not known rather than guessed.' + xNote(c) +
       (missing.length ? ' *Not known for: ' + esc(missing.join(', ')) + '.' : '') + (r.ingredients.some(function (i) { return i.proxy; }) ? ' ' + esc(r.ingredients.filter(function (i) { return i.proxy; }).map(function (i) { return i.proxy.replace(/\.$/, ''); }).join('. ')) + '.' : '') + '</div></div>';
   }
 
@@ -655,7 +655,7 @@
         var ec = EGG_G[i.food] ? (g > 0 ? eggCount(i.food, g) : 'per plate') : null, eg = function (x) { return x ? eggCount(i.food, x) + ' (' + r0(x) + ' g)' : 'none'; };
         var sub = ec && i.plate ? (g > 0 ? r0(g) + ' g without the shell: ' : '') + (i.plate.family === i.plate.hd ? eg(i.plate.hd) + ' on a dialysis or family plate, ' : eg(i.plate.family) + ' on a family plate, ' + eg(i.plate.hd) + ' on a dialysis plate, ') + eg(i.plate.nd) + ' on a pre-dialysis plate' + (state.plate === 'mine' && MINE[r.slug] ? ', ' + eg(plateGrams(r, i, 'mine')) + ' on your plate' : '') + '. Counted as medium to large eggs (USDA large-egg weights)'
           : ec ? (same && i.household && !isCountOnly(i.household) ? i.household + '. ' : '') + q + ' without the shell, counted from medium to large eggs (USDA large: ' + EGG_G[i.food] + ' g each)'
-          : i.plate ? 'Edible weight ' + r0(g) + ' g: ' + i.plate.hd + ' g on a dialysis or family plate, ' + i.plate.nd + ' g on a pre-dialysis plate' + (state.plate === 'mine' && MINE[r.slug] ? ', ' + plateGrams(r, i, 'mine') + ' g on your plate' : '') + (i.refuse ? '. Bone is about ' + r0(i.refuse * 100) + '% of the weight (' + esc(i.refuse_src) + ')' : '') : (same && i.household ? i.household : '');
+          : i.plate ? 'Edible weight ' + r0(g) + ' g: ' + (i.plate.family === i.plate.hd ? i.plate.hd + ' g on a dialysis or family plate, ' : i.plate.family + ' g on a family plate, ' + i.plate.hd + ' g on a dialysis plate, ') + i.plate.nd + ' g on a pre-dialysis plate' + (state.plate === 'mine' && MINE[r.slug] ? ', ' + plateGrams(r, i, 'mine') + ' g on your plate' : '') + (i.refuse ? '. Bone is about ' + r0(i.refuse * 100) + '% of the weight (' + esc(i.refuse_src) + ')' : '') : (same && i.household ? i.household : '');
         if (ec) q = ec.replace(/^about /, '~');
         var hv = i.buy_label && i.buy_label !== 'None' ? i.buy_label : '', on = hv && !!pantry()[hv];
         return '<li' + (hv ? ' class="hv' + (on ? ' have' : '') + '"' : '') + '>' + (hv ? '<input type="checkbox" class="kk-have" data-have="' + esc(hv) + '"' + (on ? ' checked' : '') + ' aria-label="I have ' + esc(hv) + ' at home">' : '') + '<span class="q">' + q + '</span><span class="n">' + esc(i.label) + (sub ? '<small>' + sub + '</small>' : '') + (i.proxy ? '<small>Label note: ' + esc(i.proxy) + '</small>' : '') + (FOODPAGE[i.food] ? '<small><a class="kk-fp" href="/guides/' + FOODPAGE[i.food][0] + '">' + FOODPAGE[i.food][1] + ' in CKD: potassium, phosphorus, how much</a></small>' : '') + '</span></li>';
