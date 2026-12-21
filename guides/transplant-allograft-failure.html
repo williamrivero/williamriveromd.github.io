@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-edition="en">
 <head>
 <!-- rc-theme-boot -->
 <style id="rc-text-size-css">
@@ -70,7 +70,7 @@ if(t==='epaper'){d.setAttribute('data-shade','epaper');if(document.readyState===
 <!-- FONTS-ASYNC --><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Manrope:wght@300;400;500;600;700;800&amp;family=Inter:wght@500;600;700;800&amp;family=Nunito+Sans:ital,wght@0,400;0,500;0,600;1,400&amp;display=swap" onload="this.onload=null;this.rel='stylesheet'"><noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@300;400;500;600;700;800&amp;family=Inter:wght@500;600;700;800&amp;family=Nunito+Sans:ital,wght@0,400;0,500;0,600;1,400&amp;display=swap"></noscript><!-- /FONTS-ASYNC -->
 <style>
   /* ═══════════════════════════════════════════════════════════════════════════
-     MASTER GUIDE CSS — williamriveromd.com
+     MASTER GUIDE CSS — renalcarematters.com
      Version: 2026-06-23p (pastel theme — Inter/Manrope/Nunito Sans, no Lora/DM Sans)
      All contrast ratios WCAG AA verified. Do not edit per-guide — edit here.
   ═══════════════════════════════════════════════════════════════════════════ */
@@ -1913,6 +1913,9 @@ html[data-theme~="dark"] .pra-zones span{color:#b4904a!important}
 </style>
 <script defer src="/assets/guide-language.js"></script>
 <script type="application/ld+json" id="rcm-crumbs-ld">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://renalcarematters.com/"},{"@type":"ListItem","position":2,"name":"Guides","item":"https://renalcarematters.com/guides/"},{"@type":"ListItem","position":3,"name":"Nephrology & Kidney Disease","item":"https://renalcarematters.com/guides/#sec-nephrology"},{"@type":"ListItem","position":4,"name":"Kidney Transplant & Donation","item":"https://renalcarematters.com/guides/#neph-transplant"},{"@type":"ListItem","position":5,"name":"Kidney Transplant Rejection and Failure: Signs, Causes, What Comes Next","item":"https://renalcarematters.com/guides/transplant-allograft-failure"}]}</script>
+<link rel="alternate" hreflang="en" href="https://renalcarematters.com/guides/transplant-allograft-failure">
+<link rel="alternate" hreflang="tl" href="https://renalcarematters.com/tl/transplant-allograft-failure">
+<link rel="alternate" hreflang="x-default" href="https://renalcarematters.com/guides/transplant-allograft-failure">
 </head>
 <body>
 <script>/* pre-paint physician-mode restore — class applied before first paint, zero CLS.
@@ -1926,8 +1929,8 @@ html[data-theme~="dark"] .pra-zones span{color:#b4904a!important}
 try{(function(){var v=localStorage.getItem('wgmr-allograft-mode');if(v===null){var per=localStorage.getItem('wgmr-visit-persona');if(per==='nephrologist'||per==='internist-gp'||per==='dialysis-staff'||per==='dietitian')v='physician';}if(v==='physician'){document.body.classList.add('physician-mode');document.addEventListener('DOMContentLoaded',function(){var p=document.getElementById('tab-pt'),m=document.getElementById('tab-md');if(p)p.classList.remove('active');if(m)m.classList.add('active');});}})();}catch(e){}</script>
 
 <header class="site-header">
-  <a href="https://renalcarematters.com" class="brand">EXPLORE</a><div class="header-lang"><span class="lang-lbl">Lang:</span><button class="lang-btn-g active" id="glb-en" onclick="setGuideLang('en')">EN</button><button class="lang-btn-g" id="glb-tl" onclick="setGuideLang('tl')">TL</button><button class="lang-btn-g" id="glb-ceb" onclick="setGuideLang('ceb')">CEB</button><button class="lang-btn-g" id="glb-kap" onclick="setGuideLang('kap')">KAP</button></div>
-  <nav class="header-nav"><a href="/academy/">ACADEMY</a><a href="kidney-physiology">PHYSIOLOGY</a><a href="/atlas/">ATLAS</a><a href="/guides/">GUIDES</a><a href="/drugs/">DRUGS</a><a href="calculators">CALCULATORS</a><a href="/about">ABOUT</a></nav><script src="/assets/site-nav.d6fd37b336.js"></script>
+  <a href="https://renalcarematters.com" class="brand">EXPLORE</a><div class="header-lang"><span class="lang-lbl">Lang:</span><button class="lang-btn-g active" id="glb-en" onclick="setLang('en')">EN</button><a class="lang-btn-g" id="glb-tl" href="/tl/transplant-allograft-failure">TL</a><button class="lang-btn-g" id="glb-ceb" onclick="setLang('ceb')">CEB</button><button class="lang-btn-g" id="glb-kap" onclick="setLang('kap')">KAP</button></div>
+  <nav class="header-nav"><a href="/academy/">ACADEMY</a><a href="kidney-physiology">PHYSIOLOGY</a><a href="/atlas/">ATLAS</a><a class="is-current" href="/guides/">GUIDES</a><a href="/drugs/">DRUGS</a><a href="calculators">CALCULATORS</a><a href="/about">ABOUT</a></nav><script src="/assets/site-nav.d6fd37b336.js"></script>
 </header>
 <div class="audience-tabs">
   <div class="tabs-inner">
@@ -1952,7 +1955,7 @@ try{(function(){var v=localStorage.getItem('wgmr-allograft-mode');if(v===null){v
     </div>
     </aside>
     <div class="hero-copy">
-    <nav class="rcm-crumbs" aria-label="Breadcrumb"><a href="/">Home</a><span aria-hidden="true">›</span><a href="/guides/">Guides</a><span aria-hidden="true">›</span><a href="/guides/#sec-nephrology">Nephrology &amp; Kidney Disease</a><span aria-hidden="true">›</span><a href="/guides/#neph-transplant">Kidney Transplant &amp; Donation</a></nav><div class="hero-tag">
+    <nav class="rcm-crumbs" aria-label="Breadcrumb"><a href="/">Home</a><span aria-hidden="true">›</span><a href="/guides/">Guides</a><span aria-hidden="true">›</span><a href="/guides/#sec-nephrology">Nephrology</a><span aria-hidden="true">›</span><a href="/guides/#neph-transplant">Transplant</a></nav><div class="hero-tag">
       <span lang="en" data-lang="en">Nephrology · Transplant · Patient Guide</span>
       <span lang="tl" data-lang="tl" class="lang-hidden">Nefrolohiya · Transplant · Gabay sa Pasyente</span>
       <span lang="ceb" data-lang="ceb" class="lang-hidden">Nefrolohiya · Transplant · Giya sa Pasyente</span>
@@ -2002,9 +2005,9 @@ try{(function(){var v=localStorage.getItem('wgmr-allograft-mode');if(v===null){v
 <h4>Bottom line</h4>
 <p class="ca-bottom">Classify by Banff 2022, work up dysfunction systematically, confirm TCMR response by rebiopsy, enroll chronic ABMR in trials, taper immunosuppression slowly when grafts fail, and start re-transplant evaluation early.</p>
 </template>
-<div class="hero-meta">
+<div class="hero-meta" id="english-audio">
 <span class="hero-published"><strong><span lang="en" data-lang="en">Published</span><span class="lang-hidden" lang="tl" data-lang="tl">Nailathala</span><span class="lang-hidden" lang="ceb" data-lang="ceb">Gipatik</span><span class="lang-hidden" lang="pam" data-lang="kap">Pepalwal</span>:</strong> <time datetime="2026-06-23T04:42:42+08:00" style="display:inline-block;background:rgba(26,107,114,.18);border:1px solid rgba(26,107,114,.5);border-radius:10px;padding:1px 8px;font-size:12px;letter-spacing:.02em;color:rgba(255,255,255,.9);">Jun 23, 2026</time></span>
-<span class="hero-refcount"><strong><span lang="en" data-lang="en">References</span><span class="lang-hidden" lang="tl" data-lang="tl">Mga Sanggunian</span><span class="lang-hidden" lang="ceb" data-lang="ceb">Mga Tinubdan</span><span class="lang-hidden" lang="pam" data-lang="kap">Reng Reperensya</span>:</strong> <span style="display:inline-block;background:rgba(120,134,150,.18);border:1px solid rgba(120,134,150,.5);border-radius:10px;padding:1px 8px;font-size:12px;letter-spacing:.02em;color:rgba(255,255,255,.9);">10</span></span>
+<span class="hero-refcount"><strong><span lang="en" data-lang="en">References</span><span class="lang-hidden" lang="tl" data-lang="tl">Mga Sanggunian</span><span class="lang-hidden" lang="ceb" data-lang="ceb">Mga Tinubdan</span><span class="lang-hidden" lang="pam" data-lang="kap">Reng Reperensya</span>:</strong> <span style="display:inline-block;background:rgba(120,134,150,.18);border:1px solid rgba(120,134,150,.5);border-radius:10px;padding:1px 8px;font-size:12px;letter-spacing:.02em;color:rgba(255,255,255,.9);">14</span></span>
 <span class="hero-updated"><strong><span lang="en" data-lang="en">Last updated</span><span class="lang-hidden" lang="tl" data-lang="tl">Huling na-update</span><span class="lang-hidden" lang="ceb" data-lang="ceb">Kataposang gi-update</span><span class="lang-hidden" lang="pam" data-lang="kap">Panga-update</span>:</strong> <time datetime="2026-11-06" style="display:inline-block;background:rgba(46,107,62,.18);border:1px solid rgba(46,107,62,.5);border-radius:10px;padding:1px 8px;font-size:12px;letter-spacing:.02em;color:rgba(255,255,255,.9);">Nov 6, 2026</time></span>
 <span class="hero-readtime"><strong><span lang="en" data-lang="en">Read time</span><span class="lang-hidden" lang="tl" data-lang="tl">Oras ng pagbasa</span><span class="lang-hidden" lang="ceb" data-lang="ceb">Oras sa pagbasa</span><span class="lang-hidden" lang="pam" data-lang="kap">Oras ning pamamasa</span>:</strong> <span class="rt-pt"><time datetime="PT16M" style="display:inline-block;background:rgba(184,150,46,.16);border:1px solid rgba(184,150,46,.5);border-radius:10px;padding:1px 8px;font-size:12px;letter-spacing:.02em;color:rgba(255,255,255,.9);">~16 min</time></span><span class="rt-md"><time datetime="PT31M" style="display:inline-block;background:rgba(184,150,46,.16);border:1px solid rgba(184,150,46,.5);border-radius:10px;padding:1px 8px;font-size:12px;letter-spacing:.02em;color:rgba(255,255,255,.9);">~31 min</time></span></span>
 </div>
@@ -3265,7 +3268,7 @@ try{(function(){var v=localStorage.getItem('wgmr-allograft-mode');if(v===null){v
   <section class="section" id="taf-tools">
     <div class="section-tag">Adherence &amp; Quality of Life</div>
     <h2><span lang="en" data-lang="en">Transplant Adherence &amp; Quality of Life Assessments</span><span lang="tl" data-lang="tl" class="lang-hidden">Mga Pagtatasa ng Pagsunod at Kalidad ng Buhay sa Transplant</span><span lang="ceb" data-lang="ceb" class="lang-hidden">Mga Pagtimbang sa Pagsunod ug Kalidad sa Kinabuhi alang sa Transplant</span><span lang="pam" data-lang="kap" class="lang-hidden">Deng Pagsusuri ning Pagsunod at Kalidad ning Biyay para king Transplant</span></h2>
-    <p><span lang="en" data-lang="en">Use these validated tools to assess medication adherence, kidney transplant quality of life, and mental health. Share results with your transplant team at every visit.</span><span lang="tl" data-lang="tl" class="lang-hidden">Gamitin ang mga tool na ito upang masuri ang pagsunod sa gamot, kalidad ng buhay, at kalusugang pangisip pagkatapos ng transplant.</span><span lang="ceb" data-lang="ceb" class="lang-hidden">Gamiton kining mga himan aron masusi ang pagsunod sa tambal, kalidad sa kinabuhi, ug mental nga kahimsog human sa transplant.</span><span lang="pam" data-lang="kap" class="lang-hidden">Gamitin dening kasangkapan para subaybayan ing pagsunod king gamot, kalidad ning biyay, at kalusugang pangisip pagkatapos ning transplant.</span></p>
+    <p><span lang="en" data-lang="en">Use these questions to prepare for a visit. The first two checklists are informal. PHQ-9 and GAD-7 screen for symptoms. Only complete responses receive a summary. Share your answers with your transplant team.</span><span lang="tl" data-lang="tl" class="lang-hidden">Gamitin ito sa paghahanda sa konsultasyon. Ang unang dalawang checklist ay gabay lang. Sinusuri ng PHQ-9 at GAD-7 ang mga sintomas. Kumpletuhin ang bawat bahagi para makita ang buod. Ipakita sa transplant team ang mga sagot.</span><span lang="ceb" data-lang="ceb" class="lang-hidden">Gamiton kining mga himan aron masusi ang pagsunod sa tambal, kalidad sa kinabuhi, ug mental nga kahimsog human sa transplant.</span><span lang="pam" data-lang="kap" class="lang-hidden">Gamitin dening kasangkapan para subaybayan ing pagsunod king gamot, kalidad ning biyay, at kalusugang pangisip pagkatapos ning transplant.</span></p>
 
     <div class="tx-calc-wrap">
       <!-- Demographics -->
@@ -3297,18 +3300,18 @@ try{(function(){var v=localStorage.getItem('wgmr-allograft-mode');if(v===null){v
 
       <!-- Tabs -->
       <div class="tx-tabs">
-        <button class="tx-tab active" id="taf-tab-baasis" onclick="tafTab('baasis')">BAASIS</button>
-        <button class="tx-tab" id="taf-tab-ktq" onclick="tafTab('ktq')">KTQ</button>
+        <button class="tx-tab active" id="taf-tab-baasis" onclick="tafTab('baasis')">Medicines</button>
+        <button class="tx-tab" id="taf-tab-ktq" onclick="tafTab('ktq')">Well-being</button>
         <button class="tx-tab" id="taf-tab-phq9" onclick="tafTab('phq9')">PHQ-9</button>
         <button class="tx-tab" id="taf-tab-gad7" onclick="tafTab('gad7')">GAD-7</button>
       </div>
 
       <!-- BAASIS Panel -->
       <div id="taf-panel-baasis">
-        <p style="font-size:13px;color:var(--text-muted,#64748b);margin:0 0 14px;"><span lang="en" data-lang="en">For each question, select how often the situation occurred over the <strong>past 4 weeks</strong> regarding your immunosuppressive medication.</span><span lang="tl" data-lang="tl" class="lang-hidden">Para sa bawat tanong, piliin kung gaano kadalas nangyari ang sitwasyon sa nakalipas na <strong>4 na linggo</strong> tungkol sa inyong gamot.</span><span lang="ceb" data-lang="ceb" class="lang-hidden">Alang sa matag pangutana, pilia kung unsa kadaghan nahitabo ang sitwasyon sa miaging <strong>4 ka semana</strong> mahitungod sa imong tambal.</span><span lang="pam" data-lang="kap" class="lang-hidden">Para king balang tanong, pili kung magkanu kadalas nangyari ing sitwasyon king nakalipas a <strong>4 na simana</strong> tungkol king inyung gamot.</span></p>
+        <p style="font-size:13px;color:var(--text-muted,#64748b);margin:0 0 14px;"><span lang="en" data-lang="en">Over the past 4 weeks, how often did each situation occur with your anti-rejection medicines? The summary counts issues, not missed doses.</span><span lang="tl" data-lang="tl" class="lang-hidden">Sa nakaraang 4 na linggo, gaano kadalas ito nangyari sa pag-inom ng gamot laban sa rejection? Mga uri ng problema ang binibilang, hindi ang dami ng dosis na nalaktawan.</span><span lang="ceb" data-lang="ceb" class="lang-hidden">Alang sa matag pangutana, pilia kung unsa kadaghan nahitabo ang sitwasyon sa miaging <strong>4 ka semana</strong> mahitungod sa imong tambal.</span><span lang="pam" data-lang="kap" class="lang-hidden">Para king balang tanong, pili kung magkanu kadalas nangyari ing sitwasyon king nakalipas a <strong>4 na simana</strong> tungkol king inyung gamot.</span></p>
         <div id="taf-baasis-list"></div>
         <div class="tx-score-box" id="taf-baasis-result" style="display:none;">
-          <div class="tx-score-label">BAASIS Adherence Score</div>
+          <div class="tx-score-label">Medication concerns</div>
           <div class="tx-score-num" id="taf-baasis-num">—</div>
           <div class="tx-interp" id="taf-baasis-interp"></div>
           <div class="tx-rec" id="taf-baasis-rec"></div>
@@ -3317,10 +3320,10 @@ try{(function(){var v=localStorage.getItem('wgmr-allograft-mode');if(v===null){v
 
       <!-- KTQ Panel -->
       <div id="taf-panel-ktq" style="display:none;">
-        <p style="font-size:13px;color:var(--text-muted,#64748b);margin:0 0 14px;"><span lang="en" data-lang="en">For each item, select how you have felt over the <strong>past 2 weeks</strong>. 1 = worst / always, 7 = best / never. Higher scores mean better quality of life.</span><span lang="tl" data-lang="tl" class="lang-hidden">Para sa bawat aytem, piliin kung paano kayo nakaramdam sa nakalipas na <strong>2 linggo</strong>. 1 = pinakamasama, 7 = pinakamahusay.</span><span lang="ceb" data-lang="ceb" class="lang-hidden">Alang sa matag butang, pilia kung unsaon ka pagbati sa miaging <strong>2 ka semana</strong>. 1 = labing daotan, 7 = labing maayo.</span><span lang="pam" data-lang="kap" class="lang-hidden">Para king balang item, pili kung nino man ing inyung pakiramdam king nakalipas a <strong>2 simana</strong>. 1 = pinaka-malala, 7 = pinaka-maayos.</span></p>
+        <p style="font-size:13px;color:var(--text-muted,#64748b);margin:0 0 14px;"><span lang="en" data-lang="en">Over the past 2 weeks, choose how often each occurred. 1 = always, 7 = never. The last two positive questions are scored in reverse. Higher scores reflect better well-being.</span><span lang="tl" data-lang="tl" class="lang-hidden">Sa nakaraang 2 linggo, gaano kadalas ito nangyari? 1 = palagi, 7 = hindi kailanman. Baligtad ang pagbilang sa huling dalawang positibong tanong. Mas mataas ang iskor kung mas mabuti ang pakiramdam.</span><span lang="ceb" data-lang="ceb" class="lang-hidden">Alang sa matag butang, pilia kung unsaon ka pagbati sa miaging <strong>2 ka semana</strong>. 1 = labing daotan, 7 = labing maayo.</span><span lang="pam" data-lang="kap" class="lang-hidden">Para king balang item, pili kung nino man ing inyung pakiramdam king nakalipas a <strong>2 simana</strong>. 1 = pinaka-malala, 7 = pinaka-maayos.</span></p>
         <div id="taf-ktq-list"></div>
         <div class="tx-score-box" id="taf-ktq-result" style="display:none;">
-          <div class="tx-score-label">KTQ Domain Scores (0–100, higher = better)</div>
+          <div class="tx-score-label">Well-being by topic (0–100, higher = better)</div>
           <div class="tx-subscore-grid" id="taf-ktq-subscores"></div>
           <div class="tx-rec" id="taf-ktq-rec" style="margin-top:12px;"></div>
         </div>
@@ -3330,7 +3333,7 @@ try{(function(){var v=localStorage.getItem('wgmr-allograft-mode');if(v===null){v
       <div id="taf-panel-phq9" style="display:none;">
         <p style="font-size:13px;color:var(--text-muted,#64748b);margin:0 0 14px;"><span lang="en" data-lang="en">Over the <strong>last 2 weeks</strong>, how often have you been bothered by each problem? 0 = Not at all, 1 = Several days, 2 = More than half the days, 3 = Nearly every day.</span><span lang="tl" data-lang="tl" class="lang-hidden">Sa nakalipas na <strong>2 linggo</strong>, gaano kadalas kayo nagkaroon ng mga sumusunod na problema? 0 = Hindi, 1 = Ilang araw, 2 = Higit sa kalahati ng mga araw, 3 = Halos araw-araw.</span><span lang="ceb" data-lang="ceb" class="lang-hidden">Sa miaging <strong>2 ka semana</strong>, unsa kadaghan ka gisamok sa matag problema? 0 = Dili, 1 = Pipila ka adlaw, 2 = Kapin sa katunga sa mga adlaw, 3 = Halos matag adlaw.</span><span lang="pam" data-lang="kap" class="lang-hidden">King nakalipas a <strong>2 simana</strong>, magkanu kadalas kang nabalam king balang problema? 0 = Ala, 1 = Meban a aldaw, 2 = Lagyu kaysa katunga, 3 = Halos araw-araw.</span></p>
         <div id="taf-phq9-list"></div>
-        <div class="tx-alert" id="taf-phq9-alert">&#9888; If you are having thoughts of hurting yourself, please call the National Center for Mental Health Crisis Hotline: <strong>1553</strong> (24/7, free, Philippines).</div>
+        <div class="tx-alert" id="taf-phq9-alert" role="alert">Tell a clinician immediately. If you may act on these thoughts, seek emergency help now. &#9888; If you are having thoughts of hurting yourself, please call the National Center for Mental Health Crisis Hotline: <strong>1553</strong> (24/7, free, Philippines).</div>
         <div class="tx-score-box" id="taf-phq9-result" style="display:none;">
           <div class="tx-score-label">PHQ-9 Score</div>
           <div class="tx-score-num" id="taf-phq9-num">—</div>
@@ -3357,7 +3360,7 @@ try{(function(){var v=localStorage.getItem('wgmr-allograft-mode');if(v===null){v
         <button class="tx-btn-primary" onclick="tafPrint()">Print / Save as PDF</button>
       </div>
 
-      <p style="font-size:11px;color:var(--text-faint,#94a3b8);margin:12px 0 0;line-height:1.5;"><span lang="en" data-lang="en">⚕ BAASIS: De Geest et al. (1994), validated for transplant recipients. KTQ: Laupacis et al. (1993), kidney transplant quality of life. PHQ-9: Kroenke et al. (2001). GAD-7: Spitzer et al. (2006). Educational tools only — results do not replace clinical evaluation. Share with your transplant team.</span><span lang="tl" data-lang="tl" class="lang-hidden">⚕ Mga kagamitang pang-edukasyon lamang; hindi pumapalit sa pagtatasa ng doktor.</span><span lang="ceb" data-lang="ceb" class="lang-hidden">⚕ Mga himan sa edukasyon lamang; dili makapuli sa pagtimbang sa doktor.</span><span lang="pam" data-lang="kap" class="lang-hidden">⚕ Deng kasangkapang pang-edukasyon lamang; e kalagan ing pagsusuri ning doktor.</span></p>
+      <p style="font-size:11px;color:var(--text-faint,#94a3b8);margin:12px 0 0;line-height:1.5;"><span lang="en" data-lang="en">These local checklists are not the official BAASIS or KTQ. PHQ-9 and GAD-7 scores are screening aids, not diagnoses. The Filipino wording is an educational translation without independent validation.</span><span lang="tl" data-lang="tl" class="lang-hidden">Hindi opisyal na BAASIS o KTQ ang mga lokal na checklist. Gabay lang sa screening ang PHQ-9 at GAD-7. Hindi diagnosis ang resulta. Hindi pa hiwalay na nasusuri ang salin sa Filipino para sa klinikal na paggamit.</span><span lang="ceb" data-lang="ceb" class="lang-hidden">⚕ Mga himan sa edukasyon lamang; dili makapuli sa pagtimbang sa doktor.</span><span lang="pam" data-lang="kap" class="lang-hidden">⚕ Deng kasangkapang pang-edukasyon lamang; e kalagan ing pagsusuri ning doktor.</span></p>
     </div>
   </section>
 
@@ -3488,7 +3491,7 @@ try{(function(){var v=localStorage.getItem('wgmr-allograft-mode');if(v===null){v
     <dt style="font-weight:700;color:var(--text);">CD markers (CD4, CD8, CD19, CD20, CD28, CD38)</dt><dd style="margin:0;"><span lang="en" data-lang="en">Cluster-of-differentiation proteins on immune cells, used to name cell types and drug targets.</span><span lang="tl" data-lang="tl" class="lang-hidden">Mga cluster-of-differentiation na protina sa mga immune cell, ginagamit sa pagpangalan ng uri ng selula at target ng gamot.</span><span lang="ceb" data-lang="ceb" class="lang-hidden">Mga cluster-of-differentiation nga protina sa mga immune cell, gigamit sa pagngalan sa klase sa selula ug target sa tambal.</span><span lang="pam" data-lang="kap" class="lang-hidden">Deng cluster-of-differentiation a protina king deng immune cell, gamitan king pamamangalan king uri ning selula at target ning gamut.</span></dd>
     <dt style="font-weight:700;color:var(--text);">CYP3A4</dt><dd style="margin:0;"><span lang="en" data-lang="en">A liver enzyme that breaks down tacrolimus; many drugs and foods change its activity.</span><span lang="tl" data-lang="tl" class="lang-hidden">Isang enzyme sa atay na tumutunaw sa tacrolimus; maraming gamot at pagkain ang nagbabago sa aktibidad nito.</span><span lang="ceb" data-lang="ceb" class="lang-hidden">Usa ka enzyme sa atay nga mobungkag sa tacrolimus; daghang tambal ug pagkaon ang mausab sa kalihokan niini.</span><span lang="pam" data-lang="kap" class="lang-hidden">Metung a enzyme king atay a bubuag king tacrolimus; dakal a gamut at pamangan ing babayu king aktibidad na.</span></dd>
     <dt style="font-weight:700;color:var(--text);">Immunoglobulins (IgA, IgG, IgM)</dt><dd style="margin:0;"><span lang="en" data-lang="en">Antibody classes; IgG is the main class in rejection.</span><span lang="tl" data-lang="tl" class="lang-hidden">Mga uri ng antibody; IgG ang pangunahing uri sa pagtanggi (rejection).</span><span lang="ceb" data-lang="ceb" class="lang-hidden">Mga klase sa antibody; IgG ang panguna nga klase sa pagsalikway (rejection).</span><span lang="pam" data-lang="kap" class="lang-hidden">Deng uri ning antibody; IgG ing pangunang uri king pagtanggi (rejection).</span></dd>
-    <dt style="font-weight:700;color:var(--text);">Questionnaires (BAASIS, KTQ, PHQ-9, GAD-7)</dt><dd style="margin:0;"><span lang="en" data-lang="en">Basel Assessment of Adherence to Immunosuppressive Medications Scale; Kidney Transplant Questionnaire; Patient Health Questionnaire-9 (depression); Generalized Anxiety Disorder-7 (anxiety).</span><span lang="tl" data-lang="tl" class="lang-hidden">Basel Assessment of Adherence to Immunosuppressive Medications Scale; Kidney Transplant Questionnaire; Patient Health Questionnaire-9 (para sa depresyon); Generalized Anxiety Disorder-7 (para sa pagkabalisa).</span><span lang="ceb" data-lang="ceb" class="lang-hidden">Basel Assessment of Adherence to Immunosuppressive Medications Scale; Kidney Transplant Questionnaire; Patient Health Questionnaire-9 (alang sa depresyon); Generalized Anxiety Disorder-7 (alang sa kabalaka).</span><span lang="pam" data-lang="kap" class="lang-hidden">Basel Assessment of Adherence to Immunosuppressive Medications Scale; Kidney Transplant Questionnaire; Patient Health Questionnaire-9 (para king depresyon); Generalized Anxiety Disorder-7 (para king pamanalbe).</span></dd>
+    <dt style="font-weight:700;color:var(--text);">Questionnaires</dt><dd style="margin:0;"><span lang="en" data-lang="en">BAASIS and KTQ are published tools distinct from the checklists above. PHQ-9 screens for depression and GAD-7 for anxiety.</span><span lang="tl" data-lang="tl" class="lang-hidden">Ang BAASIS at KTQ ay mga hiwalay na talatanungan at iba ang mga checklist sa itaas. Para sa screening ng depresyon ang PHQ-9 at para sa pagkabalisa ang GAD-7.</span><span lang="ceb" data-lang="ceb" class="lang-hidden">Basel Assessment of Adherence to Immunosuppressive Medications Scale; Kidney Transplant Questionnaire; Patient Health Questionnaire-9 (alang sa depresyon); Generalized Anxiety Disorder-7 (alang sa kabalaka).</span><span lang="pam" data-lang="kap" class="lang-hidden">Basel Assessment of Adherence to Immunosuppressive Medications Scale; Kidney Transplant Questionnaire; Patient Health Questionnaire-9 (para king depresyon); Generalized Anxiety Disorder-7 (para king pamanalbe).</span></dd>
     <dt style="font-weight:700;color:var(--text);">Trial names (ATTACK, BENEFIT, COMBAS, DAPA-CKD, IMAGINE, SUGAR-TX)</dt><dd style="margin:0;"><span lang="en" data-lang="en">Named clinical trials cited in this guide; see the clinician sections for what each tested.</span><span lang="tl" data-lang="tl" class="lang-hidden">Mga pinangalanang clinical trial na binanggit sa gabay na ito; tingnan ang mga seksyon para sa doktor para sa sinuri ng bawat isa.</span><span lang="ceb" data-lang="ceb" class="lang-hidden">Mga ginganlang clinical trial nga gihisgutan niining giya; tan-awa ang mga seksyon alang sa doktor bahin sa gisulayan sa matag usa.</span><span lang="pam" data-lang="kap" class="lang-hidden">Deng mepangalanan a clinical trial a mebanggit king gabay a ini; lawan ing deng seksyon para king doktor nung nanu ing sinubuk ning balang metung.</span></dd>
     <dt style="font-weight:700;color:var(--text);">Surveillance (protocol) biopsy</dt><dd style="margin:0;"><span lang="en" data-lang="en">A biopsy done on a schedule, even when the kidney seems to be working well, to find hidden rejection.</span><span lang="tl" data-lang="tl" class="lang-hidden">Biopsy na ginagawa ayon sa iskedyul, kahit mukhang maayos ang bato, upang makita ang nakatagong pagtanggi.</span><span lang="ceb" data-lang="ceb" class="lang-hidden">Biopsy nga gihimo sumala sa iskedyul, bisan morag maayo ang kidney, aron makit-an ang tinago nga pagsalikway.</span><span lang="pam" data-lang="kap" class="lang-hidden">Biopsy a gagawan agpang king iskedyul, maski mukhang mayap ing batu, ban akit ing makasalikut a pagtanggi.</span></dd>
   </dl>
@@ -3504,7 +3507,7 @@ try{(function(){var v=localStorage.getItem('wgmr-allograft-mode');if(v===null){v
 <summary style="cursor:pointer;list-style:none;padding:15px 20px;font-family:Inter,system-ui,sans-serif;font-weight:600;font-size:15px;color:var(--text);display:flex;align-items:center;gap:10px;">
 <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex:none;color:var(--teal);"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
 <span lang="en" data-lang="en">References</span><span class="lang-hidden" lang="tl" data-lang="tl">Mga Sanggunian</span><span class="lang-hidden" lang="ceb" data-lang="ceb">Mga Tinubdan</span><span class="lang-hidden" lang="pam" data-lang="kap">Reng Reperensya</span>
-<span style="margin-left:auto;font-weight:500;font-size:12px;color:var(--text-muted);">10 sources</span>
+<span style="margin-left:auto;font-weight:500;font-size:12px;color:var(--text-muted);">14 sources</span>
 </summary>
 <ol style="margin:0;padding:4px 26px 18px 44px;font-size:13.5px;line-height:1.75;color:var(--text-mid);">
 <li>Chadban, S. J., Ahn, C., Axelrod, D. A., Foster, B. J., Kasiske, B. L., Kher, V., Kumar, D., Oberbauer, R., Pascual, J., Pilmore, H. L., Rodrigue, J. R., Segev, D. L., Sheerin, N. S., Tinckam, K. J., Wong, G., &amp; Knoll, G. A. (2020). KDIGO clinical practice guideline on the evaluation and management of candidates for kidney transplantation. <em>Transplantation</em>, <em>104</em>(4S1 Suppl 1), S11-S103. <a href="https://doi.org/10.1097/TP.0000000000003136" target="_blank" rel="noopener">https://doi.org/10.1097/TP.0000000000003136</a></li>
@@ -3517,6 +3520,10 @@ try{(function(){var v=localStorage.getItem('wgmr-allograft-mode');if(v===null){v
 <li>Lebraud, E., Aubert, O., Aouni, L., Garcia, V., Morin, L., Eloudzeri, M., Lamarthée, B., Zuber, J., Ramaugé Parra, C., Try, M., Coemans, M., Kuypers, D., Wellekens, K., Debyser, T., Lehnert, P. K., Abderrahmane, A., Taupin, J.-L., Jager, C., Holleville, Q., ... Anglicheau, D. (2026). Non-HLA antibodies worsen the histological phenotype and prognosis of antibody mediated rejection in kidney allografts. <em>Kidney International</em>, <em>110</em>(4), 930–945. <a href="https://doi.org/10.1016/j.kint.2026.06.031" target="_blank" rel="noopener">https://doi.org/10.1016/j.kint.2026.06.031</a></li>
 <li>Tang, G., Sun, M., &amp; Zhao, H. (2026). Is a 4% genetic diagnostic yield in living kidney donors truly negligible? <em>Kidney International</em>, <em>110</em>(4), 1044. <a href="https://doi.org/10.1016/j.kint.2026.05.029" target="_blank" rel="noopener">https://doi.org/10.1016/j.kint.2026.05.029</a></li>
 <li>Schott, C., Arnaldi, M., &amp; Connaughton, D. M. (2026). Authors' response to "Is a 4% genetic diagnostic yield in living kidney donors truly negligible?" <em>Kidney International</em>, <em>110</em>(4), 1045. <a href="https://doi.org/10.1016/j.kint.2026.05.028" target="_blank" rel="noopener">https://doi.org/10.1016/j.kint.2026.05.028</a></li>
+<li><a href="https://baasis.nursing.unibas.ch/data/BAASIS-explanation.pdf">University of Basel · BAASIS scoring</a></li>
+<li><a href="https://pubmed.ncbi.nlm.nih.gov/8321355/">Laupacis et al. · Kidney transplant questionnaire</a></li>
+<li><a href="https://www.ncbi.nlm.nih.gov/books/NBK576399/table/article-131527.table24/">PHQ-9 and GAD-7 scoring</a></li>
+<li><a href="https://www.healthquality.va.gov/healthquality/guidelines/mh/mdd/vadodmddcpg_providersummary_final_508_updated.pdf#page=24">VA/DoD · PHQ-9 item 9</a></li>
 </ol>
 </details>
 </section>
@@ -3771,10 +3778,10 @@ function tafBaasisUpdate() {
       }
     }
   }
-  if (answered === 0) { document.getElementById('taf-baasis-result').style.display='none'; return; }
+  if (answered !== 5) { document.getElementById('taf-baasis-result').style.display='none'; return; }
   var res = document.getElementById('taf-baasis-result');
   res.style.display = '';
-  document.getElementById('taf-baasis-num').textContent = nonAdherent + ' / ' + answered + ' non-adherent';
+  document.getElementById('taf-baasis-num').textContent = nonAdherent + ' / ' + answered + '';
   var iv = tafBaasisInterp(nonAdherent);
   var interp = document.getElementById('taf-baasis-interp');
   interp.className = 'tx-interp ' + iv.cls;
@@ -3782,11 +3789,8 @@ function tafBaasisUpdate() {
   document.getElementById('taf-baasis-rec').innerHTML = iv.rec;
 }
 
-function tafBaasisInterp(n) {
-  if (n === 0) return {cls:'tx-good', text:'Fully Adherent', rec:'<strong>Adherence:</strong> Excellent — no missed or mistimed doses reported. Continue current medication routine. Discuss any side effect concerns with your transplant team at your next visit.'};
-  if (n === 1) return {cls:'tx-moderate', text:'Minor Non-Adherence (1 item)', rec:'<strong>Adherence:</strong> Minor lapse detected. Even occasional missed doses can increase rejection risk. Review your medication schedule with your transplant coordinator and consider pill organizers or phone reminders.'};
-  if (n === 2) return {cls:'tx-caution', text:'Moderate Non-Adherence (2 items)', rec:'<strong>Adherence:</strong> Moderate non-adherence — urgent discussion with transplant team recommended. Non-adherence is the leading cause of late allograft failure. Identify barriers (side effects, cost, forgetting) and develop a personalized plan.'};
-  return {cls:'tx-poor', text:'Significant Non-Adherence (' + n + ' items)', rec:'<strong>Adherence:</strong> Significant non-adherence detected. This substantially increases rejection and allograft loss risk. Contact your transplant team promptly. A nurse coordinator or social worker can help address practical and psychological barriers.'};
+function tafBaasisInterp(n){
+ return {cls:'tx-moderate',text:'Topics to discuss',rec:'Review missed or changed doses with your transplant team promptly. Never adjust doses yourself.'};
 }
 
 function tafKtqPick(qid, val, d, qi) {
@@ -3820,7 +3824,7 @@ function tafKtqUpdate() {
     }
     domScores.push(domN > 0 ? {score: Math.round((domSum/domN - 1)/6*100), n: domN} : null);
   }
-  if (!anyAnswered) { document.getElementById('taf-ktq-result').style.display='none'; return; }
+  if (document.querySelectorAll('#taf-ktq-list .tx-pill.sel').length!==25) { document.getElementById('taf-ktq-result').style.display='none'; return; }
   var res = document.getElementById('taf-ktq-result');
   res.style.display = '';
   var subHtml = '';
@@ -3831,13 +3835,7 @@ function tafKtqUpdate() {
     }
   }
   document.getElementById('taf-ktq-subscores').innerHTML = subHtml;
-  var low = [];
-  for (var d3 = 0; d3 < taf_KTQ_DOMAINS.length; d3++) {
-    if (domScores[d3] && domScores[d3].score < 50) low.push(taf_KTQ_DOMAINS[d3].name);
-  }
-  var rec = low.length > 0
-    ? '<strong>Areas of Concern:</strong> Low scores in: ' + low.join(', ') + '. Discuss these with your transplant team. Addressing immunosuppression side effects, fatigue, and psychological support can significantly improve quality of life after transplant.'
-    : '<strong>Overall QoL:</strong> Scores indicate acceptable quality of life across domains. Continue regular follow-up and report any changes to your transplant team.';
+  var rec='Discuss any symptoms and changes with your transplant team. These scores have no clinical cutoff.';
   document.getElementById('taf-ktq-rec').innerHTML = rec;
 }
 
@@ -3863,26 +3861,19 @@ function tafPhq9Update() {
     if (bq9 && bq9.classList.contains('sel')) { q9alert = true; break; }
   }
   var alertEl = document.getElementById('taf-phq9-alert');
-  if (alertEl) alertEl.style.display = q9alert ? '' : 'none';
-  if (answered === 0) { document.getElementById('taf-phq9-result').style.display='none'; return; }
+  if (alertEl) alertEl.style.display = q9alert ? 'block' : 'none';
+  if (answered !== 9) { document.getElementById('taf-phq9-result').style.display='none'; return; }
   var res = document.getElementById('taf-phq9-result');
   res.style.display = '';
   document.getElementById('taf-phq9-num').textContent = total + ' / 27';
-  var iv = tafPhq9Interp(total);
+  var iv = tafPhq9Interp(total);if(q9alert)iv.rec=alertEl.innerHTML;
   var interp = document.getElementById('taf-phq9-interp');
   interp.className = 'tx-interp ' + iv.cls;
   interp.textContent = iv.text;
   document.getElementById('taf-phq9-rec').innerHTML = iv.rec;
 }
 
-function tafPhq9Interp(s) {
-  if (s <= 4)  return {cls:'tx-good',     text:'Minimal Depression (0–4)',   rec:'<strong>PHQ-9:</strong> Minimal depressive symptoms. Continue monitoring. Transplant patients benefit from regular psychosocial check-ins.'};
-  if (s <= 9)  return {cls:'tx-moderate', text:'Mild Depression (5–9)',      rec:'<strong>PHQ-9:</strong> Mild depression. Watchful waiting or behavioral strategies (exercise, social engagement) recommended. Discuss with your transplant team.'};
-  if (s <= 14) return {cls:'tx-caution',  text:'Moderate Depression (10–14)',rec:'<strong>PHQ-9:</strong> Moderate depression — clinical evaluation recommended. Depression is common after transplant and treatable. Referral to psychology or psychiatry is appropriate.'};
-  if (s <= 19) return {cls:'tx-poor',     text:'Moderately Severe (15–19)',  rec:'<strong>PHQ-9:</strong> Moderately severe depression. Active treatment (therapy and/or medication) recommended. Contact your transplant team or a mental health professional promptly.'};
-  return {cls:'tx-poor', text:'Severe Depression (20–27)', rec:'<strong>PHQ-9:</strong> Severe depression. Urgent psychiatric evaluation recommended. Contact NCMH Crisis Hotline 1553 if you have thoughts of self-harm. Reach out to your transplant team today.'};
-}
-
+function tafPhq9Interp(s){const labels=["Minimal", "Mild", "Moderate", "Moderately severe", "Severe"];return {cls:s>=15?'tx-poor':'tx-moderate',text:labels[Math.min(Math.floor(s/5),labels.length-1)],rec:'Discuss the results with your clinician. Seek prompt assessment for significant distress or impaired daily functioning.'};}
 function tafGad7Pick(qi, val) {
   for (var v = 0; v <= 3; v++) {
     var b = document.getElementById('tafgad7' + qi + '-' + v);
@@ -3899,7 +3890,7 @@ function tafGad7Update() {
       if (b && b.classList.contains('sel')) { total += v; answered++; break; }
     }
   }
-  if (answered === 0) { document.getElementById('taf-gad7-result').style.display='none'; return; }
+  if (answered !== 7) { document.getElementById('taf-gad7-result').style.display='none'; return; }
   var res = document.getElementById('taf-gad7-result');
   res.style.display = '';
   document.getElementById('taf-gad7-num').textContent = total + ' / 21';
@@ -3910,13 +3901,7 @@ function tafGad7Update() {
   document.getElementById('taf-gad7-rec').innerHTML = iv.rec;
 }
 
-function tafGad7Interp(s) {
-  if (s <= 4)  return {cls:'tx-good',     text:'Minimal Anxiety (0–4)',    rec:'<strong>GAD-7:</strong> Minimal anxiety. Normal worry about health is expected after transplant. Continue regular follow-up.'};
-  if (s <= 9)  return {cls:'tx-moderate', text:'Mild Anxiety (5–9)',       rec:'<strong>GAD-7:</strong> Mild anxiety. Relaxation techniques, mindfulness, and peer support groups can help. Discuss with your transplant team.'};
-  if (s <= 14) return {cls:'tx-caution',  text:'Moderate Anxiety (10–14)', rec:'<strong>GAD-7:</strong> Moderate anxiety — clinical evaluation recommended. Anxiety after transplant is common and treatable with therapy and/or medication.'};
-  return {cls:'tx-poor', text:'Severe Anxiety (15–21)', rec:'<strong>GAD-7:</strong> Severe anxiety. Urgent mental health referral recommended. Contact your transplant team or NCMH Crisis Hotline 1553.'};
-}
-
+function tafGad7Interp(s){const labels=["Minimal", "Mild", "Moderate", "Severe"];return {cls:s>=15?'tx-poor':'tx-moderate',text:labels[Math.min(Math.floor(s/5),labels.length-1)],rec:'Discuss the results with your clinician. Seek prompt assessment for significant distress or impaired daily functioning.'};}
 function tafReset() {
   document.getElementById('taf-pname').value = '';
   document.getElementById('taf-age').value = '';
@@ -3963,9 +3948,10 @@ function tafReset() {
 function tafPrint() {
   var name = document.getElementById('taf-pname').value || '—';
   var age  = document.getElementById('taf-age').value  || '—';
-  var sex  = document.getElementById('taf-sex').value  || '—';
+  var sex  = document.getElementById('taf-sex').selectedOptions[0].textContent || '—';
   var date = document.getElementById('taf-date').value || '—';
 
+  [name,age,sex,date]=[name,age,sex,date].map(v=>{const e=document.createElement('span');e.textContent=v;return e.innerHTML;});
   var baasisRows = '', bNonAdh = 0, bAns = 0;
   for (var i = 0; i < taf_BAASIS.length; i++) {
     var it = taf_BAASIS[i]; var picked = -1;
@@ -3977,8 +3963,8 @@ function tafPrint() {
     baasisRows += '<tr><td style="padding:4px 8px;border:1px solid #e2e6eb;">' + (i+1) + '. ' + it.text + '</td>' +
       '<td style="padding:4px 8px;border:1px solid #e2e6eb;text-align:center;">' + (picked>=0?taf_BAASIS_OPTS[picked]:'—') + '</td></tr>';
   }
-  var baasisIv = bAns>0 ? tafBaasisInterp(bNonAdh) : null;
-  var baasisHtml = '<h3 style="margin:0 0 6px;color:#1a6b72;">BAASIS — Medication Adherence</h3>' +
+  var baasisIv = bAns===5 ? tafBaasisInterp(bNonAdh) : null; if(baasisIv)baasisIv.text+=' ('+bNonAdh+'/5)';
+  var baasisHtml = '<h3 style="margin:0 0 6px;color:#1a6b72;">Medicines</h3>' +
     '<table style="border-collapse:collapse;width:100%;font-size:12px;margin-bottom:8px;">' +
     '<thead><tr><th style="padding:4px 8px;border:1px solid #e2e6eb;text-align:left;">Question</th><th style="padding:4px 8px;border:1px solid #e2e6eb;">Response</th></tr></thead>' +
     '<tbody>' + baasisRows + '</tbody></table>' +
@@ -3998,7 +3984,7 @@ function tafPrint() {
       if (picked2 > 0) { domSum2 += (d===4&&(qi===3||qi===4))?(8-picked2):picked2; domN2++; }
       ktqSubHtml += '<div style="font-size:11px;padding:2px 0;">' + qG + '. ' + dom.items[qi] + ': <strong>' + (picked2>0?picked2:'—') + '</strong></div>';
     }
-    var sc = domN2>0 ? Math.round((domSum2/domN2-1)/6*100) : null;
+    var sc = document.querySelectorAll('#taf-ktq-list .tx-pill.sel').length===25 && domN2===dom.items.length ? Math.round((domSum2/domN2-1)/6*100) : null;
     if (sc!==null) ktqSubHtml += '<div style="font-size:11px;color:#1a6b72;"><em>' + dom.name + ' Score: ' + sc + '/100</em></div>';
   }
 
@@ -4013,8 +3999,9 @@ function tafPrint() {
     phqRows += '<tr><td style="padding:3px 8px;border:1px solid #e2e6eb;">' + (pi+1) + '. ' + taf_PHQ9[pi] + '</td>' +
       '<td style="padding:3px 8px;border:1px solid #e2e6eb;text-align:center;">' + (picked3>=0?picked3:'—') + '</td></tr>';
   }
-  var phqIv = phqN>0 ? tafPhq9Interp(phqTotal) : null;
-  var phqHtml = '<h3 style="margin:16px 0 6px;color:#1a6b72;">PHQ-9 — Depression Screening</h3>' +
+  var phqIv = phqN===9 ? tafPhq9Interp(phqTotal) : null;
+  var safety=document.getElementById('taf-phq9-alert');
+  var phqHtml = (safety.style.display==='block'?'<p>'+safety.innerHTML+'</p>':'')+ '<h3 style="margin:16px 0 6px;color:#1a6b72;">PHQ-9 — Depression Screening</h3>' +
     '<table style="border-collapse:collapse;width:100%;font-size:12px;margin-bottom:8px;">' +
     '<thead><tr><th style="padding:3px 8px;border:1px solid #e2e6eb;text-align:left;">Item</th><th style="padding:3px 8px;border:1px solid #e2e6eb;">Score</th></tr></thead>' +
     '<tbody>' + phqRows + '</tbody></table>' +
@@ -4031,7 +4018,7 @@ function tafPrint() {
     gadRows += '<tr><td style="padding:3px 8px;border:1px solid #e2e6eb;">' + (gi+1) + '. ' + taf_GAD7[gi] + '</td>' +
       '<td style="padding:3px 8px;border:1px solid #e2e6eb;text-align:center;">' + (picked4>=0?picked4:'—') + '</td></tr>';
   }
-  var gadIv = gadN>0 ? tafGad7Interp(gadTotal) : null;
+  var gadIv = gadN===7 ? tafGad7Interp(gadTotal) : null;
   var gadHtml = '<h3 style="margin:16px 0 6px;color:#1a6b72;">GAD-7 — Anxiety Screening</h3>' +
     '<table style="border-collapse:collapse;width:100%;font-size:12px;margin-bottom:8px;">' +
     '<thead><tr><th style="padding:3px 8px;border:1px solid #e2e6eb;text-align:left;">Item</th><th style="padding:3px 8px;border:1px solid #e2e6eb;">Score</th></tr></thead>' +
@@ -4049,10 +4036,10 @@ function tafPrint() {
     '<h2>Transplant Adherence &amp; Quality of Life Assessment</h2>' +
     '<div class="meta">Patient: ' + name + ' &nbsp;|&nbsp; Age: ' + age + ' &nbsp;|&nbsp; Sex: ' + sex + ' &nbsp;|&nbsp; Date: ' + date + '</div>' +
     '<div class="section">' + baasisHtml + '</div>' +
-    '<div class="section">' + '<h3 style="margin:0 0 6px;color:#1a6b72;">KTQ — Kidney Transplant Quality of Life</h3>' + ktqSubHtml + '</div>' +
+    '<div class="section">' + '<h3 style="margin:0 0 6px;color:#1a6b72;">Well-being</h3>' + ktqSubHtml + '</div>' +
     '<div class="section">' + phqHtml + '</div>' +
     '<div class="section">' + gadHtml + '</div>' +
-    '<div class="disclaimer">BAASIS: De Geest et al. (1994). KTQ: Laupacis et al. (1993). PHQ-9: Kroenke et al. (2001). GAD-7: Spitzer et al. (2006). Educational tools only — does not replace individualized physician assessment. williamriveromd.com</div>' +
+    '<div class="disclaimer">Local checklists and symptom screening only. Review with your clinician.</div>' +
     '</body></html>');
   win.document.close();
   setTimeout(function(){ win.print(); }, 400);
@@ -4117,7 +4104,7 @@ function setLang(lang){
     const btn=document.getElementById('glb-'+l);if(btn)btn.classList.toggle('active',l===lang);
   });
 }
-(function(){const saved=localStorage.getItem(LANG_KEY)||'en';if(saved!=='en')setLang(saved);})();
+(function(){const saved=localStorage.getItem(LANG_KEY)||'en';if(saved==='ceb'||saved==='kap')setLang(saved);})();
 </script>
 
 <script>
