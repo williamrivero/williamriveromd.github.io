@@ -18,7 +18,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)
 os.chdir(ROOT)
 TEMPLATE = 'tools/kitchen/page_template.html'
 PUB = '2026-12-20T12:00:00+08:00'
-V = "20261221L3"
+V = "20261221L4"
 E = html.escape
 
 tpl = open(TEMPLATE).read()
@@ -841,8 +841,14 @@ FRUITS = [
  ('169911', 'Honeydew melon', '½ cup diced', 85, 'fresh', ''),
  ('167762', 'Strawberries', '½ cup halves', 76, 'fresh', ''),
  ('168153', 'Kiwi', '1 fruit', 69, 'fresh', ''),
+ ('169105', 'Mandarin orange (dalanghita)', '1 small', 76, 'fresh', 'USDA tangerine (mandarin) record; local dalanghita is not analyzed separately.'),
+ ('169108', 'Passion fruit', '2 fruits, pulp', 36, 'fresh', ''),
+ ('169134', 'Pomegranate (granada)', '½ cup arils', 87, 'fresh', ''),
+ ('169913', 'Mulberries', '½ cup', 70, 'fresh', ''),
+ ('171711', 'Blueberries', '½ cup', 74, 'fresh', ''),
  ('168178', 'Fruit cocktail, canned, drained', '½ cup', 107, 'other', 'Drain the syrup: the liquid holds potassium and sugar.'),
  ('170169', 'Coconut meat (buko), fresh', '½ cup shredded', 40, 'other', ''),
+ ('171714', 'Rimas (breadfruit)', '½ cup', 110, 'other', 'USDA raw value; rimas is usually cooked as a vegetable or in ginataan.'),
  ('167763', 'Tamarind (sampalok) pulp', '¼ cup', 30, 'other', 'In sinigang the broth holds part of it; as candy, mostly sugar.'),
  ('171726', 'Dates, dried', '3 dates', 21.3, 'other', ''),
  ('168165', 'Raisins', '1 small box (43 g)', 43, 'other', ''),
@@ -880,7 +886,7 @@ def _frows(grp):
     out = []
     for fid, nm, por, g, gr, nt in sorted((r for r in FRUITS if r[4] == grp), key=lambda r: _v(r[0], 'potassium_mg', r[3]) or 0):
         k = _v(fid, 'potassium_mg', g)
-        out.append([f'<b>{E(nm)}</b>' + (f'<br><span class="kk-small">{E(nt)}</span>' if nt else ''), E(por), _f(k) + _kflag(k),
+        out.append([f'<b id="f-{fid}">{E(nm)}</b>' + (f'<br><span class="kk-small">{E(nt)}</span>' if nt else ''), E(por), _f(k) + _kflag(k),
                     _f(_v(fid, 'phosphorus_mg', g)), _f1(_x(fid, 'sugar_g', g)), _f1(_x(fid, 'fiber_g', g))])
     return out
 def _drows(grp):
@@ -894,13 +900,103 @@ _fh = ['Fruit', 'Portion', 'Potassium (mg)', 'Phosphorus (mg)', 'Sugars (g)', 'F
 _dh = ['Drink', 'Portion', 'Potassium (mg)', 'Phosphorus (mg)', 'Sodium (mg)', 'Sugars (g)', 'Fluid (mL)']
 _fl = [n for f, n, p, g, gr, _ in FRUITS if gr == 'fresh' and (_v(f, 'potassium_mg', g) or 999) < 150]
 _fh_hi = [n for f, n, p, g, gr, _ in FRUITS if gr == 'fresh' and (_v(f, 'potassium_mg', g) or 0) >= 200]
+# ── Philippine fruit seasons (William, Dec 21 2026: his lists "Regular and seasonal fruits in the Philippines", as he wrote them).
+# Lists and peak months are William's; the kidney tag on each fruit comes from the FRUITS table above (same USDA portion values).
+# Keys: a FRUITS fdc_id (links to its table row), 'never' (star fruit, kamias), or None (not in our food table yet).
+_MON = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December']
+SEASON_YEAR = [('Banana (Saging Lakatan)', '173944'), ('Banana (Saging Latundan)', '173944'), ('Banana (Saging Saba)', '169131'),
+    ('Banana (Cavendish)', '173944'), ('Papaya', '169926'), ('Pineapple (Pinya)', '169124'), ('Coconut (Niyog)', None),
+    ('Young coconut (Buko)', '170169'), ('Calamansi (Kalamansi)', None), ('Guava (Bayabas)', '173044'), ('Watermelon (Pakwan)', '167765'),
+    ('Melon', '169092'), ('Jackfruit (Langka)', '174687'), ('Pomelo (Suha)', '167754'), ('Mango (Mangga)', '169910')]
+# (name, first peak month, last peak month, key); months 1-12, a span may cross the new year
+SEASON_PEAK = [('Strawberry (Presas)', 12, 4, '167762'), ('Star apple (Kaimito)', 1, 4, None), ('Tamarind (Sampalok)', 1, 4, '167763'),
+    ('Watermelon (Pakwan)', 2, 5, '167765'), ('Melon', 2, 5, '169092'), ('Mango (Mangga)', 3, 6, '169910'),
+    ('Java plum (Duhat)', 4, 6, '168150'), ('Manila tamarind (Kamachile)', 4, 6, None), ('Cashew fruit (Kasoy)', 4, 6, None),
+    ('Spanish plum (Siniguelas)', 4, 6, None), ('Santol', 6, 9, None), ('Avocado (Abokado)', 6, 9, '171705'),
+    ('Sugar apple (Atis)', 7, 9, '168175'), ('Rambutan', 7, 10, None), ('Mangosteen', 8, 10, None), ('Durian', 8, 10, '168192'),
+    ('Lanzones (Lansones)', 8, 11, None), ('Marang', 8, 11, None), ('Mandarin orange (Dalanghita)', 11, 2, '169105')]
+SEASON_LOCAL = [('Guyabano (Soursop)', '167761'), ('Chico (Sapodilla)', '167759'), ('Balimbing (Star fruit)', 'never'),
+    ('Kamias (Bilimbi)', 'never'), ('Makopa (Wax apple)', None), ('Aratilis (Jamaican cherry)', None), ('Bignay', None), ('Lipote', None),
+    ('Mabolo (Velvet apple)', None), ('Rimas (Breadfruit)', '171714'), ('Indian mango', None), ('Dragon fruit', None),
+    ('Passion fruit', '169108'), ('Mulberry', '169913'), ('Cacao fruit', None), ('Pomegranate (Granada)', '169134'), ('Batwan', None),
+    ('Yambo (Rose apple)', None), ('Tiesa (Canistel)', None)]
+SEASON_IMPORT = [('Red apple', '171688'), ('Green apple', '171688'), ('Pear', '167776'), ('Grapes', '174683'), ('Orange', '169097'),
+    ('Lemon', None), ('Kiwi', '168153'), ('Blueberries', '171711'), ('Mandarin orange', '169105')]
+# Quick calendar: William's short names; quarters derived from his peak months (he OK'd matching them, Dec 21 2026)
+_QSHORT = {'Strawberry (Presas)': 'Strawberry', 'Star apple (Kaimito)': 'Kaimito', 'Tamarind (Sampalok)': 'Sampalok',
+    'Watermelon (Pakwan)': 'Pakwan', 'Melon': 'Melon', 'Mango (Mangga)': 'Mango', 'Java plum (Duhat)': 'Duhat',
+    'Manila tamarind (Kamachile)': 'Kamachile', 'Cashew fruit (Kasoy)': 'Kasoy', 'Spanish plum (Siniguelas)': 'Siniguelas',
+    'Santol': 'Santol', 'Avocado (Abokado)': 'Avocado', 'Sugar apple (Atis)': 'Atis', 'Rambutan': 'Rambutan',
+    'Mangosteen': 'Mangosteen', 'Durian': 'Durian', 'Lanzones (Lansones)': 'Lanzones', 'Marang': 'Marang',
+    'Mandarin orange (Dalanghita)': 'Dalanghita'}
+def _qtr_list():
+    out = []
+    for q, (a, b) in [('January to March', (1, 3)), ('April to June', (4, 6)), ('July to September', (7, 9)), ('October to December', (10, 12))]:
+        out.append((q, [_QSHORT[nm] for nm, s_, e_, _ in SEASON_PEAK if any(a <= m <= b for m in _months(s_, e_))]))
+    return out
+_QKEY = {'Strawberry': '167762', 'Kaimito': None, 'Dalanghita': '169105', 'Sampalok': '167763', 'Mango': '169910', 'Pakwan': '167765',
+         'Melon': '169092', 'Duhat': '168150', 'Siniguelas': None, 'Kasoy': None, 'Kamachile': None, 'Avocado': '171705', 'Santol': None,
+         'Atis': '168175', 'Rambutan': None, 'Mangosteen': None, 'Durian': '168192', 'Lanzones': None, 'Marang': None}
+_FBY = {r[0]: r for r in FRUITS}
+def _months(a, b):
+    return [((a - 1 + i) % 12) + 1 for i in range(((b - a) % 12) + 1)]
+def _span(a, b):
+    return f'{_MON[a - 1]} to {_MON[b - 1]}'
+def _ktag(key):
+    """Kidney tag for one fruit: potassium per USDA portion from the table above, or a warning, or 'not in our table'."""
+    if key == 'never':
+        return '<a class="kks-t never" href="#never">Never with CKD</a>'
+    if key is None:
+        return '<span class="kks-t none">Not in our food table yet</span>'
+    fid, nm, por, g, gr, nt = _FBY[key]
+    k = _v(fid, 'potassium_mg', g)
+    hi = k is not None and k >= 200
+    t = f'<a class="kks-t {"hi" if hi else "lo"}" href="#f-{fid}">Potassium {_f(k)} mg, {E(por)}</a>'
+    if fid == '167754':
+        t += '<a class="kks-t warn" href="#never">Kidney transplant: avoid</a>'
+    return t
+def _chips(items, extra=None):
+    out = []
+    for nm, key in items:
+        x = extra(nm) if extra else ''
+        out.append(f'<div class="kks-f"><b>{E(nm)}</b>{x}<span class="kks-tags">{_ktag(key)}</span></div>')
+    return '<div class="kks-grid">' + ''.join(out) + '</div>'
+_PEAKBY = {nm: (a, b) for nm, a, b, _ in SEASON_PEAK}
+def _yr_extra(nm):
+    return f'<span class="kks-pk">Peak {_span(*_PEAKBY[nm])}</span>' if nm in _PEAKBY else ''
+def _season_bar():
+    rows = []
+    for nm, a, b, key in SEASON_PEAK:
+        on = set(_months(a, b))
+        cells = ''.join(f'<i{" class=\"on\"" if m in on else ""}>{_MON[m - 1][0]}</i>' for m in range(1, 13))
+        rows.append(f'<div class="kks-row"><span class="kks-n"><b>{E(nm)}</b><small>{_span(a, b)}</small></span>'
+                    f'<span class="kks-bar" aria-hidden="true">{cells}</span><span class="kks-tags">{_ktag(key)}</span></div>')
+    return '<div class="kks-cal">' + ''.join(rows) + '</div>'
+def _quarters():
+    out = []
+    for q, names in _qtr_list():
+        lis = ''.join(f'<span class="kks-qf{" hi" if _QKEY[n] and (_v(_QKEY[n], "potassium_mg", _FBY[_QKEY[n]][3]) or 0) >= 200 else ""}">{E(n)}</span>' for n in names)
+        out.append(f'<div class="kks-q"><h4>{q}</h4><div class="kks-qfs">{lis}</div></div>')
+    return '<div class="kks-qs">' + ''.join(out) + '</div>'
+SEASONS_HTML = ('<section class="kk-sec" id="seasons"><h2>Philippine fruits by season</h2>'
+ '<p class="kk-lead">Fruit in season is fresher and usually cheaper. With CKD, the question is still which fruit and how much, so each fruit below shows its potassium for one serving from the table above. Tap it to see the full row.</p>'
+ '<p class="kks-key"><span class="kks-t lo">Under 200 mg</span> <span class="kks-t hi">200 mg or more</span> <span class="kks-t never">Never with CKD</span> <span class="kks-t none">Not in our food table yet</span></p>'
+ '<h3>Quick seasonal calendar</h3>' + _quarters() +
+ '<p class="kkl-cap">Fruits highlighted like the “200 mg or more” key above have 200 mg of potassium or more per serving in our table.</p>'
+ '<h3>Seasonal fruits and their peak months</h3>' + _season_bar() +
+ '<h3>Available year-round</h3>' + _chips(SEASON_YEAR, _yr_extra) +
+ '<h3>Other locally grown fruits</h3>' + _chips(SEASON_LOCAL) +
+ '<h3>Common imported fruits</h3>' + _chips(SEASON_IMPORT, lambda n: '<span class="kks-pk">Also grown locally as dalanghita</span>' if n == 'Mandarin orange' else '') +
+ '<p class="kkl-cap">Peak months are typical and shift by region, weather and year; many fruits are sold outside their peak too. Watermelon, melon and mango are sold all year but peak in the months shown.</p>'
+ '</section>')
+
 hero = ('<section class="hero"><div class="container"><div class="hero-grid"><div class="hero-copy">' + crumbs('Fruits and drinks', mid=False) +
         '<div class="hero-tag">Kidney Kitchen · Resource</div><h1>Fruits and drinks for <em>CKD</em></h1>'
-        '<p class="hero-sub">Filipino and imported fruits, juices, coconut water, coffee, tea and soft drinks, side by side: potassium, phosphorus, sodium, sugar and fluid per usual portion, the fruits to never eat, and what to check on the label.</p>'
+        '<p class="hero-sub">Filipino and imported fruits, juices, coconut water, coffee, tea and soft drinks, side by side: potassium, phosphorus, sodium, sugar and fluid per usual portion, the fruits to never eat, what is in season, and what to check on the label.</p>'
         f'<div class="kk-chips"><span class="kk-chip">Pre-dialysis and dialysis</span><span class="kk-chip">{len(FRUITS)} fruits, {len(DRINKS)} drinks, USDA values</span><span class="kk-chip">No brands</span></div>'
         '<div class="hero-meta"><span class="hero-published"><strong>Published</strong> December 21, 2026</span></div>'
         '</div>' + hero_fig('kk-hero', ALTS['kk-hero'], 1024, 1024) + '</div></div></section>')
-main = ('<main class="container kk kkl">' + nav([('never', 'Never eat'), ('fruits', 'Fruits'), ('drinks', 'Drinks'), ('labels', 'Read the label'), ('tips', 'How to fit them in'), ('faq', 'Quick answers')]) +
+main = ('<main class="container kk kkl">' + nav([('never', 'Never eat'), ('fruits', 'Fruits'), ('seasons', 'In season'), ('drinks', 'Drinks'), ('labels', 'Read the label'), ('tips', 'How to fit them in'), ('faq', 'Quick answers')]) +
  '<section class="kk-sec" id="never" style="margin-top:0"><h2>First: three fruits to avoid</h2>'
  + note('stop', 'Balimbing (star fruit) and kamias: never, with any stage of CKD',
         f'Star fruit carries a toxin that weak kidneys cannot clear. In a review of 53 people with kidney disease who ate it, 16 had seizures, and most of those with seizures died.{cite("tsai")} '
@@ -913,7 +1009,7 @@ main = ('<main class="container kk kkl">' + nav([('never', 'Never eat'), ('fruit
  f'Values are for the portion shown, from USDA FoodData Central (SR Legacy),{cite("usda")} lowest potassium first. Real fruit varies by variety, ripeness and size.</p>'
  + '<h3>Fresh fruits</h3>' + table(_fh, _frows('fresh'), '', 'kkl-stack')
  + '<h3>Canned, dried and other</h3>' + table(_fh, _frows('other'), '', 'kkl-stack') +
- '<p class="kkl-cap">"Not reported" means USDA has no value for that nutrient in this food; we do not fill in a guess. Calamansi, lanzones, santol, rambutan, mangosteen, siniguelas and macopa are not in our food table yet.</p></section>'
+ '<p class="kkl-cap">"Not reported" means USDA has no value for that nutrient in this food; we do not fill in a guess. Calamansi, kaimito, lanzones, santol, rambutan, mangosteen, marang, siniguelas, makopa and several other local fruits in the season lists below are not in our food table yet.</p></section>' + SEASONS_HTML +
  '<section class="kk-sec" id="drinks"><h2>Drinks</h2>'
  f'<p class="kk-lead">Every drink counts toward a fluid limit. Fluid is the water in the portion, in mL.{cite("niddkhd")} Values from USDA FoodData Central (SR Legacy).{cite("usda")}</p>'
  + '<h3>Water, coffee and tea</h3>' + table(_dh, _drows('plain'), '', 'kkl-stack')
@@ -951,7 +1047,7 @@ main = ('<main class="container kk kkl">' + nav([('never', 'Never eat'), ('fruit
      ('How much coffee or tea can I drink?', f'Plain coffee and tea are low in potassium per cup, but the cups add up, and every cup counts toward a fluid limit. Ask how much fits your fluid allowance.{cite("niddkhd")}'),
  ]) + '</section></main>')
 page('fruits-drinks', 'Fruits and Drinks for CKD: Potassium, Phosphorus, Sugar and Fluid | Kidney Kitchen',
-     'Potassium, phosphorus, sodium, sugar and fluid in Filipino and imported fruits, juices, coconut water, coffee, tea and soft drinks per portion, plus star fruit, kamias and pomelo warnings and label tips.',
+     'Potassium, phosphorus, sodium, sugar and fluid in Filipino and imported fruits, juices, coconut water, coffee, tea and soft drinks per portion, plus star fruit, kamias and pomelo warnings, a Philippine fruit season calendar and label tips.',
      'Kidney Kitchen: fruits and drinks for CKD', hero, main, PAGE_REFS)
 
 RESOURCES = [('before-you-start', 'Before you start', 'Who should ask a doctor first, warning signs, and eating out.'),
