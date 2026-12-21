@@ -14,7 +14,7 @@ case $V in main) SCRIPT=script.txt; OUT=$REPO/videos/tools/kidney-kitchen-explai
   reel2) SCRIPT=script-reel2.txt; OUT=$REPO/videos/tools/kidney-kitchen-reel-captions; FS=28;; esac
 if [ $step = all -o $step = voice ]; then
   cp "$HERE/$SCRIPT" script.txt; cp "$HERE/tl.py" .; rm -f s*.wav; i=0
-  while IFS= read -r l; do i=$((i+1)); echo "$l" | piper -m "$VOICE" --length_scale 0.92 -f s$i.wav 2>/dev/null; done < script.txt
+  while IFS= read -r l; do i=$((i+1)); echo "$l" | piper -m "$VOICE" --length-scale 1.0 --noise-scale 0.33 --noise-w-scale 0.4 -f s$i.wav 2>/dev/null; done < script.txt
   python3 tl.py; fi
 if [ $step = all -o $step = anim ]; then
   { cat "$HERE"/part_head.js; echo "var META = $(cat img/meta.json);"; cat "$HERE"/part_guide.js "$HERE"/part_caption.js "$HERE"/part_helpers.js "$HERE"/part_shots.js "$HERE"/part_scenes.js "$HERE"/tail.js; } > anim.html; fi
