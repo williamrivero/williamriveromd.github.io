@@ -105,6 +105,14 @@ VIDEOS = [
              "international ones), dialysis days, budget and food texture, the daily targets and mineral limits, the Diet Prescription "
              "Summary, the 7-day meal plan with Swap and New week, and the signed PDF. Fictional patient. Free.",
      "tool": "/guides/calc-ckd-nutrition-rx", "tool_label": "Open the Nutrition Calculator", "script": "nutrition-rx"},
+    {"name": "kidney-kitchen", "video": "/videos/tools/kidney-kitchen-explainer.mp4",
+     "poster": "videos/tools/kidney-kitchen-explainer.jpg",
+     "title": "How to use the Kidney Kitchen",
+     "desc": "A walkthrough of the Kidney Kitchen: 200 kidney-friendly recipes with a Nutrition Facts label for your plate, "
+             "the My kidney profile tab, the My Kidney-fit Score (our own estimate, not a clinical test), filters and search by "
+             "recipe number, rice swaps, Cook mode, Plan my week with the grocery list and calendar, the Learn to cook lessons, "
+             "the dairy and fruits-and-drinks resources, and the Tagalog switch. Made-up sample profile. Free.",
+     "tool": "/kidney-kitchen/", "tool_label": "Open the Kidney Kitchen", "script": "kidney-kitchen"},
     {"name": "nutrition-tools", "video": "/videos/tools/nutrition-tools-explainer.mp4",
      "poster": "videos/tools/nutrition-tools-explainer.jpg",
      "title": "How to use the Nutrition Tools: a cartoon explainer",
@@ -259,8 +267,8 @@ GROUPS = [
      ["emergency-readiness", "paratus", "megacode-shared-monitor", "disaster-drills"]),
     ("Drug Index and Dosis", "Finding a medicine, checking interactions and building a medicine schedule.",
      ["drug-index", "interaction-checker", "med-scheduler"]),
-    ("Clinical tools: Renal Rx Check, Lab Interpreter, Nutrition Tools and Cibus", "Checking a prescription for the kidney, reading a lab report, setting and checking a CKD diet, and scanning a food label.",
-     ["rx-check", "lab-interpreter", "nutrition-rx", "nutrition-tools", "cibus"]),
+    ("Clinical tools: Renal Rx Check, Lab Interpreter, Nutrition Tools, Kidney Kitchen and Cibus", "Checking a prescription for the kidney, reading a lab report, setting and checking a CKD diet, cooking kidney-friendly meals, and scanning a food label.",
+     ["rx-check", "lab-interpreter", "nutrition-rx", "nutrition-tools", "kidney-kitchen", "cibus"]),
     ("Calculators and Calculo", "Clinical calculators across every specialty, online or offline.", ["calculo"]),
     ("Handouts and medicines at home", "How to use the printable handouts, and how to inject EPO and insulin at home, step by step.",
      ["handouts", "epo-injection", "insulin-injection"]),
@@ -600,6 +608,7 @@ SHARE = {
     "lab-interpreter": ("Read a lab report against guideline targets in minutes, from a PDF or a photo, and compare visits in one flow sheet.", "clinicians"),
     "cibus": ("Scan a food's barcode, ingredients and Nutrition Facts on your phone and see what they mean for the kidneys.", "patients and clinicians"),
     "nutrition-rx": ("Turn one CKD profile into daily nutrition targets, a 7-day meal plan in 19 cuisines and a signed diet prescription.", "clinicians"),
+    "kidney-kitchen": ("Cook 200 kidney-friendly recipes with a label for your plate, then plan your week and shop, in English or Tagalog.", "patients and families"),
     "nutrition-tools": ("Set a CKD patient's daily nutrition targets, then check a Filipino recipe or a food label against them.", "clinicians and dietitians"),
     "handouts": ("Find a printable handout to fill in and bring to every visit, from Filipino-kitchen food guides to emergency plans.", None),
     "epo-injection": ("Learn how to inject EPO safely at home, from the blood pressure check to cold storage and when to call your team.", None),
