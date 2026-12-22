@@ -53,6 +53,8 @@ for r in recipes.values():
                        # an optional ingredient named in a label ("sesame or cooking oil") still counts for the nut and seed allergies
                        | {t for i in items for t in allergen_scan.found(i.get('label', '')) if t in ('sesame', 'peanut', 'tree_nut')})
     # allergens each swap brings in (Dec 20 2026): the page offers a swap only when it holds none of the reader's allergies
+    # allergens a softer-texture version adds ("blend with a little milk"); wheat and fish words there name the dish itself
+    r['texture_has'] = {k: h for k, h in ((k, sorted(allergen_scan.found(v) & {'dairy', 'egg', 'soy', 'peanut', 'tree_nut'})) for k, v in (r.get('texture') or {}).items()) if h}
     r['swap_has'] = {k: sorted(allergen_scan.found(v)) for k, v in (r.get('swaps_for') or {}).items()}
 
 # Regional price keys with DA daily overrides in NCR. Value: (price key, note shown in the grocery list).
@@ -104,7 +106,7 @@ for r in recipes.values():
     for i in r['ingredients'] + [i for v in (r.get('plate_extra') or {}).values() for i in v]:
         _fill_price(i)
         purchase_basis(i)
-V='20261222p15'
+V='20261223al1'
 da = json.load(open(PRICES))
 psa = json.load(open('tools/kitchen/psa_retail_2026-11.json'))
 da['prices']['bell_pepper_avg'] = round((da['prices']['bell_pepper_green'] + da['prices']['bell_pepper_red']) / 2, 2)
@@ -221,7 +223,7 @@ body0 = tpl[tpl.find('<body'):]
 header = body0[:body0.find('</header>') + 9]
 footer = '<footer class="guide-footer">\n<div class="footer-inner">\n<p class="rcm-attrib">© 2026 <a href="https://renalcarematters.com">renalcarematters.com</a> · <a href="/terms">Terms of use</a></p>\n</div>\n</footer>'
 SCRIPTS = ('<script src="/assets/ckd-nutrition-core.js?v=11" defer></script>\n<script src="/assets/ckd-foods.js?v=14" defer></script>\n<script src="/assets/ckd-filipino.js?v=2" defer></script>\n'
-           f'<script src="/assets/kidney-kitchen-data.js?v={V}" defer></script>\n<script src="/assets/kidney-kitchen.js?v={V}-cp1" defer></script>\n<script src="/assets/share-buttons.js" defer></script>\n<script defer src="/assets/rcm-tool-report.js?v=2"></script>\n'
+           f'<script src="/assets/kidney-kitchen-data.js?v={V}" defer></script>\n<script src="/assets/kidney-kitchen.js?v={V}" defer></script>\n<script src="/assets/share-buttons.js" defer></script>\n<script defer src="/assets/rcm-tool-report.js?v=2"></script>\n'
            '<script src="/assets/guide-rail.fda2183cea.js" defer></script>')
 
 def meta(title, desc, path, og, alt, ld, og_title=None):
@@ -233,7 +235,7 @@ def meta(title, desc, path, og, alt, ld, og_title=None):
             f'<meta property="og:locale" content="en_PH">\n<meta property="og:image" content="https://renalcarematters.com/images/og/{og}">\n'
             f'<meta property="og:image:width" content="1200">\n<meta property="og:image:height" content="630">\n<meta property="og:image:alt" content="{E(alt)}">\n'
             f'<meta name="twitter:card" content="summary_large_image">\n<meta name="twitter:image" content="https://renalcarematters.com/images/og/{og}">\n'
-            f'<script type="application/ld+json">{json.dumps(ld, ensure_ascii=False)}</script>\n<link rel="stylesheet" href="/assets/kidney-kitchen.css?v={V}-fit2">')
+            f'<script type="application/ld+json">{json.dumps(ld, ensure_ascii=False)}</script>\n<link rel="stylesheet" href="/assets/kidney-kitchen.css?v={V}">')
 
 def crumbs(extra=''):
     return ('<nav class="rcm-crumbs" aria-label="Breadcrumb"><a href="/">Home</a><span aria-hidden="true">›</span>'
@@ -396,7 +398,9 @@ TAGNAME = {'shellfish': 'shellfish', 'fish': 'fish', 'egg': 'egg', 'peanut': 'pe
            'wheat': 'wheat (gluten)', 'dairy': 'milk', 'sesame': 'sesame', 'pork': 'pork', 'poultry': 'chicken', 'beef': 'beef', 'goat': 'goat', 'gelatin': 'gelatin (animal)', 'alcohol': 'alcohol'}
 ALLERGENS = ['shellfish', 'fish', 'egg', 'peanut', 'tree_nut', 'soy', 'wheat', 'dairy', 'sesame']
 # Allergy filtering and allergy swaps paused on William's request (Dec 20 2026) until the new checks are reviewed.
-ALLERGY_PAUSED = False  # re-enabled Dec 20 2026 (William, card) after test_allergy_filter.cjs passed
+# The pause switch is ALLERGY_PAUSED in assets/kidney-kitchen.js plus the ALLERGY PAUSE block in assets/kidney-kitchen.css.
+ALLERGY_PAUSED = False  # static pages always carry the swaps with data-has; the script hides them
+def has_attr(t): return ' data-has="' + ' '.join(sorted(allergen_scan.found(t))) + '"'
 PAUSE_NOTE = ('<p class="kk-dflag swap kk-allergy-paused"><b>Allergy swaps are paused.</b> We are rechecking every swap against every allergy. '
               'The Contains line above lists the allergens we track. If you have a food allergy, check every package label and ask your doctor or dietitian before cooking this recipe.</p>')
 LANDING_PAUSE = ('<p class="kk-dflag swap kk-allergy-paused"><b>Allergy filtering is paused.</b> We are rechecking every recipe and swap against every allergy, '
@@ -417,7 +421,7 @@ def diet_static(r):
     def has(k):
         h = [TAGNAME[t] for t in r.get('swap_has', {}).get(k, []) if t in ALLERGENS and t != k]
         return f' <span class="kk-small">This swap contains {E(", ".join(h))}.</span>' if h else ''
-    if sw: out += '<div class="kk-swaps">' + ''.join(f'<div data-swap="{k}"><b>{E(TAGNAME.get(k, k).capitalize())}</b>{E(v)}{has(k)}</div>' for k, v in sw.items()) + '</div>'
+    if sw: out += '<div class="kk-swaps">' + ''.join(f'<div data-swap="{k}"{has_attr(v)}><b>{E(TAGNAME.get(k, k).capitalize())}</b>{E(v)}{has(k)}</div>' for k, v in sw.items()) + '</div>'
     if ALLERGY_PAUSED: out += PAUSE_NOTE
     return out
 
@@ -479,7 +483,7 @@ def ons_section(r):
 
 def texture_static(r):
     t = r.get('texture') or {}
-    rows = ''.join(f'<div data-tex="{k}"><b>{TEXNAME[k]}</b>{E(t[k]) if t.get(k) else "Not suited to this level. Choose another recipe."}</div>' for k in TEXNAME)
+    rows = ''.join(f'<div data-tex="{k}" data-has="{" ".join(r.get("texture_has", {}).get(k, []))}"><b>{TEXNAME[k]}</b>{E(t[k]) if t.get(k) else "Not suited to this level. Choose another recipe."}</div>' for k in TEXNAME)
     return f'<div class="kk-swaps">{rows}</div><p class="kk-small">{E(r.get("texture_note", ""))} Levels follow the International Dysphagia Diet Standardisation Initiative (IDDSI). Test each plate the way your care team showed you.</p>'
 
 opt = lambda pairs: ''.join(f'<option value="{v}">{E(t)}</option>' for v, t in pairs)
@@ -548,7 +552,7 @@ for r in recipes.values():
     step_li = lambda s: (f'<li><h3>{E(s["t"])}</h3><p>{RS(E(s["d"]))}</p>' + (f'<p class="kk-cue"><b>Look for:</b> {E(s["cue"])}</p>' if s.get('cue') else '') +
                     (f'<p class="kk-note chef"><b>Chef note:</b> {E(s["chef"])}</p>' if s.get('chef') else '') + (f'<p class="kk-note kid"><b>For your kidneys:</b> {RS(E(s["kidney"]))}</p>' if s.get('kidney') else '') + '</li>')
     steps = ''.join(both('steps', i, step_li(s), step_li) for i, s in enumerate(r['steps']))
-    swaps = ''.join(f'<div><b>{E(s["if"])}</b>{E(s["do"])}</div>' for s in r['swaps'])
+    swaps = ''.join(f'<div{has_attr(s["if"] + ". " + s["do"])}><b>{E(s["if"])}</b>{E(s["do"])}</div>' for s in r['swaps'])
     links = ''.join(f'<li><a href="{h}">{E(t)}</a></li>' for h, t in r['links'])
     main = (f'<main class="container kk" data-kk-recipe="{r["slug"]}">'
             '<div class="kk-controls kk-noprint" role="group" aria-label="Recipe options"><div class="kk-cgrid">'

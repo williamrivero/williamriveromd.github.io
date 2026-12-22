@@ -51,10 +51,13 @@
   var DIETS = { vegetarian: ['pork', 'poultry', 'beef', 'goat', 'gelatin', 'fish', 'shellfish'], vegan: ['pork', 'poultry', 'beef', 'goat', 'gelatin', 'fish', 'shellfish', 'egg', 'dairy'],
     pescatarian: ['pork', 'poultry', 'beef', 'goat', 'gelatin'], halal: ['pork', 'alcohol'], nopork: ['pork'] };
   var DIETNAME = { vegetarian: 'vegetarian', vegan: 'vegan', pescatarian: 'pescatarian', halal: 'halal', nopork: 'no pork' };
-  // Allergy filtering and allergy swaps are PAUSED (William, Dec 20 2026): a swap was offered that contained another
-  // selected allergen. Saved allergies are kept on the device but not used until every swap is rechecked.
-  var ALLERGY_PAUSED = false; // re-enabled Dec 20 2026 after the full combination test passed
-  function prefs() { var x = rawPrefs(); if (ALLERGY_PAUSED) x.allergies = []; return x; }
+  // Allergy filtering and allergy swaps are PAUSED again (William, Dec 23 2026). While true: no swap is offered to a reader
+  // with a saved allergy, printed allergy swaps are hidden (also in kidney-kitchen.css, "ALLERGY PAUSE"), and the
+  // "Only recipes I can make" filter is off when an allergy is ticked. "Contains egg" warnings stay on: they come from
+  // the ingredients, not from the swaps.
+  var ALLERGY_PAUSED = true;
+  var ISTL = /^\/tl\//.test(location.pathname);
+  function prefs() { return rawPrefs(); }
   function rawPrefs() {
     var p = profile() || {}, m = null;
     try { m = JSON.parse(localStorage.getItem(DIET_KEY) || 'null'); } catch (e) {}
@@ -63,7 +66,6 @@
     return { allergies: src.allergies || [], diet: src.diet || '', dislikes: src.dislikes || '', conditions: src.conditions || {}, texture: src.texture || 'regular' };
   }
   function savePrefs(x) {
-    if (ALLERGY_PAUSED) x.allergies = rawPrefs().allergies;
     try { localStorage.setItem(DIET_KEY, JSON.stringify(x)); } catch (e) {}
     var s = N.loadProfile(); if (s && s.p) { ['allergies', 'diet', 'dislikes', 'conditions', 'texture'].forEach(function (k) { s.p[k] = x[k]; }); N.saveProfile(s.p); }
   }
@@ -83,7 +85,7 @@
   }
   function dietCheck(r, x) {
     var tags = r.tags || [], sw = r.swaps_for || {}, out = [], seen = {}, B = banned(x);
-    function pick(keys) { for (var i = 0; i < keys.length; i++) if (keys[i] && swapOk(r, keys[i], B)) return sw[keys[i]]; return null; }
+    function pick(keys) { if (ALLERGY_PAUSED && (x.allergies || []).length) return null; for (var i = 0; i < keys.length; i++) if (keys[i] && swapOk(r, keys[i], B)) return sw[keys[i]]; return null; }
     function hit(t, why) {
       if (seen[t] || tags.indexOf(t) < 0) return; seen[t] = 1;
       var meat = /pork|poultry|beef/.test(t), swap = null;
@@ -97,7 +99,7 @@
     (DIETS[x.diet] || []).forEach(function (t) { hit(t, x.diet); });
     var items = r.ingredients.concat(((r.plate_extra || {}).hd) || []), dis = [];
     words(x.dislikes).forEach(function (w) { items.forEach(function (i) { if (i.label && i.label.toLowerCase().indexOf(w) >= 0 && dis.indexOf(i.label) < 0) dis.push(i.label); }); });
-    var tex = x.texture && x.texture !== 'regular' ? x.texture : null, texOk = tex && tex !== 'liquid' ? !!(r.texture || {})[tex] : false;
+    var tex = x.texture && x.texture !== 'regular' ? x.texture : null, texOk = tex && tex !== 'liquid' ? !!(r.texture || {})[tex] && !((r.texture_has || {})[tex] || []).some(function (t) { return B[t]; }) : false;
     if (tex) out.push({ tag: 'texture', why: tex, swap: texOk ? (r.texture || {})[tex] : null, src: [] });
     var halalNote = x.diet === 'halal' && tags.some(function (t) { return t === 'poultry' || t === 'beef' || t === 'goat' || t === 'gelatin'; });
     // allergen: the recipe as written holds something the reader is allergic to (filtered out of "fits my choices")
@@ -173,6 +175,28 @@
     if (!bits.length) return '<div class="kk-dflag ok">Fits your food choices' + (c.halal ? ' (use halal meat)' : '') + '</div>' + extra;
     return '<div class="kk-dflag ' + (c.blocked ? 'no' : 'swap') + '">' + esc(bits.join(' · ')) + '</div>' + extra;
   }
+  // Printed swap rows (allergy and diet swaps, kidney swaps, English and Tagalog) carry data-has: the allergens and diet
+  // foods the swap brings in (build_kitchen.py, allergen_scan.py). Hide a row that holds anything this reader avoids.
+  var AL9 = ['shellfish', 'fish', 'egg', 'peanut', 'tree_nut', 'soy', 'wheat', 'dairy', 'sesame'];
+  function guardSwaps(root, x) {
+    var B = banned(x), al = (x.allergies || []).length;
+    $$('.kk-swapnote', root).forEach(function (n) { n.remove(); });
+    $$('.kk-swaps', root).forEach(function (box) {
+      var n = 0;
+      $$('[data-has]', box).forEach(function (el) {
+        var k = el.getAttribute('data-swap'), bad = el.getAttribute('data-has').split(' ').some(function (t) { return t && B[t]; });
+        if (ALLERGY_PAUSED && k && (al || AL9.indexOf(k) >= 0)) { el.hidden = true; return; }
+        el.hidden = bad; if (bad) n++;
+      });
+      if (n) box.insertAdjacentHTML('afterend', '<p class="kk-small kk-swapnote">' + (ISTL ? 'May pamalit na hindi ipinakita dahil may sangkap itong iniiwasan ninyo.' : 'Swaps that contain a food you avoid are not shown.') + '</p>');
+    });
+    if (ALLERGY_PAUSED) {
+      var d = $('#kk-diet', root);
+      if (d && !$('.kk-allergy-paused', d)) d.insertAdjacentHTML('beforeend', '<p class="kk-dflag swap kk-allergy-paused">' + (ISTL ?
+        '<b>Pansamantalang nakahinto ang mga pamalit para sa allergy.</b> Sinusuri namin muli ang bawat pamalit laban sa lahat ng allergy. Nasa itaas pa rin ang listahan ng allergen ng resipeng ito. Kung may allergy kayo sa pagkain, basahin ang label ng bawat pakete at magtanong sa inyong doktor o dietitian bago magluto.' :
+        '<b>Allergy swaps are paused.</b> We are rechecking every swap against every allergy. The Contains line above still lists the allergens in this recipe. If you have a food allergy, check every package label and ask your doctor or dietitian before cooking it.') + '</p>');
+    }
+  }
   function dietPanel(r, x) {
     var c = dietCheck(r, x), sw = r.swaps_for || {};
     if (!active(x)) return null;
@@ -180,7 +204,7 @@
     if (!c.hits.length && !c.dislikes.length) h += '<p class="kk-dflag ok">This recipe fits your food choices as written' + (c.halal ? '. Use halal-certified meat.' : '.') + '</p>';
     c.hits.forEach(function (x2) {
       if (x2.tag === 'texture') { h += '<div class="kk-dflag ' + (x2.swap ? 'swap' : 'no') + '"><b>' + esc(hitName(x2)) + '.</b> ' + (x2.swap ? esc(x2.swap) : 'Choose another recipe.') + '</div>'; return; }
-      h += '<div class="kk-dflag ' + (x2.swap ? 'swap' : 'no') + '"><b>' + esc(TAGNAME[x2.tag].charAt(0).toUpperCase() + TAGNAME[x2.tag].slice(1)) + '</b> in ' + esc(x2.src.join(', ') || 'this recipe') + '. ' + (x2.swap ? esc(x2.swap) : 'No tested swap yet; choose another recipe.') + '</div>';
+      h += '<div class="kk-dflag ' + (x2.swap ? 'swap' : 'no') + '"><b>' + esc(TAGNAME[x2.tag].charAt(0).toUpperCase() + TAGNAME[x2.tag].slice(1)) + '</b> in ' + esc(x2.src.join(', ') || 'this recipe') + '. ' + (x2.swap ? esc(x2.swap) : ISTL ? 'Wala pang nasubok na pamalit; pumili ng ibang resipe.' : 'No tested swap yet; choose another recipe.') + '</div>';
     });
     if (c.dislikes.length) h += '<div class="kk-dflag swap">You said you do not eat: ' + esc(c.dislikes.join('; ')) + '. Leave it out or swap it; the label above still counts it.</div>';
     return h + '<p class="kk-small">Swaps change the Nutrition Facts label. Recipes cannot rule out cross-contact; check every package label.</p></div>';
@@ -645,7 +669,7 @@
       if (S && (D.tags[S.food] || []).some(function (t) { return B0[t]; })) { o.disabled = true; o.textContent += ' (not for your allergies)'; if (state.swap === o.value) { state.swap = 'white'; swSel.value = 'white'; } }
     }); }
     var dbox = $('#kk-diet', root);
-    function dietUI() { if (!dbox) return; var o = $('.kk-dyn', dbox); if (o) o.remove(); var dp = dietPanel(r, prefs()); if (dp) dbox.insertAdjacentHTML('afterbegin', '<div class="kk-dyn">' + dp + '</div>'); }
+    function dietUI() { if (!dbox) return; var o = $('.kk-dyn', dbox); if (o) o.remove(); var dp = dietPanel(r, prefs()); if (dp) dbox.insertAdjacentHTML('afterbegin', '<div class="kk-dyn">' + dp + '</div>'); guardSwaps(root, prefs()); }
     dietUI();
     if (!r.side) { var rc = $('.kk-seg [data-rice]', root); if (rc) rc.closest('.kk-ctl').hidden = true; state.rice = false; }
     var mb = $('.kk-seg [data-plate=mine]', root); if (mb) mb.hidden = !(p && fitMine(r, p, true)); if (state.plate === 'mine' && (!mb || mb.hidden)) state.plate = plateFor(p);
@@ -1424,7 +1448,14 @@
       if (who !== 'family') sel['for'] = who;
       $$('[data-kk-card]', root).forEach(function (el) { var a = $('.kk-clink', el) || el; a.href = a.href.split('?')[0] + (PLATE ? '?plate=' + PLATE : ''); });
       cards();
-      var fit = $('#kk-fitonly', fl) && $('#kk-fitonly', fl).checked, x = prefs(), shown = 0;
+      var x = prefs(), fo = $('#kk-fitonly', fl), shown = 0, noFit = ALLERGY_PAUSED && x.allergies.length > 0;
+      if (fo) { if (noFit) fo.checked = false; fo.disabled = noFit; }
+      var pn = $('.kk-allergy-paused', fl.parentNode);
+      if (noFit && !pn) fl.insertAdjacentHTML('afterend', '<p class="kk-dflag swap kk-allergy-paused">' + (ISTL ?
+        '<b>Pansamantalang nakahinto ang pagsala ayon sa allergy.</b> Kasama pa rin sa listahan ang mga resipeng may allergen ninyo. Nakasulat sa bawat card kung may sangkap itong pinili ninyo. Basahin ang label ng bawat pakete at magtanong sa inyong doktor o dietitian.' :
+        '<b>Allergy filtering is paused.</b> Recipes that contain your allergens are still in this list. Each card says when a recipe contains one you ticked. Check every package label and ask your doctor or dietitian.') + '</p>');
+      else if (!noFit && pn) pn.remove();
+      var fit = fo && fo.checked;
       var hal = $('#kk-halal', fl) && $('#kk-halal', fl).checked, xh = { allergies: [], diet: 'halal', dislikes: '', texture: 'regular' };
       $$('[data-kk-card]', root).forEach(function (el) {
         var ok = Object.keys(sel).every(function (k) { return !sel[k] || (el.getAttribute('data-' + k) || '').split('|').indexOf(sel[k]) >= 0; });
@@ -1472,5 +1503,5 @@
     initWeekUI();
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot); else boot();
-  window.RCMKitchen = { targets: kTargets, compute: compute, costPerPlate: costPerPlate, shopTrip: shopTrip, potList: potList, dietCheck: dietCheck };
+  window.RCMKitchen = { targets: kTargets, compute: compute, costPerPlate: costPerPlate, shopTrip: shopTrip, potList: potList, dietCheck: dietCheck, guardSwaps: guardSwaps };
 })();
