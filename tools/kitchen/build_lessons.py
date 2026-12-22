@@ -1205,6 +1205,7 @@ DAIRY = [
  ('172175', 'Blue cheese', '1 oz (28 g)', 28.35, 'cheese', 'Very salty: keep it to a crumble.'),
  ('171247', 'Parmesan, grated', '1 tbsp', 5, 'cheese', 'Strong flavor, so a spoonful is enough.'),
  ('170848', 'Parmesan, hard, in a piece', '1 oz (28 g)', 28.35, 'cheese', 'An ounce has about six times the phosphorus of 1 tablespoon grated.'),
+ ('171249', 'Romano', '1 oz (28 g)', 28.35, 'cheese', 'The highest in phosphorus in this group, and very salty. Use a light grating, not a piece.'),
  ('fnri-j001', 'Quickmelt-type cheese', '1 oz (28 g)', 28.35, 'cheese', 'A processed cheese. We found no published phosphorus value for quickmelt itself, so these are Philippine food table values for processed cheddar, the closest record. Look for “phosphate” in the ingredients.'),
  ('170853', 'Processed cheese (block or slices)', '1 slice (28 g)', 28, 'cheese', 'Made with phosphate emulsifying salts, the form of phosphorus the gut absorbs almost completely.'),
  ('172456', 'Soy milk, fortified', '1 cup', 243, 'plant', 'Check the label for added phosphate (for example, tricalcium or dipotassium phosphate).'),
