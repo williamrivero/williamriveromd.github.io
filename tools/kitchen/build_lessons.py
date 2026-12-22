@@ -1167,7 +1167,16 @@ page('learn-preserve', 'Preserve Food Safely with CKD: Freeze, Dry, Atchara, Can
 import csv as _csv
 _SR = {r['fdc_id']: r for r in _csv.DictReader(open('tools/nutrition/usda/sr_extract.csv', encoding='utf-8'))}
 S['lyles'] = ('Lyles, A. L., Sture, E., &amp; Walker, R. (2025). Ultra-violet spectrophotometric analysis of phosphate content in plant-based milk alternatives in relation to advanced chronic kidney disease. <em>Journal of Renal Nutrition</em>, <em>36</em>(1), 83–89.', 'https://doi.org/10.1053/j.jrn.2025.07.002')
-# (fdc_id, name shown, portion text, grams, group, note)
+# Cheeses USDA does not cover (added Dec 22 2026). Per 100 g, copied from the named national table; potassium is blank where the table has none.
+_SR['fnri-j004'] = dict(protein_g='13.2', phosphorus_mg='166', potassium_mg='', sodium_mg='865')    # DOST-FNRI J004, Cheese, native (kesong puti)
+_SR['fnri-j001'] = dict(protein_g='21.7', phosphorus_mg='690', potassium_mg='', sodium_mg='1337')   # DOST-FNRI J001, Cheese, cheddar, pasteurized, processed
+_SR['cofid-emmental'] = dict(protein_g='30', phosphorus_mg='637', potassium_mg='87', sodium_mg='187')  # McCance and Widdowson's CoFID 2021, Cheese, Emmental
+_SR['bedca-manchego'] = dict(protein_g='28.8', phosphorus_mg='520', potassium_mg='100', sodium_mg='670')  # Norwegian table, values from Spain's BEDCA 2.1
+S['fnricheese'] = ('Department of Science and Technology, Food and Nutrition Research Institute. (2019). <em>Philippine food composition table online database: Cheese, native (kesong puti), and Cheese, cheddar, pasteurized, processed</em>.', 'https://i.fnri.dost.gov.ph/fct/library/report/4238')
+S['cofid'] = ('Public Health England. (2021). <em>McCance and Widdowson’s composition of foods integrated dataset: Cheese, Emmental</em>.', 'https://www.gov.uk/government/publications/composition-of-foods-integrated-dataset-cofid')
+S['manchego'] = ('Norwegian Food Safety Authority. (n.d.). <em>Norwegian food composition table: Cheese, Manchego</em> (values from the Spanish food composition database, BEDCA).', 'https://www.matvaretabellen.no/en/cheese-manchego/')
+S['cdclist'] = ('Centers for Disease Control and Prevention. (n.d.). <em>Preventing Listeria infection</em>.', 'https://www.cdc.gov/listeria/prevention/index.html')
+# (fdc_id or key above, name shown, portion text, grams, group, note)
 DAIRY = [
  ('171265', 'Fresh milk, whole', '1 cup', 244, 'milk', ''),
  ('171267', 'Fresh milk, reduced fat (2%)', '1 cup', 244, 'milk', ''),
@@ -1182,10 +1191,21 @@ DAIRY = [
  ('170886', 'Yogurt, plain, low fat', '½ cup', 122.5, 'yog', ''),
  ('170894', 'Greek yogurt, plain, nonfat', '½ cup', 113, 'yog', 'More protein per spoon; potassium and phosphorus similar to regular yogurt.'),
  ('173418', 'Cream cheese', '2 tbsp', 29, 'cheese', 'Among the lowest in phosphorus per serving.'),
+ ('fnri-j004', 'Kesong puti', '1 oz (28 g)', 28.35, 'cheese', 'Philippine food table values. Low in phosphorus for a cheese, but salty. Salt differs from maker to maker.'),
  ('170851', 'Ricotta, whole milk', '¼ cup', 62, 'cheese', ''),
  ('172179', 'Cottage cheese', '½ cup', 113, 'cheese', 'Sodium is high; look for a no-salt-added version.'),
+ ('170845', 'Mozzarella, whole milk', '1 oz (28 g)', 28.35, 'cheese', ''),
  ('170847', 'Mozzarella, part skim', '1 oz (28 g)', 28.35, 'cheese', ''),
  ('173414', 'Cheddar', '1 oz (28 g)', 28.35, 'cheese', ''),
+ ('171241', 'Gouda', '1 oz (28 g)', 28.35, 'cheese', ''),
+ ('173419', 'Queso de bola (Edam)', '1 oz (28 g)', 28.35, 'cheese', 'USDA values for Edam. Salty: cut thin slices. Check the label of local brands for phosphate salts.'),
+ ('171251', 'Swiss', '1 oz (28 g)', 28.35, 'cheese', 'Among the lowest in salt here, but not low in phosphorus.'),
+ ('cofid-emmental', 'Emmental', '1 oz (28 g)', 28.35, 'cheese', 'The original Swiss-type cheese. UK food table values.'),
+ ('bedca-manchego', 'Manchego', '1 oz (28 g)', 28.35, 'cheese', 'Sheep’s milk cheese. Spanish food table values.'),
+ ('172175', 'Blue cheese', '1 oz (28 g)', 28.35, 'cheese', 'Very salty: keep it to a crumble.'),
+ ('171247', 'Parmesan, grated', '1 tbsp', 5, 'cheese', 'Strong flavor, so a spoonful is enough.'),
+ ('170848', 'Parmesan, hard, in a piece', '1 oz (28 g)', 28.35, 'cheese', 'An ounce has about six times the phosphorus of 1 tablespoon grated.'),
+ ('fnri-j001', 'Quickmelt-type cheese', '1 oz (28 g)', 28.35, 'cheese', 'A processed cheese. We found no published phosphorus value for quickmelt itself, so these are Philippine food table values for processed cheddar, the closest record. Look for “phosphate” in the ingredients.'),
  ('170853', 'Processed cheese (block or slices)', '1 slice (28 g)', 28, 'cheese', 'Made with phosphate emulsifying salts, the form of phosphorus the gut absorbs almost completely.'),
  ('172456', 'Soy milk, fortified', '1 cup', 243, 'plant', 'Check the label for added phosphate (for example, tricalcium or dipotassium phosphate).'),
  ('173768', 'Soy milk, light, unsweetened, fortified', '1 cup', 243, 'plant', ''),
@@ -1202,7 +1222,7 @@ def _f(x, unit=''):
 def _f1(x):
     return '<span class="kkl-na">not reported</span>' if x is None else f'{x:.1f}'
 GROUPS = [('milk', 'Milk'), ('cook', 'Cooking dairy'), ('yog', 'Yogurt'), ('cheese', 'Cheese'), ('plant', 'Non-dairy milks and creamer')]
-PAGE_REFS = ['usda', 'kdoqi', 'kz', 'benini', 'lyles', 'niddk']
+PAGE_REFS = ['usda', 'fnricheese', 'cofid', 'manchego', 'kdoqi', 'kz', 'benini', 'lyles', 'cdclist', 'niddk']
 def _rows(grp):
     out = []
     for fid, nm, por, g, gr, nt in DAIRY:
@@ -1212,12 +1232,20 @@ def _rows(grp):
         out.append([f'<b>{E(nm)}</b>' + (f'<br><span class="kk-small">{E(nt)}</span>' if nt else ''), E(por), _f(p), _f(k), _f(na), _f1(pr), _f(ratio)])
     return out
 _head = ['Food', 'Portion', 'Phosphorus (mg)', 'Potassium (mg)', 'Sodium (mg)', 'Protein (g)', 'mg phosphorus per g protein']
-_tables = ''.join(f'<h3>{E(t)}</h3>' + table(_head, _rows(gk), '', 'kkl-stack') for gk, t in GROUPS)
+_mg = {f: tuple(f'{_v(f, k, g):,.0f}' for k in ('phosphorus_mg', 'sodium_mg')) for f, _, _, g, _, _ in DAIRY if f in ('171251', 'fnri-j004', '171247', '173419', '172175')}
+_cheese = bullets('kid', 'Choosing a cheese', [
+    f'<b>Least salt:</b> Swiss and Emmental, about {_mg["171251"][1]} mg of sodium an ounce. Their phosphorus is still high, so keep to one slice.',
+    f'<b>Low in phosphorus, but salty:</b> kesong puti, about {_mg["fnri-j004"][0]} mg of phosphorus and {_mg["fnri-j004"][1]} mg of sodium an ounce. Skip other salty food at that meal.',
+    f'<b>Most flavor from the least cheese:</b> 1 tablespoon of grated parmesan has about {_mg["171247"][0]} mg of phosphorus and {_mg["171247"][1]} mg of sodium.',
+    f'<b>For occasions:</b> queso de bola ({_mg["173419"][1]} mg of sodium an ounce) and blue cheese ({_mg["172175"][1]} mg) are salty. Have a thin slice, not a wedge.',
+    '<b>Best left out:</b> quickmelt and other processed cheese, when phosphate is in the ingredients. For melting, use a little mozzarella.'])
+_cheese += note('warn', 'After a transplant, or if your immune system is weak', 'Fresh soft cheese can carry Listeria, a germ that is dangerous when your defenses are low. Eat kesong puti and similar fresh cheese only after heating it until steaming hot (74 °C), even if it was made from pasteurized milk. Avoid any cheese made from raw milk. Hard cheeses made from pasteurized milk, such as cheddar, parmesan, Swiss and Emmental, are safer choices.' + cite('cdclist'))
+_tables = ''.join(f'<h3>{E(t)}</h3>' + table(_head, _rows(gk), '', 'kkl-stack kkl-cells') + (_cheese if gk == 'cheese' else '') for gk, t in GROUPS)
 _low = sorted(((_v(f, 'phosphorus_mg', g) or 0, n, por) for f, n, por, g, gr, _ in DAIRY if gr != 'plant'), key=lambda x: x[0])[:4]
 hero = ('<section class="hero"><div class="container"><div class="hero-grid"><div class="hero-copy">' + crumbs('Dairy choices', mid=False) +
         '<div class="hero-tag">Kidney Kitchen · Resource</div><h1>Dairy choices for <em>CKD</em></h1>'
         '<p class="hero-sub">Milk, yogurt, cheese, evaporated milk and non-dairy milks, side by side: phosphorus, potassium, sodium and protein per usual portion, and what to check on the label.</p>'
-        '<div class="kk-chips"><span class="kk-chip">Pre-dialysis and dialysis</span><span class="kk-chip">24 foods, USDA values</span><span class="kk-chip">No brands</span></div>'
+        f'<div class="kk-chips"><span class="kk-chip">Pre-dialysis and dialysis</span><span class="kk-chip">{len(DAIRY)} foods, published values</span><span class="kk-chip">No brands</span></div>'
         '<div class="hero-meta"><span class="hero-published"><strong>Published</strong> December 20, 2026</span></div>'
         '</div>' + hero_fig('kk-hero', ALTS['kk-hero'], 1024, 1024) + '</div></div></section>')
 main = ('<main class="container kk kkl">' + nav([('why', 'Why dairy matters'), ('compare', 'Compare'), ('labels', 'Read the label'), ('tips', 'How to fit it in'), ('faq', 'Quick answers')]) +
@@ -1231,9 +1259,9 @@ main = ('<main class="container kk kkl">' + nav([('why', 'Why dairy matters'), (
  f'<p>Phosphorus from additives is absorbed far more completely than phosphorus that occurs naturally in food, so the same number on a label can weigh more for your blood level.{cite("kz", "benini")} '
  'If you are on dialysis and take a phosphate binder, take it with the meal or snack that has the dairy, as your doctor prescribed.</p></section>'
  '<section class="kk-sec" id="compare"><h2>Compare by portion</h2>'
- f'<p class="kk-lead">Values are for the portion shown, from USDA FoodData Central (SR Legacy).{cite("usda")} The last column, phosphorus per gram of protein, helps when you need protein but must watch phosphorus: lower is better. Products differ: always check the label of the one you buy.</p>'
+ f'<p class="kk-lead">Values are for the portion shown, from USDA FoodData Central (SR Legacy) {cite("usda")} unless the note under the food names another table: kesong puti and quickmelt-type cheese,{cite("fnricheese")} Emmental {cite("cofid")} and Manchego.{cite("manchego")} The last column, phosphorus per gram of protein, helps when you need protein but must watch phosphorus: lower is better. Products differ: always check the label of the one you buy.</p>'
  + _tables +
- '<p class="kkl-cap">"Not reported" means USDA has no value for that nutrient in this food; we do not fill in a guess. Kesong puti is not in our food table yet.</p></section>'
+ '<p class="kkl-cap">"Not reported" means the food table we used has no value for that nutrient in this food; we do not fill in a guess.</p></section>'
  '<section class="kk-sec" id="labels"><h2>Read the label</h2>'
  + checklist('Before you buy dairy or a milk substitute', [
      'Ingredients: look for words with <b>"phos"</b>: sodium phosphate, disodium phosphate, dipotassium phosphate, tricalcium phosphate, sodium hexametaphosphate, polyphosphates. These are phosphate additives.',
@@ -1258,7 +1286,7 @@ main = ('<main class="container kk kkl">' + nav([('why', 'Why dairy matters'), (
      ('Is skim milk better for my kidneys?', 'Not for phosphorus or potassium: per cup, skim milk has a little more of both than whole milk (see the table). It is lower in saturated fat.'),
      ('Can I use dairy in Kidney Kitchen recipes?', 'Yes. Recipes that use milk, yogurt, cheese or evaporated milk count them on the Nutrition Facts label for your plate.'),
      ('Are carabao or goat milk better for my kidneys?', 'No. Per cup, both have as much or more phosphorus and potassium than cow’s milk (see the table), and carabao milk has more fat. Count them the same way.'),
-     ('What about kesong puti?', 'We do not have verified values for it yet, so it is not in the table. Treat kesong puti as a salted fresh cheese and keep the portion small.'),
+     ('What about kesong puti?', 'It is one of the lower-phosphorus cheeses in the table, but it is salty, and the Philippine food table does not list its potassium. Keep to about 1 ounce (28 g), and choose one made from pasteurized milk.'),
  ]) + f'<p class="kk-small">Sources for general CKD eating advice: NIDDK.{cite("niddk")}</p></section></main>')
 page('dairy', 'CKD-Friendly Dairy Choices: Milk, Yogurt, Cheese and Plant Milks | Kidney Kitchen',
      'Phosphorus, potassium, sodium and protein in milk, yogurt, cheese, evaporated milk and non-dairy milks per portion, phosphate additives to avoid, and how to fit dairy into a kidney diet.',
