@@ -21,7 +21,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)
 os.chdir(ROOT)
 TEMPLATE = 'tools/kitchen/page_template.html'
 PUB = '2026-12-20T12:00:00+08:00'
-V = "20261222L5"
+V = "20261222L6"
 E = html.escape
 
 tpl = open(TEMPLATE).read()
@@ -189,7 +189,7 @@ def table(head, rows, cap='', cls=''):
     th = ''.join(f'<th scope="col">{h}</th>' for h in head)
     import re as _re
     lab = [_re.sub('<[^>]+>', '', h) for h in head]
-    tr = ''.join('<tr>' + ''.join(f'<td data-label="{lab[i]}">{c}</td>' for i, c in enumerate(r)) + '</tr>' for r in rows)
+    tr = ''.join('<tr>' + ''.join(f'<td data-label="{lab[i].replace(chr(34), '&quot;')}">{c}</td>' for i, c in enumerate(r)) + '</tr>' for r in rows)
     capt = f'<p class="kkl-cap">{cap}</p>' if cap else ''
     return f'<div class="table-wrap kkl-tw {cls}"><table class="lab-table"><thead><tr>{th}</tr></thead><tbody>{tr}</tbody></table></div>{capt}'
 
@@ -1410,7 +1410,7 @@ page('rice-swaps', 'Rice Swaps for CKD: Quinoa, Brown, Adlai, Oats and More | Ki
      f'Potassium, phosphorus, sodium, calories and fiber in one plate of white rice and {len(RICE) - 1} swaps, from brown rice and adlai to quinoa, chia and konjac rice, plus rolled oats for lugaw.',
      'Kidney Kitchen: rice swaps for CKD', hero, main, PAGE_REFS)
 
-# ═══════════════════════ Resource: fruits and drinks (William, Dec 21 2026: "about fruits and beverages") ═══════════════════════
+# ═══════════════════════ Resource: fruits and fruit juices (William, Dec 21 2026; other drinks moved to /beverages Dec 22 2026, URL kept) ═══════════════════════
 # Every number: USDA SR Legacy (sr_extract.csv / sr_extra.csv) by fdc_id x a USDA portion weight (sr_portions.csv).
 # Potassium flag: NKF "high-potassium" = 200 mg or more per serving (½ cup unless noted). Blanks stay "not reported". No brands.
 _SX = {r['fdc_id']: r for r in _csv.DictReader(open('tools/nutrition/usda/sr_extra.csv', encoding='utf-8'))}
@@ -1462,11 +1462,7 @@ FRUITS = [
  ('171726', 'Dates, dried', '3 dates', 21.3, 'other', ''),
  ('168165', 'Raisins', '1 small box (43 g)', 43, 'other', ''),
 ]
-DRINKS = [
- ('173647', 'Water', '1 cup (240 mL)', 237, 'plain', ''),
- ('171890', 'Coffee, brewed, black', '1 cup', 237, 'plain', 'Creamer, milk and 3-in-1 mixes add phosphorus and sugar. Our food table has no 3-in-1 mix yet.'),
- ('173227', 'Tea, black, brewed', '1 cup', 237, 'plain', ''),
- ('173232', 'Herbal tea, brewed', '1 cup', 237, 'plain', 'Ask about herbal remedies first; some herbs are not safe with CKD.'),
+JUICES = [
  ('169098', 'Orange juice', '1 cup', 248, 'juice', ''),
  ('167753', 'Prune juice', '1 cup', 256, 'juice', ''),
  ('169110', 'Passion fruit juice', '1 cup', 247, 'juice', ''),
@@ -1479,16 +1475,8 @@ DRINKS = [
  ('170063', 'Vegetable juice', '1 cup', 253, 'juice', ''),
  ('170174', 'Coconut water, fresh (buko juice)', '1 cup', 240, 'coco', 'A whole young coconut yields about 206 g. See the warning below.'),
  ('174831', 'Coconut water, packaged, unsweetened', '1 cup', 245, 'coco', 'Brands differ; check the label for potassium.'),
- ('174851', 'Cola', '1 can (355 mL)', 368, 'sweet', 'Colas carry phosphoric acid, a phosphate additive. This USDA record is caffeine-free cola.'),
- ('175099', 'Diet cola', '1 can (355 mL)', 355, 'sweet', 'No sugar, but still phosphoric acid.'),
- ('173205', 'Lemon-lime soda', '1 can (355 mL)', 368, 'sweet', ''),
- ('174859', 'Lemonade from powder', '1 cup', 264, 'sweet', ''),
- ('173236', 'Orange-flavor powdered drink', '¾ cup', 203, 'sweet', 'Some powdered drinks list a phosphate or potassium salt: read the label.'),
- ('174123', 'Hot cocoa from mix, with water', '¾ cup', 206, 'sweet', ''),
- ('174865', 'Chocolate malt drink with whole milk', '1 cup', 265, 'sweet', ''),
- ('168746', 'Beer', '1 can (355 mL)', 356, 'sweet', 'Ask your doctor about alcohol with your medicines.'),
 ]
-PAGE_REFS = ['usda', 'nkfk', 'kdoqi', 'kz', 'tsai', 'bakul', 'egashira', 'rees', 'hemachandra', 'niddkhd', 'ada25']
+PAGE_REFS = ['usda', 'nkfk', 'kdoqi', 'tsai', 'bakul', 'egashira', 'rees', 'hemachandra', 'niddkhd', 'ada25']
 def _kflag(k):
     return '' if k is None or k < 200 else '<br><span class="kk-fit high">200 mg or more</span>'
 def _frows(grp):
@@ -1500,13 +1488,13 @@ def _frows(grp):
     return out
 def _drows(grp):
     out = []
-    for fid, nm, por, g, gr, nt in [r for r in DRINKS if r[4] == grp]:
+    for fid, nm, por, g, gr, nt in [r for r in JUICES if r[4] == grp]:
         k = _v(fid, 'potassium_mg', g)
         out.append([f'<b>{E(nm)}</b>' + (f'<br><span class="kk-small">{E(nt)}</span>' if nt else ''), E(por), _f(k) + _kflag(k),
                     _f(_v(fid, 'phosphorus_mg', g)), _f(_v(fid, 'sodium_mg', g)), _f1(_x(fid, 'sugar_g', g)), _f(_v(fid, 'water_g', g))])
     return out
 _fh = ['Fruit', 'Portion', 'Potassium (mg)', 'Phosphorus (mg)', 'Sugars (g)', 'Fiber (g)']
-_dh = ['Drink', 'Portion', 'Potassium (mg)', 'Phosphorus (mg)', 'Sodium (mg)', 'Sugars (g)', 'Fluid (mL)']
+_dh = ['Juice', 'Portion', 'Potassium (mg)', 'Phosphorus (mg)', 'Sodium (mg)', 'Sugars (g)', 'Fluid (mL)']
 _fl = [n for f, n, p, g, gr, _ in FRUITS if gr == 'fresh' and (_v(f, 'potassium_mg', g) or 999) < 150]
 _fh_hi = [n for f, n, p, g, gr, _ in FRUITS if gr == 'fresh' and (_v(f, 'potassium_mg', g) or 0) >= 200]
 # ── Philippine fruit seasons (William, Dec 21 2026: his lists "Regular and seasonal fruits in the Philippines", as he wrote them).
@@ -1599,13 +1587,13 @@ SEASONS_HTML = ('<section class="kk-sec" id="seasons"><h2>Philippine fruits by s
  '<p class="kkl-cap">Peak months are typical and shift by region, weather and year; many fruits are sold outside their peak too. Watermelon, melon and mango are sold all year but peak in the months shown.</p>'
  '</section>')
 
-hero = ('<section class="hero"><div class="container"><div class="hero-grid"><div class="hero-copy">' + crumbs('Fruits and drinks', mid=False) +
-        '<div class="hero-tag">Kidney Kitchen · Resource</div><h1>Fruits and drinks for <em>CKD</em></h1>'
-        '<p class="hero-sub">Filipino and imported fruits, juices, coconut water, coffee, tea and soft drinks, side by side: potassium, phosphorus, sodium, sugar and fluid per usual portion, the fruits to never eat, what is in season, and what to check on the label.</p>'
-        f'<div class="kk-chips"><span class="kk-chip">Pre-dialysis and dialysis</span><span class="kk-chip">{len(FRUITS)} fruits, {len(DRINKS)} drinks, USDA values</span><span class="kk-chip">No brands</span></div>'
+hero = ('<section class="hero"><div class="container"><div class="hero-grid"><div class="hero-copy">' + crumbs('Fruits and fruit juices', mid=False) +
+        '<div class="hero-tag">Kidney Kitchen · Resource</div><h1>Fruits and fruit juices for <em>CKD</em></h1>'
+        '<p class="hero-sub">Filipino and imported fruits, fruit juices and coconut water, side by side: potassium, phosphorus, sugar and fluid per usual portion, the fruits to never eat, what is in season, and what to check on the label.</p>'
+        f'<div class="kk-chips"><span class="kk-chip">Pre-dialysis and dialysis</span><span class="kk-chip">{len(FRUITS)} fruits, {len(JUICES)} juices, USDA values</span><span class="kk-chip">No brands</span></div>'
         '<div class="hero-meta"><span class="hero-published"><strong>Published</strong> December 21, 2026</span></div>'
         '</div>' + hero_fig('kk-hero', ALTS['kk-hero'], 1024, 1024) + '</div></div></section>')
-main = ('<main class="container kk kkl">' + nav([('never', 'Never eat'), ('fruits', 'Fruits'), ('seasons', 'In season'), ('drinks', 'Drinks'), ('labels', 'Read the label'), ('tips', 'How to fit them in'), ('faq', 'Quick answers')]) +
+main = ('<main class="container kk kkl">' + nav([('never', 'Never eat'), ('fruits', 'Fruits'), ('seasons', 'In season'), ('drinks', 'Juices'), ('labels', 'Read the label'), ('tips', 'How to fit them in'), ('faq', 'Quick answers')]) +
  '<section class="kk-sec" id="never" style="margin-top:0"><h2>First: three fruits to avoid</h2>'
  + note('stop', 'Balimbing (star fruit) and kamias: never, with any stage of CKD',
         f'Star fruit carries a toxin that weak kidneys cannot clear. In a review of 53 people with kidney disease who ate it, 16 had seizures, and most of those with seizures died.{cite("tsai")} '
@@ -1616,30 +1604,27 @@ main = ('<main class="container kk kkl">' + nav([('never', 'Never eat'), ('fruit
  '<section class="kk-sec" id="fruits"><h2>Fruits, by potassium</h2>'
  f'<p class="kk-lead">A serving of fruit is ½ cup unless noted. The National Kidney Foundation counts a food as high in potassium when one serving has 200 mg or more.{cite("nkfk")} '
  f'Values are for the portion shown, from USDA FoodData Central (SR Legacy),{cite("usda")} lowest potassium first. Real fruit varies by variety, ripeness and size.</p>'
- + '<h3>Fresh fruits</h3>' + table(_fh, _frows('fresh'), '', 'kkl-stack')
- + '<h3>Canned, dried and other</h3>' + table(_fh, _frows('other'), '', 'kkl-stack') +
+ + '<h3>Fresh fruits</h3>' + table(_fh, _frows('fresh'), '', 'kkl-stack kkl-cells')
+ + '<h3>Canned, dried and other</h3>' + table(_fh, _frows('other'), '', 'kkl-stack kkl-cells') +
  '<p class="kkl-cap">"Not reported" means USDA has no value for that nutrient in this food; we do not fill in a guess. Calamansi, kaimito, lanzones, santol, rambutan, mangosteen, marang, siniguelas, makopa and several other local fruits in the season lists below are not in our food table yet.</p></section>' + SEASONS_HTML +
- '<section class="kk-sec" id="drinks"><h2>Drinks</h2>'
+ '<section class="kk-sec" id="drinks"><h2>Fruit juices and coconut water</h2>'
  f'<p class="kk-lead">Every drink counts toward a fluid limit. Fluid is the water in the portion, in mL.{cite("niddkhd")} Values from USDA FoodData Central (SR Legacy).{cite("usda")}</p>'
- + '<h3>Water, coffee and tea</h3>' + table(_dh, _drows('plain'), '', 'kkl-stack')
- + '<h3>Juices</h3>' + table(_dh, _drows('juice'), '', 'kkl-stack')
- + '<h3>Coconut water</h3>' + table(_dh, _drows('coco'), '', 'kkl-stack')
+ '<p>Looking for tea, coffee, milk tea, soft drinks or alcohol? See <a href="/kidney-kitchen/beverages">Tea, coffee and other drinks</a>.</p>'
+ + '<h3>Juices</h3>' + table(_dh, _drows('juice'), '', 'kkl-stack kkl-cells')
+ + '<h3>Coconut water</h3>' + table(_dh, _drows('coco'), '', 'kkl-stack kkl-cells')
  + note('warn', 'Coconut water is not a safe "kidney cleanser"',
         f'Buko juice is high in potassium. Large amounts have caused dangerous high potassium, including paralysis in an older man who drank it daily while taking losartan and spironolactone.{cite("rees", "hemachandra")} '
         'If you have CKD, are on dialysis, or take medicines that raise potassium, ask your doctor before drinking it.')
- + '<h3>Soft drinks, powdered drinks and others</h3>' + table(_dh, _drows('sweet'), '', 'kkl-stack') +
- f'<p>Colas list phosphoric acid among their ingredients. Phosphorus from additives is absorbed far more completely than phosphorus that occurs naturally in food.{cite("kz")} '
- f'Sugar-sweetened drinks, including juices, also raise blood sugar quickly; the American Diabetes Association advises water over sugar-sweetened drinks.{cite("ada25")}</p>'
- '<p class="kkl-cap">Sports drinks, energy drinks, milk tea and 3-in-1 coffee mixes are not in our food table yet: read their labels.</p></section>'
+ + f'<p>Juice raises blood sugar quickly, even with no sugar added. The American Diabetes Association advises water over sugar-sweetened drinks, including juices.{cite("ada25")}</p></section>'
  '<section class="kk-sec" id="labels"><h2>Read the label</h2>'
- + checklist('Before you buy a juice, powdered drink or canned fruit', [
+ + checklist('Before you buy a juice or canned fruit', [
      'Ingredients: words with <b>"phos"</b> (phosphoric acid, sodium phosphate, tricalcium phosphate, dipotassium phosphate) are phosphate additives.',
      'Ingredients: <b>potassium</b> salts (potassium citrate, potassium chloride, potassium sorbate, acesulfame potassium) add potassium that may not show on the Nutrition Facts panel.',
-     'Nutrition Facts: <b>sodium</b>. Vegetable and tomato juices, sports and "electrolyte" drinks can be salty.',
+     'Nutrition Facts: <b>sodium</b>. Vegetable and tomato juices can be salty.',
      'Nutrition Facts: <b>sugars</b> per serving, and the serving size against what you really pour.',
      'Canned fruit: choose fruit in juice or light syrup, and drain it.']) +
  '<p>See also the <a href="/guides/ckd-label-scanner">Food Label Scanner</a> and <a href="/kidney-kitchen/learn-basics">Track 1: phosphate additives on labels</a>.</p></section>'
- '<section class="kk-sec" id="tips"><h2>How to fit fruit and drinks in</h2>'
+ '<section class="kk-sec" id="tips"><h2>How to fit fruit and juice in</h2>'
  + steps('Practical swaps', [
      ('Pick the lower-potassium fruits most days', 'In our table, the lowest per serving are ' + ', '.join(E(n.lower()) for n in _fl[:6]) + '.'),
      ('Keep high-potassium fruits small and occasional', 'Fruits with 200 mg or more per serving in our table include ' + ', '.join(E(n.lower()) for n in _fh_hi[:8]) + '. A smaller piece, and not every day, if your potassium runs high.'),
@@ -1652,17 +1637,257 @@ main = ('<main class="container kk kkl">' + nav([('never', 'Never eat'), ('fruit
      ('Is fruit bad for the kidneys?', 'No. Most fruit is good food. With CKD, the question is which fruit and how much, depending on your potassium level and whether you are on dialysis.'),
      ('Can I eat banana?', 'Banana is high in potassium per serving. If your potassium is high, choose a lower-potassium fruit or a small piece occasionally, as your care team advises.'),
      ('Is buko juice good for kidney stones or "cleansing"?', 'There is no proof that it cleanses the kidneys, and it is high in potassium. With CKD, ask your doctor first.'),
-     ('Is diet soda safe?', 'It has no sugar, but colas still carry phosphoric acid. Water is the better everyday drink.'),
-     ('How much coffee or tea can I drink?', f'Plain coffee and tea are low in potassium per cup, but the cups add up, and every cup counts toward a fluid limit. Ask how much fits your fluid allowance.{cite("niddkhd")}'),
  ]) + '</section></main>')
-page('fruits-drinks', 'Fruits and Drinks for CKD: Potassium, Phosphorus, Sugar and Fluid | Kidney Kitchen',
-     'Potassium, phosphorus, sodium, sugar and fluid in Filipino and imported fruits, juices, coconut water, coffee, tea and soft drinks per portion, plus star fruit, kamias and pomelo warnings, a Philippine fruit season calendar and label tips.',
-     'Kidney Kitchen: fruits and drinks for CKD', hero, main, PAGE_REFS)
+page('fruits-drinks', 'Fruits and Fruit Juices for CKD: Potassium, Sugar and Fluid | Kidney Kitchen',
+     'Potassium, phosphorus, sugar and fluid in Filipino and imported fruits, fruit juices and coconut water per portion, plus star fruit, kamias and pomelo warnings, a Philippine fruit season calendar and label tips.',
+     'Kidney Kitchen: fruits and fruit juices for CKD', hero, main, PAGE_REFS)
+
+# ═══════════════════════ Resource: tea, coffee and other drinks (William, Dec 22 2026, voice: teas good and not good for the
+# kidneys, coffee, milk tea, caffeine with polycystic kidney disease and uncontrolled blood pressure, alcohol at occasions) ═══════════════════════
+# Nutrients: USDA SR Legacy by fdc_id x a USDA portion weight. CAF/ALC (per 100 g) were read from each food's FoodData Central
+# page on Dec 22 2026, because sr_extract.csv has no caffeine or alcohol; potassium and phosphorus on those pages matched the csv.
+# Shop coffee and milk tea: Hong Kong Centre for Food Safety lab surveys. No brands. Blanks stay "not reported".
+CAF = {'171890': 40, '174130': 26, '171891': 212, '171889': 1, '173227': 20, '171917': 12, '174120': 16, '173232': 0, '174156': 0, '171946': 0,
+       '174852': 9, '175099': 12, '174821': 38, '174123': 2, '171888': 9, '174128': 5, '171880': 28}
+ALC = {'168746': 3.9, '168749': 3.1, '171906': 7.7, '173190': 10.6, '174837': 10.3, '173176': 15.3, '174815': 33.4}
+S['nkfcoffee'] = ('National Kidney Foundation. (n.d.). <em>Coffee and kidney disease: Is it safe?</em>', 'https://www.kidney.org/news-stories/coffee-and-kidney-disease-it-safe')
+S['nkfherb'] = ('National Kidney Foundation. (2025). <em>Herbal supplements and kidney disease</em> (last updated September 5, 2025).', 'https://www.kidney.org/kidney-topics/herbal-supplements-and-kidney-disease')
+S['nkftx'] = ('National Kidney Foundation. (n.d.). <em>Diet after kidney transplant</em>.', 'https://www.kidney.org/kidney-topics/diet-after-kidney-transplant')
+S['nkfalc'] = ('National Kidney Foundation. (n.d.). <em>Alcohol and your kidneys</em>.', 'https://www.kidney.org/kidney-topics/alcohol-and-your-kidneys')
+S['kdigopkd'] = ('Kidney Disease: Improving Global Outcomes (KDIGO) ADPKD Work Group. (2025). KDIGO 2025 clinical practice guideline for the evaluation, management, and treatment of autosomal dominant polycystic kidney disease (ADPKD). <em>Kidney International</em>, <em>107</em>(2S), S1–S239.', 'https://kdigo.org/wp-content/uploads/2025/01/KDIGO-2025-ADPKD-Guideline.pdf')
+S['girardat'] = ('Girardat-Rotar, L., Puhan, M. A., Braun, J., &amp; Serra, A. L. (2018). Long-term effect of coffee consumption on autosomal dominant polycystic kidneys disease progression: Results from the Suisse ADPKD, a prospective longitudinal cohort study. <em>Journal of Nephrology</em>, <em>31</em>(1), 87–94.', 'https://doi.org/10.1007/s40620-017-0396-8')
+S['mckenzie'] = ('McKenzie, K. A., El Ters, M., Torres, V. E., Harris, P. C., Chapman, A. B., Mrug, M., Rahbari-Oskoui, F. F., Bae, K. T., Landsittel, D. P., Bennett, W. M., Yu, A. S. L., &amp; Mahnken, J. D. (2018). Relationship between caffeine intake and autosomal dominant polycystic kidney disease progression: A retrospective analysis using the CRISP cohort. <em>BMC Nephrology</em>, <em>19</em>, 378.', 'https://doi.org/10.1186/s12882-018-1182-0')
+S['belibi'] = ('Belibi, F. A., Wallace, D. P., Yamaguchi, T., Christensen, M., Reif, G., &amp; Grantham, J. J. (2002). The effect of caffeine on renal epithelial cells from patients with autosomal dominant polycystic kidney disease. <em>Journal of the American Society of Nephrology</em>, <em>13</em>(11), 2723–2729.', 'https://pubmed.ncbi.nlm.nih.gov/12397042/')
+S['aha25'] = ('Jones, D. W., et al. (2025). 2025 AHA/ACC/AANP/AAPA/ABC/ACCP/ACPM/AGS/AMA/ASPC/NMA/PCNA/SGIM guideline for the prevention, detection, evaluation and management of high blood pressure in adults. <em>Circulation</em>, <em>152</em>(11), e114–e218.', 'https://doi.org/10.1161/CIR.0000000000001356')
+S['teramoto'] = ('Teramoto, M., Yamagishi, K., Muraki, I., Tamakoshi, A., &amp; Iso, H. (2023). Coffee and green tea consumption and cardiovascular disease mortality among people with and without hypertension. <em>Journal of the American Heart Association</em>, <em>12</em>(2), e026477.', 'https://doi.org/10.1161/JAHA.122.026477')
+S['hkcaf'] = ('Centre for Food Safety, Hong Kong. (2013). <em>Caffeine content in coffee and milk tea prepared in local food premises</em>.', 'https://www.cfs.gov.hk/english/programme/programme_rafs/programme_rafs_fci_01_04.html')
+S['hksugar'] = ('Centre for Food Safety, Hong Kong. (2019). <em>Sugar and energy in tea-based beverages</em>.', 'https://www.cfs.gov.hk/english/programme/programme_rafs/files/Sugar_and_energy_in_tea_based_beverages.pdf')
+S['syed'] = ('Syed, F., Mena-Gutierrez, A., &amp; Ghaffar, U. (2015). A case of iced-tea nephropathy. <em>The New England Journal of Medicine</em>, <em>372</em>(14), 1377–1378.', 'https://doi.org/10.1056/NEJMc1414481')
+S['ellis'] = ('Ellis, L. R., Zulfiqar, S., Holmes, M., Marshall, L., Dye, L., &amp; Boesch, C. (2022). A systematic review and meta-analysis of the effects of <em>Hibiscus sabdariffa</em> on blood pressure and cardiometabolic markers. <em>Nutrition Reviews</em>, <em>80</em>(6), 1723–1737.', 'https://doi.org/10.1093/nutrit/nuab104')
+S['htasambong'] = ('Health Technology Assessment Council, Philippines. (2021). <em>Advisory: Preliminary recommendation on sambong 250 mg tablets</em> (December 21, 2021). Department of Health.', 'https://hta.dost.gov.ph/wp-content/uploads/2021/12/Advisory_-Preliminary-Recommendation-on-Sambong-250mg-tablets_21-December-2021.pdf')
+S['fdatea'] = ('Food and Drug Administration Philippines. (2019). <em>FDA Advisory No. 2019-405</em> (unregistered slimming and herbal teas and food supplements).', 'https://www.fda.gov.ph/?p=2768')
+S['fdalamb1'] = ('Food and Drug Administration Philippines. (2019). <em>FDA Advisory No. 2019-534</em> (methanol poisoning linked to lambanog).', 'https://www.fda.gov.ph/?p=3096')
+S['fdalamb2'] = ('Food and Drug Administration Philippines. (2020). <em>FDA Advisory No. 2020-984</em> (lambanog with high methanol).', 'https://www.fda.gov.ph/?p=5151')
+S['davitaalc'] = ('DaVita. (n.d.). <em>Alcohol guidelines for people on dialysis</em>.', 'https://davita.com/diet-nutrition/kidney-diet-tips/alcohol-guidelines-people-dialysis/')
+S['kcuk'] = ('Kidney Care UK. (n.d.). <em>Drinking alcohol with kidney disease</em>.', 'https://www.kidneycareuk.org/about-kidney-health/living-kidney-disease/kidney-kitchen/chin-chin-choosing-alcohol-wisely/')
+S['cdcalc'] = ('Centers for Disease Control and Prevention. (2025). <em>About moderate alcohol use</em> (January 14, 2025).', 'https://www.cdc.gov/alcohol/fact-sheets/moderate-drinking.htm')
+S['medalc'] = ('MedlinePlus. (2025). <em>Diabetes and alcohol</em> (reviewed April 24, 2025). National Library of Medicine.', 'https://medlineplus.gov/ency/patientinstructions/000968.htm')
+S['acrgout'] = ('FitzGerald, J. D., et al. (2020). 2020 American College of Rheumatology guideline for the management of gout. <em>Arthritis Care &amp; Research</em>, <em>72</em>(6), 744–760.', 'https://pmc.ncbi.nlm.nih.gov/articles/PMC10563586/')
+S['labels'] = ('U.S. Food and Drug Administration. (2023–2026). Prescribing information for metronidazole, tinidazole, extended-release tacrolimus, metformin combinations, glimepiride and clonidine, read through <em>openFDA</em>.', 'https://open.fda.gov/apis/drug/label/')
+# (fdc_id, name, portion text, grams, group, note)
+BEV = [
+ ('173232', 'Herbal tea, brewed', '1 cup', 237, 'tea', 'USDA record for common herbal teas. Which herb matters: see the lists below.'),
+ ('174156', 'Chamomile tea', '1 cup', 237, 'tea', ''),
+ ('171946', 'Hibiscus tea (gumamela, roselle)', '1 cup', 237, 'tea', ''),
+ ('171917', 'Green tea, brewed', '1 cup', 245, 'tea', ''),
+ ('174120', 'Oolong tea, brewed', '1 cup', 237, 'tea', ''),
+ ('173227', 'Black tea, brewed', '1 cup', 237, 'tea', ''),
+ ('171888', 'Bottled lemon iced tea, sweetened', '1 cup', 271, 'tea', ''),
+ ('174128', 'Bottled green tea, sweetened', '1 cup', 270, 'tea', 'Much more phosphorus than home-brewed green tea. Look for "phos" in the ingredients.'),
+ ('171889', 'Decaf coffee, brewed', '1 cup', 237, 'coffee', ''),
+ ('174130', 'Instant coffee, black', '¾ cup', 179, 'coffee', ''),
+ ('171891', 'Espresso', '1 shot (30 mL)', 29.6, 'coffee', ''),
+ ('171890', 'Brewed coffee, black', '1 cup', 237, 'coffee', ''),
+ ('171880', 'Bottled milk coffee, sweetened', '1 cup', 262, 'coffee', 'The milk brings most of the potassium and phosphorus.'),
+ ('173647', 'Water', '1 cup', 237, 'other', ''),
+ ('174842', 'Soda water (club soda)', '1 can (355 mL)', 355, 'other', ''),
+ ('173205', 'Lemon-lime soda', '1 can (355 mL)', 368, 'other', ''),
+ ('174852', 'Cola', '1 can (355 mL)', 370, 'other', 'Has phosphoric acid, a phosphate additive.'),
+ ('175099', 'Diet cola', '1 can (355 mL)', 355, 'other', 'No sugar, but still phosphoric acid.'),
+ ('174821', 'Energy drink', '1 cup', 240, 'other', 'Many cans hold 2 cups: double these numbers.'),
+ ('175108', 'Sports drink', '1 cup', 244, 'other', ''),
+ ('174859', 'Lemonade from powder', '1 cup', 264, 'other', ''),
+ ('173236', 'Orange-flavor powdered drink', '¾ cup', 203, 'other', 'Some powdered drinks list a phosphate or potassium salt: read the label.'),
+ ('174123', 'Hot cocoa from mix, with water', '¾ cup', 206, 'other', ''),
+ ('172446', 'Soy milk, unfortified', '1 cup', 243, 'other', ''),
+ ('174865', 'Chocolate malt drink with whole milk', '1 cup', 265, 'other', ''),
+ ('174815', 'Gin, rum, vodka or whiskey (40%)', '1 shot (45 mL)', 42, 'alc', ''),
+ ('168749', 'Light beer', '1 can (355 mL)', 354, 'alc', ''),
+ ('168746', 'Beer, regular', '1 can (355 mL)', 356, 'alc', ''),
+ ('171906', 'Strong beer', '1 bottle (355 mL)', 355, 'alc', 'About twice the alcohol, potassium and phosphorus of regular beer.'),
+ ('173176', 'Sweet dessert wine', '1 small glass (105 mL)', 103, 'alc', ''),
+ ('174837', 'White wine', '1 glass (150 mL)', 147, 'alc', ''),
+ ('173190', 'Red wine', '1 glass (150 mL)', 147, 'alc', ''),
+]
+PAGE_REFS = ['usda', 'nkfk', 'nkfherb', 'nkfcoffee', 'niddkhd', 'kz', 'kdigopkd', 'belibi', 'girardat', 'mckenzie', 'aha25', 'teramoto', 'hkcaf', 'hksugar', 'syed', 'ellis', 'htasambong',
+             'fdatea', 'nkftx', 'ada25', 'cdcalc', 'nkfalc', 'davitaalc', 'kcuk', 'medalc', 'acrgout', 'labels', 'fdalamb1', 'fdalamb2', 'kdigo']
+def _per(d, fid, g):
+    return None if fid not in d else d[fid] * g / 100
+def _brows(grp):
+    out = []
+    for fid, nm, por, g, gr, nt in [r for r in BEV if r[4] == grp]:
+        k = _v(fid, 'potassium_mg', g)
+        first = f'<b>{E(nm)}</b>' + (f'<br><span class="kk-small">{E(nt)}</span>' if nt else '')
+        kpf = [_f(k) + _kflag(k), _f(_v(fid, 'phosphorus_mg', g))]
+        water, sugar = _f(_v(fid, 'water_g', g)), _f1(_x(fid, 'sugar_g', g))
+        if grp == 'alc':
+            out.append([first, E(por), _f(_per(ALC, fid, g))] + kpf + [sugar, water])
+        elif grp == 'other':
+            out.append([first, E(por), _f(_per(CAF, fid, g)) if fid in CAF else '0' if fid in ('173647', '174842', '173205') else 'Not listed'] + kpf + [_f(_v(fid, 'sodium_mg', g)), sugar, water])
+        else:
+            out.append([first, E(por), _f(_per(CAF, fid, g))] + kpf + [sugar, water])
+    return out
+_bh = ['Drink', 'Portion', 'Caffeine (mg)', 'Potassium (mg)', 'Phosphorus (mg)', 'Sugars (g)', 'Fluid (mL)']
+_oh = _bh[:5] + ['Sodium (mg)'] + _bh[5:]
+_ah = ['Drink', 'Portion', 'Alcohol (g)'] + _bh[3:]
+# Worked example: small homemade milk tea = 6 fl oz brewed black tea (178 g) + 1/4 cup whole milk (61 g) + 2 tsp sugar (2 x 4.2 g)
+_mt = {k: _v('173227', c, 178) + _v('171265', c, 61) for k, c in (('k', 'potassium_mg'), ('p', 'phosphorus_mg'), ('w', 'water_g'))}
+_mt['s'] = _x('171265', 'sugar_g', 61) + 8.4
+_mt['c'] = CAF['173227'] * 1.78
+
+hero = ('<section class="hero"><div class="container"><div class="hero-grid"><div class="hero-copy">' + crumbs('Tea, coffee and other drinks', mid=False) +
+        '<div class="hero-tag">Kidney Kitchen · Resource</div><h1>Tea, coffee and other drinks for <em>CKD</em></h1>'
+        '<p class="hero-sub">Which teas are fine and which can harm the kidneys, how much coffee, what is in milk tea and soft drinks, and how to stay safe with alcohol at a party. Caffeine, potassium, phosphorus, sugar and fluid per serving.</p>'
+        f'<div class="kk-chips"><span class="kk-chip">Pre-dialysis and dialysis</span><span class="kk-chip">{len(BEV)} drinks, USDA values</span><span class="kk-chip">No brands</span></div>'
+        '<div class="hero-meta"><span class="hero-published"><strong>Published</strong> December 22, 2026</span></div>'
+        '</div>' + hero_fig('kk-hero', ALTS['kk-hero'], 1024, 1024) + '</div></div></section>')
+main = ('<main class="container kk kkl">' + nav([('glance', 'At a glance'), ('caffeine', 'Caffeine limits'), ('tea', 'Teas'), ('coffee', 'Coffee'), ('milktea', 'Milk tea'), ('other', 'Soft drinks and others'), ('alcohol', 'Alcohol'), ('faq', 'Quick answers')]) +
+ '<section class="kk-sec" id="glance" style="margin-top:0"><h2>At a glance</h2>'
+ f'<p class="kk-lead">With chronic kidney disease (CKD), four things in a drink matter: potassium, phosphate additives, sugar and the amount of fluid. Caffeine matters too if you have high blood pressure or polycystic kidney disease.</p>'
+ + bullets('ok', 'Good everyday choices', [
+     'Water, within your fluid limit if you have one',
+     'Plain home-brewed tea without milk: green, oolong or light black tea',
+     'Caffeine-free: chamomile tea, or decaf tea and coffee']) +
+ bullets('warn', 'Sometimes, in a small cup', [
+     'Coffee, and strong black tea',
+     'Milk tea: small, less sugar, less milk',
+     'Lemon-lime soda and sweetened iced tea, mainly because of the sugar',
+     'Alcohol, only if your doctor says it is safe for you']) +
+ bullets('stop', 'Avoid', [
+     'Any "kidney cleanse", detox or slimming tea',
+     'Balbas-pusa (Java tea), licorice root tea, and the other herbs on the avoid list below',
+     'Colas and energy drinks',
+     'Homemade, unlabeled or unregistered lambanog and other liquor']) +
+ note('kid', 'Every cup counts as fluid', f'On dialysis, or if your doctor set a fluid limit, tea, coffee, milk tea and beer all count toward it.{cite("niddkhd")}') + '</section>'
+
+ '<section class="kk-sec" id="caffeine"><h2>Caffeine: who needs a lower limit</h2>'
+ '<p class="kk-lead">Caffeine raises blood pressure for a short time. How much is too much depends on your condition.</p>'
+ + table(['If you have', 'Caffeine limit in the guideline', 'What we suggest'], [
+     ['<b>Polycystic kidney disease (PKD)</b>', f'Under 400 mg a day, the same as for other adults{cite("kdigopkd")}', 'Do not make coffee or high-caffeine tea your everyday drink. Choose water first, then decaf or caffeine-free tea.'],
+     ['<b>Severe high blood pressure that is not controlled</b>', f'No more than 1 cup of coffee a day{cite("aha25")}', 'Skip coffee, strong tea and energy drinks until your blood pressure is controlled.'],
+     ['<b>High blood pressure</b>', f'Under 300 mg a day{cite("aha25")}', 'One small coffee or two cups of tea a day leaves room to spare. Check your blood pressure at home.'],
+     ['<b>Pregnancy with PKD</b>', f'Avoid too much caffeine{cite("kdigopkd")}', 'Ask your obstetrician for your own limit.'],
+ ], '', 'kkl-stack') +
+ '<h3>What the studies show</h3>'
+ f'<p><b>PKD.</b> In the laboratory, caffeine boosted the signals that make cyst cells grow, which is why doctors worry.{cite("belibi")} In people, two studies that followed 151 and 239 patients with PKD did not find that coffee or caffeine made kidney function fall faster.{cite("girardat", "mckenzie")} In one of them, the kidneys of caffeine users grew slightly faster in size.{cite("mckenzie")} The studies were small and relied on what people remembered drinking, so we stay on the careful side.</p>'
+ f'<p><b>High blood pressure.</b> In a Japanese study of 18,609 adults, people with blood pressure of 160/100 or higher who drank 2 or more cups of coffee a day had about twice the risk of dying from heart disease or stroke, compared with those who drank none. One cup a day, and green tea, were not linked to a higher risk.{cite("teramoto")} This kind of study shows a link, not proof of cause.</p>'
+ + note('kid', 'PKD: water is your first drink', f'If your eGFR is 30 or higher and you have no fluid limit, the guideline suggests 2 to 3 liters of water spread through the day.{cite("kdigopkd")} Ask your doctor first, especially if you take a water pill or an antidepressant, which can lower blood sodium. This does not apply on dialysis.') + '</section>'
+
+ '<section class="kk-sec" id="tea"><h2>Teas</h2>'
+ f'<p class="kk-lead">Plain brewed tea is low in potassium and has almost no phosphorus. Values from USDA FoodData Central (SR Legacy),{cite("usda")} for tea with no milk or sugar unless noted.</p>'
+ + table(_bh, _brows('tea'), '', 'kkl-stack kkl-cells') +
+ '<p>Black tea has the most caffeine of the brewed teas in this table, and green tea about half as much. Longer steeping and more tea leaves make a stronger cup. Matcha is powdered whole tea leaf, so count it as a high-caffeine tea; our food table has no value for it yet.</p>'
+ '<h3>Herbal teas: which are fine, which to ask about, which to avoid</h3>'
+ '<p>"Natural" does not mean safe for weak kidneys. A food sprinkled with an herb is different from a strong tea of it every day.</p>'
+ + bullets('ok', 'Usually fine: plain, light, 1 cup a day', [
+     '<b>Chamomile and peppermint.</b> No caffeine.',
+     '<b>Salabat (ginger tea).</b> Make it from fresh ginger. Many instant powders are mostly sugar.',
+     f'<b>Hibiscus (gumamela, roselle).</b> In 17 trials it lowered blood pressure a little.{cite("ellis")} It does not replace your medicines, and it can add to their effect: tell your doctor if you feel dizzy.',
+     f'<b>Kidney transplant:</b> ask your transplant team before green, chamomile, peppermint or dandelion tea. They may interact with your medicines.{cite("nkftx")}']) +
+ bullets('warn', 'Ask your doctor first', [
+     f'<b>Tanglad (lemongrass), luyang dilaw (turmeric), ampalaya, takip-kohol (gotu kola), dandelion, noni.</b> The National Kidney Foundation lists these herbs as high in potassium.{cite("nkfherb")}',
+     f'<b>Sambong.</b> Used in the Philippines for kidney stones and as a water pill. The trials left out people with chronic kidney disease, poor kidney function or high potassium, and patients needed about 3 liters of extra water a day.{cite("htasambong")} Do not take it on your own if you have CKD.',
+     '<b>Banaba, malunggay, guava leaf, pandan, pito-pito and corn silk.</b> We found no good safety studies in people with CKD. Do not drink them daily or use them in place of your medicines.']) +
+ bullets('stop', 'Avoid with CKD', [
+     f'<b>Balbas-pusa, also sold as Java tea or cat’s whiskers.</b> It is sold for the kidneys, but the National Kidney Foundation lists it as unsafe in kidney disease.{cite("nkfherb")}',
+     f'<b>Licorice root, horsetail, nettle, uva ursi (bearberry), parsley root, comfrey, alfalfa, cat’s claw, St. John’s wort and Aristolochia.</b> All are on the same list.{cite("nkfherb")}',
+     f'<b>"Kidney cleanse" and "kidney detox" teas.</b> There is little proof that they work, and some ingredients can damage the kidneys.{cite("nkfherb")}',
+     f'<b>Slimming teas and unregistered herbal teas.</b> The Philippine FDA has warned about several whose quality and safety it cannot assure.{cite("fdatea")}',
+     '<b>Balimbing (star fruit) or kamias drinks.</b> Never, at any stage of CKD. See <a href="/kidney-kitchen/fruits-drinks#never">fruits to avoid</a>.']) +
+ note('warn', 'More tea is not better', f'Black tea contains oxalate. A 56-year-old man who drank 16 glasses of iced tea a day developed kidney failure from oxalate crystals.{cite("syed")} A cup or two a day is a very different amount.') + '</section>'
+
+ '<section class="kk-sec" id="coffee"><h2>Coffee</h2>'
+ f'<p class="kk-lead">For most people with CKD, less than 3 cups of coffee a day is generally considered safe. Three to four cups a day can raise potassium.{cite("nkfcoffee")} If you have PKD or uncontrolled blood pressure, use the lower limits above.</p>'
+ + table(_bh, _brows('coffee'), '', 'kkl-stack kkl-cells') +
+ '<h3>Coffee from a shop is stronger</h3>'
+ f'<p>A Hong Kong government laboratory measured caffeine in drinks bought from cafés and restaurants.{cite("hkcaf")} One cup can hold a full day’s worth.</p>'
+ + table(['Drink from a shop', 'Average caffeine per serving (mg)', 'Lowest to highest (mg)'], [
+     ['<b>Regular coffee</b>', '200', '110 to 380'], ['<b>Cappuccino</b>', '110', '55 to 160'], ['<b>Espresso</b>', '97', '62 to 170'], ['<b>Caffè latte</b>', '90', '54 to 140'],
+     ['<b>Café-style milk tea (Hong Kong style)</b>', '170', '73 to 220'], ['<b>Taiwanese-style milk tea</b>', '130', '100 to 160']], '', 'kkl-stack') +
+ '<p class="kkl-cap">Hot drinks bought in Hong Kong in 2013. We found no published laboratory survey of Philippine shops, so treat these as a guide.</p>'
+ + bullets('chef', 'A kinder cup of coffee', [
+     'Small cup, one a day, or decaf.',
+     f'Skip powdered creamer. Manufacturers add phosphates that the body absorbs easily.{cite("nkfcoffee")}',
+     f'A latte is mostly milk: about 328 mg of potassium in one cup, against 116 mg in black coffee.{cite("nkfcoffee")} Use a splash of milk instead.',
+     '3-in-1 mixes combine sugar and creamer. Read the label for sugar and for words with "phos".']) + '</section>'
+
+ '<section class="kk-sec" id="milktea"><h2>Milk tea</h2>'
+ '<p class="kk-lead">Milk tea is tea, milk or creamer, sugar and pearls in a big cup. The tea is the smallest problem. The sugar, the milk and the size of the cup add up.</p>'
+ + table(['Milk tea from a shop', 'Sugar, regular (g)', 'Sugar, "no added sugar" (g)', 'Weight of one regular cup (g)'], [
+     ['<b>Pearl milk tea</b>', '26 (7.1 to 44)', '11', '520'], ['<b>Taro milk tea</b>', '27 (13 to 41)', '17', '550'],
+     ['<b>Matcha latte</b>', '27 (12 to 72)', '14', '490'], ['<b>Green tea with cheese or milk foam</b>', '20 (8.4 to 31)', '7.4', '580']],
+     f'Average per cup, with the lowest and highest in brackets. Hong Kong Centre for Food Safety, samples from 2018.{cite("hksugar")} Even "no added sugar" cups had sugar, from the milk, pearls and flavorings.', 'kkl-stack') +
+ '<p>One cup weighs about half a kilo. On a 1-liter fluid limit, that is close to half of your day. The survey did not measure potassium or phosphorus, and shops rarely list them, so assume that a cup with plenty of milk or creamer has more of both.</p>'
+ + note('warn', 'Caffeine too', f'A Taiwanese-style milk tea averaged 130 mg of caffeine, more than a home-brewed cup of coffee.{cite("hkcaf", "usda")}') +
+ steps('If you want one, order it this way', [
+     ('Smallest cup', 'Share it, or drink half and count the fluid.'),
+     ('0 to 25% sugar', 'If you have diabetes, count the pearls as carbohydrate too.'),
+     ('Real milk, just a little, not creamer', 'Creamers often have phosphate additives.'),
+     ('Skip the cheese foam and pudding', 'They add milk, sugar and salt.'),
+     ('Not every day', 'A treat for a special day, not a daily drink.')]) +
+ f'<div class="kkl-card"><h3>Small homemade milk tea</h3><p>¾ cup brewed black tea, ¼ cup whole milk and 2 teaspoons sugar. One cup has about <b>{_f(_mt["k"])} mg potassium</b>, <b>{_f(_mt["p"])} mg phosphorus</b>, <b>{_f(_mt["s"])} g sugar</b>, <b>{_f(_mt["c"])} mg caffeine</b> and <b>{_f(_mt["w"])} mL fluid</b>.</p>'
+ f'<p class="kk-small">Worked example from USDA values.{cite("usda")} Use decaf tea to remove nearly all of the caffeine.</p></div></section>'
+
+ '<section class="kk-sec" id="other"><h2>Soft drinks, energy drinks and others</h2>'
+ + table(_oh, _brows('other'), '', 'kkl-stack kkl-cells') +
+ '<p class="kkl-cap">"Not listed" means we have not recorded a caffeine value for that drink. Juices and buko juice are in <a href="/kidney-kitchen/fruits-drinks#drinks">Fruits and fruit juices</a>. Milk and plant milks are in <a href="/kidney-kitchen/dairy">Dairy choices</a>.</p>'
+ f'<p><b>Colas</b> contain phosphoric acid. The numbers look small, but the body absorbs phosphate from additives far more completely than phosphorus that occurs naturally in food.{cite("kz")}</p>'
+ '<p><b>Energy drinks</b> pack caffeine and sugar into one can. A 2-cup can has about 180 mg of caffeine. We suggest avoiding them with CKD, high blood pressure or PKD.</p>'
+ '<p><b>Sports drinks</b> add salt and sugar that most people with CKD do not need. Ask your doctor before using them, even in hot weather.</p>'
+ f'<p><b>Sago’t gulaman, bottled iced tea and powdered juice</b> are mainly sugar and water. The American Diabetes Association advises water over sugar-sweetened drinks.{cite("ada25")}</p></section>'
+
+ '<section class="kk-sec" id="alcohol"><h2>Alcohol and special occasions</h2>'
+ '<p class="kk-lead">We do not recommend alcohol for your health, and nobody needs to start. If you do plan to drink at a fiesta, wedding or Christmas party, ask your doctor first, then use this guide to lower the risk.</p>'
+ + bullets('stop', 'Do not drink at all if', [
+     f'you are pregnant, have liver disease, or have had a problem controlling alcohol{cite("cdcalc")}',
+     f'you take <b>metronidazole or tinidazole</b>, or finished it less than 3 days ago: vomiting, flushing and cramps can follow{cite("labels")}',
+     f'you have a transplant and take <b>once-daily (extended-release) tacrolimus</b>: alcohol can change how fast the drug is released. With any other transplant medicine, ask your transplant team{cite("labels")}',
+     'your blood pressure is very high or not controlled, you feel unwell, or you are going to drive']) +
+ '<h3>The most in one day</h3>'
+ + facts([('1 drink', 'Women'), ('2 drinks', 'Men'), ('1 drink', 'Anyone on dialysis, if the kidney doctor agrees')]) +
+ f'<p>The limits for women and men come from the 2025 blood pressure and PKD guidelines, and less is better.{cite("aha25", "kdigopkd")} The dialysis limit is advice from a dialysis provider.{cite("davitaalc")} These are upper limits for a day. You cannot save them up for one party.</p>'
+ f'<p>One drink is a 355 mL can of regular beer, a 150 mL glass of wine, or a 45 mL shot of liquor.{cite("nkfalc")}</p>'
+ + table(_ah, _brows('alc'), f'USDA FoodData Central (SR Legacy).{cite("usda")} Liquor is counted without a mixer. A bottle of strong beer holds about 2 drinks.', 'kkl-stack kkl-cells') +
+ '<h3>Why alcohol needs care with kidney disease</h3>'
+ + cards([
+     ('Fluid', 'One can of beer is about 330 mL of fluid, a third of a 1-liter limit.'),
+     ('Blood pressure', f'More than 2 drinks a day raises the chance of high blood pressure, and alcohol can affect blood pressure medicines.{cite("nkfalc")} Clonidine with alcohol can make you very drowsy.{cite("labels")}'),
+     ('Diabetes', f'Alcohol can cause low blood sugar for up to 24 hours, mostly with insulin or medicines such as glimepiride. Eat, check your sugar before bed, and never drink on an empty stomach.{cite("medalc", "labels")}'),
+     ('Metformin', f'Heavy drinking raises the risk of lactic acidosis, a dangerous acid buildup. Weak kidneys raise that risk too.{cite("labels")}'),
+     ('Gout', f'The American College of Rheumatology advises people with gout to limit alcohol.{cite("acrgout")}'),
+     ('Potassium and phosphorus', f'Red wine and strong beer have the most. Some beers and wines have added phosphates. Liquor has almost none.{cite("usda", "kcuk")}')]) +
+ steps('Your party plan', [
+     ('Decide before you go', 'One drink, or none. Tell a companion about your kidney disease and your diabetes.'),
+     ('Eat first', 'Choose rice and a low-salt ulam. Salty pulutan such as chicharon, sisig and salted nuts makes you thirsty.'),
+     ('Use your own glass', 'In a tagayan you cannot count what you drink. Pass your turn, or keep your own small glass and stop at one.'),
+     ('Pick a simple mixer', f'Soda water or calamansi. Skip cola, orange juice and tomato juice.{cite("davitaalc", "kcuk")}'),
+     ('Count it as fluid', 'Take the same amount out of the rest of your day.'),
+     ('Take your medicines as usual', 'Do not skip a dose so that you can drink. If a medicine and alcohol do not mix, skip the alcohol.'),
+     ('The next day', f'For a headache, avoid ibuprofen, mefenamic acid and naproxen, which can harm weak kidneys.{cite("kdigo")} Do not miss dialysis, and tell your nurse that you drank.')]) +
+ note('stop', 'Lambanog and homemade liquor', f'People in the Philippines have died from lambanog contaminated with methanol. In one FDA test, six of eight samples had about 15 to 16% methanol.{cite("fdalamb1", "fdalamb2")} Buy only sealed, labeled, FDA-registered liquor.') +
+ bullets('stop', 'Go to the emergency room now for', [
+     'blurred vision, trouble breathing, or confusion after drinking',
+     'vomiting that does not stop, or a person who cannot be woken',
+     'low blood sugar that does not improve after sugar',
+     'chest pain, a very slow or irregular heartbeat, or sudden weakness']) + '</section>'
+
+ '<section class="kk-sec" id="faq"><h2>Quick answers</h2>' + faq([
+     ('What is the best tea for my kidneys?', 'No tea heals the kidneys. Plain green tea and light black tea are good choices because they are low in potassium, phosphorus and sugar. Choose caffeine-free if you have PKD or high blood pressure.'),
+     ('Can I drink coffee if I have PKD?', f'The 2025 guideline does not ban it: it sets a limit of under 400 mg of caffeine a day.{cite("kdigopkd")} We suggest keeping coffee occasional and making water your main drink, if you have no fluid limit.'),
+     ('Is milk tea allowed on dialysis?', 'A small one, once in a while, with little milk and sugar. Count the whole cup as fluid. If your potassium or phosphorus is high, skip it for now.'),
+     ('Is diet soda safe?', 'It has no sugar, but diet colas still have phosphoric acid. A clear diet soda without "phos" in the ingredients is a better pick. Water is best.'),
+     ('Is red wine good for the heart and kidneys?', 'Do not start drinking it for your health. It is also the drink in our table with the most potassium after strong beer.'),
+     ('Can I drink sambong tea for kidney stones?', 'Ask your doctor first. If you have CKD, it has not been tested in people like you.'),
+ ]) + '</section></main>')
+page('beverages', 'Tea, Coffee, Milk Tea and Alcohol with CKD: What Is Safe | Kidney Kitchen',
+     'Which teas are safe with kidney disease and which to avoid, how much coffee, and caffeine, sugar, potassium, phosphorus and fluid in milk tea, soft drinks, beer and wine. Limits for PKD, high blood pressure and dialysis.',
+     'Kidney Kitchen: tea, coffee and other drinks for CKD', hero, main, PAGE_REFS)
 
 RESOURCES = [('before-you-start', 'Before you start', 'Who should ask a doctor first, warning signs, and eating out.'),
              ('dairy', 'Dairy choices', 'Milk, yogurt, cheese and plant milks, side by side.'),
              ('rice-swaps', 'Rice swaps', f'White rice and {len(RICE) - 1} swaps for one plate, plus oats for lugaw and arroz caldo.'),
-             ('fruits-drinks', 'Fruits and drinks', 'Fruits, juices, coconut water, coffee and soft drinks, plus fruits to avoid.')]
+             ('fruits-drinks', 'Fruits and fruit juices', 'Potassium by fruit, juices and coconut water, fruits in season, and fruits to avoid.'),
+             ('beverages', 'Tea, coffee and other drinks', 'Teas, coffee, milk tea, soft drinks and alcohol: caffeine, sugar, potassium and fluid.')]
 NLESSONS = sum(len(t_[5]) for t_ in TRACKS)
 # ═══════════════════════ Landing ═══════════════════════
 PAGE_REFS = ['kdoqi', 'kdigo', 'uribarri', 'iddsi17']
@@ -1699,7 +1924,7 @@ page('learn', 'Learn to Cook for CKD and Dialysis | Kidney Kitchen',
 LAND = 'kidney-kitchen/index.html'
 s = open(LAND).read()
 block = ('<!-- KK-LEARN-START --><section class="kk-sec kkl-promo" id="learn"><div class="section-tag">Learn to cook</div><h2>Cooking lessons for kidneys</h2>'
-         '<p class="kk-lead">Seven short tracks: kitchen basics, gentle cooking methods (including the air fryer and microwave), portions and protein, skills for caregivers and cooks, homemade low-salt seasonings, meal prep and baon, and preserving food safely. Plus quick references for dairy, rice swaps, and fruits and drinks.</p><div class="kkl-mini">'
+         '<p class="kk-lead">Seven short tracks: kitchen basics, gentle cooking methods (including the air fryer and microwave), portions and protein, skills for caregivers and cooks, homemade low-salt seasonings, meal prep and baon, and preserving food safely. Plus quick references for dairy, rice swaps, fruits, and tea, coffee and other drinks.</p><div class="kkl-mini">'
          + ''.join(f'<a href="/kidney-kitchen/{s_}"><b>Track {n}</b>{E(nm)}</a>' for s_, n, nm, *_ in TRACKS) + ''.join(f'<a href="/kidney-kitchen/{s_}"><b>Resource</b>{E(nm)}</a>' for s_, nm, _ in RESOURCES) +
          f'</div><link rel="stylesheet" href="/assets/kidney-kitchen-learn.css?v={V}"></section><!-- KK-LEARN-END -->')
 s = re.sub(r'<!-- KK-LEARN-START -->.*?<!-- KK-LEARN-END -->', '', s, flags=re.S)

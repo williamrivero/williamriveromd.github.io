@@ -216,3 +216,13 @@ html[data-shade="epaper"] .kks-bar i.on{background:#111;color:#fff}
 html[data-shade="epaper"] .kks-pk,html[data-shade="epaper"] .kks-n small{color:#222}
 @media print{.kks-bar i.on{background:#2e8b57!important;-webkit-print-color-adjust:exact;print-color-adjust:exact}}
 html[data-shade="epaper"] .kks-t.hi{border:2.5px solid #111;font-weight:800;text-decoration:underline}
+/* Drinks and fruit resources (Dec 22 2026): paragraph rhythm, 3 even reason cards, compact number cards on phones */
+.kkl .kk-sec>p+p{margin-top:12px}
+.kkl .kk-sec>p+h3{margin-top:26px}
+@media(min-width:900px){.kkl #alcohol .kkl-who{grid-template-columns:repeat(3,1fr)}}
+@media(max-width:640px){
+.kkl .kkl-cells tr{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px 10px}
+.kkl .kkl-cells td:first-child{grid-column:1/-1}
+.kkl .kkl-cells td:not(:first-child)::before{font-size:10.5px;letter-spacing:.02em}
+.kkl .kkl-cells td .kk-fit{padding:3px 7px;font-size:11px;white-space:normal}
+}
