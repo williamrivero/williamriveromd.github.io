@@ -396,8 +396,8 @@ html[data-theme="dark"] .kk-controls .kk-seg button+button{border-left-color:rgb
 @media (max-width:640px){
  .kk-cgrid{gap:16px;padding:14px}
  .kk-ctl,.kk-c-plate,.kk-c-rice{flex:1 1 100%}
- .kk-controls .kk-seg{display:flex;width:100%}
- .kk-controls .kk-seg button{flex:1 1 0;padding:0 8px}
+ .kk-controls .kk-seg{display:flex;width:100%;height:auto;min-height:44px}
+ .kk-controls .kk-seg button{flex:1 1 auto;min-width:min-content;min-height:41px;height:auto;padding:4px 8px;white-space:normal;line-height:1.2}
  .kk-ricerow{flex-direction:column;align-items:stretch}
  .kk-swapw{width:100%}.kk-controls .kk-swapw .kk-sel{flex:1;min-width:0}
  .kk-cfoot{padding:12px 14px}
@@ -498,7 +498,7 @@ html.kk-cooking .kk-dtab{display:none}
 .kk-onsl input:disabled+span{opacity:.6}
 .kk-onsrow .kk-cnote{max-width:68ch;margin-top:6px}
 .kk-baserow .kk-cl{display:block;margin-bottom:6px}
-.kk-baserow .kk-seg{width:auto;max-width:360px}
+.kk-baserow .kk-seg{width:auto;max-width:440px}
 .kk-baserow .kk-seg button:disabled{opacity:.5;cursor:not-allowed}
 #kk-basenote a,#with-oats a{color:var(--kk-teal);text-underline-offset:2px}
 .kk-onsgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px;margin:14px 0}
