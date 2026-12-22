@@ -263,7 +263,7 @@ def page(path_out, title, desc, path, og, alt, ld, hero, main, related, og_title
     bl = '\n<script type="application/ld+json" id="rcm-crumbs-ld">' + json.dumps({'@context': 'https://schema.org', '@type': 'BreadcrumbList', 'itemListElement': crumbs_ld}, ensure_ascii=False) + '</script>'
     out = (head.replace('@@META@@', meta(title, desc, path, og, alt, ld, og_title) + bl) + '</head>\n' + header + '\n' + hero + '\n' + (main if path == '/kidney-kitchen/' or 'data-kk-landing' in main else re.sub(r'(<main\b[^>]*>)', lambda m: m.group(1) + drawer_html(True), main, count=1)).replace('</main>', TOOLNOTE + '</main>', 1) + '\n' + related + '\n' + footer + '\n' + APPEAR + '\n' + SCRIPTS + '\n</body>\n</html>\n')
     if path == '/kidney-kitchen/':
-        out = out.replace('</head>', '<link rel="stylesheet" href="/assets/kk-sinigang.css"><script defer src="/assets/kk-sinigang.js"></script>\n</head>', 1)
+        out = out.replace('</head>', '<link rel="stylesheet" href="/assets/kk-sinigang.css"><script defer src="/assets/kk-sinigang.js?v=2"></script>\n</head>', 1)
     os.makedirs(os.path.dirname(path_out), exist_ok=True); open(path_out, 'w').write(out)
     print('wrote', path_out, len(out))
 

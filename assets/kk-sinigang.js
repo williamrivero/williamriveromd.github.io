@@ -37,6 +37,7 @@ function food(i,x,y,w,a=0,flip=false,depth=1){
 const clamp=x=>Math.max(0,Math.min(1,x)),smooth=x=>clamp(x)**2*(3-2*clamp(x))
 
 const row=document.getElementById('kk-line'),word=document.getElementById('kk-suffix'),baseWidth=()=>document.getElementById('kk-base').offsetWidth
+word.style.paddingRight='.16em'
 let progress=0,available,initial,full,centered
 function measure(){
  available=row.parentNode.clientWidth
@@ -51,7 +52,7 @@ function titleFrame(p){
  const scale=Math.min(1,available/width)
  const x=centered?(available-width*scale)/2:0
  row.style.transform='translateX('+x+'px) scale('+scale+')'
- word.style.clipPath='inset(0 '+(100-100*q)+'% 0 0)'
+ word.style.clipPath=q===1?'none':'inset(-.12em '+(100-100*q)+'% -.16em 0)'
  word.setAttribute('aria-hidden',String(q<.5))
 }
 addEventListener('resize',measure)
