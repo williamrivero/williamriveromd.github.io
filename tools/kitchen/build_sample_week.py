@@ -180,7 +180,7 @@ CSS = ('<style id="kkw-css">.kkw-ctl{display:flex;flex-wrap:wrap;align-items:cen
        '@media print{.kkw-day img{display:none}.kkw-day li{grid-template-columns:1fr}.hero-figure,.nav-strip,.related-guides{display:none}}</style>')
 REL = [('/kidney-kitchen/', 'Recipes', 'Kidney Kitchen recipes', 'Every dish with a Nutrition Facts label for your plate.'),
        ('/kidney-kitchen/before-you-start', 'Resource', 'Before you start', 'Who should ask first, warning signs, and eating out.'),
-       ('/kidney-kitchen/learn', 'Learn', 'Learn to cook', 'Five short tracks on basics, gentle methods, portions, caregiving and low-salt seasonings.'),
+       ('/kidney-kitchen/learn', 'Learn', 'Learn to cook', 'Seven short tracks on basics, gentle methods, portions, caregiving and low-salt seasonings.'),
        ('/guides/calc-ckd-nutrition-rx', 'Tool', 'Nutrition Calculator & Meal Planner', 'Daily targets from the same kidney profile.')]
 SCRIPTS = ('<script src="/assets/ckd-nutrition-core.js?v=11"></script>\n<script src="/assets/ckd-foods.js?v=13"></script>\n<script src="/assets/ckd-filipino.js?v=2"></script>\n'
            f'<script src="/assets/kidney-kitchen-data.js?v={KV_DATA}"></script>\n<script src="/assets/kidney-kitchen.js?v={KV_JS}"></script>\n'
