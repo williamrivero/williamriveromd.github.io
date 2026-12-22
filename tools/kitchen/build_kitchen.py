@@ -41,7 +41,7 @@ TAGS = {'oats': ['wheat'], 'barley_ck': ['wheat'], 'bulgur_ck': ['wheat'], 'crea
         'toyo': ['soy', 'wheat'], 'toyo_low': ['soy', 'wheat'], 'misua': ['wheat'], 'canton': ['wheat', 'egg'],
         'tokwa': ['soy'], 'mirin': ['alcohol'], 'wine': ['alcohol'], 'rcmskyflakes-sg': ['wheat'], 'chicken_liver': ['poultry', 'organ'], 'chicken_gizzard': ['poultry', 'organ'],
         'beef': ['beef'], 'pork': ['pork'], 'tilapia': ['fish'], 'bangus': ['fish'], 'tofu': ['soy'], 'egg_white': ['egg'], 'tuna': ['fish'], 'mackerel': ['fish'], 'cod': ['fish'], 'salmon': ['fish'], 'squid': ['shellfish'], 'crab': ['shellfish'], 'pompano': ['fish'], 'mahimahi': ['fish'], 'scallops': ['shellfish'],
-        'flour': ['wheat'], 'spaghetti': ['wheat'], 'couscous_ck': ['wheat'], 'pita': ['wheat'], 'tortilla_flour': ['wheat'], 'wrappers': ['wheat', 'egg'],
+        'flour': ['wheat'], 'biscuit_plain': ['wheat'], 'spaghetti': ['wheat'], 'couscous_ck': ['wheat'], 'pita': ['wheat'], 'tortilla_flour': ['wheat'], 'wrappers': ['wheat', 'egg'],
         'bread_crumbs': ['wheat'], 'pandesal': ['wheat'], 'bread_white': ['wheat'], 'bread_wheat': ['wheat'], 'macaroni': ['wheat'],
         'yogurt': ['dairy'], 'shrimp': ['shellfish'], 'milk': ['dairy'], 'evap': ['dairy'], 'butter_unsalted': ['dairy'], 'butter': ['dairy'], 'ghee': ['dairy'], 'cheddar': ['dairy'],
         'peanut_butter': ['peanut'], 'peanuts': ['peanut'], 'sesame_seeds': ['sesame'], 'tahini': ['sesame'], 'turkey': ['poultry'], 'egg_yolk': ['egg'], 'mayonnaise': ['egg'], 'parmesan': ['dairy'], 'mozzarella': ['dairy'], 'pine_nuts': ['tree_nut'], 'soba_ck': ['wheat'], 'miso': ['soy'], 'walnuts': ['tree_nut'], 'cheese_process': ['dairy'], 'evap': ['dairy']}
@@ -104,7 +104,7 @@ for r in recipes.values():
     for i in r['ingredients'] + [i for v in (r.get('plate_extra') or {}).values() for i in v]:
         _fill_price(i)
         purchase_basis(i)
-V='20261222pp'
+V='20261222vr'
 da = json.load(open(PRICES))
 psa = json.load(open('tools/kitchen/psa_retail_2026-11.json'))
 da['prices']['bell_pepper_avg'] = round((da['prices']['bell_pepper_green'] + da['prices']['bell_pepper_red']) / 2, 2)
@@ -220,7 +220,7 @@ head = re.sub(r'<title>.*?</title>.*?<script type="application/ld\+json">.*?</sc
 body0 = tpl[tpl.find('<body'):]
 header = body0[:body0.find('</header>') + 9]
 footer = '<footer class="guide-footer">\n<div class="footer-inner">\n<p class="rcm-attrib">© 2026 <a href="https://renalcarematters.com">renalcarematters.com</a> · <a href="/terms">Terms of use</a></p>\n</div>\n</footer>'
-SCRIPTS = ('<script src="/assets/ckd-nutrition-core.js?v=11" defer></script>\n<script src="/assets/ckd-foods.js?v=11" defer></script>\n<script src="/assets/ckd-filipino.js?v=2" defer></script>\n'
+SCRIPTS = ('<script src="/assets/ckd-nutrition-core.js?v=11" defer></script>\n<script src="/assets/ckd-foods.js?v=12" defer></script>\n<script src="/assets/ckd-filipino.js?v=2" defer></script>\n'
            f'<script src="/assets/kidney-kitchen-data.js?v={V}" defer></script>\n<script src="/assets/kidney-kitchen.js?v={V}-cp1" defer></script>\n<script src="/assets/share-buttons.js" defer></script>\n<script defer src="/assets/rcm-tool-report.js?v=2"></script>\n'
            '<script src="../assets/guide-rail.fda2183cea.js" defer></script>')
 
@@ -562,7 +562,7 @@ for r in recipes.values():
             + (f'<section class="kk-sec"><h2>Where the flavor comes from</h2><p><b>Signature finish:</b> {E(r["flavor"]["name"])}</p><ul>' + ''.join(f'<li>{E(x)}</li>' for x in r['flavor']['layers']) + '</ul></section>' if r.get('flavor') else '') +
             ''
             '<section class="kk-sec"><h2>Ingredients</h2><p class="kk-small kk-noprint" id="kk-havehint">Tick what you already have at home. Unticked items go on your grocery list when you tap <b>Add to grocery list</b>.</p><ul class="kk-ing" id="kk-ing"></ul>'
-            f'<h3 style="margin-top:18px">Before you start</h3><ol class="kk-mise">{mise}</ol></section>'
+            + (f'<h3 style="margin-top:18px">Before you start</h3><ol class="kk-mise">{mise}</ol>' if mise else '') + '</section>'
             f'<section class="kk-sec"><h2>Cooking steps</h2><p class="kk-small kk-noprint">Cooking now? Tap <b>Cook mode</b> above for one big step at a time, with the screen kept awake.</p><ol class="kk-steps">{steps}</ol>'
             f'<p class="kk-note chef"><b>The one thing to remember:</b> {E(r["chef_note"])}</p>' + (AIRFRY_NOTE if ('Bake' in r['method'] or 'Air fry' in r['method']) else '') + '</section>'
             '<section class="kk-sec" id="texture"><h2>Softer textures</h2>' + texture_static(r) + '</section>'
