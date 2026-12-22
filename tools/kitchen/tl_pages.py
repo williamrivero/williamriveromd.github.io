@@ -84,7 +84,6 @@ def build_page(name, bad, missing):
     if len(desc) > 158: desc = desc[:155].rsplit(' ', 1)[0] + '…'
     t = B.head(en, name, title, desc)
     if name == 'index':  # the landing lives at /tl/kidney-kitchen/, not /tl/kidney-kitchen/index
-        t = t.replace('kk-sinigang.js?v=2', 'kk-sinigang.js?v=3')
         t = re.sub(r'(/kidney-kitchen/)index(?=")', r'\1', t)
     # JSON-LD stays English (names/URLs); BreadcrumbList names are translated via node memory below if present
     mem = dict(B.UI['seg']); mem.update(pg.get('seg', {}))

@@ -263,7 +263,7 @@ def page(path_out, title, desc, path, og, alt, ld, hero, main, related, og_title
     bl = '\n<script type="application/ld+json" id="rcm-crumbs-ld">' + json.dumps({'@context': 'https://schema.org', '@type': 'BreadcrumbList', 'itemListElement': crumbs_ld}, ensure_ascii=False) + '</script>'
     out = (head.replace('@@META@@', meta(title, desc, path, og, alt, ld, og_title) + bl) + '</head>\n' + header + '\n' + hero + '\n' + (main if path == '/kidney-kitchen/' or 'data-kk-landing' in main else re.sub(r'(<main\b[^>]*>)', lambda m: m.group(1) + drawer_html(True), main, count=1)).replace('</main>', TOOLNOTE + '</main>', 1) + '\n' + related + '\n' + footer + '\n' + APPEAR + '\n' + SCRIPTS + '\n</body>\n</html>\n')
     if path == '/kidney-kitchen/':
-        out = out.replace('</head>', '<link rel="stylesheet" href="/assets/kk-sinigang.css?v=2"><script defer src="/assets/kk-sinigang.js?v=2"></script>\n</head>', 1)
+        out = out.replace('</head>', '<link rel="stylesheet" href="/assets/kk-sinigang.css?v=3"><script defer src="/assets/kk-sinigang.js?v=4"></script>\n</head>', 1)
     os.makedirs(os.path.dirname(path_out), exist_ok=True); open(path_out, 'w').write(out)
     print('wrote', path_out, len(out))
 
@@ -591,15 +591,18 @@ for r in sorted(recipes.values(), key=lambda r: r['no']):
               f'<button type="button" class="kk-cadd kk-noprint" data-kk-addweek="{r["slug"]}" aria-label="Add {E(r["title"])} to my week"><span aria-hidden="true">+</span> Add to my week</button></div></article>')
 soon = ''.join(f'<li><b>{E(n)}</b> · {E(c)}</li>' for n, c in PLANNED)
 SOON_HTML = (f'<details style="margin-top:18px"><summary style="cursor:pointer;font-weight:700;min-height:44px;display:flex;align-items:center">Coming next: the rest of the 50 starter recipes</summary><ul class="kk-soon">{soon}</ul><p class="kk-small">And 18 more across Waray, Mindanao, Korean, Thai and Western kitchens, plus merienda and dialysis-day snacks.</p></details></section>' if PLANNED else '</section>')
-hero = ('<section class="hero"><div class="container"><div class="hero-grid"><div class="hero-copy">'
+# The sinigang hero is in the page itself (still first, assets/kk-sinigang.js animates it); a script must not swap it in later.
+DISH = ('<figure id="kk-dish"><img src="/assets/kk-sinigang-still.webp" srcset="/assets/kk-sinigang-still-720.webp 720w, /assets/kk-sinigang-still.webp 1240w" sizes="(max-width: 820px) min(90vw, 430px), 620px" alt="Sinigang na hipon with shrimp, kangkong, tomato, okra, radish and green chili" width="1240" height="1240" fetchpriority="high" decoding="async"><figcaption>Sinigang na hipon</figcaption><div></div></figure>'
+        '''<script>/* Phones: the dish sits under the tagline from the first paint */if(matchMedia('(max-width:820px)').matches)document.querySelector('.kk-tagline').after(document.getElementById('kk-dish'))</script>''')
+hero = ('<section class="hero kk-living"><div class="container"><div class="hero-grid"><div class="hero-copy">'
         '<nav class="rcm-crumbs" aria-label="Breadcrumb"><a href="/">Home</a><span aria-hidden="true">›</span><span aria-current="page">Kidney Kitchen</span></nav>'
-        '<div class="hero-tag">Explore · Recipes</div><h1>The Kidney <em>Kitchen</em></h1><p class="kk-tagline">Real food, made kidney-friendly.</p>'
+        '<div class="hero-tag">Explore · Recipes</div><h1 id="kk-title"><span id="kk-line"><span id="kk-base">The Kidney</span><span id="kk-suffix">-Friendly</span></span> <em>Kitchen</em></h1><p class="kk-tagline">Real food, made kidney-friendly.</p>'
         '<p class="hero-sub">Recipes for people with chronic kidney disease (CKD), before dialysis and on dialysis. Every recipe shows a Nutrition Facts label for <em>your</em> plate, a step-by-step method, kidney swaps and what it costs at the market.</p>'
         '<div class="kk-ctas"><a class="kk-btn" href="#profile">Find recipes for me</a><a class="kk-btn alt" href="#recipes">Browse recipes</a><a class="kk-btn alt" href="/kidney-kitchen/grocery-list">Grocery list</a></div>'
         # Explainer video card (Dec 21 2026, William: "the animated Kidney Kitchen explainer"); plays in the video lightbox.
         '<!-- KK-EXPLAINER-START -->' + XE.embed("kidney-kitchen", "kk-explainer") + '<!-- KK-EXPLAINER-END -->'
         f'<div class="hero-meta"><span class="hero-published"><strong>Published</strong> December 20, 2026 · {len(recipes)} recipes</span></div>'
-        '</div>' + hero_fig('kk-hero', 'Photograph of a Filipino home kitchen counter in natural window light with a pot of tinolang manok, steamed fish with ginger and green onion, rice, sayote, calamansi, garlic and onions', 1024, 1024) + '</div></div></section>')
+        '</div>' + DISH + '</div></div></section>')
 # Rice swaps moved to /kidney-kitchen/rice-swaps, a Learn to cook resource built by build_lessons.py (William, Dec 21 2026).
 
 # Jump bar (Dec 20 2026): the four things people come back for lead the sticky page menu, with live counts.

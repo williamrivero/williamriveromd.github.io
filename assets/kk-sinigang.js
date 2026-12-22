@@ -4,23 +4,20 @@ const tl = /^(tl|fil)(-|$)/i.test(document.documentElement.lang)
 const labels = tl
  ? {play:'▶ I-play muli',pause:'Ⅱ I-pause',resume:'▶ Ituloy',progress:'Takbo ng animation',served:'Nakahain',ingredients:'Mga sangkap',apart:'Humihiwalay',together:'Bumabalik',description:'Sinigang na hipon na may kangkong, kamatis, okra, labanos at siling haba'}
  : {play:'▶ Play animation',pause:'Ⅱ Pause',resume:'▶ Resume',progress:'Animation progress',served:'Served',ingredients:'Ingredients',apart:'Separating',together:'Assembling',description:'Sinigang na hipon with shrimp, kangkong, tomato, okra, radish and green chili'}
-const hero=document.querySelector('section.hero'), heading=hero?.querySelector('h1')
-const original=hero?.querySelector('.hero-figure')
-if(!original || !heading || !heading.textContent.includes('The Kidney'))return
-const scene=document.createElement('figure')
-scene.id='kk-dish'
-scene.innerHTML=`<canvas width="1440" height="1440" role="img" aria-label="${labels.description}"></canvas>
-<figcaption>Sinigang na hipon</figcaption>
-<div><button type="button">${labels.play}</button><input type="range" min="0" max="1000" value="0" aria-label="${labels.progress}"><span>${labels.served}</span></div>`
-const play=scene.querySelector('button'),phase=scene.querySelector('span')
-const img=new Image(),ctx=scene.querySelector('canvas').getContext('2d'),slider=scene.querySelector('input')
+// The hero is already in the page (still of the served bowl + title), so nothing old shows while the art loads (Dec 22 2026).
+const hero=document.querySelector('section.hero'), heading=hero?.querySelector('h1'), scene=document.getElementById('kk-dish')
+const still=scene?.querySelector('img')
+if(!still || !document.getElementById('kk-suffix'))return
+const canvas=document.createElement('canvas'),ctx=canvas.getContext('2d'),controls=scene.querySelector('div')
 if(!ctx)return
+canvas.width=canvas.height=1440
+canvas.setAttribute('role','img');canvas.setAttribute('aria-label',labels.description)
+const img=new Image()
 const preference=matchMedia('(prefers-reduced-motion: reduce)')
 let reduced=preference.matches
 img.onload=()=>{
- original.replaceWith(scene)
- heading.innerHTML='<span id="kk-line"><span id="kk-base">The Kidney</span><span id="kk-suffix">-Friendly</span></span> <em>Kitchen</em>'
- hero.classList.add('kk-living')
+controls.innerHTML=`<button type="button">${labels.play}</button><input type="range" min="0" max="1000" value="0" aria-label="${labels.progress}"><span>${labels.served}</span>`
+const play=controls.querySelector('button'),phase=controls.querySelector('span'),slider=controls.querySelector('input')
 ctx.scale(2,2)
 const crops=[[33,14,438,296],[475,35,320,263],[800,0,454,307],[58,318,314,251],[416,315,354,256],[786,323,460,244],[53,585,1120,669]]
 const parts=[
@@ -40,7 +37,6 @@ function food(i,x,y,w,a=0,flip=false,depth=1){
 const clamp=x=>Math.max(0,Math.min(1,x)),smooth=x=>clamp(x)**2*(3-2*clamp(x))
 
 const row=document.getElementById('kk-line'),word=document.getElementById('kk-suffix'),baseWidth=()=>document.getElementById('kk-base').offsetWidth
-word.style.paddingRight='.16em'
 let progress=0,available,initial,full,centered
 function measure(){
  available=row.parentNode.clientWidth
@@ -91,8 +87,7 @@ play.onclick=run
 slider.oninput=()=>{last=0;stop();render(slider.value/1000)}
 
 function position(){
- const mobile=matchMedia('(max-width:820px)').matches
- if(mobile)hero.querySelector('.kk-tagline').after(scene)
+ if(matchMedia('(max-width:820px)').matches)hero.querySelector('.kk-tagline').after(scene)
  else hero.querySelector('.hero-grid').append(scene)
  measure()
 }
@@ -110,8 +105,10 @@ function scrollFrame(){
 addEventListener('scroll',scrollFrame,{passive:true})
 preference.addEventListener('change',()=>{reduced=preference.matches;scrollFrame()})
 new MutationObserver(()=>render(progress)).observe(document.documentElement,{attributes:true,attributeFilter:["data-theme","data-shade"]})
-render(1)
-if(!reduced && scrollY<5)run()
+const first=!reduced && scrollY<5
+render(first?0:1)
+still.replaceWith(canvas) // same frame, same size: no jump
+if(first)run()
 }
-img.src='/assets/kk-sinigang.webp'
+img.src='/assets/kk-sinigang.webp?v=2'
 })()
