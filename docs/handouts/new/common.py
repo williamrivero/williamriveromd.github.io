@@ -288,7 +288,7 @@ def assemble(m, pages, refs):
         else:
             out.append(runhdr(m, title))
         out.append(body)
-        if i == n:
+        if i == (m.get('links_page') or n):   # links_page (Dec 22 2026): keep the links box off a cut-out or reprinted last page
             out.append(links_block(m, refs, uniq))
         out.append(footer(m, i, n))
         out.append('</div><!-- /page %d -->' % i)
