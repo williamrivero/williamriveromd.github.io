@@ -39,7 +39,8 @@ def build(path, s):
     if 'http-equiv="refresh"' in body.lower():
         return None
     t = re.search(r"<title>(.*?)</title>", body, re.S)
-    d = re.search(r'<meta name="description" content="([^"]*)"\s*/?>', body)
+    d = (re.search(r'<meta name="description" content="([^"]*)"\s*/?>', body)
+         or re.search(r'<meta content="([^"]*)" name="description"\s*/?>', body))   # Taglish files write content first
     if not t or not d:
         return None
     title = html.unescape(re.sub(r"\s+", " ", t.group(1)).strip())

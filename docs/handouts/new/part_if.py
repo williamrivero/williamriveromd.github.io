@@ -59,6 +59,7 @@ R = {
  'IF_NOWICKI02': 'Nowicki, M., &amp; Miszczak-Kuban, J. (2002). Nonselective beta-adrenergic blockade augments fasting hyperkalemia in hemodialysis patients. <em>Nephron</em>, <em>91</em>(2), 222–227. ' + doi('10.1159/000058396'),
  'IF_BOOBES24': 'Boobes, Y., Afandi, B., AlKindi, F., Tarakji, A., Al Ghamdi, S. M., Alrukhaimi, M., Hassanein, M., AlSahow, A., Said, R., Alsaid, J., Alsuwaida, A. O., Al Obaidli, A. A. K., Alketbi, L. B., Boubes, K., Attallah, N., Al Salmi, I. S., Abdelhamid, Y. M., Bashir, N. M., Aburahma, R. M. Y., … Al-Hakim, M. R. (2024). Consensus recommendations on fasting during Ramadan for patients with kidney disease: Review of available evidence and a call for action (RaK Initiative). <em>BMC Nephrology</em>, <em>25</em>(1), 84. ' + doi('10.1186/s12882-024-03516-y'),
  'IF_IDFDAR22': 'Hassanein, M., Afandi, B., Yakoob Ahmedani, M., Mohammad Alamoudi, R., Alawadi, F., Bajaj, H. S., Basit, A., Bennakhi, A., El Sayed, A. A., Hamdy, O., Hanif, W., Jabbar, A., Kleinebreil, L., Lessan, N., Shaltout, I., Mohamad Wan Bebakar, W., Abdelgadir, E., Abdo, S., Al Ozairi, E., … Binte Zainudin, S. (2022). Diabetes and Ramadan: Practical guidelines 2021. <em>Diabetes Research and Clinical Practice</em>, <em>185</em>, 109185. ' + doi('10.1016/j.diabres.2021.109185'),
+ 'KDIGO24CKD': 'Kidney Disease: Improving Global Outcomes (KDIGO) CKD Work Group. (2024). KDIGO 2024 clinical practice guideline for the evaluation and management of chronic kidney disease. <em>Kidney International</em>, <em>105</em>(4S), S117–S314. ' + doi('10.1016/j.kint.2023.10.018'),
  'IKIZLER20': 'Ikizler, T. A., Burrowes, J. D., Byham-Gray, L. D., Campbell, K. L., Carrero, J.-J., Chan, W., Fouque, D., Friedman, A. N., Ghaddar, S., Goldstein-Fuchs, D. J., Kaysen, G. A., Kopple, J. D., Teta, D., Yee-Moon Wang, A., &amp; Cuppari, L. (2020). KDOQI clinical practice guideline for nutrition in CKD: 2020 update. <em>American Journal of Kidney Diseases</em>, <em>76</em>(3 Suppl 1), S1–S107. ' + doi('10.1053/j.ajkd.2020.05.006'),
 }
 refs_b.RB.update(R)
@@ -153,7 +154,7 @@ def builder():
                     '<b>Almusal:</b> 1 egg or tokwa, 1 pandesal or ½ cup rice, sliced cucumber or sayote.',
                     '<b>Tanghalian:</b> palm-size inihaw na isda or chicken, ginisang sayote or upo, 1 cup rice.',
                     '<b>Early hapunan:</b> tinola with chicken and malunggay (go light on the broth if you limit fluid), ½ to 1 cup rice.',
-                    '<b>Protein guide:</b> on dialysis about <b>1.0 to 1.2 g per kg</b> a day; before dialysis, often <b>0.55 to 0.6 g per kg</b> (KDOQI, Ikizler et al., 2020). Your dietitian sets your number.'])),
+                    '<b>Protein guide:</b> on dialysis about <b>1.0 to 1.2 g per kg</b> a day; before dialysis, often <b>0.55 to 0.6 g per kg</b>, or <b>0.6 to 0.8</b> if you have diabetes (KDOQI, Ikizler et al., 2020). Your dietitian sets your number.'])),
                 box('amber', 'Breaking the fast with weak kidneys', ul([
                     'Do not break a fast with a big serving of <b>saging, mangga, dates, buko juice</b> or dried fruit if you were told to limit potassium.',
                     'Avoid “reward” meals: lechon, chicharon, instant noodles, processed meats (salt and phosphate additives).',
@@ -182,7 +183,7 @@ def builder():
              ('When to Stop, and My Tracker', page5)]
     return m, pages, refs('IF_LIU22', 'IF_LIN23', 'IF_LOWE20', 'IF_TREP17', 'IF_SEMNANI25', 'IF_KRAUS19', 'IF_WAZIRY23',
                           'IF_MATTISON17', 'IF_DECABO19', 'IF_CORLEY18', 'IF_GIFFORD89', 'IF_NOWICKI02', 'IF_BOOBES24',
-                          'IF_IDFDAR22', 'IKIZLER20')
+                          'IF_IDFDAR22', 'IKIZLER20', 'KDIGO24CKD')
 
 
 CT.C[IF] = dict(
@@ -205,7 +206,7 @@ CT.C[IF] = dict(
           ('Kidney and drug safety', [
             'Hypoglycemia: 5:2 in T2DM on glucose-lowering drugs, RR 2.05 despite dose reduction (Corley et al., 2018). Reduce or hold SU/insulin on fasting days; IDF-DAR thresholds to break a fast: < 70 or > 300 mg/dL (Hassanein et al., 2022).',
             'SGLT2i: euglycemic DKA with prolonged fasting, ketogenic intake or intercurrent illness; consider holding before prolonged or religious fasts and on sick days. Fasting hyperkalemia in ESKD from insulinopenia after about 16 h (Gifford et al., 1989), larger with nonselective β-blockers (Nowicki &amp; Miszczak-Kuban, 2002).',
-            'Ramadan in kidney disease: individual stratification; CKD 4–5, dialysis and recent transplant high risk (RaK consensus, Boobes et al., 2024). Protein: 0.55–0.6 g/kg/day non-dialysis CKD 3–5, 1.0–1.2 g/kg/day on dialysis (KDOQI 2020); prioritize protein and resistance exercise during any energy deficit.'])],
+            'Ramadan: stratify individually; CKD 4–5, dialysis and recent transplant are high risk (RaK consensus, Boobes et al., 2024). Protein if metabolically stable (KDOQI 2020): non-dialysis CKD 3–5, 0.55–0.6 g/kg/day without diabetes, 0.6–0.8 with diabetes; dialysis 1.0–1.2. KDIGO 2024: 0.8 for CKD G3–G5. Prioritize protein and resistance exercise in any energy deficit.'])],
     links=[('guides/ketogenic-chrononutrition-ckd', 'Keto and meal timing in CKD (guide)'), ('guides/obesity-ckd', 'Obesity and CKD'),
            ('guides/glp1-ozempic-ckd', 'GLP-1 medicines and CKD'), ('guides/filipino-diabetic-diet', 'Filipino diabetic diet'),
            ('drugs/dapagliflozin', 'Drug Index: dapagliflozin')],

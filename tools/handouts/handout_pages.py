@@ -419,10 +419,19 @@ def page(it, rows, cat_label, langs_name, months, bw, finish, bk_name, pdflib) -
 <meta name="twitter:description" content="{esc(desc)}">
 <meta name="twitter:image" content="{og}">
 <script type="application/ld+json">{jsonld}</script>"""
+    if other:   # Dec 22 2026: tell search engines the English and Filipino pages are versions of each other
+        alt = "".join(f'<link rel="alternate" hreflang="{k}" href="{site}{u}">\n' for k, u in (("en", en_href), ("tl", tl_href), ("x-default", en_href)))
+        head = head.replace('<meta property="og:type"', alt + '<meta property="og:type"', 1)
     tail = (f'<script defer src="{QR_JS}"></script>\n<script defer src="/assets/{share_js()}"></script>'
             + (f'\n<script defer src="/assets/{bk_name}" data-pdflib="{pdflib}"></script>' if it.get("booklet") else ""))
     rel = f"handouts/{name(it['slug'])}.html"
-    return finish(bw.shell(rel, head, CSS, body, tail), rel, hero=False)
+    out = finish(bw.shell(rel, head, CSS, body, tail), rel, hero=False)
+    if tl_page:   # page language is Filipino; the shared English blocks say so for screen readers
+        out = out.replace('<html lang="en">', '<html lang="tl">', 1)
+        for a in ('<header class="site-header"', '<nav class="hp-crumb"', '<h2 id="in-h"', '<h2 id="send-h"', '<p class="hp-tip"', '<p class="hp-note"',
+                  '<section class="hp-sec" aria-labelledby="more-h"'):
+            out = out.replace(a, a + ' lang="en"', 1)
+    return out
 
 
 # ---------------------------------------------------------------- collection pages (Dec 17 2026)
