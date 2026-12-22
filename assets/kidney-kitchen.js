@@ -901,7 +901,7 @@
 
   // Cook mode pictures: drawings for the steps (assets/kidney-kitchen-cook.js, built by tools/kitchen/build_cook_pics.py).
   // Fetched only when Cook mode is about to open, never with the page. Cook mode opens at once and works without them.
-  var PICV = '20261222b', PICS = 0; // PICS: 0 not asked for, 1 loading, 2 ready, 3 failed
+  var PICV = '20261222c', PICS = 0; // PICS: 0 not asked for, 1 loading, 2 ready, 3 failed
   function cookPics(done) {
     if (PICS > 1) return done && done();
     if (done) document.addEventListener('kk-cook-pics', done, { once: true });

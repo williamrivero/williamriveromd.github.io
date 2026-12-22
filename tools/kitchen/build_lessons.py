@@ -34,7 +34,7 @@ _KV = re.search(r'kidney-kitchen\.js\?v=([^"]+)', open('kidney-kitchen/index.htm
 SCRIPTS = ('<script src="/assets/ckd-nutrition-core.js?v=11" defer></script>\n'
            f'<script src="/assets/kidney-kitchen.js?v={_KV}" defer></script>\n'
            f'<script src="/assets/kidney-kitchen-learn.js?v={V}" defer></script>\n'
-           '<script src="../assets/guide-rail.fda2183cea.js" defer></script>')
+           '<script src="/assets/guide-rail.fda2183cea.js" defer></script>')
 
 # ── Sources (each verified: PubMed metadata or the publisher's own page, Dec 20 2026) ──
 S = {

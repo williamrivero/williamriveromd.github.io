@@ -184,7 +184,7 @@ REL = [('/kidney-kitchen/', 'Recipes', 'Kidney Kitchen recipes', 'Every dish wit
        ('/guides/calc-ckd-nutrition-rx', 'Tool', 'Nutrition Calculator & Meal Planner', 'Daily targets from the same kidney profile.')]
 SCRIPTS = ('<script src="/assets/ckd-nutrition-core.js?v=11"></script>\n<script src="/assets/ckd-foods.js?v=12"></script>\n<script src="/assets/ckd-filipino.js?v=2"></script>\n'
            f'<script src="/assets/kidney-kitchen-data.js?v={KV_DATA}"></script>\n<script src="/assets/kidney-kitchen.js?v={KV_JS}"></script>\n'
-           f'<script src="/assets/kidney-kitchen-week.js?v={V}"></script>\n<script src="../assets/guide-rail.fda2183cea.js" defer></script>')
+           f'<script src="/assets/kidney-kitchen-week.js?v={V}"></script>\n<script src="/assets/guide-rail.fda2183cea.js" defer></script>')
 out = (head.replace('@@META@@', m) + CSS + '</head>\n' + header + '\n' + hero + '\n' + main + '\n' + L['refs_html'](REFS).replace('These lessons support', 'This page supports')
        + '\n' + related(REL) + '\n' + footer + '\n' + SCRIPTS + '\n</body>\n</html>\n')
 open('kidney-kitchen/sample-week.html', 'w').write(out)
