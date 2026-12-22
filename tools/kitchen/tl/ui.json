@@ -206,7 +206,6 @@
   "Report a bug or problem": "I-report ang bug o problema",
   "Rice": "Kanin",
   "Save my profile": "I-save ang profile ko",
-  "Saved with your profile as you choose. Gluten-free: tick Wheat or gluten. Not offered yet, because we found no open, checkable values for these dishes: low-FODMAP, low glycemic index and low oxalate. Diabetes uses the checkbox above and shows carbohydrate per plate.": "Nase-save kasama ng profile ninyo habang pumipili kayo. Gluten-free: i-tick ang Trigo o gluten. Wala pa ang low-FODMAP, low glycemic index at low oxalate, dahil wala pa kaming nakitang bukas at masusuring datos para sa mga ulam na ito. Ang Diabetes ay nasa checkbox sa itaas at nagpapakita ng carbohydrate bawat plato.",
   "Seafood, flares and prevention.": "Seafood, pag-atake at pag-iwas.",
   "Season once": "Isang beses lang magtimpla",
   "Sedentary": "Laging nakaupo",
@@ -1298,9 +1297,59 @@
   "On dialysis, we recommend white rice only for this dish. Oats add potassium and phosphorus.": "Kung nagda-dialysis, puting bigas lang ang inirerekomenda namin para sa lutong ito. Nagdaragdag ng potassium at phosphorus ang oats.",
   "On dialysis:": "Kung nagda-dialysis:",
   "we recommend white rice only for this dish, not oats or half and half. The oats buttons are off for dialysis plates, and one pot shared with someone on dialysis should be white rice.": "puting bigas lang ang inirerekomenda namin para sa lutong ito, hindi oats o kalahati at kalahati. Naka-off ang mga oats button para sa plato ng nagda-dialysis, at dapat puting bigas ang isang kalderong pinagsasaluhan kasama ang nagda-dialysis.",
-  "Before dialysis, if your potassium or phosphorus runs high:": "Kung hindi pa nagda-dialysis pero madalas mataas ang potassium o phosphorus ninyo:"
+  "Before dialysis, if your potassium or phosphorus runs high:": "Kung hindi pa nagda-dialysis pero madalas mataas ang potassium o phosphorus ninyo:",
+  "Saved with your profile as you choose. Gluten-free: tick Wheat or gluten. Not offered yet, because we found no open, checkable values for these dishes: low-FODMAP, low glycemic index and low oxalate. Diabetes uses the checkbox above: it shows carbohydrate per plate and flags plates high in added sugar or carbohydrate.": "Nase-save kasama ng profile ninyo habang pumipili kayo. Gluten-free: i-tick ang Trigo o gluten. Wala pa ang low-FODMAP, low glycemic index at low oxalate, dahil wala pa kaming nakitang bukas at masusuring datos para sa mga ulam na ito. Para sa diabetes, gamitin ang checkbox sa itaas: ipinapakita nito ang carbohydrate bawat plato at minamarkahan ang mga platong mataas sa dagdag na asukal o carbohydrate.",
+  "For your diabetes": "Para sa diabetes ninyo",
+  "Added sugar": "Dagdag na asukal",
+  "Where these limits come from": "Saan galing ang mga limit na ito",
+  "Within the sugar and carbohydrate limits for this meal": "Pasok sa limit ng asukal at carbohydrate para sa kainang ito",
+  "Within the sugar and carbohydrate limits for this snack": "Pasok sa limit ng asukal at carbohydrate para sa meriendang ito",
+  "Have a smaller portion, or keep this for an occasional treat.": "Liitan ang porsiyon, o gawing paminsan-minsan lang ito.",
+  "These limits do not apply when you are treating low blood sugar. If you match insulin to carbohydrate, or your care team gave you a carbohydrate goal, follow that plan.": "Hindi para sa paggamot ng mababang blood sugar ang mga limit na ito. Kung itinutugma ninyo ang insulin sa carbohydrate, o may carbohydrate goal na ibinigay ang care team ninyo, iyon ang sundin.",
+  "Added sugar: under 10% of the calories in this meal (": "Dagdag na asukal: mas mababa sa 10% ng calories sa kainang ito (",
+  "Added sugar: under 10% of the calories in this snack (": "Dagdag na asukal: mas mababa sa 10% ng calories sa meriendang ito (",
+  "WHO limit on free sugars": "limit ng WHO sa free sugars",
+  ", written for the general public). Fruit canned in syrup is counted in full. Small amounts in bread and bottled sauces are not counted.": ", para sa pangkalahatang publiko). Buo ang bilang sa prutas na de-lata sa syrup. Hindi binibilang ang kaunting asukal sa tinapay at mga nakaboteng sawsawan.",
+  "Carbohydrate: 60 g at a meal (": "Carbohydrate: 60 g sa isang kainan (",
+  "suggests about 45 to 60 g for most women and 60 to 75 g for most men). The 30 g limit for snacks and desserts is our own choice. My Kidney-fit Score does not include these limits.": "ay nagmumungkahi ng mga 45 hanggang 60 g para sa karamihan ng babae at 60 hanggang 75 g para sa karamihan ng lalaki). Sarili naming pasya ang 30 g na limit para sa merienda at panghimagas. Hindi kasama sa My Kidney-fit Score ang mga limit na ito."
  },
  "pat": [
+  [
+   "High added sugar: ([\\d.,]+) g per plate \\(limit ([\\d.,]+) g for this meal\\)",
+   "Mataas sa dagdag na asukal: \\1 g bawat plato (limit \\2 g sa kainang ito)"
+  ],
+  [
+   "High added sugar: ([\\d.,]+) g per plate \\(limit ([\\d.,]+) g for this snack\\)",
+   "Mataas sa dagdag na asukal: \\1 g bawat plato (limit \\2 g sa meriendang ito)"
+  ],
+  [
+   "High carbohydrate: at least ([\\d.,]+) g per plate \\(limit ([\\d.,]+) g for this (?:meal|snack)\\)",
+   "Mataas sa carbohydrate: hindi bababa sa \\1 g bawat plato (limit \\2 g)"
+  ],
+  [
+   "High carbohydrate: ([\\d.,]+) g per plate \\(limit ([\\d.,]+) g for this meal\\)",
+   "Mataas sa carbohydrate: \\1 g bawat plato (limit \\2 g sa kainang ito)"
+  ],
+  [
+   "High carbohydrate: ([\\d.,]+) g per plate \\(limit ([\\d.,]+) g for this snack\\)",
+   "Mataas sa carbohydrate: \\1 g bawat plato (limit \\2 g sa meriendang ito)"
+  ],
+  [
+   "Carbohydrate at least ([\\d.,]+) g per plate",
+   "Carbohydrate: hindi bababa sa \\1 g bawat plato"
+  ],
+  [
+   "Carbohydrate ([\\d.,]+) g per plate",
+   "Carbohydrate: \\1 g bawat plato"
+  ],
+  [
+   "([\\d.,]+) g of ([\\d.,]+) g",
+   "\\1 g sa \\2 g"
+  ],
+  [
+   "The rice gives ([\\d.,]+) g of this\\. Half the rice brings the plate to about ([\\d.,]+) g\\. If you are losing weight or eating poorly, ask your care team before you cut rice\\.",
+   "\\1 g nito ang galing sa kanin. Kung kalahati lang ang kanin, magiging mga \\2 g ang plato. Kung pumapayat kayo o mahina kumain, magtanong muna sa care team bago magbawas ng kanin."
+  ],
   [
    "(.+) · medium or large eggs",
    "\\1 · medium o large na itlog"

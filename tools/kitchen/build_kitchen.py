@@ -104,7 +104,7 @@ for r in recipes.values():
     for i in r['ingredients'] + [i for v in (r.get('plate_extra') or {}).values() for i in v]:
         _fill_price(i)
         purchase_basis(i)
-V='20261222hb'
+V='20261222dm'
 da = json.load(open(PRICES))
 psa = json.load(open('tools/kitchen/psa_retail_2026-11.json'))
 da['prices']['bell_pepper_avg'] = round((da['prices']['bell_pepper_green'] + da['prices']['bell_pepper_red']) / 2, 2)
@@ -502,7 +502,7 @@ profile = ('<form id="kk-pform" class="kk-grid-wrap" novalidate><div class="kk-g
     + (LANDING_PAUSE if ALLERGY_PAUSED else '<div class="kk-checks">' + ''.join(f'<label><input type="checkbox" name="allergy" value="{a}"> {l}</label>' for a, l in [('shellfish', 'Shellfish'), ('fish', 'Fish (incl. patis)'), ('egg', 'Egg'), ('peanut', 'Peanut'), ('tree_nut', 'Tree nuts'), ('soy', 'Soy'), ('wheat', 'Wheat or gluten (oats count too)'), ('dairy', 'Milk'), ('sesame', 'Sesame')]) + '</div>') +
     '<div class="kk-grid" style="margin-top:10px"><div class="kk-field"><label for="p-dietsel">Eating style</label><select id="p-dietsel">' + opt([('', 'No restriction'), ('vegetarian', 'Vegetarian (eggs and milk OK)'), ('vegan', 'Vegan'), ('pescatarian', 'Pescatarian (fish, no meat)'), ('halal', 'Halal (no pork, halal meat)'), ('nopork', 'No pork')]) + '</select></div>'
     '<div class="kk-field"><label for="p-dislike">Foods I do not eat</label><input id="p-dislike" placeholder="e.g. ampalaya, ginger"><div class="kk-hint">Separate with commas.</div></div></div>'
-    '<p class="kk-small">Saved with your profile as you choose. Gluten-free: tick Wheat or gluten. Not offered yet, because we found no open, checkable values for these dishes: low-FODMAP, low glycemic index and low oxalate. Diabetes uses the checkbox above and shows carbohydrate per plate.</p></fieldset>'
+    '<p class="kk-small">Saved with your profile as you choose. Gluten-free: tick Wheat or gluten. Not offered yet, because we found no open, checkable values for these dishes: low-FODMAP, low glycemic index and low oxalate. Diabetes uses the checkbox above: it shows carbohydrate per plate and flags plates high in added sugar or carbohydrate.</p></fieldset>'
     '<div class="kk-derived" id="p-derived" aria-live="polite"></div>'
     '<div class="kk-actions"><button class="kk-btn" type="submit">Save my profile</button><button class="kk-btn alt" type="button" id="p-clear">Clear</button><span class="kk-small" id="p-saved" role="status"></span></div></form>'
     '<h3 style="margin-top:20px">Your daily targets</h3><div id="p-targets"></div>')

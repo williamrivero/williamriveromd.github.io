@@ -113,12 +113,50 @@
   function active(x) { return x.allergies.length || x.diet || x.dislikes || (x.texture && x.texture !== 'regular'); }
   // Condition notes per plate, from computed nutrients only. Gout uses food categories (ACR 2020), not purine numbers.
   var GOUT = ['organ', 'shellfish', 'pork', 'beef', 'alcohol'];
+  // Diabetes flags (Dec 22 2026, William): shown only when Diabetes is ticked; the Kidney-fit Score is not changed.
+  // Added sugar = WHO "free sugars": table sugar, brown sugar, honey, juice, and the sugar of sweetened or syrup-packed foods
+  // (counted whole, because the food table does not split added from natural). Limit: 10% of this meal's energy (WHO 2015).
+  // Carbohydrate: 60 g a meal (Johns Hopkins: about 45-60 g for most women, 60-75 g for most men); 30 g a snack or dessert is an RCM choice.
+  var FREE_SUGAR = ['sugar', 'brown_sugar', 'honey', 'orange_juice', 'pineapple_canned', 'fruit_cocktail', 'cranberries_dried', 'ketchup', 'relish', 'biscuit_plain'];
+  var CARB_MEAL = 60, CARB_SNACK = 30;
+  function dmCheck(r, p, plate, rice) {
+    var c = compute(r, plate, rice), b = fitPlan(r, p, plate, rice).b, sug = 0;
+    function add(i, g) { var f = FOOD[i.food]; if (FREE_SUGAR.indexOf(i.food) >= 0 && f && f.per100.sugar) sug += f.per100.sugar * g / 100; }
+    r.ingredients.forEach(function (i) { add(i, plateGrams(r, i, plate)); });
+    ((r.plate_extra || {})[c.base] || []).forEach(function (i) { add(i, i.g); });
+    var snack = /^(Merienda|Dessert)/i.test(r.meal), share = b.share || 0.3;
+    var kcal = b.energyLo && b.energyHi ? (b.energyLo + b.energyHi) / 2 : 2000 * share;
+    var d = { snack: snack, sugar: Math.round(sug * 10) / 10, sugarMax: Math.round(kcal * 0.1 / 4 * 10) / 10, carb: Math.round(c.t.carb), carbMax: snack ? CARB_SNACK : CARB_MEAL, atLeast: c.unk.carb.length > 0 };
+    d.highSugar = d.sugar > d.sugarMax; d.highCarb = d.carb > d.carbMax; d.high = d.highSugar || d.highCarb;
+    d.riceCarb = rice && r.side ? Math.round(c.t.carb - compute(r, plate, false).t.carb) : 0;
+    return d;
+  }
+  function dmNotes(d) {
+    var out = [], of = d.snack ? 'snack' : 'meal', al = d.atLeast ? 'at least ' : '';
+    if (d.highSugar) out.push({ cls: 'swap', txt: 'High added sugar: ' + d.sugar + ' g per plate (limit ' + d.sugarMax + ' g for this ' + of + ')' });
+    if (d.highCarb) out.push({ cls: 'swap', txt: 'High carbohydrate: ' + al + d.carb + ' g per plate (limit ' + d.carbMax + ' g for this ' + of + ')' });
+    else out.push({ cls: '', txt: 'Carbohydrate ' + al + d.carb + ' g per plate' });
+    return out;
+  }
+  function dmPanel(r, p, plate, rice) {
+    if (!p || !p.diabetes) return '';
+    var d = dmCheck(r, p, plate, rice), of = d.snack ? 'snack' : 'meal';
+    var bar = function (name, v, max, hi) { return '<div class="kk-bar ' + (hi ? 'caution' : 'ok') + '"><div class="t"><span>' + name + '</span><span>' + v + ' g of ' + max + ' g</span></div><div class="b"><i style="width:' + Math.min(100, r0(v / max * 100)) + '%"></i></div></div>'; };
+    var h = '<div class="kk-dm"><h3>For your diabetes</h3>' + dmNotes(d).filter(function (n) { return n.cls; }).map(function (n) { return '<div class="kk-dflag swap">' + esc(n.txt) + '</div>'; }).join('') +
+      (d.high ? '' : '<div class="kk-dflag ok">Within the sugar and carbohydrate limits for this ' + of + '</div>') +
+      bar('Added sugar', d.sugar, d.sugarMax, d.highSugar) + bar('Carbohydrate', d.carb, d.carbMax, d.highCarb);
+    if (d.highCarb && d.riceCarb >= 10) h += '<p class="kk-small">The rice gives ' + d.riceCarb + ' g of this. Half the rice brings the plate to about ' + Math.round(d.carb - d.riceCarb / 2) + ' g. If you are losing weight or eating poorly, ask your care team before you cut rice.</p>';
+    if (d.highSugar) h += '<p class="kk-small">Have a smaller portion, or keep this for an occasional treat.</p>';
+    return h + '<p class="kk-small">These limits do not apply when you are treating low blood sugar. If you match insulin to carbohydrate, or your care team gave you a carbohydrate goal, follow that plan.</p>' +
+      '<details class="kk-small"><summary>Where these limits come from</summary><p>Added sugar: under 10% of the calories in this ' + of + ' (<a href="https://www.who.int/tools/elena/interventions/free-sugars-adults-ncds" target="_blank" rel="noopener">WHO limit on free sugars</a>, written for the general public). Fruit canned in syrup is counted in full. Small amounts in bread and bottled sauces are not counted.</p>' +
+      '<p>Carbohydrate: 60 g at a meal (<a href="https://www.hopkinsmedicine.org/health/wellness-and-prevention/carbs-count-when-managing-diabetes" target="_blank" rel="noopener">Johns Hopkins</a> suggests about 45 to 60 g for most women and 60 to 75 g for most men). The 30 g limit for snacks and desserts is our own choice. My Kidney-fit Score does not include these limits.</p></details></div>';
+  }
   function condNotes(r, x, p) {
     var C = x.conditions || {}, plate = plateFor(p), c = compute(r, plate, true), t = c.t, out = [];
     var al = function (n) { return c.unk[n].length ? 'at least ' : ''; };
     if (C.htn || C.hf) out.push({ k: 'na', cls: '', txt: 'Sodium ' + al('sodium') + fmt(t.sodium) + ' mg per plate' });
     if (C.hf) out.push({ cls: '', txt: 'Fluid served ' + fmt(c.fluid) + ' mL' });
-    if (p && p.diabetes) out.push({ cls: '', txt: 'Carbohydrate ' + al('carb') + fmt(t.carb) + ' g per plate' });
+    if (p && p.diabetes) { var sv = selectedServing(r, p, PLATE); out = out.concat(dmNotes(dmCheck(r, p, sv.plate, sv.rice))); }
     if (C.pew) out.push({ cls: '', txt: fmt(t.kcal) + ' kcal and ' + fmt(t.protein) + ' g protein per plate' });
     if (C.gout) { var g = (r.tags || []).filter(function (tg) { return GOUT.indexOf(tg) >= 0; }); out.push(g.length ? { cls: 'swap', txt: 'Gout: has ' + g.map(function (tg) { return TAGNAME[tg] || tg; }).join(', ') + ', foods to limit' } : { cls: 'ok', txt: 'Gout: no organ meat, shellfish, red meat or alcohol' }); }
     if (C.stones) out.push({ cls: '', txt: 'Oxalate: not known for this recipe' });
@@ -345,7 +383,7 @@
     }).join('');
     var badge = fitView(r, c, plan, p, true);
     return '<div class="kk-kid" aria-live="polite"><h3>For your kidneys</h3><div class="who">' + (ex ? esc(prof.label) + '. <a href="/kidney-kitchen/#profile">Add your own profile</a> to see your limits.' : 'Your profile: ' + esc(t.stageLabel) + ', ' + (t.weightBasis.kg || '?') + ' kg' + (/^Adjusted/.test(t.weightBasis.note || '') ? ' adjusted body weight (from ' + N.weightKg(prof.weight) + ' kg, BMI ' + t.weightBasis.bmi.toFixed(1) + ')' : '') + '. Bars are this plate against one meal (' + plan.share + '% of your day).') + '</div>' +
-      badge + html + '<div class="s kk-small" style="margin-top:6px">Targets from KDOQI 2020 and KDIGO 2024 as used by the <a href="/guides/calc-ckd-nutrition-rx">Nutrition Calculator</a>. Education, not a prescription: check with your care team.</div></div>';
+      badge + html + dmPanel(r, p, plate, rice) + '<div class="s kk-small" style="margin-top:6px">Targets from KDOQI 2020 and KDIGO 2024 as used by the <a href="/guides/calc-ckd-nutrition-rx">Nutrition Calculator</a>. Education, not a prescription: check with your care team.</div></div>';
   }
   // "Told I have high phosphorus" (Kitchen condition hp) counts like a high serum P: the shared targets only restrict
   // phosphorus when the entered serum P is above 4.5 mg/dL, which left a ticked box with no limit to grade against.
@@ -1370,11 +1408,11 @@
       var wrap = $('.kk-cards', root); if (!wrap) return;
       var C = x.conditions || {}, lv = { ok: 0, unknown: 1, caution: 2, high: 3 };
       var els = $$('[data-kk-card]', wrap).map(function (el, i) {
-        var r = D.recipes[el.getAttribute('data-kk-card')], k = [1, 1, 9, 0, i];
-        if (r) { var b = cardBadge(r, p), m = /kk-fit (\w+)/.exec(b); k = [(function (d) { return d.blocked || d.allergen ? 1 : 0; })(dietCheck(r, x)), (r.tags || []).some(function (t) { return t === 'pork' || t === 'beef'; }) ? 1 : 0, m ? lv[m[1]] : 1, (C.htn || C.hf) ? condNotes(r, x, p).sodium : 0, i]; }
+        var r = D.recipes[el.getAttribute('data-kk-card')], k = [1, 1, 9, 0, 0, i];
+        if (r) { var b = cardBadge(r, p), m = /kk-fit (\w+)/.exec(b); k = [(function (d) { return d.blocked || d.allergen ? 1 : 0; })(dietCheck(r, x)), (r.tags || []).some(function (t) { return t === 'pork' || t === 'beef'; }) ? 1 : 0, m ? lv[m[1]] : 1, p && p.diabetes ? (function (s) { return dmCheck(r, p, s.plate, s.rice).high ? 1 : 0; })(selectedServing(r, p, PLATE)) : 0, (C.htn || C.hf) ? condNotes(r, x, p).sodium : 0, i]; }
         return { el: el, k: k };
       });
-      els.sort(function (a, b) { for (var j = 0; j < 5; j++) if (a.k[j] !== b.k[j]) return a.k[j] - b.k[j]; return 0; });
+      els.sort(function (a, b) { for (var j = 0; j < 6; j++) if (a.k[j] !== b.k[j]) return a.k[j] - b.k[j]; return 0; });
       els.forEach(function (o) { wrap.appendChild(o.el); });
     }
     var fl = $('#kk-filters', root), week = null;
