@@ -84,7 +84,7 @@ save(dict(slug='pancit-bato-naga', title='Pancit bato with chicken and vegetable
 
 save(dict(slug='pinangat-na-isda-kamatis', title='Pinangat na isda: fish poached with tomato and tamarind', kicker='Southern Tagalog and Bicol · Sour poached fish',
  cuisine=BIC, style='Comfort', tier='Tipid', meal='Lunch or dinner', time=dict(prep=10, cook=20), equipment='Wide shallow pan with lid',
- image='kk-pinangat-isda', image_alt='Photograph of whole small fish poached in a shallow pan with tomato wedges and a light sour broth, beside rice',
+ image='kk-pinangat-isda', image_alt='Photograph of a whole red fish poached in a shallow pan with tomato wedges and a light sour broth, beside rice',
  summary='Fish poached in a little water with tomato, onion and ginger, soured with tamarind. A quick, low-salt everyday dish; no kamias (bilimbi) is used.',
  why=['No kamias: bilimbi is high in oxalate and has caused kidney injury.', 'Tamarind and tomato give the sourness.',
       'Very little liquid, so it fits a fluid limit.'],
@@ -248,7 +248,7 @@ save(dict(slug='linarang-na-isda', title='Linarang na isda: sour-spicy fish soup
 
 save(dict(slug='moron-waray-light', title='Moron: chocolate and plain sticky rice rolls, light', kicker='Waray (Leyte) · Steamed in banana leaf',
  cuisine=WAR, style='Classic', tier='Tipid', meal='Merienda', servings=8, time=dict(prep=30, cook=40), equipment='Steamer, banana leaves',
- image='kk-moron', image_alt='Photograph of unwrapped moron rolls on banana leaf, each a swirl of white and chocolate sticky rice, cut into slices',
+ image='kk-moron', image_alt='Photograph of unwrapped moron rolls on banana leaf, half white and half chocolate sticky rice, cut into slices',
  summary='Leyte\u2019s moron: sticky rice cooked with coconut milk, half of it swirled with cocoa, rolled in banana leaf and steamed. Small slices, measured cocoa and sugar.',
  why=['Cocoa is high in potassium and phosphorus, so it is limited to 2 tablespoons for 8 rolls.', 'No peanuts or chocolate bar, which some recipes add.',
       'Each roll is one small serving.'],

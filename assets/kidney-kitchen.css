@@ -562,3 +562,21 @@ html[data-shade="epaper"] .kk-wn{background:#111;color:#fff}
 html[data-shade="epaper"] .kk-rkb i{background:#111}
 html[data-shade="epaper"] .kk-rkv,html[data-shade="epaper"] .kk-numi,html[data-shade="epaper"] .kk-gutv{color:#111}
 @media print{.kk-guts,.kk-nums{grid-template-columns:1fr 1fr}.kk-rank,.kk-gut,.kk-num{break-inside:avoid}}
+
+/* Recipe hero: the dish photo runs edge to edge (right side on computers, top on phones and small tablets),
+   so a recipe is told apart from a guide, which keeps the circular vignette. */
+.hero-figure.kk-bleed::before,.hero-figure.kk-bleed .hero-vignette::after{display:none}
+.hero-figure.kk-bleed .hero-vignette{border:0;border-radius:0;box-shadow:none}
+.hero-figure.kk-bleed .hero-vignette img{object-position:50% 50%;transform:none!important}
+@media screen and (max-width:900px){
+body .hero:has(.kk-bleed){padding-top:0!important}
+body .hero .hero-grid:has(>.kk-bleed){display:flex!important;flex-direction:column;align-items:stretch!important;gap:20px!important;min-height:0!important}
+body .hero .hero-grid:has(>.kk-bleed) .hero-copy{max-width:none!important}
+body .hero .hero-grid .hero-figure.kk-bleed{display:block;order:-1;position:relative!important;top:auto!important;left:auto!important;transform:none!important;width:100vw!important;max-width:none;aspect-ratio:4/3;max-height:56vh;margin:0 calc(50% - 50vw)!important}
+}
+@media screen and (min-width:901px){
+body .hero:has(.kk-bleed){position:relative}
+body .hero:has(.kk-bleed) .container,body .hero .hero-grid:has(>.kk-bleed){position:static!important}
+body .hero .hero-grid:has(>.kk-bleed) .hero-copy{max-width:min(calc(54vw - var(--rc-edge,64px) - 28px),540px)!important}
+body .hero .hero-grid .hero-figure.kk-bleed{top:0!important;bottom:0;left:auto!important;right:0;transform:none!important;width:46vw!important;height:100%;aspect-ratio:auto;margin:0}
+}

@@ -104,7 +104,7 @@ for r in recipes.values():
     for i in r['ingredients'] + [i for v in (r.get('plate_extra') or {}).values() for i in v]:
         _fill_price(i)
         purchase_basis(i)
-V='20261222r26'
+V='20261222hb'
 da = json.load(open(PRICES))
 psa = json.load(open('tools/kitchen/psa_retail_2026-11.json'))
 da['prices']['bell_pepper_avg'] = round((da['prices']['bell_pepper_green'] + da['prices']['bell_pepper_red']) / 2, 2)
@@ -239,8 +239,9 @@ def crumbs(extra=''):
     return ('<nav class="rcm-crumbs" aria-label="Breadcrumb"><a href="/">Home</a><span aria-hidden="true">›</span>'
             '<a href="/kidney-kitchen/">Kidney Kitchen</a>' + extra + '</nav>')
 
-def hero_fig(img, alt, w, h, eager=True):
-    return (f'<figure class="hero-figure"><div class="hero-vignette"><picture><source srcset="/images/kitchen/{img}-800.webp 800w, /images/kitchen/{img}.webp {w}w" sizes="(max-width: 640px) 67vw, (max-width: 900px) 100vw, 860px" type="image/webp">'
+def hero_fig(img, alt, w, h, eager=True, bleed=False):
+    # bleed=True: recipe pages show the photo edge to edge, so a recipe is told apart from a guide (circular vignette)
+    return (f'<figure class="hero-figure{" kk-bleed" if bleed else ""}"><div class="hero-vignette"><picture><source srcset="/images/kitchen/{img}-800.webp 800w, /images/kitchen/{img}.webp {w}w" sizes="(max-width: 640px) 67vw, (max-width: 900px) 100vw, {"46vw" if bleed else "860px"}" type="image/webp">'
             f'<img src="/images/kitchen/{img}.webp" alt="{E(alt)}" width="{w}" height="{h}" {"fetchpriority=\"high\" loading=\"eager\"" if eager else "loading=\"lazy\""} decoding="async"></picture></div></figure>')
 
 TOOLNOTE = ('<aside class="rcm-tool-note kk-noprint" data-tool="Kidney Kitchen" aria-label="About this tool">'
@@ -533,7 +534,7 @@ for r in recipes.values():
             f'<p class="hero-sub">{E(r["summary"])}</p>'
             f'<div class="kk-chips"><span class="kk-chip kk-nochip" title="Recipe number">Recipe {NO(r)}</span><span class="kk-chip">{E(r["cuisine"])}</span><span class="kk-chip">{E(r["style"])}</span><span class="kk-chip">{E(r["tier"])} budget</span><span class="kk-chip" title="How it is cooked">{E(" · ".join(MLAB[m] for m in r["method"]))}</span><span class="kk-chip">Pre-dialysis and dialysis</span>' + ('<a class="kk-chip" href="#kk-onsrow">Renal shake option</a>' if r.get("ons") else '') + ('<a class="kk-chip" href="#kk-baserow">Rolled oats option, not for dialysis</a>' if r.get("porridge") else '') + f'</div>'
             f'<div class="kk-facts"><span><b>Makes</b> {r["servings"]} plates</span><span><b>Prep</b> {r["time"]["prep"]} min</span><span><b>Cook</b> {r["time"]["cook"]} min</span><span><b>You need</b> {E(r["equipment"])}</span></div>'
-            f'</div>{hero_fig(img, r["image_alt"], 1536, 1024)}</div></div></section>')
+            f'</div>{hero_fig(img, r["image_alt"], 1536, 1024, bleed=True)}</div></div></section>')
     why = ''.join(f'<li>{E(w)}</li>' for w in r['why'])
     PB = PORRIDGE.get(r['slug']) if r.get('porridge') else None
     def both(k, i, rice, make):

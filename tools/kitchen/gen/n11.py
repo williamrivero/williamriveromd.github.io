@@ -210,7 +210,7 @@ save(dict(slug='chicken-randang-maranao', title='Chicken randang, Maranao-style'
 
 save(dict(slug='pianggang-manok-air-fryer', title='Pianggang manok: burnt-coconut chicken, air-fryer style', kicker='Tausug · Blackened coconut glaze',
  cuisine=TSG, style='Creative', tier='Sakto', meal='Lunch or dinner', time=dict(prep=25, cook=25), equipment='Air fryer or oven, pan',
- image='kk-pianggang', image_alt='Photograph of chicken pieces with a dark, glossy black-coconut glaze and light golden edges, beside rice and sliced chili',
+ image='kk-pianggang', image_alt='Photograph of browned chicken breast pieces coated in a brown toasted-coconut spice paste, beside rice topped with sliced chili',
  summary='The Tausug pianggang: chicken marinated in a black paste of burnt coconut (pamapa itum), ginger and chili, then grilled. Here it is air-fried or oven-roasted instead of cooked over coals.',
  why=['Air-frying gives color without the charred spots that come from coals.', 'The dark color comes from toasted coconut, not soy sauce.',
       'Coconut milk is measured: ¼ cup for the glaze.'],

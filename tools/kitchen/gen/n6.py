@@ -70,7 +70,7 @@ save(dict(slug='sinabawang-alimasag-upo', title='Crab and upo soup with ginger a
 
 save(dict(slug='pinaputok-na-pompano', title='Baked pompano pinaputok with tomato, onion and ginger', kicker='Filipino · Baked in a parcel',
  cuisine=FIL, style='Classic', tier='Handa', meal='Lunch or dinner', time=dict(prep=15, cook=25), equipment='Oven, banana leaf or foil, baking tray',
- image='kk-pompano-pinaputok', image_alt='Photograph of a whole silver pompano opened in a banana-leaf parcel, filled with diced tomato, onion and ginger, cooked through with moist white flesh',
+ image='kk-pompano-pinaputok', image_alt='Photograph of a whole lightly browned pompano opened in a banana-leaf parcel, filled with diced tomato, onion and ginger, cooked through with moist white flesh',
  summary='Pinaputok means "made to pop": a fish stuffed with tomato, onion and ginger, wrapped and cooked until the parcel puffs. Here it bakes in banana leaf or foil, so it steams in its own juices.',
  why=['Baked in a parcel, so the fish steams gently with no frying and no grill char.',
       'Pompano is an oily fish with omega-3 fats; a pre-dialysis plate has about 30 g of flesh.',

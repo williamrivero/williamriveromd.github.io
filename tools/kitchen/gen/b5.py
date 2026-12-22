@@ -117,7 +117,7 @@ save(dict(slug='chicken-tikka-raita', title='Chicken tikka with cucumber-mint ra
 
 save(dict(slug='herb-lemon-chicken-couscous', title='Herb-lemon chicken with couscous and zucchini', kicker='Mediterranean · Bright and light',
  cuisine='Mediterranean', style='Creative', tier='Handa', meal='Lunch or dinner', time=dict(prep=15, cook=20), equipment='Grill pan, pot',
- image='kk-lemon-couscous', image_alt='Photograph of sliced grilled lemon-herb chicken over fluffy couscous with charred zucchini and parsley',
+ image='kk-lemon-couscous', image_alt='Photograph of sliced baked lemon-herb chicken over fluffy couscous with browned zucchini and parsley',
  summary='Lemon, garlic and herbs on grilled chicken, with herby couscous and charred zucchini. Zest and herbs replace salt.',
  why=['Lemon zest, garlic and fresh herbs give big flavor with ¼ teaspoon of salt for four plates.',
       'Couscous is low in potassium and phosphorus per cooked cup.',

@@ -10,7 +10,7 @@ NOPUREE='Not suited to pureed texture.'
 
 save(dict(slug='seared-tuna-kinilaw', title='Seared tuna kinilaw-style', title_tl='Kinilaw na tuna (seared)', kicker='Visayan classic · Cooked-through twist',
  cuisine='Filipino (Visayan)', style='Creative', tier='Handa', meal='Lunch, dinner or pulutan-style starter', time=dict(prep=20, cook=5), equipment='Heavy pan',
- image='kk-tuna-kinilaw', image_alt='Photograph of seared tuna cubes dressed with vinegar, calamansi, ginger, red onion, cucumber and chili in a bowl',
+ image='kk-tuna-kinilaw', image_alt='Photograph of cooked tuna cubes dressed with vinegar, calamansi, ginger, red onion, cucumber and chili in a bowl',
  summary='All the brightness of kinilaw, with the tuna seared first so it is safer for people on dialysis or with a transplant. Vinegar, calamansi, ginger and chili do the seasoning.',
  why=['Raw fish is a food-safety risk when the immune system is weak (dialysis, transplant medicines). Searing then dressing keeps the kinilaw taste.',
       'Cucumber stretches the dish and keeps potassium per plate in range.',

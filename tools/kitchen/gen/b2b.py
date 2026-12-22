@@ -37,7 +37,7 @@ save(dict(slug='chicken-sisig-calamansi', title='Chicken sisig with calamansi', 
 
 save(dict(slug='chicken-inasal', title='Chicken inasal', title_tl='Inasal na manok', kicker='Ilonggo classic · Grill',
  cuisine='Filipino (Ilonggo)', style='Classic', tier='Sakto', meal='Lunch or dinner', time=dict(prep=15, cook=35), equipment='Charcoal grill, grill pan or oven broiler',
- image='kk-inasal', image_alt='Photograph of a golden-yellow oven-baked chicken leg with rice, cucumber slices and a calamansi-vinegar dip',
+ image='kk-inasal', image_alt='Photograph of a browned, lightly charred oven-baked chicken leg with rice, cucumber slices and a calamansi-vinegar dip',
  summary='Bacolod-style grilled chicken marinated in vinegar, calamansi, lemongrass and ginger, basted with atsuete oil. No soy in the marinade and no chicken oil on the rice.',
  why=['The marinade gets its taste from vinegar, calamansi, lemongrass, ginger and garlic, with ⅓ teaspoon salt for four pieces.',
       'The classic chicken-oil drizzle on rice is left out; the atsuete oil is brushed on the chicken only.',

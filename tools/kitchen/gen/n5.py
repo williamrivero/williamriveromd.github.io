@@ -14,7 +14,7 @@ L_FL = ['/guides/fluid-management-dialysis', 'Fluid between dialysis sessions']
 
 save(dict(slug='ilocos-empanada-baked', title='Baked Ilocos-style chicken empanada with green papaya', kicker='Ilokano · Batac-style, oven-baked',
  cuisine=ILO, style='Classic', tier='Sakto', meal='Lunch or merienda', time=dict(prep=35, cook=25), equipment='Oven, baking tray',
- image='kk-ilocos-empanada', image_alt='Photograph of two pale golden baked half-moon empanadas, one cut open to show shredded green papaya, chicken and egg, with a small bowl of spiced vinegar',
+ image='kk-ilocos-empanada', image_alt='Photograph of two golden-brown baked half-moon empanadas, one cut open to show shredded green papaya, chicken and egg, with a small bowl of spiced vinegar',
  summary='The orange Ilocos empanada, rebuilt for kidneys: a rice-flour and atsuete crust, filled with shredded green papaya, minced chicken and egg, and baked instead of deep-fried. No longganisa. Dip in spiced sukang Iloko.',
  why=['Baked, not deep-fried, and no longganisa (processed pork with salt and additives).',
       'Green papaya is one of the lower-potassium vegetables in our tables.',
@@ -40,7 +40,7 @@ save(dict(slug='ilocos-empanada-baked', title='Baked Ilocos-style chicken empana
 
 save(dict(slug='adobong-iloko-chicken', title='Adobong Iloko: chicken in sukang Iloko and garlic', kicker='Ilokano · Vinegar adobo, no soy sauce',
  cuisine=ILO, style='Classic', tier='Sakto', meal='Lunch or dinner', time=dict(prep=10, cook=40), equipment='Wide pan with lid',
- image='kk-adobong-iloko', image_alt='Photograph of pale golden braised chicken pieces with whole garlic cloves and bay leaves in a light vinegar sauce, beside rice and blanched sayote',
+ image='kk-adobong-iloko', image_alt='Photograph of browned braised chicken thigh pieces with whole garlic cloves and bay leaves in a light vinegar sauce, beside rice and blanched sayote',
  summary='The northern adobo: chicken braised in sukang Iloko with lots of garlic, peppercorns and bay leaf, with no soy sauce at all. A pale, tangy adobo, served with blanched sayote.',
  why=['No soy sauce: the flavor is vinegar, garlic and pepper, so sodium stays low.',
       'Braised gently; the garlic is browned slowly at the end, not the chicken.',

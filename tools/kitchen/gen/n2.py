@@ -11,7 +11,7 @@ NOMIRIN = 'No mirin or sake: a little sugar and water give the same gentle sweet
 
 save(dict(slug='baked-chicken-katsu', title='Oven-baked chicken katsu with cabbage and a light katsu sauce', kicker='Japanese · Crisp without frying',
  cuisine='Japanese', style='Comfort', tier='Sakto', meal='Lunch or dinner', time=dict(prep=20, cook=20), equipment='Oven, rack over a tray',
- image='kk-chicken-katsu', image_alt='Photograph of a pale golden oven-baked panko chicken cutlet sliced into strips with a line of sauce, a mound of finely shredded cabbage, a lemon wedge and a small bowl of rice',
+ image='kk-chicken-katsu', image_alt='Photograph of a golden-brown oven-baked panko chicken cutlet sliced into strips with a line of sauce, a mound of finely shredded cabbage, a lemon wedge and a small bowl of rice',
  summary='Chicken cutlets coated in toasted panko and baked on a rack until crisp, with a pile of fresh shredded cabbage and a light homemade katsu sauce. No deep fryer, no bottled sauce.',
  why=['Panko is toasted in a spoon of oil before coating, so it turns golden in the oven without frying.',
       'Homemade sauce: a little tomato paste, reduced-sodium soy sauce and sugar instead of bottled tonkatsu sauce.',

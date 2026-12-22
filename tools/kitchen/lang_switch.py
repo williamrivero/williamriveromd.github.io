@@ -71,7 +71,7 @@ def apply(t, sw, is_tl):
     t = re.sub(r'<!-- KK-TL-HUB -->.*?<!-- /KK-TL-HUB -->', '', t, flags=re.S)
     if is_tl:  # the switch replaces the single "Read in English" / "All N recipes in English" line in the hero
         t = re.sub(r'<p class="kk-small" style="margin-top:10px"><a href="/kidney-kitchen/[^"]*" hreflang="en" lang="en">(?:Read in English|All \d+ recipes in English)[^<]*</a></p>', '', t, count=1)
-    hero = re.search(r'<section class="hero">.*?</section>', t, flags=re.S)
+    hero = re.search(r'<section class="hero[^"]*">.*?</section>', t, flags=re.S)
     if not hero:
         return None
     h = hero.group(0)

@@ -240,7 +240,7 @@ save(dict(slug='tibok-tibok-light', title='Light tibok-tibok (Kapampangan milk p
 
 save(dict(slug='sanikulas-cookies', title='Sanikulas: Kapampangan embossed cookies', kicker='Kapampangan · Heirloom cookie',
  cuisine=KAP, style='Classic', tier='Tipid', meal='Merienda', time=dict(prep=30, cook=15), equipment='Oven, wooden molds or a fork',
- image='kk-sanikulas', image_alt='Photograph of pale golden oval cookies stamped with ornate patterns, on a woven tray with a cup of tea',
+ image='kk-sanikulas', image_alt='Photograph of golden-brown oval cookies stamped with ornate patterns, on a woven tray with a cup of tea',
  summary='The heirloom Kapampangan cookies, made with flour, a little butter and egg, stamped with patterns and baked. No baking powder, so no phosphate leavening; 2 cookies a serving.',
  why=['No baking powder or ammonia: these are crisp from the dough, not leavening.',
       'Unsalted butter, a small amount.',

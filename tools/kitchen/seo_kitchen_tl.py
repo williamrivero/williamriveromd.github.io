@@ -80,7 +80,7 @@ def recipe_page(r, tl, rec, seo, en_text):
     t = re.sub(r'(<script type="application/ld\+json" id="rcm-crumbs-ld">)[^<]*(</script>)', lambda m: m.group(1) + _crumbs_ld(crumbs) + m.group(2), t, count=1)
     # hero
     hm = re.search(r'<section class="hero">.*?</section>', t, flags=re.S)
-    fig = re.search(r'<figure class="hero-figure">.*?</figure>', hm.group(0), flags=re.S).group(0)
+    fig = re.search(r'<figure class="hero-figure[^"]*">.*?</figure>', hm.group(0), flags=re.S).group(0)
     tm = r['time']
     facts = (f'<div class="kk-facts"><span><b>Para sa</b> {r["servings"]} plato</span><span><b>Paghahanda</b> {tm["prep"]} min</span>'
              f'<span><b>Pagluluto</b> {tm["cook"]} min</span><span><b>Kailangan</b> {E(tl["equipment"])}</span></div>')

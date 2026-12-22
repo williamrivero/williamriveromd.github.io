@@ -12,7 +12,7 @@ FISHP = lambda nd, hd, l, buy='Tilapia fillet', price=None, **kw: P('tilapia', 1
 
 save(dict(slug='lechon-manok-oven', title='Oven-roasted lechon manok with tanglad and calamansi', kicker='Cebuano · Roast chicken, no spit',
  cuisine=CEB, style='Classic', tier='Sakto', meal='Lunch or dinner', time=dict(prep=20, cook=60), equipment='Oven, rack over a tray',
- image='kk-lechon-manok', image_alt='Photograph of a golden oven-roasted chicken stuffed with lemongrass and green onion, carved on a board with calamansi and a vinegar dip',
+ image='kk-lechon-manok', image_alt='Photograph of carved golden-brown oven-roasted chicken on a plate with lemongrass, green onion, calamansi and a vinegar dip',
  summary='Whole chicken stuffed with tanglad, garlic and green onion, rubbed with calamansi and a little soy sauce, and roasted at moderate heat until golden. Served with a sinamak-style vinegar dip instead of liver sauce.',
  why=['Roasted at 180°C, not over charcoal.',
       'Tanglad, garlic and green onion stuffed inside season the meat without much salt.',
