@@ -1,14 +1,17 @@
 (() => {
 'use strict'
-if(location.pathname.startsWith('/tl/')) return
+const tl = /^(tl|fil)(-|$)/i.test(document.documentElement.lang)
+const labels = tl
+ ? {play:'▶ I-play muli',pause:'Ⅱ I-pause',resume:'▶ Ituloy',progress:'Takbo ng animation',served:'Nakahain',ingredients:'Mga sangkap',apart:'Humihiwalay',together:'Bumabalik',description:'Sinigang na hipon na may kangkong, kamatis, okra, labanos at siling haba'}
+ : {play:'▶ Play animation',pause:'Ⅱ Pause',resume:'▶ Resume',progress:'Animation progress',served:'Served',ingredients:'Ingredients',apart:'Separating',together:'Assembling',description:'Sinigang na hipon with shrimp, kangkong, tomato, okra, radish and green chili'}
 const hero=document.querySelector('section.hero'), heading=hero?.querySelector('h1')
 const original=hero?.querySelector('.hero-figure')
 if(!original || !heading || !heading.textContent.includes('The Kidney'))return
 const scene=document.createElement('figure')
 scene.id='kk-dish'
-scene.innerHTML=`<canvas width="1440" height="1440" role="img" aria-label="Sinigang na hipon with shrimp, kangkong, tomato, okra, radish and green chili"></canvas>
+scene.innerHTML=`<canvas width="1440" height="1440" role="img" aria-label="${labels.description}"></canvas>
 <figcaption>Sinigang na hipon</figcaption>
-<div><button type="button">▶ Play animation</button><input type="range" min="0" max="1000" value="0" aria-label="Animation progress"><span>Served</span></div>`
+<div><button type="button">${labels.play}</button><input type="range" min="0" max="1000" value="0" aria-label="${labels.progress}"><span>${labels.served}</span></div>`
 const play=scene.querySelector('button'),phase=scene.querySelector('span')
 const img=new Image(),ctx=scene.querySelector('canvas').getContext('2d'),slider=scene.querySelector('input')
 if(!ctx)return
@@ -77,11 +80,11 @@ function render(p){
  ctx.beginPath();ctx.arc(xx,yy,3,0,7);ctx.fill()
  ctx.textAlign=s>0?'left':'right';ctx.fillText(name,360+s*207,yy+7)
  })
- ctx.globalAlpha=1;slider.value=p*1000;phase.textContent=t>.36?'Ingredients':t<.02?'Served':p<.5?'Separating':'Assembling'
+ ctx.globalAlpha=1;slider.value=p*1000;phase.textContent=t>.36?labels.ingredients:t<.02?labels.served:p<.5?labels.apart:labels.together
 }
 let id=0,last=0
-function stop(){cancelAnimationFrame(id);play.textContent='▶  Play animation';id=0}
-function run(){if(id){last=Number(slider.value)/1000;stop();play.textContent='▶ Resume';return}let start=performance.now()-last*7800;last=0;play.textContent='Ⅱ  Pause'
+function stop(){cancelAnimationFrame(id);play.textContent=labels.play;id=0}
+function run(){if(id){last=Number(slider.value)/1000;stop();play.textContent=labels.resume;return}let start=performance.now()-last*7800;last=0;play.textContent=labels.pause
  function tick(now){let p=clamp((now-start)/7800);render(p);if(p<1)id=requestAnimationFrame(tick);else stop()}
  id=requestAnimationFrame(tick)}
 play.onclick=run
