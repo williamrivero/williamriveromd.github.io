@@ -34,6 +34,9 @@ html[data-theme="dark"] .kk-chip{color:#9fe0e4;border-color:rgba(159,224,228,.35
 .kk-filters select{min-height:44px;padding:6px 10px;border-radius:10px;border:1.5px solid var(--kk-line);background:var(--kk-card);color:var(--kk-ink);font:500 14px Inter,sans-serif}
 .kk-cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:18px}
 .kk-card{display:flex;flex-direction:column;border:1px solid var(--kk-line);border-radius:18px;overflow:hidden;background:var(--kk-card);text-decoration:none!important;color:var(--kk-ink)!important;transition:transform .15s,box-shadow .15s}
+/* Speed (Dec 22 2026): cards off screen are skipped until they come near; 250 cards froze phones for over 2 s */
+.kk-cards>.kk-card{content-visibility:auto;contain-intrinsic-size:auto 300px auto 670px}
+@media print{.kk-cards>.kk-card{content-visibility:visible}}
 @media(hover:hover){.kk-card:hover{transform:translateY(-2px);box-shadow:0 10px 26px rgba(0,0,0,.08)}}
 .kk-card img{width:100%;aspect-ratio:3/2;object-fit:cover;display:block;background:#efe9dd}
 .kk-card .kk-cb{padding:14px 16px 16px;display:flex;flex-direction:column;gap:6px;flex:1}

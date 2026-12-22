@@ -21,6 +21,7 @@ else:
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 OUT = os.path.join(ROOT, "_site")
 LIMIT = 100000
+HEADER_RULES = 100   # Cloudflare Pages ignores every _headers rule after the 100th
 
 # Folders the site never serves (build sources, prompts, notes, tests).
 EXCLUDE_DIRS = ("tools/", "image-prompts/", "blueprints/", "wgmr-image-prompts/", "work/", "tmp/",
@@ -48,7 +49,17 @@ def served(path):
     return True
 
 
+def check_headers(text):
+    """Stop the build when _headers has more rules than Cloudflare Pages reads."""
+    n = sum(1 for line in text.splitlines() if line.startswith("/"))
+    print(f"_headers rules: {n} of {HEADER_RULES}")
+    if n > HEADER_RULES:
+        sys.exit(f"ERROR: _headers has {n} rules; Cloudflare Pages ignores everything after rule {HEADER_RULES}")
+
+
 def main():
+    with open(os.path.join(ROOT, "_headers"), encoding="utf-8") as f:
+        check_headers(f.read())
     files = subprocess.run(["git", "ls-files", "-z"], cwd=ROOT, capture_output=True, check=True).stdout.decode().split("\0")
     files = [f for f in files if f]
     keep = [f for f in files if served(f)]

@@ -49,7 +49,7 @@ def build(check=False):
 <meta name="twitter:description" content="Find care across the Philippines with Renal Care Matters.">
 <meta name="twitter:image" content="https://renalcarematters.com/images/og/kidney-care-landing.jpg">
 <script>if(['show','c','card','q','near'].some(k=>new URLSearchParams(location.search).has(k))||location.hash.startsWith('#lc-'))location.replace('/kidney-care/map/'+location.search+location.hash);</script>'''
-    text=bw.shell('kidney-care/index.html',meta,f'<link rel="stylesheet" href="/assets/{names[0]}">',body,f'<script src="/assets/{names[1]}" defer></script>')
+    text=bw.shell('kidney-care/index.html',meta,f'<link rel="stylesheet" href="/assets/{names[0]}">\n<link rel="stylesheet" href="/assets/rcm-hero-effects.css?v=5-master">',body,f'<script src="/assets/{names[1]}" defer></script>')
     text=version_identity_links(patch_site_nav.patch_text(text,patch_site_nav.script_tag()))
     from build_theme_dim import refresh_dimg
     text=refresh_dimg(ROOT/'kidney-care/index.html',text)

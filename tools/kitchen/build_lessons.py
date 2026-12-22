@@ -91,7 +91,7 @@ def crumbs(cur, mid=True):
             f'<a href="/kidney-kitchen/">Kidney Kitchen</a><span aria-hidden="true">›</span>{m}<span aria-current="page">{E(cur)}</span></nav>')
 
 def hero_fig(img, alt, w=1536, h=1024):
-    return (f'<figure class="hero-figure"><div class="hero-vignette"><picture><source srcset="/images/kitchen/{img}-800.webp 800w, /images/kitchen/{img}.webp {w}w" sizes="(max-width: 900px) 100vw, 860px" type="image/webp">'
+    return (f'<figure class="hero-figure"><div class="hero-vignette"><picture><source srcset="/images/kitchen/{img}-800.webp 800w, /images/kitchen/{img}.webp {w}w" sizes="(max-width: 640px) 67vw, (max-width: 900px) 100vw, 860px" type="image/webp">'
             f'<img src="/images/kitchen/{img}.webp" alt="{E(alt)}" width="{w}" height="{h}" fetchpriority="high" loading="eager" decoding="async"></picture></div></figure>')
 
 def related(items):

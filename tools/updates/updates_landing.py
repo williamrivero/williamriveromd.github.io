@@ -98,7 +98,7 @@ def panel(cards: list) -> str:
 def render(cards: list) -> str:
     latest = dt.date.fromisoformat(cards[0]["date"])
     in_month = sum(1 for c in cards if c["date"][:7] == cards[0]["date"][:7])
-    return f'''<section class="ul-hero" aria-labelledby="ul-title">
+    return f'''<section class="ul-hero rcm-fx-hero" aria-labelledby="ul-title">
  <div class="ul-grid">
   <div class="ul-copy">
    <p class="ul-eyebrow">Connect · What's new</p>
@@ -135,6 +135,8 @@ def head_tags() -> str:
         v = hashlib.sha256(p.read_bytes()).hexdigest()[:10]
         tags.append(f'<link rel="stylesheet" href="/assets/updates-landing.css?v={v}">' if ext == "css"
                     else f'<script defer src="/assets/updates-landing.js?v={v}"></script>')
+    # In the head (not added later by the script) so the hero does not shift while it loads
+    tags.append('<link rel="stylesheet" href="/assets/rcm-hero-effects.css?v=5-master">')
     v = hashlib.sha256((REPO / "assets" / "rcm-hero-effects.js").read_bytes()).hexdigest()[:10]
     tags.append(f'<script defer src="/assets/rcm-hero-effects.js?v={v}"></script>')
     return "\n".join(tags)

@@ -5,7 +5,7 @@
   window.rcmHeroEffects = true;
   const style = document.createElement('link');
   style.rel = 'stylesheet'; style.href = '/assets/rcm-hero-effects.css?v=5-master';
-  document.head.append(style);
+  if (!document.querySelector('link[href*="rcm-hero-effects.css"]')) document.head.append(style);
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
   const fine = matchMedia('(hover: hover) and (pointer: fine)');
   const configurations = [
@@ -230,6 +230,7 @@
     window.addEventListener('beforeprint',()=>{hero.classList.add('rcm-fx-still');cancelAnimationFrame(frame);cancelAnimationFrame(matrixFrame);source?.style.removeProperty('opacity');});
     window.addEventListener('afterprint',sync);
     if (!ready) window.addEventListener('load',()=>{ready=true;(window.requestIdleCallback||setTimeout)(sync,{timeout:1200});},{once:true});
+    if (ink) resizeMatrix();   // size the dot band before the first paint, so it never moves on screen (layout shift, Dec 22 2026)
     resize();sync();
   });
 })();
