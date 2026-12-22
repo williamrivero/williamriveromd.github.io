@@ -21,7 +21,7 @@ import html, glob, json, os, re, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import tl_build as B  # chdirs to repo root
 
-PAGES = ['index', 'learn', 'learn-basics', 'learn-caregivers', 'learn-portions', 'learn-techniques', 'dairy',
+PAGES = ['index', 'learn', 'learn-basics', 'learn-caregivers', 'learn-flavor', 'learn-portions', 'learn-techniques', 'dairy',
          'fruits-drinks', 'rice-swaps', 'sample-week', 'before-you-start', 'grocery-list']
 
 

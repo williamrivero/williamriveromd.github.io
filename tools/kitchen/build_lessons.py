@@ -2,11 +2,12 @@
 """Build the Kidney Kitchen training lessons ("Learn to cook"), kept apart from the recipe build.
 
 Writes (all flat in kidney-kitchen/, so the existing sitemap rule picks them up):
-  kidney-kitchen/learn.html             /kidney-kitchen/learn            landing, 4 tracks
+  kidney-kitchen/learn.html             /kidney-kitchen/learn            landing, 5 tracks
   kidney-kitchen/learn-basics.html      Track 1: kidney kitchen basics (leaching, phosphate additives, salt-free flavor)
   kidney-kitchen/learn-techniques.html  Track 2: gentle cooking technique cards (steam, braise, simmer, stir-fry, bake)
   kidney-kitchen/learn-portions.html    Track 3: hand portions + protein, not on dialysis vs on dialysis
   kidney-kitchen/learn-caregivers.html  Track 4: caregivers and cooks (batch prep, labels, allergens, IDDSI texture)
+  kidney-kitchen/learn-flavor.html      Track 5: flavor without the salt (homemade seasonings, sauces, bagoong swap)
   assets/kidney-kitchen-learn.css|js
 and adds one marked block (KK-LEARN-START/END) + a nav pill to kidney-kitchen/index.html, idempotently.
 Run AFTER tools/kitchen/build_kitchen.py (which rewrites index.html):
@@ -107,6 +108,8 @@ TRACKS = [
      ['Portions you can see', 'Not on dialysis', 'On dialysis', 'Protein in common foods', 'One pot, different plates']),
     ('learn-caregivers', '4', 'For caregivers and cooks', 'Safe handling of raw chicken and fish, batch prep, the Nutrition Facts panel, allergens, softer textures (IDDSI), and cooking through a typhoon or brownout.', 'kk-arroz-caldo',
      ['Handle raw chicken and fish safely', 'Batch prep for the week', 'Read the Nutrition Facts panel', 'Keep allergens apart', 'Softer textures for swallowing (IDDSI)', 'Typhoon and brownout kitchen']),
+    ('learn-flavor', '5', 'Flavor without the salt', 'Better toyo and patis choices, and your own seasonings: mushroom powder, ginisa mix, chicken cubes, tomato sauce, ketchup, and dried alamang instead of bagoong.', 'kk-kare-kare',
+     ['Choose your toyo, patis and MSG', 'Make toyo and patis go further', 'Umami: mushroom powder and MSG', 'Your own ginisa mix', 'Chicken flavor without the cube', 'Tomato sauce and paste', 'Homemade ketchup, tomato and banana', 'Dried alamang instead of bagoong']),
 ]
 REL = [('/kidney-kitchen/', 'Recipes', 'Kidney Kitchen recipes', 'Filipino and everyday recipes, each with a Nutrition Facts label for your plate.'),
        ('/guides/calc-ckd-nutrition-rx', 'Tool', 'Nutrition Calculator & Meal Planner', 'Daily targets and a 7-day plan from the same profile.'),
@@ -135,7 +138,7 @@ def page(slug, title, desc, alt, hero, main, keys, rel=REL):
 def track_hero(t, sub):
     slug, n, name, d, img, _ = t
     return (f'<section class="hero"><div class="container"><div class="hero-grid"><div class="hero-copy">{crumbs(name)}'
-            f'<div class="hero-tag">Kidney Kitchen · Track {n} of 4</div><h1>{E(name)}</h1><p class="hero-sub">{sub}</p>'
+            f'<div class="hero-tag">Kidney Kitchen · Track {n} of {len(TRACKS)}</div><h1>{E(name)}</h1><p class="hero-sub">{sub}</p>'
             f'<div class="kk-chips"><span class="kk-chip">Pre-dialysis and dialysis</span><span class="kk-chip">{len(t[5])} lessons</span><span class="kk-chip">Free, no sign-up</span></div>'
             f'</div>{hero_fig(img, ALTS[img])}</div></div></section>')
 
@@ -143,6 +146,7 @@ ALTS = {'kk-pinakbet': 'Photograph of a bowl of lower-potassium pinakbet with sq
         'kk-steamed-fish': 'Photograph of a steamed white fish fillet topped with julienned ginger and scallions, with blanched bok choy and rice',
         'kk-tinola': 'Photograph of a bowl of tinolang manok with sayote and malunggay leaves',
         'kk-arroz-caldo': 'Photograph of a bowl of arroz caldo with chicken, toasted garlic and green onion',
+        'kk-kare-kare': 'Photograph of a clay pot of chicken kare-kare with eggplant, string beans and greens in peanut sauce, with rice',
         'kk-hero': 'Photograph of a Filipino home kitchen counter in natural window light with a pot of tinolang manok, steamed fish with ginger and green onion, rice, sayote, calamansi, garlic and onions'}
 
 def nav(items):
@@ -349,7 +353,7 @@ b3 = (
      'Using a seasoning cube “just for the broth”. One cube is more than a whole day of sodium.'])
  + note('stop', 'Avoid “lite” or potassium salt substitutes', f'Unless your doctor says they are safe for you. They swap sodium for potassium chloride, which can push blood potassium too high when the kidneys cannot remove it.{cite("niddk", "greer")}')
  + note('chef', 'Cooking for the whole family?', 'Cook one pot without patis or toyo. Scoop out the kidney plate first, then let others season their own bowls at the table.')
- + '<p class="kk-small">Reading the sodium on a label: see <a href="/kidney-kitchen/learn-caregivers#label">Read the Nutrition Facts panel</a>.</p>'
+ + '<p class="kk-small">Reading the sodium on a label: see <a href="/kidney-kitchen/learn-caregivers#label">Read the Nutrition Facts panel</a>. To make your own seasonings, see <a href="/kidney-kitchen/learn-flavor">Track 5</a>.</p>'
 )
 b4 = (
  '<p class="kk-lead">Short answers to what patients and families ask most. When in doubt, the answer that fits you comes from your own lab results and care team.</p>'
@@ -734,10 +738,207 @@ main = (nav([('raw', 'Raw chicken and fish'), ('batch', 'Batch prep'), ('label',
         + lesson('raw', 1, 'Handle raw chicken and fish safely', c0, 'caregivers') + lesson('batch', 2, 'Batch prep for the week', c1, 'caregivers') + lesson('label', 3, 'Read the Nutrition Facts panel', c2, 'caregivers')
         + lesson('allergy', 4, 'Keep allergens apart', c3, 'caregivers') + lesson('texture', 5, 'Softer textures for swallowing problems (IDDSI)', c4, 'caregivers')
         + lesson('typhoon', 6, 'Typhoon and brownout kitchen', c5, 'caregivers')
-        + '<p class="kkl-next"><a class="kk-btn" href="/kidney-kitchen/learn">Back to all tracks</a> <a class="kk-btn alt" href="/kidney-kitchen/#recipes">Cook a recipe</a></p></main>')
+        + '<p class="kkl-next"><a class="kk-btn" href="/kidney-kitchen/learn-flavor">Next: Track 5, Flavor without the salt</a> <a class="kk-btn alt" href="/kidney-kitchen/learn">Back to all tracks</a></p></main>')
 page('learn-caregivers', 'For Caregivers and Cooks: Food Safety, Batch Prep, Labels, IDDSI | Kidney Kitchen',
      'A practical guide for caregivers and cooks of people with CKD: safe handling of raw chicken and fish, weekly batch prep, reading the Nutrition Facts panel, preventing allergen cross-contact, IDDSI texture levels and cooking through a brownout.',
      'Kidney Kitchen for caregivers and cooks', track_hero(t, 'For the person who shops, cooks and plates the food. Six lessons that make a kidney diet safer and easier to run in a busy household.'),
+     main, PAGE_REFS)
+
+# ═══════════════════════ Track 5: flavor without the salt (William, Dec 22 2026) ═══════════════════════
+# Food values: USDA SR Legacy and the DOST-FNRI Philippine Food Composition Table (read Dec 22 2026). Per-spoon values for
+# our own mixes are worked out from the ingredients; the recipes have not been test-cooked, and the page says so.
+S['fnri'] = ('Department of Science and Technology, Food and Nutrition Research Institute. (n.d.). <em>Philippine food composition tables: Shrimp, sergestid, dried (alamang, tuyo), and bagoong alamang entries</em>.', 'https://i.fnri.dost.gov.ph/fct/library/report/4191')
+S['fdamsg'] = ('U.S. Food and Drug Administration. (n.d.). <em>Questions and answers on monosodium glutamate (MSG)</em>.', 'https://www.fda.gov/food/food-additives-petitions/questions-and-answers-monosodium-glutamate-msg')
+S['nomura'] = ('Nomura, S., Tanaka, S., Eguchi, A., Kawashima, T., Nakamura, H., Lwin, K. S., Yamasaki, L., Yoneoka, D., Tanoe, Y., Adachi, M., Hayabuchi, H., Koganemaru, S., Nishimura, T., Sigel, B., Uneyama, H., &amp; Shibuya, K. (2023). Salt intake reduction using umami substance-incorporated food: A secondary analysis of NHANES 2017–2018 data. <em>Public Health Nutrition</em>, <em>26</em>(2), 488–495.', 'https://doi.org/10.1017/S136898002200249X')
+S['chow'] = ('Chow, J. Y., Shahar, S., Haron, H., &amp; Ong, Y. Q. (2025). A convenience sample based market survey of the food additive monosodium glutamate (MSG) in processed foods in Malaysia. <em>Journal of Nutritional Science</em>, <em>14</em>, e70.', 'https://doi.org/10.1017/jns.2025.10039')
+S['dougkas'] = ('Dougkas, A., Vannereux, M., &amp; Giboreau, A. (2019). The impact of herbs and spices on increasing the appreciation and intake of low-salt legume-based meals. <em>Nutrients</em>, <em>11</em>(12), 2901.', 'https://doi.org/10.3390/nu11122901')
+S['myrdal'] = ('Myrdal Miller, A., Mills, K., Wong, T., Drescher, G., Lee, S. M., Sirimuangmoon, C., Schaefer, S., Langstaff, S., Minor, B., &amp; Guinard, J.-X. (2014). Flavor-enhancing properties of mushrooms in meat-based dishes in which sodium has been reduced and meat has been partially substituted with mushrooms. <em>Journal of Food Science</em>, <em>79</em>(9), S1795–S1804.', 'https://doi.org/10.1111/1750-3841.12549')
+S['clemsondry'] = ('Clemson Cooperative Extension, Home &amp; Garden Information Center. (n.d.). <em>Drying vegetables</em>.', 'https://hgic.clemson.edu/factsheet/drying-vegetables/')
+S['ksjerky'] = ('Kansas State University Research and Extension. (n.d.). <em>Dry meat safely at home</em> (MF3173).', 'https://bookstore.ksre.ksu.edu/download/dry-meat-safely-at-home_MF3173')
+S['motomato'] = ('University of Missouri Extension. (n.d.). <em>How to can fresh tomato products</em> (GH1456).', 'https://extension.missouri.edu/media/wysiwyg/Extensiondata/Pub/pdf/hesguide/foodnut/gh1456.pdf')
+S['ahaketchup'] = ('American Heart Association. (n.d.). <em>Ketchup: Homemade condiments</em>.', 'https://recipes.heart.org/en/recipes/ketchup---homemade-condiments')
+S['asakusa'] = ('Asakusa, S., Watanabe, H., &amp; Akiyama, F. (1981). Study of low salt diet: Part III. De-salting effect of pre-treatment of cooking. <em>The Japanese Journal of Nutrition and Dietetics</em>, <em>39</em>(6), 267–273.', 'https://doi.org/10.5264/eiyogakuzashi.39.267')
+S['jones'] = ('Jones, W. L. (2001). Demineralization of a wide variety of foods for the renal patient. <em>Journal of Renal Nutrition</em>, <em>11</em>(2), 90–96.', 'https://doi.org/10.1016/s1051-2276(01)38751-4')
+S['shanti'] = ('Shanti, K. N., Martin, B. M., Nagpal, S., Metcalfe, D. D., &amp; Rao, P. V. (1993). Identification of tropomyosin as the major shrimp allergen and characterization of its IgE-binding epitopes. <em>Journal of Immunology</em>, <em>151</em>(10), 5354–5363.', 'https://pubmed.ncbi.nlm.nih.gov/7693809/')
+S['fitriana'] = ('Fitriana, F., Anuntawirun, S., Roongrojmongkhon, N., Dachsri, P., Atwill, E. R., Thiptara, A., &amp; Jeamsripong, S. (2026). Exploring physicochemical property and food safety in dried shrimp production: Risks and mitigation strategies. <em>PLoS ONE</em>, <em>21</em>(2), e0342315.', 'https://doi.org/10.1371/journal.pone.0342315')
+S['kdigombd'] = ('Kidney Disease: Improving Global Outcomes (KDIGO) CKD-MBD Work Group. (2017). <em>KDIGO 2017 clinical practice guideline update for CKD-MBD: Quick reference guide</em>.', 'https://kdigo.org/wp-content/uploads/2020/05/KDIGO-Quick_ref_guide_website_150420.pdf')
+PAGE_REFS = ['kdigo', 'usda', 'niddk', 'greer', 'dougkas', 'fdamsg', 'nomura', 'chow', 'myrdal', 'clemsondry', 'fsis', 'ksjerky', 'cdccan', 'motomato', 'ahaketchup', 'fnri', 'asakusa', 'jones', 'kdigombd', 'shanti', 'fitriana']
+t = TRACKS[4]
+f1 = (
+ f'<p class="kk-lead">You do not have to give up toyo and patis. Choose the bottle with less sodium, measure it, and add it once. KDIGO 2024 advises less than 2 g (2,000 mg) of sodium a day for people with chronic kidney disease (CKD).{cite("kdigo")}</p>'
+ + table(['Seasoning', 'Amount', 'Sodium', 'Potassium'], [
+     ['Table salt', '1 teaspoon', '2,325 mg', '0 mg'],
+     ['Patis (fish sauce)', '1 tablespoon', '1,413 mg', '52 mg'],
+     ['Toyo (soy sauce)', '1 tablespoon', '879 mg', '70 mg'],
+     ['Toyo, reduced sodium, brewed', '1 tablespoon', '576 mg', '56 mg'],
+     ['Toyo, reduced sodium, hydrolyzed protein', '1 tablespoon', '462 mg', '<b>496 mg</b>'],
+     ['MSG (vetsin)', '1 teaspoon', 'about 490 mg', '0 mg']],
+   f'USDA FoodData Central (SR Legacy), rounded.{cite("usda")} MSG is worked out from its sodium content, about 12% by weight. Brands differ: check your bottle.', 'kkl-num kkl-stack')
+ + note('stop', 'Less sodium can mean more potassium', f'Look at the fifth row: one kind of reduced-sodium toyo has about seven times the potassium of regular toyo. Some products replace salt with potassium chloride. Read the ingredient list for “potassium”, and do not use these products unless your doctor says they are safe for you.{cite("niddk", "greer")}')
+ + steps('Step card: choose a bottle', [
+     ('Match the serving size.', 'One label may use 1 teaspoon and another 1 tablespoon. One tablespoon is 3 teaspoons.'),
+     ('Compare the sodium.', 'Pick the lower number for the same amount.'),
+     ('Read the ingredients.', 'Look for “potassium chloride” and for “phos” words.'),
+     ('Measure at home.', 'Pour into a teaspoon first, never straight into the pot.')])
+ + bullets('warn', 'Common mistakes', [
+     'Using more because the label says “less salt”.',
+     'Adding toyo, patis and a seasoning cube to the same dish. Choose one salty ingredient.',
+     'Making toyo or patis at home with less salt. Salt is what keeps them safe while they ferment, so buy these and use less.'])
+)
+f2 = (
+ '<p class="kk-lead">A dip tastes salty because it touches your tongue first. Mix a little toyo or patis with something sour and aromatic, and each spoon carries much less salt.</p>'
+ + table(['Dip, 1 tablespoon', 'Sodium'], [
+     ['Plain patis', '1,413 mg'], ['Stretched patis', 'about 140 mg'], ['Plain toyo', '879 mg'], ['Stretched toyo', 'about 220 mg']],
+   'The stretched values are worked out from the two recipes below.' + cite('usda'), 'kkl-num')
+ + steps('Step card: stretched toyo', [
+     ('Start with 1 tablespoon of toyo.', 'Measure it. This is all the salt in the bowl.'),
+     ('Add 3 tablespoons of sour and water.', 'Use 2 tablespoons of vinegar or calamansi juice and 1 tablespoon of water.'),
+     ('Add flavor.', '1 clove of garlic, sliced onion, black pepper and a little siling labuyo.'),
+     ('Serve by the spoon.', 'It makes about 4 tablespoons. One tablespoon is one serving.')])
+ + steps('Step card: stretched patis', [
+     ('Start with 1 teaspoon of patis.', 'A teaspoon, not a tablespoon.'),
+     ('Add 3 tablespoons of calamansi juice or vinegar.', 'Sour taste stands in for some of the salt.'),
+     ('Add ginger or chili.', 'Grated ginger goes well with chicken. Chili goes well with fish.'),
+     ('Make it fresh.', 'Mix only what you need for the meal.')])
+ + note('chef', 'Add it at the end', 'Stir the measured toyo or patis in just before serving. You taste it on the surface of the food, so a smaller amount goes further.')
+ + note('kid', 'On a fluid limit?', 'Dip the food lightly and leave the rest in the bowl.')
+)
+f3 = (
+ '<p class="kk-lead">Umami is the savory taste of mushrooms, tomato, dried fish and MSG. It makes food taste fuller, so you can use less salt. It does not cancel the salt that is already there.</p>'
+ + facts([('12%', 'of MSG is sodium. Table salt is about 39% sodium.'),
+          ('77 mg', f'potassium in 5 g of dried shiitake, with only 1 mg of sodium.{cite("usda")}'),
+          ('About 2×', f'the sodium in products with MSG, compared with those without, in a survey of 1,076 processed foods in Malaysia.{cite("chow")}')])
+ + '<h3 class="kkl-h3">MSG: a swap, not an extra</h3>'
+ + f'<p>The U.S. Food and Drug Administration considers MSG generally recognized as safe. A few people may have short-lived symptoms, such as headache or flushing, after 3 g or more without food.{cite("fdamsg")} A modeling study estimated that adults in the United States could eat about 7% to 14% less salt if umami ingredients replaced some of it.{cite("nomura")} It did not study people with kidney disease.</p>'
+ + table(['Seasoning for one family pot', 'Sodium'], [
+     ['½ teaspoon salt', 'about 1,160 mg'], ['¼ teaspoon salt and ¼ teaspoon MSG', 'about 700 mg'], ['½ teaspoon salt and ¼ teaspoon MSG', 'about 1,290 mg']],
+   'The second row saves salt. The third row adds to it.' + cite('usda'), 'kkl-num')
+ + steps('Step card: mushroom powder', [
+     ('Buy dried shiitake.', 'Choose plain dried mushrooms with nothing added. Break off the hard stems.'),
+     ('Dry until brittle.', f'If they bend, dry them in an oven or dehydrator at about 60°C (140°F) until they snap.{cite("clemsondry")}'),
+     ('Grind.', 'Use a clean blender or spice grinder. Let the dust settle before you open it.'),
+     ('Store dry.', f'Keep it in a sealed jar in a cool, dark place. Dried vegetables lose quality faster in heat, so make small batches and use them within about 3 months.{cite("clemsondry")}'),
+     ('Cook it in.', 'Stir ½ to 1 teaspoon into soup, giniling or ginisa while it cooks. Do not eat it raw.')])
+ + note('ok', 'What to use instead of MSG', 'Mushroom powder, sautéed fresh mushrooms, toasted garlic, slowly browned onion, or a spoon of no-salt tomato paste.')
+ + note('warn', 'If you have a potassium limit', f'Drying concentrates potassium. Keep to 1 teaspoon of mushroom powder in a family dish. In a test kitchen study, fresh mushrooms in a meat dish kept the overall flavor with 25% less salt, but not all of the salty taste.{cite("myrdal")}')
+)
+f4 = (
+ f'<p class="kk-lead">Ready-made ginisa mixes and all-purpose granules are mostly salt: about 955 mg of sodium in 1 teaspoon of bouillon granules.{cite("usda")} Your own mix can have almost none.</p>'
+ + steps('Step card: salt-free ginisa mix', [
+     ('Measure.', '4 tablespoons garlic powder, 2 tablespoons onion powder, 2 tablespoons mushroom powder, 1 teaspoon white or black pepper, ½ teaspoon luyang dilaw (turmeric).'),
+     ('Check the packs.', 'Buy garlic powder and onion powder, not garlic salt or onion salt.'),
+     ('Mix and sift.', 'Break up the lumps. This makes about ½ cup.'),
+     ('Label and store.', 'Write the date. Keep it sealed and dry, and use it within about 3 months.'),
+     ('Use.', 'Add 1 teaspoon for every 2 servings, while the garlic and onion are cooking.')])
+ + table(['1 teaspoon', 'Sodium', 'Potassium'], [
+     ['Bouillon granules', '955 mg', '12 mg'], ['Our salt-free ginisa mix', 'about 1 mg', 'about 30 mg']],
+   'Our mix is worked out from USDA values for each ingredient.' + cite('usda'), 'kkl-num kkl-stack')
+ + '<h3 class="kkl-h3">Change the flavor</h3>'
+ + '<div class="kkl-flavor">'
+   '<div><b>For chicken</b><span>Add dried thyme, ground bay leaf and a little ground ginger.</span></div>'
+   '<div><b>For fish</b><span>Add dried dill and lemongrass powder. Finish with calamansi.</span></div>'
+   '<div><b>For vegetables</b><span>Add paprika and more black pepper.</span></div>'
+   '<div><b>For giniling</b><span>Add cumin and oregano.</span></div></div>'
+ + note('kid', 'Does it work without salt?', f'In a trial with 94 people, bean dishes with half the salt plus herbs and spices were liked as much as the same dishes with full salt.{cite("dougkas")} If food still tastes flat, add calamansi first, then a measured pinch of salt.')
+ + note('stop', 'Do not add salt substitutes to the mix', f'Many are potassium chloride. They can raise blood potassium to a dangerous level in kidney disease.{cite("niddk", "greer")}')
+)
+f5 = (
+ '<p class="kk-lead">The chicken taste in a cube is mostly salt, MSG and flavoring. For real chicken flavor, make a small pot of broth with no salt, boil it down, and freeze it in cubes.</p>'
+ + steps('Step card: no-salt chicken cubes', [
+     ('Simmer.', 'Put about 1 kg of chicken bones, necks or wings in a pot with onion, garlic, ginger, bay leaf and peppercorns. Cover with water. Simmer gently for 1½ to 2 hours.'),
+     ('Strain and skim.', 'Take out the solids and spoon off the fat.'),
+     ('Boil it down.', 'Boil the broth without a lid until about 1½ cups are left.'),
+     ('Cool fast.', f'Pour it into a shallow dish. Refrigerate it within 2 hours.{cite("fsis")}'),
+     ('Freeze in cubes.', f'Fill an ice cube tray, then move the cubes to a labeled bag. Use them within 3 to 4 months.{cite("fsis")}'),
+     ('Use.', 'Drop 1 or 2 frozen cubes into the pan for ginisa, sauce or gravy.')])
+ + note('warn', 'Boiling down also concentrates minerals', 'Broth from bones holds potassium and phosphorus from the chicken. We have no laboratory value for these cubes, so use 1 or 2 for a whole dish. They count as fluid too. If your blood potassium or phosphate is high, ask your dietitian first.')
+ + '<h3 class="kkl-h3">What about chicken powder?</h3>'
+ + f'<p>We looked for a tested home method and did not find one. Poultry must reach 74°C (165°F) before drying, and drying raw poultry is not recommended.{cite("ksjerky")} Powdered meat spoils easily in a warm kitchen. Frozen cubes are safer. For a dry seasoning, use the ginisa mix in Lesson 4 with thyme and bay leaf.</p>'
+ + bullets('warn', 'Common mistakes', [
+     'Adding a seasoning cube “for color”. Use turmeric or atsuete (annatto).',
+     'Leaving the pot on the stove overnight. Harmful germs can grow in warm broth.',
+     'Buying “chicken powder” as a healthy swap. Most kinds are salty, like cubes: read the label.'])
+)
+f6 = (
+ '<p class="kk-lead">Homemade tomato sauce takes away the added salt. It does not take away the potassium. Boiling down removes water, and the potassium stays in the pot.</p>'
+ + table(['Tomato product', 'Amount', 'Sodium', 'Potassium'], [
+     ['Fresh kamatis', '1 medium (123 g)', '6 mg', '292 mg'],
+     ['Tomato sauce, canned', '¼ cup', '290 mg', '182 mg'],
+     ['Tomato sauce, no salt added', '¼ cup', '7 mg', '182 mg'],
+     ['Tomato paste, no salt added', '1 tablespoon', '9 mg', '162 mg']],
+   'USDA FoodData Central (SR Legacy), rounded.' + cite('usda'), 'kkl-num kkl-stack')
+ + steps('Step card: no-salt tomato sauce', [
+     ('Peel.', 'Cut a small cross in 1 kg of ripe kamatis. Dip them in boiling water for 1 minute, then in cold water, and slip off the skins.'),
+     ('Chop and seed.', 'Scoop out most of the seeds and juice.'),
+     ('Cook the base.', 'Soften 1 onion and 4 cloves of garlic in 1 tablespoon of oil.'),
+     ('Simmer.', 'Add the tomatoes, bay leaf, basil or oregano, and pepper. Simmer for 30 to 45 minutes, until thick. Add no salt.'),
+     ('Portion and freeze.', 'Freeze in ¼ cup portions. Label them with the date.')])
+ + steps('Step card: tomato paste', [
+     ('Start with plain sauce.', 'Cook tomatoes alone, without oil or onion, and blend until smooth.'),
+     ('Cook it down slowly.', 'Use a wide pan on low heat. Stir often, until a spoon leaves a clear path.'),
+     ('Freeze by the tablespoon.', 'Use an ice cube tray. One cube is one portion.')])
+ + '<div class="kkl-card kkl-example"><h3>Worked example: how much potassium is in ¼ cup?</h3>'
+   '<p>1 kg of fresh kamatis holds about 2,370 mg of potassium. If it cooks down to 3 cups, each ¼ cup has about 200 mg. If it cooks down to 2 cups, each ¼ cup has about 300 mg. The thicker the sauce, the smaller the portion.</p></div>'
+ + note('kid', 'Make a little tomato go further', 'Mix 1 tablespoon of no-salt paste with 3 tablespoons of water for ¼ cup of quick sauce: about 160 mg of potassium and 9 mg of sodium. Add roasted red bell pepper for color and sweetness.')
+ + note('stop', 'Do not keep homemade sauce in jars on the shelf', f'Tomatoes are not always acidic enough to be safe. Jars need added acid and a tested canning recipe, and a bad seal or a wrong step can cause botulism, a life-threatening poisoning.{cite("cdccan", "motomato")} Freeze it instead.')
+)
+f7 = (
+ f'<p class="kk-lead">One tablespoon of bottled ketchup has about 154 mg of sodium.{cite("usda")} That sounds small, but few people stop at one. Homemade ketchup has almost no sodium. It still has potassium and sugar, so the spoon still counts.</p>'
+ + table(['Ketchup, 1 tablespoon', 'Sodium', 'Potassium'], [
+     ['Bottled ketchup', '154 mg', '48 mg'], ['Homemade tomato ketchup', 'about 5 mg', 'about 85 mg'], ['Homemade banana ketchup', 'under 1 mg', 'about 40 mg']],
+   'Bottled: USDA.' + cite('usda') + ' Homemade: worked out from the ingredients, if tomato ketchup makes 1 cup and banana ketchup makes 1½ cups.', 'kkl-num kkl-stack')
+ + steps('Step card: tomato ketchup', [
+     ('Mix.', '½ cup no-salt tomato paste, ½ cup water, 3 tablespoons vinegar, 1 tablespoon sugar, ¼ teaspoon garlic powder, ¼ teaspoon onion powder, and a pinch each of pepper and cinnamon.'),
+     ('Simmer.', 'Cook on low heat for 5 to 10 minutes, stirring, until it coats the spoon.'),
+     ('Taste.', 'Add vinegar if it is flat, or water if it is too thick. Do not add salt.'),
+     ('Store.', f'Keep it in a clean, covered glass jar in the refrigerator. Use it within 2 weeks, or freeze it.{cite("ahaketchup")}')])
+ + steps('Step card: banana ketchup', [
+     ('Cook the base.', 'Soften half an onion and 2 cloves of garlic in 1 teaspoon of oil.'),
+     ('Add the rest.', '1 cup mashed ripe lakatan or latundan, ½ cup vinegar, ½ cup water, 3 tablespoons sugar, 1 teaspoon paprika, and a pinch each of ground cloves and pepper.'),
+     ('Simmer and blend.', 'Cook for 10 to 15 minutes, stirring often, then blend until smooth.'),
+     ('Color it.', 'Paprika turns it orange. For red, stir in a little atsuete (annatto) water.'),
+     ('Store.', f'We found no tested storage time for this recipe, so treat it like leftovers: 3 to 4 days in the refrigerator. Freeze the rest in small portions.{cite("fsis")}')])
+ + note('warn', 'If you have diabetes', 'Banana ketchup has both fruit and added sugar. Start with 1 tablespoon of sugar and taste. Count it in your meal.')
+ + note('ok', 'Love ketchup with everything?', 'Put 1 tablespoon on the plate and leave the bottle in the kitchen. Or change the dip: spiced vinegar with garlic and chili has no sodium and very little potassium.')
+)
+f8 = (
+ '<p class="kk-lead">Kare-kare and green mango call for bagoong. Dried alamang (tiny dried shrimp) can stand in for it if you soak it, boil it, throw the water away, and keep the portion small.</p>'
+ + table(['Food', 'Amount', 'Sodium', 'Phosphorus'], [
+     ['Bagoong alamang, raw paste', '1 tablespoon (16 g)', '703 mg', '39 mg'],
+     ['Bagoong alamang, sautéed', '1 tablespoon (16 g)', '181 mg', '78 mg'],
+     ['Dried alamang, before soaking', '5 g', '145 mg', '31 mg'],
+     ['Our ginisang dried alamang', '1 tablespoon', 'about 75 mg or less', 'about 25 mg or less']],
+   f'Philippine Food Composition Tables, DOST-FNRI.{cite("fnri")} Our recipe is worked out from dried alamang before soaking, so the true amount is probably lower. Bottled sautéed bagoong can be much saltier: check the label.', 'kkl-num kkl-stack')
+ + note('warn', 'Dried alamang is not salt-free', f'By weight it is salty: about 2,900 mg of sodium in 100 g.{cite("fnri")} Sellers also differ. In 201 samples of dried shrimp from Thailand, the average was 7.8 g of salt in 100 g, with wide differences.{cite("fitriana")} A mild taste does not prove that it is low in sodium.')
+ + steps('Step card: soak, boil, discard', [
+     ('Weigh 20 g.', 'Buy plain dried alamang with no added color. Pick out sand and shells.'),
+     ('Soak in hot water for 15 minutes.', 'Use plenty of water. Stir, drain, and throw the water away.'),
+     ('Boil in fresh water for 5 minutes.', 'Drain, and throw this water away too. Do not save it for soup: the salt is now in the water.'),
+     ('Sauté.', 'In 1 tablespoon of oil, cook 4 cloves of garlic, 1 small onion and 1 small tomato until soft. Add the alamang and stir for 5 minutes.'),
+     ('Finish.', 'Add 1 tablespoon of vinegar, 1 teaspoon of sugar, and chili. Add no patis and no salt.'),
+     ('Portion.', f'This makes about 8 tablespoons. Serve 1 tablespoon. Refrigerate the rest for 3 to 4 days, or freeze it.{cite("fsis")}')])
+ + '<h3 class="kkl-h3">How much does soaking help?</h3>'
+ + f'<p>We found no study that measured soaked alamang. Studies of similar foods point the same way. A hot-water rinse took about one third of the salt out of small dried fish.{cite("asakusa")} In a laboratory study, soaking and heating meats in water removed about 40% to 95% of the sodium and about 16% to 61% of the phosphorus.{cite("jones")} So some salt and phosphorus will leave, but we cannot promise how much.</p>'
+ + note('kid', 'Phosphorus: is this step for you?', f'Not everyone with CKD needs a phosphorus limit. KDIGO bases treatment on a blood phosphate that stays high or keeps rising, not on the stage of CKD alone.{cite("kdigombd")} Limits are common on dialysis and in advanced CKD. If your phosphate is normal, soak for the salt. If it is high, soak, boil, keep to 1 tablespoon, and count it with your protein food.')
+ + note('stop', 'Not for anyone with a shrimp allergy', f'Boiling does not make it safe. The main shrimp allergen survives cooking.{cite("shanti")} Use separate pans and spoons if someone at home is allergic.')
+ + note('warn', 'Cook it well', f'Dried does not mean clean. In the same study from Thailand, about 1 in 4 samples had E. coli.{cite("fitriana")} Never sprinkle it on food straight from the pack. Keep the pack sealed, dry and cold.')
+ + tip_links([('chicken-kare-kare', 'Chicken kare-kare'), ('pinakbet-lower-potassium', 'Pinakbet')])
+)
+main = (nav([('bottles', 'Toyo, patis, MSG'), ('stretch', 'Stretched dips'), ('umami', 'Umami'), ('ginisa', 'Ginisa mix'), ('chicken', 'Chicken flavor'), ('tomato', 'Tomato sauce'), ('ketchup', 'Ketchup'), ('alamang', 'Bagoong swap')]) +
+        '<main class="container kk kkl" data-kkl-track="flavor">'
+        + note('kid', 'About these recipes', 'The numbers for our own mixes are worked out from the ingredients. Your yield may differ, and that changes the amount in each spoon. Measure what you make the first time.')
+        + lesson('bottles', 1, 'Choose your toyo, patis and MSG', f1, 'flavor')
+        + lesson('stretch', 2, 'Make toyo and patis go further', f2, 'flavor')
+        + lesson('umami', 3, 'Umami: mushroom powder and MSG', f3, 'flavor')
+        + lesson('ginisa', 4, 'Your own ginisa mix', f4, 'flavor')
+        + lesson('chicken', 5, 'Chicken flavor without the cube', f5, 'flavor')
+        + lesson('tomato', 6, 'Tomato sauce and paste', f6, 'flavor')
+        + lesson('ketchup', 7, 'Homemade ketchup, tomato and banana', f7, 'flavor')
+        + lesson('alamang', 8, 'Dried alamang instead of bagoong', f8, 'flavor')
+        + '<p class="kkl-next"><a class="kk-btn" href="/kidney-kitchen/learn">Back to all tracks</a> <a class="kk-btn alt" href="/kidney-kitchen/#recipes">Cook a recipe</a></p></main>')
+page('learn-flavor', 'Flavor Without the Salt: Ginisa Mix, Ketchup, Bagoong Swap | Kidney Kitchen',
+     'Homemade low-salt seasonings for chronic kidney disease: better toyo and patis choices, mushroom powder, ginisa mix, chicken cubes, tomato sauce, ketchup and a dried alamang swap for bagoong.',
+     'Kidney Kitchen: flavor without the salt', track_hero(t, 'Make your own seasonings and sauces with little or no added salt. Eight lessons, with the sodium and potassium in each spoon.'),
      main, PAGE_REFS)
 
 # ═══════════════════════ Resource: CKD-friendly dairy choices (William, Dec 20 2026) ═══════════════════════
@@ -1252,17 +1453,18 @@ hero = ('<section class="hero"><div class="container"><div class="hero-grid"><di
         '<div class="hero-tag">Kidney Kitchen · Learn</div><h1>Learn to <em>cook</em></h1>'
         '<p class="hero-sub">Short, practical lessons for people with chronic kidney disease (CKD), the people who cook for them, and cooks in canteens and care homes. Before dialysis and on dialysis.</p>'
         '<div class="kk-ctas"><a class="kk-btn" href="/kidney-kitchen/learn-basics">Start with the basics</a><a class="kk-btn alt" href="#resources">Resources</a><a class="kk-btn alt" href="/kidney-kitchen/">Back to recipes</a></div>'
-        '<div class="hero-meta"><span class="hero-published"><strong>Published</strong> December 20, 2026 · 4 tracks · ' + str(NLESSONS) + ' lessons · ' + str(len(RESOURCES)) + ' resources</span></div>'
+        '<div class="hero-meta"><span class="hero-published"><strong>Published</strong> December 20, 2026 · ' + str(len(TRACKS)) + ' tracks · ' + str(NLESSONS) + ' lessons · ' + str(len(RESOURCES)) + ' resources</span></div>'
         '</div>' + hero_fig('kk-hero', ALTS['kk-hero'], 1024, 1024) + '</div></div></section>')
 main = ('<main class="container kk kkl" data-kkl-landing>'
-        '<section class="kk-sec" style="margin-top:0"><h2>Four tracks</h2><p class="kk-lead">Take them in order, or jump to what you need. Tick lessons as you go; your progress stays on this device.</p>'
+        '<section class="kk-sec" style="margin-top:0"><h2>Five tracks</h2><p class="kk-lead">Take them in order, or jump to what you need. Tick lessons as you go; your progress stays on this device.</p>'
         f'<div class="kkl-tracks">{cards}</div></section>'
         '<section class="kk-sec" id="resources"><h2>Resources</h2><p class="kk-lead">Quick references to keep open while you shop and cook.</p><div class="kkl-mini kkl-res">'
         + ''.join(f'<a href="/kidney-kitchen/{s_}"><b>Resource</b>{E(nm)}<span>{E(d)}</span></a>' for s_, nm, d in RESOURCES) + '</div></section>'
         '<section class="kk-sec"><h2>Who these lessons are for</h2><div class="kkl-who">'
         '<div><b>People with CKD</b><span>Not on dialysis yet: start with Tracks 1 and 3. On dialysis: Track 3 has its own section for you.</span></div>'
         '<div><b>Family caregivers</b><span>Track 4 covers batch prep, labels, allergies and soft textures.</span></div>'
-        '<div><b>Cooks and kitchen staff</b><span>Track 2 is a set of step cards you can print and pin up by the stove.</span></div></div></section>'
+        '<div><b>Cooks and kitchen staff</b><span>Track 2 is a set of step cards you can print and pin up by the stove.</span></div>'
+        '<div><b>Anyone who misses the salt</b><span>Track 5 shows how to make low-salt seasonings, sauces and dips.</span></div></div></section>'
         '<section class="kk-sec"><h2>Where the advice comes from</h2><ul>'
         f'<li>Protein targets: KDOQI 2020 nutrition guideline and KDIGO 2024 CKD guideline.{cite("kdoqi", "kdigo")}</li>'
         f'<li>Gentle cooking: measured advanced glycation end products (AGEs) in foods by cooking method.{cite("uribarri")}</li>'
@@ -1276,7 +1478,7 @@ page('learn', 'Learn to Cook for CKD and Dialysis | Kidney Kitchen',
 LAND = 'kidney-kitchen/index.html'
 s = open(LAND).read()
 block = ('<!-- KK-LEARN-START --><section class="kk-sec kkl-promo" id="learn"><div class="section-tag">Learn to cook</div><h2>Cooking lessons for kidneys</h2>'
-         '<p class="kk-lead">Four short tracks: kitchen basics, gentle cooking methods (including the air fryer), portions and protein, and skills for caregivers and cooks. Plus quick references for dairy, rice swaps, and fruits and drinks.</p><div class="kkl-mini">'
+         '<p class="kk-lead">Five short tracks: kitchen basics, gentle cooking methods (including the air fryer), portions and protein, skills for caregivers and cooks, and homemade low-salt seasonings. Plus quick references for dairy, rice swaps, and fruits and drinks.</p><div class="kkl-mini">'
          + ''.join(f'<a href="/kidney-kitchen/{s_}"><b>Track {n}</b>{E(nm)}</a>' for s_, n, nm, *_ in TRACKS) + ''.join(f'<a href="/kidney-kitchen/{s_}"><b>Resource</b>{E(nm)}</a>' for s_, nm, _ in RESOURCES) +
          f'</div><link rel="stylesheet" href="/assets/kidney-kitchen-learn.css?v={V}"></section><!-- KK-LEARN-END -->')
 s = re.sub(r'<!-- KK-LEARN-START -->.*?<!-- KK-LEARN-END -->', '', s, flags=re.S)
