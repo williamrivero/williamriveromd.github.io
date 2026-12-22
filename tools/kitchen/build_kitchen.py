@@ -27,7 +27,7 @@ assert len(set(_nn.values())) == len(_nn), 'duplicate recipe numbers'
 json.dump(_nums, open(NUMF, 'w'), indent=1)
 for _s, _r in recipes.items(): _r['no'] = _nn[_s]
 NO = lambda r: f'No. {r["no"]:03d}'
-KNOWN_FREE = {'cranberries_dried', 'potato_leached', 'kalabasa_flower', 'agar_dry', 'fruit_cocktail', 'pineapple_canned', 'watermelon', 'pineapple', 'mango', 'cucumber', 'turmeric', 'pomelo', 'cocoa', 'yeast', 'arrowroot_flour', 'sayote', 'ginger', 'onion', 'garlic', 'oil', 'malunggay', 'black_pepper', 'water', 'baguio_beans', 'chili',
+KNOWN_FREE = {'ketchup', 'orange_juice', 'mustard', 'relish', 'cranberries_dried', 'potato_leached', 'kalabasa_flower', 'agar_dry', 'fruit_cocktail', 'pineapple_canned', 'watermelon', 'pineapple', 'mango', 'cucumber', 'turmeric', 'pomelo', 'cocoa', 'yeast', 'arrowroot_flour', 'sayote', 'ginger', 'onion', 'garlic', 'oil', 'malunggay', 'black_pepper', 'water', 'baguio_beans', 'chili',
               'herbs_fresh', 'sugar', 'calamansi', 'green_onion', 'rcm3498', 'rice_ck',
               'tamarind', 'labanos', 'sitaw', 'tomato', 'kangkong', 'rice_raw', 'malagkit', 'vinegar', 'spices_dried', 'bay_leaf', 'salt',
               'carrot', 'peas', 'cabbage', 'bihon', 'talong', 'ampalaya', 'pechay',
@@ -104,7 +104,7 @@ for r in recipes.values():
     for i in r['ingredients'] + [i for v in (r.get('plate_extra') or {}).values() for i in v]:
         _fill_price(i)
         purchase_basis(i)
-V='20261222v4'
+V='20261222r26'
 da = json.load(open(PRICES))
 psa = json.load(open('tools/kitchen/psa_retail_2026-11.json'))
 da['prices']['bell_pepper_avg'] = round((da['prices']['bell_pepper_green'] + da['prices']['bell_pepper_red']) / 2, 2)
