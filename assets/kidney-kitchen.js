@@ -180,6 +180,8 @@
   function swapOf(r, rice) {
     var S = (D.riceSwaps || []).filter(function (x) { return x.key === rice; })[0];
     if (!S || S.key === 'white' || !FOOD[S.food]) return { food: r.side.food, g: r.side.g, label: r.side.label, key: 'white', name: 'white rice' };
+    // A mix-in (chia) keeps the white rice and adds a measured amount of a second food.
+    if (S.basis === 'mix') return { food: r.side.food, g: r.side.g, extra: { food: S.food, g: S.add_g, label: S.buy }, label: S.name + ' (' + r.side.g + ' g cooked + ' + S.add_g + ' g chia)', key: S.key, name: S.name.toLowerCase(), S: S, step: '1 cup cooked white rice with 1 tbsp soaked chia' };
     var g = S.basis === 'dry' ? Math.round(r.side.g * (r.side.raw_per_cooked || 0.3562)) : r.side.g;
     return { food: S.food, g: g, label: S.name.charAt(0) + S.name.slice(1) + (S.basis === 'dry' ? ' (' + g + ' g dry)' : ' (' + g + ' g cooked)'), key: S.key, name: S.name.toLowerCase(), S: S,
       step: S.basis === 'dry' ? S.name.toLowerCase().replace(/ \(.*\)$/, '') + ' cooked from ' + g + ' g dry' : '1 cup cooked ' + S.name.toLowerCase().replace(/ \(.*\)$/, '') };
@@ -202,6 +204,14 @@
     ings.push({ food: S.food, g: o.ml, ml: true, ons: S.key, label: S.label + (o.ml >= 237 ? ', 1 pack (237 mL)' : ', ' + o.ml + ' mL'), buy_label: S.buy, section: 'Bigas at pantry', per_piece: 237,
       price_note: 'the renal shake is priced from ' + (D.onsPriceSrc || 'a pharmacy listing'), household: '' });
     return (ONSR[id] = Object.assign({}, r, { ingredients: ings, onsKey: S.key }));
+  }
+  // Porridge base (Dec 22 2026, William: lugaw and arroz caldo with rolled oats). The same dry weight of oats replaces the rice.
+  var BASE_KEY = 'rcm-kitchen-porridge', BASER = {};
+  function baseRecipe(r, key) {
+    var o = r.porridge; if (!o || key !== o.key) return r;
+    if (BASER[r.slug]) return BASER[r.slug];
+    return (BASER[r.slug] = Object.assign({}, r, { baseKey: o.key, ingredients: r.ingredients.map(function (i) {
+      return i.food === o.from ? o.ing : i.food === 'water' ? Object.assign({}, i, { g: o.water, household: o.water_h }) : i; }) }));
   }
   function onsPlateKey(r, plate) { var b = baseOf(r, plate); return b === 'hd' ? 'hd' : b === 'nd' ? 'nd' : null; }
   function onsBlock(x) {
@@ -230,7 +240,7 @@
     }
     r.ingredients.forEach(function (i) { add(i.food, plateGrams(r, i, plate), i.label); });
     ((r.plate_extra || {})[baseOf(r, plate)] || []).forEach(function (i) { add(i.food, i.g, i.label); });
-    if (rice && r.side) { var sw = swapOf(r, rice); add(sw.food, sw.g, sw.label); }
+    if (rice && r.side) { var sw = swapOf(r, rice); add(sw.food, sw.g, sw.label); if (sw.extra) add(sw.extra.food, sw.extra.g, sw.extra.label); }
     var grams = items.reduce(function (a, x) { return a + (x.f.liquid ? 0 : x.g); }, 0);
     var fluid = (r.fluid && r.fluid[baseOf(r, plate)]) || 0;
     var xs = items.filter(function (x, i) { return (x.f.xsrc || XOVR[x.f.id]) && items.findIndex(function (y) { return y.f === x.f; }) === i; })
@@ -517,8 +527,9 @@
     ((r.plate_extra || {}).hd || []).forEach(function (i) { var g = i.g * hdPlates; out.push({ i: i, g: g, bought: g }); });
     if (r.side) {
       var cooked = r.side.g * servings, raw = cooked * r.side.raw_per_cooked, sw = swapOf(r, curSwap());
-      if (sw.key === 'white') out.push({ i: { food: 'rice_raw', buy_label: 'Rice, uncooked (well-milled)', price: r.side.price, section: 'Bigas at pantry' }, g: raw, bought: raw, rice: cooked });
-      else out.push({ i: { food: sw.food, buy_label: sw.S.buy, price: r.side.price, section: 'Bigas at pantry', price_note: 'priced as white rice: no price yet for ' + sw.name, makes_cooked: sw.S.basis === 'dry' ? 0 : 1 / r.side.raw_per_cooked, swap: sw.key }, g: raw, bought: raw, rice: cooked });
+      if (sw.key === 'white' || sw.extra) out.push({ i: { food: 'rice_raw', buy_label: 'Rice, uncooked (well-milled)', price: r.side.price, section: 'Bigas at pantry' }, g: raw, bought: raw, rice: cooked });
+      if (sw.extra) out.push({ i: { food: sw.extra.food, buy_label: sw.S.buy, price: null, section: 'Bigas at pantry' }, g: sw.extra.g * servings, bought: sw.extra.g * servings, rice: cooked });
+      else if (sw.key !== 'white') out.push({ i: { food: sw.food, buy_label: sw.S.buy, price: r.side.price, section: 'Bigas at pantry', price_note: 'priced as white rice: no price yet for ' + sw.name, makes_cooked: sw.S.basis === 'dry' ? 0 : 1 / r.side.raw_per_cooked, swap: sw.key }, g: raw, bought: raw, rice: cooked });
     }
     return out;
   }
@@ -618,6 +629,21 @@
     var onsBox = $('#kk-ons', root);
     state.ons = false; try { state.ons = !!(R0.ons && localStorage.getItem(ONS_KEY) === '1'); } catch (e) {}
     if (onsBox) onsBox.addEventListener('change', function () { state.ons = onsBox.checked; try { localStorage.setItem(ONS_KEY, state.ons ? '1' : '0'); } catch (e) {} render(); });
+    var baseRow = $('#kk-baserow', root);
+    state.base = 'rice'; try { if (R0.porridge && localStorage.getItem(BASE_KEY) === R0.porridge.key) state.base = R0.porridge.key; } catch (e) {}
+    function baseUI() {
+      // Lugaw and arroz caldo: white rice or rolled oats. Runs before the label is drawn; sets r.
+      if (!baseRow || !R0.porridge) return;
+      var noOats = (D.tags[R0.porridge.ing.food] || []).some(function (t) { return banned(prefs())[t]; });
+      var on = state.base === 'oats' && !noOats, note = $('#kk-basenote', root), more = ' <a href="#with-oats">Compare one bowl</a>';
+      r = on ? baseRecipe(R0, 'oats') : R0;
+      $$('[data-base]', baseRow).forEach(function (b) { var o = b.getAttribute('data-base') === 'oats'; b.setAttribute('aria-pressed', String(o === on)); if (o) b.disabled = noOats; });
+      $$('[data-kkbase]', root).forEach(function (el) { el.hidden = (el.getAttribute('data-kkbase') === 'oats') !== on; });
+      if (noOats) { note.innerHTML = 'Rolled oats are off because you avoid wheat or gluten. Oats labeled gluten-free are the exception.' + more; return; }
+      if (!on) { note.innerHTML = 'Rolled oats add fiber and protein, and also potassium and phosphorus.' + more; return; }
+      var a = compute(R0, state.plate, false).t, b = compute(r, state.plate, false).t, d = function (n) { return b[n] - a[n]; };
+      note.innerHTML = 'Compared with white rice, this bowl has ' + d('fiber').toFixed(1) + ' g more fiber, ' + d('protein').toFixed(1) + ' g more protein, ' + r0(d('potassium')) + ' mg more potassium and ' + r0(d('phosphorus')) + ' mg more phosphorus. If your potassium or phosphorus runs high, ask first or use half rice and half oats.' + more;
+    }
     function onsUI() {
       // Decide which recipe version to show and fill in the switch. Returns nothing; sets r.
       if (!R0.ons || !onsBox) { r = R0; return; }
@@ -633,7 +659,7 @@
       r = on ? onsRecipe(R0, key) : R0;
     }
     function render() {
-      onsUI();
+      onsUI(); baseUI();
       $$('.kk-seg [data-plate]', root).forEach(function (b) { b.setAttribute('aria-pressed', String(b.getAttribute('data-plate') === state.plate)); });
       $$('.kk-seg [data-rice]', root).forEach(function (b) { b.setAttribute('aria-pressed', String((b.getAttribute('data-rice') === '1') === state.rice)); });
       $('#kk-serv', root).value = state.servings; $('#kk-serv', root).textContent = state.servings;
@@ -660,7 +686,7 @@
         var hv = i.buy_label && i.buy_label !== 'None' ? i.buy_label : '', on = hv && !!pantry()[hv];
         return '<li' + (hv ? ' class="hv' + (on ? ' have' : '') + '"' : '') + '>' + (hv ? '<input type="checkbox" class="kk-have" data-have="' + esc(hv) + '"' + (on ? ' checked' : '') + ' aria-label="I have ' + esc(hv) + ' at home">' : '') + '<span class="q">' + q + '</span><span class="n">' + esc(i.label) + (sub ? '<small>' + sub + '</small>' : '') + (i.proxy ? '<small>Label note: ' + esc(i.proxy) + '</small>' : '') + (FOODPAGE[i.food] ? '<small><a class="kk-fp" href="/guides/' + FOODPAGE[i.food][0] + '">' + FOODPAGE[i.food][1] + ' in CKD: potassium, phosphorus, how much</a></small>' : '') + '</span></li>';
       }).join('') + ((r.plate_extra || {}).hd || []).map(function (i) { return '<li><span class="q">per dialysis plate</span><span class="n">' + esc(i.label) + '</span></li>'; }).join('') +
-        (r.side ? (function () { var so = swapOf(r, state.rice ? state.swap : 'white'); if (!state.rice) return '<li><span class="q">per plate</span><span class="n">No rice: dish only<small>Switch Rice to "With 1 cup" to add it back.</small></span></li>'; if (so.key === 'white') return '<li><span class="q">per plate</span><span class="n">' + esc(r.side.label) + ' to serve</span></li>'; return '<li class="kk-swapli"><span class="q">' + so.g + ' g ' + (so.S.basis === 'dry' ? 'dry' : 'cooked') + '</span><span class="n">' + esc(so.S.name) + ' per plate, instead of 1 cup white rice<small>' + esc(so.S.cook || '') + '</small></span></li>'; })() : '');
+        (r.side ? (function () { var so = swapOf(r, state.rice ? state.swap : 'white'); if (!state.rice) return '<li><span class="q">per plate</span><span class="n">No rice: dish only<small>Switch Rice to "With 1 cup" to add it back.</small></span></li>'; if (so.key === 'white') return '<li><span class="q">per plate</span><span class="n">' + esc(r.side.label) + ' to serve</span></li>'; if (so.extra) return '<li class="kk-swapli"><span class="q">+ ' + so.extra.g + ' g chia</span><span class="n">White rice with chia per plate: 1 cup cooked white rice and 1 tbsp chia<small>' + esc(so.S.cook || '') + '</small></span></li>'; return '<li class="kk-swapli"><span class="q">' + so.g + ' g ' + (so.S.basis === 'dry' ? 'dry' : 'cooked') + '</span><span class="n">' + esc(so.S.name) + ' per plate, instead of 1 cup white rice<small>' + esc(so.S.cook || '') + '</small></span></li>'; })() : '');
       $$('.kk-rice', root).forEach(function (el) { if (!el.hasAttribute('data-o')) el.setAttribute('data-o', el.textContent); var so = state.rice && r.side ? swapOf(r, state.swap) : null; el.textContent = so && so.key !== 'white' ? so.step : el.getAttribute('data-o'); el.classList.toggle('is-swapped', !!(so && so.key !== 'white')); });
       haveCountNote(root);
     }
@@ -671,7 +697,7 @@
       var wl = costPerPlate(r, 'family', 'low'), wh = costPerPlate(r, 'family', 'high');
       var notes = []; r.ingredients.forEach(function (i) { if (i.refuse && notes.indexOf('bone') < 0) notes.push('bone'); if (i.price_note && notes.indexOf(i.price_note) < 0) notes.push(i.price_note); });
       var extra = notes.map(function (n) { return n === 'bone' ? 'Purchase weights include bones or shells.' : n.charAt(0).toUpperCase() + n.slice(1) + '.'; }).join(' ');
-      var head = r.side && state.rice ? 'Estimated ingredient cost per ' + who + ' plate, with ' + (state.swap !== 'white' ? esc(swapOf(r, state.swap).name) + ' (priced as white rice: no price yet for your rice swap)' : '1 cup rice') : 'Estimated ingredient cost per ' + (r.meal && /merienda|dessert/i.test(r.meal) && !/lunch|dinner/i.test(r.meal) ? 'serving' : who + ' serving');
+      var head = r.side && state.rice ? 'Estimated ingredient cost per ' + who + ' plate, with ' + (state.swap !== 'white' ? esc(swapOf(r, state.swap).name) + ' ' + (swapOf(r, state.swap).extra ? '(no price yet for the chia)' : '(priced as white rice: no price yet for your rice swap)') : '1 cup rice') : 'Estimated ingredient cost per ' + (r.meal && /merienda|dessert/i.test(r.meal) && !/lunch|dinner/i.test(r.meal) ? 'serving' : who + ' serving');
       var basis = 'The range combines the lowest and highest available prices for each item. Produce costs allow for trimming. <b>Market:</b> ' + priceNote(lo.fromNcr) + ' These are retail prices in public markets, not farm-gate prices. <b>Supermarket:</b> Landers member prices and selected listings from Shop Suki, Healthy Options and Nishikiken, checked ' + esc(fmtDate((D.landers || {}).checked)) + '.' + (lo.shelf.length ? ' No matching market price for ' + esc(lo.shelf.join(', ')) + ', so the shelf price is used at both ends.' : '');
       var left = lo.unpriced.length ? ' Not counted, no price found: ' + esc(lo.unpriced.join(', ')) + '.' : '';
       var body;
@@ -688,9 +714,10 @@
       var b = e.target.closest('button'); if (!b) return;
       if (b.hasAttribute('data-plate')) { state.plate = b.getAttribute('data-plate'); rememberServing(); }
       else if (b.hasAttribute('data-rice')) { state.rice = b.getAttribute('data-rice') === '1'; rememberServing(); }
+      else if (b.hasAttribute('data-base')) { state.base = b.getAttribute('data-base'); try { localStorage.setItem(BASE_KEY, state.base); } catch (e) {} render(); }
       else if (b.id === 'kk-minus') { state.servings = Math.max(1, state.servings - 1); render(); }
       else if (b.id === 'kk-plus') { state.servings = Math.min(16, state.servings + 1); render(); }
-      else if (b.id === 'kk-add') { addToList(r.slug, state.servings, state.plate === 'hd' || (state.plate === 'mine' && MINE[r.slug] && MINE[r.slug].base === 'hd') ? 1 : 0, r.onsKey); b.textContent = 'Added ✓ · open list'; b.onclick = function () { location.href = '/kidney-kitchen/grocery-list'; }; }
+      else if (b.id === 'kk-add') { addToList(r.slug, state.servings, state.plate === 'hd' || (state.plate === 'mine' && MINE[r.slug] && MINE[r.slug].base === 'hd') ? 1 : 0, r.onsKey, r.baseKey); b.textContent = 'Added ✓ · open list'; b.onclick = function () { location.href = '/kidney-kitchen/grocery-list'; }; }
       else if (b.id === 'kk-print') { window.print(); }
     });
     render(); onRegion.push(render);
@@ -870,8 +897,8 @@
   function haveCount(r, pt) { var m = mainItems(r); return { have: m.filter(function (k) { return pt[k]; }).length, of: m.length, missing: m.filter(function (k) { return !pt[k]; }) }; }
 
   function cookMode(root, r) {
-    var steps = $$('.kk-steps > li', root).map(function (li) { return li.innerHTML; });
-    var first = '<h3>Before you start</h3><ul class="kk-ckl">' + $$('#kk-ing li', root).map(function (li) { return '<li>' + li.innerHTML.replace(/<input[^>]*>/, '') + '</li>'; }).join('') + '</ul><ol>' + $$('.kk-mise li', root).map(function (li) { return '<li>' + li.innerHTML + '</li>'; }).join('') + '</ol>';
+    var steps = $$('.kk-steps > li:not([hidden])', root).map(function (li) { return li.innerHTML; });
+    var first = '<h3>Before you start</h3><ul class="kk-ckl">' + $$('#kk-ing li', root).map(function (li) { return '<li>' + li.innerHTML.replace(/<input[^>]*>/, '') + '</li>'; }).join('') + '</ul><ol>' + $$('.kk-mise li:not([hidden])', root).map(function (li) { return '<li>' + li.innerHTML + '</li>'; }).join('') + '</ol>';
     var m = me(), last = '<h3>Plate it and enjoy</h3><p>' + esc(r.chef_note) + '</p><p><b>How did it turn out?</b></p><div class="kk-stars" role="group" aria-label="Rate this recipe">' + [1, 2, 3, 4, 5].map(function (n) { return '<button type="button" data-star="' + n + '" aria-label="' + n + ' star' + (n > 1 ? 's' : '') + '" aria-pressed="' + ((m.stars[r.slug] || 0) >= n) + '">' + ((m.stars[r.slug] || 0) >= n ? '★' : '☆') + '</button>'; }).join('') + '</div>';
     var pages = [first].concat(steps, [last]), ix = 0, lock = null, prevFocus = document.activeElement;
     var ov = document.createElement('div'); ov.className = 'kk-cook'; ov.setAttribute('role', 'dialog'); ov.setAttribute('aria-modal', 'true'); ov.setAttribute('aria-label', 'Cook mode: ' + r.title);
@@ -1042,9 +1069,10 @@
   // ── Grocery list ──
   function getList() { try { var x = JSON.parse(localStorage.getItem(LIST_KEY) || 'null'); return Array.isArray(x) ? x : null; } catch (e) { return null; } }
   function setList(x) { try { localStorage.setItem(LIST_KEY, JSON.stringify(x)); } catch (e) {} }
-  function addToList(slug, servings, hd, ons) {
+  function addToList(slug, servings, hd, ons, base) {
     var L = getList() || [], f = L.filter(function (x) { return x.slug === slug; })[0];
     if (f) { f.servings = servings; f.hd = hd; if (ons) f.ons = ons; else delete f.ons; } else { f = { slug: slug, servings: servings, hd: hd }; if (ons) f.ons = ons; L.push(f); }
+    if (base) f.base = base; else delete f.base;
     setList(L);
   }
   var SAMPLE = [{ slug: 'tinolang-manok-sayote', servings: 4, hd: 1 }, { slug: 'thai-basil-chicken-green-beans', servings: 4, hd: 1 }];
@@ -1080,6 +1108,7 @@
       L.forEach(function (e) {
         var r = D.recipes[e.slug]; if (!r) return;
         if (e.ons && r.ons) r = onsRecipe(r, e.ons);
+        if (e.base && r.porridge) r = baseRecipe(r, e.base);
         potList(r, e.servings, e.hd).forEach(function (x) {
           var key = x.i.buy_label; if (!key) return;
           if (!agg[key]) { agg[key] = { i: x.i, g: 0, bought: 0, from: [] }; order.push(key); }

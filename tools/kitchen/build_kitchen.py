@@ -36,7 +36,7 @@ KNOWN_FREE = {'cranberries_dried', 'potato_leached', 'kalabasa_flower', 'agar_dr
               'honey', 'paprika', 'spices_dried', 'herbs_fresh', 'kamote', 'saba', 'mango', 'pineapple', 'banana', 'tomato_paste', 'chickpeas', 'lentils_ck', 'monggo_dry', 'pako', 'lato', 'tomatoes_nsa', 'baking_powder', 'bamboo', 'broccoli', 'cauliflower', 'tortilla_corn', 'shiitake', 'guava', 'talbos_kamote', 'alugbati', 'saluyot', 'langka', 'green_papaya', 'cassava', 'napa', 'celery', 'ube', 'gabi', 'tomato_sauce', 'coconut_water', 'sotanghon', 'oats', 'raisins'}
 # Allergen and diet tags per food key. Allergens: shellfish, fish, egg, peanut, tree_nut, soy, wheat, dairy, sesame.
 # Animal sources drive diets: pork, poultry, beef, fish, shellfish, egg, dairy. Halal also excludes alcohol.
-TAGS = {'oats': ['wheat'], 'cream': ['dairy'], 'tofu_silken': ['soy'], 'grouper': ['fish'], 'mayo_light': ['egg'], 'chicken': ['poultry'], 'chicken_breast': ['poultry'], 'chicken_thigh': ['poultry'], 'ground_pork': ['pork'],
+TAGS = {'oats': ['wheat'], 'barley_ck': ['wheat'], 'bulgur_ck': ['wheat'], 'cream': ['dairy'], 'tofu_silken': ['soy'], 'grouper': ['fish'], 'mayo_light': ['egg'], 'chicken': ['poultry'], 'chicken_breast': ['poultry'], 'chicken_thigh': ['poultry'], 'ground_pork': ['pork'],
         'patis': ['fish'], 'galunggong': ['fish'], 'bagoong': ['shellfish'], 'shrimp': ['shellfish'], 'egg': ['egg'],
         'toyo': ['soy', 'wheat'], 'toyo_low': ['soy', 'wheat'], 'misua': ['wheat'], 'canton': ['wheat', 'egg'],
         'tokwa': ['soy'], 'mirin': ['alcohol'], 'wine': ['alcohol'], 'rcmskyflakes-sg': ['wheat'], 'chicken_liver': ['poultry', 'organ'], 'chicken_gizzard': ['poultry', 'organ'],
@@ -104,25 +104,37 @@ for r in recipes.values():
     for i in r['ingredients'] + [i for v in (r.get('plate_extra') or {}).values() for i in v]:
         _fill_price(i)
         purchase_basis(i)
-V = '20261222sg'
+V = '20261222ot'
 da = json.load(open(PRICES))
 psa = json.load(open('tools/kitchen/psa_retail_2026-11.json'))
 da['prices']['bell_pepper_avg'] = round((da['prices']['bell_pepper_green'] + da['prices']['bell_pepper_red']) / 2, 2)
 # Rice swaps (Dec 20 2026, William: couscous, konjac rice, corn grits, cauliflower rice, red/brown/black rice, adlai,
 # sorghum, millet). Values come from assets/ckd-foods.js (USDA SR Legacy or Japan MEXT 2020, named per food).
-# basis 'same' = same weight as the recipe's cooked rice; 'dry' = the dry weight of rice in that cup (raw_per_cooked).
+# basis 'same' = same weight as the recipe's cooked rice; 'dry' = the dry weight of rice in that cup (raw_per_cooked);
+# 'mix' = the white rice stays and add_g of a second food goes into it (chia).
+# Dec 22 2026 (William: "we forgot to include quinoa, chia, etc."): quinoa, pearl barley, bulgur, buckwheat, chia.
 RICE_SWAPS = [
     dict(key='white', buy='Rice', cook='Cook as usual.', food='rice_ck', basis='same', name='White rice', src='USDA', note='The rice our recipes are built on.'),
     dict(key='brown', buy='Brown rice', cook='Rinse, then cook like white rice with more water and a longer simmer, or follow the pack.', food='brown_rice_ck', basis='same', name='Brown rice', src='USDA',
          note='Whole grain, so more fiber, but about 2.5 times the potassium and phosphorus of white rice. Much of the phosphorus is phytate, which the gut absorbs less, yet the potassium counts in full.'),
     dict(key='red', buy='Red rice', cook='Rinse and soak 30 minutes, then cook like brown rice, or follow the pack.', food='rice_red_ck', basis='same', name='Red rice', src='MEXT',
-         note='Whole grain with the most fiber here, but about 3.5 times the potassium and phosphorus of white rice. Fine for many people before dialysis; on dialysis or with high potassium or phosphorus, ask first or mix it half and half with white rice.'),
+         note='Whole grain with plenty of fiber, but about 3.5 times the potassium and phosphorus of white rice. Fine for many people before dialysis; on dialysis or with high potassium or phosphorus, ask first or mix it half and half with white rice.'),
     dict(key='black', buy='Black rice', cook='Rinse and soak 30 minutes, then cook like brown rice, or follow the pack.', food='rice_black_ck', basis='same', name='Black rice', src='MEXT',
          note='Like red rice: whole grain, high fiber, about 3.5 times the potassium and phosphorus of white rice. Not the same as pirurutong, which is glutinous.'),
     dict(key='adlai', buy='Adlai', cook='Rinse, then simmer in plenty of water until tender and drain, or follow the pack.', food='adlai_dry', basis='dry', name='Adlai', src='MEXT',
          note='Polished adlai (Job\'s tears) is low in potassium and phosphorus in the Japan food tables, with more protein than rice. We found no Philippine record, and local adlai may differ. Counted by dry weight.'),
     dict(key='sorghum', buy='Sorghum', cook='Soak overnight, then simmer in plenty of water until tender and drain.', food='sorghum_dry', basis='dry', name='Sorghum', src='USDA',
-         note='The USDA record is whole-grain sorghum: about 3.7 times the potassium and 2.4 times the phosphorus of white rice, the highest potassium here. Counted by dry weight.'),
+         note='The USDA record is whole-grain sorghum: about 3.7 times the potassium and 2.4 times the phosphorus of white rice. Counted by dry weight.'),
+    dict(key='quinoa', buy='Quinoa', cook='Rinse well to wash off the bitter coating, then simmer covered in twice its volume of water for about 15 minutes. Rest 5 minutes and fluff.', food='quinoa_ck', basis='same', name='Quinoa', src='USDA',
+         note='More protein and fiber than white rice, but the most potassium here: about 5 times the potassium and 3.5 times the phosphorus of white rice. On dialysis or with high potassium or phosphorus, ask first or mix a little into white rice.'),
+    dict(key='chia', buy='Chia seeds', cook='Soak 1 tablespoon of chia in 3 tablespoons of water for 15 minutes until it turns to gel, then fold it into the hot rice. Never swallow chia dry.', food='chia', basis='mix', add_g=12, name='White rice with chia', src='USDA',
+         note='Chia is a mix-in, not a replacement for a cup of rice: 1 tablespoon (12 g) goes into the plate. It adds about 4 g of fiber, but brings the plate to about twice the potassium and 2.5 times the phosphorus of plain white rice. Always soak it first, and skip it if you have trouble swallowing. The soaking water (45 mL) counts toward a fluid limit.'),
+    dict(key='barley', buy='Pearl barley', cook='Rinse, then simmer covered in three times its volume of water for 40 to 45 minutes until tender. Drain.', food='barley_ck', basis='same', name='Pearl barley', src='USDA',
+         note='One of the highest-fiber swaps here, with phosphorus only a little above white rice. Potassium is about 2.7 times as much. It has gluten.'),
+    dict(key='bulgur', buy='Bulgur', cook='Pour twice its volume of boiling water over, cover 15 to 20 minutes, then drain and fluff.', food='bulgur_ck', basis='same', name='Bulgur', src='USDA',
+         note='The most fiber here, with phosphorus similar to white rice, about twice the potassium and fewer calories. It is cracked wheat, so it has gluten.'),
+    dict(key='buckwheat', buy='Buckwheat groats', cook='Rinse, then simmer covered in twice its volume of water for 15 minutes. Rest 5 minutes and fluff.', food='buckwheat_ck', basis='same', name='Buckwheat', src='USDA',
+         note='More fiber than white rice and fewer calories, with about 2.5 times the potassium and 1.6 times the phosphorus. Not a wheat, but check the pack for shared mills if you avoid gluten.'),
     dict(key='millet', buy='Millet', cook='Rinse, then simmer covered until the water is absorbed and the grains are fluffy.', food='millet_ck', basis='same', name='Millet', src='USDA',
          note='About twice the potassium and phosphorus of white rice, with a little more protein and fiber.'),
     dict(key='corn', buy='Corn grits (bigas mais)', cook='Rinse and cook like rice with a little more water.', food='corn_grits_dry', basis='dry', name='Corn grits (bigas mais)', src='USDA',
@@ -167,6 +179,21 @@ ONS_RECIPES = {
 }
 for _slug, _c in ONS_RECIPES.items():
     if _slug in recipes: recipes[_slug]['ons'] = dict(_c, ml=_c.get('ml', 237))
+# Porridge base (Dec 22 2026, William: "Lugaw and arroz caldo can be swapped with rolled whole oats to make them more nutritious").
+# The same dry weight of plain rolled oats replaces the rice; the label, cost, steps and grocery list follow the choice.
+# water = grams of water with oats (they drink less and cook faster). steps/mise: index of the rice version -> the oats version.
+PORRIDGE = {
+    'arroz-caldo-manok': dict(household='2 cups', water=1200, water_h='5 cups', mise={0: 'Measure the rolled oats. They need no rinsing.'}, steps={
+        3: dict(t='Simmer the chicken first', d='Add the water and bring to a boil. Lower to a gentle simmer, partly covered, for 25 to 30 minutes. Oats cook fast, so the chicken goes first.', cue='No pink near the bone; 74°C (165°F) in the thickest part.'),
+        4: dict(t='Stir in the oats', d='Add the rolled oats and simmer uncovered for 8 to 10 minutes, stirring often. If it gets too thick, loosen it with a splash of hot water.', cue='Oats soft and creamy; the porridge coats the spoon.', chef='Oats keep thickening off the heat, so stop while it is a little loose.')}),
+    'lugaw-egg-toasted-garlic': dict(household='1½ cups', water=960, water_h='4 cups', mise={}, steps={
+        0: dict(t='Simmer', d='Simmer the ginger in the water for 5 minutes. Stir in the rolled oats and simmer 8 to 10 minutes more, stirring often.', cue='Oats soft and creamy; loosen with a splash of hot water if too thick.')}),
+}
+for _slug, _p in PORRIDGE.items():
+    if _slug not in recipes: continue
+    _rice = [i for i in recipes[_slug]['ingredients'] if i['food'] == 'rice_raw']; assert len(_rice) == 1, _slug
+    _oat = {'food': 'oats', 'g': _rice[0]['g'], 'household': _p['household'], 'label': 'plain rolled oats, dry', 'buy_label': 'Rolled oats', 'price': None, 'section': 'Bigas at pantry'}
+    recipes[_slug]['porridge'] = {'key': 'oats', 'from': 'rice_raw', 'ing': _oat, 'water': _p['water'], 'water_h': _p['water_h']}
 data = {'riceSwaps': RICE_SWAPS, 'onsSwaps': ONS_SWAPS, 'onsPriceSrc': ONS_PRICE_SRC, 'tags': TAGS, 'recipes': recipes, 'prices': da['prices'], 'priceSource': da['source'], 'priceUrl': da['url'],
         'priceWeek': da.get('date', da['source']), 'v': V,
         'psa': {'source': psa['source'], 'url': psa['url'], 'month': psa['month'], 'regions': psa['regions'], 'national': psa.get('national', {})},
@@ -185,7 +212,7 @@ head = re.sub(r'<title>.*?</title>.*?<script type="application/ld\+json">.*?</sc
 body0 = tpl[tpl.find('<body'):]
 header = body0[:body0.find('</header>') + 9]
 footer = '<footer class="guide-footer">\n<div class="footer-inner">\n<p class="rcm-attrib">© 2026 <a href="https://renalcarematters.com">renalcarematters.com</a> · <a href="/terms">Terms of use</a></p>\n</div>\n</footer>'
-SCRIPTS = ('<script src="/assets/ckd-nutrition-core.js?v=11" defer></script>\n<script src="/assets/ckd-foods.js?v=10" defer></script>\n<script src="/assets/ckd-filipino.js?v=2" defer></script>\n'
+SCRIPTS = ('<script src="/assets/ckd-nutrition-core.js?v=11" defer></script>\n<script src="/assets/ckd-foods.js?v=11" defer></script>\n<script src="/assets/ckd-filipino.js?v=2" defer></script>\n'
            f'<script src="/assets/kidney-kitchen-data.js?v={V}" defer></script>\n<script src="/assets/kidney-kitchen.js?v={V}-fit1" defer></script>\n<script src="/assets/share-buttons.js" defer></script>\n<script defer src="/assets/rcm-tool-report.js?v=2"></script>\n'
            '<script src="../assets/guide-rail.fda2183cea.js" defer></script>')
 
@@ -392,6 +419,32 @@ def ons_html(r):
             '<p class="kk-small kk-cnote" id="kk-onsnote">Only if your doctor or dietitian has prescribed a renal shake (an oral nutrition supplement). '
             'Pick the <b>Pre-dialysis</b> or <b>Dialysis</b> plate to see the matching type.</p></div>')
 
+def base_html(r):
+    """White rice / rolled oats switch for lugaw and arroz caldo (filled in by kidney-kitchen.js)."""
+    if not r.get('porridge'): return ''
+    return ('<div class="kk-onsrow kk-baserow" id="kk-baserow"><span class="kk-cl" id="kk-l-base">Cook it with</span>'
+            '<div class="kk-seg" role="group" aria-labelledby="kk-l-base"><button type="button" data-base="rice" aria-pressed="true">White rice</button><button type="button" data-base="oats" aria-pressed="false">Rolled oats</button></div>'
+            '<p class="kk-small kk-cnote" id="kk-basenote" aria-live="polite">Rolled oats add fiber and protein, and also potassium and phosphorus. <a href="#with-oats">Compare one bowl</a></p></div>')
+
+_FT = {f['id']: f for f in json.loads(re.search(r'var F=(\[.*?\]);r\.', open('assets/ckd-foods.js', encoding='utf-8').read(), re.S).group(1))}
+def base_section(r):
+    """Static comparison, cautions and sources for the oats version of a porridge."""
+    if not r.get('porridge'): return ''
+    g = r['porridge']['ing']['g'] / r['servings']
+    def v(mix, n): return sum(_FT[f]['per100'][n] * w / 100 for f, w in mix)
+    def line(name, mix): return (f'<div class="kk-onsc"><b>{name}</b><span>Fiber {v(mix, "fiber"):.1f} g · protein {v(mix, "protein"):.1f} g</span>'
+                                 f'<span>Potassium {v(mix, "potassium"):.0f} mg · phosphorus {v(mix, "phosphorus"):.0f} mg</span><span>{v(mix, "kcal"):.0f} calories</span></div>')
+    rows = (line(f'White rice, {g:.0f} g dry', [('rice_raw', g)]) + line(f'Half and half, {g / 2:.0f} g each', [('rice_raw', g / 2), ('oats', g / 2)]) + line(f'Rolled oats, {g:.0f} g dry', [('oats', g)]))
+    return ('<section class="kk-sec" id="with-oats"><h2>With rolled oats</h2>'
+            '<p>Swap the rice for the same dry weight of plain rolled oats, using the <b>Cook it with</b> buttons at the top. The label, steps, cost and grocery list change with it. This is the grain in one bowl, before the other ingredients:</p>'
+            f'<div class="kk-onsgrid">{rows}</div>'
+            '<ul><li><b>What you gain:</b> more fiber, which helps blood sugar, cholesterol and the bowels, and a little more protein.</li>'
+            '<li><b>What to watch:</b> more potassium and phosphorus. Much of the phosphorus in oats is phytate, which the gut absorbs less, but the potassium counts in full.</li>'
+            '<li><b>On dialysis, or if your potassium or phosphorus runs high:</b> ask your doctor or dietitian first, or start with half rice and half oats. Simmer the rice as usual and stir in the oats for the last 10 minutes.</li>'
+            '<li><b>Buy plain oats.</b> Flavored instant packets have added salt and sugar.</li>'
+            '<li><b>Gluten:</b> we count oats with wheat, because most oats share mills with wheat. Use oats labeled gluten-free if you need them.</li></ul>'
+            '<p class="kk-small">In an 8-week randomized trial of 52 people with chronic kidney disease (CKD), blood potassium did not rise in the group that ate 50 g of oats a day (<a href="https://doi.org/10.1016/j.clnu.2016.11.022" target="_blank" rel="noopener">Rouhani 2018</a>). It was a small, short study, and it does not settle the question for people on dialysis. Nutrient values: USDA FoodData Central (SR Legacy). See also <a href="/kidney-kitchen/rice-swaps">rice swaps</a>.</p></section>')
+
 def ons_section(r):
     """Static safety notes and sources for recipes that take a renal shake."""
     if not r.get('ons'): return ''
@@ -468,14 +521,17 @@ for r in recipes.values():
     hero = (f'<section class="hero"><div class="container"><div class="hero-grid"><div class="hero-copy">{crumbs()}'
             f'<div class="hero-tag">Kidney Kitchen · {E(r["kicker"])}</div><h1>{E(r["title"])}</h1>'
             f'<p class="hero-sub">{E(r["summary"])}</p>'
-            f'<div class="kk-chips"><span class="kk-chip kk-nochip" title="Recipe number">Recipe {NO(r)}</span><span class="kk-chip">{E(r["cuisine"])}</span><span class="kk-chip">{E(r["style"])}</span><span class="kk-chip">{E(r["tier"])} budget</span><span class="kk-chip" title="How it is cooked">{E(" · ".join(MLAB[m] for m in r["method"]))}</span><span class="kk-chip">Pre-dialysis and dialysis</span>' + ('<a class="kk-chip" href="#kk-onsrow">Renal shake option</a>' if r.get("ons") else '') + f'</div>'
+            f'<div class="kk-chips"><span class="kk-chip kk-nochip" title="Recipe number">Recipe {NO(r)}</span><span class="kk-chip">{E(r["cuisine"])}</span><span class="kk-chip">{E(r["style"])}</span><span class="kk-chip">{E(r["tier"])} budget</span><span class="kk-chip" title="How it is cooked">{E(" · ".join(MLAB[m] for m in r["method"]))}</span><span class="kk-chip">Pre-dialysis and dialysis</span>' + ('<a class="kk-chip" href="#kk-onsrow">Renal shake option</a>' if r.get("ons") else '') + ('<a class="kk-chip" href="#kk-baserow">Rolled oats option</a>' if r.get("porridge") else '') + f'</div>'
             f'<div class="kk-facts"><span><b>Makes</b> {r["servings"]} plates</span><span><b>Prep</b> {r["time"]["prep"]} min</span><span><b>Cook</b> {r["time"]["cook"]} min</span><span><b>You need</b> {E(r["equipment"])}</span></div>'
             f'</div>{hero_fig(img, r["image_alt"], 1536, 1024)}</div></div></section>')
     why = ''.join(f'<li>{E(w)}</li>' for w in r['why'])
-    mise = ''.join(f'<li>{E(m)}</li>' for m in r['mise'])
+    PB = PORRIDGE.get(r['slug']) if r.get('porridge') else None
+    both = lambda k, i, rice, make: rice if not PB or i not in PB[k] else rice.replace('<li>', '<li data-kkbase="rice">', 1) + make(PB[k][i]).replace('<li>', '<li data-kkbase="oats" hidden>', 1)
+    mise = ''.join(both('mise', i, f'<li>{E(m)}</li>', lambda x: f'<li>{E(x)}</li>') for i, m in enumerate(r['mise']))
     RS = (lambda t: re.sub(r'1 cup (?:of warm |cooked (?:white )?)?rice', lambda m: f'<span class="kk-rice">{m.group(0)}</span>', t)) if r.get('side') else (lambda t: t)
-    steps = ''.join(f'<li><h3>{E(s["t"])}</h3><p>{RS(E(s["d"]))}</p>' + (f'<p class="kk-cue"><b>Look for:</b> {E(s["cue"])}</p>' if s.get('cue') else '') +
-                    (f'<p class="kk-note chef"><b>Chef note:</b> {E(s["chef"])}</p>' if s.get('chef') else '') + (f'<p class="kk-note kid"><b>For your kidneys:</b> {RS(E(s["kidney"]))}</p>' if s.get('kidney') else '') + '</li>' for s in r['steps'])
+    step_li = lambda s: (f'<li><h3>{E(s["t"])}</h3><p>{RS(E(s["d"]))}</p>' + (f'<p class="kk-cue"><b>Look for:</b> {E(s["cue"])}</p>' if s.get('cue') else '') +
+                    (f'<p class="kk-note chef"><b>Chef note:</b> {E(s["chef"])}</p>' if s.get('chef') else '') + (f'<p class="kk-note kid"><b>For your kidneys:</b> {RS(E(s["kidney"]))}</p>' if s.get('kidney') else '') + '</li>')
+    steps = ''.join(both('steps', i, step_li(s), step_li) for i, s in enumerate(r['steps']))
     swaps = ''.join(f'<div><b>{E(s["if"])}</b>{E(s["do"])}</div>' for s in r['swaps'])
     links = ''.join(f'<li><a href="{h}">{E(t)}</a></li>' for h, t in r['links'])
     main = (f'<main class="container kk" data-kk-recipe="{r["slug"]}">'
@@ -484,7 +540,7 @@ for r in recipes.values():
             '<div class="kk-ctl kk-c-rice"><span class="kk-cl" id="kk-l-rice">Rice</span><div class="kk-ricerow"><div class="kk-seg" role="group" aria-labelledby="kk-l-rice"><button type="button" data-rice="1">With 1 cup</button><button type="button" data-rice="0">Dish only</button></div>'
             '<label class="kk-swapw" for="kk-swap"><span class="kk-swapl" aria-hidden="true">Swap</span><select id="kk-swap" class="kk-sel" aria-label="Swap your rice">' + ''.join(f'<option value="{x["key"]}">{html.escape(x["name"])}</option>' for x in RICE_SWAPS) + '</select></label></div><p class="kk-small kk-cnote" id="kk-swapnote" hidden></p></div>'
             '<div class="kk-ctl kk-c-serv"><label class="kk-cl" for="kk-serv">Cook for</label><div class="kk-servrow"><span class="kk-step"><button type="button" id="kk-minus" aria-label="Fewer plates">−</button><output id="kk-serv" aria-live="polite"></output><button type="button" id="kk-plus" aria-label="More plates">+</button></span><span class="kk-small">plates</span></div></div></div>'
-            + ons_html(r)
+            + ons_html(r) + base_html(r)
             + '<div class="kk-cfoot"><span class="kk-cl">My recipe box</span><span class="kk-boxrow"><button type="button" class="kk-btn sm" id="kk-cook">▶ Cook mode</button><button type="button" class="kk-btn alt sm" id="kk-fav" aria-pressed="false">♡ Save</button></span><span class="kk-stars" id="kk-stars" role="group" aria-label="Your rating">' + ''.join(f'<button type="button" data-star="{n}" aria-label="{n} star{"s" if n > 1 else ""}" aria-pressed="false">☆</button>' for n in range(1, 6)) + '</span></div></div>' +
             '<div class="kk-two"><div>'
             f'<section class="kk-sec" style="margin-top:0"><h2>Why it works for kidneys</h2><ul>{why}</ul></section>'
@@ -497,7 +553,7 @@ for r in recipes.values():
             '<section class="kk-sec" id="texture"><h2>Softer textures</h2>' + texture_static(r) + '</section>'
             '<section class="kk-sec" id="diet"><h2>Allergies and special diets</h2><div id="kk-diet">' + diet_static(r) + '</div></section>'
             f'<section class="kk-sec"><h2>Kidney swaps</h2><div class="kk-swaps">{swaps}</div></section>'
-            + ons_section(r) +
+            + ons_section(r) + base_section(r) +
             f'<section class="kk-sec"><h2>Leftovers</h2><p>{E(r["leftovers"])}</p></section>'
             f'<section class="kk-sec kk-noprint"><h2>Learn more</h2><ul>{links}</ul></section>' + rel_html(rel_guides(r), 4) +
             '</div><aside class="kk-labels"><div id="kk-label"><noscript><p>Turn on JavaScript to see the Nutrition Facts label for your plate.</p></noscript></div>'

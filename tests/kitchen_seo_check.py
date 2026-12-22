@@ -129,7 +129,7 @@ for s, tl in TL.items():
     t = pages[tp]
     if '<html lang="tl">' not in t: fail(f'{tp} lang')
     if re.search(r'kidney-kitchen(?:-data)?\.js', t): fail(f'{tp} loads kitchen scripts')
-    if len(re.findall(r'<li id="step-\d+">', t)) != len(recipes[s]['steps']): fail(f'{tp} step count')
+    if len(re.findall(r'<li id="step-\d+"[ >]', t)) != len(recipes[s]['steps']): fail(f'{tp} step count')
     if t.count('<li><span class="q">') < len(recipes[s]['ingredients']): fail(f'{tp} ingredient count')
 he, ht = hreflangs(hub), hreflangs(tlhub) if tlhub else {}
 if TL and (he.get('tl') != SITE + '/tl/kidney-kitchen/' or ht.get('en') != SITE + '/kidney-kitchen/'): fail('hub hreflang not reciprocal')

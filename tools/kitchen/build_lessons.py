@@ -740,10 +740,19 @@ RICE = _kd['riceSwaps']
 _cf = open('assets/ckd-foods.js', encoding='utf-8').read()
 _FD = {f['id']: f for f in json.loads(re.search(r'var F=(\[.*?\]);r\.', _cf, re.S).group(1))}
 S['mext'] = ('Ministry of Education, Culture, Sports, Science and Technology, Japan. (2020). <em>Standard tables of food composition in Japan 2020</em> (8th rev. ed.).', 'https://www.mext.go.jp/a_menu/syokuhinseibun/mext_01110.html')
+S['rouhani'] = ('Rouhani, M. H., Mortazavi Najafabadi, M., Surkan, P. J., Esmaillzadeh, A., Feizi, A., &amp; Azadbakht, L. (2018). The impact of oat (<em>Avena sativa</em>) consumption on biomarkers of renal function in patients with chronic kidney disease: A parallel randomized clinical trial. <em>Clinical Nutrition</em>, <em>37</em>(1), 78–84.', 'https://doi.org/10.1016/j.clnu.2016.11.022')
+S['acgchia'] = ('American College of Gastroenterology. (2014, October 14). <em>Watch it grow: Esophageal impaction with chia seeds</em> (Abstract P643).', 'https://gi.org/journals-publications/acg-blog/watch-it-grow-esophageal-impaction-with-chia-seeds/')
 _COOKED = 158; _DRY = round(_COOKED * 0.3562)
 def _rs(x):
-    g = _DRY if x['basis'] == 'dry' else _COOKED; p = _FD[x['food']]['per100']
-    return g, {n: (None if p.get(n) is None else p[n] * g / 100) for n in ('kcal', 'carb', 'fiber', 'protein', 'potassium', 'phosphorus', 'sodium')}
+    g = _DRY if x['basis'] == 'dry' else _COOKED
+    mix = [('rice_ck', _COOKED), (x['food'], x['add_g'])] if x['basis'] == 'mix' else [(x['food'], g)]
+    return g, _sum(mix)
+def _sum(mix):
+    out = {}
+    for n in ('kcal', 'carb', 'fiber', 'protein', 'potassium', 'phosphorus', 'sodium'):
+        v = [_FD[f]['per100'].get(n) for f, _ in mix]
+        out[n] = None if None in v else sum(a * w / 100 for a, (_, w) in zip(v, mix))
+    return out
 _, _W = _rs(RICE[0])
 def _rbadge(x, v):
     if x['key'] == 'white': return '<span class="kk-fit info">Our default</span>'
@@ -755,23 +764,31 @@ def _rrows():
     for x in sorted(RICE, key=lambda x: (x['key'] != 'white', _rs(x)[1]['potassium'] or 0)):
         g, v = _rs(x)
         out.append([f'<b>{E(x["name"])}</b><br>{_rbadge(x, v)}<br><span class="kk-small">{E(x["note"])}</span>',
-                    f'{g} g {"dry" if x["basis"] == "dry" else "cooked"}', _f(v['potassium']), _f(v['phosphorus']), _f(v['sodium']),
+                    f'{g} g cooked + {x["add_g"]} g chia' if x['basis'] == 'mix' else f'{g} g {"dry" if x["basis"] == "dry" else "cooked"}', _f(v['potassium']), _f(v['phosphorus']), _f(v['sodium']),
                     _f(v['kcal']), _f(v['carb']), _f1(v['fiber']), _f1(v['protein']), 'USDA' if x['src'] == 'USDA' else 'MEXT 2020'])
     return out
-PAGE_REFS = ['usda', 'mext', 'kdoqi', 'kdigo', 'niddk']
+# Lugaw and arroz caldo: the grain in one bowl (40 g dry, as in the Kitchen arroz caldo), rice against plain rolled oats.
+_PB = 40
+def _prows():
+    out = []
+    for name, mix in [('White rice', [('rice_raw', _PB)]), ('Half rice, half oats', [('rice_raw', _PB / 2), ('oats', _PB / 2)]), ('Rolled oats', [('oats', _PB)])]:
+        v = _sum(mix)
+        out.append([f'<b>{name}</b>', f'{_PB} g dry', _f(v['potassium']), _f(v['phosphorus']), _f(v['kcal']), _f1(v['fiber']), _f1(v['protein'])])
+    return out
+PAGE_REFS = ['usda', 'mext', 'kdoqi', 'kdigo', 'niddk', 'rouhani', 'acgchia']
 _lowk = [x['name'] for x in RICE if x['key'] != 'white' and max(_rs(x)[1]['potassium'] / _W['potassium'], _rs(x)[1]['phosphorus'] / _W['phosphorus']) <= 1.25]
 hero = ('<section class="hero"><div class="container"><div class="hero-grid"><div class="hero-copy">' + crumbs('Rice swaps', mid=False) +
         '<div class="hero-tag">Kidney Kitchen · Resource</div><h1>Rice swaps for <em>CKD</em></h1>'
-        f'<p class="hero-sub">White rice, brown, red and black rice, adlai, corn grits, millet, sorghum, couscous, cauliflower and konjac rice, side by side for one plate: potassium, phosphorus, sodium, calories and fiber.</p>'
+        f'<p class="hero-sub">White rice, brown, red and black rice, adlai, corn grits, quinoa, chia, barley, bulgur, buckwheat, millet, sorghum, couscous, cauliflower and konjac rice, side by side for one plate. Plus rolled oats for lugaw and arroz caldo.</p>'
         f'<div class="kk-chips"><span class="kk-chip">{len(RICE)} rices and grains</span><span class="kk-chip">Same numbers as the recipe labels</span><span class="kk-chip">No brands</span></div>'
         '<div class="hero-meta"><span class="hero-published"><strong>Published</strong> December 21, 2026</span></div>'
         '</div>' + hero_fig('kk-hero', ALTS['kk-hero'], 1024, 1024) + '</div></div></section>')
-main = ('<main class="container kk kkl">' + nav([('why', 'Why swap'), ('compare', 'Compare'), ('use', 'Use it in a recipe'), ('cook', 'How to cook them'), ('faq', 'Quick answers')]) +
+main = ('<main class="container kk kkl">' + nav([('why', 'Why swap'), ('compare', 'Compare'), ('porridge', 'Lugaw with oats'), ('use', 'Use it in a recipe'), ('cook', 'How to cook them'), ('faq', 'Quick answers')]) +
  '<section class="kk-sec" id="why" style="margin-top:0"><h2>Rice is the biggest part of the plate</h2>'
  '<p class="kk-lead">One cup of cooked rice is the base of most Filipino meals, so the grain you choose moves the whole plate. Whole grains bring more fiber, which helps blood sugar and the bowels, '
  'but they also carry more potassium and phosphorus than white rice. Whether that trade suits you depends on your blood tests, your stage of chronic kidney disease (CKD), diabetes and whether you are on dialysis.'
  f'{cite("kdoqi", "kdigo")}</p>'
- + facts([('White rice', 'Our default: the lowest potassium and phosphorus of the everyday grains'), ('Whole grains', 'More fiber, but often 2 to 4 times the potassium and phosphorus'),
+ + facts([('White rice', 'Our default: the lowest potassium and phosphorus of the everyday grains'), ('Whole grains', 'More fiber, but often 2 to 5 times the potassium and phosphorus'),
            ('Low-calorie swaps', 'Konjac and cauliflower rice help blood sugar and weight, but can leave a dialysis meal short of energy')]) +
  '<p>Much of the phosphorus in whole grains is phytate, which the gut absorbs less than the phosphorus in meat or in additives. Their potassium, however, counts in full.</p></section>'
  '<section class="kk-sec" id="compare"><h2>Compare one plate of rice</h2>'
@@ -779,6 +796,14 @@ main = ('<main class="container kk kkl">' + nav([('why', 'Why swap'), ('compare'
  f'The tag compares potassium (K) and phosphorus (P) with white rice. Values from USDA FoodData Central (SR Legacy){cite("usda")} or the Japan food composition tables (MEXT 2020){cite("mext")}, the same tables the recipe labels use.</p>'
  + table(['Rice or grain', 'Portion', 'Potassium (mg)', 'Phosphorus (mg)', 'Sodium (mg)', 'Calories', 'Carbs (g)', 'Fiber (g)', 'Protein (g)', 'Table'], _rrows(), '', 'kkl-stack') +
  '<p class="kkl-cap">Plain grains cooked in water, no salt. "Not reported" means the food table has no value; we do not fill in a guess. Adlai has no Philippine record we could verify, and local adlai may differ.</p></section>'
+ '<section class="kk-sec" id="porridge"><h2>Lugaw and arroz caldo with rolled oats</h2>'
+ f'<p class="kk-lead">Plain rolled oats cook into a creamy savory porridge and bring more fiber and protein than white rice. This is the grain in one bowl of arroz caldo, before the other ingredients.{cite("usda")}</p>'
+ + table(['Grain in the bowl', 'Portion', 'Potassium (mg)', 'Phosphorus (mg)', 'Calories', 'Fiber (g)', 'Protein (g)'], _prows(), '', 'kkl-stack') +
+ '<p>Oats carry about 3 times the potassium and 3.5 times the phosphorus of the same weight of white rice. Much of that phosphorus is phytate, which the gut absorbs less. '
+ f'In an 8-week randomized trial of 52 people with CKD, blood potassium did not rise in the group that ate 50 g of oats a day.{cite("rouhani")} It was a small, short study, and it does not settle the question for people on dialysis.</p>'
+ + note('kid', 'Start half and half', 'Simmer half the rice as usual, then stir in the same dry weight of rolled oats for the last 10 minutes. On dialysis, or if your potassium or phosphorus runs high, ask your doctor or dietitian first.') +
+ note('warn', 'Buy plain rolled oats', 'Flavored instant packets have added salt and sugar. Oats often share mills with wheat, so choose a pack labeled gluten-free if you avoid gluten.') +
+ '<p><a class="kk-btn" href="/kidney-kitchen/arroz-caldo-manok">Arroz caldo with oats</a> <a class="kk-btn alt" href="/kidney-kitchen/lugaw-egg-toasted-garlic">Lugaw with oats</a></p></section>'
  '<section class="kk-sec" id="use"><h2>Use a swap in any recipe</h2>'
  + steps('On any recipe served with rice', [
      ('Open the recipe', 'Every recipe served with rice has a <b>Swap your rice</b> menu next to the rice buttons.'),
@@ -786,19 +811,21 @@ main = ('<main class="container kk kkl">' + nav([('why', 'Why swap'), ('compare'
      ('It stays chosen', 'Your choice is saved on this device and carries to the ingredient list, the steps and the grocery list.'),
      ('Price', 'Costs stay priced as white rice, and the page says so: shelf prices for many of these grains are not in the government price lists.')]) +
  note('kid', 'Mix half and half', 'Half white rice and half brown or red rice halves the difference in potassium and phosphorus and still adds fiber. A good first step if you are not sure.') +
- note('warn', 'On dialysis or with high potassium or phosphorus', 'Ask your doctor or dietitian before switching to brown, red or black rice, sorghum, millet or cauliflower rice every day.') +
+ note('warn', 'On dialysis or with high potassium or phosphorus', 'Ask your doctor or dietitian before switching to brown, red or black rice, quinoa, buckwheat, barley, sorghum, millet or cauliflower rice, or adding chia, every day.') +
  '<p><a class="kk-btn" href="/kidney-kitchen/#recipes">Browse recipes</a></p></section>'
  '<section class="kk-sec" id="cook"><h2>How to cook them</h2>'
  + cards([(E(x['name']), E(x['cook'])) for x in RICE], 'kkl-who kkl-cook') + '</section>'
  '<section class="kk-sec" id="faq"><h2>Quick answers</h2>' + faq([
      ('Is brown rice better for my kidneys?', 'Not for potassium or phosphorus: per plate it has about 2.5 times as much of both as white rice (see the table). It has more fiber. Whether it fits depends on your blood tests.'),
      ('Which swaps are lower or similar to white rice in potassium and phosphorus?', ('In our tables: ' + ', '.join(E(n.lower()) for n in _lowk) + '. Check the tag in the table.') if _lowk else 'None of the swaps in our tables; white rice stays the lowest.'),
+     ('Is quinoa good for CKD?', 'It has more protein and fiber than white rice, but one plate has about 5 times the potassium and 3.5 times the phosphorus. It can fit before dialysis if your blood tests are in range. On dialysis or with high potassium, keep it small or mix it into white rice.'),
+     ('How do I use chia safely?', f'Soak it first until it turns to gel, and never swallow it dry: dry chia swells and has blocked the food pipe.{cite("acgchia")} Skip it if you have trouble swallowing. One tablespoon in a plate of rice is enough, and the soaking water counts toward a fluid limit.'),
      ('Is konjac rice a good everyday swap?', 'It is almost all water and fiber, so it helps blood sugar and weight. On dialysis or with a poor appetite, a plate of konjac rice can leave the meal short of calories. Check the pack for sodium.'),
      ('Does rinsing or soaking rice lower its potassium?', 'Soaking and boiling in plenty of water lowers potassium in root crops (Track 1). We have no measured values for rice cooked that way, so our labels count rice as cooked normally.'),
      ('Why is pirurutong not listed?', 'It is a glutinous black rice, different from the black rice in our table, and we have no verified values for it yet.'),
  ]) + f'<p class="kk-small">General CKD eating advice: NIDDK.{cite("niddk")}</p></section></main>')
-page('rice-swaps', 'Rice Swaps for CKD: Brown, Red, Adlai, Konjac and More | Kidney Kitchen',
-     'Potassium, phosphorus, sodium, calories and fiber in one plate of white rice and 10 swaps, from brown and red rice to adlai, corn grits and konjac rice, and how to use a swap in any Kidney Kitchen recipe.',
+page('rice-swaps', 'Rice Swaps for CKD: Quinoa, Brown, Adlai, Oats and More | Kidney Kitchen',
+     f'Potassium, phosphorus, sodium, calories and fiber in one plate of white rice and {len(RICE) - 1} swaps, from brown rice and adlai to quinoa, chia and konjac rice, plus rolled oats for lugaw.',
      'Kidney Kitchen: rice swaps for CKD', hero, main, PAGE_REFS)
 
 # ═══════════════════════ Resource: fruits and drinks (William, Dec 21 2026: "about fruits and beverages") ═══════════════════════
@@ -1052,7 +1079,7 @@ page('fruits-drinks', 'Fruits and Drinks for CKD: Potassium, Phosphorus, Sugar a
 
 RESOURCES = [('before-you-start', 'Before you start', 'Who should ask a doctor first, warning signs, and eating out.'),
              ('dairy', 'Dairy choices', 'Milk, yogurt, cheese and plant milks, side by side.'),
-             ('rice-swaps', 'Rice swaps', 'White rice and 10 swaps for one plate, and how to use them in recipes.'),
+             ('rice-swaps', 'Rice swaps', f'White rice and {len(RICE) - 1} swaps for one plate, plus oats for lugaw and arroz caldo.'),
              ('fruits-drinks', 'Fruits and drinks', 'Fruits, juices, coconut water, coffee and soft drinks, plus fruits to avoid.')]
 NLESSONS = sum(len(t_[5]) for t_ in TRACKS)
 # ═══════════════════════ Landing ═══════════════════════
