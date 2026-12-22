@@ -104,7 +104,7 @@ for r in recipes.values():
     for i in r['ingredients'] + [i for v in (r.get('plate_extra') or {}).values() for i in v]:
         _fill_price(i)
         purchase_basis(i)
-V='20261222ou'
+V='20261222ov'
 da = json.load(open(PRICES))
 psa = json.load(open('tools/kitchen/psa_retail_2026-11.json'))
 da['prices']['bell_pepper_avg'] = round((da['prices']['bell_pepper_green'] + da['prices']['bell_pepper_red']) / 2, 2)
@@ -448,7 +448,7 @@ def base_section(r):
             f'<div class="kk-onsgrid">{rows}</div>'
             '<ul><li><b>What you gain:</b> more fiber, which helps blood sugar, cholesterol and the bowels, and a little more protein.</li>'
             '<li><b>What to watch:</b> more potassium and phosphorus. Much of the phosphorus in oats is phytate, which the gut absorbs less, but the potassium counts in full.</li>'
-            '<li><b>On dialysis, or if your potassium or phosphorus runs high:</b> ask your doctor or dietitian first, and start with Half and half instead of all oats.</li>'
+            '<li><b>On dialysis:</b> we recommend white rice only for this dish, not oats or half and half. The oats buttons are off for dialysis plates, and one pot shared with someone on dialysis should be white rice.</li><li><b>Before dialysis, if your potassium or phosphorus runs high:</b> ask your doctor or dietitian first, and start with Half and half instead of all oats.</li>'
             '<li><b>Buy plain oats.</b> Flavored instant packets have added salt and sugar.</li>'
             '<li><b>Gluten:</b> we count oats with wheat, because most oats share mills with wheat. Use oats labeled gluten-free if you need them.</li></ul>'
             '<p class="kk-small">In an 8-week randomized trial of 52 people with chronic kidney disease (CKD), blood potassium did not rise in the group that ate 50 g of oats a day (<a href="https://doi.org/10.1016/j.clnu.2016.11.022" target="_blank" rel="noopener">Rouhani 2018</a>). It was a small, short study, and it does not settle the question for people on dialysis. Nutrient values: USDA FoodData Central (SR Legacy). See also <a href="/kidney-kitchen/rice-swaps">rice swaps</a>.</p></section>')
@@ -529,7 +529,7 @@ for r in recipes.values():
     hero = (f'<section class="hero"><div class="container"><div class="hero-grid"><div class="hero-copy">{crumbs()}'
             f'<div class="hero-tag">Kidney Kitchen · {E(r["kicker"])}</div><h1>{E(r["title"])}</h1>'
             f'<p class="hero-sub">{E(r["summary"])}</p>'
-            f'<div class="kk-chips"><span class="kk-chip kk-nochip" title="Recipe number">Recipe {NO(r)}</span><span class="kk-chip">{E(r["cuisine"])}</span><span class="kk-chip">{E(r["style"])}</span><span class="kk-chip">{E(r["tier"])} budget</span><span class="kk-chip" title="How it is cooked">{E(" · ".join(MLAB[m] for m in r["method"]))}</span><span class="kk-chip">Pre-dialysis and dialysis</span>' + ('<a class="kk-chip" href="#kk-onsrow">Renal shake option</a>' if r.get("ons") else '') + ('<a class="kk-chip" href="#kk-baserow">Rolled oats option</a>' if r.get("porridge") else '') + f'</div>'
+            f'<div class="kk-chips"><span class="kk-chip kk-nochip" title="Recipe number">Recipe {NO(r)}</span><span class="kk-chip">{E(r["cuisine"])}</span><span class="kk-chip">{E(r["style"])}</span><span class="kk-chip">{E(r["tier"])} budget</span><span class="kk-chip" title="How it is cooked">{E(" · ".join(MLAB[m] for m in r["method"]))}</span><span class="kk-chip">Pre-dialysis and dialysis</span>' + ('<a class="kk-chip" href="#kk-onsrow">Renal shake option</a>' if r.get("ons") else '') + ('<a class="kk-chip" href="#kk-baserow">Rolled oats option, not for dialysis</a>' if r.get("porridge") else '') + f'</div>'
             f'<div class="kk-facts"><span><b>Makes</b> {r["servings"]} plates</span><span><b>Prep</b> {r["time"]["prep"]} min</span><span><b>Cook</b> {r["time"]["cook"]} min</span><span><b>You need</b> {E(r["equipment"])}</span></div>'
             f'</div>{hero_fig(img, r["image_alt"], 1536, 1024)}</div></div></section>')
     why = ''.join(f'<li>{E(w)}</li>' for w in r['why'])

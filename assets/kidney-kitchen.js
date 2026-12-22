@@ -635,14 +635,17 @@
       // Lugaw and arroz caldo: white rice or rolled oats. Runs before the label is drawn; sets r.
       if (!baseRow || !R0.porridge) return;
       var noOats = (D.tags.oats || []).some(function (t) { return banned(prefs())[t]; });
-      var cur = noOats ? 'rice' : state.base, on = cur !== 'rice', note = $('#kk-basenote', root), more = ' <a href="#with-oats">Compare one bowl</a>';
+      // William, Dec 22 2026: on dialysis recommend white rice only for these dishes (dialysis plate, or a dialysis profile on any plate).
+      var own = profile(), dialysis = baseOf(R0, state.plate) === 'hd' || !!own && ownPlate(own) === 'hd', off = noOats || dialysis;
+      var cur = off ? 'rice' : state.base, on = cur !== 'rice', note = $('#kk-basenote', root), more = ' <a href="#with-oats">Compare one bowl</a>';
       r = baseRecipe(R0, cur);
-      $$('[data-base]', baseRow).forEach(function (b) { var k = b.getAttribute('data-base'); b.setAttribute('aria-pressed', String(k === cur)); if (k !== 'rice') b.disabled = noOats; });
+      $$('[data-base]', baseRow).forEach(function (b) { var k = b.getAttribute('data-base'); b.setAttribute('aria-pressed', String(k === cur)); if (k !== 'rice') b.disabled = off; });
       $$('[data-kkbase]', root).forEach(function (el) { el.hidden = el.getAttribute('data-kkbase').split(' ').indexOf(cur) < 0; });
+      if (dialysis) { note.innerHTML = 'On dialysis, we recommend white rice only for this dish. Oats add potassium and phosphorus.' + more; return; }
       if (noOats) { note.innerHTML = 'Rolled oats are off because you avoid wheat or gluten. Oats labeled gluten-free are the exception.' + more; return; }
       if (!on) { note.innerHTML = 'Rolled oats add fiber and protein, and also potassium and phosphorus.' + more; return; }
       var a = compute(R0, state.plate, false).t, b = compute(r, state.plate, false).t, d = function (n) { return b[n] - a[n]; };
-      note.innerHTML = 'Compared with white rice, this bowl has ' + d('fiber').toFixed(1) + ' g more fiber, ' + d('protein').toFixed(1) + ' g more protein, ' + r0(d('potassium')) + ' mg more potassium and ' + r0(d('phosphorus')) + ' mg more phosphorus. If your potassium or phosphorus runs high, ask first' + (cur === 'oats' ? ' or choose Half and half' : '') + '.' + more;
+      note.innerHTML = 'Compared with white rice, this bowl has ' + d('fiber').toFixed(1) + ' g more fiber, ' + d('protein').toFixed(1) + ' g more protein, ' + r0(d('potassium')) + ' mg more potassium and ' + r0(d('phosphorus')) + ' mg more phosphorus. If your potassium or phosphorus runs high, ask first' + (cur === 'oats' ? ' or choose Half and half' : '') + '. If anyone sharing the pot is on dialysis, use white rice.' + more;
     }
     function onsUI() {
       // Decide which recipe version to show and fill in the switch. Returns nothing; sets r.
@@ -1108,7 +1111,7 @@
       L.forEach(function (e) {
         var r = D.recipes[e.slug]; if (!r) return;
         if (e.ons && r.ons) r = onsRecipe(r, e.ons);
-        if (e.base && r.porridge) r = baseRecipe(r, e.base);
+        if (e.base && r.porridge && !e.hd) r = baseRecipe(r, e.base);
         potList(r, e.servings, e.hd).forEach(function (x) {
           var key = x.i.buy_label; if (!key) return;
           if (!agg[key]) { agg[key] = { i: x.i, g: 0, bought: 0, from: [] }; order.push(key); }

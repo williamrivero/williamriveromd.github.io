@@ -801,7 +801,8 @@ main = ('<main class="container kk kkl">' + nav([('why', 'Why swap'), ('compare'
  + table(['Grain in the bowl', 'Portion', 'Potassium (mg)', 'Phosphorus (mg)', 'Calories', 'Fiber (g)', 'Protein (g)'], _prows(), '', 'kkl-stack') +
  '<p>Oats carry about 3 times the potassium and 3.5 times the phosphorus of the same weight of white rice. Much of that phosphorus is phytate, which the gut absorbs less. '
  f'In an 8-week randomized trial of 52 people with CKD, blood potassium did not rise in the group that ate 50 g of oats a day.{cite("rouhani")} It was a small, short study, and it does not settle the question for people on dialysis.</p>'
- + note('kid', 'Start half and half', 'Simmer half the rice as usual, then stir in the same dry weight of rolled oats for the last 10 minutes. On dialysis, or if your potassium or phosphorus runs high, ask your doctor or dietitian first.') +
+ + note('kid', 'Start half and half', 'Simmer half the rice as usual, then stir in the same dry weight of rolled oats for the last 10 minutes. This is for people not on dialysis. If your potassium or phosphorus runs high, ask your doctor or dietitian first.') +
+ note('warn', 'On dialysis: white rice only', 'For lugaw and arroz caldo on dialysis, we recommend white rice only, not oats or half and half. Oats add potassium and phosphorus to the bowl.') +
  note('warn', 'Buy plain rolled oats', 'Flavored instant packets have added salt and sugar. Oats often share mills with wheat, so choose a pack labeled gluten-free if you avoid gluten.') +
  '<p><a class="kk-btn" href="/kidney-kitchen/arroz-caldo-manok">Arroz caldo with oats</a> <a class="kk-btn alt" href="/kidney-kitchen/lugaw-egg-toasted-garlic">Lugaw with oats</a></p></section>'
  '<section class="kk-sec" id="use"><h2>Use a swap in any recipe</h2>'
