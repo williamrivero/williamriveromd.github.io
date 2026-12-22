@@ -23,6 +23,7 @@ FOODS = [
     (r'bell peppers?|capsicum|\bpeppers\b|pepper strips', 'pepper'), (r'green onions?|scallions?|spring onions?|chives', 'scallion'),
     (r'lemongrass|tanglad', 'grass'), (r'bay lea(?:f|ves)', 'bay'), (r'garlic', 'garlic'), (r'onions?|shallots?', 'onion'), (r'ginger|galangal', 'ginger'),
     (r'tomato(?:es)?|cherry tomatoes', 'tomato'), (r'carrots?', 'carrot'), (r'meatballs?', 'ball'), (r'fish balls?', 'wballs'),
+    (r'goat|kambing', 'piece'), (r'oysters?|clams?|mussels?|tahong|talaba|halaan', 'scallop'), (r'(?:camote|kamote) tops|talbos ng kamote|mustasa', 'leaf'), (r'hito|catfish|tulingan|tamban|maya-maya|snapper', 'FISH'),
     (r'chicken|turkey|drumsticks?|thighs?|cutlets?', 'CHICKEN'), (r'giniling', 'ground'), (r'salmon', 'salmon'), (r'tuna', 'tuna'),
     (r'fish|tilapia|bangus|fillets?|galunggong|pompano|lapu-lapu|dorado|mahi-mahi', 'FISH'), (r'shrimps?|prawns?', 'shrimp'), (r'squid|pusit', 'squid'),
     (r'crabs?', 'crab'), (r'scallops?', 'scallop'), (r'egg whites?', 'white'), (r'\beggs?\b|yolks?', 'egg'), (r'tofu|tokwa', 'tofu'),

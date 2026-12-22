@@ -47,9 +47,9 @@
   // ── Allergies, eating style, dislikes. Kept inside the shared profile (p.allergies, p.diet, p.dislikes)
   // and mirrored in rcm-kitchen-diet, because the Nutrition Calculator rewrites the profile without these keys.
   var DIET_KEY = 'rcm-kitchen-diet';
-  var TAGNAME = { shellfish: 'shellfish', fish: 'fish', egg: 'egg', peanut: 'peanut', tree_nut: 'tree nuts', soy: 'soy', wheat: 'wheat (gluten)', dairy: 'milk', sesame: 'sesame', pork: 'pork', poultry: 'chicken', beef: 'beef', gelatin: 'gelatin (animal)', alcohol: 'alcohol' };
-  var DIETS = { vegetarian: ['pork', 'poultry', 'beef', 'gelatin', 'fish', 'shellfish'], vegan: ['pork', 'poultry', 'beef', 'gelatin', 'fish', 'shellfish', 'egg', 'dairy'],
-    pescatarian: ['pork', 'poultry', 'beef', 'gelatin'], halal: ['pork', 'alcohol'], nopork: ['pork'] };
+  var TAGNAME = { shellfish: 'shellfish', fish: 'fish', egg: 'egg', peanut: 'peanut', tree_nut: 'tree nuts', soy: 'soy', wheat: 'wheat (gluten)', dairy: 'milk', sesame: 'sesame', pork: 'pork', poultry: 'chicken', beef: 'beef', goat: 'goat', gelatin: 'gelatin (animal)', alcohol: 'alcohol' };
+  var DIETS = { vegetarian: ['pork', 'poultry', 'beef', 'goat', 'gelatin', 'fish', 'shellfish'], vegan: ['pork', 'poultry', 'beef', 'goat', 'gelatin', 'fish', 'shellfish', 'egg', 'dairy'],
+    pescatarian: ['pork', 'poultry', 'beef', 'goat', 'gelatin'], halal: ['pork', 'alcohol'], nopork: ['pork'] };
   var DIETNAME = { vegetarian: 'vegetarian', vegan: 'vegan', pescatarian: 'pescatarian', halal: 'halal', nopork: 'no pork' };
   // Allergy filtering and allergy swaps are PAUSED (William, Dec 20 2026): a swap was offered that contained another
   // selected allergen. Saved allergies are kept on the device but not used until every swap is rechecked.
@@ -99,7 +99,7 @@
     words(x.dislikes).forEach(function (w) { items.forEach(function (i) { if (i.label && i.label.toLowerCase().indexOf(w) >= 0 && dis.indexOf(i.label) < 0) dis.push(i.label); }); });
     var tex = x.texture && x.texture !== 'regular' ? x.texture : null, texOk = tex && tex !== 'liquid' ? !!(r.texture || {})[tex] : false;
     if (tex) out.push({ tag: 'texture', why: tex, swap: texOk ? (r.texture || {})[tex] : null, src: [] });
-    var halalNote = x.diet === 'halal' && tags.some(function (t) { return t === 'poultry' || t === 'beef' || t === 'gelatin'; });
+    var halalNote = x.diet === 'halal' && tags.some(function (t) { return t === 'poultry' || t === 'beef' || t === 'goat' || t === 'gelatin'; });
     // allergen: the recipe as written holds something the reader is allergic to (filtered out of "fits my choices")
     var allergen = out.some(function (h) { return !h.why && h.tag !== 'texture'; });
     return { hits: out, blocked: out.some(function (h) { return !h.swap; }), allergen: allergen, dislikes: dis, halal: halalNote };
@@ -739,7 +739,7 @@
       var notes = []; r.ingredients.forEach(function (i) { if (i.refuse && notes.indexOf('bone') < 0) notes.push('bone'); if (i.price_note && notes.indexOf(i.price_note) < 0) notes.push(i.price_note); });
       var extra = notes.map(function (n) { return n === 'bone' ? 'Purchase weights include bones or shells.' : n.charAt(0).toUpperCase() + n.slice(1) + '.'; }).join(' ');
       var head = r.side && state.rice ? 'Estimated ingredient cost per ' + who + ' plate, with ' + (state.swap !== 'white' ? esc(swapOf(r, state.swap).name) + ' ' + (swapOf(r, state.swap).extra ? '(no price yet for the chia)' : '(priced as white rice: no price yet for your rice swap)') : '1 cup rice') : 'Estimated ingredient cost per ' + (r.meal && /merienda|dessert/i.test(r.meal) && !/lunch|dinner/i.test(r.meal) ? 'serving' : who + ' serving');
-      var basis = 'The range combines the lowest and highest available prices for each item. Produce costs allow for trimming. <b>Market:</b> ' + priceNote(lo.fromNcr) + ' These are retail prices in public markets, not farm-gate prices. <b>Supermarket:</b> Landers member prices and selected listings from Shop Suki, Healthy Options and Nishikiken, checked ' + esc(fmtDate((D.landers || {}).checked)) + '.' + (lo.shelf.length ? ' No matching market price for ' + esc(lo.shelf.join(', ')) + ', so the shelf price is used at both ends.' : '');
+      var basis = 'The range combines the lowest and highest available prices for each item. Produce costs allow for trimming. <b>Market:</b> ' + priceNote(lo.fromNcr) + ' These are retail prices in public markets, not farm-gate prices. <b>Supermarket:</b> Landers member prices and selected listings from Shop Suki, Healthy Options, Nishikiken, Pacific Bay and GMA Regional TV, checked ' + esc(fmtDate((D.landers || {}).checked)) + '.' + (lo.shelf.length ? ' No matching market price for ' + esc(lo.shelf.join(', ')) + ', so the shelf price is used at both ends.' : '');
       var left = lo.unpriced.length ? ' Not counted, no price found: ' + esc(lo.unpriced.join(', ')) + '.' : '';
       var body;
       if (lo.thin) body = '<b class="big" style="font-size:18px">Not enough prices to estimate</b><span class="kk-chip">' + esc(r.tier) + '</span> <span class="kk-small">No market or supermarket price was found for ' + esc(lo.major.join(', ')) + ', a main part of this dish, so a total would mislead. ' + basis + '</span>';
@@ -939,7 +939,7 @@
 
   // Cook mode pictures: drawings for the steps (assets/kidney-kitchen-cook.js, built by tools/kitchen/build_cook_pics.py).
   // Fetched only when Cook mode is about to open, never with the page. Cook mode opens at once and works without them.
-  var PICV = '20261222e', PICS = 0; // PICS: 0 not asked for, 1 loading, 2 ready, 3 failed
+  var PICV = '20261222f', PICS = 0; // PICS: 0 not asked for, 1 loading, 2 ready, 3 failed
   function cookPics(done) {
     if (PICS > 1) return done && done();
     if (done) document.addEventListener('kk-cook-pics', done, { once: true });
@@ -1204,7 +1204,7 @@
       if (hk.length) html += '<details class="kk-athome"><summary>Already at home: ' + hk.length + (hk.length === 1 ? ' item' : ' items') + ', not on your list</summary><ul>' + hk.map(function (k) { return '<li class="home"><span class="gn">' + esc(k) + '<small>' + esc(agg[k].from.join(' · ')) + '</small></span><button type="button" class="kk-btn alt sm" data-unhave="' + esc(k) + '">I need to buy it</button></li>'; }).join('') + '</ul></details>';
       $('#kk-glist', root).innerHTML = html;
       $('#kk-gsum', root).innerHTML = '<div><small>Plates</small><b>' + plates + '</b></div><div><small>Ingredients used, market to supermarket</small><b>' + peso(total) + ' to ' + peso(totalH) + '</b></div><div><small>Per plate</small><b>' + peso(plates ? total / plates : 0) + ' to ' + peso(plates ? totalH / plates : 0) + '</b></div>' + '<div><small>If you buy whole supermarket packs</small><b>' + peso(packT) + '</b><small>retail pack sizes; you keep what is left. Pantry staples add ' + peso(packP) + ' if you have none.</small></div>' + (home ? '<div><small>Already at home</small><b>' + home + '</b><small>not counted in the cost</small></div>' : '');
-      $('#kk-gnote', root).innerHTML = (sample ? '<b>Sample list:</b> both recipes for a household of 4 with one person on dialysis. Add recipes from their pages to make your own. ' : '') + 'Each item uses available market and shelf prices, including produce trimming. Market: ' + priceNote(gNcr) + ' These are retail prices in public markets, not farm-gate prices. Supermarket: Landers member prices and selected listings from Shop Suki, Healthy Options and Nishikiken, checked ' + esc(fmtDate((D.landers || {}).checked)) + (shelfG.length ? '; Only shelf prices for ' + esc(shelfG.join(', ')) : '') + '. Sources: <a href="' + esc(D.priceUrl) + '" target="_blank" rel="noopener">DA daily NCR prices (PDF)</a>, <a href="' + esc(D.psa.url) + '" target="_blank" rel="noopener">PSA OpenSTAT retail prices</a>, <a href="https://www.landers.ph/" target="_blank" rel="noopener">Landers online store</a>. Prices change every week and month.' + (unpriced.length ? ' Not priced, no price found: ' + esc(unpriced.join(', ')) + '.' : '') + ' You may already have pantry items.' + regionPicker();
+      $('#kk-gnote', root).innerHTML = (sample ? '<b>Sample list:</b> both recipes for a household of 4 with one person on dialysis. Add recipes from their pages to make your own. ' : '') + 'Each item uses available market and shelf prices, including produce trimming. Market: ' + priceNote(gNcr) + ' These are retail prices in public markets, not farm-gate prices. Supermarket: Landers member prices and selected listings from Shop Suki, Healthy Options, Nishikiken, Pacific Bay and GMA Regional TV, checked ' + esc(fmtDate((D.landers || {}).checked)) + (shelfG.length ? '; Only shelf prices for ' + esc(shelfG.join(', ')) : '') + '. Sources: <a href="' + esc(D.priceUrl) + '" target="_blank" rel="noopener">DA daily NCR prices (PDF)</a>, <a href="' + esc(D.psa.url) + '" target="_blank" rel="noopener">PSA OpenSTAT retail prices</a>, <a href="https://www.landers.ph/" target="_blank" rel="noopener">Landers online store</a>. Prices change every week and month.' + (unpriced.length ? ' Not priced, no price found: ' + esc(unpriced.join(', ')) + '.' : '') + ' You may already have pantry items.' + regionPicker();
     }
     root.addEventListener('click', function (e) {
       var b = e.target.closest('button'); if (!b) return;

@@ -27,7 +27,7 @@ assert len(set(_nn.values())) == len(_nn), 'duplicate recipe numbers'
 json.dump(_nums, open(NUMF, 'w'), indent=1)
 for _s, _r in recipes.items(): _r['no'] = _nn[_s]
 NO = lambda r: f'No. {r["no"]:03d}'
-KNOWN_FREE = {'ketchup', 'orange_juice', 'mustard', 'relish', 'cranberries_dried', 'potato_leached', 'kalabasa_flower', 'agar_dry', 'fruit_cocktail', 'pineapple_canned', 'watermelon', 'pineapple', 'mango', 'cucumber', 'turmeric', 'pomelo', 'cocoa', 'yeast', 'arrowroot_flour', 'sayote', 'ginger', 'onion', 'garlic', 'oil', 'malunggay', 'black_pepper', 'water', 'baguio_beans', 'chili',
+KNOWN_FREE = {'mustasa', 'ketchup', 'orange_juice', 'mustard', 'relish', 'cranberries_dried', 'potato_leached', 'kalabasa_flower', 'agar_dry', 'fruit_cocktail', 'pineapple_canned', 'watermelon', 'pineapple', 'mango', 'cucumber', 'turmeric', 'pomelo', 'cocoa', 'yeast', 'arrowroot_flour', 'sayote', 'ginger', 'onion', 'garlic', 'oil', 'malunggay', 'black_pepper', 'water', 'baguio_beans', 'chili',
               'herbs_fresh', 'sugar', 'calamansi', 'green_onion', 'rcm3498', 'rice_ck',
               'tamarind', 'labanos', 'sitaw', 'tomato', 'kangkong', 'rice_raw', 'malagkit', 'vinegar', 'spices_dried', 'bay_leaf', 'salt',
               'carrot', 'peas', 'cabbage', 'bihon', 'talong', 'ampalaya', 'pechay',
@@ -36,7 +36,7 @@ KNOWN_FREE = {'ketchup', 'orange_juice', 'mustard', 'relish', 'cranberries_dried
               'honey', 'paprika', 'spices_dried', 'herbs_fresh', 'kamote', 'saba', 'mango', 'pineapple', 'banana', 'tomato_paste', 'chickpeas', 'lentils_ck', 'monggo_dry', 'pako', 'lato', 'tomatoes_nsa', 'baking_powder', 'bamboo', 'broccoli', 'cauliflower', 'tortilla_corn', 'shiitake', 'guava', 'talbos_kamote', 'alugbati', 'saluyot', 'langka', 'green_papaya', 'cassava', 'napa', 'celery', 'ube', 'gabi', 'tomato_sauce', 'coconut_water', 'sotanghon', 'oats', 'raisins'}
 # Allergen and diet tags per food key. Allergens: shellfish, fish, egg, peanut, tree_nut, soy, wheat, dairy, sesame.
 # Animal sources drive diets: pork, poultry, beef, fish, shellfish, egg, dairy. Halal also excludes alcohol.
-TAGS = {'oats': ['wheat'], 'barley_ck': ['wheat'], 'bulgur_ck': ['wheat'], 'cream': ['dairy'], 'tofu_silken': ['soy'], 'grouper': ['fish'], 'mayo_light': ['egg'], 'chicken': ['poultry'], 'chicken_breast': ['poultry'], 'chicken_thigh': ['poultry'], 'ground_pork': ['pork'],
+TAGS = {'goat': ['goat'], 'hito': ['fish'], 'mayamaya': ['fish'], 'tulingan': ['fish'], 'tamban': ['fish'], 'oyster': ['shellfish'], 'mussels': ['shellfish'], 'clams': ['shellfish'], 'quail_egg': ['egg'], 'duck_egg': ['egg'], 'oats': ['wheat'], 'barley_ck': ['wheat'], 'bulgur_ck': ['wheat'], 'cream': ['dairy'], 'tofu_silken': ['soy'], 'grouper': ['fish'], 'mayo_light': ['egg'], 'chicken': ['poultry'], 'chicken_breast': ['poultry'], 'chicken_thigh': ['poultry'], 'ground_pork': ['pork'],
         'patis': ['fish'], 'galunggong': ['fish'], 'bagoong': ['shellfish'], 'shrimp': ['shellfish'], 'egg': ['egg'],
         'toyo': ['soy', 'wheat'], 'toyo_low': ['soy', 'wheat'], 'misua': ['wheat'], 'canton': ['wheat', 'egg'],
         'tokwa': ['soy'], 'mirin': ['alcohol'], 'wine': ['alcohol'], 'rcmskyflakes-sg': ['wheat'], 'chicken_liver': ['poultry', 'organ'], 'chicken_gizzard': ['poultry', 'organ'],
@@ -104,7 +104,7 @@ for r in recipes.values():
     for i in r['ingredients'] + [i for v in (r.get('plate_extra') or {}).values() for i in v]:
         _fill_price(i)
         purchase_basis(i)
-V='20261222dm'
+V='20261222r50'
 da = json.load(open(PRICES))
 psa = json.load(open('tools/kitchen/psa_retail_2026-11.json'))
 da['prices']['bell_pepper_avg'] = round((da['prices']['bell_pepper_green'] + da['prices']['bell_pepper_red']) / 2, 2)
@@ -220,7 +220,7 @@ head = re.sub(r'<title>.*?</title>.*?<script type="application/ld\+json">.*?</sc
 body0 = tpl[tpl.find('<body'):]
 header = body0[:body0.find('</header>') + 9]
 footer = '<footer class="guide-footer">\n<div class="footer-inner">\n<p class="rcm-attrib">© 2026 <a href="https://renalcarematters.com">renalcarematters.com</a> · <a href="/terms">Terms of use</a></p>\n</div>\n</footer>'
-SCRIPTS = ('<script src="/assets/ckd-nutrition-core.js?v=11" defer></script>\n<script src="/assets/ckd-foods.js?v=13" defer></script>\n<script src="/assets/ckd-filipino.js?v=2" defer></script>\n'
+SCRIPTS = ('<script src="/assets/ckd-nutrition-core.js?v=11" defer></script>\n<script src="/assets/ckd-foods.js?v=14" defer></script>\n<script src="/assets/ckd-filipino.js?v=2" defer></script>\n'
            f'<script src="/assets/kidney-kitchen-data.js?v={V}" defer></script>\n<script src="/assets/kidney-kitchen.js?v={V}-cp1" defer></script>\n<script src="/assets/share-buttons.js" defer></script>\n<script defer src="/assets/rcm-tool-report.js?v=2"></script>\n'
            '<script src="/assets/guide-rail.fda2183cea.js" defer></script>')
 
@@ -355,7 +355,7 @@ def rel_guides(r):
     add('sugar-control-kidney-disease', 'merienda' in meal or 'dessert' in meal or F & {'brown_sugar'})
     add('rice-ckd', any(f.startswith('rice') for f in F) or r.get('side'))
     add('cholesterol-diet-guide', F & {'egg', 'coconut_milk', 'coconut_meat', 'shrimp'})
-    add('gout-uric-acid', F & {'shrimp', 'tuna', 'bangus', 'tilapia', 'squid', 'crab', 'salmon', 'pompano', 'mahimahi', 'scallops'})
+    add('gout-uric-acid', F & {'shrimp', 'tuna', 'bangus', 'tilapia', 'squid', 'crab', 'salmon', 'pompano', 'mahimahi', 'scallops', 'mussels', 'clams', 'oyster', 'tamban', 'tulingan', 'mayamaya', 'hito', 'grouper'})
     add('plant-forward-renal-diet', F & {'tofu'} or 'vegetarian' in sw)
     add('potassium-hyperkalemia-ckd', F & {'tomato', 'malunggay', 'kangkong', 'pechay', 'sayote', 'talong', 'ampalaya', 'okra', 'bamboo', 'corn', 'peas'})
     add('fluid-management-dialysis', fl >= 100)
@@ -393,7 +393,7 @@ REL = [('/guides/calc-ckd-nutrition-rx', 'Tool', 'Nutrition Calculator & Meal Pl
 PLANNED = []
 
 TAGNAME = {'shellfish': 'shellfish', 'fish': 'fish', 'egg': 'egg', 'peanut': 'peanut', 'tree_nut': 'tree nuts', 'soy': 'soy',
-           'wheat': 'wheat (gluten)', 'dairy': 'milk', 'sesame': 'sesame', 'pork': 'pork', 'poultry': 'chicken', 'beef': 'beef', 'gelatin': 'gelatin (animal)', 'alcohol': 'alcohol'}
+           'wheat': 'wheat (gluten)', 'dairy': 'milk', 'sesame': 'sesame', 'pork': 'pork', 'poultry': 'chicken', 'beef': 'beef', 'goat': 'goat', 'gelatin': 'gelatin (animal)', 'alcohol': 'alcohol'}
 ALLERGENS = ['shellfish', 'fish', 'egg', 'peanut', 'tree_nut', 'soy', 'wheat', 'dairy', 'sesame']
 # Allergy filtering and allergy swaps paused on William's request (Dec 20 2026) until the new checks are reviewed.
 ALLERGY_PAUSED = False  # re-enabled Dec 20 2026 (William, card) after test_allergy_filter.cjs passed
@@ -403,7 +403,7 @@ LANDING_PAUSE = ('<p class="kk-dflag swap kk-allergy-paused"><b>Allergy filterin
                  'so recipe cards will not filter or flag allergens for now. Each recipe page still lists the allergens it contains. Check every package label and ask your doctor or dietitian.</p>')
 def diet_static(r):
     al = [t for t in r['tags'] if t in ALLERGENS]
-    meat = [t for t in r['tags'] if t in ('pork', 'poultry', 'beef')]
+    meat = [t for t in r['tags'] if t in ('pork', 'poultry', 'beef', 'goat')]
     out = '<p><b>Contains:</b> ' + (', '.join(TAGNAME[t] for t in al) if al else 'none of the common allergens we track') + '.'
     if meat: out += ' <b>Meat:</b> ' + ', '.join(TAGNAME[t] for t in meat) + '.'
     haram = [t for t in r['tags'] if t in ('pork', 'alcohol')]
@@ -672,7 +672,7 @@ _NUMS = [
   '<p>The A to E grade weighs sodium, protein, potassium, phosphorus, calories and fluid for one plate against your profile. It is our own educational estimate, not an official score, and it has not been tested in clinical studies.</p>'),
  ('M4 7h16v12H4zM4 11h16M8 15h3', 'Cost, as a range',
   '<p>Ingredients only, from the lowest to the highest price we found for each item:</p>'
-  '<div class="kk-srcs"><span>DA wet market prices, Metro Manila</span><span>PSA monthly retail prices, every region</span><span>Landers member prices</span><span>Shop Suki, Healthy Options and Nishikiken, selected items</span></div>'
+  '<div class="kk-srcs"><span>DA wet market prices, Metro Manila</span><span>PSA monthly retail prices, every region</span><span>Landers member prices</span><span>Shop Suki, Healthy Options, Nishikiken, Pacific Bay and GMA Regional TV, selected items</span></div>'
   '<p>Store prices were checked December 20, 2026. Some vegetables include an allowance for trimming, based on USDA estimates. Pick your region, or tap "Use my location": your location is matched to a region on your own device and is never sent or saved; only the region name is kept. When your region has no price for an item, we use the Metro Manila price, then the PSA national average, and the cost note names those items. Items with no published price are marked, not guessed.</p>'),
  ('M5 5l14 14M19 5L5 19', 'Never in Kidney Kitchen',
   '<p>Star fruit (balimbing), kamias, potassium salt substitutes, seasoning cubes and granules.</p>'),

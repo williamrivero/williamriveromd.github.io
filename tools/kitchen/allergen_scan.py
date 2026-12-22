@@ -12,7 +12,7 @@ KW = {
     'soy': r'\b(tofu|tokwa|soy|soya|toyo|miso|edamame|taho|tempeh|tausi|soybeans?|oyster sauce|hoisin|teriyaki)\b',
     'egg': r'\b(eggs?|egg whites?|yolks?|mayo|mayonnaise|meringue|custard|leche flan|canton)\b',
     'dairy': r'\b(milk|cheese|cheddar|parmesan|mozzarella|yogh?urt|butter|ghee|cream|evap|evaporated|kesong puti|whey|casein)\b',
-    'fish': r'\b(fish|patis|tuna|tilapia|bangus|galunggong|salmon|cod|mackerel|sardines?|dilis|anchov\w*|pompano|lapu-lapu|grouper|mahimahi|dorado|tamban|tulingan|daing|worcestershire|bonito|dashi)\b',
+    'fish': r'\b(fish|patis|tuna|tilapia|bangus|galunggong|salmon|cod|mackerel|sardines?|dilis|anchov\w*|pompano|lapu-lapu|grouper|mahimahi|dorado|tamban|tulingan|hito|catfish|maya-maya|snapper|daing|worcestershire|bonito|dashi)\b',
     'shellfish': r'\b(shrimps?|prawns?|crabs?|alimasag|squid|pusit|scallops?|clams?|tahong|mussels?|oysters?|oyster sauce|bagoong|alamang|lobster|halaan|seafood)\b',
     'peanut': r'\b(peanuts?|mani|peanut butter|kare-kare sauce)\b',
     'tree_nut': r'\b(almonds?|cashews?|kasoy|walnuts?|pili|pine nuts?|pecans?|hazelnuts?|pistachios?|macadamia|nuts?)\b',
@@ -20,6 +20,7 @@ KW = {
     # meats and alcohol, so a swap never breaks an eating style (a vegetarian is never offered chicken for shrimp)
     'poultry': r'\b(chicken|turkey|manok|duck|itik|quail eggs? meat)\b',
     'pork': r'\b(pork|ham|bacon|lechon|chorizo|longganisa|liempo|chicharon|lard)\b',
+    'goat': r'\b(goat|kambing|chevon)\b',
     'beef': r'\b(beef|carne|veal)\b',
     'alcohol': r'\b(wine|beer|rum|mirin|sake|alcohol|brandy|gin)\b',
 }
