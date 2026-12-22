@@ -899,7 +899,26 @@
   }
   function haveCount(r, pt) { var m = mainItems(r); return { have: m.filter(function (k) { return pt[k]; }).length, of: m.length, missing: m.filter(function (k) { return !pt[k]; }) }; }
 
+  // Cook mode pictures: drawings for the steps (assets/kidney-kitchen-cook.js, built by tools/kitchen/build_cook_pics.py).
+  // Fetched only when Cook mode is about to open, never with the page. Cook mode opens at once and works without them.
+  var PICV = '20261222a', PICS = 0; // PICS: 0 not asked for, 1 loading, 2 ready, 3 failed
+  function cookPics(done) {
+    if (PICS > 1) return done && done();
+    if (done) document.addEventListener('kk-cook-pics', done, { once: true });
+    if (PICS) return;
+    PICS = 1; var s = document.createElement('script'), end = function (n) { PICS = n; document.dispatchEvent(new Event('kk-cook-pics')); };
+    s.src = '/assets/kidney-kitchen-cook.js?v=' + PICV; s.onload = function () { end(window.RCMCookPics ? 2 : 3); }; s.onerror = function () { end(3); };
+    document.head.appendChild(s);
+    var c = document.createElement('style');
+    c.textContent = '.kk-cook-body .kk-cp{aspect-ratio:320/172;width:100%;max-width:460px;margin:0 auto 18px;border-radius:14px;background:#eef4f1;overflow:hidden}.kk-cp svg{display:block;width:100%;height:100%}' +
+      '.kk-cook-body .kk-cp-s{float:right;width:112px;margin:0 0 6px 14px;border-radius:10px}.kk-cook-body ol>li:has(>.kk-cp-s){display:flow-root list-item}' +
+      '@media (min-width:900px){.kk-cook-body.kk-cp-side{padding-left:max(20px,calc((100vw - 1080px)/2));padding-right:max(20px,calc((100vw - 1080px)/2))}.kk-cp-side>.kk-cp{float:left;width:440px;margin:6px 0 0}.kk-cp-side>:not(.kk-cp){margin-left:484px}}' +
+      'html[data-theme="dark"] .kk-cp{background:#c9d5d0}';
+    document.head.appendChild(c);
+  }
   function cookMode(root, r) {
+    var at = function (sel) { var all = $$(sel, root); return function (li) { return all.indexOf(li); }; }; // place among all steps, hidden variants included
+    var sIx = $$('.kk-steps > li:not([hidden])', root).map(at('.kk-steps > li')), mIx = $$('.kk-mise li:not([hidden])', root).map(at('.kk-mise > li'));
     var steps = $$('.kk-steps > li:not([hidden])', root).map(function (li) { return li.innerHTML; });
     var first = '<h3>Before you start</h3><ul class="kk-ckl">' + $$('#kk-ing li', root).map(function (li) { return '<li>' + li.innerHTML.replace(/<input[^>]*>/, '') + '</li>'; }).join('') + '</ul><ol>' + $$('.kk-mise li:not([hidden])', root).map(function (li) { return '<li>' + li.innerHTML + '</li>'; }).join('') + '</ol>';
     var m = me(), last = '<h3>Plate it and enjoy</h3><p>' + esc(r.chef_note) + '</p><p><b>How did it turn out?</b></p><div class="kk-stars" role="group" aria-label="Rate this recipe">' + [1, 2, 3, 4, 5].map(function (n) { return '<button type="button" data-star="' + n + '" aria-label="' + n + ' star' + (n > 1 ? 's' : '') + '" aria-pressed="' + ((m.stars[r.slug] || 0) >= n) + '">' + ((m.stars[r.slug] || 0) >= n ? '★' : '☆') + '</button>'; }).join('') + '</div>';
@@ -907,8 +926,18 @@
     var ov = document.createElement('div'); ov.className = 'kk-cook'; ov.setAttribute('role', 'dialog'); ov.setAttribute('aria-modal', 'true'); ov.setAttribute('aria-label', 'Cook mode: ' + r.title);
     ov.innerHTML = '<div class="kk-cook-top"><span class="kk-cook-t">' + esc(ntitle(r)) + '</span><span class="kk-cook-n" aria-live="polite"></span><button type="button" class="kk-cook-x" aria-label="Close cook mode">✕</button></div><div class="kk-cook-bar"><i></i></div><div class="kk-cook-body" tabindex="-1"></div><div class="kk-cook-nav"><button type="button" class="kk-btn alt" data-go="-1">← Back</button><button type="button" class="kk-btn" data-go="1">Next step →</button></div>';
     document.body.appendChild(ov); document.documentElement.classList.add('kk-cooking');
+    function pics() { // fill (or take away) the picture boxes of the page on screen
+      if (!ov.isConnected || PICS < 2) return;
+      var P = PICS === 2 && window.RCMCookPics, k = (P && P.steps.r[r.slug]) || [[], []], body = $('.kk-cook-body', ov);
+      var draw = function (n) { var key = P && P.steps.k[n]; return key ? P.draw(key) : ''; };
+      if (ix === 0) return $$('ol > li', body).forEach(function (li, i) { var s = draw(k[1][mIx[i]]); if (s && !$('.kk-cp', li)) li.insertAdjacentHTML('afterbegin', '<div class="kk-cp kk-cp-s" aria-hidden="true">' + s + '</div>'); });
+      var box = $('.kk-cp', body), svg = box && draw(k[0][sIx[ix - 1]]); if (!box) return;
+      if (svg) box.innerHTML = svg; else { box.remove(); body.classList.remove('kk-cp-side'); }
+    }
     function show() {
-      $('.kk-cook-body', ov).innerHTML = pages[ix]; $('.kk-cook-body', ov).scrollTop = 0;
+      var step = ix > 0 && ix < pages.length - 1 && PICS !== 3;
+      $('.kk-cook-body', ov).innerHTML = (step ? '<div class="kk-cp" aria-hidden="true"></div>' : '') + pages[ix]; $('.kk-cook-body', ov).scrollTop = 0;
+      $('.kk-cook-body', ov).classList.toggle('kk-cp-side', step); pics();
       $('.kk-cook-n', ov).textContent = ix === 0 ? 'Get ready' : ix === pages.length - 1 ? 'Done' : 'Step ' + ix + ' of ' + steps.length;
       $('.kk-cook-bar i', ov).style.width = (ix / (pages.length - 1) * 100) + '%';
       $('[data-go="-1"]', ov).disabled = ix === 0;
@@ -931,7 +960,7 @@
     var sx = null; ov.addEventListener('touchstart', function (e) { sx = e.touches[0].clientX; }, { passive: true });
     ov.addEventListener('touchend', function (e) { if (sx === null) return; var dx = e.changedTouches[0].clientX - sx; if (Math.abs(dx) > 70) go(dx < 0 ? 1 : -1); sx = null; });
     document.addEventListener('keydown', key); document.addEventListener('visibilitychange', relock); relock();
-    show();
+    show(); cookPics(pics);
   }
   function setStars(slug, n) { var m = me(); if (m.stars[slug] === n) delete m.stars[slug]; else m.stars[slug] = n; jset(ME_KEY, m); }
   function syncBox(root, r) {
@@ -941,6 +970,7 @@
   }
   function recipeBox(root, r) {
     var m = me(); m.seen[r.slug] = Date.now(); jset(ME_KEY, m); syncBox(root, r);
+    ['pointerover', 'pointerdown', 'focusin'].forEach(function (n) { root.addEventListener(n, function (e) { if (!PICS && e.target.closest && e.target.closest('#kk-cook')) cookPics(); }, { passive: true }); });
     root.addEventListener('click', function (e) {
       var b = e.target.closest('button'); if (!b) return;
       if (b.id === 'kk-cook') cookMode(root, r);
