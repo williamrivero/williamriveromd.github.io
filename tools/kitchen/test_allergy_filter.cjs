@@ -28,7 +28,7 @@ const DIETS = ['', 'vegetarian', 'vegan', 'pescatarian', 'halal', 'nopork'];
   const out = await page.evaluate(({ AL, DIETS }) => {
     const DATA = window.RCMKitchenData;
     const R = DATA.recipes, dc = window.RCMKitchen.dietCheck;
-    const DIETTAGS = { vegetarian: ['pork', 'poultry', 'beef', 'fish', 'shellfish'], vegan: ['pork', 'poultry', 'beef', 'fish', 'shellfish', 'egg', 'dairy'], pescatarian: ['pork', 'poultry', 'beef'], halal: ['pork', 'alcohol'], nopork: ['pork'] };
+    const DIETTAGS = { vegetarian: ['pork', 'poultry', 'beef', 'gelatin', 'fish', 'shellfish'], vegan: ['pork', 'poultry', 'beef', 'gelatin', 'fish', 'shellfish', 'egg', 'dairy'], pescatarian: ['pork', 'poultry', 'beef', 'gelatin'], halal: ['pork', 'alcohol'], nopork: ['pork'] };
     // independent words, deliberately broad (a hit here on an offered swap is a failure)
     const W = { wheat: /\b(flour|wheat|bread|panko|noodle|pasta|spaghetti|macaroni|misua|canton|couscous|cracker|wrapper|toyo|soy sauce|tortilla|soba|batter)/i,
       soy: /\b(tofu|tokwa|soy|toyo|miso|taho|tausi)/i, egg: /\b(egg(?!plant)|yolk|mayo)/i, dairy: /\b(milk|cheese|parmesan|yogurt|butter|ghee|cream|evap)/i,

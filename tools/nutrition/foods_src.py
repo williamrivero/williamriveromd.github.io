@@ -458,6 +458,8 @@ FOODS = [
        sr="Cheese, mozzarella, whole milk", portions=dict(cup=112, oz=28.4)),
   dict(id="biscuit_plain", name="Plain tea biscuits (animal crackers)", aliases=["plain biscuits", "tea biscuits", "animal crackers", "arrowroot biscuits"], group="processed",
        sr="Cookies, animal crackers (includes arrowroot, tea biscuits)", portions=dict(pc=5)),
+  dict(id="gelatin_dry", name="Gelatin powder, unflavored", aliases=["gelatin", "gelatine", "unflavored gelatin", "gelatin powder"], group="seasoning",
+       sr="Gelatins, dry powder, unsweetened", portions=dict(tbsp=7, pack=7)),
   dict(id="cranberries_dried", name="Cranberries, dried, sweetened", aliases=["dried cranberries", "craisins"], group="fruit",
        sr="Cranberries, dried, sweetened", portions=dict(cup=120, tbsp=8)),
   dict(id="parmesan", name="Parmesan cheese, grated", aliases=["parmesan", "parmesan cheese", "parmigiano", "parmigiano reggiano", "grana padano", "pecorino", "pecorino romano", "romano cheese"], group="protein",

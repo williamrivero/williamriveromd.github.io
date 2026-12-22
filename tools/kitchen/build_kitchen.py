@@ -40,7 +40,7 @@ TAGS = {'oats': ['wheat'], 'barley_ck': ['wheat'], 'bulgur_ck': ['wheat'], 'crea
         'patis': ['fish'], 'galunggong': ['fish'], 'bagoong': ['shellfish'], 'shrimp': ['shellfish'], 'egg': ['egg'],
         'toyo': ['soy', 'wheat'], 'toyo_low': ['soy', 'wheat'], 'misua': ['wheat'], 'canton': ['wheat', 'egg'],
         'tokwa': ['soy'], 'mirin': ['alcohol'], 'wine': ['alcohol'], 'rcmskyflakes-sg': ['wheat'], 'chicken_liver': ['poultry', 'organ'], 'chicken_gizzard': ['poultry', 'organ'],
-        'beef': ['beef'], 'pork': ['pork'], 'tilapia': ['fish'], 'bangus': ['fish'], 'tofu': ['soy'], 'egg_white': ['egg'], 'tuna': ['fish'], 'mackerel': ['fish'], 'cod': ['fish'], 'salmon': ['fish'], 'squid': ['shellfish'], 'crab': ['shellfish'], 'pompano': ['fish'], 'mahimahi': ['fish'], 'scallops': ['shellfish'],
+        'beef': ['beef'], 'gelatin_dry': ['gelatin'], 'pork': ['pork'], 'tilapia': ['fish'], 'bangus': ['fish'], 'tofu': ['soy'], 'egg_white': ['egg'], 'tuna': ['fish'], 'mackerel': ['fish'], 'cod': ['fish'], 'salmon': ['fish'], 'squid': ['shellfish'], 'crab': ['shellfish'], 'pompano': ['fish'], 'mahimahi': ['fish'], 'scallops': ['shellfish'],
         'flour': ['wheat'], 'biscuit_plain': ['wheat'], 'spaghetti': ['wheat'], 'couscous_ck': ['wheat'], 'pita': ['wheat'], 'tortilla_flour': ['wheat'], 'wrappers': ['wheat', 'egg'],
         'bread_crumbs': ['wheat'], 'pandesal': ['wheat'], 'bread_white': ['wheat'], 'bread_wheat': ['wheat'], 'macaroni': ['wheat'],
         'yogurt': ['dairy'], 'shrimp': ['shellfish'], 'milk': ['dairy'], 'evap': ['dairy'], 'butter_unsalted': ['dairy'], 'butter': ['dairy'], 'ghee': ['dairy'], 'cheddar': ['dairy'],
@@ -104,7 +104,7 @@ for r in recipes.values():
     for i in r['ingredients'] + [i for v in (r.get('plate_extra') or {}).values() for i in v]:
         _fill_price(i)
         purchase_basis(i)
-V='20261222v3'
+V='20261222v4'
 da = json.load(open(PRICES))
 psa = json.load(open('tools/kitchen/psa_retail_2026-11.json'))
 da['prices']['bell_pepper_avg'] = round((da['prices']['bell_pepper_green'] + da['prices']['bell_pepper_red']) / 2, 2)
@@ -220,7 +220,7 @@ head = re.sub(r'<title>.*?</title>.*?<script type="application/ld\+json">.*?</sc
 body0 = tpl[tpl.find('<body'):]
 header = body0[:body0.find('</header>') + 9]
 footer = '<footer class="guide-footer">\n<div class="footer-inner">\n<p class="rcm-attrib">© 2026 <a href="https://renalcarematters.com">renalcarematters.com</a> · <a href="/terms">Terms of use</a></p>\n</div>\n</footer>'
-SCRIPTS = ('<script src="/assets/ckd-nutrition-core.js?v=11" defer></script>\n<script src="/assets/ckd-foods.js?v=12" defer></script>\n<script src="/assets/ckd-filipino.js?v=2" defer></script>\n'
+SCRIPTS = ('<script src="/assets/ckd-nutrition-core.js?v=11" defer></script>\n<script src="/assets/ckd-foods.js?v=13" defer></script>\n<script src="/assets/ckd-filipino.js?v=2" defer></script>\n'
            f'<script src="/assets/kidney-kitchen-data.js?v={V}" defer></script>\n<script src="/assets/kidney-kitchen.js?v={V}-cp1" defer></script>\n<script src="/assets/share-buttons.js" defer></script>\n<script defer src="/assets/rcm-tool-report.js?v=2"></script>\n'
            '<script src="/assets/guide-rail.fda2183cea.js" defer></script>')
 
@@ -392,7 +392,7 @@ REL = [('/guides/calc-ckd-nutrition-rx', 'Tool', 'Nutrition Calculator & Meal Pl
 PLANNED = []
 
 TAGNAME = {'shellfish': 'shellfish', 'fish': 'fish', 'egg': 'egg', 'peanut': 'peanut', 'tree_nut': 'tree nuts', 'soy': 'soy',
-           'wheat': 'wheat (gluten)', 'dairy': 'milk', 'sesame': 'sesame', 'pork': 'pork', 'poultry': 'chicken', 'beef': 'beef', 'alcohol': 'alcohol'}
+           'wheat': 'wheat (gluten)', 'dairy': 'milk', 'sesame': 'sesame', 'pork': 'pork', 'poultry': 'chicken', 'beef': 'beef', 'gelatin': 'gelatin (animal)', 'alcohol': 'alcohol'}
 ALLERGENS = ['shellfish', 'fish', 'egg', 'peanut', 'tree_nut', 'soy', 'wheat', 'dairy', 'sesame']
 # Allergy filtering and allergy swaps paused on William's request (Dec 20 2026) until the new checks are reviewed.
 ALLERGY_PAUSED = False  # re-enabled Dec 20 2026 (William, card) after test_allergy_filter.cjs passed
@@ -406,7 +406,7 @@ def diet_static(r):
     out = '<p><b>Contains:</b> ' + (', '.join(TAGNAME[t] for t in al) if al else 'none of the common allergens we track') + '.'
     if meat: out += ' <b>Meat:</b> ' + ', '.join(TAGNAME[t] for t in meat) + '.'
     haram = [t for t in r['tags'] if t in ('pork', 'alcohol')]
-    if not haram: out += ' <b>Halal:</b> yes' + (', with halal-certified ' + ' and '.join(TAGNAME[t] for t in meat) if meat else '') + '.'
+    if not haram: out += ' <b>Halal:</b> yes' + (', with halal-certified ' + ' and '.join(TAGNAME[t] for t in meat) if meat else ', with halal-certified gelatin' if 'gelatin' in r['tags'] else '') + '.'
     elif (r.get('swaps_for') or {}).get('halal'): out += ' <b>Halal:</b> with the swap below.'
     else: out += ' <b>Halal:</b> no.'
     if any(i['food'] == 'oats' for i in r['ingredients']): out += ' Oats are counted with wheat (gluten): most oats share mills with wheat. Gluten-free labeled oats are the exception.'

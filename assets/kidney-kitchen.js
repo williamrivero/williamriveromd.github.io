@@ -47,9 +47,9 @@
   // ── Allergies, eating style, dislikes. Kept inside the shared profile (p.allergies, p.diet, p.dislikes)
   // and mirrored in rcm-kitchen-diet, because the Nutrition Calculator rewrites the profile without these keys.
   var DIET_KEY = 'rcm-kitchen-diet';
-  var TAGNAME = { shellfish: 'shellfish', fish: 'fish', egg: 'egg', peanut: 'peanut', tree_nut: 'tree nuts', soy: 'soy', wheat: 'wheat (gluten)', dairy: 'milk', sesame: 'sesame', pork: 'pork', poultry: 'chicken', beef: 'beef', alcohol: 'alcohol' };
-  var DIETS = { vegetarian: ['pork', 'poultry', 'beef', 'fish', 'shellfish'], vegan: ['pork', 'poultry', 'beef', 'fish', 'shellfish', 'egg', 'dairy'],
-    pescatarian: ['pork', 'poultry', 'beef'], halal: ['pork', 'alcohol'], nopork: ['pork'] };
+  var TAGNAME = { shellfish: 'shellfish', fish: 'fish', egg: 'egg', peanut: 'peanut', tree_nut: 'tree nuts', soy: 'soy', wheat: 'wheat (gluten)', dairy: 'milk', sesame: 'sesame', pork: 'pork', poultry: 'chicken', beef: 'beef', gelatin: 'gelatin (animal)', alcohol: 'alcohol' };
+  var DIETS = { vegetarian: ['pork', 'poultry', 'beef', 'gelatin', 'fish', 'shellfish'], vegan: ['pork', 'poultry', 'beef', 'gelatin', 'fish', 'shellfish', 'egg', 'dairy'],
+    pescatarian: ['pork', 'poultry', 'beef', 'gelatin'], halal: ['pork', 'alcohol'], nopork: ['pork'] };
   var DIETNAME = { vegetarian: 'vegetarian', vegan: 'vegan', pescatarian: 'pescatarian', halal: 'halal', nopork: 'no pork' };
   // Allergy filtering and allergy swaps are PAUSED (William, Dec 20 2026): a swap was offered that contained another
   // selected allergen. Saved allergies are kept on the device but not used until every swap is rechecked.
@@ -99,7 +99,7 @@
     words(x.dislikes).forEach(function (w) { items.forEach(function (i) { if (i.label && i.label.toLowerCase().indexOf(w) >= 0 && dis.indexOf(i.label) < 0) dis.push(i.label); }); });
     var tex = x.texture && x.texture !== 'regular' ? x.texture : null, texOk = tex && tex !== 'liquid' ? !!(r.texture || {})[tex] : false;
     if (tex) out.push({ tag: 'texture', why: tex, swap: texOk ? (r.texture || {})[tex] : null, src: [] });
-    var halalNote = x.diet === 'halal' && tags.some(function (t) { return t === 'poultry' || t === 'beef'; });
+    var halalNote = x.diet === 'halal' && tags.some(function (t) { return t === 'poultry' || t === 'beef' || t === 'gelatin'; });
     // allergen: the recipe as written holds something the reader is allergic to (filtered out of "fits my choices")
     var allergen = out.some(function (h) { return !h.why && h.tag !== 'texture'; });
     return { hits: out, blocked: out.some(function (h) { return !h.swap; }), allergen: allergen, dislikes: dis, halal: halalNote };
@@ -901,7 +901,7 @@
 
   // Cook mode pictures: drawings for the steps (assets/kidney-kitchen-cook.js, built by tools/kitchen/build_cook_pics.py).
   // Fetched only when Cook mode is about to open, never with the page. Cook mode opens at once and works without them.
-  var PICV = '20261222c', PICS = 0; // PICS: 0 not asked for, 1 loading, 2 ready, 3 failed
+  var PICV = '20261222d', PICS = 0; // PICS: 0 not asked for, 1 loading, 2 ready, 3 failed
   function cookPics(done) {
     if (PICS > 1) return done && done();
     if (done) document.addEventListener('kk-cook-pics', done, { once: true });
