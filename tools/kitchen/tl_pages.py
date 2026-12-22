@@ -17,7 +17,7 @@ Run order: ... seo_kitchen.py -> tl_build.py -> tl_pages.py -> lang_switch.py ->
   python3 tools/kitchen/tl_pages.py --check         exit 1 if a page is stale or has missing/failed segments
 Output: tl/kidney-kitchen/<name>.html
 """
-import glob, json, os, re, sys
+import html, glob, json, os, re, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import tl_build as B  # chdirs to repo root
 
@@ -92,6 +92,8 @@ def build_page(name, bad, missing):
     d['pat'] = [[a, re.sub(r'\\(\d)', r'$\1', b)] for a, b in pg.get('pat', [])] + d['pat']  # page run-time patterns first
     node = d['node']
     t = B.translate(t, mem, bad, missing, node)
+    # phone table labels (data-label) use the same memory as the column heads
+    t = re.sub(r'data-label="([^"]*)"', lambda m: 'data-label="' + html.escape(node.get(html.unescape(m.group(1)), html.unescape(m.group(1)))) + '"', t)
     t = re.sub(r'href="(/kidney-kitchen/[a-z0-9-]*(?:#[^"]*)?)"', lambda m: f'href="{tl_href(m.group(1)) or m.group(1)}"', t)
     dj = json.dumps(d, ensure_ascii=False, separators=(',', ':')).replace('</', '<\\/')
     t = re.sub(r'<script id="kk-tl-dict" type="application/json">.*?</script>\n<script src="/assets/kidney-kitchen-tl\.js[^"]*"( defer)?></script>\n', '', t, flags=re.S)
