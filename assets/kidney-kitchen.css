@@ -568,17 +568,21 @@ html[data-shade="epaper"] .kk-rkv,html[data-shade="epaper"] .kk-numi,html[data-s
 .hero-figure.kk-bleed::before,.hero-figure.kk-bleed .hero-vignette::after{display:none}
 .hero-figure.kk-bleed .hero-vignette{border:0;border-radius:0;box-shadow:none}
 .hero-figure.kk-bleed .hero-vignette img{object-position:50% 50%;transform:none!important}
+/* The edge that meets the text fades into the hero background: left side on computers, bottom on phones. */
+.hero-figure.kk-bleed .hero-vignette{--kk-fade:#0000 0,rgb(0 0 0/.08) 5%,rgb(0 0 0/.3) 11%,rgb(0 0 0/.62) 18%,rgb(0 0 0/.88) 25%,#000 32%;background:none!important}
 @media screen and (max-width:900px){
 body .hero:has(.kk-bleed){padding-top:0!important}
+.hero-figure.kk-bleed .hero-vignette{-webkit-mask-image:linear-gradient(to top,var(--kk-fade));mask-image:linear-gradient(to top,var(--kk-fade))}
 body .hero .hero-grid:has(>.kk-bleed){display:flex!important;flex-direction:column;align-items:stretch!important;gap:20px!important;min-height:0!important}
 body .hero .hero-grid:has(>.kk-bleed) .hero-copy{max-width:none!important}
 body .hero .hero-grid .hero-figure.kk-bleed{display:block;order:-1;position:relative!important;top:auto!important;left:auto!important;transform:none!important;width:100vw!important;max-width:none;aspect-ratio:4/3;max-height:56vh;margin:0 calc(50% - 50vw)!important}
 }
 @media screen and (min-width:901px){
 body .hero:has(.kk-bleed){position:relative}
+.hero-figure.kk-bleed .hero-vignette{-webkit-mask-image:linear-gradient(to right,var(--kk-fade));mask-image:linear-gradient(to right,var(--kk-fade))}
 body .hero:has(.kk-bleed) .container,body .hero .hero-grid:has(>.kk-bleed){position:static!important}
 body .hero .hero-grid:has(>.kk-bleed) .hero-copy{max-width:min(calc(54vw - var(--rc-edge,64px) - 28px),540px)!important}
-body .hero .hero-grid .hero-figure.kk-bleed{top:0!important;bottom:0;left:auto!important;right:0;transform:none!important;width:46vw!important;height:100%;aspect-ratio:auto;margin:0}
+body .hero .hero-grid .hero-figure.kk-bleed{top:0!important;bottom:0;left:auto!important;right:0;transform:none!important;width:48vw!important;height:100%;aspect-ratio:auto;margin:0}
 }
 
 /* Diabetes flags on recipe pages (Dec 22 2026) */

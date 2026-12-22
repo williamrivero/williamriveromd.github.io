@@ -104,7 +104,7 @@ for r in recipes.values():
     for i in r['ingredients'] + [i for v in (r.get('plate_extra') or {}).values() for i in v]:
         _fill_price(i)
         purchase_basis(i)
-V='20261222dm'
+V='20261222sf'
 da = json.load(open(PRICES))
 psa = json.load(open('tools/kitchen/psa_retail_2026-11.json'))
 da['prices']['bell_pepper_avg'] = round((da['prices']['bell_pepper_green'] + da['prices']['bell_pepper_red']) / 2, 2)
@@ -241,7 +241,7 @@ def crumbs(extra=''):
 
 def hero_fig(img, alt, w, h, eager=True, bleed=False):
     # bleed=True: recipe pages show the photo edge to edge, so a recipe is told apart from a guide (circular vignette)
-    return (f'<figure class="hero-figure{" kk-bleed" if bleed else ""}"><div class="hero-vignette"><picture><source srcset="/images/kitchen/{img}-800.webp 800w, /images/kitchen/{img}.webp {w}w" sizes="(max-width: 640px) 67vw, (max-width: 900px) 100vw, {"46vw" if bleed else "860px"}" type="image/webp">'
+    return (f'<figure class="hero-figure{" kk-bleed" if bleed else ""}"><div class="hero-vignette"><picture><source srcset="/images/kitchen/{img}-800.webp 800w, /images/kitchen/{img}.webp {w}w" sizes="(max-width: 640px) 67vw, (max-width: 900px) 100vw, {"48vw" if bleed else "860px"}" type="image/webp">'
             f'<img src="/images/kitchen/{img}.webp" alt="{E(alt)}" width="{w}" height="{h}" {"fetchpriority=\"high\" loading=\"eager\"" if eager else "loading=\"lazy\""} decoding="async"></picture></div></figure>')
 
 TOOLNOTE = ('<aside class="rcm-tool-note kk-noprint" data-tool="Kidney Kitchen" aria-label="About this tool">'
