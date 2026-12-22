@@ -43,11 +43,6 @@ html[data-theme="dark"] .kkl a:not([class]){color:#8fd3d8}
 /* hands */
 .kkl-hands{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin:14px 0}
 .kkl-hands figure{margin:0;border:1px solid var(--kk-line);border-radius:16px;background:var(--kk-card);padding:14px;text-align:center}
-.kkl-hands figure>div{height:120px;display:flex;justify-content:center}
-.kkl-hand{height:120px;width:auto}
-.kkl-hand .h{fill:#f3dcc6;stroke:#8a5a3b;stroke-width:3;stroke-linejoin:round;stroke-linecap:round}
-.kkl-hand .l{fill:none;stroke:#8a5a3b;stroke-width:2.5;stroke-linecap:round;opacity:.6}
-.kkl-hand .f{fill:rgba(26,107,114,.22);stroke:var(--kk-teal);stroke-width:2.5;stroke-dasharray:5 4}
 .kkl-hands figcaption{font-style:normal;text-align:left;font-size:14px;line-height:1.5;margin-top:10px}
 .kkl-hands figcaption b{display:block;font:700 16px Inter,sans-serif;margin-bottom:2px}
 /* split ND / HD */
@@ -96,9 +91,6 @@ html[data-theme="dark"] .kkl a:not([class]){color:#8fd3d8}
 /* dark + dim */
 html[data-theme="dark"] .kkl-facts b,html[data-theme="dark"] .kkl-temps b,html[data-theme="dark"] .kkl-table td:last-child,html[data-theme="dark"] .kkl-plates span,html[data-theme="dark"] .kkl-out b,html[data-theme="dark"] .kkl-mini a b{color:#8fd3d8}
 html[data-theme="dark"] .kkl-steps li::before{background:#0e4a50}
-html[data-theme="dark"] .kkl-hand .h{fill:#5a4536;stroke:#e8c9ad}
-html[data-theme="dark"] .kkl-hand .l{stroke:#e8c9ad}
-html[data-theme="dark"] .kkl-hand .f{fill:rgba(143,211,216,.2);stroke:#8fd3d8}
 html[data-theme="dark"] .kkl-prog,html[data-theme="dark"] .kkl-lesson.is-done>.section-tag::after,html[data-theme="dark"] .kkl-lesson.is-done .kkl-tech>.section-tag::after{color:#7fd6a0}
 html[data-theme="dark"] .kkl-calc,html[data-theme="dark"] .kkl-temps>div{background:rgba(143,211,216,.07)}
 html[data-theme="dark"] .kkl-split>.kkl-lesson:last-child{border-top-color:#8fa8d8}
@@ -226,3 +218,8 @@ html[data-shade="epaper"] .kks-t.hi{border:2.5px solid #111;font-weight:800;text
 .kkl .kkl-cells td:not(:first-child)::before{font-size:10.5px;letter-spacing:.02em}
 .kkl .kkl-cells td .kk-fit{padding:3px 7px;font-size:11px;white-space:normal}
 }
+/* lesson photos */
+.kkl .kkl-shot{margin:16px 0 18px;max-width:720px}
+.kkl .kkl-shot img{display:block;width:100%;height:auto;aspect-ratio:3/2;object-fit:cover;border-radius:16px;border:1px solid var(--kk-line)}
+.kkl .kkl-shot figcaption{margin-top:8px;font:500 14px/1.5 Inter,system-ui,sans-serif;color:var(--kk-mute)}
+.kkl .kkl-pic{display:block;width:100%;height:auto;aspect-ratio:3/2;object-fit:cover;border-radius:12px;margin-bottom:10px}

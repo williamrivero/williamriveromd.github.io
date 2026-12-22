@@ -21,7 +21,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)
 os.chdir(ROOT)
 TEMPLATE = 'tools/kitchen/page_template.html'
 PUB = '2026-12-20T12:00:00+08:00'
-V = "20261222L6"
+V = "20261223L7"
 E = html.escape
 
 tpl = open(TEMPLATE).read()
@@ -110,8 +110,8 @@ TRACKS = [
      ['Portions you can see', 'Not on dialysis', 'On dialysis', 'Protein in common foods', 'One pot, different plates']),
     ('learn-caregivers', '4', 'For caregivers and cooks', 'Safe handling of raw chicken and fish, batch prep, the Nutrition Facts panel, allergens, softer textures (IDDSI), and cooking through a typhoon or brownout.', 'kk-arroz-caldo',
      ['Handle raw chicken and fish safely', 'Batch prep for the week', 'Read the Nutrition Facts panel', 'Keep allergens apart', 'Softer textures for swallowing (IDDSI)', 'Typhoon and brownout kitchen']),
-    ('learn-flavor', '5', 'Flavor without the salt', 'Better toyo and patis choices, and your own seasonings: mushroom powder, ginisa mix, chicken cubes, tomato sauce, ketchup, and dried alamang instead of bagoong.', 'kk-kare-kare',
-     ['Choose your toyo, patis and MSG', 'Make toyo and patis go further', 'Umami: mushroom powder and MSG', 'Your own ginisa mix', 'Chicken flavor without the cube', 'Tomato sauce and paste', 'Homemade ketchup, tomato and banana', 'Dried alamang instead of bagoong']),
+    ('learn-flavor', '5', 'Flavor without the salt', 'Better toyo and patis choices, and your own seasonings: mushroom powder, ginisa mix, chicken cubes, tomato sauce, ketchup, an oyster-style sauce, sampalok powder for sinigang, and dried alamang instead of bagoong.', 'kk-kare-kare',
+     ['Choose your toyo, patis and MSG', 'Make toyo and patis go further', 'Umami: mushroom powder and MSG', 'Your own ginisa mix', 'Chicken flavor without the cube', 'Tomato sauce and paste', 'Homemade ketchup, tomato and banana', 'Dried alamang instead of bagoong', 'Oyster sauce, with less salt', 'Your own sampalok powder for sinigang']),
     ('learn-mealprep', '6', 'Meal prep and baon', 'Cook once and store the other plates safely, reheat them well, and pack baon for dialysis or work so you need less fast food.', 'kk-chicken-adobo-classic',
      ['Cook once, eat four times', 'Store the other three plates', 'Rice needs its own rule', 'Thaw and reheat', 'Baon without a refrigerator', 'Baon for dialysis day', 'A weekend cooking plan']),
     ('learn-preserve', '7', 'Preserve food safely', 'Freeze, dry and quick-pickle food with little or no salt, and know why home canning of meat, fish and vegetables can be dangerous.', 'kk-atchara',
@@ -122,7 +122,37 @@ REL = [('/kidney-kitchen/', 'Recipes', 'Kidney Kitchen recipes', 'Filipino and e
        ('/guides/ckd-label-scanner', 'Tool', 'Food Label Scanner', 'Check a packaged food label for sodium and additives.'),
        ('/guides/filipino-food-comparison', 'Guide', 'Compare Filipino Foods', 'Potassium, phosphorus and sodium side by side.')]
 
+# One photo per lesson, placed under the lesson's opening line. Keys are "<track>/<lesson id>".
+SHOTS = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'learn_images.json'), encoding='utf-8'))
+
+def shot(key):
+    x = SHOTS[key]
+    return (f'<figure class="kkl-shot"><picture><source srcset="/images/kitchen/{x["img"]}-800.webp 800w, /images/kitchen/{x["img"]}.webp 1536w" sizes="(max-width: 760px) 94vw, 720px" type="image/webp">'
+            f'<img src="/images/kitchen/{x["img"]}-800.webp" alt="{E(x["alt"])}" width="1536" height="1024" loading="lazy" decoding="async"></picture><figcaption>{E(x["cap"])}</figcaption></figure>')
+
+# Portion photos that sit inside a card (Track 3), by name after "kkl-portions-".
+PORTION_ALT = {'palm': 'An open hand beside a cooked chicken breast piece the size of its palm',
+               'fist': 'A closed fist beside a half-cup measuring cup of cooked vegetables',
+               'cup': 'A one-cup measuring cup of cooked rice beside the same amount of rice on a dinner plate',
+               'plate-nd': 'Dinner plate with 1 cup of rice, pechay and a small piece of steamed fish',
+               'plate-hd': 'The same plate with a piece of steamed fish more than twice as big',
+               'plate-family': 'The same plate with the largest piece of steamed fish'}
+
+def pic(name):
+    b = f'/images/kitchen/kkl-portions-{name}'
+    return f'<img class="kkl-pic" src="{b}-800.webp" srcset="{b}-800.webp 800w, {b}.webp 1536w" sizes="(max-width: 640px) 92vw, 380px" alt="{PORTION_ALT[name]}" width="1536" height="1024" loading="lazy" decoding="async">'
+
+def add_shots(slug, main):
+    track = slug.replace('learn-', '', 1)
+    def one(m):
+        key = f'{track}/{m[1]}'
+        if key not in SHOTS: return m[0]
+        lead = re.search(r'<p class="kk-lead[^>]*>.*?</p>', m[0], re.S) or re.search(r'</h2>(?:<span class="kkl-local">.*?</span></div>)?', m[0], re.S)
+        return m[0][:lead.end()] + shot(key) + m[0][lead.end():]
+    return re.sub(r'<section class="kk-sec kkl-lesson" id="([^"]+)".*?</section>', one, main, flags=re.S)
+
 def page(slug, title, desc, alt, hero, main, keys, rel=REL):
+    main = add_shots(slug, main)
     path = '/kidney-kitchen/' + slug
     ld = {'@context': 'https://schema.org', '@type': 'LearningResource' if slug != 'learn' else 'Course', 'name': title.split(' | ')[0], 'description': desc,
           'url': 'https://renalcarematters.com' + path, 'inLanguage': 'en', 'educationalLevel': 'Beginner', 'isAccessibleForFree': True,
@@ -607,19 +637,11 @@ page('learn-techniques', 'Cooking Methods for CKD: Steam, Braise, Simmer, Stir-f
 # ═══════════════════════ Track 3: portions ═══════════════════════
 PAGE_REFS = ['niddk', 'akf', 'kdoqi', 'kdigo', 'usda', 'kz']
 t = TRACKS[2]
-PALM = ('<svg viewBox="0 0 120 140" class="kkl-hand" aria-hidden="true"><path d="M30 132c-8-20-12-44-10-66 1-10 4-18 10-22h58c7 4 10 12 10 22 2 22-2 46-10 66z" class="h"/>'
-        '<rect x="34" y="58" width="50" height="42" rx="10" class="f"/><path d="M34 44V14a6 6 0 0 1 12 0v30M48 44V8a6 6 0 0 1 12 0v36M62 44V10a6 6 0 0 1 12 0v34M76 44V20a6 6 0 0 1 12 0v26" class="h"/></svg>')
-FIST = ('<svg viewBox="0 0 120 140" class="kkl-hand" aria-hidden="true">'
-        '<path d="M26 62a10 10 0 0 1 10-10h50a12 12 0 0 1 12 12v40c0 16-12 26-28 26H50c-14 0-24-10-24-24z" class="h"/>'
-        '<path d="M30 52c0-8 5-12 11-12s11 4 11 12M52 52c0-9 5-13 11-13s11 4 11 13M74 54c0-8 5-11 10-11s10 4 10 12" class="h"/>'
-        '<path d="M26 74c10-6 26-6 40 0" class="l"/><ellipse cx="62" cy="96" rx="22" ry="16" class="f"/></svg>')
-CUP = ('<svg viewBox="0 0 120 140" class="kkl-hand" aria-hidden="true"><path d="M22 52h76l-8 66a10 10 0 0 1-10 9H40a10 10 0 0 1-10-9z" class="h"/>'
-       '<path d="M24 52c8-10 22-14 36-14s28 4 36 14" class="l"/><ellipse cx="60" cy="52" rx="36" ry="8" class="f"/></svg>')
 p1 = (f'<p class="kk-lead">No scale at the table? Your hand goes everywhere. These sizes come from the U.S. National Institute of Diabetes and Digestive and Kidney Diseases (NIDDK) and the American Kidney Fund.{cite("niddk", "akf")}</p>'
       '<div class="kkl-hands">'
-      f'<figure><div>{PALM}</div><figcaption><b>Your palm</b>About 3 oz (85 g) of <em>cooked</em> meat, chicken or fish: a regular serving, the size of a deck of cards.{cite("niddk")}</figcaption></figure>'
-      f'<figure><div>{FIST}</div><figcaption><b>Front of your fist</b>About ½ cup, for example cooked beans or cooked vegetables.{cite("akf")} ½ cup of cooked vegetables is one serving.{cite("niddk")}</figcaption></figure>'
-      f'<figure><div>{CUP}</div><figcaption><b>A measuring cup</b>For rice, use a real cup once to learn what 1 cup cooked looks like on your own plate. Every Kidney Kitchen label counts 1 cup of cooked rice.</figcaption></figure></div>'
+      f'<figure>{pic("palm")}<figcaption><b>Your palm</b>About 3 oz (85 g) of <em>cooked</em> meat, chicken or fish: a regular serving, the size of a deck of cards.{cite("niddk")}</figcaption></figure>'
+      f'<figure>{pic("fist")}<figcaption><b>Front of your fist</b>About ½ cup, for example cooked beans or cooked vegetables.{cite("akf")} ½ cup of cooked vegetables is one serving.{cite("niddk")}</figcaption></figure>'
+      f'<figure>{pic("cup")}<figcaption><b>A measuring cup</b>For rice, use a real cup once to learn what 1 cup cooked looks like on your own plate. Every Kidney Kitchen label counts 1 cup of cooked rice.</figcaption></figure></div>'
       + note('kid', 'Why your palm and not a fixed weight:', 'a bigger person has a bigger hand and usually needs more food, so the guide scales with you. For an exact plan, weigh your portions for a week using the Kidney Kitchen plate amounts.'))
 p2 = (f'<p class="kk-lead">Before dialysis, the aim is to ease the kidneys\' workload while keeping muscle. Your nephrologist sets your plan from these guideline ranges:</p>'
       + facts([('0.55–0.6 g/kg', f'protein a day: KDOQI 2020 low-protein diet for stable stage 3 to 5 CKD, with dietitian follow-up.{cite("kdoqi")}'),
@@ -651,7 +673,8 @@ p4 = (f'<p class="kk-lead">Weights are what you put in the pot, before cooking. 
       + ''.join(f'<tr><th scope="row">{a}</th><td>{b}</td><td>{c}</td></tr>' for a, b, c in rows) + '</tbody></table></div>'
       '<p class="kk-small">USDA SR Legacy records: chicken breast 171077 (22.5 g per 100 g), tilapia 175176 (20.1 g), egg 171287 (12.6 g), firm tofu 172475 (17.3 g), cooked white rice 169757 (2.69 g). Rounded to whole grams.</p>')
 p5 = ('<p class="kk-lead">You do not need to cook twice. Every Kidney Kitchen recipe has three plate sizes from the same pot.</p>'
-      '<div class="kkl-plates"><div><b>Pre-dialysis plate</b><span>35 g raw fish</span><small>not on dialysis</small></div><div><b>Dialysis plate</b><span>80 g raw fish</span><small>on dialysis</small></div><div><b>Family plate</b><span>100 g raw fish</span><small>everyone else at the table</small></div></div>'
+      f'<div class="kkl-plates"><div>{pic("plate-nd")}<b>Pre-dialysis plate</b><span>35 g raw fish</span><small>not on dialysis</small></div><div>{pic("plate-hd")}<b>Dialysis plate</b><span>80 g raw fish</span><small>on dialysis</small></div><div>{pic("plate-family")}<b>Family plate</b><span>100 g raw fish</span><small>everyone else at the table</small></div></div>'
+      '<p class="kk-small">Same plate, same 1 cup of rice and same pechay each time. Only the fish changes. The photos show the sizes as closely as we can. Weigh your own food to be exact.</p>'
       '<p class="kk-small">Example: <a href="/kidney-kitchen/steamed-fish-ginger-scallion">Steamed fish with ginger and scallions</a>. Tap <b>My plate</b> on any recipe to switch the label and amounts.</p>'
       + steps('Step card: serving one pot', [('Cook the whole batch.', 'Use the family amount from the recipe.'), ('Plate the kidney portion first.', 'Weigh it the first few times until your eye learns what it looks like.'),
                                               ('Add the starch and vegetables.', 'Fill the rest of the plate with rice and the vegetable side.'), ('Season at the table.', 'Others can add patis or toyo to their own bowls.')]))
@@ -790,7 +813,15 @@ S['jones'] = ('Jones, W. L. (2001). Demineralization of a wide variety of foods 
 S['shanti'] = ('Shanti, K. N., Martin, B. M., Nagpal, S., Metcalfe, D. D., &amp; Rao, P. V. (1993). Identification of tropomyosin as the major shrimp allergen and characterization of its IgE-binding epitopes. <em>Journal of Immunology</em>, <em>151</em>(10), 5354–5363.', 'https://pubmed.ncbi.nlm.nih.gov/7693809/')
 S['fitriana'] = ('Fitriana, F., Anuntawirun, S., Roongrojmongkhon, N., Dachsri, P., Atwill, E. R., Thiptara, A., &amp; Jeamsripong, S. (2026). Exploring physicochemical property and food safety in dried shrimp production: Risks and mitigation strategies. <em>PLoS ONE</em>, <em>21</em>(2), e0342315.', 'https://doi.org/10.1371/journal.pone.0342315')
 S['kdigombd'] = ('Kidney Disease: Improving Global Outcomes (KDIGO) CKD-MBD Work Group. (2017). <em>KDIGO 2017 clinical practice guideline update for CKD-MBD: Quick reference guide</em>.', 'https://kdigo.org/wp-content/uploads/2020/05/KDIGO-Quick_ref_guide_website_150420.pdf')
-PAGE_REFS = ['kdigo', 'usda', 'niddk', 'greer', 'dougkas', 'fdamsg', 'nomura', 'chow', 'myrdal', 'clemsondry', 'fsis', 'umndry', 'ksjerky', 'cdccan', 'motomato', 'ahaketchup', 'fnri', 'asakusa', 'jones', 'kdigombd', 'shanti', 'fitriana']
+S['fnrioyster'] = ('Department of Science and Technology, Food and Nutrition Research Institute. (n.d.). <em>Philippine food composition tables: Oyster, dried (G188)</em>.', 'https://i.fnri.dost.gov.ph/fct/library/report/4168')
+S['feastoyster'] = ('Schemmel, T. (n.d.). <em>Vegan oyster sauce</em>. Feasting at Home.', 'https://www.feastingathome.com/vegan-oyster-sauce/')
+S['cdcvibrio'] = ('Centers for Disease Control and Prevention. (n.d.). <em>Preventing Vibrio infection</em>.', 'https://www.cdc.gov/vibrio/prevention/index.html')
+S['cfsoyster'] = ('Centre for Food Safety, Government of the Hong Kong Special Administrative Region. (2007, March). Food incident highlight: Cadmium in dried oysters. <em>Food Safety Focus</em>, 8.', 'https://www.cfs.gov.hk/english/multimedia/multimedia_pub/multimedia_pub_fsf_08_03.html')
+S['atsdrcd'] = ('Agency for Toxic Substances and Disease Registry. (n.d.). <em>ToxFAQs for cadmium</em>.', 'https://wwwn.cdc.gov/TSP/ToxFAQs/ToxFAQsDetails.aspx?faqid=47&amp;toxid=15')
+S['karuna'] = ('Karunathilake, W. D. K., Hettiarachchi, S. S., &amp; Rathnayake, R. M. U. S. K. (n.d.). <em>Physicochemical analysis of oven dried raw tamarind (Tamarindus indica) powder to produce value-added products</em> [Abstract]. CORE.', 'https://core.ac.uk/download/520145308.pdf')
+S['clements'] = ('Clements, C. (n.d.). <em>Tamarind powder: Uses, benefits, and how to make it</em>. SixHerbs.', 'https://sixherbs.com/tamarind-library/tamarind-powder/')
+S['sinigangmix'] = ('Sainsbury’s. (n.d.). <em>Mama Sita’s sinigang sa sampalok tamarind seasoning, 50 g</em> [Product label].', 'https://www.sainsburys.co.uk/groceries/product/mama-sita-s-50g-sinigang-sa-sampalok-tamarind-seasoning')
+PAGE_REFS = ['kdigo', 'usda', 'niddk', 'greer', 'dougkas', 'fdamsg', 'nomura', 'chow', 'myrdal', 'clemsondry', 'fsis', 'umndry', 'ksjerky', 'cdccan', 'motomato', 'ahaketchup', 'fnri', 'asakusa', 'jones', 'kdigombd', 'shanti', 'fitriana', 'feastoyster', 'fnrioyster', 'cdcvibrio', 'cfsoyster', 'atsdrcd', 'sinigangmix', 'karuna', 'clements']
 t = TRACKS[4]
 f1 = (
  f'<p class="kk-lead">You do not have to give up toyo and patis. Choose the bottle with less sodium, measure it, and add it once. KDIGO 2024 advises less than 2 g (2,000 mg) of sodium a day for people with chronic kidney disease (CKD).{cite("kdigo")}</p>'
@@ -952,7 +983,70 @@ f8 = (
  + note('warn', 'Cook it well', f'Dried does not mean clean. In the same study from Thailand, about 1 in 4 samples had E. coli.{cite("fitriana")} Never sprinkle it on food straight from the pack. Keep the pack sealed, dry and cold.')
  + tip_links([('chicken-kare-kare', 'Chicken kare-kare'), ('pinakbet-lower-potassium', 'Pinakbet')])
 )
-main = (nav([('bottles', 'Toyo, patis, MSG'), ('stretch', 'Stretched dips'), ('umami', 'Umami'), ('ginisa', 'Ginisa mix'), ('chicken', 'Chicken flavor'), ('tomato', 'Tomato sauce'), ('ketchup', 'Ketchup'), ('alamang', 'Bagoong swap')]) +
+f9 = (
+ f'<p class="kk-lead">Oyster sauce goes into pancit, chopsuey and stir-fried gulay in many Filipino kitchens. It is mostly a salty sauce: 1 tablespoon has about 492 mg of sodium.{cite("usda")} You can make your own with garlic and onion, or keep the bottle and measure it.</p>'
+ + table(['For one dish, 4 servings', 'Whole dish', 'Each serving'], [
+     ['Bottled oyster sauce, 1 tablespoon', '492 mg', 'about 125 mg'],
+     ['Bottled oyster sauce, 1 teaspoon', 'about 165 mg', 'about 40 mg'],
+     ['Our oyster-style sauce', 'about 150 mg', 'about 40 mg'],
+     ['Our sauce with dried oysters', 'about 230 mg or less', 'about 60 mg or less']],
+   f'Sodium only. Bottled sauce and toyo: USDA.{cite("usda")} Dried oysters: Philippine Food Composition Tables, DOST-FNRI, before soaking.{cite("fnrioyster")} Brands differ: check your bottle.', 'kkl-num kkl-stack')
+ + steps('Step card: oyster-style sauce', [
+     ('Sauté.', 'In 2 teaspoons of oil, cook 4 cloves of garlic and 1 small onion, both chopped fine, until soft and light golden.'),
+     ('Add the liquid.', '¼ cup water, ½ teaspoon regular toyo, 1 teaspoon brown sugar and black pepper. For more umami, add ½ teaspoon of mushroom powder from Lesson 3.'),
+     ('Thicken.', 'Mix 1 teaspoon of cornstarch with 1 tablespoon of water. Stir it in and simmer for about 1 minute, until glossy.'),
+     ('Finish.', 'Turn off the heat and add a few drops of sesame oil. Toss it with vegetables, noodles, chicken or tofu for 4 people.')])
+ + f'<p class="kk-small">Adapted from a mushroom-based sauce by Tonia Schemmel, Feasting at Home.{cite("feastoyster")} Changed for kidneys: much less toyo, and no added salt or miso. It will not taste exactly like the bottled sauce.</p>'
+ + '<h3 class="kkl-h3">Fuller flavor: add dried oysters</h3>'
+ + '<p>A few dried oysters give real oyster taste. Use about 10 g, or 2 to 3 small pieces, for the whole dish.</p>'
+ + steps('Step card: soak, boil, mince', [
+     ('Soak.', 'Cover the oysters with plenty of water for at least 15 minutes, until soft. Rinse out the sand. Throw the water away.'),
+     ('Boil in fresh water for 5 minutes.', 'Drain, and throw this water away too. Do not use it in the sauce: the salt is now in the water.'),
+     ('Mince and sauté.', 'Chop the oysters very fine. Cook them with the garlic and onion, then follow the sauce steps above.'),
+     ('Taste before you add anything.', 'Keep to the ½ teaspoon of toyo. Add no patis and no salt.')])
+ + facts([('About 20 mg', f'sodium in each serving from the oysters, before soaking.{cite("fnrioyster")}'),
+          ('About 13 mg', f'phosphorus in each serving from the oysters, before soaking.{cite("fnrioyster")}'),
+          ('About 20 mg', f'potassium in each serving from the oysters. This is our estimate from fresh oysters.{cite("usda")}')])
+ + f'<p>We found no study that measured soaked dried oysters. In similar foods, soaking and boiling removed some of the salt and a smaller share of the phosphorus.{cite("asakusa", "jones")} So the true numbers are probably lower than the ones above.</p>'
+ + note('kid', 'If your blood phosphate is high', 'The amount in one serving is small. Count it with your protein food for the day, or make the sauce without the oysters.')
+ + note('stop', 'Not for anyone with a shellfish allergy', 'Leave out the dried oysters and the bottled oyster sauce. Toyo also contains soy and usually wheat.')
+ + note('warn', 'Cook the oysters fully', f'Oysters can carry Vibrio, a germ that can cause severe illness, especially in people with liver disease. Boil them for at least 3 minutes; this recipe uses 5.{cite("cdcvibrio")} Take extra care after a transplant or if you take medicines that lower your immunity.')
+ + note('warn', 'A flavoring, not an everyday food', f'Oysters can hold cadmium, a metal that can harm the kidneys when it builds up over years.{cite("atsdrcd")} Hong Kong food safety officers found it in dried oysters and advise against eating oysters in excess.{cite("cfsoyster")} Keep to 2 or 3 small pieces in a family dish, once in a while.')
+ + '<h3 class="kkl-h3">If you keep the bottle</h3>'
+ + bullets('ok', 'Use the real one well', [
+     'Measure 1 teaspoon for the whole dish, not 1 tablespoon.',
+     'Add it at the end, so you taste it on the surface.',
+     'Use no other salty seasoning in that dish: no toyo, patis or cube.',
+     'Read the label. Do not use a reduced-sodium sauce that lists potassium chloride unless your doctor says it is safe for you.'])
+ + note('ok', 'If you have diabetes', 'You can leave out the sugar. The browned onion gives some sweetness.')
+)
+f10 = (
+ '<p class="kk-lead">Most sinigang mix is salt, MSG and citric acid with some tamarind. Your own sampalok powder is only the fruit, so it gives the sour taste with almost no sodium.</p>'
+ + table(['Sour base for a pot of 4', 'Whole pot', 'Each serving'], [
+     ['Packaged sinigang mix, 25 g (half a 50 g pack)', 'about 1,950 mg', 'about 490 mg'],
+     ['Our sampalok powder, 1 tablespoon (about 8 g)', 'about 3 mg', 'under 1 mg']],
+   f'Sodium only. The mix is one brand, worked out from 20 g of salt in 100 g on its label.{cite("sinigangmix")} Brands differ: check your pack. Our powder is worked out from ripe tamarind.{cite("usda")}', 'kkl-num kkl-stack')
+ + steps('Step card: sampalok powder', [
+     ('Choose green, full-size sampalok.', 'Wash and dry the pods. Peel off the skin. Slice the flesh very thin and take out the seeds and strings.'),
+     ('Dry low and slow.', f'Spread one layer on a lined tray. Use the oven, dehydrator or air fryer at 60 to 70°C (140 to 160°F), or the lowest setting. In a study that compared 50 to 80°C, 70°C worked best for raw tamarind.{cite("karuna")} It takes several hours, so check often.'),
+     ('Test it.', 'Cool a piece first. It is ready when it snaps. If it bends, dry it longer.'),
+     ('Grind and sift.', 'Use a clean, dry spice grinder. Sift out the fibers.'),
+     ('Store dry.', f'Keep it in a sealed jar in the refrigerator, with the date. Make small batches and use them within about 3 months.{cite("clemsondry")}')])
+ + f'<p class="kk-small">Based on a home method by Chims Clements, SixHerbs, and the drying study above.{cite("clements")} We add no salt.</p>'
+ + steps('Step card: use it in sinigang', [
+     ('Start with 1 tablespoon for 4 servings.', 'Mix it with a little warm broth first, so it does not form lumps.'),
+     ('Simmer for 5 minutes, then taste.', 'Add 1 teaspoon at a time until it is sour enough for you.'),
+     ('Salt last, and measure it.', 'Sour food needs less salt. Taste before you add any patis.')])
+ + facts([('About 25 mg', f'potassium in 1 teaspoon of powder. This is our estimate from ripe tamarind; green fruit may differ.{cite("usda")}'),
+          ('Under 20 mg', 'potassium in each serving from 1 tablespoon in a pot of 4. The vegetables and broth hold much more.')])
+ + '<h3 class="kkl-h3">Only ripe sampalok? Make cubes, not powder</h3>'
+ + '<p>Ripe pulp is sweet and sticky, so it is hard to dry and grind at home. Soak ¼ cup of pulp in ½ cup of hot water for 15 minutes. Mash it, strain it, and freeze it in an ice cube tray by the tablespoon. Buy plain pulp with no added salt or sugar.</p>'
+ + note('kid', 'On a fluid limit?', 'The powder adds no fluid, but sinigang broth counts. Serve the fish and vegetables with only a little broth.')
+ + note('warn', 'If you have a potassium limit', 'Potassium moves from the vegetables into the broth. Boil high-potassium vegetables in separate water first, throw that water away, and do not drink all the broth.')
+ + note('stop', 'Throw it away if you see mold', 'Clumps mean that moisture got in. If it clumps with spots, or smells musty, discard the whole jar. Do not scoop out the bad part.')
+ + tip_links([('sinigang-na-isda-sampalok', 'Sinigang na isda sa sampalok'), ('sinigang-na-hipon-sampalok', 'Sinigang na hipon')])
+)
+main = (nav([('bottles', 'Toyo, patis, MSG'), ('stretch', 'Stretched dips'), ('umami', 'Umami'), ('ginisa', 'Ginisa mix'), ('chicken', 'Chicken flavor'), ('tomato', 'Tomato sauce'), ('ketchup', 'Ketchup'), ('alamang', 'Bagoong swap'), ('oyster', 'Oyster sauce'), ('tamarind', 'Sampalok powder')]) +
         '<main class="container kk kkl" data-kkl-track="flavor">'
         + note('kid', 'About these recipes', 'The numbers for our own mixes are worked out from the ingredients. Your yield may differ, and that changes the amount in each spoon. Measure what you make the first time.')
         + lesson('bottles', 1, 'Choose your toyo, patis and MSG', f1, 'flavor')
@@ -963,10 +1057,12 @@ main = (nav([('bottles', 'Toyo, patis, MSG'), ('stretch', 'Stretched dips'), ('u
         + lesson('tomato', 6, 'Tomato sauce and paste', f6, 'flavor')
         + lesson('ketchup', 7, 'Homemade ketchup, tomato and banana', f7, 'flavor')
         + lesson('alamang', 8, 'Dried alamang instead of bagoong', f8, 'flavor')
+        + lesson('oyster', 9, 'Oyster sauce, with less salt', f9, 'flavor')
+        + lesson('tamarind', 10, 'Your own sampalok powder for sinigang', f10, 'flavor')
         + '<p class="kkl-next"><a class="kk-btn" href="/kidney-kitchen/learn-mealprep">Next: Track 6, Meal prep and baon</a> <a class="kk-btn alt" href="/kidney-kitchen/learn">Back to all tracks</a></p></main>')
 page('learn-flavor', 'Flavor Without the Salt: Ginisa Mix, Ketchup, Bagoong Swap | Kidney Kitchen',
-     'Homemade low-salt seasonings for chronic kidney disease: better toyo and patis choices, mushroom powder, ginisa mix, chicken cubes, tomato sauce, ketchup and a dried alamang swap for bagoong.',
-     'Kidney Kitchen: flavor without the salt', track_hero(t, 'Make your own seasonings and sauces with little or no added salt. Eight lessons, with the sodium and potassium in each spoon.'),
+     'Homemade low-salt seasonings for chronic kidney disease: better toyo and patis choices, mushroom powder, ginisa mix, chicken cubes, tomato sauce, ketchup, tamarind powder, and swaps for oyster sauce and bagoong.',
+     'Kidney Kitchen: flavor without the salt', track_hero(t, 'Make your own seasonings and sauces with little or no added salt. Ten lessons, with the sodium and potassium in each spoon.'),
      main, PAGE_REFS)
 
 # ═══════════════════════ Track 6: meal prep and baon (William, Dec 22 2026) ═══════════════════════
