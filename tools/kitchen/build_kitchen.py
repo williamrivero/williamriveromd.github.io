@@ -104,7 +104,7 @@ for r in recipes.values():
     for i in r['ingredients'] + [i for v in (r.get('plate_extra') or {}).values() for i in v]:
         _fill_price(i)
         purchase_basis(i)
-V = '20261222ot'
+V='20261222ou'
 da = json.load(open(PRICES))
 psa = json.load(open('tools/kitchen/psa_retail_2026-11.json'))
 da['prices']['bell_pepper_avg'] = round((da['prices']['bell_pepper_green'] + da['prices']['bell_pepper_red']) / 2, 2)
@@ -182,18 +182,26 @@ for _slug, _c in ONS_RECIPES.items():
 # Porridge base (Dec 22 2026, William: "Lugaw and arroz caldo can be swapped with rolled whole oats to make them more nutritious").
 # The same dry weight of plain rolled oats replaces the rice; the label, cost, steps and grocery list follow the choice.
 # water = grams of water with oats (they drink less and cook faster). steps/mise: index of the rice version -> the oats version.
+# half = half rice, half oats (Dec 22 2026, William: yes to a Half and half button); steps it does not list stay as the rice version.
 PORRIDGE = {
     'arroz-caldo-manok': dict(household='2 cups', water=1200, water_h='5 cups', mise={0: 'Measure the rolled oats. They need no rinsing.'}, steps={
         3: dict(t='Simmer the chicken first', d='Add the water and bring to a boil. Lower to a gentle simmer, partly covered, for 25 to 30 minutes. Oats cook fast, so the chicken goes first.', cue='No pink near the bone; 74°C (165°F) in the thickest part.'),
-        4: dict(t='Stir in the oats', d='Add the rolled oats and simmer uncovered for 8 to 10 minutes, stirring often. If it gets too thick, loosen it with a splash of hot water.', cue='Oats soft and creamy; the porridge coats the spoon.', chef='Oats keep thickening off the heat, so stop while it is a little loose.')}),
+        4: dict(t='Stir in the oats', d='Add the rolled oats and simmer uncovered for 8 to 10 minutes, stirring often. If it gets too thick, loosen it with a splash of hot water.', cue='Oats soft and creamy; the porridge coats the spoon.', chef='Oats keep thickening off the heat, so stop while it is a little loose.')},
+        half=dict(rice='¼ cup + 3 tbsp', oats='1 cup', water=1350, water_h='5½ cups', mise={0: 'Rinse the rice until the water runs almost clear and drain well. Measure the rolled oats; they need no rinsing.'}, steps={
+            4: dict(t='Simmer, then add the oats', d='Add the water and bring to a boil. Lower to a gentle simmer, partly covered, for 25 minutes, stirring every 5 minutes. Stir in the rolled oats and simmer 8 to 10 minutes more, stirring often.', cue='Grains burst, oats soft; the porridge coats the spoon.', chef='Oats keep thickening off the heat, so stop while it is a little loose.')})),
     'lugaw-egg-toasted-garlic': dict(household='1½ cups', water=960, water_h='4 cups', mise={}, steps={
-        0: dict(t='Simmer', d='Simmer the ginger in the water for 5 minutes. Stir in the rolled oats and simmer 8 to 10 minutes more, stirring often.', cue='Oats soft and creamy; loosen with a splash of hot water if too thick.')}),
+        0: dict(t='Simmer', d='Simmer the ginger in the water for 5 minutes. Stir in the rolled oats and simmer 8 to 10 minutes more, stirring often.', cue='Oats soft and creamy; loosen with a splash of hot water if too thick.')},
+        half=dict(rice='⅓ cup', oats='¾ cup', water=1080, water_h='4½ cups', mise={}, steps={
+            0: dict(t='Simmer', d='Simmer the rice and ginger in the water for 20 minutes, stirring now and then. Stir in the rolled oats and simmer 8 to 10 minutes more, stirring often.', cue='Rice broken down, oats soft and creamy; loosen with a splash of hot water if too thick.')})),
 }
 for _slug, _p in PORRIDGE.items():
     if _slug not in recipes: continue
     _rice = [i for i in recipes[_slug]['ingredients'] if i['food'] == 'rice_raw']; assert len(_rice) == 1, _slug
     _oat = {'food': 'oats', 'g': _rice[0]['g'], 'household': _p['household'], 'label': 'plain rolled oats, dry', 'buy_label': 'Rolled oats', 'price': None, 'section': 'Bigas at pantry'}
-    recipes[_slug]['porridge'] = {'key': 'oats', 'from': 'rice_raw', 'ing': _oat, 'water': _p['water'], 'water_h': _p['water_h']}
+    _h, _g = _p['half'], _rice[0]['g'] / 2
+    recipes[_slug]['porridge'] = {'from': 'rice_raw', 'opts': {
+        'half': {'ings': [dict(_rice[0], g=_g, household=_h['rice']), dict(_oat, g=_g, household=_h['oats'])], 'water': _h['water'], 'water_h': _h['water_h']},
+        'oats': {'ings': [_oat], 'water': _p['water'], 'water_h': _p['water_h']}}}
 data = {'riceSwaps': RICE_SWAPS, 'onsSwaps': ONS_SWAPS, 'onsPriceSrc': ONS_PRICE_SRC, 'tags': TAGS, 'recipes': recipes, 'prices': da['prices'], 'priceSource': da['source'], 'priceUrl': da['url'],
         'priceWeek': da.get('date', da['source']), 'v': V,
         'psa': {'source': psa['source'], 'url': psa['url'], 'month': psa['month'], 'regions': psa['regions'], 'national': psa.get('national', {})},
@@ -420,27 +428,27 @@ def ons_html(r):
             'Pick the <b>Pre-dialysis</b> or <b>Dialysis</b> plate to see the matching type.</p></div>')
 
 def base_html(r):
-    """White rice / rolled oats switch for lugaw and arroz caldo (filled in by kidney-kitchen.js)."""
+    """White rice / half and half / rolled oats switch for lugaw and arroz caldo (filled in by kidney-kitchen.js)."""
     if not r.get('porridge'): return ''
     return ('<div class="kk-onsrow kk-baserow" id="kk-baserow"><span class="kk-cl" id="kk-l-base">Cook it with</span>'
-            '<div class="kk-seg" role="group" aria-labelledby="kk-l-base"><button type="button" data-base="rice" aria-pressed="true">White rice</button><button type="button" data-base="oats" aria-pressed="false">Rolled oats</button></div>'
+            '<div class="kk-seg" role="group" aria-labelledby="kk-l-base"><button type="button" data-base="rice" aria-pressed="true">White rice</button><button type="button" data-base="half" aria-pressed="false">Half and half</button><button type="button" data-base="oats" aria-pressed="false">Rolled oats</button></div>'
             '<p class="kk-small kk-cnote" id="kk-basenote" aria-live="polite">Rolled oats add fiber and protein, and also potassium and phosphorus. <a href="#with-oats">Compare one bowl</a></p></div>')
 
 _FT = {f['id']: f for f in json.loads(re.search(r'var F=(\[.*?\]);r\.', open('assets/ckd-foods.js', encoding='utf-8').read(), re.S).group(1))}
 def base_section(r):
     """Static comparison, cautions and sources for the oats version of a porridge."""
     if not r.get('porridge'): return ''
-    g = r['porridge']['ing']['g'] / r['servings']
+    g = r['porridge']['opts']['oats']['ings'][0]['g'] / r['servings']
     def v(mix, n): return sum(_FT[f]['per100'][n] * w / 100 for f, w in mix)
     def line(name, mix): return (f'<div class="kk-onsc"><b>{name}</b><span>Fiber {v(mix, "fiber"):.1f} g · protein {v(mix, "protein"):.1f} g</span>'
                                  f'<span>Potassium {v(mix, "potassium"):.0f} mg · phosphorus {v(mix, "phosphorus"):.0f} mg</span><span>{v(mix, "kcal"):.0f} calories</span></div>')
     rows = (line(f'White rice, {g:.0f} g dry', [('rice_raw', g)]) + line(f'Half and half, {g / 2:.0f} g each', [('rice_raw', g / 2), ('oats', g / 2)]) + line(f'Rolled oats, {g:.0f} g dry', [('oats', g)]))
     return ('<section class="kk-sec" id="with-oats"><h2>With rolled oats</h2>'
-            '<p>Swap the rice for the same dry weight of plain rolled oats, using the <b>Cook it with</b> buttons at the top. The label, steps, cost and grocery list change with it. This is the grain in one bowl, before the other ingredients:</p>'
+            '<p>Swap all or half of the rice for the same dry weight of plain rolled oats, using the <b>Cook it with</b> buttons at the top. The label, steps, cost and grocery list change with it. This is the grain in one bowl, before the other ingredients:</p>'
             f'<div class="kk-onsgrid">{rows}</div>'
             '<ul><li><b>What you gain:</b> more fiber, which helps blood sugar, cholesterol and the bowels, and a little more protein.</li>'
             '<li><b>What to watch:</b> more potassium and phosphorus. Much of the phosphorus in oats is phytate, which the gut absorbs less, but the potassium counts in full.</li>'
-            '<li><b>On dialysis, or if your potassium or phosphorus runs high:</b> ask your doctor or dietitian first, or start with half rice and half oats. Simmer the rice as usual and stir in the oats for the last 10 minutes.</li>'
+            '<li><b>On dialysis, or if your potassium or phosphorus runs high:</b> ask your doctor or dietitian first, and start with Half and half instead of all oats.</li>'
             '<li><b>Buy plain oats.</b> Flavored instant packets have added salt and sugar.</li>'
             '<li><b>Gluten:</b> we count oats with wheat, because most oats share mills with wheat. Use oats labeled gluten-free if you need them.</li></ul>'
             '<p class="kk-small">In an 8-week randomized trial of 52 people with chronic kidney disease (CKD), blood potassium did not rise in the group that ate 50 g of oats a day (<a href="https://doi.org/10.1016/j.clnu.2016.11.022" target="_blank" rel="noopener">Rouhani 2018</a>). It was a small, short study, and it does not settle the question for people on dialysis. Nutrient values: USDA FoodData Central (SR Legacy). See also <a href="/kidney-kitchen/rice-swaps">rice swaps</a>.</p></section>')
@@ -526,7 +534,12 @@ for r in recipes.values():
             f'</div>{hero_fig(img, r["image_alt"], 1536, 1024)}</div></div></section>')
     why = ''.join(f'<li>{E(w)}</li>' for w in r['why'])
     PB = PORRIDGE.get(r['slug']) if r.get('porridge') else None
-    both = lambda k, i, rice, make: rice if not PB or i not in PB[k] else rice.replace('<li>', '<li data-kkbase="rice">', 1) + make(PB[k][i]).replace('<li>', '<li data-kkbase="oats" hidden>', 1)
+    def both(k, i, rice, make):
+        if not PB: return rice
+        alt = {'half': PB['half'][k].get(i), 'oats': PB[k].get(i)}
+        if not any(alt.values()): return rice
+        same = ' '.join(['rice'] + [b for b, x in alt.items() if not x])
+        return rice.replace('<li>', f'<li data-kkbase="{same}">', 1) + ''.join(make(x).replace('<li>', f'<li data-kkbase="{b}" hidden>', 1) for b, x in alt.items() if x)
     mise = ''.join(both('mise', i, f'<li>{E(m)}</li>', lambda x: f'<li>{E(x)}</li>') for i, m in enumerate(r['mise']))
     RS = (lambda t: re.sub(r'1 cup (?:of warm |cooked (?:white )?)?rice', lambda m: f'<span class="kk-rice">{m.group(0)}</span>', t)) if r.get('side') else (lambda t: t)
     step_li = lambda s: (f'<li><h3>{E(s["t"])}</h3><p>{RS(E(s["d"]))}</p>' + (f'<p class="kk-cue"><b>Look for:</b> {E(s["cue"])}</p>' if s.get('cue') else '') +

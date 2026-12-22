@@ -205,13 +205,13 @@
       price_note: 'the renal shake is priced from ' + (D.onsPriceSrc || 'a pharmacy listing'), household: '' });
     return (ONSR[id] = Object.assign({}, r, { ingredients: ings, onsKey: S.key }));
   }
-  // Porridge base (Dec 22 2026, William: lugaw and arroz caldo with rolled oats). The same dry weight of oats replaces the rice.
+  // Porridge base (Dec 22 2026, William: lugaw and arroz caldo with rolled oats, or half and half). The same dry weight of oats replaces all or half of the rice.
   var BASE_KEY = 'rcm-kitchen-porridge', BASER = {};
   function baseRecipe(r, key) {
-    var o = r.porridge; if (!o || key !== o.key) return r;
-    if (BASER[r.slug]) return BASER[r.slug];
-    return (BASER[r.slug] = Object.assign({}, r, { baseKey: o.key, ingredients: r.ingredients.map(function (i) {
-      return i.food === o.from ? o.ing : i.food === 'water' ? Object.assign({}, i, { g: o.water, household: o.water_h }) : i; }) }));
+    var o = r.porridge && r.porridge.opts[key], id = r.slug + ':' + key; if (!o) return r;
+    if (BASER[id]) return BASER[id];
+    return (BASER[id] = Object.assign({}, r, { baseKey: key, ingredients: r.ingredients.reduce(function (a, i) {
+      return a.concat(i.food === r.porridge.from ? o.ings : i.food === 'water' ? [Object.assign({}, i, { g: o.water, household: o.water_h })] : [i]); }, []) }));
   }
   function onsPlateKey(r, plate) { var b = baseOf(r, plate); return b === 'hd' ? 'hd' : b === 'nd' ? 'nd' : null; }
   function onsBlock(x) {
@@ -630,19 +630,19 @@
     state.ons = false; try { state.ons = !!(R0.ons && localStorage.getItem(ONS_KEY) === '1'); } catch (e) {}
     if (onsBox) onsBox.addEventListener('change', function () { state.ons = onsBox.checked; try { localStorage.setItem(ONS_KEY, state.ons ? '1' : '0'); } catch (e) {} render(); });
     var baseRow = $('#kk-baserow', root);
-    state.base = 'rice'; try { if (R0.porridge && localStorage.getItem(BASE_KEY) === R0.porridge.key) state.base = R0.porridge.key; } catch (e) {}
+    state.base = 'rice'; try { if (R0.porridge && R0.porridge.opts[localStorage.getItem(BASE_KEY)]) state.base = localStorage.getItem(BASE_KEY); } catch (e) {}
     function baseUI() {
       // Lugaw and arroz caldo: white rice or rolled oats. Runs before the label is drawn; sets r.
       if (!baseRow || !R0.porridge) return;
-      var noOats = (D.tags[R0.porridge.ing.food] || []).some(function (t) { return banned(prefs())[t]; });
-      var on = state.base === 'oats' && !noOats, note = $('#kk-basenote', root), more = ' <a href="#with-oats">Compare one bowl</a>';
-      r = on ? baseRecipe(R0, 'oats') : R0;
-      $$('[data-base]', baseRow).forEach(function (b) { var o = b.getAttribute('data-base') === 'oats'; b.setAttribute('aria-pressed', String(o === on)); if (o) b.disabled = noOats; });
-      $$('[data-kkbase]', root).forEach(function (el) { el.hidden = (el.getAttribute('data-kkbase') === 'oats') !== on; });
+      var noOats = (D.tags.oats || []).some(function (t) { return banned(prefs())[t]; });
+      var cur = noOats ? 'rice' : state.base, on = cur !== 'rice', note = $('#kk-basenote', root), more = ' <a href="#with-oats">Compare one bowl</a>';
+      r = baseRecipe(R0, cur);
+      $$('[data-base]', baseRow).forEach(function (b) { var k = b.getAttribute('data-base'); b.setAttribute('aria-pressed', String(k === cur)); if (k !== 'rice') b.disabled = noOats; });
+      $$('[data-kkbase]', root).forEach(function (el) { el.hidden = el.getAttribute('data-kkbase').split(' ').indexOf(cur) < 0; });
       if (noOats) { note.innerHTML = 'Rolled oats are off because you avoid wheat or gluten. Oats labeled gluten-free are the exception.' + more; return; }
       if (!on) { note.innerHTML = 'Rolled oats add fiber and protein, and also potassium and phosphorus.' + more; return; }
       var a = compute(R0, state.plate, false).t, b = compute(r, state.plate, false).t, d = function (n) { return b[n] - a[n]; };
-      note.innerHTML = 'Compared with white rice, this bowl has ' + d('fiber').toFixed(1) + ' g more fiber, ' + d('protein').toFixed(1) + ' g more protein, ' + r0(d('potassium')) + ' mg more potassium and ' + r0(d('phosphorus')) + ' mg more phosphorus. If your potassium or phosphorus runs high, ask first or use half rice and half oats.' + more;
+      note.innerHTML = 'Compared with white rice, this bowl has ' + d('fiber').toFixed(1) + ' g more fiber, ' + d('protein').toFixed(1) + ' g more protein, ' + r0(d('potassium')) + ' mg more potassium and ' + r0(d('phosphorus')) + ' mg more phosphorus. If your potassium or phosphorus runs high, ask first' + (cur === 'oats' ? ' or choose Half and half' : '') + '.' + more;
     }
     function onsUI() {
       // Decide which recipe version to show and fill in the switch. Returns nothing; sets r.

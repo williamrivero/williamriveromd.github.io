@@ -273,7 +273,7 @@ def patch_recipe(r):
     n = [0]
     def step_id(m):
         n[0] += 1; return f'<li id="step-{n[0]}"{m.group(1) or ""}><h3>'
-    t = re.sub(r'(?<=<ol class="kk-steps">)(.*?)(?=</ol>)', lambda m: re.sub(r'<li(?: id="step-\d+")?( data-kkbase="rice")?><h3>', step_id, m.group(1)), t, count=1, flags=re.S)
+    t = re.sub(r'(?<=<ol class="kk-steps">)(.*?)(?=</ol>)', lambda m: re.sub(r'<li(?: id="step-\d+")?( data-kkbase="rice[^"]*")?><h3>', step_id, m.group(1)), t, count=1, flags=re.S)
     # reference nutrition section, right after the cooking steps section
     t = re.sub(r'<!-- KK-NUTRITION -->.*?<!-- /KK-NUTRITION -->', '', t, flags=re.S)
     t = t.replace('<section class="kk-sec" id="texture">', '<!-- KK-NUTRITION -->' + nutrition_section(r, rec) + '<!-- /KK-NUTRITION --><section class="kk-sec" id="texture">', 1)
