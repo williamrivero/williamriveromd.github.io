@@ -30,7 +30,7 @@ FOODS = [
     (r'pechay|kangkong|spinach|lettuce|greens|malunggay|bok choy', 'leaf'), (r'cabbage|slaw|repolyo', 'cabbage'),
     (r'parsley|cilantro|basil|mint|dill|herbs?|rosemary|thyme|sage|oregano|kinchay|celery', 'herb'), (r'chil(?:i|ies|li)\b(?! sauce| flakes)|sili', 'chili'), (r'talong|eggplants?', 'talong'),
     (r'sayote|chayote', 'sayote'), (r'papaya', 'papaya'), (r'upo|patola|cucumbers?|zucchini', 'slice'), (r'sitaw|baguio beans|green beans|(?<!the )(?<!soaked )\bbeans\b', 'BEANS'),
-    (r'okra', 'okra'), (r'kalabasa blossoms?|blossoms?|flowers?', 'flower'), (r'kalabasa|squash|pumpkin', 'squash'), (r'potato(?:es)?|kamote|sweet potato(?:es)?', 'potato'),
+    (r'okra', 'okra'), (r'kalabasa blossoms?|blossoms?|\bflowers?', 'flower'), (r'kalabasa|squash|pumpkin', 'squash'), (r'potato(?:es)?|kamote|sweet potato(?:es)?', 'potato'),
     (r'\bcorn\b', 'corn'), (r'\bpeas\b', 'peas'), (r'broccoli', 'broccoli'), (r'cauliflower', 'cauli'), (r'labanos|radish|singkamas|bamboo', 'radish'),
     (r'togue|sprouts', 'sprouts'), (r'mushrooms?|shiitake', 'mushroom'), (r'ampalaya', 'ampalaya'), (r'calamansi|\blimes?\b', 'citrus'), (r'lemons?\b', 'lemon'), (r'pomelo', 'citrus'),
     (r'pineapple', 'pine'), (r'apples?', 'apple'), (r'saba|bananas?(?! lea)', 'saba'), (r'mango(?:es)?', 'mango'), (r'guavas?', 'guava'), (r'watermelon', 'melon'), (r'langka', 'langka'),
