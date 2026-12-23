@@ -124,6 +124,9 @@
   // Carbohydrate: 60 g a meal (Johns Hopkins: about 45-60 g for most women, 60-75 g for most men); 30 g a snack or dessert is an RCM choice.
   var FREE_SUGAR = ['sugar', 'brown_sugar', 'honey', 'orange_juice', 'pineapple_canned', 'fruit_cocktail', 'cranberries_dried', 'ketchup', 'relish', 'biscuit_plain'];
   var CARB_MEAL = 60, CARB_SNACK = 30;
+  // Diabetes works on its own (Dec 24 2026): before kidney status and weight are filled there is no saved profile, so the
+  // tick is kept with the other conditions (conditions.dm). A saved profile's own answer wins.
+  function hasDm(p) { return p && !p.label ? !!p.diabetes : !!rawPrefs().conditions.dm; }
   function dmCheck(r, p, plate, rice) {
     var c = compute(r, plate, rice), b = fitPlan(r, p, plate, rice).b, sug = 0;
     function add(i, g) { var f = FOOD[i.food]; if (FREE_SUGAR.indexOf(i.food) >= 0 && f && f.per100.sugar) sug += f.per100.sugar * g / 100; }
@@ -144,7 +147,7 @@
     return out;
   }
   function dmPanel(r, p, plate, rice) {
-    if (!p || !p.diabetes) return '';
+    if (!hasDm(p)) return '';
     var d = dmCheck(r, p, plate, rice), of = d.snack ? 'snack' : 'meal';
     var bar = function (name, v, max, hi) { return '<div class="kk-bar ' + (hi ? 'caution' : 'ok') + '"><div class="t"><span>' + name + '</span><span>' + v + ' g of ' + max + ' g</span></div><div class="b"><i style="width:' + Math.min(100, r0(v / max * 100)) + '%"></i></div></div>'; };
     var h = '<div class="kk-dm"><h3>For your diabetes</h3>' + dmNotes(d).filter(function (n) { return n.cls; }).map(function (n) { return '<div class="kk-dflag swap">' + esc(n.txt) + '</div>'; }).join('') +
@@ -161,7 +164,7 @@
     var al = function (n) { return c.unk[n].length ? 'at least ' : ''; };
     if (C.htn || C.hf) out.push({ k: 'na', cls: '', txt: 'Sodium ' + al('sodium') + fmt(t.sodium) + ' mg per plate' });
     if (C.hf) out.push({ cls: '', txt: 'Fluid served ' + fmt(c.fluid) + ' mL' });
-    if (p && p.diabetes) { var sv = selectedServing(r, p, PLATE); out = out.concat(dmNotes(dmCheck(r, p, sv.plate, sv.rice))); }
+    if (hasDm(p)) { var sv = selectedServing(r, p, PLATE); out = out.concat(dmNotes(dmCheck(r, p, sv.plate, sv.rice))); }
     if (C.pew) out.push({ cls: '', txt: fmt(t.kcal) + ' kcal and ' + fmt(t.protein) + ' g protein per plate' });
     if (C.gout) { var g = (r.tags || []).filter(function (tg) { return GOUT.indexOf(tg) >= 0; }); out.push(g.length ? { cls: 'swap', txt: 'Gout: has ' + g.map(function (tg) { return TAGNAME[tg] || tg; }).join(', ') + ', foods to limit' } : { cls: 'ok', txt: 'Gout: no organ meat, shellfish, red meat or alcohol' }); }
     if (C.stones) out.push({ cls: '', txt: 'Oxalate: not known for this recipe' });
@@ -1406,17 +1409,22 @@
         savePrefs({ allergies: $$('input[name=allergy]', df).filter(function (c) { return c.checked; }).map(function (c) { return c.value; }), diet: $('#p-dietsel', df).value, dislikes: $('#p-dislike', df).value.trim() });
         cards(); filter();
       };
-      $$('input[name=cond]', f).forEach(function (c) { c.checked = !!x0.conditions[c.value]; }); show();
+      $$('input[name=cond]', f).forEach(function (c) { c.checked = !!x0.conditions[c.value]; });
+      if (!s) $('#p-dm', f).checked = !!x0.conditions.dm;
+      show();
       if ($('#p-texture', f)) $('#p-texture', f).value = x0.texture;
       var collect = function () {
-        var cd = {}; $$('input[name=cond]', f).forEach(function (c) { if (c.checked) cd[c.value] = true; });
+        var cd = {}; $$('input[name=cond]', f).forEach(function (c) { if (c.checked) cd[c.value] = true; }); if ($('#p-dm', f).checked) cd.dm = true;
         return { allergies: $$('input[name=allergy]', df).filter(function (c) { return c.checked; }).map(function (c) { return c.value; }), diet: $('#p-dietsel', df).value, dislikes: $('#p-dislike', df).value.trim(), conditions: cd, texture: $('#p-texture', f) ? $('#p-texture', f).value : 'regular' };
       };
       onDiet = function () { savePrefs(collect()); cards(); filter(); profileChanged(); };
       df.addEventListener('change', onDiet); $('#p-dislike', df).addEventListener('input', onDiet);
       $$('input[name=cond]', f).forEach(function (c) { c.addEventListener('change', onDiet); });
       if ($('#p-texture', f)) $('#p-texture', f).addEventListener('change', onDiet);
-      $('#p-dm', f).addEventListener('change', function () { var s0 = N.loadProfile(); if (s0 && s0.p) { s0.p.diabetes = $('#p-dm', f).checked; N.saveProfile(s0.p); } cards(); profileChanged(); });
+      $('#p-dm', f).addEventListener('change', function () { var s0 = N.loadProfile(); if (s0 && s0.p) { s0.p.diabetes = $('#p-dm', f).checked; N.saveProfile(s0.p); }
+        onDiet();
+        if (!s0) $('#p-saved', f).textContent = !$('#p-dm', f).checked ? '' : ISTL ? 'Naka-save. Ipinapakita na ng mga resipe ang asukal at carbohydrate. Ilagay ang lagay ng bato at timbang ninyo para maging personal ang score.' : 'Saved. Recipes now show sugar and carbohydrate flags. Add your kidney status and weight to personalize the score.';
+      });
     }
     function cards() {
       var p = profile(), x = prefs();
@@ -1433,10 +1441,10 @@
     // Recommended order: recipes you can make first, then better fit for one meal, then lower sodium when blood pressure or heart failure is ticked.
     function rank(p, x) {
       var wrap = $('.kk-cards', root); if (!wrap) return;
-      var C = x.conditions || {}, lv = { ok: 0, unknown: 1, caution: 2, high: 3 };
+      var C = x.conditions || {}, dm = hasDm(p), lv = { ok: 0, unknown: 1, caution: 2, high: 3 };
       var els = $$('[data-kk-card]', wrap).map(function (el, i) {
         var r = D.recipes[el.getAttribute('data-kk-card')], k = [1, 1, 9, 0, 0, i];
-        if (r) { var b = cardBadge(r, p), m = /kk-fit (\w+)/.exec(b); k = [(function (d) { return d.blocked || d.allergen ? 1 : 0; })(dietCheck(r, x)), (r.tags || []).some(function (t) { return t === 'pork' || t === 'beef'; }) ? 1 : 0, m ? lv[m[1]] : 1, p && p.diabetes ? (function (s) { return dmCheck(r, p, s.plate, s.rice).high ? 1 : 0; })(selectedServing(r, p, PLATE)) : 0, (C.htn || C.hf) ? condNotes(r, x, p).sodium : 0, i]; }
+        if (r) { var b = cardBadge(r, p), m = /kk-fit (\w+)/.exec(b); k = [(function (d) { return d.blocked || d.allergen ? 1 : 0; })(dietCheck(r, x)), (r.tags || []).some(function (t) { return t === 'pork' || t === 'beef'; }) ? 1 : 0, m ? lv[m[1]] : 1, dm ? (function (s) { return dmCheck(r, p, s.plate, s.rice).high ? 1 : 0; })(selectedServing(r, p, PLATE)) : 0, (C.htn || C.hf) ? condNotes(r, x, p).sodium : 0, i]; }
         return { el: el, k: k };
       });
       els.sort(function (a, b) { for (var j = 0; j < 6; j++) if (a.k[j] !== b.k[j]) return a.k[j] - b.k[j]; return 0; });
