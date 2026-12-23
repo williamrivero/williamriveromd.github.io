@@ -4126,6 +4126,23 @@ function setLang(lang){
     if(d2<=d1){alert('The recent date must be after the earlier date.');return;}
     const isDark=document.documentElement.getAttribute('data-theme')==='dark';
     const res=document.getElementById('calc-result');
+    // Latest eGFR against the planning target comes first; the trend is read only when it is above the target.
+    if(enow<=target){
+      const change=(e2-e1)/((d2-d1)/(1000*60*60*24*365.25));
+      setMetrics((change>0?'+':'')+change.toFixed(1),'mL/min/yr',String(enow),'Reached','—');
+      document.getElementById('res-target-label').textContent='eGFR '+target+' mL/min';
+      document.getElementById('res-verdict').innerHTML='<strong style="color:var(--red)">Your latest eGFR ('+enow+' mL/min) is at or below the selected planning target ('+target+' mL/min).</strong> The trend between your two dated results does not change this, even if it looks stable or improving.';
+      document.getElementById('res-action').innerHTML='<strong>Next step:</strong> Contact your transplant team this week to review this result and your transition plan, including re-listing, living donor evaluation, and dialysis access. <strong>This target is for planning only.</strong> It does not tell you when to start dialysis. Your transplant team decides that with you, based on your symptoms, laboratory results, and overall health.';
+      showResult('#c0392b',isDark?'#2a1515':'#fdf0ef',res);return;
+    }
+    // A newer value below the last dated one: the two-point trend cannot be called stable.
+    if(e2>=e1&&enow<e2){
+      setMetrics('—','mL/min/yr',String(enow),'—','—');
+      document.getElementById('res-target-label').textContent='eGFR '+target+' mL/min';
+      document.getElementById('res-verdict').innerHTML='<strong style="color:var(--amber)">Your latest eGFR ('+enow+' mL/min) is lower than the result before it ('+e2+' mL/min).</strong> The trend between your two dated results was stable or improving, but it does not include this newer value.';
+      document.getElementById('res-action').innerHTML='<strong>Next step:</strong> Contact your transplant team about the newer result and ask when to repeat the test. To estimate the new trend, enter the latest eGFR and its date as the recent result.';
+      showResult('#9a6500',isDark?'#2a1f0a':'#fef9ec',res);return;
+    }
     if(e2>=e1){
       const monthsDiff=(d2-d1)/(1000*60*60*24*365.25/12);
       const slope=((e2-e1)/monthsDiff*12).toFixed(2);
@@ -4142,13 +4159,6 @@ function setLang(lang){
     if(slopeAbs<1){catColor='#2d7a4f';catBg=isDark?'#0e2a1c':'#edf7f2';}
     else if(slopeAbs<3){catColor='#9a6500';catBg=isDark?'#2a1f0a':'#fef9ec';}
     else{catColor='#c0392b';catBg=isDark?'#2a1515':'#fdf0ef';}
-    if(enow<=target){
-      setMetrics('-'+slopeAbs.toFixed(1),'mL/min/yr',enow.toFixed(0),'Reached','—');
-      document.getElementById('res-target-label').textContent='eGFR '+target+' mL/min';
-      document.getElementById('res-verdict').innerHTML='<strong style="color:var(--red)">Current eGFR is already at or below the selected target ('+target+' mL/min).</strong> Immediate transition planning is required.';
-      document.getElementById('res-action').innerHTML='<strong>Urgent Action:</strong> Contact your transplant nephrologist this week. Begin re-listing at NKTI if not already done. Arrange dialysis access and initiate living donor evaluation urgently.';
-      showResult('#c0392b',isDark?'#2a1515':'#fdf0ef',res);return;
-    }
     const yearsLeft=(enow-target)/slopeAbs;
     const yearsLeftSlowed=(enow-target)/(slopeAbs*0.70);
     const targetDate=new Date();
