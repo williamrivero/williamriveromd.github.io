@@ -77,19 +77,22 @@ TITLES = {'tinola': 'Tinola', 'sinigang-isda': 'Sinigang na isda', 'arroz-caldo'
           'ginataang-hipon-kalabasa': 'Ginataang hipon', 'misua-patola': 'Misua at patola', 'steamed-fish': 'Steamed fish', 'chicken-pochero': 'Chicken pochero',
           'laing-style-pechay': 'Laing-style pechay', 'basil-chicken': 'Thai basil chicken', 'acqua-pazza': 'Acqua pazza', 'champorado': 'Champorado', 'maja-blanca': 'Maja blanca'}
 
+RATE = {'bagoong': '+28%'}  # William Dec 23 2026: make it faster
+
 async def voice(name, beats):
     import edge_tts
     prox = os.environ.get('HTTPS_PROXY')
     for i, b in enumerate(beats):
         mp3 = f'{WORK}/{name}-{i}.mp3'; js = mp3 + '.json'
-        if os.path.exists(js) and json.load(open(js)).get('say') == b['say']: continue
-        c = edge_tts.Communicate(b['say'], 'fil-PH-BlessicaNeural', rate='+12%', proxy=prox, boundary='WordBoundary')
+        rate = RATE.get(name, '+12%')
+        if os.path.exists(js) and json.load(open(js)).get('say') == b['say'] and json.load(open(js)).get('rate', '+12%') == rate: continue
+        c = edge_tts.Communicate(b['say'], 'fil-PH-BlessicaNeural', rate=rate, proxy=prox, boundary='WordBoundary')
         words = []
         with open(mp3, 'wb') as f:
             async for ch in c.stream():
                 if ch['type'] == 'audio': f.write(ch['data'])
                 elif ch['type'] == 'WordBoundary': words.append([ch['offset'] / 1e7, (ch['offset'] + ch['duration']) / 1e7, ch['text']])
-        json.dump(dict(say=b['say'], words=words), open(js, 'w'))
+        json.dump(dict(say=b['say'], rate=rate, words=words), open(js, 'w'))
 def dur(f): return float(subprocess.check_output(['ffprobe', '-v', 'error', '-show_entries', 'format=duration', '-of', 'csv=p=0', f]))
 
 _cache = {}
@@ -167,7 +170,7 @@ def build(name):
     t = 0.15; timeline = []
     for i, b in enumerate(beats):
         js = json.load(open(f'{WORK}/{name}-{i}.mp3.json')); d = min(dur(f'{WORK}/{name}-{i}.mp3'), js['words'][-1][1] + 0.22)
-        gap = 0.12 if i < len(beats) - 1 else 1.6
+        gap = (0.06 if name in RATE else 0.12) if i < len(beats) - 1 else 1.6
         timeline.append(dict(b=b, t0=t, t1=t + d + gap, words=js['words'], mp3=f'{WORK}/{name}-{i}.mp3', d=d)); t += d + gap
     T = t; nf = int(T * FPS)
     caps = [c for tl in timeline for c in chunks(tl['b']['cap'], tl['words'], tl['t0'])]
