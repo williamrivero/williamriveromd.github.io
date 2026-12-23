@@ -1186,6 +1186,15 @@ TEMPLATE = r"""<!DOCTYPE html>
   .hs-jump a {{ display:inline-flex; align-items:center; min-height:40px; padding:8px 14px; border-radius:999px; background:rgba(255,255,255,.1); border:1px solid rgba(255,255,255,.22); color:#fff; text-decoration:none; font:600 14px/1 Inter, sans-serif; }}
   .hs-jump a:hover, .hs-jump a:focus-visible {{ background:rgba(255,255,255,.2); outline:none; }}
   .hs-hero h1 em {{ font-style:normal; }}
+  /* Appearance button, same markup and look as the other pages; theme.js opens the panel and site-nav.js stacks it with Back to top. */
+  .float-controls{{position:fixed;bottom:24px;right:24px;display:flex;flex-direction:column;gap:10px;z-index:9999;}}
+  .float-btn{{width:44px;height:44px;border-radius:50%;border:1px solid rgba(31,56,100,.18);background:#fff;color:#1f3864;display:flex;align-items:center;justify-content:center;cursor:pointer;box-shadow:0 6px 20px rgba(15,30,46,.18);transition:transform .2s,box-shadow .2s;position:relative;}}
+  .float-btn:hover{{transform:translateY(-2px);box-shadow:0 10px 28px rgba(15,30,46,.24);}}
+  .float-btn svg{{width:20px;height:20px;}}
+  .float-tooltip{{position:absolute;right:54px;top:50%;transform:translateY(-50%);white-space:nowrap;background:rgba(20,28,42,.92);color:#fff;font:600 12px/1 Inter,system-ui,sans-serif;padding:7px 10px;border-radius:8px;opacity:0;pointer-events:none;transition:opacity .2s;}}
+  .float-btn:hover .float-tooltip{{opacity:1;}}
+  html[data-theme~="dark"] .float-btn{{background:#1a2535;color:#e2b95f;border-color:rgba(255,255,255,.18);box-shadow:0 6px 20px rgba(0,0,0,.5);}}
+  @media print{{.float-controls{{display:none!important;}}}}
 {layers_css}
   @media (max-width:860px) {{ .hs-hero-in {{ grid-template-columns:1fr; gap:24px; }} .hs-hero h1 {{ font-size:clamp(28.8px,8.55vw,39.6px); }} }}
 
@@ -2039,6 +2048,9 @@ TEMPLATE = r"""<!DOCTYPE html>
 </main>
 
 <footer class="hs-foot guide-footer">© 2026 renalcarematters.com · <a href="/terms">Terms of use</a></footer>
+<div class="float-controls">
+  <button type="button" class="float-btn" id="darkToggle" onclick="toggleDark()" aria-label="Change the appearance"><span class="float-tooltip">Appearance</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg></button>
+</div>
 <script src="/assets/share-buttons.js" defer></script>
 <script src="/assets/{rail_js}" defer></script>
 <div class="hs-tip" id="hs-tip" role="tooltip" aria-hidden="true"></div>

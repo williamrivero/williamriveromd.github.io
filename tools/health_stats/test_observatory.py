@@ -31,6 +31,7 @@ def local(route):
 
 
 def validate_data(page):
+    assert page.locator("#darkToggle").count() == 1, "the Appearance button must be on the page"
     raw = json.loads((ROOT / "data/health-statistics.json").read_text())
     model = json.loads(page.locator("#ob-data").text_content())
     assert len(model["region"]) == len(raw["workforce"]["regions"]) + 1
