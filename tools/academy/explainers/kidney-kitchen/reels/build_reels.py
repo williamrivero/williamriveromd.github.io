@@ -20,9 +20,9 @@ REELS = {
  'bagoong': [
   dict(say='Love your bago-ong? Try this.', cap='Love your bagoong? Try this.', vis='photo:kare-kare', hook='Love your bagoong?\nTry this.'),
   dict(say='Isang kutsarang bago-ong alamang: seven hundred three milligrams na sodium.', cap='Isang kutsarang bagoong alamang: 703 mg na sodium.', vis='photo:kare-kare', chip='1 kutsara = 703 mg sodium'),
-  dict(say='Ang try this: dried alamang. Ibabad, pakuluan, at itapon ang tubig.', cap='Ang try this: dried alamang. Ibabad, pakuluan, itapon ang tubig.', vis='photo:kkl-flavor-alamang', chip='Ibabad · pakuluan · itapon ang tubig'),
+  dict(say='Try this instead: dried alamang. Ibabad, pakuluan, at itapon ang tubig.', cap='Try this instead: dried alamang. Ibabad, pakuluan, itapon ang tubig.', vis='photo:kkl-flavor-alamang', chip='Ibabad · pakuluan · itapon ang tubig'),
   dict(say='Igisa sa bawang, sibuyas at kamatis. Walang patis, walang asin.', cap='Igisa sa bawang, sibuyas at kamatis. Walang patis, walang asin.', vis='shot:bag-steps', chip='Walang patis, walang asin'),
-  dict(say='Isang kutsara: mga seventy-five milligrams o mas kaunti pa.', cap='Isang kutsara: mga 75 mg o mas kaunti pa.', vis='photo:kare-kare', chip='≈75 mg o mas kaunti kada kutsara'),
+  dict(say='Isang kutsara: mga seventy-five milligrams o mas kaunti pa. About ninety percent less sodium.', cap='Isang kutsara: mga 75 mg o mas kaunti pa. About 90% less sodium!', vis='photo:kare-kare', chip='≈90% less sodium'),
   dict(say='Isang kutsara lang kada kain. Bawal sa may allergy sa hipon.', cap='Isang kutsara lang kada kain. Bawal sa may allergy sa hipon.', vis='photo:kkl-flavor-alamang', chip='Bawal sa may shrimp allergy'),
   dict(say='I-save mo ito para sa susunod na kare-kare!', cap='I-save para sa susunod na kare-kare!', vis='end', cta='Flavor without the salt · Learn to cook'),
  ],
