@@ -107,6 +107,7 @@ W = lambda s: set(s.split())
 ORDER = ["handout", "tool", "calculator", "video"]
 # Hand picks for the guides most people start from (the text match is thin there or picks a narrower item)
 OVERRIDES = {
+    "first-nephrology-visit-guide": [("handout", "/handouts/my-kidney-care-plan")],
     "understanding-ckd": [("handout", "/downloads/rcm-know-your-ckd-stage.pdf"), ("calculator", "/guides/calc-egfr-ckd-epi"), ("tool", "/guides/lab-interpreter-guide")],
     "slowing-ckd-progression": [("handout", "/downloads/rcm-know-your-ckd-stage.pdf"), ("calculator", "/guides/calc-kfre")],
     "living-with-dialysis": [("handout", "/downloads/rcm-emergency-red-flag-card.pdf"), ("tool", "/kidney-care/"), ("calculator", "/guides/calc-idwg-fluid")],
