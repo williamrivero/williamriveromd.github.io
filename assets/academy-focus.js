@@ -233,7 +233,7 @@
     savePrefs(); applyPrefs(); paintPanel(); onScroll();
   });
 
-  var THEME_NAMES = { auto: 'Auto', light: 'Light', dim: 'Dim', dark: 'Dark', epaper: 'E-paper' };
+  var THEME_NAMES = { auto: 'Auto', light: 'Daylight', dim: 'Twilight', dark: 'Night' };
   function paintPanel() {
     [].forEach.call(panel.querySelectorAll('.rcf-grp[data-k]'), function (g) {
       var k = g.getAttribute('data-k');

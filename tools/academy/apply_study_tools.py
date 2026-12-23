@@ -70,12 +70,8 @@ CARDS = [
      "Schola is the Academy as an app. Open the <a href=\"#schola\">Schola</a> tab on the left edge of this page (on a "
      "phone, the book button above the orange pen) to install it and save one track, or all of them, for reading with no signal. On an iPhone or iPad, add Schola to "
      "the Home Screen first, then save tracks from inside the app."),
-    ("Light, Dim, Dark and E-paper",
-     "The round button at the bottom right changes how the page looks. Each tap moves to the next setting: "
-     "<strong>Auto</strong>, <strong>Light</strong>, <strong>Dim</strong> (soft charcoal for evening reading), "
-     "<strong>Dark</strong> (for night or a dark room) and <strong>E-paper</strong> (muted colors and no animation, "
-     "for e-ink readers, bright sun or eyes that tire easily). Auto follows your device's dark setting, or else the "
-     "time of day: Light by day, Dim in the evening, Dark late at night. Your choice is remembered on every page."),
+    ("Daylight, Twilight and Night",
+     "The round button at the bottom right changes how the page looks. Open it and choose <strong>Auto</strong>, <strong>Daylight</strong>, <strong>Twilight</strong> (deep indigo for evening reading) or <strong>Night</strong> (for a dark room). Auto follows the clock on your device: Daylight from 6 AM, Twilight from 6 PM and Night from 10 PM. Your choice is remembered on every page."),
     ("Print a module",
      "Open the orange pen button and tap <strong>Print this module</strong> (or <strong>Print my notes</strong>). In the installed Schola "
      "app, use <strong>Print</strong> in the bottom bar."),
