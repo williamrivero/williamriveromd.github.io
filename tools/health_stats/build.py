@@ -1180,11 +1180,12 @@ TEMPLATE = r"""<!DOCTYPE html>
   .hs-hero {{ background:linear-gradient(135deg,#132748 0%,#1F3864 55%,#16525a 100%); color:#fff; padding:44px var(--rc-edge,20px) 40px; }}
   .hs-hero-in {{ display:grid; grid-template-columns:minmax(0,1.25fr) minmax(280px,.85fr); gap:36px; align-items:center; max-width:1180px; }}
   .hs-eyebrow {{ display:inline-block; font:700 11.5px/1 Inter, sans-serif; letter-spacing:.14em; text-transform:uppercase; color:#e9d9a6; border:1px solid rgba(233,217,166,.55); border-radius:999px; padding:7px 12px; margin-bottom:18px; }}
-  .hs-hero h1 {{ font:800 clamp(36px,4.68vw,57.6px)/1.08 Inter, sans-serif; letter-spacing:-.02em; margin:0 0 14px; color:#fff; }}
+  .hs-hero h1 {{ font:750 clamp(36px,4.68vw,57.6px)/1.08 Manrope, Inter, sans-serif; letter-spacing:-.045em; text-wrap:balance; margin:0 0 14px; color:#fff; }}
   .hs-lead {{ font:400 18px/1.6 Manrope, sans-serif; color:rgba(255,255,255,.86); max-width:620px; margin:0 0 22px; }}
   .hs-jump {{ display:flex; flex-wrap:wrap; gap:8px; margin:14px 0 0; padding:0; list-style:none; }}
   .hs-jump a {{ display:inline-flex; align-items:center; min-height:40px; padding:8px 14px; border-radius:999px; background:rgba(255,255,255,.1); border:1px solid rgba(255,255,255,.22); color:#fff; text-decoration:none; font:600 14px/1 Inter, sans-serif; }}
   .hs-jump a:hover, .hs-jump a:focus-visible {{ background:rgba(255,255,255,.2); outline:none; }}
+  .hs-hero h1 em {{ font-style:normal; }}
 {layers_css}
   @media (max-width:860px) {{ .hs-hero-in {{ grid-template-columns:1fr; gap:24px; }} .hs-hero h1 {{ font-size:clamp(28.8px,8.55vw,39.6px); }} }}
 

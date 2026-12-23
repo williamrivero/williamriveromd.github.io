@@ -5,6 +5,8 @@ html body [data-rcm-title-tone]:not(#rcm-title-override-a):not(#rcm-title-overri
 background-image:var(--rcm-title-gradient)!important;background-color:transparent!important;background-clip:text!important;-webkit-background-clip:text!important;color:transparent!important;-webkit-text-fill-color:transparent!important;text-shadow:none!important;
 }
 html body [data-rcm-title-shadow]:not(#rcm-title-override-a){filter:drop-shadow(0 1px 3px rgba(4,18,26,.55))}
+/* The gradient only paints inside each line's box, so a slanted last letter lost its edge where the title wraps. */
+html body [data-rcm-title-tone] :where(em,i){padding-right:.12em;margin-right:-.12em;-webkit-box-decoration-break:clone;box-decoration-break:clone}
 [data-rcm-title-tone="light"]{--rcm-title-gradient:linear-gradient(100deg,#edcb79 8%,#9edbd5 90%)}
 [data-rcm-title-tone="dark"]{--rcm-title-gradient:linear-gradient(100deg,#79521a 8%,#12635e 90%)}
 }
