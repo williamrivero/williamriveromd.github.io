@@ -50,6 +50,7 @@ import patch_site_nav as psn  # noqa: E402
 import patch_share_slot as pss  # noqa: E402
 from tools.handouts import landing_composition as lc
 from tools.handouts import handout_pages as hp
+from tools.handouts import packet_page as pk  # Dec 23 2026: several handouts in one PDF (/downloads/packet)
 import explainer_embed as xe  # noqa: E402  (cartoon explainer thumbnail card + video lightbox)
 
 SITE = "https://renalcarematters.com"
@@ -378,7 +379,7 @@ def card(it, eager=False) -> str:
             f'data-fill="{1 if it["fillable"] else 0}" data-lang="{" ".join(langs)}" data-q="{esc(re.sub(r"\s+", " ", q))}"{alt}>'
             f'{thumb}<button type="button" class="ho-share" data-share-url="{SITE}{esc(it["landing"])}" '
             f'data-share-title="{esc(it["title"])}" data-share-text="{esc(hp.caption(it))}" '
-            f'aria-label="Share {esc(it["title"])}" title="Share this handout (sends its page, not the PDF)">{ICON["share"]}</button>'
+            f'aria-label="Share {esc(it["title"])}" title="Share this handout (sends its page, not the PDF)">{ICON["share"]}</button>{pk.tile_button(it)}'
             f'<div class="ho-body"><h3><a href="{esc(href)}"{blank}>{esc(it["title"])}</a></h3>'
             f'<p class="ho-desc" title="{esc(it["desc"])}">{esc(it["desc"])}</p>'
             + (f'<ul class="ho-badges" aria-label="Details">{"".join(tags)}</ul>' if tags else "")
@@ -734,7 +735,8 @@ def landing(rows) -> str:
              f'<svg class="ho-ddf" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M7 12h10M10 18h4"/></svg><span class="k2">Filters</span><span class="n" hidden></span>{chev}</button>'
              f'{dd("cat", "Category", cat_panel)}{dd("for", "For", for_panel, done)}</div>'
              f'<div class="ho-sub"><p class="ho-count" id="ho-count" aria-live="polite">{len(pub)} handouts</p>'
-             f'<div class="ho-act" id="ho-act" aria-label="Filters in use"></div></div></div>')
+             f'<div class="ho-act" id="ho-act" aria-label="Filters in use"></div><a class="ho-pkl" id="ho-pkl" href="/downloads/packet">Build a packet</a>'
+             '<span id="ho-pks" role="status" style="position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)"></span></div></div>')
 
     late = ""
     newest = sorted((r for r in pub if r.get("added")), key=lambda r: (r["added"], r["title"].lower()), reverse=True)[:12]
@@ -782,11 +784,14 @@ def landing(rows) -> str:
 <li>Close with teach-back: ask the patient to say in their own words what they will do at home, and what sign means they should call or go to the emergency room.</li></ul></div>
 <div class="ho-box"><h3>Prepare &amp; print</h3><p>Open any handout with <b>Prepare &amp; print</b> to fill its form fields, highlight lines, add notes, stamps and a <b>Clinician notes</b> page (patient&rsquo;s name, date, targets, medicines to note, next visit), choose which pages to include, then print, save or share the finished PDF.</p>
 <p>Everything happens in your browser: the PDF and your notes are not uploaded, and nothing leaves your device. Nothing is kept unless you tick the option to keep a draft.</p></div>
+<div class="ho-box"><h3>Build one packet</h3><p>Tap <b>+</b> on the covers you want, or open the <a href="/downloads/packet">packet builder</a>, to put up to __PKMAX__ handouts in one PDF: your order, English or Taglish, only the pages you choose, and a cover page with the patient&rsquo;s name, your message and the clinic. Print it, make it a booklet, or share it.</p></div>
 <div class="ho-box"><h3>From the handout to the guide</h3><ul>
 <li>The QR code on each handout opens its guide. Guides with a <b>Clinicians</b> tab carry the evidence, the references and the clinician summary.</li>
 <li>Check doses and kidney adjustments in the <a href="/drugs/">Drug Reference</a>, combinations in the <a href="/drugs/interactions">Interaction checker</a>, and build a dosing timetable with the <a href="/drugs/med-scheduler">Med Scheduler</a>.</li>
 <li>Work out the numbers with the <a href="/guides/calculators">Calculators</a> (eGFR, fluid gains, potassium and phosphorus loads and more).</li></ul></div>
 </div></section>"""
+
+    clin = clin.replace("__PKMAX__", str(pk.MAX))
 
     made = """<section class="ho-sec" id="made" aria-labelledby="made-h"><h2 id="made-h">How these handouts are made</h2>
 <div class="ho-cols">
@@ -802,7 +807,7 @@ def landing(rows) -> str:
 <a href="/watch/"><b>How-to videos</b><span>Short cartoon explainers for the tools on this site.</span></a>
 </div></section>"""
 
-    body = hero + '\n<main class="w-main">\n' + "\n".join([scenarios, late, feat, browse, FILTER_JS, TL_JS, how, clin, made, related]) + "\n</main>"
+    body = hero + '\n<main class="w-main">\n' + "\n".join([scenarios, late, feat, browse, FILTER_JS, TL_JS, pk.TILE_JS, how, clin, made, related]) + "\n</main>"
 
     url, img = f"{SITE}/downloads/", f"{SITE}/images/og/handouts.jpg"
     desc = (f"{len(pub)} free printable kidney-care handouts and booklets: Filipino food guides, logs and trackers, emergency plans and "
@@ -840,7 +845,7 @@ def landing(rows) -> str:
     tail = (lc.script() + '\n<script defer src="/assets/share-buttons.js"></script>'
             + f'\n<script defer src="/assets/{bk_name()}" data-pdflib="{PDFLIB}"></script>'
             + f'\n<script defer src="/assets/{hp.share_js()}"></script>')
-    page = bw.shell("downloads/index.html", meta, PAGE_CSS + lc.css(), body, tail)
+    page = bw.shell("downloads/index.html", meta, PAGE_CSS.replace("</style>", pk.TILE_CSS + "</style>", 1) + lc.css(), body, tail)
     return finish(page, "downloads/index.html", hero=True)
 
 
@@ -1097,7 +1102,9 @@ def main() -> int:
     thumbs = ensure_thumbs(rows + tls, check)
     out = {DL / "index.html": landing(rows).encode("utf-8"),
            DL / "prepare.html": prepare_page(rows + tls).encode("utf-8"),
+           DL / "packet.html": pk.page(rows, CATS, bw, finish, bk_name(), PDFLIB, hp.share_js()).encode("utf-8"),
            REPO / "assets" / js_name(): JS_SRC.read_bytes(),
+           REPO / "assets" / pk.js_name(): pk.SRC.read_bytes(),
            REPO / "assets" / bk_name(): BK_SRC.read_bytes(),
            REPO / "images" / "og" / "handouts.jpg": og_card()}
     pages, page_imgs, old_pages = hp.build(rows + tls, CAT_LABEL, dict(LANGS), MONTHS, bw, finish, bk_name(), PDFLIB, check)
@@ -1105,7 +1112,8 @@ def main() -> int:
     thumbs = thumbs + page_imgs
     stale = [p for p, b in out.items() if not p.exists() or p.read_bytes() != b]
     old_js = ([p for p in (REPO / "assets").glob("handout-prepare.*.js") if p.name != js_name()]
-              + [p for p in (REPO / "assets").glob("handout-booklet.*.js") if p.name != bk_name()])
+              + [p for p in (REPO / "assets").glob("handout-booklet.*.js") if p.name != bk_name()]
+              + [p for p in (REPO / "assets").glob("handout-packet.*.js") if p.name != pk.js_name()])
     if check:
         bad = [str(p.relative_to(REPO)) for p in stale + thumbs + old_pages + [p for p in old_js if may_prune(p)]]
         if bad:
