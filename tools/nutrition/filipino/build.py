@@ -475,6 +475,10 @@ def comparison(en,slug=None):
         return
     render(compare,en,title,description,heading,description,content,{'@type':'WebApplication','applicationCategory':'HealthApplication','operatingSystem':'Any','inLanguage':tr('en','tl')})
 
+def appearance(en):  # Appearance button (theme and text size), same markup as the Kidney Kitchen pages; theme.js opens the panel
+    label,name=('Appearance: theme and text size','Appearance') if en else ('Itsura: kulay ng pahina at laki ng letra','Itsura')
+    return '<div class="float-controls no-print"><button id="darkToggle" class="float-btn" type="button" aria-label="@@L" title="@@N"><span class="float-tooltip">@@N</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg></button></div>\n'.replace('@@L',label).replace('@@N',name)
+
 def render(key,en,title,desc,h,sub,content,extra):
     def tr(a,b):return a if en else b
     lang=tr('en','tl')
@@ -542,7 +546,7 @@ def render(key,en,title,desc,h,sub,content,extra):
 <a href="https://www.foodsafety.gov/blog/safe-selection-and-handling-fish-and-shellfish">FoodSafety.gov · {tr('Fish','Isda')}</a>
 <p>{tr('Follow the PhilFCT or USDA links to check the source records.','Mga tala ng sustansiya mula sa PhilFCT at USDA. Gamitin ang mga link para tingnan ang pinagmulan.')}</p></section>
 </main>{footer}
-{script}{widgets}</body></html>
+{script}{widgets}{appearance(en)}</body></html>
 """
     P(route[1:]+'.html').write_text(retired_plan.fix(s))
 

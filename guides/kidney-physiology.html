@@ -2676,6 +2676,7 @@ html.lite-mode .scroll-cue::after{animation:none;background:linear-gradient(to b
 /* Contrast fixes, Dec 13 2026: colors only, measured in Light, Dim, Dark and E-paper (WCAG AA). */
 html:not([data-theme~="dark"]) .rcm-keep h2{color:#73829d!important}
 </style>
+<style id="rcm-appearance-fit">/* Keep this page's paragraph font and color out of the Appearance panel. */#rc-appearance p{font-family:Inter,system-ui,sans-serif!important;color:inherit!important}</style>
 </head>
 <body class="kp-lora">
 
@@ -3586,5 +3587,6 @@ html:not([data-theme~="dark"]) .rcm-keep h2{color:#73829d!important}
 <script src="../assets/kidney-learning-motion.js?v=20261204-immersion" defer></script>
 <script src="../assets/kidney-immersion.js?v=20261204-immersion" defer></script>
 <script src="../assets/academy-focus.4f50dc9bd3.js" defer></script>
+<div class="float-controls no-print"><button id="darkToggle" class="float-btn" type="button" aria-label="Appearance: theme and text size" title="Appearance"><span class="float-tooltip">Appearance</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg></button></div>
 </body>
 </html>
