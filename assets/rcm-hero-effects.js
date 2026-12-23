@@ -189,6 +189,8 @@
       cancelAnimationFrame(matrixFrame); matrixFrame=0; matrixLast=0;
       if (enabled() && ink && ready) matrixFrame=requestAnimationFrame(matrixTick);
       hero.classList.toggle('rcm-fx-still',!enabled());
+      // Stillness must never freeze an entrance halfway (text left blurred and faint): finish every animation that has an end.
+      if(!enabled())hero.getAnimations?.({subtree:true}).forEach(a=>{try{if(Number.isFinite(a.effect?.getComputedTiming().endTime))a.finish();}catch(_){}});
       toggle.hidden=!!low();
       toggle.textContent=paused?'Resume animation':'Pause animation';
       toggle.setAttribute('aria-label',paused?'Resume all hero animation':'Pause all hero animation');
