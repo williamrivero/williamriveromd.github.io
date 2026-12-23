@@ -457,23 +457,22 @@
       if (session) poll();
     }
   });
-  const modes = ["dark", "light", "dim", "epaper"];
+  const modes = ["dark", "light", "dim"];
   let mode = store.get("christmas-appearance") || "dark";
+  if (!modes.includes(mode)) mode = "light";
   function appearance() {
     document.documentElement.dataset.theme =
-      mode === "light" || mode === "epaper" ? "light" : "dark";
+      mode === "light" ? "light" : "dark";
     document.documentElement.dataset.shade = mode;
     document.querySelector("meta[name=theme-color]").content = {
       dark: "#0b2526",
       light: "#f2f7f3",
       dim: "#192e30",
-      epaper: "#ffffff",
     }[mode];
     document.querySelector("#appearance").textContent = {
-      dark: "Dark",
-      light: "Light",
-      dim: "Dim",
-      epaper: "E-paper",
+      dark: "Night",
+      light: "Daylight",
+      dim: "Twilight",
     }[mode];
   }
   document.querySelector("#appearance").addEventListener("click", () => {

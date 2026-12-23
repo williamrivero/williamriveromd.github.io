@@ -7,7 +7,7 @@ let shade='light';const ctx=vm.createContext({state:{hd:true,pd:true,kt:true},do
 vm.runInContext(source.slice(source.indexOf('  var markerColors ='),source.indexOf('  var iconLoad =')),ctx);
 const initial=ctx.spriteTypes(true);assert.deepEqual(Array.from(initial),['hd-public','hd','pd','kt'].sort((a,b)=>Object.keys(ctx.markerColors).indexOf(a)-Object.keys(ctx.markerColors).indexOf(b)));
 for(const m of palette.markers){const t=aliases[m.type]||m.type;assert.equal(ctx.markerColors[t],m.color.Light);assert.equal(ctx.markerArtwork[t].outline,m.outline);assert.equal(ctx.markerArtwork[t].pin,fs.readFileSync('tools/locator/marker-review/pins/'+m.type+'.svg','utf8'));}
-for(const theme of ['light','dim','dark','epaper']){
+for(const theme of ['light','dim','dark']){
  shade=theme;
  for(const t of ctx.spriteTypes()){
   const svg=ctx.spriteSvg(t,false);assert(svg.includes('width="96" height="96" viewBox="0 0 48 48"'));assert(!/https?:\/\/(?!www.w3.org)/.test(svg));

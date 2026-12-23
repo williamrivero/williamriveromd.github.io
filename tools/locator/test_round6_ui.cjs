@@ -30,7 +30,7 @@ vm.runInContext(['decodeCompact','detailShard','loadDetails','hydrateDetails','s
  const sprites=[];
  function luminance(hex){const rgb=hex.slice(1).match(/../g).map(v=>parseInt(v,16)/255).map(v=>v<=.04045?v/12.92:((v+.055)/1.055)**2.4);return rgb[0]*.2126+rgb[1]*.7152+rgb[2]*.0722;}
  const contrast=(a,b)=>(Math.max(luminance(a),luminance(b))+.05)/(Math.min(luminance(a),luminance(b))+.05);
- for(const theme of ['light','dim','dark','epaper']){
+ for(const theme of ['light','dim','dark']){
   dom.window.document.documentElement.setAttribute('data-shade',theme);
   for(const type of ctx.spriteTypes())for(const hollow of [false,true]){const svg=ctx.spriteSvg(type,hollow);sprites.push(svg);assert(svg.includes('viewBox="0 0 48 48"'));if(theme==='epaper')assert(!svg.includes('fill="url(#depth)"'));}
   const tb=theme==='epaper'?'#000000':ctx.markerArtwork.tbdots.outline;assert(contrast(tb,'#ffffff')>=4.5,theme+' TB label AA');assert(contrast('#1F3864','#ffffff')>=4.5,theme+' cluster count halo AA');

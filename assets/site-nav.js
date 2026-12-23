@@ -349,6 +349,9 @@
     // content page: it takes the landing title scale below and sets its own fonts. :where() adds no specificity, so the
     // content-page rules weigh exactly what they did before on every other page.
     var C = "html:not(:has(#hx-title-css)):not(:has(section.hero.kph)):not(" + HOME + "):not(" + TOUR + "):not(:where(" + ABOUT + "))";   // content pages: guides, modules, calculators, drugs, entries
+    var OWN = ":not([data-landing]):not(" + HOME + "):not(" + TOUR + "):not(:has(link[rel=canonical]:is([href$='/about/author'],[href$='/why-free'],[href$='/about'])))";
+    var DAY = "html:not([data-theme~=dark])" + OWN + ":not(:has(link[rel=canonical]:is([href$='/cooking-oils-fats-guide'],[href$='/kidney-cancers'])))";
+    var DUSK = "html[data-shade=dim]" + OWN;
     var OUT = "max-width:none!important;margin-left:0!important;margin-right:0!important;width:auto!important;box-sizing:border-box!important;" +
       "padding-left:var(--rc-edge)!important;padding-right:var(--rc-edge)!important";
     var READ = "max-width:min(var(--rc-read),calc(100% - 2 * var(--rc-edge)))!important;margin-left:var(--rc-edge)!important;margin-right:auto!important;padding-left:0!important;padding-right:0!important;box-sizing:content-box!important;width:auto!important";
@@ -542,6 +545,21 @@
       ".unit-toggle{flex-wrap:wrap;max-width:100%}",
       ".intro-callout{position:relative;overflow:clip}",
       // clinician badge chips were styled for a navy hero; the pastel hero needs darker gold text
+      // Daylight / Twilight on reading pages (Dec 23 2026, Dr. Rivero): the hero band picks up the landing pages' light, the
+      // reading surface below stays plain. Night is the original dark design. Landing pages (data-landing) are lit by
+      // assets/landing-lighting.css; the author, why-free and physiology tour pages keep their own art.
+      ":root{--rc-day:radial-gradient(ellipse at 84% -30%,#ffffffd9,transparent 56%),linear-gradient(125deg,#c9e8f4,#d6f0ee 54%,#eef8f5);" +
+        "--rc-day-md:radial-gradient(ellipse at 84% -30%,#ffffffd9,transparent 56%),linear-gradient(125deg,#d2e4f8,#dfedf9 54%,#f1f6fc);" +
+        "--rc-dusk:radial-gradient(ellipse at 80% -24%,#c589896b,transparent 56%),linear-gradient(125deg,#29284a,#35355f 54%,#1c2b4e)}",
+      "@media screen{" + DAY + " body:not(.physician-mode) :is(section,div).hero{background:var(--rc-day)}" +
+        DAY + " body:not(.physician-mode) .audience-tabs{background:#cfebf3}" +
+        DAY + " body.physician-mode :is(section,div).hero{background:var(--rc-day-md)}" +
+        DAY + " body.physician-mode .audience-tabs{background:#d8e7f8}" +
+        DUSK + " body :is(section.hero,div.hero,.a-hero,.hp-hero,.w-hero,.kj-hero){background:var(--rc-dusk)!important}" +
+        DUSK + " body :is(.audience-tabs,.nav-strip){background:#25264a!important;border-color:#45466f!important}}",
+      // Kidney Kitchen: white on the bright dark-mode teal was 1.7-2.9:1
+      "html[data-theme~=dark] .kk :is(.kk-dtab,.kk-seg button[aria-pressed=true],.kk-seg button.on),html[data-theme~=dark] :is(.hero,.kk) .kk-btn:not(.alt):not(.ghost){background:#0f6b72!important;color:#fff!important}",
+      "@media screen{" + DAY + " .hero .hero-sub em{color:#805300}}",
       "section.hero .clin-badge{color:#6f5310;border-color:rgba(150,112,28,.45);background:rgba(212,175,79,.14)}",
       "html[data-theme~=\"dark\"] section.hero .clin-badge{color:#e2c06a;border-color:rgba(226,192,106,.45);background:rgba(226,192,106,.08)}",
       // read time per audience tab (patch_reading_time.py writes both)

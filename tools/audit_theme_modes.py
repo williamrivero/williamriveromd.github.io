@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""audit_theme_modes.py — check the appearance themes (Light / Dim / Dark / E-paper) on one page per family.
+"""audit_theme_modes.py — check the appearance themes (Daylight / Twilight / Night: light / dim / dark) on one page per family.
 
 Two checks, at 1280 px and 390 px (Dec 1 2026 theme audit, Dr. Rivero):
   1. Tap vs reload: selecting a theme in the Appearance panel on a page must give the same colors as opening the page
@@ -39,7 +39,7 @@ FAMILIES = [
     "guides/nephrology-atlas-videos.html", "watch/index.html", "updates.html", "kidney-care/index.html", "about.html", "review.html", "terms.html",
     "guides/normal-kidney-physiology.html", "paratus/index.html",
 ]
-MODES = ["light", "dim", "dark", "epaper"]
+MODES = ["light", "dim", "dark"]
 TOGGLES = '#darkToggle,#darkToggleF,#darkToggle2,#floatDarkBtn,#dark-toggle,[onclick*="toggleDark"]'
 # Known, theme-independent exceptions: scroll-driven homepage cards whose opacity follows the scroll position,
 # emoji glyphs (their colors are not CSS colors), disabled controls (exempt from WCAG 1.4.3).
@@ -178,7 +178,7 @@ async def toggle_diffs(browser, base, path, width, modes):
         await ctx.close()
     ctx, pg = await open_page(browser, base, path, "light", width)
     out = {}
-    order = ["dim", "dark", "epaper", "auto", "light"]
+    order = ["dim", "dark", "auto", "light"]
     for m in order:
         how = await pg.evaluate(f"""()=>{{
           const b=[...document.querySelectorAll('{TOGGLES}')].find(x=>x.getBoundingClientRect().width>0);

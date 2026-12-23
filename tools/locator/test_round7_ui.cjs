@@ -85,7 +85,7 @@ const t=w.testLocator,tJobs=()=>t.idleJobs,flush=async()=>{for(let i=0;i<12;i++)
  const colors=vm.runInNewContext('('+source.match(/var markerColors = (\{[^;]+\});/)[1]+')');
  const lum=h=>h.slice(1).match(/../g).map(v=>parseInt(v,16)/255).map(v=>v<=.04045?v/12.92:((v+.055)/1.055)**2.4).reduce((n,v,i)=>n+v*[.2126,.7152,.0722][i],0);
  const ratio=(a,b)=>(Math.max(lum(a),lum(b))+.05)/(Math.min(lum(a),lum(b))+.05);
- for(const theme of ['light','dim','dark','epaper']){
+ for(const theme of ['light','dim','dark']){
   d.documentElement.setAttribute('data-shade',theme);const shapes=new Set();
   for(const type of names){const svg=t.markerSvg(type,false);shapes.add(svg.match(/<ellipse.*?<\/(?:text|svg)>/s)?.[0]||svg);const color=theme==='epaper'?'#111111':JSON.parse(source.match(/var markerArtwork = (\{[^\n]+\});/)[1])[type].outline;assert(ratio(color,'#ffffff')>=4.5);assert(svg.includes('aria-label="'+({hospitals:'Hospitals',laboratories:'Clinical laboratories',blood:'Blood service facilities',ambulance:'Ambulance providers'}[type])));}
   assert.equal(shapes.size,4,'shapes and letters distinguish services in '+theme);

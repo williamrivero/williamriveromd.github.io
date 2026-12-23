@@ -130,7 +130,7 @@ console.log('PASS: portrait overlays reserve full map geometry before hydration;
  assert.equal(last(rules,'#lc-app .lc-panel-actions .lc-btn').getPropertyValue('white-space'),'nowrap');
  assert(!css.includes('repeat(auto-fit,minmax(min(100%,64px),1fr))'));
  const f=fixture();try {
-  for(const shade of ['light','dim','dark','epaper']) {
+  for(const shade of ['light','dim','dark']) {
    f.w.document.documentElement.dataset.shade=shade;
    const root=f.w.document.createElement('div');
    root.innerHTML=f.t.cardHtml({id:'compact',a:'2027-12-31',n:'Compact clinic',m:'Manila',t:[['+63 2 8123 4567','+63281234567'],['+63 917 1234567','+639171234567']],e:[['one@example.org',true],['two@example.org',true]],doh_licensed:true,license_validity:'2027-12-31'});

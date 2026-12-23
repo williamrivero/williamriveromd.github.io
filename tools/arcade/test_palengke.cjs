@@ -198,7 +198,7 @@ async function extras(browser){
   }catch(e){ok(false,'ktx threw '+e.message);}finally{await context.close();}
 
   // themes
-  const modes=['auto','light','dim','dark','epaper'];
+  const modes=['auto','light','dim','dark'];
   for(const m of modes){
     ({context,page,errors}=await fresh(browser,390));
     try{
@@ -216,7 +216,6 @@ async function extras(browser){
       const attrs=await page.evaluate(()=>[document.documentElement.dataset.theme||'',document.documentElement.dataset.shade||'']);
       if(m==='dark')ok(attrs[0]==='dark'&&attrs[1]==='','theme dark attrs '+attrs);
       if(m==='dim')ok(attrs[0]==='dark'&&attrs[1]==='dim','theme dim attrs '+attrs);
-      if(m==='epaper')ok(attrs[0]!=='dark'&&attrs[1]==='epaper','theme epaper attrs '+attrs);
       if(m==='light')ok(attrs[0]!=='dark','theme light attrs '+attrs);
       if(SHOTS&&m==='light')await page.screenshot({path:path.join(SHOTS,'market-390-light.png'),fullPage:true});
       if(SHOTS&&m==='dark')await page.screenshot({path:path.join(SHOTS,'market-390-dark.png'),fullPage:true});
@@ -224,12 +223,12 @@ async function extras(browser){
     }catch(e){ok(false,`theme ${m} threw ${e.message}`);}finally{await context.close();}
   }
 
-  // Review focus 5: longest food name at 320 in E-paper
+  // Review focus 5: longest food name at 320 in Daylight
   ({context,page,errors}=await fresh(browser,320));
   try{
     const longest=[...FOODS].sort((a,b)=>(b.name+b.english+b.portion).length-(a.name+a.english+a.portion).length)[0];
     await page.goto(URL);await page.waitForSelector('#patients:not([hidden])');
-    await setTheme(page,'epaper');await openMarket(page,'hd');
+    await setTheme(page,'light');await openMarket(page,'hd');
     await page.click(`[data-stall=${longest.stall}]`);await page.click(`[data-food=${longest.id}]`);
     ok(await noOverflow(page),`focus5: longest name (${longest.id}) no overflow at 320 in e-paper`);
     const vis=await page.$$eval('[data-meter]',els=>els.every(e=>{const r=e.getBoundingClientRect();return r.width>0&&r.height>0&&r.left>=-1&&r.right<=window.innerWidth+1;}));

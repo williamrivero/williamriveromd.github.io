@@ -1086,7 +1086,20 @@ Guides also expose `--text-mid`, `--text-muted`, `--text-faint`, `--red`, `--red
 
 Dark mode is `html[data-theme="dark"]` (guides, calculators, Academy, Dosis, the homepage since Dec 1 2026, and the guides index, whose old `body.dark-mode` rules were converted).
 
-### Appearance themes: Auto / Light / Dim / Dark / E-paper (Nov 2026, lock-in)
+### Appearance themes: Auto / Daylight / Twilight / Night (lock-in; renamed Dec 23 2026)
+
+**Current rules (Dr. Rivero, Dec 23 2026; they replace anything older below or elsewhere in this file):**
+- The Appearance button offers **Auto · Daylight · Twilight · Night** on every page. Stored values stay `auto` / `light` / `dim` / `dark`
+  in `wgmr-theme-mode`, one choice for the whole site (the Finder map alone keeps `wgmr-finder-theme-mode`).
+- **E-paper is retired everywhere.** A saved `epaper` becomes `light`. Leftover `[data-shade="epaper"]` rules are inert; never add new ones.
+  The old `assets/theme-epaper.*.css` stays only for pages saved offline.
+- **Auto = the visitor's clock only:** Daylight 6:00 to 17:59, Twilight 18:00 to 21:59, Night otherwise. The device's dark setting is ignored.
+- **Landing pages** (`LANDINGS` in `tools/landing_lighting.py`, 38 pages) get `data-landing` and `assets/landing-lighting.css`: ocean blue and
+  turquoise by day, indigo with sunset light at twilight, each section's original dark art at night. Add a new landing page there.
+- **Reading pages** get matching light in the hero band only (`--rc-day`, `--rc-day-md`, `--rc-dusk` in `frameCss()`, `assets/site-nav.js`).
+- After editing any of these run `patch_site_nav.py`, then `patch_theme_modes.py`; both must then pass `--check`.
+
+#### Earlier notes (names there: Light = Daylight, Dim = Twilight, Dark = Night)
 
 The Appearance button opens a shared popover with a five-option **Auto · Light · Dim · Dark · E-paper** theme radiogroup, a **Phone layout · Full layout** View radiogroup only on supported browser pages, and the existing Text size options. Theme choices keep the panel open; View choices close it. Phone layout maps to `wgmr-desktop=0` (default), Full layout to `wgmr-desktop=1`; the key and pre-paint restore are unchanged. Opening the panel immediately hides any prior theme toast; theme changes inside it do not show a toast. Outside pointer, Escape, Close, or leaving the panel dismisses it, with focus returned on explicit dismissal. Arrow keys and Home/End select within each radio row. All options have 44 px targets; the fixed panel clears the Listen player, follows phone widget hiding, and hides View in installed apps. Listen’s ⋯ Appearance item pauses active playback and opens this same panel above the player.
 

@@ -30,7 +30,7 @@ for(const storageThrows of [false,true]) {
   }
   assert(t.rowHtml(c).includes('lc-marker-icon'));
  }
- for(const theme of ['light','dim','dark','epaper']) {
+ for(const theme of ['light','dim','dark']) {
   d.documentElement.setAttribute('data-shade',theme);
   const root=d.createElement('div');root.innerHTML=t.cardHtml({...record,_type:'yakap',_services:['yakap','gamot','tbdots'],q:'barangay',_publishedAddress:'Published address',source_url:'https://facility.example/list',checked:'2026-12-03',doh_licensed:true,license_validity:'2026-12-31',accredited_until:'2027-12-31'});
   assert.equal(root.querySelectorAll('.lc-facility-header .lc-service').length,3);

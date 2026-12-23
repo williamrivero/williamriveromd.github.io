@@ -1,14 +1,17 @@
-/* theme.js — Auto / Light / Dim / Dark / E-paper appearance for renalcarematters.com
+/* theme.js — Auto / Daylight / Twilight / Night appearance for renalcarematters.com
  *
  * Source file. Pages load the fingerprinted copy (theme.<hash>.js) written by
  * patch_theme_modes.py, which also inlines the pre-paint bootstrap in <head>.
  *
- *   Light → no data-theme (or data-theme="light")
- *   Dim   → html[data-theme="dark"][data-shade="dim"]   (+ theme-dim.<hash>.css)
- *   Dark  → html[data-theme="dark"]
- *   E-paper → html[data-shade="epaper"], light base (+ theme-epaper.<hash>.css); manual only, Auto never picks it
- *   Auto  → system dark setting wins; otherwise by local time of day:
- *           Light 06:00–17:59 · Dim 18:00–21:59 · Dark 22:00–05:59
+ *   Reader's name → stored value → attributes
+ *   Daylight → light → no data-theme (or data-theme="light")
+ *   Twilight → dim   → html[data-theme="dark"][data-shade="dim"]   (+ theme-dim.css)
+ *   Night    → dark  → html[data-theme="dark"]
+ *   Auto     → the visitor's own clock: Daylight 06:00–17:59 · Twilight 18:00–21:59 · Night 22:00–05:59
+ *              (the device's dark setting is not used; no location or tracking)
+ *
+ * One choice covers landing pages and inner pages. E-paper was retired Dec 23 2026 (Dr. Rivero); a saved
+ * 'epaper' choice becomes Daylight, the light theme it was based on.
  *
  * The existing dark toggle button on every page (#darkToggle and variants)
  * opens the shared Theme / View / Text size panel. The legacy 'wgmr-dark' key is kept in
@@ -18,8 +21,8 @@
 (function () {
   'use strict';
   var KEY = 'wgmr-theme-mode';
-  var MODES = ['auto', 'light', 'dim', 'dark', 'epaper'];
-  var NAMES = { auto: 'Auto', light: 'Light', dim: 'Dim', dark: 'Dark', epaper: 'E-paper' };
+  var MODES = ['auto', 'light', 'dim', 'dark'];
+  var NAMES = { auto: 'Auto', light: 'Daylight', dim: 'Twilight', dark: 'Night' };
   var TOGGLES = '#darkToggle,#darkToggleF,#darkToggle2,#floatDarkBtn,#dark-toggle,[onclick*="toggleDark"]';
   var d = document.documentElement;
 
@@ -46,7 +49,7 @@
   var VIEW_TOGGLES = '#desktopToggle,#desktopToggleF,[onclick="toggleDesktop()"]';
   // Keep legacy nodes for page-specific handlers; remove their separate visual control before paint.
   var menuStyle = document.createElement('style');
-  menuStyle.textContent = 'html body #desktopToggle,html body #desktopToggleF,html body [onclick="toggleDesktop()"],html body .float-controls-left{display:none!important}html body>.guide-toggle-bar:has(#desktopToggle):not(:has(#tab-pt,#tab-md)){display:none!important}html body:has(#desktopToggle,#desktopToggleF,[onclick="toggleDesktop()"]) .print-btn{bottom:24px!important}html body:has(#desktopToggle,#desktopToggleF,[onclick="toggleDesktop()"]) .dl-fab{bottom:80px!important}#rc-appearance{position:fixed;z-index:2147483001;box-sizing:border-box;width:304px;max-width:calc(100vw - 24px);max-height:calc(100dvh - 24px);overflow:auto;padding:12px;border:1px solid #7a879b;border-radius:14px;background:#fff;color:#182536;box-shadow:0 8px 32px #0003;font:500 14px/1.5 Inter,system-ui,sans-serif}html[data-theme~="dark"] #rc-appearance{background:#172333;color:#f1f5f9;border-color:#8a96a8}#rc-appearance[hidden],#rc-appearance [hidden]{display:none!important}#rc-appearance button{box-sizing:border-box;min-width:44px;min-height:44px;padding:4px;border:1px solid #7a879b;border-radius:8px;background:transparent;color:inherit;font:inherit;cursor:pointer}#rc-appearance button[aria-checked="true"],#rc-appearance button[aria-pressed="true"]{background:#145c63;color:#fff;border-color:#145c63}#rc-appearance button:focus-visible{outline:3px solid #d88b19;outline-offset:2px}#rc-appearance .rc-segments{display:flex;gap:3px}#rc-appearance .rc-segments button{flex:1;font-size:11.5px;white-space:nowrap}#rc-appearance .rc-size-row{display:flex;gap:6px}#rc-appearance .rc-size-row button{flex:1}#rc-appearance small{display:block;font-size:10px}#rc-appearance p{margin:12px 0 8px;font-size:12px;font-weight:700;letter-spacing:.08em}#rc-appearance .rc-heading{display:flex;align-items:center;justify-content:space-between}html.ca-standalone #rc-appearance-view,html.dd-standalone #rc-appearance-view,html.sch-app #rc-appearance-view,html.pa-standalone #rc-appearance-view,html.at-standalone #rc-appearance-view{display:none!important}html[data-shade="epaper"] #rc-appearance{box-shadow:none;border-color:#555}@media(max-width:360px){#rc-appearance [data-rc-theme="epaper"]{font-size:11px}}@media(max-width:640px){html.rcm-fw-hide #rc-appearance,body.rcm-tts-on.rcm-tts-playing #rc-appearance{visibility:hidden;pointer-events:none}}@media print{#rc-appearance{display:none!important}}';
+  menuStyle.textContent = 'html body #desktopToggle,html body #desktopToggleF,html body [onclick="toggleDesktop()"],html body .float-controls-left{display:none!important}html body>.guide-toggle-bar:has(#desktopToggle):not(:has(#tab-pt,#tab-md)){display:none!important}html body:has(#desktopToggle,#desktopToggleF,[onclick="toggleDesktop()"]) .print-btn{bottom:24px!important}html body:has(#desktopToggle,#desktopToggleF,[onclick="toggleDesktop()"]) .dl-fab{bottom:80px!important}#rc-appearance{position:fixed;z-index:2147483001;box-sizing:border-box;width:304px;max-width:calc(100vw - 24px);max-height:calc(100dvh - 24px);overflow:auto;padding:12px;border:1px solid #7a879b;border-radius:14px;background:#fff;color:#182536;box-shadow:0 8px 32px #0003;font:500 14px/1.5 Inter,system-ui,sans-serif}html[data-theme~="dark"] #rc-appearance{background:#172333;color:#f1f5f9;border-color:#8a96a8}#rc-appearance[hidden],#rc-appearance [hidden]{display:none!important}#rc-appearance button{box-sizing:border-box;min-width:44px;min-height:44px;padding:4px;border:1px solid #7a879b;border-radius:8px;background:transparent;color:inherit;font:inherit;cursor:pointer}#rc-appearance button[aria-checked="true"],#rc-appearance button[aria-pressed="true"]{background:#145c63;color:#fff;border-color:#145c63}#rc-appearance button:focus-visible{outline:3px solid #d88b19;outline-offset:2px}#rc-appearance .rc-segments{display:flex;gap:3px}#rc-appearance .rc-segments button{flex:1;font-size:11.5px;white-space:nowrap}#rc-appearance .rc-size-row{display:flex;gap:6px}#rc-appearance .rc-size-row button{flex:1}#rc-appearance small{display:block;font-size:10px}#rc-appearance p{margin:12px 0 8px;font-size:12px;font-weight:700;letter-spacing:.08em}#rc-appearance .rc-heading{display:flex;align-items:center;justify-content:space-between}html.ca-standalone #rc-appearance-view,html.dd-standalone #rc-appearance-view,html.sch-app #rc-appearance-view,html.pa-standalone #rc-appearance-view,html.at-standalone #rc-appearance-view{display:none!important}@media(max-width:640px){html.rcm-fw-hide #rc-appearance,body.rcm-tts-on.rcm-tts-playing #rc-appearance{visibility:hidden;pointer-events:none}}@media print{#rc-appearance{display:none!important}}';
   document.head.appendChild(menuStyle);
   function closeAppearance(refocus) {
     if (!appearancePanel || appearancePanel.hidden) return;
@@ -129,7 +132,6 @@
     light: '<circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/>',
     dim: '<circle cx="12" cy="12" r="9"/><path d="M12 3a9 9 0 0 1 0 18z" fill="currentColor" stroke="none" opacity=".55"/>',
     dark: '<path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>',
-    epaper: '<rect x="5" y="2.5" width="14" height="19" rx="2"/><line x1="8.5" y1="7.5" x2="15.5" y2="7.5"/><line x1="8.5" y1="11" x2="15.5" y2="11"/><line x1="8.5" y1="14.5" x2="13" y2="14.5"/>',
     auto: '<circle cx="12" cy="12" r="9"/><path d="M12 3a9 9 0 0 1 0 18z" fill="currentColor" stroke="none" opacity=".25"/><path d="M9 16l3-8 3 8M10.1 13.4h3.8"/>'
   };
 
@@ -141,10 +143,8 @@
   }
   function getMode() {
     var m = ls(KEY);
+    if (m === 'epaper') { m = 'light'; ls(KEY, m); }
     return MODES.indexOf(m) >= 0 ? m : 'auto';
-  }
-  function systemDark() {
-    try { return window.matchMedia('(prefers-color-scheme: dark)').matches; } catch (e) { return false; }
   }
   function byClock() {
     var h = new Date().getHours();
@@ -152,10 +152,10 @@
   }
   function resolve(m) {
     if (m !== 'auto') return m;
-    return systemDark() ? 'dark' : byClock();
+    return byClock();
   }
 
-  // Insert the Dim / E-paper stylesheet at ONE fixed spot, the same place the
+  // Insert the Twilight (Dim) stylesheet at ONE fixed spot, the same place the
   // pre-paint bootstrap writes it (right after the rc-theme-boot <script>, just
   // before the theme.<hash>.js tag), so a tap and a reload give the same cascade.
   function anchor() {
@@ -167,7 +167,7 @@
     var l = document.getElementById(id), a = anchor();
     if (l) {
       // Moved into place if an older copy of this script appended it elsewhere.
-      if (a && l.nextElementSibling !== a && !(l.nextElementSibling && /^rc-(dim|epaper)-css$/.test(l.nextElementSibling.id))) a.parentNode.insertBefore(l, a);
+      if (a && l.nextElementSibling !== a && !(l.nextElementSibling && /^rc-dim-css$/.test(l.nextElementSibling.id))) a.parentNode.insertBefore(l, a);
       return;
     }
     l = document.createElement('link');
@@ -177,20 +177,6 @@
     if (a) a.parentNode.insertBefore(l, a); else document.head.appendChild(l);
   }
   function ensureDimCss() { ensureCss('rc-dim-css', window.__RC_DIM_CSS); }
-  function ensureEpaperCss() { ensureCss('rc-epaper-css', window.__RC_EPAPER_CSS); }
-  // Fetch the Dim / E-paper files in the background so the first tap is instant.
-  function prefetch() {
-    var urls = [window.__RC_DIM_CSS, window.__RC_EPAPER_CSS];
-    for (var i = 0; i < urls.length; i++) {
-      var u = urls[i];
-      if (!u || document.querySelector('link[href="' + u + '"]')) continue;
-      var l = document.createElement('link');
-      l.rel = 'prefetch';
-      l.as = 'style';
-      l.href = u;
-      document.head.appendChild(l);
-    }
-  }
   function isDark(t) { return t === 'dim' || t === 'dark'; }
 
   function inSync(t) {
@@ -199,7 +185,6 @@
     var b = document.body;
     if (b && (b.classList.contains('dark-mode') !== isDark(t) || b.classList.contains('dark'))) return false;
     if (t === 'light') return !dark && !shade;
-    if (t === 'epaper') return !dark && shade === 'epaper';
     return dark && (shade === 'dim') === (t === 'dim');
   }
 
@@ -216,7 +201,7 @@
   function setAttrs(t, m) {
     if (!isDark(t)) {
       if (d.getAttribute('data-theme') === 'dark') d.setAttribute('data-theme', 'light');
-      if (t === 'epaper') d.setAttribute('data-shade', 'epaper'); else d.removeAttribute('data-shade');
+      d.removeAttribute('data-shade');
     } else {
       d.setAttribute('data-theme', 'dark');
       if (t === 'dim') d.setAttribute('data-shade', 'dim'); else d.removeAttribute('data-shade');
@@ -251,7 +236,6 @@
   function apply() {
     var m = getMode(), t = resolve(m);
     if (t === 'dim') ensureDimCss();
-    if (t === 'epaper') ensureEpaperCss();
     // Let page-specific dark handlers run their side effects (icons, charts,
     // body classes) — then enforce the resolved attributes on top.
     if (typeof window.applyDark === 'function') {
@@ -287,8 +271,7 @@
         'pointer-events:none;opacity:0;transition:opacity .2s;max-width:90vw;text-align:center';
       document.body.appendChild(el);
     }
-    var why = m !== 'auto' ? '' : (systemDark() ? ' (your phone is in dark mode)' :
-      t === 'light' ? ' (daytime)' : t === 'dim' ? ' (evening)' : ' (night)');
+    var why = m !== 'auto' ? '' : (t === 'light' ? ' (daytime)' : t === 'dim' ? ' (evening)' : ' (night)');
     el.textContent = 'Appearance: ' + NAMES[m] + (m === 'auto' ? ' — ' + NAMES[t] + ' now' + why : '');
     el.hidden = false;
     el.style.opacity = '1';
@@ -329,8 +312,7 @@
     }).observe(d, { attributes: true, attributeFilter: ['data-theme', 'data-shade'] });
   } catch (e) {}
 
-  // Catch up whenever the page may be out of date: Auto following the clock or
-  // the system setting, a choice made in another tab, or a page restored from
+  // Catch up whenever the page may be out of date: Auto following the clock, a choice made in another tab, or a page restored from
   // the back/forward cache after the choice changed elsewhere. Every mode.
   function refresh() {
     var size = textSize();
@@ -343,10 +325,6 @@
   document.addEventListener('visibilitychange', function () { if (!document.hidden) refresh(); });
   window.addEventListener('pageshow', function (e) { if (e.persisted) refresh(); });
   window.addEventListener('focus', refresh);
-  try {
-    var mq = window.matchMedia('(prefers-color-scheme: dark)');
-    (mq.addEventListener ? mq.addEventListener.bind(mq, 'change') : mq.addListener.bind(mq))(refresh);
-  } catch (e) {}
   window.addEventListener('storage', function (e) { if (e.key === KEY || e.key === null) refresh(); });
 
   apply();
@@ -354,7 +332,7 @@
   window.addEventListener('load', function () {
     window.toggleDark = openAppearance;
     updateUi(getMode(), resolve(getMode()));
-    // No background prefetch of Dim / E-paper (Dec 8 2026): Cloudflare answers uncached prefetch requests with 503
+    // No background prefetch of the Twilight file (Dec 8 2026): Cloudflare answers uncached prefetch requests with 503
     // (console errors in PageSpeed) and every phone downloaded the 690 KB Dim file. They load when chosen.
   });
 })();

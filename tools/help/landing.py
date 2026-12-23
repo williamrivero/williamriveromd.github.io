@@ -21,7 +21,7 @@ I={
 CARDS=[
 ('bookmark','For everyone','Save pages for later','Tap the bookmark beside the search button to save the page you are on. Your saved and recently viewed pages wait there, on this device only.','pages','#save','Open your pages'),
 ('search','For everyone','Search from anywhere','Press <kbd>/</kbd> or <kbd>Ctrl</kbd>&nbsp;<kbd>K</kbd> (<kbd>⌘</kbd>&nbsp;<kbd>K</kbd> on a Mac) on any page to search guides, tools and handouts.','search','/guides/','Try a search'),
-('eye','For everyone','Easier on your eyes','Five looks: Auto, Light, Dim, Dark and E-paper, plus larger text. Your choice is remembered on this device.','theme','#theme','Open Appearance'),
+('eye','For everyone','Easier on your eyes','Four looks: Auto, Daylight, Twilight and Night, plus larger text. Your choice is remembered on this device.','theme','#theme','Open Appearance'),
 ('listen','In the guides','Listen to a guide','“Listen to this guide” reads the English text aloud and highlights each sentence. The figure slideshow shows the pictures one by one.',None,'/guides/understanding-ckd','Try it on a guide'),
 ('focus','In the guides','Focus mode','Press <kbd>F</kbd> or the round Focus button to hide everything but the text, with a progress bar and minutes left.',None,'/guides/understanding-ckd','Read in Focus mode'),
 ('tabs','In the guides','Two versions of many guides','Many guides have a Patients &amp; Families tab and a Clinicians tab, the same topic in plain words or in clinical detail.',None,'/guides/','Browse the guides'),

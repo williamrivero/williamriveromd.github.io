@@ -1,0 +1,73 @@
+/* Finder composition. Night inherits each section's original artwork and colors. */
+@media screen and (forced-colors:none) {
+  html[data-landing]:not([data-theme=dark]) {
+    --rcm-sky:radial-gradient(ellipse at 78% 4%,#4096a6a8,transparent 49%),linear-gradient(125deg,#103c5a,#07485c 55%,#0c4658);
+    --rcm-shelf:#103950;
+    --rcm-rays:blur(9px) brightness(1.45);
+    --rcm-matrix:brightness(1.25);
+    --rcm-title:linear-gradient(100deg,#ffda87 8%,#adeee6 90%);
+  }
+  html[data-landing][data-shade=dim] {
+    --rcm-sky:radial-gradient(ellipse at 72% -12%,#c5898994,transparent 52%),linear-gradient(125deg,#292848,#393967 52%,#18274a);
+    --rcm-shelf:#20233e;
+    --rcm-rays:blur(10px) sepia(1) saturate(2);
+    --rcm-matrix:hue-rotate(95deg) brightness(1.35);
+    --rcm-title:linear-gradient(110deg,#ffda9f,#ffd0bc 42%,#d9c9ff 84%);
+  }
+  html[data-landing=section]:is(:not([data-theme=dark]),[data-shade=dim]) body
+  :is(#rca-landing,.pl-hero,.at-hero,.er-hero,.gl-hero,.jl-hero,.rr-hero,.dl-hero,
+      .cl-landing,.lil-hero,.dm-hero,.al-hero,#handout-landing,.hs-hero,.ul-hero,.rv-hero,.wl-hero,.cnh-hero,.msl-hero) {
+    background:var(--rcm-sky)!important;
+    color:#f5fafc;
+  }
+  html[data-landing=section]:is(:not([data-theme=dark]),[data-shade=dim]) body #rcm-dark-motion .dm-services{background:var(--rcm-shelf)}
+  html[data-landing=section]:is(:not([data-theme=dark]),[data-shade=dim]) .rcm-fx-rays{filter:var(--rcm-rays)}
+  html[data-landing=section]:is(:not([data-theme=dark]),[data-shade=dim]) .rcm-fx-matrix{filter:var(--rcm-matrix)}
+  html[data-landing=section]:is(:not([data-theme=dark]),[data-shade=dim]) h1[data-rcm-title-tone=light]{--rcm-title-gradient:var(--rcm-title)!important}
+  html[data-shade=dim] #rcm-dark-motion .dm-atmosphere{background:radial-gradient(ellipse at 70% 38%,#9879ac44,transparent 65%)}
+  /* Dosis replaces the static hero with a search-first introduction. */
+  html.dr-idle[data-landing=section]:is(:not([data-theme=dark]),[data-shade=dim]) body.dd-index-page {
+    background:var(--rcm-sky) center top/100% 100% no-repeat!important;
+  }
+  html.dr-idle[data-landing]:is(:not([data-theme=dark]),[data-shade=dim]) body.dd-index-page .dv-search-dock {background:transparent!important}
+  html.dr-idle[data-landing]:is(:not([data-theme=dark]),[data-shade=dim]) body.dd-index-page :is(.dr-brand,.dr-home-links button,.dr-home-links a,.dr-resources h2,.dr-intro h1){color:#ecfffb!important}
+  html.dr-idle[data-landing]:is(:not([data-theme=dark]),[data-shade=dim]) .dr-intro h1 {--rcm-title-gradient:var(--rcm-title,linear-gradient(100deg,#edcb79,#9edbd5))!important}
+  /* Keep the About photograph and the Kitchen illustration. */
+  html[data-landing=about]:not([data-theme=dark]) body,
+  html[data-landing=about][data-shade=dim] body{
+    background-image:var(--about-light),url('/assets/about-iceberg-complete.webp');
+    background-size:100% 1024px,auto 1024px;
+  }
+  html[data-landing=about]:not([data-theme=dark]){--about-light:linear-gradient(165deg,#bcefff24 12%,#0b6d8177 36%,#0fa2ae38 62%,transparent 88%)}
+  html[data-landing=about][data-shade=dim]{--about-light:linear-gradient(175deg,#f8b99070 5%,#74549169 22%,#33326296 48%,transparent 86%)}
+  html[data-landing=about][data-shade=dim] .hero h1{--rcm-title-gradient:var(--rcm-title)!important}
+  html[data-landing=kitchen]:not([data-theme=dark]) body .hero.kk-living{background:radial-gradient(ellipse at 74% 40%,#fffef6,transparent 55%),linear-gradient(115deg,#c6e9e8,#fff3d7)!important}
+  html[data-landing=kitchen][data-shade=dim] body .hero.kk-living{background:var(--rcm-sky)!important}
+html:not([data-theme="dark"]):not([data-shade]) #iceberg-library .scene img{filter:brightness(1.09) saturate(.9)}
+html:not([data-theme="dark"]):not([data-shade]) #jelly-journey .continuous-sea img{filter:brightness(1.38) saturate(.94)}
+html:not([data-theme="dark"]):not([data-shade]) #jelly-journey .continuous-sea:after{background:linear-gradient(180deg,transparent 0%,#03233300 22%,#061f2ad9 54%,#071e28 86%),linear-gradient(98deg,#075468fc 0%,#075168ea 26%,#09778b52 60%,transparent 85%),linear-gradient(163deg,#66dada96,transparent 50%)}
+html:not([data-theme="dark"]):not([data-shade]) #iceberg-library .micro,html:not([data-theme="dark"]):not([data-shade]) #iceberg-library .eyebrow,html:not([data-theme="dark"]):not([data-shade]) #iceberg-library .intro{color:#f3fffc!important}
+html:not([data-theme="dark"]):not([data-shade]) #iceberg-library .secondary{background:#05374787;border-color:#efffff99}
+@media(max-width:650px){html:not([data-theme="dark"]):not([data-shade]) #jelly-journey .continuous-sea:after{background:linear-gradient(180deg,transparent,#071e28 55%),linear-gradient(105deg,#055467fa,#03506ac9 54%,#007e9259)}}
+html:is([data-landing=home],[data-landing=about]) .float-controls{position:fixed;right:18px;bottom:20px;z-index:9999}
+html:is([data-landing=home],[data-landing=about]) #darkToggle{display:grid;place-items:center;width:46px;height:46px;border:1px solid #c5ebe7a1;background:#082b39ed;color:#ffda8a;box-shadow:0 5px 20px #00232f44;cursor:pointer;border-radius:50%}
+html:is([data-landing=home],[data-landing=about]) #darkToggle svg{width:23px;height:23px}
+html:is([data-landing=home],[data-landing=about]) #darkToggle .float-tooltip{display:none}
+html:is([data-landing=home],[data-landing=about]) #darkToggle:focus-visible{outline:3px solid #ffd680}
+html body #rc-appearance [aria-labelledby=rc-theme-label]{display:grid!important;grid-template-columns:repeat(2,1fr);gap:5px}
+html body #rc-appearance [data-rc-theme]{padding:6px 2px!important;min-height:38px}
+html[data-shade=dim] #iceberg-library .scene img{filter:brightness(.94) saturate(.8) hue-rotate(21deg)}
+html[data-shade=dim] #iceberg-library .scene:after{content:'';position:absolute;inset:0;background:linear-gradient(170deg,#b9a4e95c,#ffb88d73 17%,transparent 33%);pointer-events:none}
+html[data-shade=dim] #jelly-journey .continuous-sea img{filter:hue-rotate(29deg) brightness(1.13)}
+html[data-shade=dim] #jelly-journey .continuous-sea:after{background:linear-gradient(180deg,#49376445,transparent 28%,#071e28 80%),linear-gradient(95deg,#101e3afa,#222c56c7 39%,#51528926 80%)}
+#iceberg-library .hero-copy :is(.intro,.actions a),#rcm-depth .chapter>p{font-size:calc(16px * var(--rc-text-scale))!important}
+html[data-landing=home] body .rcm-dock.rcm-dock{background:transparent!important;border:none!important}
+html[data-landing=home] body .float-controls #darkToggle{box-shadow:0 2px 12px #021f3470}
+#rcm-depth :is(.chapter,.encounter) p,#jelly-journey .ocean-legal p{font-size:calc(16px * var(--rc-text-scale))!important}
+html[data-shade=dim] #iceberg-library .skyspace{color:#241f3f!important}
+/* Small labels keep AA contrast on the brighter Daylight and Twilight water. */
+html[data-landing=section]:is(:not([data-theme=dark]),[data-shade=dim]) body :is(.rca-caption,.er-selector-top,.er-selector-top span,.er-crumb,.rl-eyebrow,.hl-preview-top span,.hl-selector-top span,
+  #dl-position,#cl-position,#gl-position,.gl-meta span,.at-label,#hs-ly-h,.dm-map-caption,.dm-map-caption :is(a,span),.dm-free,.al-screen-label span,.rv-eyebrow){color:#eef7fa!important;opacity:1!important}
+html[data-landing=kitchen]:not([data-theme=dark]) body .kk-living .hero-sub em{color:#805300}
+html[data-landing=kitchen]:not([data-theme=dark]) body .kk-living .rcm-crumbs span{color:#3b5563}
+}

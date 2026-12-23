@@ -131,7 +131,7 @@ def validate_explorer(page, engine, folder):
             for name,(count,base) in rows.items():
                 metric={"entries":"hd","centers":"density"}.get(key,key)
                 assert round(layer["scale"]*count/base,0 if key in ("entries","all_entries") else 1)==model[layer["level"]][name][metric],(key,name)
-    for mode in ("dark","dim","epaper","light"):
+    for mode in ("dark","dim","light"):
         page.evaluate("m=>localStorage.setItem('wgmr-theme-mode',m)",mode)
         page.reload()
         for w in WIDTHS:
@@ -441,7 +441,7 @@ def check(browser, engine, folder):
     loc("#ages-chart-1").wait_for()
     assert loc("body.ob-simple").count()
     page.goto(URL + "?view=detailed&region=central-visayas&compare=western-visayas#ob-local")
-    for mode in ("light", "dark", "dim", "epaper"):
+    for mode in ("light", "dark", "dim"):
         page.evaluate("m=>localStorage.setItem('wgmr-theme-mode',m)", mode)
         page.reload()
         assert loc("html").get_attribute("data-theme-mode") == mode

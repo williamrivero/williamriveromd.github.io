@@ -111,7 +111,7 @@ async function play(page,kb,until,opts){
      ok(await page.evaluate(()=>KASAMA_AUDIO.played().length)===n,'e2: no new cue after muting');
      await ctx.close();}
     // (f) layout across widths and themes
-    for(const w of [320,390,768,1440])for(const th of ['light','dim','dark','epaper']){
+    for(const w of [320,390,768,1440])for(const th of ['light','dim','dark']){
       const {ctx,page}=await open({viewport:{width:w,height:w<500?740:900}},'fast=1&debug=1',`try{localStorage.setItem('wgmr-theme-mode','${th}')}catch(e){}`);
       const tag=w+'/'+th;ok(await noOver(page),'f: no overflow on title '+tag);
       await page.click('#begin');await sleep(80);ok(await noOver(page),'f: no overflow on card '+tag);
@@ -207,12 +207,12 @@ async function play(page,kb,until,opts){
      await page.evaluate(()=>{const p=document.querySelector('.panel:not(.leaving)');p.classList.add('leaving');});
      ok((await ovRun()).length===0,'k: a leaving panel runs no overlay loop');
      await ctx.close();}
-    // (k2) overlays under reduced motion and E-paper: shown, still
+    // (k2) overlays under reduced motion: shown, still. A saved E-paper choice (retired Dec 23 2026) opens in Daylight.
     for(const [lbl,opts,init] of [['reduced motion',{reducedMotion:'reduce'},null],['E-paper',{},"try{localStorage.setItem('wgmr-theme-mode','epaper')}catch(e){}"]]){
       const {ctx,page}=await open(opts,'debug=1',init||undefined);
       await page.click('#begin');await page.click('#cont');
       await page.evaluate(()=>{KASAMA_DEBUG.jump(6,2);});await sleep(400);
-      if(lbl==='E-paper')ok(await page.evaluate(()=>document.documentElement.dataset.shade==='epaper'),'k2: E-paper theme active');
+      if(lbl==='E-paper'){ok(await page.evaluate(()=>!document.documentElement.dataset.shade&&!document.documentElement.dataset.theme),'k2: saved E-paper opens in Daylight');await ctx.close();continue;}
       ok(await page.evaluate(()=>!!document.querySelector('.k-ov-clock')),'k2: overlay present ('+lbl+')');
       ok(await page.evaluate(()=>getComputedStyle(document.querySelector('.k-ov-clock')).opacity==='1'),'k2: overlay visible at once ('+lbl+')');
       ok(await page.evaluate(()=>document.getAnimations().filter(a=>a.playState==='running').length===0),'k2: overlay not animating ('+lbl+')');

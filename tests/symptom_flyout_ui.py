@@ -2,7 +2,7 @@
 """
 tests/symptom_flyout_ui.py — browser check of the Symptom Checker flyout (pilot guides).
 
-Opens a pilot guide at 1280 and 390 px in Light, Dim, Dark and E-paper and in EN/TL/CEB/KAP, and checks: the flyout
+Opens a pilot guide at 1280 and 390 px in Light, Dim and Dark and in EN/TL/CEB/KAP, and checks: the flyout
 opens from the beacon button and closes (x, Esc, scrim, swipe on phones) with focus returned to the button; every band
 is reachable; the result follows the page language; no JavaScript errors; no horizontal overflow; WCAG AA text
 contrast inside the panel; a non-pilot guide keeps the modal; the remember toggle stores only the context.
@@ -73,7 +73,7 @@ def main():
     with sync_playwright() as p:
         br = p.chromium.launch()
         for width, height in ((1280, 860), (390, 844)):
-            for mode in ("light", "dim", "dark", "epaper"):
+            for mode in ("light", "dim", "dark"):
                 for lang in ("en", "tl", "ceb", "kap"):
                     if mode != "light" and lang != "en" and not (mode == "dark" and lang == "tl"):
                         continue
