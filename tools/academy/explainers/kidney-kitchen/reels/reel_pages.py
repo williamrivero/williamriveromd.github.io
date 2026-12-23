@@ -30,6 +30,10 @@ PAGES = [
       desc='A Taglish Reel: the My Kidney-fit Score grades each recipe A to E for your kidney profile (our own estimate, not a clinical test), with sugar and carb flags for diabetes.',
       lead='A Taglish Reel about the My Kidney-fit Score in the Kidney Kitchen, shown with a made-up sample profile. Free.',
       text='Anong score ng ulam mo? Watch the Reel:'),
+ dict(slug='kidney-kitchen-reel-bagoong', title='Love your bagoong? Try this (Kidney Kitchen Reel)',
+      desc='A Taglish Reel: one tablespoon of bagoong alamang has 703 mg of sodium. Try dried alamang soaked, boiled and sauteed without patis or salt: about 75 mg or less per tablespoon, about 90% less sodium.',
+      lead='A Taglish Reel from the Kidney Kitchen lesson Flavor without the salt. Every number comes from the lesson (DOST-FNRI food composition tables). Free.',
+      text='Love your bagoong? Try this. Watch the Reel:'),
 ]
 def card(poster, bgposter, d, out):
     w, h = 1200, 630
