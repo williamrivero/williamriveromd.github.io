@@ -2566,9 +2566,9 @@ try{(function(){var v=localStorage.getItem('wgmr-allograft-mode');if(v===null){v
         <div class="calc-field">
           <label>Target eGFR to Estimate</label>
           <select id="target_egfr">
-            <option value="20">20 mL/min — Re-list / Plan Dialysis Access
+            <option value="20" selected>20 mL/min — Start planning
       </option>
-            <option value="15" selected>15 mL/min — ESKD Threshold
+            <option value="15">15 mL/min — Kidney failure range
       </option>
             <option value="10">10 mL/min — Near-complete failure
       </option>
@@ -3166,7 +3166,7 @@ try{(function(){var v=localStorage.getItem('wgmr-allograft-mode');if(v===null){v
         <li><span><strong>Genetic testing of related living donors:</strong> When the recipient's kidney disease may be inherited, targeted genetic testing helps exclude the same monogenic disease in a related donor candidate. Universal donor screening remains debated. In one prospective donor cohort, 2 donors (4%) carried pathogenic or likely pathogenic variants. Tang et al. (2026) argue that this yield supports universal screening and that larger prospective studies are needed before it is set aside. The original authors reply that the numbers are small, that a variant alone does not establish actionable risk, and that universal testing brings variants of uncertain significance, unnecessary donor exclusion, and access problems. They favor targeted testing integrated with phenotype and family history (Schott et al., 2026).</span></li>
         <li><span><strong>Psychosocial and adherence assessment:</strong> Identify root cause of first graft failure — if non-compliance, structured adherence program and transplant psychiatry clearance required. Financial sustainability assessment for post-transplant immunosuppression (tacrolimus cost ~₱8,000–12,000/month in Philippines without PhilHealth BKCS coverage).</span></li>
         <li><span><strong>IS bridge strategy:</strong> Maintain low-dose tacrolimus (1–2 mg/day) + low-dose mycophenolate during the waitlist period to prevent sensitization flare from failed allograft antigen stimulation. Taper to lowest tolerated dose — do NOT abruptly discontinue IS while failed graft remains in situ.</span></li>
-        <li><span><strong>Dialysis access planning:</strong> If eGFR &lt;15 and re-transplant not imminent (&gt;12 months estimated wait), initiate AV fistula planning. PD catheter if no venous access. Home dialysis preferred for active re-transplant candidates (better fluid management, preserve residual function).</span></li>
+        <li><span><strong>Dialysis access planning:</strong> Begin when eGFR is &le;20 and declining, at least 6 months before dialysis is expected (KDIGO 2023 failing-allograft conference). Prioritize an AV fistula if re-transplant is not imminent. PD catheter if no venous access. Home dialysis preferred for active re-transplant candidates (better fluid management, preserve residual function).</span></li>
       </ul>
     </div>
     <div class="alert alert-green" style="margin-top:24px;">
@@ -4126,13 +4126,17 @@ function setLang(lang){
     if(d2<=d1){alert('The recent date must be after the earlier date.');return;}
     const isDark=document.documentElement.getAttribute('data-theme')==='dark';
     const res=document.getElementById('calc-result');
+    const PLAN=20; // planning range starts here
+    // A newest result more than 20% below the one before it needs prompt evaluation (KDIGO 2024 PP 2.1.3).
+    const bigDrop=enow<e2*0.8;
+    const when=bigDrop?'within days, because your newest result fell by more than 20%,':'this week';
     // Latest eGFR against the planning target comes first; the trend is read only when it is above the target.
     if(enow<=target){
       const change=(e2-e1)/((d2-d1)/(1000*60*60*24*365.25));
       setMetrics((change>0?'+':'')+change.toFixed(1),'mL/min/yr',String(enow),'Reached','—');
       document.getElementById('res-target-label').textContent='eGFR '+target+' mL/min';
       document.getElementById('res-verdict').innerHTML='<strong style="color:var(--red)">Your latest eGFR ('+enow+' mL/min) is at or below the selected planning target ('+target+' mL/min).</strong> The trend between your two dated results does not change this, even if it looks stable or improving.';
-      document.getElementById('res-action').innerHTML='<strong>Next step:</strong> Contact your transplant team this week to review this result and your transition plan, including re-listing, living donor evaluation, and dialysis access. <strong>This target is for planning only.</strong> It does not tell you when to start dialysis. Your transplant team decides that with you, based on your symptoms, laboratory results, and overall health.';
+      document.getElementById('res-action').innerHTML='<strong>Next step:</strong> Contact your transplant team '+when+' to review this result and your transition plan, including re-listing, living donor evaluation, and dialysis access. <strong>This target is for planning only.</strong> It does not tell you when to start dialysis. Your transplant team decides that with you, based on your symptoms, laboratory results, and overall health.';
       showResult('#c0392b',isDark?'#2a1515':'#fdf0ef',res);return;
     }
     // Above the target but still in the kidney failure range (15 or lower): refer, whatever the trend shows.
@@ -4141,15 +4145,24 @@ function setLang(lang){
       setMetrics((change>0?'+':'')+change.toFixed(1),'mL/min/yr',String(enow),'—','—');
       document.getElementById('res-target-label').textContent='eGFR '+target+' mL/min';
       document.getElementById('res-verdict').innerHTML='<strong style="color:var(--red)">Your latest eGFR ('+enow+' mL/min) is above your selected target ('+target+' mL/min), but it is already very low.</strong> This matters even if the trend looks stable or improving.';
-      document.getElementById('res-action').innerHTML='<strong>Next step:</strong> Contact your transplant team this week. At this level, kidney replacement therapy, such as dialysis, can be considered before going ahead with the transplant workup. <strong>This number alone does not mean you must start dialysis.</strong> Your transplant team decides that with you, based on your symptoms, laboratory results, and overall health.';
+      document.getElementById('res-action').innerHTML='<strong>Next step:</strong> Contact your transplant team '+when+'. At this level, kidney replacement therapy, such as dialysis, can be considered before going ahead with the transplant workup. <strong>This number alone does not mean you must start dialysis.</strong> Your transplant team decides that with you, based on your symptoms, laboratory results, and overall health.';
       showResult('#c0392b',isDark?'#2a1515':'#fdf0ef',res);return;
+    }
+    // Above the target but in the planning range (KDIGO 2024 PP 5.4.3: GFR <15-20; KDIGO 2023 failing-allograft conference: 20 or lower).
+    if(enow<=PLAN){
+      const change=(e2-e1)/((d2-d1)/(1000*60*60*24*365.25));
+      setMetrics((change>0?'+':'')+change.toFixed(1),'mL/min/yr',String(enow),'—','—');
+      document.getElementById('res-target-label').textContent='eGFR '+target+' mL/min';
+      document.getElementById('res-verdict').innerHTML='<strong style="color:var(--amber)">Your latest eGFR ('+enow+' mL/min) is above your selected target ('+target+' mL/min), but it is in the range where guidelines advise planning (20 or lower).</strong> This applies even if the trend looks stable or improving.';
+      document.getElementById('res-action').innerHTML='<strong>Next step:</strong> Contact your transplant team '+when+' to start or review your plan, including re-listing, living donor evaluation, and dialysis access. <strong>This is for planning.</strong> It does not tell you when to start dialysis.';
+      showResult('#9a6500',isDark?'#2a1f0a':'#fef9ec',res);return;
     }
     // A newer value below the last dated one: the two-point trend cannot be called stable.
     if(e2>=e1&&enow<e2){
       setMetrics('—','mL/min/yr',String(enow),'—','—');
       document.getElementById('res-target-label').textContent='eGFR '+target+' mL/min';
-      document.getElementById('res-verdict').innerHTML='<strong style="color:var(--amber)">Your latest eGFR ('+enow+' mL/min) is lower than the result before it ('+e2+' mL/min).</strong> The trend between your two dated results was stable or improving, but it does not include this newer value.';
-      document.getElementById('res-action').innerHTML='<strong>Next step:</strong> Contact your transplant team about the newer result and ask when to repeat the test. To estimate the new trend, enter the latest eGFR and its date as the recent result.';
+      document.getElementById('res-verdict').innerHTML='<strong style="color:var(--amber)">Your latest eGFR ('+enow+' mL/min) is lower than the result before it ('+e2+' mL/min).</strong> The trend between your two dated results was stable or improving, but it does not include this newer value.'+(bigDrop?' <strong>It is a drop of more than 20%.</strong>':'');
+      document.getElementById('res-action').innerHTML='<strong>Next step:</strong> Contact your transplant team '+(bigDrop?'within days ':'')+'about the newer result and ask when to repeat the test. To estimate the new trend, enter the latest eGFR and its date as the recent result.';
       showResult('#9a6500',isDark?'#2a1f0a':'#fef9ec',res);return;
     }
     if(e2>=e1){
@@ -4158,7 +4171,7 @@ function setLang(lang){
       setMetrics('Stable/↑','mL/min/yr',enow.toFixed(0),'∞','N/A');
       document.getElementById('res-target-label').textContent='eGFR '+target+' mL/min';
       document.getElementById('res-verdict').innerHTML='<strong style="color:var(--green)">eGFR appears stable or improving</strong> over this interval (slope: +'+Math.abs(slope)+' mL/min/yr). Continue all prescribed medications, maintain blood pressure &lt;130/80, and attend all follow-up visits.';
-      document.getElementById('res-action').innerHTML='<strong>Action:</strong> Above your selected target. Ask your transplant team when planning should start. Monitor eGFR every 3–6 months. If a potential living donor is available, begin that conversation now.';
+      document.getElementById('res-action').innerHTML='<strong>Action:</strong> Above your selected target. Ask your transplant team when planning should start. Guidelines advise planning once eGFR is 20 or lower. Check creatinine and eGFR every 2–3 months, or as your team advises. If a potential living donor is available, begin that conversation now.';
       showResult('#2d7a4f',isDark?'#0e2a1c':'#edf7f2',res);return;
     }
     const years=(d2-d1)/(1000*60*60*24*365.25);
@@ -4180,17 +4193,19 @@ function setLang(lang){
     let verdict,action;
     if(slopeAbs>=5){
       verdict='<strong style="color:'+catColor+'">Very rapid allograft decline — '+slopeAbs.toFixed(1)+' mL/min/yr.</strong> At this rate, eGFR '+target+' mL/min may be reached by approximately '+dateStr+'. Urgent nephrology review is indicated.';
-      action='<strong>Urgent Action:</strong> Contact your transplant nephrologist within days. Begin re-listing and dialysis access planning immediately. Evaluate for reversible causes. Initiate living donor evaluation now.';
+      action='<strong>Urgent Action:</strong> Contact your transplant nephrologist within days. The first step is to look for a treatable cause, such as rejection, infection, a medicine effect, or a blockage. Ask whether planning should also start now.';
     } else if(slopeAbs>=3){
       verdict='<strong style="color:'+catColor+'">Rapid decline — '+slopeAbs.toFixed(1)+' mL/min/yr.</strong> Estimated '+yearsLeft.toFixed(1)+' year(s) to reach eGFR '+target+' mL/min (approx. '+dateStr+'). Slowing decline by 30% with treatment would extend this to ~'+yearsLeftSlowed.toFixed(1)+' year(s).';
-      action='<strong>Action:</strong> Discuss re-listing, dialysis access planning, and living donor evaluation at your next visit. Optimize BP, proteinuria, and immunosuppression adherence.';
+      action='<strong>Action:</strong> Ask your transplant team to look for the cause and to discuss when planning should start, at your next visit or sooner. Review blood pressure, urine protein, and how you take your anti-rejection medicines.';
     } else if(slopeAbs>=1){
       verdict='<strong style="color:'+catColor+'">Moderate decline — '+slopeAbs.toFixed(1)+' mL/min/yr.</strong> Estimated '+yearsLeft.toFixed(1)+' year(s) to reach eGFR '+target+' mL/min. Slowing decline 30% could extend this to ~'+yearsLeftSlowed.toFixed(1)+' year(s).';
-      action='<strong>Action:</strong> Proactive re-transplant workup is advisable. Optimize blood pressure, proteinuria, and immunosuppression adherence. Begin living donor conversation early.';
+      action='<strong>Action:</strong> Ask your transplant team about the cause and when a re-transplant workup should start. Review blood pressure, urine protein, and how you take your anti-rejection medicines. Begin the living donor conversation early.';
     } else {
       verdict='<strong style="color:'+catColor+'">Slow decline — '+slopeAbs.toFixed(1)+' mL/min/yr.</strong> Estimated '+yearsLeft.toFixed(1)+' year(s) to reach eGFR '+target+' mL/min at current trajectory.';
-      action='<strong>Action:</strong> Continue current management. Monitor eGFR every 3–6 months. Pre-emptive living donor transplant is still achievable — start the living donor conversation now.';
+      action='<strong>Action:</strong> Continue current management. Check creatinine and eGFR every 2–3 months, or as your team advises. If a potential living donor is available, begin that conversation now.';
     }
+    if(bigDrop) action='<strong>Your newest eGFR is more than 20% lower than the result before it. Contact your transplant team within days.</strong> '+action;
+    if((enow-PLAN)/slopeAbs<=1) action+=' <strong>At this rate, your eGFR could reach 20 within a year. Contact your transplant team now to start planning.</strong> Re-transplant evaluation is advised at least 12 months, and dialysis access planning at least 6 months, before dialysis is expected.';
     document.getElementById('res-verdict').innerHTML=verdict;
     document.getElementById('res-action').innerHTML=action;
     showResult(catColor,catBg,res);

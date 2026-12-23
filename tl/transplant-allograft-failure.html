@@ -2529,9 +2529,9 @@ try{(function(){var v=localStorage.getItem('wgmr-allograft-mode');if(v===null){v
 <div class="calc-field">
 <label>Target na eGFR na tatantiyahin</label>
 <select id="target_egfr">
-<option value="20">20 mL/min — Muling pagpapalista o pagpaplano ng dialysis access
+<option selected="" value="20">20 mL/min — Simula ng pagpaplano
       </option>
-<option selected="" value="15">15 mL/min — Hangganan para sa ESKD
+<option value="15">15 mL/min — Antas ng kidney failure
       </option>
 <option value="10">10 mL/min — Halos wala nang paggana
       </option>
@@ -4044,13 +4044,17 @@ function setLang(lang){
     if(d2<=d1){alert('Dapat mas huli ang ikalawang petsa.');return;}
     const isDark=document.documentElement.getAttribute('data-theme')==='dark';
     const res=document.getElementById('calc-result');
+    const PLAN=20; // planning range starts here
+    // A newest result more than 20% below the one before it needs prompt evaluation (KDIGO 2024 PP 2.1.3).
+    const bigDrop=enow<e2*0.8;
+    const when=bigDrop?'sa loob ng ilang araw, dahil mahigit 20% ang ibinaba ng pinakabagong resulta,':'ngayong linggo';
     // Latest eGFR against the planning target comes first; the trend is read only when it is above the target.
     if(enow<=target){
       const change=(e2-e1)/((d2-d1)/(1000*60*60*24*365.25));
       setMetrics((change>0?'+':'')+change.toFixed(1),'mL/min/yr',String(enow),'Naabot','—');
       document.getElementById('res-target-label').textContent='eGFR '+target+' mL/min';
       document.getElementById('res-verdict').innerHTML='<strong style="color:var(--red)">Ang pinakabagong eGFR ninyo ('+enow+' mL/min) ay katumbas o mas mababa na sa napiling target sa pagpaplano ('+target+' mL/min).</strong> Hindi ito nababago ng trend ng dalawang resultang may petsa, kahit mukhang matatag o tumataas ang eGFR.';
-      document.getElementById('res-action').innerHTML='<strong>Susunod na hakbang:</strong> Makipag-ugnayan sa inyong transplant team ngayong linggo upang suriin ang resultang ito at ang inyong plano, kasama ang muling pagpapalista, pagsusuri sa buhay na donor, at dialysis access. <strong>Para sa pagpaplano lamang ang target na ito.</strong> Hindi nito sinasabi kung kailan dapat magsimula ng dialysis. Pagpapasyahan ninyo iyon kasama ang transplant team, batay sa inyong mga sintomas, resulta ng laboratoryo, at kabuuang kalusugan.';
+      document.getElementById('res-action').innerHTML='<strong>Susunod na hakbang:</strong> Makipag-ugnayan sa inyong transplant team '+when+' upang suriin ang resultang ito at ang inyong plano, kasama ang muling pagpapalista, pagsusuri sa buhay na donor, at dialysis access. <strong>Para sa pagpaplano lamang ang target na ito.</strong> Hindi nito sinasabi kung kailan dapat magsimula ng dialysis. Pagpapasyahan ninyo iyon kasama ang transplant team, batay sa inyong mga sintomas, resulta ng laboratoryo, at kabuuang kalusugan.';
       showResult('#c0392b',isDark?'#2a1515':'#fdf0ef',res);return;
     }
     // Above the target but still in the kidney failure range (15 or lower): refer, whatever the trend shows.
@@ -4059,15 +4063,24 @@ function setLang(lang){
       setMetrics((change>0?'+':'')+change.toFixed(1),'mL/min/yr',String(enow),'—','—');
       document.getElementById('res-target-label').textContent='eGFR '+target+' mL/min';
       document.getElementById('res-verdict').innerHTML='<strong style="color:var(--red)">Mas mataas ang pinakabagong eGFR ninyo ('+enow+' mL/min) kaysa sa napiling target ('+target+' mL/min), pero napakababa na nito.</strong> Mahalaga ito kahit mukhang matatag o tumataas ang trend.';
-      document.getElementById('res-action').innerHTML='<strong>Susunod na hakbang:</strong> Makipag-ugnayan sa inyong transplant team ngayong linggo. Sa ganitong antas, maaaring pag-usapan ang kidney replacement therapy, tulad ng dialysis, bago ituloy ang transplant workup. <strong>Hindi ibig sabihin ng numerong ito lamang na kailangan na ninyong mag-dialysis.</strong> Pagpapasyahan ninyo iyon kasama ang transplant team, batay sa inyong mga sintomas, resulta ng laboratoryo, at kabuuang kalusugan.';
+      document.getElementById('res-action').innerHTML='<strong>Susunod na hakbang:</strong> Makipag-ugnayan sa inyong transplant team '+when+'. Sa ganitong antas, maaaring pag-usapan ang kidney replacement therapy, tulad ng dialysis, bago ituloy ang transplant workup. <strong>Hindi ibig sabihin ng numerong ito lamang na kailangan na ninyong mag-dialysis.</strong> Pagpapasyahan ninyo iyon kasama ang transplant team, batay sa inyong mga sintomas, resulta ng laboratoryo, at kabuuang kalusugan.';
       showResult('#c0392b',isDark?'#2a1515':'#fdf0ef',res);return;
+    }
+    // Above the target but in the planning range (KDIGO 2024 PP 5.4.3: GFR <15-20; KDIGO 2023 failing-allograft conference: 20 or lower).
+    if(enow<=PLAN){
+      const change=(e2-e1)/((d2-d1)/(1000*60*60*24*365.25));
+      setMetrics((change>0?'+':'')+change.toFixed(1),'mL/min/yr',String(enow),'—','—');
+      document.getElementById('res-target-label').textContent='eGFR '+target+' mL/min';
+      document.getElementById('res-verdict').innerHTML='<strong style="color:var(--amber)">Mas mataas ang pinakabagong eGFR ninyo ('+enow+' mL/min) kaysa sa napiling target ('+target+' mL/min), pero nasa antas na ito kung kailan ipinapayo ng mga guideline na magplano (20 o mas mababa).</strong> Totoo ito kahit mukhang matatag o tumataas ang trend.';
+      document.getElementById('res-action').innerHTML='<strong>Susunod na hakbang:</strong> Makipag-ugnayan sa inyong transplant team '+when+' upang simulan o suriin ang inyong plano, kasama ang muling pagpapalista, pagsusuri sa buhay na donor, at dialysis access. <strong>Para sa pagpaplano ito.</strong> Hindi nito sinasabi kung kailan dapat magsimula ng dialysis.';
+      showResult('#9a6500',isDark?'#2a1f0a':'#fef9ec',res);return;
     }
     // A newer value below the last dated one: the two-point trend cannot be called stable.
     if(e2>=e1&&enow<e2){
       setMetrics('—','mL/min/yr',String(enow),'—','—');
       document.getElementById('res-target-label').textContent='eGFR '+target+' mL/min';
-      document.getElementById('res-verdict').innerHTML='<strong style="color:var(--amber)">Ang pinakabagong eGFR ninyo ('+enow+' mL/min) ay mas mababa kaysa sa sinundan nitong resulta ('+e2+' mL/min).</strong> Matatag o tumataas ang trend ng dalawang resultang may petsa, pero hindi pa kasama rito ang mas bagong resulta.';
-      document.getElementById('res-action').innerHTML='<strong>Susunod na hakbang:</strong> Makipag-ugnayan sa inyong transplant team tungkol sa mas bagong resulta at itanong kung kailan dapat ulitin ang test. Para matantiya ang bagong trend, ilagay ang pinakabagong eGFR at ang petsa nito bilang kamakailang resulta.';
+      document.getElementById('res-verdict').innerHTML='<strong style="color:var(--amber)">Ang pinakabagong eGFR ninyo ('+enow+' mL/min) ay mas mababa kaysa sa sinundan nitong resulta ('+e2+' mL/min).</strong> Matatag o tumataas ang trend ng dalawang resultang may petsa, pero hindi pa kasama rito ang mas bagong resulta.'+(bigDrop?' <strong>Mahigit 20% ang ibinaba nito.</strong>':'');
+      document.getElementById('res-action').innerHTML='<strong>Susunod na hakbang:</strong> Makipag-ugnayan sa inyong transplant team '+(bigDrop?'sa loob ng ilang araw ':'')+'tungkol sa mas bagong resulta at itanong kung kailan dapat ulitin ang test. Para matantiya ang bagong trend, ilagay ang pinakabagong eGFR at ang petsa nito bilang kamakailang resulta.';
       showResult('#9a6500',isDark?'#2a1f0a':'#fef9ec',res);return;
     }
     if(e2>=e1){
@@ -4076,7 +4089,7 @@ function setLang(lang){
       setMetrics('Matatag/↑','mL/min/yr',enow.toFixed(0),'∞','N/A');
       document.getElementById('res-target-label').textContent='eGFR '+target+' mL/min';
       document.getElementById('res-verdict').textContent='Matatag o tumataas ang eGFR sa panahong ito (+'+slope+' mL/min/yr).';
-      document.getElementById('res-action').textContent='Mas mataas ito kaysa sa napili ninyong target. Itanong sa inyong transplant team kung kailan dapat simulan ang pagpaplano. Ipagpatuloy ang iniresetang gamot. Subaybayan ang eGFR bawat 3–6 buwan at talakayin ang posibleng donor.';
+      document.getElementById('res-action').textContent='Mas mataas ito kaysa sa napili ninyong target. Itanong sa inyong transplant team kung kailan dapat simulan ang pagpaplano. Ipinapayo ng mga guideline na magplano na kapag 20 o mas mababa ang eGFR. Ipagpatuloy ang iniresetang gamot. Ipasuri ang creatinine at eGFR bawat 2–3 buwan, o ayon sa payo ng inyong team, at talakayin ang posibleng donor.';
       showResult('#2d7a4f',isDark?'#0e2a1c':'#edf7f2',res);return;
     }
     const years=(d2-d1)/(1000*60*60*24*365.25);
@@ -4097,7 +4110,9 @@ function setLang(lang){
     document.getElementById('res-years').style.color=catColor;
     const label=slopeAbs>=5?'Napakabilis':slopeAbs>=3?'Mabilis':slopeAbs>=1?'Katamtaman':'Mabagal';
     const verdict=label+' ang pagbaba ng eGFR ('+slopeAbs.toFixed(1)+' mL/min/yr). Maaaring umabot sa '+target+' mL/min sa loob ng '+yearsLeft.toFixed(1)+' taon ('+dateStr+'). Kung babagal nang 30%, mga '+yearsLeftSlowed.toFixed(1)+' taon ang tantiya.';
-    const action=slopeAbs>=5?'Kumonsulta sa transplant nephrologist sa loob ng ilang araw. Ipasuri ang mga sanhi na maaaring malunasan. Planuhin agad ang muling pagpapalista, dialysis access at pagsusuri sa donor.':'Sa susunod na konsultasyon, talakayin ang presyon, protina sa ihi, pag-inom ng gamot laban sa rejection, pagpapalista, dialysis access at pagsusuri sa donor.';
+    let action=slopeAbs>=5?'Kumonsulta sa transplant nephrologist sa loob ng ilang araw. Ipasuri muna ang mga sanhi na maaaring malunasan, tulad ng rejection, impeksiyon, epekto ng gamot, o bara. Itanong din kung dapat nang simulan ang pagpaplano.':slopeAbs>=1?'Sa susunod na konsultasyon, itanong ang sanhi ng pagbaba. Talakayin ang presyon, protina sa ihi, pag-inom ng gamot laban sa rejection, at kung kailan sisimulan ang pagpaplano.':'Ipagpatuloy ang kasalukuyang gamutan. Ipasuri ang creatinine at eGFR bawat 2–3 buwan, o ayon sa payo ng inyong team. Kung may posibleng buhay na donor, simulan na ang pag-uusap.';
+    if(bigDrop) action='<strong>Mahigit 20% ang ibinaba ng pinakabagong eGFR ninyo mula sa sinundan nitong resulta. Makipag-ugnayan sa inyong transplant team sa loob ng ilang araw.</strong> '+action;
+    if((enow-PLAN)/slopeAbs<=1) action+=' <strong>Sa ganitong bilis, maaaring umabot sa 20 ang eGFR ninyo sa loob ng isang taon. Makipag-ugnayan na sa inyong transplant team upang magsimulang magplano.</strong> Ipinapayo na simulan ang pagsusuri para sa muling transplant nang hindi bababa sa 12 buwan, at ang plano sa dialysis access nang hindi bababa sa 6 na buwan, bago ang inaasahang dialysis.';
     document.getElementById('res-verdict').innerHTML=verdict;
     document.getElementById('res-action').innerHTML=action;
     showResult(catColor,catBg,res);

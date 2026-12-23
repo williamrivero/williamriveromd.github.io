@@ -48,7 +48,7 @@ if(t==='epaper'){d.setAttribute('data-shade','epaper');if(document.readyState===
 <!-- CALC-APP-END -->
 
 <title>Kidney Allograft eGFR Trend &amp; Time to Failure Calculator</title>
-<meta name="description" content="Interactive calculator for kidney transplant recipients: estimate allograft eGFR decline rate and projected time to reach ESKD threshold (eGFR 15 or custom) from two dated values.">
+<meta name="description" content="Interactive calculator for kidney transplant recipients: estimate allograft eGFR decline rate and projected time to reach a planning threshold (eGFR 20, 15, or custom) from two dated values.">
 <meta name="keywords" content="allograft eGFR trend, kidney transplant decline, time to failure calculator, transplant GFR slope, allograft function Philippines, transplant nephrologist, kidney graft failure prediction, ESKD threshold transplant, re-listing transplant Philippines, dialysis access planning">
 <meta name="author" content="Renal Care Matters">
 <meta name="robots" content="index, follow">
@@ -2137,7 +2137,7 @@ html[data-theme="dark"] [style*=";color: rgb(30, 64, 175)" i]{color:#8cc8f0!impo
     "@type": "MedicalAudience",
     "audienceType": "patient"
   },
-  "description": "Interactive calculator for kidney transplant recipients: estimate allograft eGFR decline rate and projected time to reach ESKD threshold (eGFR 15 or custom) from two dated values."
+  "description": "Interactive calculator for kidney transplant recipients: estimate allograft eGFR decline rate and projected time to reach a planning threshold (eGFR 20, 15, or custom) from two dated values."
 }</script>
 <style id="mdc-style">
 /* MDCalc-style layout for standalone calculator pages */
@@ -2254,7 +2254,7 @@ html[data-theme="dark"] .mdc-instructions{border-left-color:var(--teal);}
 <p class="hero-sub">Enter two dated eGFR values from your transplant follow-up to estimate the annual decline rate and — at the current trajectory — when eGFR may reach the ESKD threshold. Use this to time conversations with your transplant team about re-listing and dialysis access planning.</p>
 <div class="hero-meta">
 <span class="hero-published"><strong>Published:</strong> <time datetime="2026-06-23T04:42:42+08:00" style="display:inline-block;background:rgba(26,107,114,.18);border:1px solid rgba(26,107,114,.5);border-radius:10px;padding:1px 8px;font-size:12px;letter-spacing:.02em;color:rgba(255,255,255,.9);">Jun 23, 2026</time></span>
-<span class="hero-refcount"><strong>References:</strong> <span style="display:inline-block;background:rgba(120,134,150,.18);border:1px solid rgba(120,134,150,.5);border-radius:10px;padding:1px 8px;font-size:12px;letter-spacing:.02em;color:rgba(255,255,255,.9);">3</span></span>
+<span class="hero-refcount"><strong>References:</strong> <span style="display:inline-block;background:rgba(120,134,150,.18);border:1px solid rgba(120,134,150,.5);border-radius:10px;padding:1px 8px;font-size:12px;letter-spacing:.02em;color:rgba(255,255,255,.9);">5</span></span>
 <span class="hero-readtime"><strong>Read time:</strong> <time datetime="PT7M" style="display:inline-block;background:rgba(184,150,46,.16);border:1px solid rgba(184,150,46,.5);border-radius:10px;padding:1px 8px;font-size:12px;letter-spacing:.02em;color:rgba(255,255,255,.9);">~7 min</time></span>
 </div>
 <div class="rcm-share-slot" aria-hidden="true"></div><style id="rcm-share-slot-css">.rcm-share-slot:empty{display:block;margin:12px 0 0;height:34px}@media (max-width:420px){.rcm-share-slot:empty{height:74px}}@media (max-width:480px) and (hover:none){.rcm-share-slot:empty{height:74px}}.rcm-share+.rcm-share-slot:empty{display:none}@media print{.rcm-share-slot:empty{display:none}}</style>
@@ -2280,7 +2280,7 @@ html[data-theme="dark"] .mdc-instructions{border-left-color:var(--teal);}
   <li>Obtain two eGFR results from your transplant follow-up labs — ideally at least 6 months apart and both from stable periods (not during rejection or infection).</li>
   <li>Enter the earlier eGFR value and its exact date, then the more recent eGFR value and its date.</li>
   <li>If you have an even newer eGFR that was not part of the paired measurement (e.g., a value from last week), enter it in the "Current eGFR" field — the calculator will use that as your starting point for projecting time to target.</li>
-  <li>Select the target eGFR threshold you want to project toward. The 15 mL/min ESKD threshold is the most common clinical endpoint; 20 mL/min is used for re-listing planning.</li>
+  <li>Select the target eGFR threshold you want to project toward. The default, 20 mL/min, is where guidelines advise planning for re-transplant and dialysis access; 15 mL/min marks the kidney failure range. Neither number decides when dialysis starts.</li>
   <li>Click <strong>Calculate eGFR Trend</strong>. Review the GFR slope, projected time to target, and the "if decline slowed 30%" scenario — this scenario illustrates the potential benefit of optimizing blood pressure, immunosuppression adherence, and proteinuria control.</li>
   <li>Bring the printed or screenshotted result to your next transplant nephrology appointment to guide discussion.</li>
 </ol>
@@ -2301,7 +2301,7 @@ html[data-theme="dark"] .mdc-instructions{border-left-color:var(--teal);}
 <div class="alert-icon">⚠️</div>
 <div class="alert-body">
 <h4>When NOT to rely on it</h4>
-<p>Do not use during an episode of acute rejection, infection, or other acute illness — the values will not reflect the true chronic trajectory. Do not apply to patients without a transplant, or to those whose eGFR is already below the target threshold. The model assumes a constant linear slope; true allograft decline is non-linear and may accelerate or plateau based on immunosuppression, comorbidities, and adherence.</p>
+<p>Do not use during an episode of acute rejection, infection, or other acute illness — the values will not reflect the true chronic trajectory. Do not apply to patients without a transplant, and do not use the projected time when eGFR is already 20 mL/min or lower: planning should already be under way, whatever the trend. The model assumes a constant linear slope; true allograft decline is non-linear and may accelerate or plateau based on immunosuppression, comorbidities, and adherence.</p>
 </div>
 </div>
 </div>
@@ -2314,21 +2314,21 @@ html[data-theme="dark"] .mdc-instructions{border-left-color:var(--teal);}
 <div class="alert-icon">💡</div>
 <div class="alert-body">
 <h4>The slope matters more than the absolute value</h4>
-<p>An eGFR of 30 mL/min that has been stable for 5 years carries a very different prognosis than an eGFR of 30 mL/min that was 50 one year ago. Always interpret any single eGFR value in the context of its trend. A slope more negative than −3 mL/min/yr is a red flag that requires urgent evaluation for rejection, calcineurin inhibitor toxicity, recurrent disease, or obstruction.</p>
+<p>An eGFR of 30 mL/min that has been stable for 5 years carries a very different prognosis than an eGFR of 30 mL/min that was 50 one year ago. Always interpret any single eGFR value in the context of its trend. A slope more negative than −3 mL/min/yr is treated here as rapid and should prompt a search for rejection, calcineurin inhibitor toxicity, recurrent disease, or obstruction.</p>
 </div>
 </div>
 <div class="alert alert-teal">
 <div class="alert-icon">📅</div>
 <div class="alert-body">
 <h4>Re-list early — ESKD waits for no one</h4>
-<p>KDIGO and the Philippine National Kidney and Transplant Institute recommend re-listing for transplantation when allograft eGFR is projected to reach 20 mL/min within 6–12 months, or when eGFR is already below 20 mL/min and declining. Waiting until dialysis starts resets the waiting-list clock and worsens long-term outcomes. Start the living-donor evaluation conversation while the allograft is still functioning — ideally with eGFR still above 20 mL/min.</p>
+<p>KDIGO (Kidney Disease: Improving Global Outcomes) advises planning for pre-emptive transplantation, dialysis access, or both when GFR (glomerular filtration rate) falls below 15–20 mL/min/1.73 m², or when the 2-year risk of needing kidney replacement therapy is above 40%. For a failing transplant, its 2023 conference report advises starting re-transplant evaluation at least 12 months, and dialysis access planning at least 6 months, before dialysis is expected. Listing rules differ by center, so ask your transplant center for its own criteria. Start the living-donor conversation early, ideally while eGFR is still above 20 mL/min.</p>
 </div>
 </div>
 <div class="alert alert-red">
 <div class="alert-icon">🚫</div>
 <div class="alert-body">
 <h4>Pitfalls</h4>
-<p>(1) Do not use eGFR values drawn during acute illness, dehydration, or hospitalization — they do not represent the chronic trajectory. (2) Creatinine-based eGFR overestimates true GFR in patients with low muscle mass (common in long-term transplant recipients) — a cystatin C-based or combined creatinine–cystatin C eGFR is more accurate. (3) The two-point linear model will underestimate remaining time if the decline is actually accelerating, and overestimate it if the decline is decelerating — serial monitoring every 3 months provides more accurate slope estimation than any single two-point calculation.</p>
+<p>(1) Do not use eGFR values drawn during acute illness, dehydration, or hospitalization — they do not represent the chronic trajectory. (2) Creatinine-based eGFR overestimates true GFR in patients with low muscle mass (common in long-term transplant recipients) — a cystatin C-based or combined creatinine–cystatin C eGFR is more accurate. (3) The two-point linear model will overestimate remaining time if the decline is accelerating, and underestimate it if the decline is slowing — serial monitoring every 2–3 months provides more accurate slope estimation than any single two-point calculation.</p>
 </div>
 </div>
 
@@ -2368,8 +2368,8 @@ html[data-theme="dark"] .mdc-instructions{border-left-color:var(--teal);}
     <div class="calc-field">
       <label>Target eGFR to Estimate</label>
       <select id="target_egfr">
-        <option value="20">20 mL/min — Re-list / Plan Dialysis Access</option>
-        <option value="15" selected>15 mL/min — ESKD Threshold</option>
+        <option value="20" selected>20 mL/min — Start planning</option>
+        <option value="15">15 mL/min — Kidney failure range</option>
         <option value="10">10 mL/min — Near-complete failure</option>
         <option value="custom">Custom value…</option>
       </select>
@@ -2438,16 +2438,19 @@ html[data-theme="dark"] .mdc-instructions{border-left-color:var(--teal);}
 <tr><td>Projected target date</td><td>Today's date + (years to target × 365.25 days)</td></tr>
 </tbody>
 </table>
-<p style="font-size:.88rem;color:var(--text-muted);margin-top:10px;">The model assumes a constant linear rate of decline between the two observed data points and projects that rate forward. The "30% slowed" scenario is not a guaranteed clinical outcome; it illustrates that a modest reduction in decline rate — achievable with optimized renin-angiotensin system blockade, blood pressure control, or immunosuppression adjustment — can meaningfully extend the time to ESKD. This is consistent with observations from the KDIGO 2009 transplant guideline that a slope steeper than −2 mL/min/yr warrants urgent evaluation and intensification of nephroprotective therapy.</p>
-<h3 class="mdc-sub">Evidence &amp; References</h3>
-<p>The linear GFR slope model is the methodological foundation of KDIGO's 2009 Clinical Practice Guideline for the Care of Kidney Transplant Recipients, which recommends monitoring eGFR at least every three months and identifies a chronic slope steeper than −2 mL/min per year as a signal for urgent nephrology review and evaluation for reversible causes. Subsequent analyses confirm that the GFR slope is independently associated with allograft loss and patient mortality, and that pre-emptive re-listing and dialysis access planning at eGFR 15–20 mL/min improves outcomes after allograft failure.</p>
-<ol style="margin:8px 0 0 1.1em;padding:0;line-height:1.85;font-size:.94rem;">
-<li>Kidney Disease: Improving Global Outcomes (KDIGO) Transplant Work Group. <em>KDIGO Clinical Practice Guideline for the Care of Kidney Transplant Recipients.</em> Am J Transplant. 2009;9(Suppl 3):S1–S155.</li>
-<li>Kidney Disease: Improving Global Outcomes (KDIGO). <em>KDIGO 2024 Clinical Practice Guideline for the Evaluation and Management of Chronic Kidney Disease.</em> Kidney Int. 2024;105(4S):S117–S314.</li>
-<li>Kasiske BL, Israni AK, Snyder JJ, et al. <em>The relationship between kidney function and long-term graft survival after kidney transplant.</em> Am J Kidney Dis. 2011;57(3):466–475.</li>
-<li>Gill JS, Abichandani R, Kausz AT, Pereira BJ. <em>Mortality after kidney transplant failure: the impact of non-immunologic factors.</em> Kidney Int. 2002;62(5):1875–1883.</li>
-<li>Meier-Kriesche HU, Schold JD, Kaplan B. <em>Long-term renal allograft survival: have we made significant progress or is it time to rethink our analytic and therapeutic strategies?</em> Am J Transplant. 2004;4(8):1289–1295.</li>
-</ol>
+<p style="font-size:.88rem;color:var(--text-muted);margin-top:10px;">The model assumes a constant linear rate of decline between the two observed data points and projects that rate forward. The "30% slowed" scenario is not a guaranteed clinical outcome; it illustrates that a modest reduction in decline rate — achievable with optimized renin-angiotensin system blockade, blood pressure control, or immunosuppression adjustment — can meaningfully extend the time to ESKD.</p>
+<h3 class="mdc-sub">Where the cutoffs come from</h3>
+<table class="lab-table">
+<thead><tr><th>Rule</th><th>Source</th></tr></thead>
+<tbody>
+<tr><td>eGFR 20 or lower: contact the transplant team to plan</td><td>KDIGO 2024: consider planning when GFR is &lt;15–20 mL/min/1.73 m² or 2-year risk is &gt;40%. KDIGO 2023 failing-allograft conference: plan when eGFR is ≤20 and declining.</td></tr>
+<tr><td>Projected to reach 20 within a year: start planning now</td><td>KDIGO 2020: refer at least 6–12 months before dialysis is expected. KDIGO 2023 conference: re-transplant evaluation at least 12 months, dialysis access at least 6 months before.</td></tr>
+<tr><td>Newest result more than 20% lower: contact the team within days</td><td>KDIGO 2024: a change in eGFR of &gt;20% on a later test warrants evaluation. “Within days” is this site’s safety margin.</td></tr>
+<tr><td>Creatinine and eGFR every 2–3 months</td><td>KDIGO 2009: minimum schedule after the first transplant year.</td></tr>
+<tr><td>No eGFR number decides when dialysis starts</td><td>KDIGO 2024 and the 2023 conference: decide on symptoms, signs, quality of life, preferences, and laboratory results, with GFR as only one part. In the IDEAL (Initiating Dialysis Early and Late) trial, planned early start did not improve survival.</td></tr>
+</tbody>
+</table>
+<p style="font-size:.88rem;color:var(--text-muted);margin-top:10px;">The decline categories (1, 3, and 5 mL/min per year) are this site’s own working groups, not guideline cutoffs for transplant recipients. The KDIGO 2023 report is a conference report, not a graded guideline. Full citations are in the References section.</p>
 </div>
 </details>
 
@@ -2462,12 +2465,14 @@ html[data-theme="dark"] .mdc-instructions{border-left-color:var(--teal);}
 <summary style="cursor:pointer;list-style:none;padding:15px 20px;font-family:Inter,system-ui,sans-serif;font-weight:600;font-size:15px;color:var(--text);display:flex;align-items:center;gap:10px;">
 <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex:none;color:var(--teal);"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
 <span data-lang="en">References</span>
-<span style="margin-left:auto;font-weight:500;font-size:12px;color:var(--text-muted);">3 sources</span>
+<span style="margin-left:auto;font-weight:500;font-size:12px;color:var(--text-muted);">5 sources</span>
 </summary>
 <ol style="margin:0;padding:4px 26px 18px 44px;font-size:13.5px;line-height:1.75;color:var(--text-mid);">
-<li>KDIGO 2009 Transplant Guideline</li>
-<li>KDIGO 2024 CKD</li>
-<li>Kasiske et al. 2011</li>
+<li>Cooper, B. A., Branley, P., Bulfone, L., Collins, J. F., Craig, J. C., Fraenkel, M. B., Harris, A., Johnson, D. W., Kesselhut, J., Li, J. J., Luxton, G., Pilmore, A., Tiller, D. J., Harris, D. C., &amp; Pollock, C. A. (2010). A randomized, controlled trial of early versus late initiation of dialysis. <em>The New England Journal of Medicine</em>, <em>363</em>(7), 609–619. <a href="https://doi.org/10.1056/NEJMoa1000552">https://doi.org/10.1056/NEJMoa1000552</a></li>
+<li>Chadban, S. J., Ahn, C., Axelrod, D. A., Foster, B. J., Kasiske, B. L., Kher, V., Kumar, D., Oberbauer, R., Pascual, J., Pilmore, H. L., Rodrigue, J. R., Segev, D. L., Sheerin, N. S., Tinckam, K. J., Wong, G., &amp; Knoll, G. A. (2020). KDIGO clinical practice guideline on the evaluation and management of candidates for kidney transplantation. <em>Transplantation</em>, <em>104</em>(4S1), S11–S103. <a href="https://doi.org/10.1097/TP.0000000000003136">https://doi.org/10.1097/TP.0000000000003136</a></li>
+<li>Josephson, M. A., Becker, Y., Budde, K., Kasiske, B. L., Kiberd, B. A., Loupy, A., Małyszko, J., Mannon, R. B., Tönshoff, B., Cheung, M., Jadoul, M., Winkelmayer, W. C., &amp; Zeier, M. (2023). Challenges in the management of the kidney allograft: From decline to failure: Conclusions from a Kidney Disease: Improving Global Outcomes (KDIGO) Controversies Conference. <em>Kidney International</em>, <em>104</em>(6), 1076–1091. <a href="https://doi.org/10.1016/j.kint.2023.05.010">https://doi.org/10.1016/j.kint.2023.05.010</a></li>
+<li>Kidney Disease: Improving Global Outcomes (KDIGO) CKD Work Group. (2024). KDIGO 2024 clinical practice guideline for the evaluation and management of chronic kidney disease. <em>Kidney International</em>, <em>105</em>(4S), S117–S314. <a href="https://doi.org/10.1016/j.kint.2023.10.018">https://doi.org/10.1016/j.kint.2023.10.018</a></li>
+<li>Kidney Disease: Improving Global Outcomes (KDIGO) Transplant Work Group. (2009). KDIGO clinical practice guideline for the care of kidney transplant recipients. <em>American Journal of Transplantation</em>, <em>9</em>(Suppl. 3), S1–S155. <a href="https://doi.org/10.1111/j.1600-6143.2009.02834.x">https://doi.org/10.1111/j.1600-6143.2009.02834.x</a></li>
 </ol>
 </details>
 </section>
@@ -2619,14 +2624,18 @@ html[data-theme="dark"] .mdc-instructions{border-left-color:var(--teal);}
     const isDark=document.documentElement.getAttribute('data-theme')==='dark';
     const res=document.getElementById('calc-result');
     setFlag('','');
+    const PLAN=20; // planning range starts here
+    // A newest result more than 20% below the one before it needs prompt evaluation (KDIGO 2024 PP 2.1.3).
+    const bigDrop=enow<e2*0.8;
+    const when=bigDrop?'within days, because your newest result fell by more than 20%,':'this week';
     // Latest eGFR against the planning target comes first; the trend is read only when it is above the target.
     if(enow<=target){
       const change=(e2-e1)/((d2-d1)/(1000*60*60*24*365.25));
       setMetrics((change>0?'+':'')+change.toFixed(1),'mL/min/yr',String(enow),'Reached','—');
       document.getElementById('res-target-label').textContent='eGFR '+target+' mL/min';
       document.getElementById('res-verdict').innerHTML='<strong style="color:var(--red)">Your latest eGFR ('+enow+' mL/min) is at or below the selected planning target ('+target+' mL/min).</strong> The trend between your two dated results does not change this, even if it looks stable or improving.';
-      document.getElementById('res-action').innerHTML='<strong>Next step:</strong> Contact your transplant team this week to review this result and your transition plan, including re-listing, living donor evaluation, and dialysis access. <strong>This target is for planning only.</strong> It does not tell you when to start dialysis. Your transplant team decides that with you, based on your symptoms, laboratory results, and overall health.';
-      setFlag('At or below target','Contact your transplant team this week','var(--red)');
+      document.getElementById('res-action').innerHTML='<strong>Next step:</strong> Contact your transplant team '+when+' to review this result and your transition plan, including re-listing, living donor evaluation, and dialysis access. <strong>This target is for planning only.</strong> It does not tell you when to start dialysis. Your transplant team decides that with you, based on your symptoms, laboratory results, and overall health.';
+      setFlag('At or below target','Contact your transplant team '+(bigDrop?'within days':'this week'),'var(--red)');
       showResult('#c0392b',isDark?'#2a1515':'#fdf0ef',res);return;
     }
     // Above the target but still in the kidney failure range (15 or lower): refer, whatever the trend shows.
@@ -2635,17 +2644,27 @@ html[data-theme="dark"] .mdc-instructions{border-left-color:var(--teal);}
       setMetrics((change>0?'+':'')+change.toFixed(1),'mL/min/yr',String(enow),'—','—');
       document.getElementById('res-target-label').textContent='eGFR '+target+' mL/min';
       document.getElementById('res-verdict').innerHTML='<strong style="color:var(--red)">Your latest eGFR ('+enow+' mL/min) is above your selected target ('+target+' mL/min), but it is already very low.</strong> This matters even if the trend looks stable or improving.';
-      document.getElementById('res-action').innerHTML='<strong>Next step:</strong> Contact your transplant team this week. At this level, kidney replacement therapy, such as dialysis, can be considered before going ahead with the transplant workup. <strong>This number alone does not mean you must start dialysis.</strong> Your transplant team decides that with you, based on your symptoms, laboratory results, and overall health.';
-      setFlag('Very low eGFR','Contact your transplant team this week','var(--red)');
+      document.getElementById('res-action').innerHTML='<strong>Next step:</strong> Contact your transplant team '+when+'. At this level, kidney replacement therapy, such as dialysis, can be considered before going ahead with the transplant workup. <strong>This number alone does not mean you must start dialysis.</strong> Your transplant team decides that with you, based on your symptoms, laboratory results, and overall health.';
+      setFlag('Very low eGFR','Contact your transplant team '+(bigDrop?'within days':'this week'),'var(--red)');
       showResult('#c0392b',isDark?'#2a1515':'#fdf0ef',res);return;
+    }
+    // Above the target but in the planning range (KDIGO 2024 PP 5.4.3: GFR <15-20; KDIGO 2023 failing-allograft conference: 20 or lower).
+    if(enow<=PLAN){
+      const change=(e2-e1)/((d2-d1)/(1000*60*60*24*365.25));
+      setMetrics((change>0?'+':'')+change.toFixed(1),'mL/min/yr',String(enow),'—','—');
+      document.getElementById('res-target-label').textContent='eGFR '+target+' mL/min';
+      document.getElementById('res-verdict').innerHTML='<strong style="color:var(--amber)">Your latest eGFR ('+enow+' mL/min) is above your selected target ('+target+' mL/min), but it is in the range where guidelines advise planning (20 or lower).</strong> This applies even if the trend looks stable or improving.';
+      document.getElementById('res-action').innerHTML='<strong>Next step:</strong> Contact your transplant team '+when+' to start or review your plan, including re-listing, living donor evaluation, and dialysis access. <strong>This is for planning.</strong> It does not tell you when to start dialysis.';
+      setFlag('Time to plan','Contact your transplant team '+(bigDrop?'within days':'this week'),'var(--amber)');
+      showResult('#9a6500',isDark?'#2a1f0a':'#fef9ec',res);return;
     }
     // A newer value below the last dated one: the two-point trend cannot be called stable.
     if(e2>=e1&&enow<e2){
       setMetrics('—','mL/min/yr',String(enow),'—','—');
       document.getElementById('res-target-label').textContent='eGFR '+target+' mL/min';
-      document.getElementById('res-verdict').innerHTML='<strong style="color:var(--amber)">Your latest eGFR ('+enow+' mL/min) is lower than the result before it ('+e2+' mL/min).</strong> The trend between your two dated results was stable or improving, but it does not include this newer value.';
-      document.getElementById('res-action').innerHTML='<strong>Next step:</strong> Contact your transplant team about the newer result and ask when to repeat the test. To estimate the new trend, enter the latest eGFR and its date as the recent result.';
-      setFlag('Newer result is lower','Contact your transplant team','var(--amber)');
+      document.getElementById('res-verdict').innerHTML='<strong style="color:var(--amber)">Your latest eGFR ('+enow+' mL/min) is lower than the result before it ('+e2+' mL/min).</strong> The trend between your two dated results was stable or improving, but it does not include this newer value.'+(bigDrop?' <strong>It is a drop of more than 20%.</strong>':'');
+      document.getElementById('res-action').innerHTML='<strong>Next step:</strong> Contact your transplant team '+(bigDrop?'within days ':'')+'about the newer result and ask when to repeat the test. To estimate the new trend, enter the latest eGFR and its date as the recent result.';
+      setFlag('Newer result is lower','Contact your transplant team'+(bigDrop?' within days':''),'var(--amber)');
       showResult('#9a6500',isDark?'#2a1f0a':'#fef9ec',res);return;
     }
     if(e2>=e1){
@@ -2654,7 +2673,7 @@ html[data-theme="dark"] .mdc-instructions{border-left-color:var(--teal);}
       setMetrics('Stable/↑','mL/min/yr',enow.toFixed(0),'∞','N/A');
       document.getElementById('res-target-label').textContent='eGFR '+target+' mL/min';
       document.getElementById('res-verdict').innerHTML='<strong style="color:var(--green)">eGFR appears stable or improving</strong> over this interval (slope: +'+Math.abs(slope)+' mL/min/yr). Continue all prescribed medications, maintain blood pressure &lt;130/80, and attend all follow-up visits.';
-      document.getElementById('res-action').innerHTML='<strong>Action:</strong> Above your selected target. Ask your transplant team when planning should start. Monitor eGFR every 3–6 months. If a potential living donor is available, begin that conversation now.';
+      document.getElementById('res-action').innerHTML='<strong>Action:</strong> Above your selected target. Ask your transplant team when planning should start. Guidelines advise planning once eGFR is 20 or lower. Check creatinine and eGFR every 2–3 months, or as your team advises. If a potential living donor is available, begin that conversation now.';
       showResult('#2d7a4f',isDark?'#0e2a1c':'#edf7f2',res);return;
     }
     const years=(d2-d1)/(1000*60*60*24*365.25);
@@ -2676,17 +2695,21 @@ html[data-theme="dark"] .mdc-instructions{border-left-color:var(--teal);}
     let verdict,action;
     if(slopeAbs>=5){
       verdict='<strong style="color:'+catColor+'">Very rapid allograft decline — '+slopeAbs.toFixed(1)+' mL/min/yr.</strong> At this rate, eGFR '+target+' mL/min may be reached by approximately '+dateStr+'. Urgent nephrology review is indicated.';
-      action='<strong>Urgent Action:</strong> Contact your transplant nephrologist within days. Begin re-listing and dialysis access planning immediately. Evaluate for reversible causes. Initiate living donor evaluation now.';
+      action='<strong>Urgent Action:</strong> Contact your transplant nephrologist within days. The first step is to look for a treatable cause, such as rejection, infection, a medicine effect, or a blockage. Ask whether planning should also start now.';
     } else if(slopeAbs>=3){
       verdict='<strong style="color:'+catColor+'">Rapid decline — '+slopeAbs.toFixed(1)+' mL/min/yr.</strong> Estimated '+yearsLeft.toFixed(1)+' year(s) to reach eGFR '+target+' mL/min (approx. '+dateStr+'). Slowing decline by 30% with treatment would extend this to ~'+yearsLeftSlowed.toFixed(1)+' year(s).';
-      action='<strong>Action:</strong> Discuss re-listing, dialysis access planning, and living donor evaluation at your next visit. Optimize BP, proteinuria, and immunosuppression adherence.';
+      action='<strong>Action:</strong> Ask your transplant team to look for the cause and to discuss when planning should start, at your next visit or sooner. Review blood pressure, urine protein, and how you take your anti-rejection medicines.';
     } else if(slopeAbs>=1){
       verdict='<strong style="color:'+catColor+'">Moderate decline — '+slopeAbs.toFixed(1)+' mL/min/yr.</strong> Estimated '+yearsLeft.toFixed(1)+' year(s) to reach eGFR '+target+' mL/min. Slowing decline 30% could extend this to ~'+yearsLeftSlowed.toFixed(1)+' year(s).';
-      action='<strong>Action:</strong> Proactive re-transplant workup is advisable. Optimize blood pressure, proteinuria, and immunosuppression adherence. Begin living donor conversation early.';
+      action='<strong>Action:</strong> Ask your transplant team about the cause and when a re-transplant workup should start. Review blood pressure, urine protein, and how you take your anti-rejection medicines. Begin the living donor conversation early.';
     } else {
       verdict='<strong style="color:'+catColor+'">Slow decline — '+slopeAbs.toFixed(1)+' mL/min/yr.</strong> Estimated '+yearsLeft.toFixed(1)+' year(s) to reach eGFR '+target+' mL/min at current trajectory.';
-      action='<strong>Action:</strong> Continue current management. Monitor eGFR every 3–6 months. Pre-emptive living donor transplant is still achievable — start the living donor conversation now.';
+      action='<strong>Action:</strong> Continue current management. Check creatinine and eGFR every 2–3 months, or as your team advises. If a potential living donor is available, begin that conversation now.';
     }
+    if(bigDrop) action='<strong>Your newest eGFR is more than 20% lower than the result before it. Contact your transplant team within days.</strong> '+action;
+    if((enow-PLAN)/slopeAbs<=1) action+=' <strong>At this rate, your eGFR could reach 20 within a year. Contact your transplant team now to start planning.</strong> Re-transplant evaluation is advised at least 12 months, and dialysis access planning at least 6 months, before dialysis is expected.';
+    if(slopeAbs>=5||bigDrop) setFlag(bigDrop?'Large drop':'Rapid decline','Contact your transplant team within days','var(--red)');
+    else if((enow-PLAN)/slopeAbs<=1) setFlag('Time to plan','eGFR could reach 20 within a year','var(--amber)');
     document.getElementById('res-verdict').innerHTML=verdict;
     document.getElementById('res-action').innerHTML=action;
     showResult(catColor,catBg,res);
