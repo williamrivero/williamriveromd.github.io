@@ -7,17 +7,17 @@
  "tier": "Tipid",
  "meal": "Breakfast",
  "time": {
-  "prep": 5,
-  "cook": 30
+  "prep": 10,
+  "cook": 35
  },
  "equipment": "Pot",
  "image": "kk-champorado",
  "image_alt": "Photograph of a bowl of dark chocolate rice porridge with a swirl of milk on top and a halved soft-boiled egg on a small plate beside it",
- "summary": "Champorado with measured cocoa and sugar and a swirl of milk, instead of a tablea block and condensed milk. A soft-boiled egg on the side instead of tuyo.",
+ "summary": "Champorado with measured cocoa and sugar and a swirl of milk, instead of a tablea block and condensed milk. A hard-boiled egg on the side instead of tuyo.",
  "why": [
   "Cocoa is high in potassium and phosphorus, so it is measured: 3 tablespoons for 4 bowls.",
   "A swirl of evaporated milk, not condensed milk.",
-  "A soft-boiled egg for protein instead of tuyo: dried salted fish is very high in sodium."
+  "A hard-boiled egg for protein instead of tuyo: dried salted fish is very high in sodium."
  ],
  "ingredients": [
   {
@@ -75,7 +75,7 @@
     "hd": 50
    },
    "refuse": 0,
-   "label": "eggs, soft-boiled, one on the side of each bowl",
+   "label": "eggs, hard-boiled, one on the side of each bowl",
    "buy_label": "Eggs",
    "price": "egg_white_medium_pc",
    "section": "Karne at isda",
@@ -107,18 +107,31 @@
  ],
  "steps": [
   {
-   "t": "Simmer",
-   "d": "Simmer the malagkit in the water, stirring often, 20 minutes.",
-   "cue": "Grains swollen and soft."
+   "t": "Toast the cocoa",
+   "d": "Stir the cocoa in a dry pot over low heat for 1 minute. Tip it into a bowl and mix with ¼ cup of the water, hot, to a smooth paste.",
+   "cue": "Dark, smooth and shiny, with a brownie smell.",
+   "flavor": "Heat and hot water wake up cocoa, so three tablespoons taste like tablea."
   },
   {
-   "t": "Chocolate",
-   "d": "Stir in the cocoa paste and sugar; simmer 5 minutes more.",
-   "cue": "Thick, glossy porridge."
+   "t": "Simmer the malagkit",
+   "d": "Simmer the malagkit in the rest of the water for 20 minutes, stirring often and scraping the bottom.",
+   "cue": "Grains swollen and soft.",
+   "flavor": "Stirring rubs starch off the grains and makes the porridge creamy without extra milk."
+  },
+  {
+   "t": "Add the chocolate, then the sugar",
+   "d": "Stir in the cocoa paste and simmer 5 minutes. Add the sugar for the last 2 minutes.",
+   "cue": "Thick, glossy porridge.",
+   "flavor": "Sugar added late tastes sweeter and does not catch on the bottom."
+  },
+  {
+   "t": "Let it stand",
+   "d": "Turn off the heat and cover for 5 minutes.",
+   "flavor": "Chocolate tastes stronger warm than boiling hot."
   },
   {
    "t": "Serve",
-   "d": "One cup per bowl with a tablespoon of evaporated milk swirled on top and a soft-boiled egg (boiled 7 minutes) on the side.",
+   "d": "One cup per bowl with a tablespoon of evaporated milk swirled on top and a hard-boiled egg (boiled 10 minutes) on the side.",
    "kidney": "On dialysis, count the porridge toward your fluid; take ¾ cup if your limit is tight."
   }
  ],
@@ -139,7 +152,10 @@
  "leftovers": "Thickens in the fridge; loosen with hot water. Keeps 2 days.",
  "chef_note": "Stir often near the end; it sticks fast.",
  "links": [
-  ["/guides/filipino-kidney-foods", "Filipino foods for CKD: portions and nutrients"],
+  [
+   "/guides/filipino-kidney-foods",
+   "Filipino foods for CKD: portions and nutrients"
+  ],
   [
    "/guides/potassium-hyperkalemia-ckd",
    "Potassium and high potassium"
@@ -164,5 +180,6 @@
  },
  "tuned": 1,
  "servings": 4,
- "for": "Both"
+ "for": "Both",
+ "steps_v": 1
 }

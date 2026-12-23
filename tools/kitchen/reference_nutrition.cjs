@@ -9,7 +9,7 @@
 'use strict';
 const fs = require('fs'), path = require('path'), vm = require('vm');
 const ROOT = path.resolve(__dirname, '..', '..');
-const ctx = { window: {}, console, document: {readyState: "loading", addEventListener() {}} };
+const ctx = { window: {}, console, location: { pathname: "/kidney-kitchen/", search: "", hash: "" }, document: {readyState: "loading", addEventListener() {}} };
 ctx.self = ctx.window;
 vm.createContext(ctx);
 for (const f of ['assets/ckd-foods.js', 'assets/ckd-filipino.js', 'assets/kidney-kitchen-data.js', 'assets/ckd-nutrition-core.js', 'assets/kidney-kitchen.js']) {

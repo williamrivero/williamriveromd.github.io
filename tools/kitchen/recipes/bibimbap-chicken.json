@@ -7,8 +7,8 @@
  "tier": "Sakto",
  "meal": "Lunch or dinner",
  "time": {
-  "prep": 25,
-  "cook": 20
+  "prep": 30,
+  "cook": 30
  },
  "equipment": "Pot, small saucepan",
  "image": "kk-bibimbap",
@@ -43,7 +43,7 @@
     "hd": 50
    },
    "refuse": 0,
-   "label": "eggs, jammy boiled",
+   "label": "eggs, hard-boiled",
    "buy_label": "Eggs",
    "price": "egg_white_medium_pc",
    "section": "Karne at isda",
@@ -173,21 +173,37 @@
   "raw_per_cooked": 0.3562
  },
  "mise": [
-  "Mix chili flakes, soy sauce, sugar, 1 clove grated garlic and water into a sauce."
+  "Mix the chicken with ½ teaspoon of the soy sauce, ½ teaspoon of the sugar and half the minced garlic for 15 minutes.",
+  "Mix the chili flakes, the water and the rest of the soy sauce and sugar into a sauce."
  ],
  "steps": [
   {
    "t": "Blanch",
-   "d": "Blanch each vegetable separately 1 to 2 minutes in boiling water; drain well.",
+   "d": "Blanch each vegetable separately 1 to 2 minutes in boiling water; drain well and squeeze gently.",
+   "cue": "Bright and still crunchy.",
+   "flavor": "Dry vegetables take the garlic oil. Wet ones wash the sauce off the rice.",
    "kidney": "Throw the blanching water away; it holds some of the potassium."
   },
   {
-   "t": "Cook the chicken",
-   "d": "Cook the chicken in 1 tbsp oil with the rest of the garlic 4 minutes."
+   "t": "Toss the vegetables in garlic oil",
+   "d": "Warm half of the 1½ tablespoons oil and the rest of the minced garlic for 1 minute. Toss each vegetable in it for 30 seconds.",
+   "flavor": "Each vegetable is seasoned with garlic, so none of them needs salt."
+  },
+  {
+   "t": "Brown the chicken",
+   "d": "Cook the chicken in the rest of the oil over medium heat. Leave it for 2 minutes, then stir for 3 minutes.",
+   "cue": "Sticky golden bits, 74 °C.",
+   "flavor": "Soy sauce and sugar brown on the meat, like bulgogi."
   },
   {
    "t": "Cook the eggs",
-   "d": "Simmer the eggs 7 minutes for a jammy center; cool in cold water and peel."
+   "d": "Simmer the eggs 10 minutes until the yolk is set; cool in cold water and peel."
+  },
+  {
+   "t": "Make the toasted garlic chili sauce",
+   "d": "Warm the sliced garlic in the finishing oil over low heat until pale gold. Pour it, still hot, into the chili sauce and stir.",
+   "cue": "It sizzles and turns deep red.",
+   "flavor": "Hot oil opens the chili flakes, so one teaspoon seasons the whole bowl."
   },
   {
    "t": "Assemble",
@@ -196,7 +212,7 @@
   },
   {
    "t": "Signature finish: Toasted garlic chili sauce",
-   "d": "Warm the garlic in the oil over low heat until pale gold and stir into the chili sauce."
+   "d": "Spoon the sauce over the rice and egg, not the vegetables, and mix at the table."
   }
  ],
  "swaps": [
@@ -240,5 +256,6 @@
  "method": [
   "Simmer",
   "Stir-fry"
- ]
+ ],
+ "steps_v": 1
 }

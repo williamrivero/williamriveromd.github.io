@@ -7,8 +7,8 @@
  "tier": "Sakto",
  "meal": "Lunch or dinner",
  "time": {
-  "prep": 20,
-  "cook": 35
+  "prep": 30,
+  "cook": 45
  },
  "equipment": "Pot, mortar or blender",
  "image": "kk-soto-ayam",
@@ -210,18 +210,36 @@
  "mise": [],
  "steps": [
   {
-   "t": "Cook the paste",
-   "d": "Blend the onion, garlic, ginger, turmeric and coriander. Cook in the oil over medium-low heat 5 minutes.",
-   "cue": "Darker yellow, and the raw smell is gone."
+   "t": "Season the chicken",
+   "d": "Rub the chicken with a third of the salt, half the pepper and the juice of 2 calamansi. Rest while you make the paste."
   },
   {
-   "t": "Simmer the chicken",
-   "d": "Add the water, lemongrass, salt and chicken. Simmer gently 20 minutes, take out the chicken and shred it. Strain the broth if you want it clear.",
-   "cue": "Chicken reads 74 °C in the thickest piece."
+   "t": "Wake the spices",
+   "d": "Stir the coriander in a dry pan over low heat 1 minute. Blend with the onion, garlic, ginger and turmeric.",
+   "cue": "A smooth yellow paste."
+  },
+  {
+   "t": "Fry the paste",
+   "d": "Warm the oil over medium-low heat. Stir the paste with the lemongrass 8 minutes.",
+   "cue": "Darker yellow, oil at the edges, and the raw smell is gone.",
+   "flavor": "Soto is only as good as this paste. When the oil splits, the onion is sweet and the turmeric is warm."
+  },
+  {
+   "t": "Poach the chicken",
+   "d": "Add the water and scrape. Slide in the chicken and keep it barely simmering 18 to 20 minutes. Lift out, rest 5 minutes and shred.",
+   "cue": "Chicken reads 74 °C in the thickest piece.",
+   "flavor": "The chicken flavors the broth, and the broth flavors the chicken."
+  },
+  {
+   "t": "Finish the broth",
+   "d": "Simmer the broth 5 minutes more, take out the lemongrass and strain if you want it clear. Stir in the rest of the salt and pepper. Spoon a little over the shredded chicken.",
+   "cue": "Golden and fragrant."
   },
   {
    "t": "Cook the vegetables",
-   "d": "Simmer the cabbage and sprouts in the broth 2 minutes, then the noodles 2 minutes."
+   "d": "Simmer the cabbage and sprouts in the broth 2 minutes, then the noodles 2 minutes.",
+   "cue": "Tender, with some snap.",
+   "flavor": "Glass noodles have no taste of their own. Let them drink the soup, not plain water."
   },
   {
    "t": "Plate by kidney need",
@@ -245,7 +263,7 @@
   "halal": "Use halal-certified chicken."
  },
  "leftovers": "Keep the broth, chicken and noodles apart; eat within 2 days. Boil the broth before serving.",
- "chef_note": "Give the paste its full 5 minutes. Raw turmeric tastes dusty; cooked turmeric tastes warm.",
+ "chef_note": "Give the paste its full 8 minutes. Raw turmeric tastes dusty; cooked turmeric tastes warm.",
  "links": [
   [
    "/guides/fluid-management-dialysis",
@@ -279,5 +297,6 @@
  },
  "tuned": 1,
  "servings": 4,
- "for": "Both"
+ "for": "Both",
+ "steps_v": 1
 }

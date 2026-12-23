@@ -7,8 +7,8 @@
  "tier": "Sakto",
  "meal": "Lunch or dinner",
  "time": {
-  "prep": 20,
-  "cook": 25
+  "prep": 30,
+  "cook": 35
  },
  "equipment": "Oven, banana leaves or foil",
  "image": "kk-fish-sugba-baked",
@@ -140,20 +140,31 @@
   "raw_per_cooked": 0.3562
  },
  "mise": [
-  "Mix tomato, onion, ginger, salt and pepper; stuff into the fish.",
-  "Mix soy sauce, calamansi, vinegar and chili for the dip.",
-  "Heat the oven to 200°C."
+  "Pat the fish dry inside and out. Rub the cuts and the belly with the salt, half the pepper and half the ginger. Leave 15 minutes.",
+  "Heat the oven to 200°C. Pass the banana leaf over a low flame until it turns shiny and soft."
  ],
  "steps": [
   {
-   "t": "Wrap",
-   "d": "Brush the fish with oil, wrap in wilted banana leaf, then foil."
+   "t": "Cook the stuffing",
+   "d": "Warm half the oil over medium heat. Cook the onion for 3 minutes, the rest of the ginger for 1 minute and the tomato for 3 minutes. Add the rest of the pepper.",
+   "cue": "Soft and almost dry.",
+   "flavor": "Raw stuffing waters down the fish. Cooked stuffing seasons it from the inside."
   },
   {
-   "t": "Bake",
-   "d": "Bake 22 to 25 minutes.",
-   "cue": "Flesh opaque and flakes at the backbone.",
-   "chef": "The leaf keeps the fish moist and smells like the grill."
+   "t": "Stuff and wrap",
+   "d": "Fill the belly, brush the fish with the rest of the oil, wrap in the banana leaf, then foil.",
+   "flavor": "Heat releases the leaf's sweet, smoky smell into the fish."
+  },
+  {
+   "t": "Bake, then open",
+   "d": "Bake for 20 minutes. Open the foil and leaf and bake uncovered for 5 minutes more.",
+   "cue": "Flesh flakes at the backbone, 63 °C; top lightly golden.",
+   "flavor": "The covered time keeps it moist. The last minutes dry the skin and bring out the inihaw taste."
+  },
+  {
+   "t": "Mix the dip and pour",
+   "d": "Mix the soy sauce, calamansi, vinegar and chili. Stir in 2 spoons of the juice from the leaf. Rest the fish for 5 minutes.",
+   "flavor": "Fish juice makes the dip savory without more soy sauce."
   },
   {
    "t": "Plate by kidney need",
@@ -199,5 +210,6 @@
  },
  "tuned": 1,
  "servings": 4,
- "for": "Both"
+ "for": "Both",
+ "steps_v": 1
 }

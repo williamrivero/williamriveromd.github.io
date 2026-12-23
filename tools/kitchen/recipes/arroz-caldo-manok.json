@@ -8,8 +8,8 @@
  "tier": "Tipid",
  "meal": "Breakfast, merienda or a light supper",
  "time": {
-  "prep": 15,
-  "cook": 45
+  "prep": 20,
+  "cook": 58
  },
  "equipment": "One heavy pot",
  "image": "kk-arroz-caldo",
@@ -182,40 +182,51 @@
  ],
  "steps": [
   {
-   "t": "Toast the garlic",
-   "d": "Heat the oil over medium-low heat. Toast half the garlic, stirring, until light gold. Lift it out onto a plate; keep the oil.",
-   "cue": "Garlic light gold and crisp; it darkens more off the heat.",
-   "chef": "Pull the garlic a shade early. Burnt garlic turns bitter."
-  },
-  {
-   "t": "Start the chicken",
-   "d": "In the same oil, over medium heat, cook the onion, the rest of the garlic and the ginger for 2 minutes. Add the chicken and stir 3 minutes until it turns opaque on the outside.",
-   "cue": "Chicken opaque outside, onion soft."
-  },
-  {
-   "t": "Season once",
-   "d": "Add the patis and pepper and stir 30 seconds.",
+   "t": "Season the chicken",
+   "d": "Pat the chicken dry. Rub with ½ teaspoon of the patis and half the pepper. Rest while you toast the garlic.",
    "kidney": "This is all the salt for the pot. Do not add seasoning cubes."
   },
   {
+   "t": "Toast the garlic",
+   "d": "Heat the oil over medium-low heat. Toast half the garlic, stirring, until light gold. Lift it out onto a plate; keep the oil.",
+   "cue": "Garlic light gold and crisp; it darkens more off the heat.",
+   "chef": "Pull the garlic a shade early. Burnt garlic turns bitter.",
+   "flavor": "The garlic leaves its taste in the oil. Everything after this cooks in it."
+  },
+  {
+   "t": "Brown the chicken",
+   "d": "In the same oil, over medium heat, brown the chicken 3 minutes a side. Lift it out.",
+   "cue": "Golden outside, not yet done inside.",
+   "flavor": "Pale chicken makes pale porridge. The golden bits on the pot are your stock cube."
+  },
+  {
+   "t": "Sweeten the base",
+   "d": "Lower the heat. Cook the onion and ginger 5 minutes, scraping, then the rest of the garlic 1 minute. Add ½ teaspoon of the patis and let it sizzle a few seconds.",
+   "cue": "Soft, golden and fragrant."
+  },
+  {
    "t": "Toast the rice",
-   "d": "Add the drained rice and stir 2 minutes so it is coated in oil.",
-   "cue": "Grains look glossy."
+   "d": "Add the drained rice and stir 3 minutes so it is coated in oil.",
+   "cue": "Grains look glossy and smell nutty.",
+   "flavor": "Toasted rice makes porridge that tastes of something before the toppings go on."
   },
   {
    "t": "Simmer",
-   "d": "Add the water and bring to a boil. Lower to a gentle simmer, partly covered, for 30 to 35 minutes. Stir every 5 minutes so it does not stick.",
-   "cue": "Grains burst and the porridge coats the spoon.",
+   "d": "Return the chicken, add the water and bring to a boil. Lower to a gentle simmer, partly covered, for 30 to 35 minutes. Stir every 5 minutes so it does not stick.",
+   "cue": "Grains burst and the porridge coats the spoon; no pink near the bone, 74 °C.",
+   "flavor": "The bones flavor the water while the rice thickens it.",
    "chef": "Stir from the bottom. It catches easily on the bottom."
   },
   {
    "t": "Finish and plate",
-   "d": "Lift out the chicken, pull the meat off the bones and return it. Ladle into bowls and top with green onion, toasted garlic and calamansi.",
+   "d": "Lift out the chicken, pull the meat off the bones and return it. Stir in the last of the patis and pepper. Ladle into bowls and top with green onion, toasted garlic and calamansi.",
+   "flavor": "Calamansi cuts the starch, so a thick bowl still tastes light.",
    "kidney": "Dialysis bowls: cook it thicker, serve a smaller ladle of porridge and add the halved egg."
   },
   {
    "t": "Signature finish: Ginger-scallion oil and toasted garlic",
-   "d": "Mix the ginger threads and green onion in a cup, pour the hot oil over (it will sizzle), and spoon a little on each bowl."
+   "d": "Mix the ginger threads and green onion in a cup, pour the hot oil over (it will sizzle), and spoon a little on each bowl.",
+   "flavor": "Hot oil cooks the raw edge off the ginger and carries its scent to the top of the bowl."
   }
  ],
  "swaps": [
@@ -250,7 +261,10 @@
    "/guides/rice-ckd",
    "Rice for CKD"
   ],
-  ["/guides/filipino-kidney-foods", "Filipino foods for CKD: portions and nutrients"]
+  [
+   "/guides/filipino-kidney-foods",
+   "Filipino foods for CKD: portions and nutrients"
+  ]
  ],
  "texture": {
   "soft": "Simmer until very soft and shred the chicken finely. Leave off the toasted garlic.",
@@ -271,5 +285,6 @@
  "tuned": 1,
  "method": [
   "Simmer"
- ]
+ ],
+ "steps_v": 1
 }

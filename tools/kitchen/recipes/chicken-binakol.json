@@ -7,8 +7,8 @@
  "tier": "Sakto",
  "meal": "Lunch or dinner",
  "time": {
-  "prep": 15,
-  "cook": 35
+  "prep": 20,
+  "cook": 45
  },
  "equipment": "Pot",
  "image": "kk-binakol",
@@ -150,23 +150,37 @@
   "raw_per_cooked": 0.3562
  },
  "mise": [
-  "Bruise the tanglad; slice the ginger."
+  "Bruise the tanglad; slice the ginger.",
+  "Rub the chicken with half the patis for 15 minutes. Pat dry."
  ],
  "steps": [
   {
-   "t": "Aromatics",
-   "d": "Warm the oil over medium heat; cook garlic, onion and ginger 2 minutes."
+   "t": "Wake up the ginger",
+   "d": "Warm the oil over medium-low heat. Cook the ginger for 2 minutes, the onion for 3 minutes, then the garlic and tanglad for 1 minute.",
+   "cue": "Lemony steam rises from the pot.",
+   "flavor": "Ginger and tanglad need oil and heat to release their scent."
+  },
+  {
+   "t": "Tighten the chicken",
+   "d": "Add the chicken and turn it for 4 minutes.",
+   "cue": "White outside, light gold in spots."
   },
   {
    "t": "Simmer",
-   "d": "Add chicken, water, tanglad and patis. Simmer gently 20 minutes, skimming.",
-   "cue": "Chicken tender."
+   "d": "Add the water. Simmer gently 20 minutes, skimming.",
+   "cue": "Chicken tender and 74 °C.",
+   "flavor": "A quiet pot keeps the broth clean enough to taste the buko."
   },
   {
-   "t": "Coconut and papaya",
-   "d": "Add coconut water, coconut meat and papaya; simmer 8 minutes. Add malunggay off the heat.",
+   "t": "Add the buko late",
+   "d": "Add the papaya for 6 minutes. Add the coconut water and meat for 3 minutes, without a hard boil.",
    "cue": "Papaya translucent.",
    "chef": "Coconut water goes in late so it stays sweet."
+  },
+  {
+   "t": "Finish",
+   "d": "Turn off the heat. Stir in the malunggay and the rest of the patis. Cover 2 minutes and take out the tanglad.",
+   "flavor": "A little salt at the end makes the coconut taste sweeter."
   },
   {
    "t": "Plate by kidney need",
@@ -223,5 +237,6 @@
  },
  "tuned": 1,
  "servings": 4,
- "for": "Both"
+ "for": "Both",
+ "steps_v": 1
 }

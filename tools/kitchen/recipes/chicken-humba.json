@@ -8,8 +8,8 @@
  "tier": "Sakto",
  "meal": "Lunch or dinner",
  "time": {
-  "prep": 10,
-  "cook": 45
+  "prep": 20,
+  "cook": 55
  },
  "equipment": "Heavy pot with lid",
  "image": "kk-humba",
@@ -173,27 +173,37 @@
   "raw_per_cooked": 0.3562
  },
  "mise": [
-  "Pat the chicken dry. Boil eggs for dialysis plates 10 minutes and peel."
+  "Pat the chicken dry and rub with 1 teaspoon of the soy sauce for 15 minutes. Boil eggs for dialysis plates 10 minutes and peel."
  ],
  "steps": [
   {
-   "t": "Start the chicken",
-   "d": "Cook the chicken in the oil over medium heat 4 minutes, turning, until pale gold. Add garlic and onion for 1 minute.",
-   "cue": "Pale gold, not dark brown."
+   "t": "Brown the chicken",
+   "d": "Cook the chicken in the oil over medium heat, skin side down, for 5 minutes. Turn for 2 minutes and lift out.",
+   "cue": "Golden, not dark brown.",
+   "flavor": "Golden skin gives the braise its depth. Pork fat did that job before."
+  },
+  {
+   "t": "Caramelize",
+   "d": "Cook the onion 4 minutes, the garlic and peppercorns 1 minute. Add half the sugar and stir 1 minute.",
+   "cue": "Amber syrup around the onion.",
+   "flavor": "Humba is sweet, but caramel sweet, not plain sugar sweet."
   },
   {
    "t": "Braise",
-   "d": "Add vinegar and let it boil 2 minutes, then soy sauce, sugar, bay leaves, pepper and water. Cover and simmer 25 minutes.",
+   "d": "Add the vinegar and boil 2 minutes without stirring. Add the rest of the soy sauce, bay leaves and water. Return the chicken, cover and simmer 25 minutes.",
+   "cue": "Chicken tender, 74 °C.",
    "kidney": "One tablespoon of soy sauce for the pot. No tausi."
   },
   {
    "t": "Reduce",
-   "d": "Add the peeled eggs, uncover and simmer 8 minutes, turning, until the sauce is syrupy.",
-   "cue": "Dark glossy glaze."
+   "d": "Add the peeled eggs and the rest of the sugar. Simmer uncovered 8 minutes, turning everything in the sauce. Rest 5 minutes.",
+   "cue": "Dark glossy glaze.",
+   "flavor": "The sauce tightens around the meat until a spoonful seasons a mouthful of rice."
   },
   {
    "t": "Signature finish: Pickled cucumber side",
-   "d": "Slice the cucumber thin and toss with the vinegar and sugar 10 minutes before serving."
+   "d": "Slice the cucumber thin and toss with the vinegar and sugar 10 minutes before serving.",
+   "flavor": "Cold and sour next to dark and sweet keeps humba from feeling heavy."
   },
   {
    "t": "Plate by kidney need",
@@ -220,7 +230,10 @@
  "leftovers": "Tastes better the next day. Refrigerate within 2 hours and eat within 3 days.",
  "chef_note": "Reduce slowly so the sugar glazes instead of burning.",
  "links": [
-  ["/guides/filipino-kidney-foods", "Filipino foods for CKD: portions and nutrients"]
+  [
+   "/guides/filipino-kidney-foods",
+   "Filipino foods for CKD: portions and nutrients"
+  ]
  ],
  "texture": {
   "soft": "Off the bone in 1.5 cm pieces; moisten with sauce.",
@@ -241,5 +254,6 @@
  "tuned": 1,
  "method": [
   "Braise"
- ]
+ ],
+ "steps_v": 1
 }

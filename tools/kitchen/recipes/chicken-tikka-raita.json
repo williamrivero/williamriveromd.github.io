@@ -7,8 +7,8 @@
  "tier": "Sakto",
  "meal": "Lunch or dinner",
  "time": {
-  "prep": 15,
-  "cook": 20
+  "prep": 20,
+  "cook": 25
  },
  "equipment": "Oven, baking tray",
  "image": "kk-tikka",
@@ -167,19 +167,32 @@
   "raw_per_cooked": 0.3562
  },
  "mise": [
-  "Mix half the yogurt with ginger, garlic, paprika, spices, half the lemon, salt and oil. Marinate the chicken 1 to 8 hours.",
+  "Rub the chicken with the salt, lemon juice (half) and paprika for 10 minutes.",
+  "Warm the oil on low and stir in the ground spices for 30 seconds. Cool, then mix with half the yogurt, the ginger and garlic. Coat the chicken; chill 1 to 8 hours.",
   "Mix the rest of the yogurt with cucumber, mint and a squeeze of lemon."
  ],
  "steps": [
   {
+   "t": "Shake off and space out",
+   "d": "Heat the oven to 190°C. Let the extra yogurt drip off and set the pieces apart on a lined tray.",
+   "flavor": "A thin coat bakes into a crust. A thick one weeps and steams."
+  },
+  {
    "t": "Bake",
-   "d": "Heat the oven to 190°C. Spread the marinated chicken on a lined tray and bake 18 to 20 minutes, turning once.",
-   "cue": "Cooked through; spice coat set and lightly golden.",
+   "d": "Bake 18 to 20 minutes, turning once.",
+   "cue": "Spice coat set and lightly golden; 74°C inside.",
+   "flavor": "Milk sugars in yogurt brown at gentle heat, so tikka gets its roasted taste without char.",
    "chef": "The yogurt-spice coat carries the tikka flavor without high-heat char."
   },
   {
-   "t": "Signature finish: Pickled onion and lemon",
-   "d": "Soak the onion rings in a little vinegar 10 minutes and serve with lemon wedges."
+   "t": "Rest and baste",
+   "d": "Rest 3 minutes, then roll the pieces in the juices on the tray.",
+   "flavor": "The spiced juices would be left on the paper. Put them back on the meat."
+  },
+  {
+   "t": "Signature finish: Onion and lemon",
+   "d": "Toss all the onion rings with the last of the lemon juice and zest for 10 minutes while the chicken bakes. Pile on top.",
+   "flavor": "Lemon softens the bite of raw onion and turns it pink, sweet and sharp."
   },
   {
    "t": "Plate by kidney need",
@@ -200,7 +213,7 @@
   "pescatarian": "Use 400 g firm fish cubes; bake at 200°C for 12 minutes."
  },
  "leftovers": "Refrigerate within 2 hours; chicken within 3 days, raita within 1 day.",
- "chef_note": "Marinate long, cook hot, rest briefly.",
+ "chef_note": "Marinate long, bake gently, rest briefly.",
  "links": [
   [
    "/guides/calc-ckd-nutrition-rx",
@@ -216,15 +229,16 @@
  "servings": 4,
  "for": "Both",
  "flavor": {
-  "name": "Pickled onion and lemon",
+  "name": "Lemon onion",
   "layers": [
-   "Chicken is marinated in spiced yogurt.",
+   "Spices are warmed in oil before the yogurt.",
    "Baked so the spice coat sets.",
-   "Pickled onion and lemon on the side."
+   "Lemon-softened onion on top."
   ]
  },
  "tuned": 1,
  "method": [
   "Bake"
- ]
+ ],
+ "steps_v": 1
 }

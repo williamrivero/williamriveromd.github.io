@@ -8,8 +8,8 @@
  "tier": "Handa",
  "meal": "Lunch or a fiesta table",
  "time": {
-  "prep": 20,
-  "cook": 45
+  "prep": 25,
+  "cook": 60
  },
  "equipment": "Heavy pot, dry pan",
  "image": "kk-kare-kare",
@@ -170,23 +170,47 @@
   "raw_per_cooked": 0.3562
  },
  "mise": [
-  "Toast the rice in a dry pan until golden, 5 minutes, then grind fine.",
-  "Steep the atsuete in the warm oil 3 minutes and strain."
+  "Toast the rice in a dry pan over medium-low heat, stirring all the time, for 6 to 8 minutes, until deep golden and nutty. Cool it, then grind fine.",
+  "Warm the oil over low heat with the atsuete for 3 minutes, until it turns deep orange. Strain. Do not let the seeds darken, or the oil turns bitter.",
+  "Pat the chicken dry."
  ],
  "steps": [
   {
-   "t": "Simmer the chicken",
-   "d": "Simmer the chicken in the water with half the onion for 25 minutes. Lift out; keep 2 cups broth."
+   "t": "Brown the chicken gently",
+   "d": "Warm half the atsuete oil over medium heat. Cook the chicken for 3 to 4 minutes a side, with space between the pieces.",
+   "cue": "Golden orange on two sides.",
+   "flavor": "Kare-kare is mild. Browning gives the sauce the meaty depth that oxtail would give."
+  },
+  {
+   "t": "Make the broth",
+   "d": "Add half the onion for 2 minutes. Pour in the water, scrape the bottom of the pot, and simmer gently for 25 minutes, skimming the foam. Lift out the chicken and keep 2 cups of broth.",
+   "cue": "Chicken tender, 74 °C at the bone. Broth light gold.",
+   "flavor": "This broth is the base of the sauce, so keep it at a slow bubble."
+  },
+  {
+   "t": "Turn the talong golden",
+   "d": "Warm 1 teaspoon of the atsuete oil in the pot. Cook the talong for 2 minutes a side. Set aside.",
+   "cue": "Lightly golden cut sides.",
+   "flavor": "Browned talong stays silky and holds the sauce."
+  },
+  {
+   "t": "Toast the peanut butter",
+   "d": "Add the rest of the atsuete oil. Cook the rest of the onion for 4 minutes and the garlic for 1 minute. Lower the heat and stir in the peanut butter for 1 minute.",
+   "cue": "It loosens and smells like roasted peanuts.",
+   "flavor": "A minute in warm oil brings back the roasted taste, so 2½ tablespoons is enough for the pot.",
+   "chef": "Stir all the time. Peanut butter sticks and scorches fast."
   },
   {
    "t": "Build the sauce",
-   "d": "In the atsuete oil, cook garlic and the rest of the onion 2 minutes. Add the broth, peanut butter, ground rice and salt; whisk smooth and simmer 8 minutes.",
-   "cue": "Thick orange sauce that coats a spoon.",
-   "chef": "Whisk the peanut butter in a little broth first so it melts without lumps."
+   "d": "Whisk in the broth a ladle at a time. Add the ground rice and salt and simmer for 8 to 10 minutes, stirring often.",
+   "cue": "Thick orange sauce that coats a spoon, with no gritty rice.",
+   "flavor": "Toasted rice thickens the sauce and adds a second nutty layer."
   },
   {
-   "t": "Cook the vegetables",
-   "d": "Add the chicken, talong and sitaw for 6 minutes, then the pechay for 2 minutes."
+   "t": "Cook the vegetables in order",
+   "d": "Add the chicken, talong and sitaw for 6 minutes, then the pechay for 2 minutes. Rest for 5 minutes off the heat.",
+   "cue": "Sitaw tender with a little snap; pechay stems still crisp.",
+   "flavor": "The vegetables finish in the sauce, so they carry its flavor."
   },
   {
    "t": "Signature finish: Toasted-rice and chili finish",
@@ -215,7 +239,7 @@
   "pescatarian": "Use 400 g firm fish chunks; add with the vegetables."
  },
  "leftovers": "Refrigerate within 2 hours and eat within 2 days. Thin with water when reheating (count as fluid).",
- "chef_note": "Toasted rice gives the sauce body, so you need less peanut butter.",
+ "chef_note": "Toast twice: the rice in a dry pan, the peanut butter in the oil. That is where the flavor comes from.",
  "links": [
   [
    "/guides/pechay-ckd",
@@ -225,7 +249,10 @@
    "/guides/sitaw-ckd",
    "Sitaw for CKD"
   ],
-  ["/guides/filipino-kidney-foods", "Filipino foods for CKD: portions and nutrients"]
+  [
+   "/guides/filipino-kidney-foods",
+   "Filipino foods for CKD: portions and nutrients"
+  ]
  ],
  "texture": {
   "soft": "Take the meat off the bone in 1.5 cm pieces and cook the vegetables very soft.",
@@ -238,13 +265,14 @@
  "flavor": {
   "name": "Toasted-rice and chili finish",
   "layers": [
-   "Rice is toasted and ground to thicken the sauce.",
-   "Garlic and atsuete oil give color and depth.",
+   "Rice toasted deep golden, then ground.",
+   "Peanut butter warmed in garlic and atsuete oil.",
    "A pinch of toasted chili flakes on top."
   ]
  },
  "tuned": 1,
  "method": [
   "Braise"
- ]
+ ],
+ "steps_v": 1
 }

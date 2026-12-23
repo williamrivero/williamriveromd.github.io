@@ -107,7 +107,7 @@ for r in recipes.values():
     for i in r['ingredients'] + [i for v in (r.get('plate_extra') or {}).values() for i in v]:
         _fill_price(i)
         purchase_basis(i)
-V='20261223al2'
+V='20261223fl1'
 da = json.load(open(PRICES))
 psa = json.load(open('tools/kitchen/psa_retail_2026-11.json'))
 da['prices']['bell_pepper_avg'] = round((da['prices']['bell_pepper_green'] + da['prices']['bell_pepper_red']) / 2, 2)
@@ -188,14 +188,15 @@ for _slug, _c in ONS_RECIPES.items():
 # half = half rice, half oats (Dec 22 2026, William: yes to a Half and half button); steps it does not list stay as the rice version.
 PORRIDGE = {
     'arroz-caldo-manok': dict(household='2 cups', water=1200, water_h='5 cups', mise={0: 'Measure the rolled oats. They need no rinsing.'}, steps={
-        3: dict(t='Simmer the chicken first', d='Add the water and bring to a boil. Lower to a gentle simmer, partly covered, for 25 to 30 minutes. Oats cook fast, so the chicken goes first.', cue='No pink near the bone; 74°C (165°F) in the thickest part.'),
-        4: dict(t='Stir in the oats', d='Add the rolled oats and simmer uncovered for 8 to 10 minutes, stirring often. If it gets too thick, loosen it with a splash of hot water.', cue='Oats soft and creamy; the porridge coats the spoon.', chef='Oats keep thickening off the heat, so stop while it is a little loose.')},
+        4: dict(t='Simmer the chicken first', d='Return the chicken, add the water and bring to a boil. Lower to a gentle simmer, partly covered, for 25 to 30 minutes. Oats cook fast, so the chicken goes first.', cue='No pink near the bone; 74°C (165°F) in the thickest part.'),
+        5: dict(t='Stir in the oats', d='Add the rolled oats and simmer uncovered for 8 to 10 minutes, stirring often. If it gets too thick, loosen it with a splash of hot water.', cue='Oats soft and creamy; the porridge coats the spoon.', chef='Oats keep thickening off the heat, so stop while it is a little loose.')},
         half=dict(rice='¼ cup + 3 tbsp', oats='1 cup', water=1350, water_h='5½ cups', mise={0: 'Rinse the rice until the water runs almost clear and drain well. Measure the rolled oats; they need no rinsing.'}, steps={
-            4: dict(t='Simmer, then add the oats', d='Add the water and bring to a boil. Lower to a gentle simmer, partly covered, for 25 minutes, stirring every 5 minutes. Stir in the rolled oats and simmer 8 to 10 minutes more, stirring often.', cue='Grains burst, oats soft; the porridge coats the spoon.', chef='Oats keep thickening off the heat, so stop while it is a little loose.')})),
+            5: dict(t='Simmer, then add the oats', d='Return the chicken, add the water and bring to a boil. Lower to a gentle simmer, partly covered, for 25 minutes, stirring every 5 minutes. Stir in the rolled oats and simmer 8 to 10 minutes more, stirring often.', cue='Grains burst, oats soft; the porridge coats the spoon.', chef='Oats keep thickening off the heat, so stop while it is a little loose.')})),
     'lugaw-egg-toasted-garlic': dict(household='1½ cups', water=960, water_h='4 cups', mise={}, steps={
-        0: dict(t='Simmer', d='Simmer the ginger in the water for 5 minutes. Stir in the rolled oats and simmer 8 to 10 minutes more, stirring often.', cue='Oats soft and creamy; loosen with a splash of hot water if too thick.')},
+        1: dict(t='Toast the oats with ginger', d='Cook the ginger in the garlic oil 2 minutes. Add the rolled oats and stir 2 minutes.', cue='Oats smell nutty; not brown.', flavor='A short toast gives oats a roasted taste and keeps the porridge from turning gluey.'),
+        2: dict(t='Simmer', d='Add the water, scraping, and bring to a boil. Simmer on low 8 to 10 minutes, stirring often.', cue='Oats soft and creamy; loosen with a splash of hot water if too thick.')},
         half=dict(rice='⅓ cup', oats='¾ cup', water=1080, water_h='4½ cups', mise={}, steps={
-            0: dict(t='Simmer', d='Simmer the rice and ginger in the water for 20 minutes, stirring now and then. Stir in the rolled oats and simmer 8 to 10 minutes more, stirring often.', cue='Rice broken down, oats soft and creamy; loosen with a splash of hot water if too thick.')})),
+            2: dict(t='Simmer', d='Add the water, scraping, and bring to a boil. Simmer on low 20 minutes, stirring now and then. Stir in the rolled oats and simmer 8 to 10 minutes more, stirring often.', cue='Rice broken down, oats soft and creamy; loosen with a splash of hot water if too thick.')})),
 }
 for _slug, _p in PORRIDGE.items():
     if _slug not in recipes: continue
@@ -551,6 +552,7 @@ for r in recipes.values():
     mise = ''.join(both('mise', i, f'<li>{E(m)}</li>', lambda x: f'<li>{E(x)}</li>') for i, m in enumerate(r['mise']))
     RS = (lambda t: re.sub(r'1 cup (?:of warm |cooked (?:white )?)?rice', lambda m: f'<span class="kk-rice">{m.group(0)}</span>', t)) if r.get('side') else (lambda t: t)
     step_li = lambda s: (f'<li><h3>{E(s["t"])}</h3><p>{RS(E(s["d"]))}</p>' + (f'<p class="kk-cue"><b>Look for:</b> {E(s["cue"])}</p>' if s.get('cue') else '') +
+                    (f'<p class="kk-note flav"><b>Why this builds flavor:</b> {E(s["flavor"])}</p>' if s.get('flavor') else '') +
                     (f'<p class="kk-note chef"><b>Chef note:</b> {E(s["chef"])}</p>' if s.get('chef') else '') + (f'<p class="kk-note kid"><b>For your kidneys:</b> {RS(E(s["kidney"]))}</p>' if s.get('kidney') else '') + '</li>')
     steps = ''.join(both('steps', i, step_li(s), step_li) for i, s in enumerate(r['steps']))
     swaps = ''.join(f'<div{has_attr(s["if"] + ". " + s["do"])}><b>{E(s["if"])}</b>{E(s["do"])}</div>' for s in r['swaps'])

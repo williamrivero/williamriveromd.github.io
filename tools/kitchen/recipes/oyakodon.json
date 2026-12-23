@@ -7,8 +7,8 @@
  "tier": "Tipid",
  "meal": "Lunch or dinner",
  "time": {
-  "prep": 10,
-  "cook": 15
+  "prep": 15,
+  "cook": 25
  },
  "equipment": "Small frying pan with lid",
  "image": "kk-oyakodon",
@@ -141,25 +141,40 @@
   "raw_per_cooked": 0.3562
  },
  "mise": [
-  "Mix water, soy sauce and sugar.",
+  "Pat the chicken dry. Toss with ½ teaspoon of the soy sauce.",
   "Beat the eggs lightly; streaks of white are fine."
  ],
  "steps": [
   {
+   "t": "Brown the chicken",
+   "d": "Lay the chicken in a dry nonstick pan over medium heat, smooth side down. Leave it 3 minutes, then turn for 1 minute. Lift out.",
+   "cue": "Golden on one side; a little fat in the pan.",
+   "flavor": "Thigh has its own fat. It browns without oil and leaves flavor behind."
+  },
+  {
+   "t": "Sweeten the onion",
+   "d": "Add the onion to the same pan with 2 tablespoons of the water. Cook over medium-low heat 6 minutes, scraping.",
+   "cue": "Soft and pale gold.",
+   "flavor": "There is no dashi here, so sweet, browned onion becomes the stock."
+  },
+  {
    "t": "Simmer",
-   "d": "Simmer the broth and onion 3 minutes, add the chicken and simmer 6 minutes.",
-   "cue": "Chicken cooked through; onion soft."
+   "d": "Add the sugar and half the soy sauce left. Let it bubble 30 seconds, then add the rest of the water. Return the chicken and simmer 6 minutes. Add the last of the soy sauce.",
+   "cue": "Chicken 74 °C; broth amber.",
+   "flavor": "Soy cooked first gives depth. Soy added last gives aroma."
   },
   {
    "t": "Set the egg",
-   "d": "Pour the egg over in a circle, cover, and cook 1 minute on low.",
-   "cue": "Egg just set at the edges, soft in the middle.",
-   "chef": "Pull it off while the center still trembles.",
+   "d": "Pour two thirds of the egg over in a circle, cover, and cook 1 minute on low. Pour in the rest, cover, and cook 2 minutes more.",
+   "cue": "Tender and fully set, no liquid egg; 71 °C.",
+   "flavor": "Two pours give two textures: one soaked in broth, one light on top.",
+   "chef": "Take it off as soon as the egg is set. The heat in the pan does the rest.",
    "kidney": "One tablespoon of soy sauce for four bowls."
   },
   {
    "t": "Signature finish: Scallion and togarashi-style chili",
-   "d": "Top each bowl with green onion and a pinch of chili flakes."
+   "d": "Cover off the heat for 1 minute. Top each bowl with green onion and a pinch of chili flakes.",
+   "flavor": "Sharp green and a little heat keep a sweet broth awake."
   },
   {
    "t": "Plate by kidney need",
@@ -180,7 +195,7 @@
   "halal": "Use halal-certified chicken."
  },
  "leftovers": "Best fresh. Refrigerate within 2 hours and eat within 1 day.",
- "chef_note": "Soft egg is the point. Turn off the heat early.",
+ "chef_note": "Tender egg is the point. Low heat and a lid set it without making it rubbery.",
  "links": [
   [
    "/guides/calc-ckd-nutrition-rx",
@@ -198,13 +213,14 @@
  "flavor": {
   "name": "Scallion and togarashi-style chili",
   "layers": [
-   "Onion is simmered until sweet.",
-   "Egg is set soft.",
+   "Onion is cooked until sweet.",
+   "Egg is poured twice and set tender.",
    "Green onion and chili flakes finish the bowl."
   ]
  },
  "tuned": 1,
  "method": [
   "Simmer"
- ]
+ ],
+ "steps_v": 1
 }

@@ -7,8 +7,8 @@
  "tier": "Sakto",
  "meal": "Lunch or dinner",
  "time": {
-  "prep": 15,
-  "cook": 20
+  "prep": 20,
+  "cook": 25
  },
  "equipment": "Oven, baking tray",
  "image": "kk-shawarma-bowl",
@@ -176,16 +176,31 @@
   "raw_per_cooked": 0.3562
  },
  "mise": [
-  "Marinate the chicken in spices, half the garlic, half the lemon, salt and oil for 30 minutes.",
+  "Pat the chicken dry. Rub with the spices and salt first, then half the garlic, half the lemon and 1 tablespoon of the oil. Rest 30 minutes.",
   "Toss the onion with vinegar and sugar; rest 15 minutes.",
   "Mix yogurt, the rest of the garlic and a squeeze of lemon."
  ],
  "steps": [
   {
-   "t": "Bake",
-   "d": "Heat the oven to 190°C. Spread the chicken on a lined tray in one layer and bake 20 to 22 minutes, stirring once.",
-   "cue": "Cooked through; edges golden, not dark.",
-   "chef": "One layer with space between pieces so they bake instead of stew."
+   "t": "Heat the tray",
+   "d": "Heat the oven to 190°C with the tray inside. Shake the extra marinade off the chicken.",
+   "flavor": "A hot tray starts browning the chicken the moment it lands."
+  },
+  {
+   "t": "Bake in one layer",
+   "d": "Brush the hot tray with the rest of the oil and spread the chicken with space between pieces. Bake 20 to 22 minutes, turning once.",
+   "cue": "Edges golden, not dark; 74°C inside.",
+   "flavor": "Space lets steam escape, so cumin and cinnamon toast instead of stew."
+  },
+  {
+   "t": "Toss in the tray juices",
+   "d": "Rest the chicken 3 minutes on the tray, then toss it in the juices with the last of the lemon.",
+   "flavor": "The browned juices hold the most spice. Lemon off the heat keeps them bright."
+  },
+  {
+   "t": "Season the vegetables",
+   "d": "Toss the lettuce, cucumber and tomato with 1 teaspoon of the pickling vinegar from the onion.",
+   "flavor": "Sour, sweet and onion-scented vinegar dresses the salad with no extra salt."
   },
   {
    "t": "Signature finish: Pickled onion and herb finish",
@@ -209,7 +224,7 @@
   "pescatarian": "Use firm white fish, seared 3 minutes per side."
  },
  "leftovers": "Refrigerate within 2 hours; chicken 3 days, sauce 2 days.",
- "chef_note": "Hot pan, no crowding, crisp edges.",
+ "chef_note": "Hot tray, no crowding, golden edges.",
  "links": [
   [
    "/guides/calc-ckd-nutrition-rx",
@@ -227,13 +242,14 @@
  "flavor": {
   "name": "Pickled onion and herb finish",
   "layers": [
-   "Spices are rubbed into the chicken.",
-   "Edges are crisped in a hot pan.",
+   "Spices and salt go on before the lemon.",
+   "Edges brown on a hot tray.",
    "Pickled onion and herbs finish each bowl."
   ]
  },
  "tuned": 1,
  "method": [
   "Bake"
- ]
+ ],
+ "steps_v": 1
 }

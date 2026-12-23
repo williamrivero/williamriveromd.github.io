@@ -7,8 +7,8 @@
  "tier": "Tipid",
  "meal": "Breakfast, lunch or dinner",
  "time": {
-  "prep": 10,
-  "cook": 20
+  "prep": 15,
+  "cook": 34
  },
  "equipment": "Steamer, pan",
  "image": "kk-poqui-poqui",
@@ -130,22 +130,36 @@
   "raw_per_cooked": 0.3562
  },
  "mise": [
-  "Steam the whole eggplants 12 minutes until very soft; peel and mash roughly."
+  "Steam the whole eggplants 12 minutes until very soft; peel, drain in a strainer 5 minutes and mash roughly."
  ],
  "steps": [
   {
-   "t": "Sauté",
-   "d": "Warm the oil over medium heat. Cook garlic and onion 2 minutes, tomato 2 minutes."
+   "t": "Cook the onion",
+   "d": "Warm the oil over medium-low heat. Cook the onion 6 minutes, then the garlic 1 minute.",
+   "cue": "Soft and golden."
   },
   {
-   "t": "Eggplant",
-   "d": "Add the eggplant, paprika and patis; cook 3 minutes."
+   "t": "Bloom the paprika",
+   "d": "Stir in the paprika for 15 seconds, then the tomato, and cook 5 minutes.",
+   "cue": "Red, jammy, oil at the edges.",
+   "flavor": "Smoked paprika in warm oil gives back the grill smell that steaming leaves out."
   },
   {
-   "t": "Egg",
-   "d": "Pour in the beaten egg (and extra whites for dialysis plates); stir gently 2 minutes until just set.",
-   "cue": "Soft, creamy curds.",
-   "chef": "Take it off while still a little wet."
+   "t": "Dry the eggplant",
+   "d": "Add the eggplant and ½ teaspoon of the patis. Spread it flat over medium heat and leave it 2 minutes, stir, and repeat.",
+   "cue": "Thick, with light golden patches.",
+   "flavor": "Water is what makes eggplant bland. Cook it off and it tastes almost meaty."
+  },
+  {
+   "t": "Fold in the egg",
+   "d": "Beat the egg with the rest of the patis. Lower the heat, pour it in (and extra whites for dialysis plates), wait 20 seconds, then fold gently 3 minutes.",
+   "cue": "Soft curds, no liquid egg; 71 °C.",
+   "flavor": "Slow heat makes creamy curds that hold the eggplant together.",
+   "chef": "Take it off as soon as no liquid egg is left."
+  },
+  {
+   "t": "Finish",
+   "d": "Sprinkle on the pepper and rest 2 minutes."
   },
   {
    "t": "Plate by kidney need",
@@ -186,11 +200,12 @@
   "name": "Smoked paprika and garlic",
   "layers": [
    "Steamed silky eggplant.",
-   "A pinch of smoked paprika for the charred note.",
-   "Soft egg curds."
+   "A pinch of smoked paprika for the grilled note.",
+   "Soft egg curds, fully set."
   ]
  },
  "tuned": 1,
  "servings": 4,
- "for": "Both"
+ "for": "Both",
+ "steps_v": 1
 }

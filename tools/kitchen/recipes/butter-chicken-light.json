@@ -7,8 +7,8 @@
  "tier": "Sakto",
  "meal": "Lunch or dinner",
  "time": {
-  "prep": 20,
-  "cook": 30
+  "prep": 25,
+  "cook": 45
  },
  "equipment": "Wide pan, blender",
  "image": "kk-butter-chicken",
@@ -192,21 +192,37 @@
  "steps": [
   {
    "t": "Marinate",
-   "d": "Mix the chicken with the yogurt, half the garlic and ginger, half the spices and half the salt. Refrigerate 30 minutes."
+   "d": "Mix the chicken with the yogurt, half the garlic and ginger, half the spices and half the salt. Refrigerate 30 minutes.",
+   "flavor": "Yogurt softens the thigh and carries the spice and salt into it."
   },
   {
-   "t": "Cook the sauce",
-   "d": "Melt the butter over medium-low heat. Cook the onion 7 minutes, add the rest of the garlic, ginger and spices and the paprika for 1 minute, then the tomatoes and water. Simmer 10 minutes and blend until smooth.",
+   "t": "Brown the chicken",
+   "d": "Lift the chicken out of the marinade. Warm the oil over medium heat and cook the pieces for 3 minutes a side without moving them. Set aside.",
+   "cue": "Golden spots on each side.",
+   "flavor": "Yogurt browns like it would in a tandoor, only gently."
+  },
+  {
+   "t": "Melt the onion in butter",
+   "d": "In the same pan, melt the butter over medium-low heat. Cook the onion for 10 minutes, scraping up the brown bits.",
+   "cue": "Very soft and light gold.",
+   "flavor": "Slow onion is what makes the sauce sweet and thick, so less cream is needed."
+  },
+  {
+   "t": "Bloom the spices",
+   "d": "Add the rest of the garlic and ginger for 1 minute. Add the rest of the spices and the paprika for 30 seconds.",
+   "cue": "The butter turns red.",
+   "flavor": "Garam masala dissolves in fat. This half minute doubles its smell."
+  },
+  {
+   "t": "Cook down and blend",
+   "d": "Add the tomatoes and cook 5 minutes. Add the water and simmer 8 minutes, then blend until smooth.",
    "cue": "Brick orange and glossy."
   },
   {
-   "t": "Brown lightly and simmer",
-   "d": "In the same pan, cook the chicken in the oil over medium heat 4 minutes. Pour in the sauce and simmer 10 minutes.",
-   "cue": "Chicken reads 74 °C in the thickest piece."
-  },
-  {
-   "t": "Finish",
-   "d": "Stir in the cream, sugar and the rest of the salt over low heat. Top with cilantro.",
+   "t": "Simmer and finish",
+   "d": "Return the chicken and any marinade and simmer 10 minutes. On low heat, stir in the cream, sugar and the rest of the salt. Rest 5 minutes and top with cilantro.",
+   "cue": "Chicken reads 74 °C in the thickest piece.",
+   "flavor": "Salt added last sits in the sauce, where a small amount tastes like more.",
    "chef": "Do not boil after the cream goes in."
   },
   {
@@ -266,5 +282,6 @@
  },
  "tuned": 1,
  "servings": 4,
- "for": "Both"
+ "for": "Both",
+ "steps_v": 1
 }

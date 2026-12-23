@@ -8,8 +8,8 @@
  "tier": "Tipid",
  "meal": "Lunch or dinner",
  "time": {
-  "prep": 20,
-  "cook": 25
+  "prep": 28,
+  "cook": 35
  },
  "equipment": "One wide pot with a lid",
  "image": "kk-pinakbet",
@@ -178,31 +178,43 @@
  },
  "mise": [
   "Cut all vegetables into similar-size pieces.",
-  "Slice the chicken into thin strips."
+  "Slice the chicken into thin strips. Toss with ¼ teaspoon of the patis."
  ],
  "steps": [
   {
-   "t": "Sauté",
-   "d": "Heat the oil. Cook the garlic, onion and ginger 2 minutes, then the tomato 2 minutes."
+   "t": "Toast the garlic",
+   "d": "Warm the oil and the thinly sliced garlic over low heat 3 minutes. Lift out the garlic.",
+   "cue": "Pale gold.",
+   "flavor": "You get a crisp topping and garlic oil from the same three minutes."
   },
   {
-   "t": "Cook the chicken",
-   "d": "Add the chicken strips and cook 3 minutes until white."
+   "t": "Brown the chicken",
+   "d": "Raise to medium. Spread out the chicken and leave it 2 minutes, then turn for 2 minutes. Lift out.",
+   "cue": "Golden edges.",
+   "flavor": "Bagnet gives pinakbet its savor in Ilocos. Browned chicken and its pan bits do that here."
+  },
+  {
+   "t": "Cook the base",
+   "d": "Lower to medium-low. Cook the onion and ginger 4 minutes and the minced garlic 1 minute. Add the chopped tomato and cook 6 minutes, scraping.",
+   "cue": "Thick and jammy."
   },
   {
    "t": "Season once",
-   "d": "Add the patis and the water and bring to a boil.",
+   "d": "Add half the patis left and let it sizzle 20 seconds. Add the water and bring to a boil.",
+   "flavor": "Fried patis loses its fishiness and starts to taste like bagoong.",
    "kidney": "This teaspoon of patis replaces bagoong. Do not add salt."
   },
   {
    "t": "Layer and steam",
-   "d": "Add the sayote first, then talong, sitaw, okra and ampalaya on top. Cover and cook 8 to 10 minutes without stirring; shake the pot once.",
-   "cue": "Vegetables just tender; ampalaya still bright.",
+   "d": "Return the chicken. Add the sayote first, then talong, sitaw, okra and ampalaya on top. Cover and cook 8 to 10 minutes without stirring; shake the pot once. Uncover for the last 2 minutes.",
+   "cue": "Vegetables just tender; ampalaya still bright; chicken 74 °C.",
+   "flavor": "Pinakbet means shrunken. Let the juices cook down until they cling.",
    "chef": "Shake, do not stir. Stirring breaks the vegetables and makes the ampalaya more bitter."
   },
   {
    "t": "Signature finish: Toasted garlic and fresh tomato",
-   "d": "Chop the extra tomato and add it with the base, and top the dish with toasted garlic."
+   "d": "Turn off the heat. Add the last of the patis, scatter the fresh tomato and toasted garlic, and rest 3 minutes.",
+   "flavor": "Cooked tomato is sweet. Raw tomato is sour. Bitter ampalaya likes both."
   },
   {
    "t": "Plate by kidney need",
@@ -240,7 +252,10 @@
    "/guides/sayote-vs-ampalaya-ckd",
    "Sayote or ampalaya?"
   ],
-  ["/guides/filipino-kidney-foods", "Filipino foods for CKD: portions and nutrients"]
+  [
+   "/guides/filipino-kidney-foods",
+   "Filipino foods for CKD: portions and nutrients"
+  ]
  ],
  "texture": {
   "soft": "Cook the vegetables 5 minutes longer and cut into 1.5 cm pieces; skip the ampalaya skin.",
@@ -255,11 +270,12 @@
   "layers": [
    "Vegetables steam in layers, not stirred.",
    "Ginger and tomato build the base instead of bagoong.",
-   "Fresh tomato adds a smoky depth."
+   "Fresh tomato adds a sour lift at the end."
   ]
  },
  "tuned": 1,
  "method": [
   "Braise"
- ]
+ ],
+ "steps_v": 1
 }

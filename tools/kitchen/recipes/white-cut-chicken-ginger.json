@@ -7,8 +7,8 @@
  "tier": "Sakto",
  "meal": "Lunch or dinner",
  "time": {
-  "prep": 15,
-  "cook": 45
+  "prep": 20,
+  "cook": 50
  },
  "equipment": "Large pot, small pan",
  "image": "kk-white-cut-chicken",
@@ -114,28 +114,39 @@
   "raw_per_cooked": 0.3562
  },
  "mise": [
-  "Mix minced ginger, green onion and salt in a heatproof bowl."
+  "Pat the chicken dry and rub with a third of the salt.",
+  "Mix minced ginger, green onion and the rest of the salt in a heatproof bowl. Press with a spoon and wait 10 minutes."
  ],
  "steps": [
   {
+   "t": "Infuse the water",
+   "d": "Simmer the water with the sliced ginger and the white ends of the green onion 5 minutes.",
+   "cue": "It smells of ginger.",
+   "flavor": "Plain water takes flavor out of chicken. Scented water puts some in."
+  },
+  {
    "t": "Poach",
-   "d": "Bring the water with sliced ginger to a boil, lower in the chicken, return to a bare simmer for 10 minutes, then cover, turn off the heat and leave 30 minutes.",
-   "cue": "Juices clear at the thickest part (74°C).",
+   "d": "Lower in the chicken, return to a bare simmer for 10 minutes, then cover, turn off the heat and leave 30 minutes.",
+   "cue": "Juices clear and 74 °C at the thickest part. If not, simmer 5 minutes more.",
+   "flavor": "Falling heat cooks the meat evenly, so it stays silky to the bone.",
    "chef": "Gentle heat gives silky meat; a hard boil makes it stringy."
   },
   {
    "t": "Chill the skin",
-   "d": "Plunge the chicken into ice water 5 minutes for firm, glossy skin."
+   "d": "Plunge the chicken into ice water 5 minutes for firm, glossy skin.",
+   "flavor": "Cold sets the juices under the skin like jelly."
   },
   {
    "t": "Make the oil",
-   "d": "Heat the oil until it shimmers and pour over the ginger mixture.",
+   "d": "Heat the oil until it shimmers and pour over the ginger mixture in two rounds, stirring between.",
    "cue": "Loud sizzle.",
+   "flavor": "The first pour cooks the ginger. The second carries its scent into the oil.",
    "kidney": "This ⅓ teaspoon salt is all the seasoning. No soy dip."
   },
   {
    "t": "Signature finish: Ginger-scallion oil with calamansi",
-   "d": "Squeeze calamansi into the ginger-scallion oil just before serving."
+   "d": "Slice the chicken. Squeeze calamansi into the ginger-scallion oil just before serving and spoon it over the cut meat.",
+   "flavor": "Oil on the cut side sinks in. On the skin, it slides away."
   },
   {
    "t": "Plate by kidney need",
@@ -180,5 +191,6 @@
  "tuned": 1,
  "method": [
   "Simmer"
- ]
+ ],
+ "steps_v": 1
 }

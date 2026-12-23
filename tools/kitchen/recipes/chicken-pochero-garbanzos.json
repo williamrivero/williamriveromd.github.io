@@ -7,8 +7,8 @@
  "tier": "Sakto",
  "meal": "Lunch or dinner",
  "time": {
-  "prep": 15,
-  "cook": 40
+  "prep": 25,
+  "cook": 50
  },
  "equipment": "Heavy pot",
  "image": "kk-chicken-pochero",
@@ -150,22 +150,37 @@
   "raw_per_cooked": 0.3562
  },
  "mise": [
-  "Drain and rinse the garbanzos under running water for 30 seconds."
+  "Drain and rinse the garbanzos under running water for 30 seconds.",
+  "Rub the chicken with half the patis and half the pepper for 15 minutes. Pat dry."
  ],
  "steps": [
   {
-   "t": "Sauté",
-   "d": "Warm the oil over medium heat. Cook garlic and onion 2 minutes, then tomato 5 minutes until saucy."
+   "t": "Brown the chicken",
+   "d": "Warm the oil over medium heat. Brown the chicken 4 minutes a side. Lift out.",
+   "cue": "Golden, still raw inside.",
+   "flavor": "Skinless pieces have no fat to give, so the color must carry the flavor."
   },
   {
-   "t": "Braise",
-   "d": "Add chicken, water, patis and sugar. Simmer covered 25 minutes.",
-   "cue": "Chicken tender at the bone."
+   "t": "Cook the tomato down",
+   "d": "Cook the onion 4 minutes and the garlic 1 minute. Add the tomato and sugar and cook 8 minutes, scraping the pot.",
+   "cue": "Saucy and dark red.",
+   "flavor": "Thick tomato before water means a red, sweet broth and not a pink soup."
   },
   {
-   "t": "Garbanzos and vegetables",
-   "d": "Add garbanzos and baguio beans 5 minutes, then cabbage 4 minutes.",
+   "t": "Simmer",
+   "d": "Add the water, chicken and garbanzos. Simmer covered 25 minutes.",
+   "cue": "Chicken tender at the bone, 74 °C.",
+   "flavor": "Garbanzos simmered with the bone soak up the broth and thicken it a little."
+  },
+  {
+   "t": "Vegetables in order",
+   "d": "Mash a few garbanzos against the pot. Add the beans for 5 minutes, then the cabbage for 4 minutes.",
    "cue": "Cabbage tender, beans bright."
+  },
+  {
+   "t": "Season last",
+   "d": "Turn off the heat. Stir in the rest of the patis and pepper and rest 5 minutes.",
+   "flavor": "Half the patis went into the meat. The other half stays in the broth you taste first."
   },
   {
    "t": "Plate by kidney need",
@@ -218,5 +233,6 @@
  },
  "tuned": 1,
  "servings": 4,
- "for": "Both"
+ "for": "Both",
+ "steps_v": 1
 }

@@ -8,8 +8,8 @@
  "meal": "Noche Buena or a fiesta table",
  "servings": 8,
  "time": {
-  "prep": 40,
-  "cook": 85
+  "prep": 60,
+  "cook": 100
  },
  "equipment": "Oven, roasting tray, kitchen string",
  "image": "kk-chicken-relleno",
@@ -174,23 +174,36 @@
   ]
  },
  "mise": [
-  "Ask your suki to debone the chicken whole, leaving the legs and wings in. Rub the inside with calamansi, pepper and half the soy sauce.",
-  "Mix the squeezed bread, eggs, carrot, peas, raisins, onion, garlic and the rest of the soy sauce."
+  "Ask your suki to debone the chicken whole, leaving the legs and wings in. Rub it inside and out with calamansi, pepper and half the soy sauce. Refrigerate 1 hour or overnight.",
+  "Chop the raisins and soak in 1 tablespoon warm water."
  ],
  "steps": [
   {
-   "t": "Stuff",
-   "d": "Spread the chicken skin side down, pack the stuffing along the middle, fold the sides over and tie every 3 cm with string.",
+   "t": "Cook the stuffing base",
+   "d": "Cook the onion and carrot in half the oil with 2 tablespoons water for 8 minutes, then the garlic 1 minute. Stir in the rest of the soy sauce and cool.",
+   "cue": "Soft, golden and almost dry.",
+   "flavor": "Raw onion only steams inside a chicken. Cooked first, it sweetens the whole stuffing."
+  },
+  {
+   "t": "Mix and stuff",
+   "d": "Mix the base with the bread, eggs, peas and raisins. Lay the chicken skin side down, pack the stuffing along the middle, fold the sides over and tie every 3 cm with string.",
    "cue": "A neat log; no stuffing showing."
   },
   {
-   "t": "Roast",
-   "d": "Set on a rack in a tray with the water. Brush with oil. Roast at 180 °C for 75 to 85 minutes, basting twice.",
-   "cue": "Juices run clear; 74 °C in the thickest part, stuffing included."
+   "t": "Dry and brush the skin",
+   "d": "Pat the skin very dry and brush with the rest of the oil.",
+   "flavor": "The skin is where the roast flavor forms, and water is its enemy."
   },
   {
-   "t": "Rest and slice",
-   "d": "Rest 15 minutes, then slice 1.5 cm thick."
+   "t": "Roast and baste",
+   "d": "Set on a rack in a tray with the water. Roast at 180 °C for 75 to 85 minutes, basting with the tray juices twice in the first hour.",
+   "cue": "Golden skin, clear juices; 74 °C in the thickest part, stuffing included.",
+   "flavor": "Calamansi and soy in the drippings darken the skin each time you baste."
+  },
+  {
+   "t": "Rest and make the gravy",
+   "d": "Rest 15 minutes. Boil the tray juices in a small pan for 3 minutes, then slice the relleno 1.5 cm thick and spoon a little over.",
+   "flavor": "The drippings are free gravy: roasted, sour and already seasoned."
   },
   {
    "t": "Plate by kidney need",
@@ -244,5 +257,6 @@
   ]
  },
  "tuned": 1,
- "for": "Both"
+ "for": "Both",
+ "steps_v": 1
 }

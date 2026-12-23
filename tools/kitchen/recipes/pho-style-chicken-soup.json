@@ -7,8 +7,8 @@
  "tier": "Sakto",
  "meal": "Lunch or supper",
  "time": {
-  "prep": 20,
-  "cook": 50
+  "prep": 25,
+  "cook": 65
  },
  "equipment": "Pot, dry pan",
  "image": "kk-pho",
@@ -163,32 +163,43 @@
  },
  "side": null,
  "mise": [
-  "Char the onion and ginger, cut side down, in a dry pan 6 minutes until blackened in spots.",
-  "Toast the whole spices in a dry pan 1 minute."
+  "Toast the onion and ginger, cut side down, in a dry pan over medium heat 8 minutes until deep golden.",
+  "Toast the whole spices in a dry pan over low heat 1 to 2 minutes, until you can smell them."
  ],
  "steps": [
   {
+   "t": "Season the chicken",
+   "d": "Pat the chicken dry and rub with ½ teaspoon of the patis while the onion toasts.",
+   "flavor": "Seasoned meat gives a seasoned broth."
+  },
+  {
    "t": "Build the broth",
-   "d": "Simmer chicken, toasted onion and ginger, toasted spices and water 35 minutes, skimming.",
-   "cue": "Clear amber broth smelling of anise.",
+   "d": "Simmer the chicken, toasted onion and ginger, half the spices and the water 25 minutes, skimming.",
+   "cue": "Clear golden broth; chicken 74 °C at the bone.",
+   "flavor": "Toasted onion gives sweetness and color. Beef bones would need six hours to do the same.",
    "chef": "Never boil hard; skimming and a gentle simmer keep it clear."
   },
   {
+   "t": "Perfume it late",
+   "d": "Lift out the chicken, shred it, and return the bones to the pot with the rest of the spices. Simmer 15 minutes more.",
+   "cue": "Smells of anise and cinnamon.",
+   "flavor": "Spices boiled too long turn bitter. Half go in late to keep the high notes."
+  },
+  {
    "t": "Strain and season",
-   "d": "Lift out the chicken and shred it. Strain the broth; season with patis and sugar.",
+   "d": "Strain the broth. Stir in the sugar and the rest of the patis off the heat.",
+   "cue": "Savory first, faintly sweet after.",
    "kidney": "One and a half teaspoons of patis for six cups of broth."
   },
   {
    "t": "Noodles",
-   "d": "Soak and blanch the noodles 1 minute; divide into bowls."
-  },
-  {
-   "t": "Assemble",
-   "d": "Top with chicken and pour hot broth over. Serve with sprouts, herbs, chili and lime."
+   "d": "Soak and blanch the noodles 1 minute. Dip the sprouts in the same boiling water 1 minute. Drain well; divide into bowls.",
+   "cue": "Noodles tender; sprouts hot but crisp."
   },
   {
    "t": "Signature finish: Toasted onion and fresh herbs",
-   "d": "Add the herbs and lime at the table."
+   "d": "Top with the chicken and pour the very hot broth over. Slice some of the toasted onion on top. Add the herbs, chili and lime at the table.",
+   "flavor": "Heat releases basil, mint and lime right under your nose. Pho is half smell."
   },
   {
    "t": "Plate by kidney need",
@@ -208,7 +219,7 @@
   "halal": "Use halal-certified chicken."
  },
  "leftovers": "Keep broth and noodles separate; refrigerate within 2 hours, eat within 2 days.",
- "chef_note": "Char the onion and ginger hard; that smoky sweetness replaces the salt.",
+ "chef_note": "Toast the onion and ginger slowly until deep golden. That sweetness replaces the salt.",
  "links": [
   [
    "/guides/calc-ckd-nutrition-rx",
@@ -234,5 +245,6 @@
  "tuned": 1,
  "method": [
   "Simmer"
- ]
+ ],
+ "steps_v": 1
 }

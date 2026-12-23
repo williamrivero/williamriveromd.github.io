@@ -7,8 +7,8 @@
  "tier": "Sakto",
  "meal": "Lunch or dinner",
  "time": {
-  "prep": 15,
-  "cook": 40
+  "prep": 25,
+  "cook": 45
  },
  "equipment": "Heavy pan with lid",
  "image": "kk-estofado",
@@ -162,21 +162,38 @@
   ]
  },
  "mise": [
-  "Cut carrot and sayote the same size as the chicken."
+  "Cut carrot and sayote the same size as the chicken.",
+  "Rub the chicken with 1 teaspoon of the soy sauce and half the pepper for 15 minutes. Pat dry."
  ],
  "steps": [
   {
-   "t": "Sauté",
-   "d": "Warm the oil. Cook garlic and onion 2 minutes; add chicken 3 minutes."
+   "t": "Brown the chicken",
+   "d": "Warm the oil over medium heat. Brown the chicken 2 minutes a side. Lift out.",
+   "cue": "Golden, not cooked through.",
+   "flavor": "Estofado begins with browned meat. The sauce picks it up later."
+  },
+  {
+   "t": "Caramelize the sugar and onion",
+   "d": "Cook the onion for 4 minutes and the garlic for 1 minute. Add the brown sugar and stir for 1 minute.",
+   "cue": "Sticky and amber.",
+   "flavor": "Sugar melted on hot onion turns to caramel."
+  },
+  {
+   "t": "Cook the vinegar",
+   "d": "Add the vinegar, bay leaves and the rest of the pepper. Boil 2 minutes without stirring.",
+   "cue": "The sharp smell fades.",
+   "flavor": "Boiled vinegar turns round and fruity."
   },
   {
    "t": "Braise",
-   "d": "Add vinegar and let it boil 1 minute without stirring. Add water, soy sauce, sugar, bay leaves and pepper; cover and simmer 15 minutes."
+   "d": "Add the water, the rest of the soy sauce and the carrot. Cover 8 minutes. Add the sayote for 4 minutes, then the chicken for 8 minutes.",
+   "cue": "Vegetables tender; chicken 74 °C."
   },
   {
-   "t": "Vegetables",
-   "d": "Add carrot 8 minutes, then sayote 8 minutes.",
-   "cue": "Sauce glossy; vegetables tender."
+   "t": "Reduce to a glaze",
+   "d": "Uncover and simmer 4 minutes, spooning the sauce over. Rest 5 minutes.",
+   "cue": "Sauce coats the chicken.",
+   "flavor": "A sauce that clings brings sweet, sour and salty to every bite."
   },
   {
    "t": "Plate by kidney need",
@@ -225,5 +242,6 @@
  },
  "tuned": 1,
  "servings": 4,
- "for": "Both"
+ "for": "Both",
+ "steps_v": 1
 }

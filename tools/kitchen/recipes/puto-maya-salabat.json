@@ -7,13 +7,13 @@
  "tier": "Tipid",
  "meal": "Breakfast or merienda",
  "time": {
-  "prep": 10,
-  "cook": 30
+  "prep": 20,
+  "cook": 40
  },
  "equipment": "Steamer or rice cooker, small pot",
  "image": "kk-puto-maya",
  "image_alt": "Photograph of a mound of glossy coconut sticky rice on banana leaf with a cup of ginger tea, a few slices of ripe mango on the side",
- "summary": "Cebu’s market breakfast: malagkit steamed with coconut milk and ginger, with a cup of hot salabat (ginger tea). A soft-boiled egg and a small slice of mango on the side.",
+ "summary": "Cebu’s market breakfast: malagkit steamed with coconut milk and ginger, with a cup of hot salabat (ginger tea). A hard-boiled egg and a small slice of mango on the side.",
  "why": [
   "One cup of coconut milk for the whole batch, diluted with water.",
   "Salabat is sweetened lightly, with no powdered mix.",
@@ -47,7 +47,7 @@
     "hd": 50
    },
    "refuse": 0,
-   "label": "eggs, soft-boiled, one per plate",
+   "label": "eggs, hard-boiled, one per plate",
    "buy_label": "Eggs",
    "price": "egg_white_medium_pc",
    "section": "Karne at isda",
@@ -134,21 +134,36 @@
  ],
  "steps": [
   {
-   "t": "Steam",
-   "d": "Mix rice, coconut milk, 1 cup water, grated ginger and the pinch of salt; steam or cook in a rice cooker 25 minutes.",
+   "t": "Wake the ginger",
+   "d": "Warm the coconut milk with the grated ginger and salt over low heat 5 minutes. Do not boil.",
+   "cue": "Steaming and fragrant.",
+   "flavor": "Coconut fat draws the ginger out, then carries it into every grain."
+  },
+  {
+   "t": "Cook the rice",
+   "d": "Mix the rice, 1 cup water and half the ginger coconut milk; steam or cook in a rice cooker 25 minutes.",
    "cue": "Glossy and tender."
   },
   {
-   "t": "Sweeten",
-   "d": "Fold in the sugar while hot."
+   "t": "Dress it hot",
+   "d": "Stir the sugar into the rest of the coconut milk, fold it into the hot rice, cover and rest 10 minutes.",
+   "cue": "The rice has drunk it all.",
+   "flavor": "Coconut milk that cooks 25 minutes turns oily. Folded in late, it tastes fresh."
   },
   {
-   "t": "Salabat",
-   "d": "Simmer the sliced ginger in 3 cups water 10 minutes; stir in the brown sugar."
+   "t": "Boil the eggs",
+   "d": "Boil the eggs 9 minutes, cool in water and peel.",
+   "cue": "Yolk set, still creamy."
+  },
+  {
+   "t": "Make the salabat",
+   "d": "Bruise the sliced ginger. Stir it in a dry pot 1 minute, add 3 cups water and simmer 12 minutes. Stir in the brown sugar.",
+   "cue": "Golden and hot in the throat.",
+   "flavor": "Bruised, warmed ginger is stronger, so the tea needs little sugar."
   },
   {
    "t": "Serve",
-   "d": "Each plate gets a ½-cup mound of puto maya, a soft-boiled egg, 2 slices of mango and a cup of salabat.",
+   "d": "Each plate gets a ½-cup mound of puto maya, a boiled egg, 2 slices of mango and a cup of salabat.",
    "kidney": "The egg is the protein here. On dialysis, the salabat is fluid: take half a cup."
   }
  ],
@@ -168,7 +183,10 @@
  "leftovers": "Keeps 1 day covered; re-steam to soften.",
  "chef_note": "Soak the rice: unsoaked malagkit cooks unevenly.",
  "links": [
-  ["/guides/filipino-kidney-foods", "Filipino foods for CKD: portions and nutrients"],
+  [
+   "/guides/filipino-kidney-foods",
+   "Filipino foods for CKD: portions and nutrients"
+  ],
   [
    "/guides/sugar-control-kidney-disease",
    "Blood sugar and your kidneys"
@@ -194,5 +212,6 @@
  },
  "tuned": 1,
  "servings": 4,
- "for": "Both"
+ "for": "Both",
+ "steps_v": 1
 }

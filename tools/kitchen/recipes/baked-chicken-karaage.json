@@ -7,8 +7,8 @@
  "tier": "Sakto",
  "meal": "Lunch, dinner or baon",
  "time": {
-  "prep": 40,
-  "cook": 20
+  "prep": 45,
+  "cook": 28
  },
  "equipment": "Oven, lined tray",
  "image": "kk-karaage",
@@ -130,19 +130,32 @@
   "raw_per_cooked": 0.3562
  },
  "mise": [
-  "Marinate the chicken in ginger, garlic, soy sauce, sugar and pepper for 30 minutes.",
-  "Heat the oven to 220°C and oil a lined tray."
+  "Pat the chicken dry. Mix it with the ginger, garlic, soy sauce, sugar and pepper and marinate for 30 minutes.",
+  "Heat the oven to 220°C with the lined tray inside."
  ],
  "steps": [
   {
-   "t": "Coat",
-   "d": "Toss the chicken in cornstarch until each piece is dusty-white. Spread on the tray with space between pieces and brush or spray with the oil."
+   "t": "Drain, then coat",
+   "d": "Lift the chicken out and let the extra marinade drip off. Toss in the cornstarch and leave for 5 minutes, until the coat looks damp in spots.",
+   "cue": "A thin white coat with no dry clumps.",
+   "flavor": "The damp coat grips the marinade and bakes into a crust that tastes of ginger and soy."
   },
   {
-   "t": "Bake",
-   "d": "Bake 18 to 20 minutes, turning once.",
-   "cue": "Edges golden and crisp; no pink inside.",
+   "t": "Bake on a hot tray",
+   "d": "Brush the hot tray with half the oil. Lay the pieces apart, brush with the rest and bake 18 to 20 minutes, turning once.",
+   "cue": "Edges golden and crisp; 74 °C inside.",
+   "flavor": "The hot tray starts the crust from below right away.",
    "chef": "Space the pieces out; crowded chicken steams instead of crisping."
+  },
+  {
+   "t": "Crisp the cabbage",
+   "d": "While the chicken bakes, soak the cabbage in ice water for 10 minutes. Drain and spin or towel it dry.",
+   "flavor": "Cold, dry cabbage tastes sweet next to hot chicken."
+  },
+  {
+   "t": "Rest and finish",
+   "d": "Rest the chicken for 3 minutes. Squeeze the lemon over it only at the table.",
+   "flavor": "Lemon wakes up the ginger, but it softens the crust if it goes on early."
   },
   {
    "t": "Plate by kidney need",
@@ -189,5 +202,6 @@
  },
  "tuned": 1,
  "servings": 4,
- "for": "Both"
+ "for": "Both",
+ "steps_v": 1
 }

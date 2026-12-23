@@ -7,8 +7,8 @@
  "tier": "Tipid",
  "meal": "Lunch or a light supper",
  "time": {
-  "prep": 10,
-  "cook": 35
+  "prep": 15,
+  "cook": 42
  },
  "equipment": "Pot",
  "image": "kk-stracciatella",
@@ -141,23 +141,41 @@
   "raw_per_cooked": 0.3562
  },
  "mise": [
-  "Beat the eggs with the parmesan, pepper and parsley."
+  "Beat the eggs with the parmesan, half the pepper and half the parsley. Rest while the broth cooks."
  ],
  "steps": [
   {
+   "t": "Brown the onion",
+   "d": "Lay the onion halves cut side down in the dry pot over medium heat for 6 minutes.",
+   "cue": "Deep golden face, never black.",
+   "flavor": "An old broth trick: browned onion gives color and roasted sweetness with no fat and no cube."
+  },
+  {
    "t": "Make the broth",
-   "d": "Simmer the chicken, onion and garlic in the water, covered, on low for 25 minutes. Lift out the chicken and shred it; discard the onion and garlic.",
-   "cue": "Clear golden broth; chicken pulls apart.",
+   "d": "Rub the chicken with half the salt. Add it with the garlic and water, scrape, and simmer covered on low 28 minutes. Lift out the chicken and shred it; discard the onion and garlic.",
+   "cue": "Clear golden broth; chicken pulls apart, 74 °C.",
    "chef": "Keep it at a lazy simmer; boiling makes broth cloudy."
   },
   {
+   "t": "Concentrate",
+   "d": "Simmer the broth uncovered 4 minutes. Dress the shredded chicken with a spoonful of it.",
+   "flavor": "A little less water, a lot more flavor. Dressed chicken stays juicy."
+  },
+  {
    "t": "Greens",
-   "d": "Add the pechay stems for 2 minutes, then the leaves for 1 minute."
+   "d": "Add the pechay stems for 2 minutes, then the leaves for 1 minute.",
+   "cue": "Leaves just wilted."
   },
   {
    "t": "Egg ribbons",
-   "d": "Stir the broth in a slow circle and pour in the egg in a thin stream. Wait 30 seconds, then stir gently once.",
-   "cue": "Soft yellow ribbons."
+   "d": "Stir the broth in a slow circle and pour in the egg in a thin stream. Wait 1 minute, then stir gently once.",
+   "cue": "Yellow ribbons, fully set.",
+   "flavor": "Parmesan seasons the egg, so each ribbon is a small salty bite in a mild broth."
+  },
+  {
+   "t": "Finish",
+   "d": "Off the heat, stir in the lemon and the rest of the salt, pepper and parsley.",
+   "flavor": "Lemon wakes up a quiet broth faster than salt does."
   },
   {
    "t": "Plate by kidney need",
@@ -208,5 +226,6 @@
  },
  "tuned": 1,
  "servings": 4,
- "for": "Both"
+ "for": "Both",
+ "steps_v": 1
 }

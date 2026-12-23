@@ -7,8 +7,8 @@
  "tier": "Tipid",
  "meal": "Lunch or dinner",
  "time": {
-  "prep": 15,
-  "cook": 25
+  "prep": 25,
+  "cook": 35
  },
  "equipment": "Pot with lid",
  "image": "kk-nikujaga",
@@ -131,22 +131,36 @@
   "raw_per_cooked": 0.3562
  },
  "mise": [
-  "Peel and cut the sayote and carrot into chunks."
+  "Peel and cut the sayote and carrot into chunks.",
+  "Toss the chicken with 1 teaspoon of the soy sauce for 15 minutes."
  ],
  "steps": [
   {
-   "t": "Start",
-   "d": "Warm the oil over medium heat, cook the onion and ginger 2 minutes, then the chicken 3 minutes until no longer pink outside."
+   "t": "Brown the chicken",
+   "d": "Warm the oil over medium heat. Lay the chicken down and leave it 3 minutes. Turn for 2 minutes and lift out.",
+   "cue": "Golden on the first side."
   },
   {
-   "t": "Simmer",
-   "d": "Add the sayote, carrot, water, soy sauce and sugar. Cover with a lid slightly smaller than the pot (or foil) and simmer on low 15 minutes.",
-   "cue": "Sayote tender to a fork.",
+   "t": "Coat the vegetables",
+   "d": "Cook the onion and ginger in the same pot 4 minutes. Add the sayote and carrot and turn them in the oil 2 minutes.",
+   "cue": "Edges shiny; onion light gold.",
+   "flavor": "Japanese home cooks do this first so the vegetables hold their shape and soak up the meat flavor."
+  },
+  {
+   "t": "Sugar first, soy second",
+   "d": "Add the water and sugar and simmer 5 minutes. Add the rest of the soy sauce and the chicken.",
+   "flavor": "Sugar goes in slowly, salt goes in fast. Give the sugar a head start and both reach the center."
+  },
+  {
+   "t": "Simmer under a drop-lid",
+   "d": "Cover with a lid slightly smaller than the pot (or foil) and simmer on low 12 minutes. Add the peas for 2 minutes.",
+   "cue": "Sayote tender to a fork; chicken 74 °C.",
    "chef": "A drop-lid keeps everything under the broth without stirring."
   },
   {
-   "t": "Finish",
-   "d": "Add the peas for 2 minutes. Rest 5 minutes so the flavors soak in."
+   "t": "Rest",
+   "d": "Turn off the heat and leave it covered 10 minutes.",
+   "flavor": "Vegetables take in the most flavor while they cool."
   },
   {
    "t": "Plate by kidney need",
@@ -198,5 +212,6 @@
  },
  "tuned": 1,
  "servings": 4,
- "for": "Both"
+ "for": "Both",
+ "steps_v": 1
 }

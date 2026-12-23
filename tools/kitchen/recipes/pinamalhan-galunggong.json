@@ -7,8 +7,8 @@
  "tier": "Tipid",
  "meal": "Lunch or dinner",
  "time": {
-  "prep": 10,
-  "cook": 20
+  "prep": 25,
+  "cook": 26
  },
  "equipment": "Wide pan with lid",
  "image": "kk-pinamalhan",
@@ -131,22 +131,36 @@
   "raw_per_cooked": 0.3562
  },
  "mise": [
-  "Clean the fish; pat dry."
+  "Clean the fish; pat dry. Rub with half the salt and rest 10 minutes."
  ],
  "steps": [
   {
+   "t": "Wake the aromatics",
+   "d": "Warm half the oil over medium-low heat. Cook the ginger and cracked pepper 2 minutes, then the garlic 1 minute. Spread them over the pan.",
+   "cue": "Fragrant, garlic still pale.",
+   "flavor": "Most pinamalhan is only boiled. Two warm minutes give the sauce a second layer."
+  },
+  {
    "t": "Layer",
-   "d": "Line the pan with ginger and garlic. Lay the fish on top; add vinegar, water, pepper, salt and chili."
+   "d": "Lay the fish on top. Pour the vinegar around it, let it boil 1 minute, then add the water, the rest of the salt and one chili.",
+   "cue": "Bubbling, sharp smell fading."
   },
   {
    "t": "Poach",
-   "d": "Bring to a boil uncovered without stirring, then cover and simmer gently 12 to 15 minutes.",
-   "cue": "Fish opaque; sauce reduced by half.",
+   "d": "Bring to a boil uncovered without stirring, then cover and simmer gently 12 minutes. Spoon sauce over the fish twice.",
+   "cue": "Fish opaque; 63 °C.",
    "chef": "Do not stir after the vinegar goes in; it turns harsh."
   },
   {
-   "t": "Finish",
-   "d": "Drizzle with the oil and simmer 2 more minutes uncovered."
+   "t": "Dry it down",
+   "d": "Uncover, add the second chili and simmer 5 minutes more, until the sauce is reduced by half. Drizzle with the rest of the oil for the last minute.",
+   "cue": "Shiny, almost sticky sauce.",
+   "flavor": "Mala means dry in Ilonggo. The taste lives in the last few spoonfuls."
+  },
+  {
+   "t": "Rest",
+   "d": "Rest 10 minutes off the heat. Turn the sitaw in a spoon of the sauce.",
+   "flavor": "As it cools a little, vinegar and pepper move into the fish."
   },
   {
    "t": "Plate by kidney need",
@@ -195,5 +209,6 @@
  },
  "tuned": 1,
  "servings": 4,
- "for": "Both"
+ "for": "Both",
+ "steps_v": 1
 }

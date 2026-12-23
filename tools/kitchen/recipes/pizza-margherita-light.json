@@ -7,8 +7,8 @@
  "tier": "Sakto",
  "meal": "Lunch or dinner",
  "time": {
-  "prep": 90,
-  "cook": 15
+  "prep": 95,
+  "cook": 25
  },
  "equipment": "Oven, baking tray",
  "image": "kk-pizza-margherita",
@@ -154,9 +154,16 @@
    "cue": "Doubled in size."
   },
   {
-   "t": "Make the sauce",
-   "d": "Simmer the tomatoes, garlic, oregano and the rest of the salt 8 minutes.",
-   "cue": "Thick; a spoon leaves a trail."
+   "t": "Start the sauce in cool oil",
+   "d": "Warm 2 teaspoons of the oil left with the garlic over low heat 2 minutes. Add the oregano for 20 seconds.",
+   "cue": "Garlic pale gold.",
+   "flavor": "Garlic oil spreads its flavor through the whole sauce."
+  },
+  {
+   "t": "Reduce the tomato",
+   "d": "Add the tomatoes, half the salt left and 3 basil leaves. Simmer 10 minutes. Take out the basil.",
+   "cue": "Thick; a spoon leaves a trail.",
+   "flavor": "Canned tomato is watery and sharp. Ten minutes makes it sweet, and the crust stays dry."
   },
   {
    "t": "Shape",
@@ -164,10 +171,22 @@
    "chef": "If it springs back, let it rest 5 minutes and try again."
   },
   {
-   "t": "Bake",
-   "d": "Spread 2 tablespoons sauce on each, brush the edges with the rest of the oil and bake 6 minutes. Add the mozzarella and bake 4 to 5 minutes more.",
+   "t": "Bake the crust first",
+   "d": "Spread 2 tablespoons sauce on each, brush the edges with the rest of the oil and sprinkle the edges with the last of the salt. Bake 6 minutes.",
+   "cue": "Puffed and pale gold.",
+   "flavor": "Salt on the rim hits the tongue first, so the whole pizza tastes seasoned."
+  },
+  {
+   "t": "Add the cheese",
+   "d": "Add the mozzarella and bake 4 to 5 minutes more.",
    "cue": "Crust golden, cheese just melted.",
+   "flavor": "Fresh cheese melted briefly stays milky. Overcooked, it turns to rubber.",
    "kidney": "Take it out while golden. Dark, blackened crust has more acrylamide."
+  },
+  {
+   "t": "Basil at the end",
+   "d": "Tear the rest of the basil over the hot pizzas.",
+   "flavor": "Raw basil on hot cheese smells sweet and peppery. Baked basil turns dull."
   },
   {
    "t": "Plate by kidney need",
@@ -231,5 +250,6 @@
  },
  "tuned": 1,
  "servings": 4,
- "for": "Both"
+ "for": "Both",
+ "steps_v": 1
 }
