@@ -108,7 +108,7 @@ VIDEOS = [
     {"name": "kidney-kitchen", "video": "/videos/tools/kidney-kitchen-explainer.mp4",
      "poster": "videos/tools/kidney-kitchen-explainer.jpg",
      "title": "How to use the Kidney Kitchen",
-     "desc": "A walkthrough of the Kidney Kitchen: 200 kidney-friendly recipes with a Nutrition Facts label for your plate, "
+     "desc": "A walkthrough of the Kidney Kitchen: 365 kidney-friendly recipes with a Nutrition Facts label for your plate, "
              "the My kidney profile tab, the My Kidney-fit Score (our own estimate, not a clinical test), filters and search by "
              "recipe number, rice swaps, Cook mode, Plan my week with the grocery list and calendar, the Learn to cook lessons, "
              "the dairy and fruits-and-drinks resources, and the Tagalog switch. Made-up sample profile. Free.",
@@ -608,7 +608,7 @@ SHARE = {
     "lab-interpreter": ("Read a lab report against guideline targets in minutes, from a PDF or a photo, and compare visits in one flow sheet.", "clinicians"),
     "cibus": ("Scan a food's barcode, ingredients and Nutrition Facts on your phone and see what they mean for the kidneys.", "patients and clinicians"),
     "nutrition-rx": ("Turn one CKD profile into daily nutrition targets, a 7-day meal plan in 19 cuisines and a signed diet prescription.", "clinicians"),
-    "kidney-kitchen": ("Cook 200 kidney-friendly recipes with a label for your plate, then plan your week and shop, in English or Tagalog.", "patients and families"),
+    "kidney-kitchen": ("Cook 365 kidney-friendly recipes with a label for your plate, then plan your week and shop, in English or Tagalog.", "patients and families"),
     "nutrition-tools": ("Set a CKD patient's daily nutrition targets, then check a Filipino recipe or a food label against them.", "clinicians and dietitians"),
     "handouts": ("Find a printable handout to fill in and bring to every visit, from Filipino-kitchen food guides to emergency plans.", None),
     "epo-injection": ("Learn how to inject EPO safely at home, from the blood pressure check to cold storage and when to call your team.", None),

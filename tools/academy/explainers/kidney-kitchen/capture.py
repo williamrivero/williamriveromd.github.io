@@ -1,4 +1,4 @@
-"""Capture the Kidney Kitchen for its explainer and Reels (Dec 21 2026). One made-up profile (fictional: woman, 58, CKD stage 4,
+"""Capture the Kidney Kitchen for its explainer and Reels (Dec 21 2026; retaken Dec 22 2026 for 365 recipes and seven Learn tracks). One made-up profile (fictional: woman, 58, CKD stage 4,
 54 kg, 152 cm, potassium 5.2 mmol/L, diabetes, shellfish allergy), Light mode, Metro Manila prices. A short week is seeded in
 the planner's own storage (rcm-kitchen-plan) so the grid, tray and grocery list have dishes. Native selects are opened as list
 boxes (size=N) so their choices can be filmed.
@@ -10,7 +10,7 @@ B = 'http://localhost:8765/kidney-kitchen/'
 META = {}
 HIDE = (".rcn-toast,.float-controls,.rcm-btt,.scroll-top-btn,button.sc-fab,.rcm-lf,.rcm-dock,.rcm-rail,.rcm-drawer,.rcm-fw-theme,"
         ".kk-tray,.xpl{visibility:hidden!important}")
-HIDE_TOP = "header.site-header,.site-header,.kk-jump,nav.kk-jump{visibility:hidden!important}"
+HIDE_TOP = "header.site-header,.site-header,.kk-jump,nav.kk-jump{visibility:hidden!important}#kk-searchbar{position:static!important}"
 WEEK = {'days': [['tinolang-manok-sayote', 'misua-patola-manok'], ['arroz-caldo-manok', 'pancit-bihon-manok'],
                  ['chicken-giniling-sayote', 'sinigang-na-isda-sampalok'], ['thai-basil-chicken-green-beans'], [], [], []], 'people': 4, 'hd': 0}
 async def rect(loc):
@@ -25,17 +25,16 @@ async def shot(pg, name, clip, hls=None, pad=16, maxh=None, view=False):
         if isinstance(clip[0], (int, float)): c = list(clip)
         else:
             await clip[0].first.scroll_into_view_if_needed(); c = await union(clip)
-        if view:  # clip given in viewport coordinates
-            sy = await pg.evaluate("scrollY"); c = [c[0], c[1] + sy, c[2], c[3]]
+        sy = await pg.evaluate("scrollY") if view else 0  # view: clip in viewport coordinates, no full-page resize (it closes open menus)
         c = [max(0, c[0] - pad), max(0, c[1] - pad), c[2] + 2 * pad, c[3] + 2 * pad]
         if maxh: c[3] = min(c[3], maxh)
         await pg.wait_for_timeout(400)
-        await pg.screenshot(path=f'{OUT}/{name}.png', full_page=True, clip=dict(x=c[0], y=c[1], width=c[2], height=c[3]))
+        await pg.screenshot(path=f'{OUT}/{name}.png', full_page=not view, clip=dict(x=c[0], y=c[1], width=c[2], height=c[3]))
         h = {}
         for k, l in (hls or {}).items():
             try: r = await union(l if isinstance(l, list) else [l])
             except Exception as e: print('  MISSING', name, k); continue
-            h[k] = [round(r[0] - c[0]), round(r[1] - c[1]), round(r[2]), round(r[3])]
+            h[k] = [round(r[0] - c[0]), round(r[1] - sy - c[1]), round(r[2]), round(r[3])]
         META[name] = dict(w=round(c[2]), h=round(c[3]), hl=h); json.dump(META, open(f'{OUT}/meta.json', 'w'), indent=0)
         print(name, META[name]['w'], META[name]['h'], list(h))
     except Exception:
@@ -57,10 +56,11 @@ async def main():
         # ---- hero and menu
         await shot(pg, 'hero', [0, 0, 1100, 640], {'title': L('h1'), 'ctas': L('.kk-ctas'), 'lang': L('.kk-lang, [class*=lang-switch]').first}, pad=0)
         try:
-            await L('header button:visible, header [role=button]:visible').filter(has_text='EXPLORE').last.click(); await pg.wait_for_timeout(900)
-            dd = L('.rcm-dp:visible, .rcm-dd:visible, [role=menu]:visible').first
+            ex = L('button.rcm-dt').filter(has_text='Explore').first
+            await pg.mouse.move(5, 500); await ex.click(); await pg.wait_for_timeout(900)
+            if await ex.get_attribute('aria-expanded') != 'true': await ex.click(); await pg.wait_for_timeout(900)
             kit = L('a:visible').filter(has_text='Kidney Kitchen').first
-            await shot(pg, 'menu', [0, 0, 1100, 760], {'explore': L('header').get_by_text('EXPLORE', exact=False).first, 'kitchen': kit}, pad=0, view=True)
+            await shot(pg, 'menu', [0, 0, 1100, 760], {'explore': ex, 'kitchen': kit}, pad=0, view=True)
             await pg.keyboard.press('Escape'); await pg.mouse.click(5, 800); await pg.wait_for_timeout(400)
         except Exception: traceback.print_exc(limit=1)
         jb = L('.kk-jump').first
@@ -111,8 +111,9 @@ async def main():
         wk = L('#kk-week')
         await shot(pg, 'week', [L('#week h2'), wk], {'grid': L('#kk-wgrid'), 'mon': L('#kk-wgrid > *').nth(0), 'tot': L('.kk-wtot').first, 'amber': L('.kk-wm.caution, .kk-wm.high').first,
                    'list': L('#kk-wlist'), 'ics': L('[data-kk-ics]'), 'sample': L('.kkw-promo'), 'people': L('#kk-wpeople')}, pad=14, maxh=1300)
-        await shot(pg, 'learn', L('#learn'), {'tracks': L('.kkl-mini a').nth(0), 'air': L('.kkl-mini a').nth(1), 'por': L('.kkl-mini a').nth(2), 'care': L('.kkl-mini a').nth(3),
-                   'res': [L('.kkl-mini a').nth(4), L('.kkl-mini a').nth(7)]}, pad=14)
+        mi = lambda n: L('#learn .kkl-mini a').nth(n)
+        await shot(pg, 'learn', L('#learn'), {'tracks': mi(0), 'air': mi(1), 'por': mi(2), 'care': mi(3), 'salt': mi(4), 'prep': mi(5), 'pres': mi(6),
+                   'res': [mi(7), mi(11)]}, pad=14)
         try:
             await pg.evaluate("document.querySelector('.kk-tray').style.visibility='visible';scrollTo(0,300)"); await pg.wait_for_timeout(500)
             await pg.evaluate("document.querySelector('.kk-tray').click()"); await pg.wait_for_timeout(900)
@@ -183,6 +184,8 @@ async def main():
         gh = L('h2').filter(has_text='What you are cooking').first
         await shot(pg, 'grocery', [gh, L('#kk-gsum')], {'dishes': L('#kk-plans'), 'sum': L('#kk-gsum'), 'packs': L('#kk-gsum').get_by_text('packs', exact=False).first.locator('xpath=..'),
                    'print': L('#kk-gprint'), 'notes': L('#kk-gsend'), 'share': L('button:visible').filter(has_text='Viber').first}, pad=14, maxh=1600)
+        vb = L('button:visible').filter(has_text='Viber').first
+        await shot(pg, 'gbtn', [L('#kk-gprint'), L('#kk-gsend'), vb], {'print': L('#kk-gprint'), 'notes': L('#kk-gsend'), 'share': vb}, pad=30)
         sec = L('main h3:visible, main h4:visible').nth(0)
         try:
             ticks = L('main input[type=checkbox]:visible'); await ticks.nth(1).check(); await ticks.nth(3).check()
@@ -197,5 +200,7 @@ async def main():
         await shot(pg, 'dairy', [0, 0, 1100, 700], {'title': L('h1')}, pad=0)
         await pg.goto(B + 'fruits-drinks.html', wait_until='networkidle'); await pg.wait_for_timeout(1200)
         await shot(pg, 'fruits', [0, 0, 1100, 700], {'title': L('h1')}, pad=0)
+        await pg.goto(B + 'beverages.html', wait_until='networkidle'); await pg.wait_for_timeout(1200)
+        await shot(pg, 'drinks', [0, 0, 1100, 700], {'title': L('h1')}, pad=0)
         await b.close()
 asyncio.run(main())

@@ -54,7 +54,7 @@ VIDEOS = {
     "nutrition-rx": ("/videos/tools/nutrition-rx-explainer.mp4", "How to use the CKD Nutrition Calculator & Meal Planner", "2 min 54 s", "2:54", "#2e6b3e", "#8fd19e"),   # Dec 13 2026, cartoon guide
     "nutrition-tools": ("/videos/tools/nutrition-tools-explainer.mp4", "How to use the Nutrition Tools", "2 min 46 s", "2:46", "#2e6b3e", "#8fd19e"),
     "megacode-shared-monitor": ("/videos/academy/megacode-shared-monitor-explainer.mp4", "The shared monitor display", "59 s", "0:59", "#0e4a50", "#8fd3d8"),
-    "kidney-kitchen": ("/videos/tools/kidney-kitchen-explainer.mp4", "How to use the Kidney Kitchen", "4 min 5 s", "4:05", "#9a3412", "#fdba74"),   # Dec 21 2026, cartoon guide
+    "kidney-kitchen": ("/videos/tools/kidney-kitchen-explainer.mp4", "How to use the Kidney Kitchen", "4 min 19 s", "4:19", "#9a3412", "#fdba74"),   # Dec 21 2026, cartoon guide
 }
 
 # Card label under the title; explainers by default.
