@@ -188,7 +188,9 @@ def model(d):
     assert sum(hd[k][0] for k in entries["hd_region_order"]) == hd["Total"][0]
     assert sum(r["pop"] for r in pv["rows"]) == sum(r["pop"] for r in wf["regions"])
     assert all(0 <= item[1] <= 100 for item in stats)
-    facts = dict(guDeaths=deaths["national"]["genitourinary"], heartShare=rate(
+    # Same two PSA groups as the "Kidney disease at a glance" tile.
+    kidney_deaths = sum(x["y2025"] for x in (d["deaths"]["rows"][9], d["deaths"]["glomerular"]))
+    facts = dict(kidneyDeaths=kidney_deaths, guDeaths=deaths["national"]["genitourinary"], heartShare=rate(
                      cv["national"]["circulatory"], deaths["national"]["all"], 100),
                  infections=infections(cv["national"]), workforceYear=wf["year"], bpYear=bp["year"], pr=pr, world=gbd["World"], sessions=session["claims"], age=entries["age"][year],
                  year=year, who=d["kidney_causes"]["who_trend"][-1], gbd=d["compare"]["ph_gbd"]["deaths"],

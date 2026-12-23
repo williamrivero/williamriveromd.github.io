@@ -189,11 +189,16 @@ def validate_charts(page):
 def validate_access(page, engine, folder):
     loc = page.locator
     page.goto(URL + "?lang=fil&view=simple#explore-statistics")
-    assert loc("#about-data + #explore-statistics").count() == 1
+    assert loc("#explore-statistics + #about-data").count() == 1
     assert loc(".ob-brief p[lang=fil]").count() == 17
     assert loc(".ob-note p[lang=fil]").count() == 38
     assert loc("#compare .ob-brief").is_visible()
     assert "18.5%" in loc("#compare .ob-brief p").inner_text()
+    # Each card's headline figure must agree with the recorded Filipino summary beside it.
+    assert loc(".ob-headline").evaluate_all("""els=>els.length===17&&els.every(e=>{
+      const text=e.parentElement.querySelector('p').textContent;
+      return e.textContent.match(/[\\d.,]+/g).every(n=>text.includes(n));})""")
+    assert loc("#diabetes .ob-headline").inner_text() == "3 sa 10" and loc("#diabetes .ob-headlabel").is_hidden()
     loc(".ob-start").click()
     for width in WIDTHS:
         page.set_viewport_size(dict(width=width,height=960))

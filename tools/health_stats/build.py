@@ -385,8 +385,11 @@ def build(d):
                       f'{esc(f["name"])}</li>' for i, f in enumerate(fin))
 
     cp = d["compare"]
+    def group_tag(r):
+        """World and regional averages get their own color; elsewhere "region" marks rates well above the national one."""
+        return "group" if r["kind"] == "region" else r["kind"]
     def kindrows(rows, key):
-        return [dict(r, tag=r["kind"]) for r in sorted(rows, key=lambda r: -r[key])]
+        return [dict(r, tag=group_tag(r)) for r in sorted(rows, key=lambda r: -r[key])]
     gbd_prev_chart = bars(
         kindrows(cp["gbd"], "prev"), "prev", lambda v: f"{v}%",
         lambda r: esc(r["name"]), lambda r: f'{r["death"]} CKD deaths per 100,000',
@@ -402,7 +405,7 @@ def build(d):
         ["Place", "Adults with CKD", "CKD deaths per 100,000"],
         [[esc(r["name"]), f'{r["prev"]}%', r["death"]] for r in sorted(cp["gbd"], key=lambda r: -r["prev"])])
     isn_chart = bars(
-        [dict(r, tag=r["kind"]) for r in cp["isn"]], "pmp", n,
+        [dict(r, tag=group_tag(r)) for r in cp["isn"]], "pmp", n,
         lambda r: esc(r["name"]), lambda r: "",
         lambda r: f'{r["name"]}: {n(r["pmp"])} people per million treated for kidney failure',
         "People treated for kidney failure per million population, ISN Global Kidney Health Atlas 2023")
@@ -451,10 +454,10 @@ def build(d):
         aria=f"Only about 1 in {bp_n} {bp_text}")
     tr10 = round(10 * ph_isn / w_isn)
     g_treat = story(f"About {tr10} in 10",
-        f"is all the Philippines treats for kidney failure, for every 10 people treated in a typical country ({ph_isn} against {w_isn} per million)",
+        f"is all the Philippines treats for kidney failure, for every 10 people treated in a typical country ({ph_isn} against a world median of {w_isn} per million, about {isn_frac}%)",
         picto([(tr10, "on"), (10 - tr10, "")]))
     g_die = story(f"{death_x}×",
-        f"the world's death rate from chronic kidney disease ({ph_row['death']} against {w_row['death']} per 100,000 adults)",
+        f"the world's death rate from chronic kidney disease ({ph_row['death']} against {w_row['death']} per 100,000 adults), or an estimated {n(ph_g["deaths"])} Filipino deaths in 2023",
         '<div class="hs-duo" aria-hidden="true"><span class="w"><i style="height:%.0f%%"></i><em>World</em></span>'
         '<span class="p"><i style="height:100%%"></i><em>Philippines</em></span></div>' % (100 * w_row["death"] / ph_row["death"]))
     fin_r = [round(f["share"]) for f in fin]
@@ -800,13 +803,15 @@ def build(d):
       <div class="hs-mapgrid">
         <div class="hs-mapwrap">{pv_map}{pv_key}</div>
         <div class="hs-maplists">
-          <h4>Most centers per million</h4>
-          {pv_top}
-          <h4>Fewest, among provinces with at least one</h4>
-          {pv_low}
           <h4>None on the list</h4>
           <p class="hs-none">{pv_none_list}</p>
+          <h4>Most centers per million</h4>
+          {pv_top}
         </div>
+      </div>
+      <div class="hs-maplists is-low">
+        <h4>Fewest centers per million, among provinces with at least one</h4>
+        {pv_low}
       </div>
       {pv_table}
       <p class="hs-srcrow">{src_finder} · {src_dohhosp} · {src_popcen_l} · Map: faeldon/philippines-json-maps (PSGC, MIT license)</p>
@@ -1343,7 +1348,6 @@ TEMPLATE = r"""<!DOCTYPE html>
   .hs-srcs {{ margin:0; padding-left:20px; display:grid; gap:8px; font-size:15px; color:var(--text-mid); }}
   .hs-fine {{ font-size:14px; color:var(--muted); line-height:1.65; }}
   footer.hs-foot {{ text-align:center; color:var(--muted); font-size:13.5px; padding:26px 16px 40px; border-top:1px solid var(--border); }}
-  .hs-jn {{ display:inline-grid; place-items:center; width:20px; height:20px; margin-right:7px; border-radius:50%; background:rgba(255,255,255,.2); font:800 11.5px/1 Inter, sans-serif; }}
   .hs-level {{ display:flex; align-items:flex-start; gap:14px; margin:48px 0 6px; padding:14px 0 12px; border-top:2px solid var(--navy); scroll-margin-top:80px; }}
   .hs-level:first-child {{ margin-top:8px; }}
   .hs-lnum {{ flex:none; display:grid; place-items:center; width:40px; height:40px; border-radius:12px; background:var(--navy); color:#fff; font:800 19px/1 Inter, sans-serif; }}
@@ -1369,7 +1373,7 @@ TEMPLATE = r"""<!DOCTYPE html>
   html[data-theme="dark"] .hs-lnum {{ background:#2c4677; }}
   html[data-theme="dark"] .hs-lt {{ color:#b9c9ea; }}
   .hs-mapgrid {{ display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1.15fr); gap:26px; align-items:start; margin:6px 0 14px; }}
-  .hs-mapwrap {{ position:sticky; top:84px; }}
+  .hs-mapwrap {{ min-width:0; }}
   .hs-map {{ display:block; width:100%; max-width:430px; height:auto; margin:0 auto; }}
   .hs-map-g path {{ stroke:var(--card); stroke-width:.7; stroke-linejoin:round; cursor:pointer; }}
   .hs-map-g path:hover, .hs-map-g path.is-hot {{ stroke:var(--text); stroke-width:1.6; }}
@@ -1395,7 +1399,7 @@ TEMPLATE = r"""<!DOCTYPE html>
   html[data-theme="dark"] .hs-map .s3, html[data-theme="dark"] .hs-mapkey .s3 {{ fill:#3b9298; background:#3b9298; }}
   html[data-theme="dark"] .hs-map .s4, html[data-theme="dark"] .hs-mapkey .s4 {{ fill:#6cc0c4; background:#6cc0c4; }}
   html[data-theme="dark"] .hs-map .s5, html[data-theme="dark"] .hs-mapkey .s5 {{ fill:#b5e6e6; background:#b5e6e6; }}
-  @media (max-width:860px) {{ .hs-mapgrid {{ grid-template-columns:1fr; }} .hs-mapwrap {{ position:static; }} .hs-map {{ max-width:380px; }} }}
+  @media (max-width:860px) {{ .hs-mapgrid {{ grid-template-columns:1fr; }} .hs-map {{ max-width:380px; }} }}
   @media print {{ .site-header, .hs-jump, .hs-tip {{ display:none !important; }} .hs-hero {{ background:none; color:#000; }} .hs-hero h1, .hs-lead {{ color:#000; }} .hs-table[open] summary, .hs-table summary {{ display:none; }} .hs-card, .hs-kpi {{ break-inside:avoid; }} }}
   @media (prefers-reduced-motion:reduce) {{ .hs-tip {{ transition:none; }} }}
 </style>
@@ -1416,13 +1420,9 @@ TEMPLATE = r"""<!DOCTYPE html>
       <span class="hs-eyebrow">Explore · Kidney Health Observatory</span>
       <h1 id="hs-title">Philippine <em>kidney health statistics</em></h1>
       <p class="hs-lead hero-tagline">The numbers behind kidney care. Compare chronic kidney disease (CKD) prevalence, new dialysis patients, deaths and access to care across the Philippines. Explore regional trends and find dialysis centers by province.</p>
-      <div class="rcm-share-slot" aria-hidden="true"></div><style id="rcm-share-slot-css">.rcm-share-slot:empty{{display:block;margin:12px 0 0;height:34px}}@media (max-width:420px){{.rcm-share-slot:empty{{height:74px}}}}@media (max-width:480px) and (hover:none){{.rcm-share-slot:empty{{height:74px}}}}.rcm-share+.rcm-share-slot:empty{{display:none}}@media print{{.rcm-share-slot:empty{{display:none}}}}</style>
       <ul class="hs-jump" aria-label="Jump to a section">
+        <li><a href="#explore-statistics">Search the statistics</a></li>
         <li><a href="#about-data">About the data</a></li>
-        <li><a href="#level-world"><span class="hs-jn">1</span>World and Asia</a></li>
-        <li><a href="#level-ph"><span class="hs-jn">2</span>Philippines</a></li>
-        <li><a href="#level-regions"><span class="hs-jn">3</span>Regions</a></li>
-        <li><a href="#level-provinces"><span class="hs-jn">4</span>Provinces</a></li>
         <li><a href="#sources">Sources</a></li>
       </ul>
     </div>
@@ -1512,11 +1512,9 @@ TEMPLATE = r"""<!DOCTYPE html>
     <div class="hs-stories">{g_die}{g_treat}</div>
     <div class="hs-kpis">
       <div class="hs-kpi"><b>{ph_cases}</b><span>Filipino adults estimated to have CKD in 2023 (age-standardized prevalence {ph_row[prev]}% vs {w_row[prev]}% worldwide)</span></div>
-      <div class="hs-kpi"><b>{death_x}×</b><span>the world's CKD death rate: {ph_row[death]} per 100,000 adults in the Philippines, {w_row[death]} worldwide ({ph_ckd_deaths} deaths)</span></div>
-      <div class="hs-kpi"><b>{ph_isn}</b><span>Filipinos per million treated for kidney failure, about {isn_frac}% of the world median of {w_isn}</span></div>
       <div class="hs-kpi"><b>{w_cases}</b><span>adults with CKD worldwide; {w_deaths} CKD deaths in 2023, the 9th leading cause of death; {w_kfrt} people on dialysis or with a transplant</span></div>
     </div>
-    <ul class="hs-legend"><li><span class="hs-sw k"></span>Philippines</li><li><span class="hs-sw r"></span>World and regions</li><li><span class="hs-sw"></span>Other countries</li></ul>
+    <ul class="hs-legend"><li><span class="hs-sw k"></span>Philippines</li><li><span class="hs-sw w"></span>World and regions</li><li><span class="hs-sw"></span>Other countries</li></ul>
     <div class="hs-grid2">
       <div class="hs-card">
         <h3>How common is CKD?</h3>
@@ -1933,7 +1931,7 @@ TEMPLATE = r"""<!DOCTYPE html>
   </section>
 
   <section class="hs-sec" id="regional-deaths" aria-labelledby="h-rdeaths">
-    <h2 id="h-rdeaths">Kidney deaths by region</h2>
+    <h2 id="h-rdeaths">Kidney and urinary deaths by region</h2>
     <p class="sub">Registered deaths by region of usual residence, from the Philippine Statistics Authority (PSA). The PSA's regional tables group kidney deaths with the rest of the genitourinary chapter (ICD-10 N00–N98): kidney failure and glomerular disease, but also urinary infections and prostate disease. Diabetes, the leading cause of kidney failure, is shown beside it.</p>
     <div class="hs-kpis">
       <div class="hs-kpi"><b>{rd_gu_s}</b><span>registered deaths from genitourinary diseases in 2023 ({rd_nat} per 100,000 people); {rd24_gu_s} in 2024</span></div>
@@ -2105,7 +2103,7 @@ def number_sections(page):
         "new-hd-regions": "New dialysis patients",
         "nephrologists": "Kidney specialists",
         "ages": "Age and specialist access",
-        "regional-deaths": "Genitourinary deaths",
+        "regional-deaths": "Kidney and urinary deaths by region",
         "regional-heart": "Heart, stroke and hypertension deaths",
         "regional-infections": "Infection deaths",
     }

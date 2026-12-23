@@ -41,25 +41,29 @@
   const national = 'Philippines';
   const ph = data.region[national];
   const number = v => v == null ? 'No data available' : v.toLocaleString('en-US');
-  const topics = {
-    compare: ['How common is kidney disease?', `In 2023, an estimated ${presets[0][1]}% of Filipino adults aged 20 or older had chronic kidney disease (CKD), compared with ${f.world}% worldwide. The Global Burden of Disease study adjusts for age so countries can be compared.`],
-    kidney: ['What does kidney care cost PhilHealth?', `In 2025, PhilHealth spent about ₱${Math.round(presets[4][1])} of every ₱100 in benefits on hemodialysis. Each session counts as a separate claim.`],
-    diabetes: ['How does diabetes affect the kidneys?', `Diabetes can damage the tiny filters in the kidneys. The Philippine Renal Disease Registry linked about ${Math.round(f.pr.dn/10)} in 10 registered dialysis cases to diabetes in ${f.pr.asof}.`],
-    risk: ['Who has high blood pressure?', `WHO estimated that ${presets[1][1]}% of Filipino adults aged 30 to 79 had high blood pressure in ${f.bpYear}. Among those with high blood pressure, ${presets[2][1]}% had it under control.`],
-    causes: ['Why do kidneys fail?', `The Philippine Renal Disease Registry linked about ${Math.round((f.pr.dn+f.pr.htn)/10)} in 10 dialysis cases to high blood pressure or diabetes in ${f.pr.asof}. The causes can overlap.`],
-    dialysis: ['How fast is dialysis growing?', `The Philippine Renal Disease Registry reported about ${number(f.pr.pts2023)} people on dialysis in 2023 and ${number(f.pr.pts2024)} in 2024. That is about ${Math.round((f.pr.pts2024/f.pr.pts2023-1)*100)}% more in one year. These figures are preliminary.`],
-    deaths: ['How many people die of kidney disease?', `WHO estimates that about ${number(f.who[1])} people died of kidney diseases in the Philippines in ${f.who[0]}. Death certificates can list another underlying cause, such as diabetes.`],
-    philhealth: ['What does PhilHealth pay for?', `PhilHealth paid for about ${number(f.sessions)} hemodialysis sessions in 2025. One person can have many sessions in a year.`],
-    economics: ['How much do families pay?', `Households paid about ₱${Math.round(presets[5][1])} of every ₱100 spent on health care directly in 2025, according to the Philippine National Health Accounts. This covers all health care. An individual dialysis bill can vary.`],
-    children: ['What about children?', `Six referral hospitals reported ${f.cases} children with advanced kidney disease (stage 5) in 2025. The Pediatric Nephrology Society figures cover only those hospitals.`],
-    'new-hd-regions': ['Where are dialysis patients registered?', `The Department of Health regional tables recorded about ${number(ph.entries)} new hemodialysis entries in ${f.year}. Some centers report late, so the year of entry can differ from the year treatment started.`],
-    nephrologists: ['Where are kidney specialists?', `The Philippine Society of Nephrology listed ${data.region["National Capital Region"].doctors} kidney specialists per million people in Metro Manila. The national figure was ${ph.doctors} per million in ${f.workforceYear}, using the 2024 census. Some specialists have no listed region.`],
-    ages: ['Where are children’s kidney doctors?', `The ${f.workforceYear} list shows ${ph.children} pediatric kidney specialists per million children aged 0–14 nationally. Some doctors have no region listed, and families may travel for care.`],
-    'regional-deaths': ['How do regional death rates compare?', `The Philippine Statistics Authority recorded about ${ph.gu} deaths per 100,000 people from kidney and other genitourinary conditions in 2023. This includes other urinary and reproductive conditions. Missing records affect regional comparisons, especially in BARMM.`],
-    'regional-heart': ['Why does heart health matter?', `High blood pressure can damage both the heart and kidneys. The Philippine Statistics Authority attributed about ${Math.round(f.heartShare)} in 100 registered deaths in 2023 to heart and blood vessel diseases.`],
-    'regional-infections': ['Why do infections matter?', `Kidney failure can weaken defenses against infection. The Philippine Statistics Authority recorded ${number(f.infections)} infection deaths across the whole population in 2023.`],
-    provinces: ['Where are dialysis centers?', `The Kidney Care Finder listed about ${number(data.province[national].centers)} hemodialysis centers in December 2026. A listing cannot tell you whether a center has open slots. Confirm before visiting.`]
+  // One headline figure per topic: question, figure, what it counts, context.
+  // Figure, label and context read as continuous text for search and listening.
+  const headlines = {
+    compare: ['How common is kidney disease?', `${presets[0][1]}%`, 'of Filipino adults aged 20 or older are estimated to have chronic kidney disease (CKD)', `Worldwide, the estimate is ${f.world}%. The Global Burden of Disease study (2023) adjusts for age so countries can be compared.`],
+    kidney: ['What does kidney disease cost the country?', `₱${Math.round(presets[4][1])}`, 'of every ₱100 PhilHealth paid in benefits in 2025 went to hemodialysis', `Kidney and other urinary diseases also accounted for ${number(f.kidneyDeaths)} registered deaths that year (Philippine Statistics Authority, provisional).`],
+    diabetes: ['How does diabetes affect the kidneys?', `${Math.round(f.pr.dn/10)} in 10`, 'registered dialysis cases are linked to diabetes', `Diabetes can damage the tiny filters in the kidneys. The share was ${Math.round(f.pr.dn)}% in the Philippine Renal Disease Registry in ${f.pr.asof}.`],
+    risk: ['Who has high blood pressure?', `${presets[1][1]}%`, 'of Filipino adults aged 30 to 79 have high blood pressure', `Among them, ${presets[2][1]}% have it under control. These are WHO estimates for ${f.bpYear}.`],
+    causes: ['Why do kidneys fail?', `${Math.round((f.pr.dn+f.pr.htn)/10)} in 10`, 'registered dialysis cases are linked to high blood pressure or diabetes', `The combined share was ${Math.round(f.pr.dn+f.pr.htn)}% in the Philippine Renal Disease Registry in ${f.pr.asof}. The causes can overlap.`],
+    dialysis: ['How fast is dialysis growing?', number(f.pr.pts2024), 'people were on dialysis in 2024 (preliminary)', `That is ${Math.round((f.pr.pts2024/f.pr.pts2023-1)*100)}% more than the ${number(f.pr.pts2023)} reported for 2023 by the Philippine Renal Disease Registry.`],
+    deaths: ['How many people die of kidney disease?', number(f.who[1]), `deaths from kidney diseases in ${f.who[0]}, by WHO estimate`, 'Death certificates can list another underlying cause, such as diabetes, so registered counts differ.'],
+    philhealth: ['What does PhilHealth pay for?', number(f.sessions), 'hemodialysis sessions paid by PhilHealth in 2025', 'These are sessions, not people. One person can have many sessions in a year.'],
+    economics: ['How much do families pay?', `₱${Math.round(presets[5][1])}`, 'of every ₱100 spent on health care came directly from households in 2025', 'This covers all health care in the Philippine National Health Accounts. An individual dialysis bill can vary.'],
+    children: ['What about children?', number(f.cases), 'children with advanced kidney disease (stage 5) were reported by six referral hospitals in 2025', 'The Pediatric Nephrology Society figures cover only those hospitals.'],
+    'new-hd-regions': ['Where are dialysis patients registered?', number(ph.entries), `new hemodialysis entries in the Department of Health regional tables in ${f.year}`, 'Some centers report late, so the year of entry can differ from the year treatment started.'],
+    nephrologists: ['Where are kidney specialists?', String(data.region['National Capital Region'].doctors), 'kidney specialists listed per million people in Metro Manila', `The national figure is ${ph.doctors} per million (Philippine Society of Nephrology ${f.workforceYear}, 2024 census). Some specialists have no listed region.`],
+    ages: ['Where are children’s kidney doctors?', String(ph.children), 'pediatric kidney specialists listed per million children aged 0–14 nationally', `From the ${f.workforceYear} list. Some doctors have no region listed, and families may travel for care.`],
+    'regional-deaths': ['How do regional death rates compare?', String(ph.gu), 'registered deaths per 100,000 people from kidney and other genitourinary conditions in 2023', 'This includes other urinary and reproductive conditions. Missing records affect regional comparisons, especially in BARMM.'],
+    'regional-heart': ['Why does heart health matter?', `${Math.round(f.heartShare)} in 100`, 'registered deaths in 2023 were from heart and blood vessel diseases', 'High blood pressure can damage both the heart and kidneys. Source: Philippine Statistics Authority.'],
+    'regional-infections': ['Why do infections matter?', number(f.infections), 'infection deaths were registered across the whole population in 2023', 'Kidney failure can weaken defenses against infection. Source: Philippine Statistics Authority.'],
+    provinces: ['Where are dialysis centers?', number(data.province[national].centers), 'hemodialysis centers are listed on the Kidney Care Finder as of December 2026', 'A listing cannot tell you whether a center has open slots. Confirm before visiting.']
   };
+  const topics = Object.fromEntries(Object.entries(headlines).map(([id,[question,figure,label,context]]) =>
+    [id,[question,`${figure} ${label}. ${context}`]]));
   // Parallel summaries use the same dated inputs as the English text.
   const filipinoTopics={
     compare:['Gaano kadalas ang sakit sa bato?',`Ayon sa pag-aaral na Global Burden of Disease, tinatayang ${presets[0][1]}% ng mga Pilipinong edad 20 pataas ang may pangmatagalang sakit sa bato (CKD) noong 2023. Sa buong mundo, ${f.world}% ang tantiya. Isinaalang-alang ang pagkakaiba ng edad sa paghahambing.`],
@@ -152,7 +156,7 @@
       <label>Choose a statistic<select></select></label>
       <div class="ob-picture" aria-live="polite"></div>
     </details><button id="ob-copy">Copy view link</button><button id="ob-reset">Reset selections</button>`;
-  $('#about-data').after(panel);
+  $('#about-data').before(panel);
   const link = (id, title) => {
     const a = node('a', title);
     a.href = '#' + id;
@@ -176,7 +180,8 @@
     const toggle = node('button','See charts and sources');
     toggle.setAttribute('aria-expanded','false');
     toggle.onclick = () => expand(section,!section.classList.contains('ob-open'));
-    brief.append(node('p',answer),toggle,link(panel.id,'All topics ↑'));
+    const [,figure,label,context] = headlines[section.id];
+    brief.append(node('strong',figure,'ob-headline'),node('span',label,'ob-headlabel'),node('p',context),toggle,link(panel.id,'All topics ↑'));
     $('h2',section).after(brief);
   }
   function expand(section,on) {
@@ -1838,10 +1843,13 @@
     search.lang=fil?'fil':'en';
     translate($('#ob-clear'),'Clear','Burahin');
     for(const section of sections){
-      const id=section.id, [question,answer]=topics[id], [q,a]=filipinoTopics[id];
+      const id=section.id, [question,figure,,context]=headlines[id], [q,a]=filipinoTopics[id];
       translate($('a[href="#'+id+'"]',questions),question,q);
       const brief=$('.ob-brief',section);
-      translate($('p',brief),answer,a);
+      translate($('.ob-headline',brief),figure,figure.replace(' in ',' sa '));
+      // The recorded Filipino summary is a full sentence, so it needs no label.
+      $('.ob-headlabel',brief).hidden=on;
+      translate($('p',brief),context,a);
       translate($('a',brief),'All topics ↑','Lahat ng paksa ↑');
       expand(section,section.classList.contains('ob-open'));
     }

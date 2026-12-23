@@ -5,7 +5,7 @@
 .ob-switch { display:flex; gap:4px; padding:4px; border-radius:14px; background:var(--soft) }
 .ob-panel :is(input,select,button),.ob-brief button { font:inherit; color:inherit; background:var(--card); border-radius:10px; border:1px solid var(--border); min-height:44px; padding:8px 12px; width:100%; margin:8px 0 16px }
 .ob-panel button,.ob-brief button { font-size:.91em; font-weight:700; cursor:pointer; margin:0; width:auto; border:none; background:transparent }
-.ob-panel button[aria-pressed=true],.ob-brief button { background:#17646a; color:white }
+.ob-panel button[aria-pressed=true] { background:#17646a; color:white }
 .ob-panel input { margin-top:16px }
 .ob-panel details { border-top:1px solid var(--border); padding:3px 0 }
 .ob-panel summary,.ob-note summary { font-weight:750; cursor:pointer; padding:10px 0 }
@@ -39,10 +39,45 @@
 .ob-brief { display:none }
 .ob-brief a { display:inline-block; padding:10px }
 @media screen {
-  .ob-simple .ob-brief { display:block }
+  .ob-simple .ob-brief { display:grid }
   .ob-simple .hs-sec:has(> .ob-brief):not(.ob-open) > :not(h2,.ob-brief) { display:none }
 }
 @media print { .ob-panel,.ob-note { display:none } }
+
+/* Simple cards: the figure leads, its label and context follow. */
+.ob-brief { padding:20px 24px 10px; grid-template-columns:minmax(0,176px) minmax(0,1fr); column-gap:24px; align-items:start }
+.ob-brief > * { grid-column:2 }
+.ob-brief .ob-headline { grid-column:1; grid-row:1 / span 4; font:800 34px/1.1 Inter,sans-serif; letter-spacing:-.03em; color:var(--teal); font-variant-numeric:tabular-nums; white-space:nowrap }
+.ob-brief .ob-headlabel { font:700 17px/1.4 Manrope,sans-serif; text-wrap:pretty }
+.ob-brief p { margin:4px 0 0; color:var(--text-mid); font-size:15.5px }
+.ob-brief button { justify-self:start; padding:8px 0; color:var(--teal); text-align:left }
+.ob-brief button::after { content:""; display:inline-block; width:6px; height:6px; margin:0 3px 3px 9px; border:solid currentColor; border-width:0 2px 2px 0; transform:rotate(45deg) }
+.ob-brief button[aria-expanded=true]::after { margin-bottom:0; transform:rotate(225deg) }
+.ob-brief button:hover { text-decoration:underline; text-underline-offset:4px }
+.ob-brief > a { justify-self:start; padding:8px 0 12px; font-size:.91em }
+.ob-simple .hs-sec:not(.ob-open) > .ob-brief > a { display:none }
+@media(max-width:640px) {
+  .ob-brief { padding:16px 18px 6px; grid-template-columns:minmax(0,1fr) }
+  .ob-brief > *,.ob-brief .ob-headline { grid-column:1; grid-row:auto }
+  .ob-brief .ob-headline { margin-bottom:6px }
+}
+/* World and region averages are slate; purple is kept for "well above the national rate". */
+.hs-row.is-group .hs-bar,.hs-sw.w,.hs-duo .w i { background:color-mix(in srgb,var(--text) 68%,var(--card)) }
+/* Wide charts give the bars the room, not the labels. */
+.hs-bars { container-type:inline-size }
+@container (min-width:640px) { .hs-row { grid-template-columns:minmax(0,300px) minmax(0,1fr) } }
+.hs-maplists.is-low { margin-top:22px }
+/* Short bars on the shared scale: two columns, read down then across. */
+@media(min-width:861px) {
+  .is-low .hs-bars { grid-template:repeat(5,auto) / repeat(2,minmax(0,1fr)); grid-auto-flow:column; column-gap:26px }
+  .is-low .hs-row { grid-template-columns:minmax(0,1fr) minmax(0,1.1fr) }
+}
+.hs-story figcaption { padding:0 }
+.hs-picto:not(.hs-coins) { gap:6px 4px }
+@media(max-width:860px) {
+  .hs-sec > h2:has(> .hs-snum) { position:relative; padding-left:54px }
+  .hs-sec > h2 > .hs-snum { position:absolute; left:0; top:.32em; margin:0 }
+}
 
 /* Observatory controls inherit the page palette and reading settings. */
 .ob-panel, .ob-quality, .ob-note { overflow-wrap:anywhere; min-width:0 }
@@ -253,7 +288,7 @@
 #ob-listen p { margin:4px 0 }
 #ob-listen .rcm-tts-launch { background:#17646a; color:#fff; min-height:44px; white-space:normal }
 #ob-listen .rcm-tts-row button { max-width:100%; white-space:normal }
-.ob-fil .ob-brief { display:block }
+.ob-fil .ob-brief { display:grid }
 .ob-fil:not(.ob-simple) .ob-brief button { display:none }
 .ob-fil :is(.ob-brief,.ob-note) p[lang="fil"]::after { content:"Paunang salin · Para sa pagsusuri ng doktor"; display:block; margin-top:8px; font-size:.86em; font-weight:600 }
 @media(max-width:520px) {
@@ -280,7 +315,7 @@
 #about-data .hs-how summary:hover,#about-data [open] summary{color:var(--teal)}
 #about-data .hs-how[open]{padding-bottom:12px}
 #about-data .hs-how li{font-size:14px}
-.ob-panel{overflow:clip;padding:24px 28px 0;border-radius:19px;box-shadow:0 5px 20px #15355606;margin:0}
+.ob-panel{overflow:clip;padding:24px 28px 0;border-radius:19px;box-shadow:0 5px 20px #15355606;margin:0 0 34px}
 .ob-panel>.ob-line strong{font-size:25px}
 .ob-panel .ob-switch{padding:4px;gap:2px;border-radius:11px}
 .ob-panel .ob-switch button,.ob-panel .ob-languages button{min-height:36px;padding:6px 14px;font-size:13px;border-radius:8px}
