@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Share cards (og:image / twitter:image) for the Kidney Kitchen pages that are not recipes: the landing page, the
-seven resource and planner pages, Learn to cook and its seven tracks, each in English and Tagalog.
+seven resource and planner pages, Learn to cook and its nine tracks, each in English and Tagalog.
 
     kidney-kitchen/<page>.html     -> images/og/kitchen-pages/<page>-en.jpg
     tl/kidney-kitchen/<page>.html  -> images/og/kitchen-pages/<page>-tl.jpg      (1200 x 630 JPEG, <= 300 KB)
@@ -64,15 +64,15 @@ CARDS = {
    photos=['kkl-basics-leach', 'kkl-basics-limits', 'kkl-basics-flavor'],
    en=(None, ['Kidney', '*kitchen basics*'], '{n} lessons: potassium, phosphate additives, salt and hidden fluid'),
    tl=(None, ['Basics ng', '*kidney kitchen*'], '{n} aralin: potassium, phosphate additives, asin at nakatagong tubig')),
- 'learn-techniques': dict(accent='#B4410B', layout='trio', track=2, count=LESSONS,
+ 'learn-techniques': dict(accent='#B4410B', layout='trio', track=4, count=LESSONS,
    photos=['kkl-techniques-steam', 'kkl-techniques-stirfry', 'kkl-techniques-bake'],
    en=(None, ['Cook gently,', '*taste more*'], '{n} lessons: steam, braise, simmer, stir-fry, bake and more'),
    tl=(None, ['Lutuin nang', 'marahan,', '*mas malasa*'], '{n} aralin: steam, braise, simmer, stir-fry, bake at iba pa')),
- 'learn-portions': dict(accent='#1D4ED8', layout='trio', track=3, count=LESSONS,
+ 'learn-portions': dict(accent='#1D4ED8', layout='trio', track=2, count=LESSONS,
    photos=['kkl-portions-palm', 'kkl-portions-plate-nd', 'kkl-portions-fist'], pos='38% 50%',
    en=(None, ['Portions', '*and protein*'], '{n} lessons: how much is enough, before dialysis and on dialysis'),
    tl=(None, ['Portions', '*at protein*'], '{n} aralin: gaano karami ang sapat, bago mag-dialysis at habang nagda-dialysis')),
- 'learn-caregivers': dict(accent='#7A3E9D', layout='trio', track=4, count=LESSONS,
+ 'learn-caregivers': dict(accent='#7A3E9D', layout='trio', track=9, count=LESSONS,
    photos=['kkl-caregivers-batch', 'kkl-caregivers-raw', 'kkl-caregivers-texture'],
    en=(None, ['For caregivers', '*and cooks*'], '{n} lessons: food safety, batch prep, allergens and soft textures'),
    tl=(None, ['Para sa', 'caregivers', '*at tagaluto*'], '{n} aralin: food safety, batch prep, allergens at malambot na pagkain')),
@@ -80,19 +80,19 @@ CARDS = {
    photos=['kkl-flavor-ketchup', 'kkl-flavor-ginisa', 'kkl-flavor-tamarind'],
    en=(None, ['Flavor', '*without the salt*'], '{n} lessons: make your own ginisa mix, ketchup and sinigang powder'),
    tl=(None, ['Lasa kahit', '*bawas ang asin*'], '{n} aralin: gumawa ng sariling ginisa mix, ketchup at sampalok powder')),
- 'learn-mealprep': dict(accent='#1E5F8C', layout='trio', track=6, count=LESSONS,
+ 'learn-mealprep': dict(accent='#1E5F8C', layout='trio', track=7, count=LESSONS,
    photos=['kkl-mealprep-plan', 'kkl-mealprep-baon', 'kkl-mealprep-dialysis'],
    en=(None, ['Meal prep', '*and baon*'], '{n} lessons: cook once, store it safely, bring it to dialysis or work'),
    tl=(None, ['Meal prep', '*at baon*'], '{n} aralin: isang luto, ligtas na pagtatago, baon sa dialysis o trabaho')),
- 'learn-preserve': dict(accent='#3F6212', layout='trio', track=7, count=LESSONS,
+ 'learn-preserve': dict(accent='#3F6212', layout='trio', track=8, count=LESSONS,
    photos=['kkl-preserve-pickle', 'kkl-preserve-freeze', 'kkl-preserve-dry'],
    en=(None, ['Preserve', '*food safely*'], '{n} lessons: freeze, dry and quick-pickle with little or no salt'),
    tl=(None, ['Ligtas na', 'pag-iimbak', '*ng pagkain*'], '{n} aralin: freeze, patuyo at atchara nang kaunti o walang asin')),
- 'learn-prep': dict(accent='#1F6F54', layout='trio', track=8, count=LESSONS,
+ 'learn-prep': dict(accent='#1F6F54', layout='trio', track=3, count=LESSONS,
    photos=['kkl-prep-ref', 'kkl-prep-knife', 'kkl-prep-wash'],
    en=(None, ['Food', '*prep*'], '{n} lessons: knives, washing and soaking, ref shelves, tender meat'),
    tl=(None, ['Paghahanda', '*ng pagkain*'], '{n} aralin: kutsilyo, paghugas at pagbabad, ayos ng ref, malambot na karne')),
- 'learn-skills': dict(accent='#8A4B14', layout='trio', track=9, count=LESSONS,
+ 'learn-skills': dict(accent='#8A4B14', layout='trio', track=6, count=LESSONS,
    photos=['kkl-skills-baking', 'kkl-skills-thicken', 'kkl-skills-recipe'],
    en=(None, ['Sauces, baking', '*and fixes*'], '{n} lessons: thick sauces, oils, baking, rescues and your own recipes'),
    tl=(None, ['Sarsa, baking', '*at pagsagip*'], '{n} aralin: malapot na sarsa, mantika, baking at sariling recipe')),
