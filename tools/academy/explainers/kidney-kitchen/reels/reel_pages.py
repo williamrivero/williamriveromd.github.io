@@ -1,23 +1,35 @@
-"""Watch pages + share cards for the two Kidney Kitchen Reels (Dec 21 2026; cloned from nutrition-rx/reel_pages.py), cloned from watch/cibus-reel.html (the Reel
+"""Watch pages + share cards for the five Taglish Kidney Kitchen Reels (Dec 23 2026; replaced the two Dec 21 Reels; cloned from nutrition-rx/reel_pages.py), cloned from watch/cibus-reel.html (the Reel
 page pattern; Reels are not in build_watch_pages.py). Usage: python3 reel_pages.py (repo root as cwd)."""
 import re, json, html, hashlib, subprocess
 from pathlib import Path
 from PIL import Image, ImageDraw, ImageFilter, ImageFont
 R = Path('.').resolve(); SITE = 'https://renalcarematters.com'
 SRC = (R / 'watch/cibus-reel.html').read_text()
-KK = R / 'tools/academy/explainers/kidney-kitchen'
+KK = R / 'tools/academy/explainers/kidney-kitchen/reels'
 FONT = str(R / 'assets/fonts/inter-pdf') if False else None
 def dur(p): s = float(subprocess.run(['ffprobe', '-v', 'error', '-show_entries', 'format=duration', '-of', 'csv=p=0', str(p)], capture_output=True, text=True).stdout); return int(round(s))
 def vhash(p): return hashlib.sha1(p.read_bytes()).hexdigest()[:10]
 PAGES = [
- dict(slug='kidney-kitchen-reel', file='kidney-kitchen-reel', script='script-reel.txt', title='The Kidney Kitchen in under a minute (Reel)',
-      desc='A vertical Reel: the free Kidney Kitchen has 200 kidney-friendly Filipino and international recipes, a label for your own plate, a weekly plan and a grocery list.',
-      lead='A short vertical cut of the Kidney Kitchen explainer, made for Facebook and Instagram Reels: your kidney profile, the My Kidney-fit Score (our own estimate), the plate label, Cook mode and Plan my week. Free.',
-      text='200 kidney-friendly recipes with a label for your own plate, a weekly plan and a grocery list, free. Watch the Reel:'),
- dict(slug='kidney-kitchen-reel-captions', file='kidney-kitchen-reel-captions', script='script-reel2.txt', title='The Kidney Kitchen: a captioned Reel',
-      desc='A captioned vertical Reel with voice and music: 200 kidney-friendly recipes, the label for your plate, rice swaps, Cook mode, Plan my week and the grocery list.',
-      lead='A screen-led vertical Reel with voice, large captions and original music, for Facebook and Instagram: the Kidney Kitchen from the kidney profile to the grocery list. Free.',
-      text='Cooking for kidney disease? 200 recipes, a label for your plate, rice swaps and a weekly grocery list, free. Watch the Reel:'),
+ dict(slug='kidney-kitchen-reel-sinigang', title='Puwede pa ang sinigang (Kidney Kitchen Reel)',
+      desc='A Taglish Reel: sinigang for kidney disease, with fresh sampalok instead of a salty mix, about 100 g of vegetables per plate and 2 to 3 tablespoons of broth on dialysis.',
+      lead='A 24-second Taglish Reel from the Kidney Kitchen: how to keep sinigang on the table with CKD. Every number comes from our sinigang recipe. Free.',
+      text='May CKD ka? Puwede pa ang sinigang. Watch the Reel:'),
+ dict(slug='kidney-kitchen-reel-patis', title='1 kutsarang patis = 1,413 mg sodium (Kidney Kitchen Reel)',
+      desc='A Taglish Reel: one tablespoon of patis has 1,413 mg of sodium, and one reduced-sodium soy sauce has about 7 times the potassium. Read the label and ask your doctor.',
+      lead='A Taglish Reel from the Kidney Kitchen lesson Flavor without the salt: patis, low-sodium soy sauce and potassium chloride. Free.',
+      text='Isang kutsarang patis = 1,413 mg sodium. Watch the Reel:'),
+ dict(slug='kidney-kitchen-reel-ulam365', title='365 ulam, isa bawat araw (Kidney Kitchen Reel)',
+      desc='A Taglish Reel: 365 kidney-friendly Filipino and international dishes, one pot with three plate sizes, market prices, Cook mode and a grocery list. Free, in English and Tagalog.',
+      lead='A Taglish Reel tour of the Kidney Kitchen: 365 recipes for people with kidney disease, before dialysis and on dialysis. Free.',
+      text='365 ulam para sa may sakit sa bato, libre. Watch the Reel:'),
+ dict(slug='kidney-kitchen-reel-palad', title='Palad mo ang sukatan (Kidney Kitchen Reel)',
+      desc='A Taglish Reel: one palm is about 85 g of cooked meat, chicken or fish; our steamed fish uses 35 g on the pre-dialysis plate and 80 g on the dialysis plate. Ask your doctor and dietitian for your amount.',
+      lead='A Taglish Reel from the Kidney Kitchen lesson Portions and protein. Free.',
+      text='Palad mo ang sukatan. Watch the Reel:'),
+ dict(slug='kidney-kitchen-reel-score', title='Anong score ng ulam mo? (Kidney Kitchen Reel)',
+      desc='A Taglish Reel: the My Kidney-fit Score grades each recipe A to E for your kidney profile (our own estimate, not a clinical test), with sugar and carb flags for diabetes.',
+      lead='A Taglish Reel about the My Kidney-fit Score in the Kidney Kitchen, shown with a made-up sample profile. Free.',
+      text='Anong score ng ulam mo? Watch the Reel:'),
 ]
 def card(poster, bgposter, d, out):
     w, h = 1200, 630
@@ -36,6 +48,7 @@ def card(poster, bgposter, d, out):
     d0.rounded_rectangle((24, h - 74, 24 + d0.textlength(lab2, font=f2) + 32, h - 24), radius=14, fill=(14, 74, 80, 235)); d0.text((40, h - 66), lab2, font=f2, fill='white')
     bg.save(out, 'JPEG', quality=86, optimize=True, progressive=True)
 for P in PAGES:
+    P['file'] = P['slug']; P['script'] = 'script-' + P['slug'].rsplit('-', 1)[1] + '.txt'
     mp4 = R / f"videos/tools/{P['file']}.mp4"; jpg = R / f"videos/tools/{P['file']}.jpg"; v = vhash(mp4); d = dur(mp4)
     tmp = R / f"images/og/watch/{P['slug']}.jpg"; card(jpg, R / 'videos/tools/kidney-kitchen-explainer.jpg', d, tmp)
     oh = hashlib.sha1(tmp.read_bytes()).hexdigest()[:10]; og = f"{P['slug']}.{oh}.jpg"
@@ -51,7 +64,8 @@ for P in PAGES:
     s = s.replace('/videos/tools/cibus-reel-60s.mp4?v=a0d86d61c2', vid).replace('/videos/tools/cibus-reel-60s.jpg?v=a0d86d61c2', pos)
     s = s.replace('renalcarematters-cibus-reel-60s.mp4', f"renalcarematters-{P['file']}.mp4")
     s = s.replace('"duration": "PT58S"', f'"duration": "PT{d // 60}M{d % 60}S"' if d >= 60 else f'"duration": "PT{d}S"')
-    s = re.sub(r'"uploadDate": "[^"]*"', '"uploadDate": "2026-12-21T09:00:00+08:00"', s)
+    s = s.replace('"inLanguage": "en"', '"inLanguage": "fil"')
+    s = re.sub(r'"uploadDate": "[^"]*"', '"uploadDate": "2026-12-23T09:30:00+08:00"', s)
     s = re.sub(r'"transcript": "[^"]*"', '"transcript": ' + json.dumps(tr, ensure_ascii=False), s)
     s = s.replace('Reel · 0:58', f'Reel · {d // 60}:{d % 60:02d}')
     s = re.sub(r'<p class="w-lead">.*?</p>', '<p class="w-lead">' + html.escape(L, quote=False) + '</p>', s, count=1)
