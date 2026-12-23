@@ -39,6 +39,9 @@ async def main():
         await pg.goto(B + 'learn-flavor.html', wait_until='networkidle'); await pg.wait_for_timeout(1200); await pg.add_style_tag(content=HIDE)
         await el(pg, 'salt-table', L('table').first)
         await el(pg, 'salt-warn', L('.alert').filter(has_text='more potassium').first)
+        bl = L('section, .kkl-lesson').filter(has_text='Dried alamang instead of bagoong').last
+        await el(pg, 'bag-table', bl.locator('table').filter(has_text='raw paste').first)
+        await el(pg, 'bag-steps', L('ol, .steps').filter(has_text='Soak in hot water').first)
         # portions
         await pg.goto(B + 'learn-portions.html', wait_until='networkidle'); await pg.wait_for_timeout(1200); await pg.add_style_tag(content=HIDE)
         await el(pg, 'palm', L('.kkl-hands').first)

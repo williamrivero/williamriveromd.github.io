@@ -11,12 +11,21 @@ W, H, FPS = 1080, 1920, 30
 FD = '/usr/share/fonts/opentype/inter/'
 def font(w, s): return ImageFont.truetype(FD + {'black': 'Inter-Black.otf', 'xb': 'Inter-ExtraBold.otf', 'b': 'Inter-Bold.otf', 'sb': 'Inter-SemiBold.otf'}[w], s)
 NAVY, TEAL, GOLD, YEL = (7, 27, 66), (0, 140, 130), (232, 207, 134), (255, 216, 77)
-def P(slug): return f'{REPO}/images/kitchen/kk-{slug}.webp'
+def P(slug): return f'{REPO}/images/kitchen/{slug}.webp' if slug.startswith('kkl-') else f'{REPO}/images/kitchen/kk-{slug}.webp'
 URL = 'renalcarematters.com/kidney-kitchen'
 EDU = 'Edukasyon, hindi reseta. Sundin ang doktor at dietitian mo.'
 SAMPLE = 'Sample profile, gawa-gawa lang: babae, 58, CKD stage 4, may diabetes'
 # Beat: say (spoken), cap (caption), vis ('photo:<slug>' | 'shot:<png>' | 'montage:<slug,...>'), hook, chip, note
 REELS = {
+ 'bagoong': [
+  dict(say='Love your bagoong? Try this.', cap='Love your bagoong? Try this.', vis='photo:kare-kare', hook='Love your bagoong?\nTry this.'),
+  dict(say='Isang kutsarang bagoong alamang: seven hundred three milligrams na sodium.', cap='Isang kutsarang bagoong alamang: 703 mg na sodium.', vis='photo:kare-kare', chip='1 kutsara = 703 mg sodium'),
+  dict(say='Ang try this: dried alamang. Ibabad, pakuluan, at itapon ang tubig.', cap='Ang try this: dried alamang. Ibabad, pakuluan, itapon ang tubig.', vis='photo:kkl-flavor-alamang', chip='Ibabad · pakuluan · itapon ang tubig'),
+  dict(say='Igisa sa bawang, sibuyas at kamatis. Walang patis, walang asin.', cap='Igisa sa bawang, sibuyas at kamatis. Walang patis, walang asin.', vis='shot:bag-steps', chip='Walang patis, walang asin'),
+  dict(say='Isang kutsara: mga seventy-five milligrams o mas kaunti pa.', cap='Isang kutsara: mga 75 mg o mas kaunti pa.', vis='photo:kare-kare', chip='≈75 mg o mas kaunti kada kutsara'),
+  dict(say='Isang kutsara lang kada kain. Bawal sa may allergy sa hipon.', cap='Isang kutsara lang kada kain. Bawal sa may allergy sa hipon.', vis='photo:kkl-flavor-alamang', chip='Bawal sa may shrimp allergy'),
+  dict(say='I-save mo ito para sa susunod na kare-kare!', cap='I-save para sa susunod na kare-kare!', vis='end', cta='Flavor without the salt · Learn to cook'),
+ ],
  'sinigang': [
   dict(say='May CKD ka? Puwede pa ang sinigang.', cap='May CKD ka? Puwede pa ang sinigang.', vis='photo:sinigang-isda', hook='May CKD ka?\nPuwede pa ang sinigang.'),
   dict(say='Pero bitawan ang sinigang mix. Maalat iyan.', cap='Pero bitawan ang sinigang mix. Maalat iyan.', vis='photo:sinigang-isda', chip='Walang sinigang mix'),
