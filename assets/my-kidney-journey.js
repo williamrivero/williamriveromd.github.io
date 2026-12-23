@@ -11,20 +11,44 @@
   function save() { try { localStorage.setItem(KEY, JSON.stringify(all)); } catch (e) {} }
   function el(tag, cls, text) { var n = doc.createElement(tag); if (cls) n.className = cls; if (text != null) n.textContent = text; return n; }
 
+  /* The map: choosing a place shows "you are here" and the roads that may come next. A second tap opens the pathway. */
   if (page === "hub") {
-    $$(".kj-choose a[data-key]").forEach(function (a) {
-      var k = a.getAttribute("data-key"), s = all.p[k];
-      if (!s) return;
-      var n = (s.prep || []).length;
-      if (!n && !(s.ask || []).length && !(s.own || []).length && !(s.more || []).length) return;
-      a.classList.add("is-seen");
-      if (n) a.appendChild(el("span", "", n + (n === 1 ? " thing" : " things") + " prepared so far"));
-      if (k === all.last) {
-        var c = $("[data-continue]"), l = el("a", "", $("b", a).textContent);
-        l.href = a.getAttribute("href");
-        c.append("Pick up where you left off: ", l); c.hidden = false;
-      }
+    var map = $(".kj-map"), panel = $("[data-here]"), places = $$("a[data-key]", map), picked = null;
+    function used(k) { var s = all.p[k]; return s && ["prep", "ask", "own", "more"].some(function (n) { return (s[n] || []).length; }) ? s : null; }
+    function pick(a) {
+      var k = a.getAttribute("data-key"), next = a.getAttribute("data-next").split("|").map(function (t) { return t.split("~"); });
+      var lights = a.getAttribute("data-lights").split(" "), mine = used(k), n = mine ? (mine.prep || []).length : 0;
+      picked = a;
+      places.forEach(function (p) { p.setAttribute("aria-pressed", p === a); });
+      $$("li", map).forEach(function (li) {
+        var id = li.getAttribute("data-mark") || ($("a[data-key]", li) || a).getAttribute("data-key");
+        li.classList.toggle("is-here", li.contains(a));
+        li.classList.toggle("is-next", next.some(function (t) { return t[0] === id; }));
+      });
+      $$("[data-lit]", map).forEach(function (r) { r.classList.toggle("is-on", lights.indexOf(r.getAttribute("data-lit")) >= 0); });
+      var here = el("div"), go = el("a", "kj-go", "Open this pathway"), then = el("div"), ul = el("ul");
+      go.href = a.getAttribute("href");
+      here.append(el("p", "kj-tag", "You are here"), el("b", "", $("b", a).textContent), el("p", "", n ? n + (n === 1 ? " thing" : " things") + " prepared so far" : a.getAttribute("data-line")));
+      next.forEach(function (t) { var li = el("li"), l = el("a", "", t[1]); l.href = t[2]; li.appendChild(l); ul.appendChild(li); });
+      then.append(el("p", "kj-tag", "What may come next"), ul);
+      panel.textContent = ""; panel.append(here, go, then); panel.hidden = false;
+    }
+    places.forEach(function (a) {
+      a.setAttribute("role", "button"); a.setAttribute("aria-pressed", "false");
+      a.addEventListener("click", function (e) {
+        if (e.metaKey || e.ctrlKey || e.shiftKey || a === picked) return;
+        e.preventDefault(); pick(a);
+        (getComputedStyle(panel).position === "sticky" ? a.parentNode : panel).scrollIntoView({ block: "nearest", behavior: matchMedia("(prefers-reduced-motion:reduce)").matches ? "auto" : "smooth" });
+      });
+      a.addEventListener("keydown", function (e) { if (e.key === " ") { e.preventDefault(); a.click(); } });
     });
+    var last = used(all.last) && $('a[data-key="' + all.last + '"]', map);
+    if (last) {
+      var c = $("[data-continue]"), l = el("a", "", $("b", last).textContent);
+      l.href = last.getAttribute("href");
+      c.append("Pick up where you left off: ", l); c.hidden = false;
+      pick(last);
+    }
     return;
   }
 

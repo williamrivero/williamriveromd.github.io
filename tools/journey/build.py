@@ -21,6 +21,7 @@ sys.path.insert(0, str(HERE))
 sys.path.insert(0, str(ROOT))
 import build_theme_dim  # noqa: E402
 import patch_share_slot  # noqa: E402
+from journey_map import journey_map  # noqa: E402
 from content import G, GROUPS, H, K, P, SEVEN, T, C, V  # noqa: E402
 
 BASE = "/my-kidney-journey/"
@@ -53,6 +54,8 @@ def check(url):
 
 HELP = (ROOT / "help.html").read_text()
 BOOT = re.search(r"<!-- rc-theme-boot -->.*?<!-- /rc-theme-boot -->", HELP, re.S).group(0)
+# help.html is a landing page; these pages keep their own hero, so they leave its landing light out.
+BOOT = re.sub(r'<script>document\.documentElement\.dataset\.landing=.*?</script>\n?|<link rel="stylesheet" href="/assets/landing-lighting\.css[^>]*>\n?', "", BOOT)
 FONTS = re.search(r'<link rel="icon" type="image/x-icon".*?</noscript>', HELP, re.S).group(0)
 NAV = re.search(r'<header class="site-header">.*?</header>', HELP, re.S).group(0).replace(' class="is-current"', "")
 FLOAT = ('<div class="float-controls no-print"><button type="button" class="float-btn" id="darkToggle" onclick="toggleDark()" aria-label="Change the appearance">'
@@ -201,10 +204,6 @@ def pathway(key):
 
 
 def hub():
-    rows = ""
-    for name, keys in GROUPS:
-        items = "".join(f'<li><a href="{BASE}{P[k]["slug"]}" data-key="{k}" data-prep-ids="{" ".join(uid(i[0]) for i in P[k]["prepare"])}"><b>{E(P[k]["say"])}</b><span>{E(P[k]["line"])}</span></a></li>' for k in keys)
-        rows += f"<h3>{E(name)}</h3><ul>{items}</ul>"
     tools = [("/guides/", "Guides", "What is happening in your body, and what the evidence says"),
              ("/downloads/", "Handouts and booklets", "Pages to print, fill in and bring, many in Taglish too"),
              ("/guides/calculators", "Calculators", "eGFR, kidney failure risk, and planners for dialysis and recovery"),
@@ -217,10 +216,10 @@ def hub():
     body = f"""<main class="kj" id="main">
 <section class="kj-hero kj-hero-hub"><div class="kj-in">
 <div class="kj-copy"><h1>My Kidney Journey</h1>
-<p class="kj-lead">Choose the sentence that sounds like you. We will show you what to understand today, what to prepare, what to ask, and what to take home.</p>
 <p class="kj-cont" data-continue hidden></p>
-<p class="kj-er">Severe breathlessness, chest pain, fainting, new confusion or a seizure? Call 911 or go to the nearest emergency room now.</p></div>
-<nav class="kj-choose" aria-labelledby="choose-h"><h2 id="choose-h">What brings you here today?</h2>{rows}</nav>
+<div class="kj-side"><p class="kj-lead">Find where you are on the map. We will show you what to understand today, what to prepare, what to ask, and what to take home.</p>
+<p class="kj-er">Severe breathlessness, chest pain, fainting, new confusion or a seizure? Call 911 or go to the nearest emergency room now.</p></div></div>
+{journey_map(P, GROUPS, BASE, uid, E, check)}
 </div></section>
 <div class="kj-hubbody">
 <section><h2>Not sure where you are?</h2><p class="kj-p">If you have a laboratory report, start with the <a href="{check('/guides/lab-interpreter-guide')}">Lab Interpreter</a>. If you have symptoms and no results yet, start with the <a href="{check('/guides/symptom-checker')}">symptom checker</a>.</p></section>
