@@ -204,7 +204,7 @@ def journal(rows):
                      kw(meta(s, "keywords"), "journal club appraisal trial study", n=180)])
 
 
-PAGES = [("Home", "/", "Renal Care Matters home"), ("Guides", "/guides/", "Every guide, by topic and audience"),
+PAGES = [("Home", "/", "Renal Care Matters home"), ("My Kidney Journey", "/my-kidney-journey/", "What brings you here today? A pathway for high creatinine, new CKD, a first visit, dialysis, transplant, caregivers and after the hospital"), ("Guides", "/guides/", "Every guide, by topic and audience"),
          ("Handouts & Booklets", "/downloads/", "Printable, fillable handouts and booklets (PDF)"),
          ("Academy", "/academy/", "Training for every role in kidney care"),
          ("Physiology course", "/guides/normal-kidney-physiology", "Normal kidney physiology, a 13-part course"),
