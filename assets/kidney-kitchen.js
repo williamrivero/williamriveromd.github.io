@@ -1410,17 +1410,23 @@
         cards(); filter();
       };
       $$('input[name=cond]', f).forEach(function (c) { c.checked = !!x0.conditions[c.value]; });
-      if (!s) $('#p-dm', f).checked = !!x0.conditions.dm;
+      if (!s) { $('#p-dm', f).checked = !!x0.conditions.dm; $('#p-hk', f).checked = !!x0.conditions.hk; }
       show();
       if ($('#p-texture', f)) $('#p-texture', f).value = x0.texture;
       var collect = function () {
-        var cd = {}; $$('input[name=cond]', f).forEach(function (c) { if (c.checked) cd[c.value] = true; }); if ($('#p-dm', f).checked) cd.dm = true;
+        var cd = {}; $$('input[name=cond]', f).forEach(function (c) { if (c.checked) cd[c.value] = true; }); if ($('#p-dm', f).checked) cd.dm = true; if ($('#p-hk', f).checked) cd.hk = true;
         return { allergies: $$('input[name=allergy]', df).filter(function (c) { return c.checked; }).map(function (c) { return c.value; }), diet: $('#p-dietsel', df).value, dislikes: $('#p-dislike', df).value.trim(), conditions: cd, texture: $('#p-texture', f) ? $('#p-texture', f).value : 'regular' };
       };
       onDiet = function () { savePrefs(collect()); cards(); filter(); profileChanged(); };
       df.addEventListener('change', onDiet); $('#p-dislike', df).addEventListener('input', onDiet);
       $$('input[name=cond]', f).forEach(function (c) { c.addEventListener('change', onDiet); });
       if ($('#p-texture', f)) $('#p-texture', f).addEventListener('change', onDiet);
+      // High potassium (conditions.hk) is kept the same way until the profile is complete. The example patient already has
+      // potassium 5.6, so example scores do not move; the message says so.
+      $('#p-hk', f).addEventListener('change', function () { var s0 = N.loadProfile(); if (s0 && s0.p) { s0.p.hyperkalemia = $('#p-hk', f).checked || undefined; N.saveProfile(s0.p); }
+        onDiet();
+        if (!s0) $('#p-saved', f).textContent = !$('#p-hk', f).checked ? '' : ISTL ? 'Naka-save. Ang sample score ay para na sa may mataas na potassium. Ilagay ang lagay ng bato at timbang ninyo para maging personal ang score.' : 'Saved. The sample scores already assume high potassium. Add your kidney status and weight to personalize the score.';
+      });
       $('#p-dm', f).addEventListener('change', function () { var s0 = N.loadProfile(); if (s0 && s0.p) { s0.p.diabetes = $('#p-dm', f).checked; N.saveProfile(s0.p); }
         onDiet();
         if (!s0) $('#p-saved', f).textContent = !$('#p-dm', f).checked ? '' : ISTL ? 'Naka-save. Ipinapakita na ng mga resipe ang asukal at carbohydrate. Ilagay ang lagay ng bato at timbang ninyo para maging personal ang score.' : 'Saved. Recipes now show sugar and carbohydrate flags. Add your kidney status and weight to personalize the score.';
