@@ -186,7 +186,7 @@ SCRIPTS = ('<script src="/assets/ckd-nutrition-core.js?v=11"></script>\n<script 
            f'<script src="/assets/kidney-kitchen-data.js?v={KV_DATA}"></script>\n<script src="/assets/kidney-kitchen.js?v={KV_JS}"></script>\n'
            f'<script src="/assets/kidney-kitchen-week.js?v={V}"></script>\n<script src="/assets/guide-rail.fda2183cea.js" defer></script>')
 out = (head.replace('@@META@@', m) + CSS + '</head>\n' + header + '\n' + hero + '\n' + main + '\n' + L['refs_html'](REFS).replace('These lessons support', 'This page supports')
-       + '\n' + related(REL) + '\n' + footer + '\n' + SCRIPTS + '\n</body>\n</html>\n')
+       + '\n' + related(REL) + '\n' + footer + '\n' + L['APPEAR'] + '\n' + SCRIPTS + '\n</body>\n</html>\n')
 open('kidney-kitchen/sample-week.html', 'w').write(out)
 print('wrote kidney-kitchen/sample-week.html', len(out))
 

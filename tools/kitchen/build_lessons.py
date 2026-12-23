@@ -37,6 +37,9 @@ header = body0[:body0.find('</header>') + 9]
 footer = '<footer class="guide-footer">\n<div class="footer-inner">\n<p class="rcm-attrib">© 2026 <a href="https://renalcarematters.com">renalcarematters.com</a> · <a href="/terms">Terms of use</a></p>\n</div>\n</footer>'
 # Profile drawer on every Kitchen page (Dec 20 2026): the shared engine + Kitchen script, at the landing's asset version.
 _KV = re.search(r'kidney-kitchen\.js\?v=([^"]+)', open('kidney-kitchen/index.html', encoding='utf-8').read()).group(1)
+# Appearance button (theme and text size): same markup as build_kitchen.py, so the Tagalog builder translates it the same way.
+APPEAR = ('<div class="float-controls no-print"><button id="darkToggle" class="float-btn" type="button" aria-label="Appearance: theme and text size" title="Appearance">'
+          '<span class="float-tooltip">Appearance</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg></button></div>')
 SCRIPTS = ('<script src="/assets/ckd-nutrition-core.js?v=11" defer></script>\n'
            f'<script src="/assets/kidney-kitchen.js?v={_KV}" defer></script>\n'
            f'<script src="/assets/kidney-kitchen-learn.js?v={V}" defer></script>\n'
@@ -177,7 +180,7 @@ def page(slug, title, desc, alt, hero, main, keys, rel=REL):
         cl.append({'@type': 'ListItem', 'position': 4, 'name': title.split(' | ')[0], 'item': 'https://renalcarematters.com' + path})
     bl = '\n<script type="application/ld+json">' + json.dumps({'@context': 'https://schema.org', '@type': 'BreadcrumbList', 'itemListElement': cl}, ensure_ascii=False) + '</script>'
     out = (head.replace('@@META@@', meta(title, desc, path, alt, ld) + bl) + '</head>\n' + header + '\n' + hero + '\n' + main + '\n'
-           + refs_html(keys) + '\n' + related(rel) + '\n' + footer + '\n' + SCRIPTS + '\n</body>\n</html>\n')
+           + refs_html(keys) + '\n' + related(rel) + '\n' + footer + '\n' + APPEAR + '\n' + SCRIPTS + '\n</body>\n</html>\n')
     open(f'kidney-kitchen/{slug}.html', 'w').write(out)
     print('wrote', f'kidney-kitchen/{slug}.html', len(out))
 
