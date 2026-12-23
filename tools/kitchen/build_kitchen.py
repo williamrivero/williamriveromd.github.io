@@ -106,7 +106,7 @@ for r in recipes.values():
     for i in r['ingredients'] + [i for v in (r.get('plate_extra') or {}).values() for i in v]:
         _fill_price(i)
         purchase_basis(i)
-V='20261223al1'
+V='20261223al2'
 da = json.load(open(PRICES))
 psa = json.load(open('tools/kitchen/psa_retail_2026-11.json'))
 da['prices']['bell_pepper_avg'] = round((da['prices']['bell_pepper_green'] + da['prices']['bell_pepper_red']) / 2, 2)
@@ -398,7 +398,7 @@ TAGNAME = {'shellfish': 'shellfish', 'fish': 'fish', 'egg': 'egg', 'peanut': 'pe
            'wheat': 'wheat (gluten)', 'dairy': 'milk', 'sesame': 'sesame', 'pork': 'pork', 'poultry': 'chicken', 'beef': 'beef', 'goat': 'goat', 'gelatin': 'gelatin (animal)', 'alcohol': 'alcohol'}
 ALLERGENS = ['shellfish', 'fish', 'egg', 'peanut', 'tree_nut', 'soy', 'wheat', 'dairy', 'sesame']
 # Allergy filtering and allergy swaps paused on William's request (Dec 20 2026) until the new checks are reviewed.
-# The pause switch is ALLERGY_PAUSED in assets/kidney-kitchen.js plus the ALLERGY PAUSE block in assets/kidney-kitchen.css.
+# The pause switch is ALLERGY_PAUSED in assets/kidney-kitchen.js; see the note there.
 ALLERGY_PAUSED = False  # static pages always carry the swaps with data-has; the script hides them
 def has_attr(t): return ' data-has="' + ' '.join(sorted(allergen_scan.found(t))) + '"'
 PAUSE_NOTE = ('<p class="kk-dflag swap kk-allergy-paused"><b>Allergy swaps are paused.</b> We are rechecking every swap against every allergy. '

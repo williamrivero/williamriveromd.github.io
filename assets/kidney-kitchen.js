@@ -51,12 +51,15 @@
   var DIETS = { vegetarian: ['pork', 'poultry', 'beef', 'goat', 'gelatin', 'fish', 'shellfish'], vegan: ['pork', 'poultry', 'beef', 'goat', 'gelatin', 'fish', 'shellfish', 'egg', 'dairy'],
     pescatarian: ['pork', 'poultry', 'beef', 'goat', 'gelatin'], halal: ['pork', 'alcohol'], nopork: ['pork'] };
   var DIETNAME = { vegetarian: 'vegetarian', vegan: 'vegan', pescatarian: 'pescatarian', halal: 'halal', nopork: 'no pork' };
-  // Allergy filtering and allergy swaps are PAUSED again (William, Dec 23 2026). While true: no swap is offered to a reader
-  // with a saved allergy, printed allergy swaps are hidden (also in kidney-kitchen.css, "ALLERGY PAUSE"), and the
-  // "Only recipes I can make" filter is off when an allergy is ticked. "Contains egg" warnings stay on: they come from
-  // the ingredients, not from the swaps.
-  var ALLERGY_PAUSED = true;
+  // Pause switch for the allergy filter and allergy swaps. Turned back on by William, Dec 23 2026, after every printed and
+  // suggested swap passed test_allergy_filter.cjs against every allergy combination. To pause: set true, and hide
+  // .kk-swaps [data-swap="<allergen>"] in kidney-kitchen.css. "Contains" warnings show either way.
+  var ALLERGY_PAUSED = false;
   var ISTL = /^\/tl\//.test(location.pathname);
+  // Tagalog food names for the "Your choices" panel (the page dictionary cannot match every combination).
+  var TAGTL = { shellfish: 'hipon, alimango at iba pang shellfish', fish: 'isda', egg: 'itlog', peanut: 'mani', tree_nut: 'tree nuts (kasoy, almond)', soy: 'soya', wheat: 'trigo (gluten)', dairy: 'gatas', sesame: 'linga', pork: 'baboy', poultry: 'manok', beef: 'baka', goat: 'kambing', gelatin: 'gelatin (mula sa hayop)', alcohol: 'alak' };
+  function tagName(t) { return (ISTL && TAGTL[t]) || TAGNAME[t]; }
+  var NO = ISTL ? 'walang ' : 'no ';
   function prefs() { return rawPrefs(); }
   function rawPrefs() {
     var p = profile() || {}, m = null;
@@ -200,11 +203,11 @@
   function dietPanel(r, x) {
     var c = dietCheck(r, x), sw = r.swaps_for || {};
     if (!active(x)) return null;
-    var h = '<div class="kk-dpanel"><p><b>Your choices:</b> ' + esc([].concat(x.allergies.map(function (a) { return 'no ' + TAGNAME[a]; }), x.diet ? [DIETNAME[x.diet]] : [], words(x.dislikes).map(function (w) { return 'no ' + w; }), x.texture && x.texture !== 'regular' ? [TEXN[x.texture]] : []).join(', ')) + '.</p>';
+    var h = '<div class="kk-dpanel"><p><b>Your choices:</b> ' + esc([].concat(x.allergies.map(function (a) { return NO + tagName(a); }), x.diet ? [DIETNAME[x.diet]] : [], words(x.dislikes).map(function (w) { return NO + w; }), x.texture && x.texture !== 'regular' ? [TEXN[x.texture]] : []).join(', ')) + '.</p>';
     if (!c.hits.length && !c.dislikes.length) h += '<p class="kk-dflag ok">This recipe fits your food choices as written' + (c.halal ? '. Use halal-certified meat.' : '.') + '</p>';
     c.hits.forEach(function (x2) {
       if (x2.tag === 'texture') { h += '<div class="kk-dflag ' + (x2.swap ? 'swap' : 'no') + '"><b>' + esc(hitName(x2)) + '.</b> ' + (x2.swap ? esc(x2.swap) : 'Choose another recipe.') + '</div>'; return; }
-      h += '<div class="kk-dflag ' + (x2.swap ? 'swap' : 'no') + '"><b>' + esc(TAGNAME[x2.tag].charAt(0).toUpperCase() + TAGNAME[x2.tag].slice(1)) + '</b> in ' + esc(x2.src.join(', ') || 'this recipe') + '. ' + (x2.swap ? esc(x2.swap) : ISTL ? 'Wala pang nasubok na pamalit; pumili ng ibang resipe.' : 'No tested swap yet; choose another recipe.') + '</div>';
+      h += '<div class="kk-dflag ' + (x2.swap ? 'swap' : 'no') + '"><b>' + esc(tagName(x2.tag).charAt(0).toUpperCase() + tagName(x2.tag).slice(1)) + (ISTL ? ':</b> ' : '</b> in ') + esc(x2.src.join(', ') || (ISTL ? 'resipeng ito' : 'this recipe')) + '. ' + (x2.swap ? esc(x2.swap) : ISTL ? 'Wala pang nasubok na pamalit; pumili ng ibang resipe.' : 'No tested swap yet; choose another recipe.') + '</div>';
     });
     if (c.dislikes.length) h += '<div class="kk-dflag swap">You said you do not eat: ' + esc(c.dislikes.join('; ')) + '. Leave it out or swap it; the label above still counts it.</div>';
     return h + '<p class="kk-small">Swaps change the Nutrition Facts label. Recipes cannot rule out cross-contact; check every package label.</p></div>';
