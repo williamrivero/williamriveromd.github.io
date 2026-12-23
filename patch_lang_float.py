@@ -55,7 +55,9 @@ def eligible(text: str) -> bool:
 # Academy modules with the English | Taglish switch (tools/academy/apply_taglish.py, RCM-TL-SWITCH markers) get the
 # float too (Dec 12 2026, Dr. Rivero), but their in-page switch stays visible: no lang-hdr-hide style there.
 def pair(text: str) -> bool:
-    return "<!-- RCM-TL-SWITCH -->" in text and 'id="glb-en"' in text and 'id="glb-tl"' in text
+    # Kidney Kitchen (Dec 23 2026): the English | Tagalog pills of tools/kitchen/lang_switch.py (KK-LANG) are links between
+    # two pages; the float clicks them the same way.
+    return ("<!-- RCM-TL-SWITCH -->" in text or "<!-- KK-LANG -->" in text) and 'id="glb-en"' in text and 'id="glb-tl"' in text
 
 
 def patch(text: str, tag: str) -> str:
@@ -91,13 +93,14 @@ def main() -> None:
     name = fingerprint(write)
     tag = f'<script src="../assets/{name}" defer></script>'
     pages = ([ROOT / "guides" / a.guide] if a.guide
-             else sorted((ROOT / "guides").glob("*.html")) + sorted((ROOT / "academy").glob("*.html")))
+             else sorted((ROOT / "guides").glob("*.html")) + sorted((ROOT / "academy").glob("*.html"))
+             + sorted((ROOT / "kidney-kitchen").glob("*.html")) + sorted((ROOT / "tl" / "kidney-kitchen").glob("*.html")))
     changed = []
     for p in pages:
         t = p.read_text(encoding="utf-8")
         if "lang-float" not in t and not (eligible(t) or pair(t)):
             continue
-        n = patch(t, tag)
+        n = patch(t, tag.replace("../assets/", "/assets/") if "kidney-kitchen" in p.parts else tag)
         if n != t:
             changed.append(p.name)
             if write:

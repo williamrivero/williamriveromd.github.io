@@ -76,7 +76,9 @@
       if (a) { var v = tr(a); if (v != null) e.setAttribute(ATTR[i], v.trim()); }
     }
     if (e.nodeName === 'INPUT' && (e.type === 'button' || e.type === 'submit') && e.value) { var w = tr(e.value); if (w != null) e.value = w.trim(); }
-    if (e.nodeName === 'A') {  // run-time links to English Kitchen pages that also exist in Tagalog (planner, sample week)
+    // run-time links to English Kitchen pages that also exist in Tagalog (planner, sample week). A link marked hreflang="en"
+    // is a deliberate way back to English (the English | Tagalog switch): rewriting it left readers stuck in Tagalog (Dec 23 2026).
+    if (e.nodeName === 'A' && e.getAttribute('hreflang') !== 'en') {
       var h = e.getAttribute('href'), m = h && h.match(/^\/kidney-kitchen\/([a-z0-9-]*)(#.*)?$/);
       if (m && TLP[m[1] || 'index']) e.setAttribute('href', '/tl/kidney-kitchen/' + m[1] + (m[2] || ''));
     }

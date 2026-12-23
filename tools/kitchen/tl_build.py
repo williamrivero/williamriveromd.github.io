@@ -23,7 +23,7 @@ import tl_segments as S
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 os.chdir(ROOT)
 SITE = 'https://renalcarematters.com'
-TLV = '20261221c'
+TLV = '20261223a'
 E = html.escape
 NUM = re.compile(r'\d+(?:[.,]\d+)*')
 

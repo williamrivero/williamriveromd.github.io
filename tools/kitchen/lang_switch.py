@@ -13,6 +13,9 @@ two pills, "English" and "Tagalog", current page filled. Inserted right under th
   - Landing: Tagalog pill goes to the Tagalog hub and says how many recipes are translated.
   - Tagalog pages: English pill links back; the old "Read in English" line is removed (the switch replaces it).
 The old "Mga resipe sa Tagalog" link beside the recipe count (KK-TL-HUB, from seo_kitchen.py) is removed.
+Pages in both languages carry the ids #glb-en / #glb-tl and class "active" on the pills: patch_lang_float.py (run after
+this script) then adds the site's floating ENG / TAG button, so the switch is also reachable far down the page
+(phones: under "This page"). On phones the pills sit at the right, clear of the fixed profile tab on the left edge.
 Styles are inlined once per page (<style id="kk-lang-css">) for Light, Dim, Dark and E-paper.
 """
 import glob, os, re, sys
@@ -34,6 +37,8 @@ CSS = ('<style id="kk-lang-css">'
        'html[data-shade=epaper] .kk-lang>a,html[data-shade=epaper] .kk-lang>span{border-color:#111;background:#fff;color:#111}'
        'html[data-shade=epaper] .kk-lang>[aria-current=page]{background:#111;border-color:#111;color:#fff}'
        'html[data-shade=epaper] .kk-lang>.kk-lang-soon{color:#444}'
+       '@media (max-width:640px){.kk-lang{justify-content:flex-end}.kk-lang>a,.kk-lang>span{min-height:44px;padding:6px 18px}'
+       '.rcm-dock-item .rcm-lf .rcm-lf-menu{right:auto;left:0;transform-origin:bottom left}}'  # float is first in the "This page" panel: open inward
        '@media print{.kk-lang{display:none!important}}'
        '</style>')
 
@@ -50,19 +55,20 @@ def tl_url(name):
 
 
 def switch_en(name, tl_names, n_tl, n_all):
-    en = f'<a href="{en_url(name)}" lang="en" hreflang="en" aria-current="page">English</a>'
+    ids = (' id="glb-en" class="active"', ' id="glb-tl"') if name in tl_names else ('', '')
+    en = f'<a{ids[0]} href="{en_url(name)}" lang="en" hreflang="en" aria-current="page">English</a>'
     if name == 'index':
-        tl = f'<a href="{tl_url(name)}" lang="tl" hreflang="tl">Tagalog <small>{n_tl} sa {n_all} resipe</small></a>'
+        tl = f'<a{ids[1]} href="{tl_url(name)}" lang="tl" hreflang="tl">Tagalog <small>{n_tl} sa {n_all} resipe</small></a>'
     elif name in tl_names:
-        tl = f'<a href="{tl_url(name)}" lang="tl" hreflang="tl">Tagalog</a>'
+        tl = f'<a{ids[1]} href="{tl_url(name)}" lang="tl" hreflang="tl">Tagalog</a>'
     else:
         tl = f'<span class="kk-lang-soon" lang="tl" aria-disabled="true" title="{SOON_TITLE}">Tagalog <small>malapit na</small></span>'
     return '<!-- KK-LANG -->' + GROUP + en + tl + '</div><!-- /KK-LANG -->'
 
 
 def switch_tl(name):
-    return ('<!-- KK-LANG -->' + GROUP + f'<a href="{en_url(name)}" lang="en" hreflang="en">English</a>'
-            f'<a href="{tl_url(name)}" lang="tl" hreflang="tl" aria-current="page">Tagalog</a></div><!-- /KK-LANG -->')
+    return ('<!-- KK-LANG -->' + GROUP + f'<a id="glb-en" href="{en_url(name)}" lang="en" hreflang="en">English</a>'
+            f'<a id="glb-tl" class="active" href="{tl_url(name)}" lang="tl" hreflang="tl" aria-current="page">Tagalog</a></div><!-- /KK-LANG -->')
 
 
 def apply(t, sw, is_tl):
