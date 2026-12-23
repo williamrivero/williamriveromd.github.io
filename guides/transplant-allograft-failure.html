@@ -4135,6 +4135,15 @@ function setLang(lang){
       document.getElementById('res-action').innerHTML='<strong>Next step:</strong> Contact your transplant team this week to review this result and your transition plan, including re-listing, living donor evaluation, and dialysis access. <strong>This target is for planning only.</strong> It does not tell you when to start dialysis. Your transplant team decides that with you, based on your symptoms, laboratory results, and overall health.';
       showResult('#c0392b',isDark?'#2a1515':'#fdf0ef',res);return;
     }
+    // Above the target but still in the kidney failure range (15 or lower): refer, whatever the trend shows.
+    if(enow<=15){
+      const change=(e2-e1)/((d2-d1)/(1000*60*60*24*365.25));
+      setMetrics((change>0?'+':'')+change.toFixed(1),'mL/min/yr',String(enow),'—','—');
+      document.getElementById('res-target-label').textContent='eGFR '+target+' mL/min';
+      document.getElementById('res-verdict').innerHTML='<strong style="color:var(--red)">Your latest eGFR ('+enow+' mL/min) is above your selected target ('+target+' mL/min), but it is already very low.</strong> This matters even if the trend looks stable or improving.';
+      document.getElementById('res-action').innerHTML='<strong>Next step:</strong> Contact your transplant team this week. At this level, kidney replacement therapy, such as dialysis, can be considered before going ahead with the transplant workup. <strong>This number alone does not mean you must start dialysis.</strong> Your transplant team decides that with you, based on your symptoms, laboratory results, and overall health.';
+      showResult('#c0392b',isDark?'#2a1515':'#fdf0ef',res);return;
+    }
     // A newer value below the last dated one: the two-point trend cannot be called stable.
     if(e2>=e1&&enow<e2){
       setMetrics('—','mL/min/yr',String(enow),'—','—');
