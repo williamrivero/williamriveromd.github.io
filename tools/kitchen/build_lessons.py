@@ -17,6 +17,7 @@ Run AFTER tools/kitchen/build_kitchen.py (which rewrites index.html):
 Requested by William, Dec 20 2026 (items 1-4 of the training outline; no quizzes or certificates).
 Every number on these pages comes from a listed source; worked examples are labeled as examples."""
 import html, json, os, re
+from page_cards import og as page_og
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 os.chdir(ROOT)
 TEMPLATE = 'tools/kitchen/page_template.html'
@@ -77,7 +78,7 @@ def cite(*keys):
 
 def meta(title, desc, path, alt, ld):
     url = 'https://renalcarematters.com' + path
-    og = 'kidney-kitchen.jpg'
+    og, alt = page_og(path.rsplit('/', 1)[1])  # each page has its own share card
     return (f'<meta charset="utf-8">\n<meta name="viewport" content="width=device-width,initial-scale=1">\n<title>{E(title)}</title>\n'
             f'<meta name="description" content="{E(desc)}">\n<link rel="canonical" href="{url}">\n'
             f'<meta property="og:title" content="{E(title)}">\n<meta property="og:description" content="{E(desc)}">\n<meta property="og:url" content="{url}">\n'

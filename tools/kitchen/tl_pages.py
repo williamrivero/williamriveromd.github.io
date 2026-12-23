@@ -20,6 +20,7 @@ Output: tl/kidney-kitchen/<name>.html
 import html, glob, json, os, re, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import tl_build as B  # chdirs to repo root
+import page_cards
 
 PAGES = ['index', 'learn', 'learn-basics', 'learn-caregivers', 'learn-flavor', 'learn-mealprep', 'learn-preserve', 'learn-portions', 'learn-techniques', 'dairy',
          'fruits-drinks', 'beverages', 'rice-swaps', 'sample-week', 'before-you-start', 'grocery-list']
@@ -83,6 +84,7 @@ def build_page(name, bad, missing):
     desc = pg.get('desc') or ''
     if len(desc) > 158: desc = desc[:155].rsplit(' ', 1)[0] + '…'
     t = B.head(en, name, title, desc)
+    if name in page_cards.CARDS: t = page_cards.set_tags(t, name, 'tl')
     if name == 'index':  # the landing lives at /tl/kidney-kitchen/, not /tl/kidney-kitchen/index
         t = re.sub(r'(/kidney-kitchen/)index(?=")', r'\1', t)
     # JSON-LD stays English (names/URLs); BreadcrumbList names are translated via node memory below if present

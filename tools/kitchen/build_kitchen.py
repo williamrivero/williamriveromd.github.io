@@ -5,6 +5,7 @@ Usage: python3 tools/kitchen/build_kitchen.py   (run from the repo root)"""
 import json, re, glob, html, os, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import allergen_scan
+from page_cards import og  # share cards of the landing and grocery list
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))))
 import explainer_embed as XE  # repo root
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
@@ -728,7 +729,7 @@ ld = {'@context': 'https://schema.org', '@type': 'CollectionPage', 'name': 'Kidn
       'hasPart': [{'@type': 'Recipe', 'name': r['title'], 'url': f'https://renalcarematters.com/kidney-kitchen/{r["slug"]}'} for r in recipes.values()]}
 page('kidney-kitchen/index.html', 'Kidney Kitchen | Recipes for CKD and Dialysis with Nutrition Facts',
      'Kidney-friendly Filipino and international recipes for CKD and dialysis, with a Nutrition Facts label for your plate, step-by-step cooking and market costs.',
-     '/kidney-kitchen/', 'kidney-kitchen.jpg', 'Kidney Kitchen: recipes for CKD and dialysis', ld, hero, main, related(REL))
+     '/kidney-kitchen/', *og('index'), ld, hero, main, related(REL))
 
 # ── Grocery list ──
 hero = ('<section class="hero"><div class="container"><div class="hero-grid"><div class="hero-copy">' + crumbs() +
@@ -742,4 +743,4 @@ main = ('<main class="container kk" data-kk-grocery><section class="kk-sec" styl
         '<p class="kk-small">Weights are what you buy. Bone-in chicken includes the bone (USDA SR Legacy refuse, about 32%). Rice is uncooked: 1 cup cooked rice needs about 56 g uncooked.</p></section>'
         + '<section class="kk-sec" id="kk-pantry"><h2>Pantry check: what I already have</h2><p class="kk-lead">Tick what is already in your fridge, freezer or cupboard. Those items drop off the list and the cost, and the Kidney Kitchen filter "Mostly from my pantry" uses them. Saved on this device.</p><div id="kk-pbody"></div></section>' + '</main>' + refs_html(REFS[3:4]))
 page('kidney-kitchen/grocery-list.html', 'Grocery List | Kidney Kitchen', 'A market list for your Kidney Kitchen recipes, grouped by section with market and supermarket prices.',
-     '/kidney-kitchen/grocery-list', 'kidney-kitchen.jpg', 'Kidney Kitchen grocery list', {'@context': 'https://schema.org', '@type': 'WebPage', 'name': 'Kidney Kitchen grocery list'}, hero, main, related(REL[:4]))
+     '/kidney-kitchen/grocery-list', *og('grocery-list'), {'@context': 'https://schema.org', '@type': 'WebPage', 'name': 'Kidney Kitchen grocery list'}, hero, main, related(REL[:4]))
