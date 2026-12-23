@@ -22,7 +22,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import tl_build as B  # chdirs to repo root
 import page_cards
 
-PAGES = ['index', 'learn', 'learn-basics', 'learn-caregivers', 'learn-flavor', 'learn-mealprep', 'learn-preserve', 'learn-portions', 'learn-techniques', 'dairy',
+PAGES = ['index', 'learn', 'learn-basics', 'learn-caregivers', 'learn-flavor', 'learn-mealprep', 'learn-preserve', 'learn-prep', 'learn-skills', 'learn-portions', 'learn-techniques', 'dairy',
          'fruits-drinks', 'beverages', 'rice-swaps', 'sample-week', 'before-you-start', 'grocery-list']
 
 

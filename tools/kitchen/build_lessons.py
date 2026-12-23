@@ -10,6 +10,8 @@ Writes (all flat in kidney-kitchen/, so the existing sitemap rule picks them up)
   kidney-kitchen/learn-flavor.html      Track 5: flavor without the salt (homemade seasonings, sauces, bagoong swap)
   kidney-kitchen/learn-mealprep.html    Track 6: meal prep and baon (storing extra portions, reheating, dialysis-day food)
   kidney-kitchen/learn-preserve.html    Track 7: preserve food safely (freeze, dry, quick pickle, canning safety)
+  kidney-kitchen/learn-prep.html        Track 8: food prep (knives, washing and soaking, refrigerator shelves, tenderizing)
+  kidney-kitchen/learn-skills.html      Track 9: sauces, baking and fixes (thickening, oils, baking, rescue, recipe makeover)
   assets/kidney-kitchen-learn.css|js
 and adds one marked block (KK-LEARN-START/END) + a nav pill to kidney-kitchen/index.html, idempotently.
 Run AFTER tools/kitchen/build_kitchen.py (which rewrites index.html):
@@ -109,14 +111,18 @@ TRACKS = [
      ['Why gentle heat', 'Steaming', 'Braising', 'Simmering', 'Quick stir-fry', 'Baking and oven roasting', 'Gentle pan cooking', 'Air fryer on lower heat', 'Microwave cooking and reheating', 'Instead of frying or inihaw', 'Monggo, beans and tofu']),
     ('learn-portions', '3', 'Portions and protein', 'Hand-size portions and how much protein, with separate guidance for people not on dialysis and people on dialysis.', 'kk-tinola',
      ['Portions you can see', 'Not on dialysis', 'On dialysis', 'Protein in common foods', 'One pot, different plates']),
-    ('learn-caregivers', '4', 'For caregivers and cooks', 'Safe handling of raw chicken and fish, batch prep, the Nutrition Facts panel, allergens, softer textures (IDDSI), and cooking through a typhoon or brownout.', 'kk-arroz-caldo',
-     ['Handle raw chicken and fish safely', 'Batch prep for the week', 'Read the Nutrition Facts panel', 'Keep allergens apart', 'Softer textures for swallowing (IDDSI)', 'Typhoon and brownout kitchen']),
+    ('learn-caregivers', '4', 'For caregivers and cooks', 'Safe handling of raw chicken and fish, batch prep, the Nutrition Facts panel, allergens, softer textures (IDDSI), cooking through a typhoon or brownout, and what to cook when appetite is poor or food tastes wrong.', 'kk-arroz-caldo',
+     ['Handle raw chicken and fish safely', 'Batch prep for the week', 'Read the Nutrition Facts panel', 'Keep allergens apart', 'Softer textures for swallowing (IDDSI)', 'Typhoon and brownout kitchen', 'Poor appetite and changed taste']),
     ('learn-flavor', '5', 'Flavor without the salt', 'Better toyo and patis choices, and your own seasonings: mushroom powder, ginisa mix, chicken cubes, tomato sauce, ketchup, an oyster-style sauce, sampalok powder for sinigang, and dried alamang instead of bagoong.', 'kk-kare-kare',
      ['Choose your toyo, patis and MSG', 'Make toyo and patis go further', 'Umami: mushroom powder and MSG', 'Your own ginisa mix', 'Chicken flavor without the cube', 'Tomato sauce and paste', 'Homemade ketchup, tomato and banana', 'Dried alamang instead of bagoong', 'Oyster sauce, with less salt', 'Your own sampalok powder for sinigang']),
     ('learn-mealprep', '6', 'Meal prep and baon', 'Cook once and store the other plates safely, reheat them well, and pack baon for dialysis or work so you need less fast food.', 'kk-chicken-adobo-classic',
      ['Cook once, eat four times', 'Store the other three plates', 'Rice needs its own rule', 'Thaw and reheat', 'Baon without a refrigerator', 'Baon for dialysis day', 'A weekend cooking plan']),
     ('learn-preserve', '7', 'Preserve food safely', 'Freeze, dry and quick-pickle food with little or no salt, and know why home canning of meat, fish and vegetables can be dangerous.', 'kk-atchara',
      ['Which method for which food', 'Freeze it', 'Dry it', 'Quick atchara without salt', 'Home canning: what is safe']),
+    ('learn-prep', '8', 'Food prep', 'What to do before you light the stove: cut safely, wash and soak, put each food in the right place in the ref, and make tough meat tender.', 'kk-chopped-salad',
+     ['Knives, cuts and basic tools', 'Wash, peel and soak', 'Where each food goes in the ref', 'Tender meat without the powder']),
+    ('learn-skills', '9', 'Sauces, baking and fixes', 'Thicken a sauce, choose your oil, bake without phosphate, rescue a dish that went wrong, and turn a family recipe into a kidney-friendly one.', 'kk-chop-suey',
+     ['Thicken sauces and soups', 'Choose and use oils and fats', 'Baking without phosphate', 'Rescue a dish', 'Make your own recipe kidney-friendly']),
 ]
 REL = [('/kidney-kitchen/', 'Recipes', 'Kidney Kitchen recipes', 'Filipino and everyday recipes, each with a Nutrition Facts label for your plate.'),
        ('/guides/calc-ckd-nutrition-rx', 'Tool', 'Nutrition Calculator & Meal Planner', 'Daily targets and a 7-day plan from the same profile.'),
@@ -179,7 +185,9 @@ def track_hero(t, sub):
             f'<div class="kk-chips"><span class="kk-chip">Pre-dialysis and dialysis</span><span class="kk-chip">{len(t[5])} lessons</span><span class="kk-chip">Free, no sign-up</span></div>'
             f'</div>{hero_fig(img, ALTS[img])}</div></div></section>')
 
-ALTS = {'kk-pinakbet': 'Photograph of a bowl of lower-potassium pinakbet with squash, string beans, eggplant and okra',
+ALTS = {'kk-chopped-salad': 'Photograph of a chopped salad with evenly cut vegetables and chicken',
+        'kk-chop-suey': 'Photograph of a plate of chicken chop suey with evenly cut vegetables and rice',
+        'kk-pinakbet': 'Photograph of a bowl of lower-potassium pinakbet with squash, string beans, eggplant and okra',
         'kk-steamed-fish': 'Photograph of a steamed white fish fillet topped with julienned ginger and scallions, with blanched bok choy and rice',
         'kk-tinola': 'Photograph of a bowl of tinolang manok with sayote and malunggay leaves',
         'kk-arroz-caldo': 'Photograph of a bowl of arroz caldo with chicken, toasted garlic and green onion',
@@ -691,7 +699,11 @@ page('learn-portions', 'Portions and Protein for CKD and Dialysis | Kidney Kitch
      main, PAGE_REFS)
 
 # ═══════════════════════ Track 4: caregivers and cooks ═══════════════════════
-PAGE_REFS = ['fsis', 'temps', 'fdaph', 'kdigo', 'eatright', 'iddsi17', 'iddsi19', 'niddk', 'usdawash', 'foursteps', 'atrisk', 'thaw', 'fdaout', 'cdcout', 'storm', 'nkfem', 'cdccan']
+S['kcuktaste'] = ('Kidney Care UK. (n.d.). <em>Loss of taste and kidney disease</em>.', 'https://kidneycareuk.org/kidney-disease-information/living-with-kidney-disease/managing-symptoms/loss-of-taste-and-kidney-disease/')
+S['sguanci'] = ('Sguanci, M., Ferrara, G., Morales Palomares, S., Parozzi, M., Godino, L., Gazineo, D., Anastasi, G., &amp; Mancin, S. (2024). Dysgeusia and chronic kidney disease: A scoping review. <em>Journal of Renal Nutrition</em>, <em>34</em>(5), 374–390.', 'https://doi.org/10.1053/j.jrn.2024.04.005')
+S['leiceat'] = ('University Hospitals of Leicester NHS Trust. (2022). <em>Kidney disease: Eating well with a small appetite</em>.', 'https://www.uhleicester.nhs.uk/wp-content/uploads/2025/06/1315_122022-Kidney-disease-Eating-well-with-a-small-appetite.pdf')
+S['dorsettaste'] = ('Dorset County Hospital NHS Foundation Trust. (2024). <em>Taste changes in kidney disease</em>.', 'https://www.dchft.nhs.uk/wp-content/uploads/2024/01/Taste-Changes-in-Kidney-Disease-January-2024.pdf')
+PAGE_REFS = ['fsis', 'temps', 'fdaph', 'kdigo', 'eatright', 'iddsi17', 'iddsi19', 'niddk', 'usdawash', 'foursteps', 'atrisk', 'thaw', 'fdaout', 'cdcout', 'storm', 'nkfem', 'cdccan', 'kcuktaste', 'sguanci', 'leiceat', 'dorsettaste', 'usda']
 t = TRACKS[3]
 c1 = (f'<p class="kk-lead">An hour or two on a weekend can cover most of the week. The food-safety rules come from the U.S. Department of Agriculture.{cite("fsis")}</p>'
       + steps('Step card: weekend batch prep', [
@@ -784,15 +796,40 @@ c5 = (f'<p class="kk-lead">When the power goes out, the refrigerator is on a clo
           'Sardines and other canned fish: drain, rinse, and keep the portion small.',
           'Buko juice: high in potassium, so it is not a safe stand-in for water if you have a potassium limit.',
           'Cooked rice at room temperature: cook one meal at a time and do not save it.']))
-main = (nav([('raw', 'Raw chicken and fish'), ('batch', 'Batch prep'), ('label', 'Nutrition Facts'), ('allergy', 'Allergens'), ('texture', 'Textures (IDDSI)'), ('typhoon', 'Typhoon and brownout')]) +
+c6 = (f'<p class="kk-lead">When kidneys fail, a waste called urea builds up, and it can change how food tastes. A dry mouth and some medicines can do it too.{cite("kcuktaste")} The right cooking changes can make food pleasant again.</p>'
+      + note('stop', 'Tell the kidney team', 'Report it if you are losing weight without trying, eating much less than usual, vomiting, or feeling too low to eat. The team can check your blood tests, your dialysis and your medicines. Do not stop a medicine on your own.')
+      + table(['If food tastes', 'Try this'], [
+          ['<b>Bitter</b>', 'Less coffee and chocolate. Brush a little honey on chicken or fish. Serve the food cool or at room temperature'],
+          ['<b>Like metal</b>', 'Cook in glass or ceramic, not bare metal. Eat with a plastic or wooden spoon. Have a mint before the meal. Use fresh food instead of canned'],
+          ['<b>Too salty</b>', 'Choose naturally sweet foods. Leave out the toyo and patis'],
+          ['<b>Like nothing</b>', 'Calamansi, vinegar, ginger, garlic, herbs or chili. Marinate the meat or fish first. Do not add salt'],
+          ['<b>Wrong, but only meat</b>', 'Marinate it, or change the protein: egg, fish, chicken or tofu'],
+          ['<b>Dry in the mouth</b>', 'Less salt, sugar-free gum, or small pieces of frozen fruit. Count the fruit in your potassium and fluid plan']],
+          f'From kidney dietitians in the United Kingdom.{cite("kcuktaste", "leiceat", "dorsettaste")} If you have diabetes, count the honey and mints.', 'kkl-stack')
+      + steps('Step card: eat enough when you are not hungry', [
+          ('Eat small and often.', f'Three small meals and 2 to 3 snacks.{cite("leiceat")}'),
+          ('Use your best hour.', 'Eat the most when your appetite is best, even if that is breakfast.'),
+          ('Use a smaller plate.', 'A full big plate can take away your appetite.'),
+          ('Do not fill up on drinks.', 'Have them after the meal, not just before it.'),
+          ('Keep smells away.', 'If cooking makes you feel sick, serve food cold or cool, and ask someone else to cook.'),
+          ('Add energy, not volume.', f'Stir in 1 tablespoon of oil: about 120 calories, with no potassium, phosphorus or sodium.{cite("usda")}')])
+      + steps('Step card: a mouth rinse before you eat', [
+          ('Mix.', f'1 level teaspoon of baking soda in 500 ml of drinking water. Make it fresh each day.{cite("kcuktaste")}'),
+          ('Rinse and spit.', f'Use 10 to 20 ml, up to 4 times a day. Do not swallow it.{cite("kcuktaste", "dorsettaste")} It is high in sodium.'),
+          ('Brush.', 'Clean your teeth and tongue well too.')])
+      + note('kid', 'Less salt may help your taste come back', f'In a review of 13 studies in people with CKD, learning to eat less salt improved their taste. Results for zinc were mixed, so ask your doctor before you buy it.{cite("sguanci")}')
+      + note('warn', 'Before you add milk, cheese or a nutrition drink', f'Milk and cheese may need limits if your potassium or phosphorus is high. A nutrition drink counts as fluid. Take it between meals, and ask your dietitian which one fits you.{cite("leiceat")} Never eat balimbing (star fruit).')
+      + tip_links([('arroz-caldo-manok', 'Arroz caldo'), ('chinese-steamed-egg-custard', 'Silky steamed egg'), ('goi-cuon-fresh-spring-rolls', 'Fresh spring rolls, served cold')]))
+main = (nav([('raw', 'Raw chicken and fish'), ('batch', 'Batch prep'), ('label', 'Nutrition Facts'), ('allergy', 'Allergens'), ('texture', 'Textures (IDDSI)'), ('typhoon', 'Typhoon and brownout'), ('appetite', 'Appetite and taste')]) +
         '<main class="container kk kkl" data-kkl-track="caregivers">'
         + lesson('raw', 1, 'Handle raw chicken and fish safely', c0, 'caregivers') + lesson('batch', 2, 'Batch prep for the week', c1, 'caregivers') + lesson('label', 3, 'Read the Nutrition Facts panel', c2, 'caregivers')
         + lesson('allergy', 4, 'Keep allergens apart', c3, 'caregivers') + lesson('texture', 5, 'Softer textures for swallowing problems (IDDSI)', c4, 'caregivers')
         + lesson('typhoon', 6, 'Typhoon and brownout kitchen', c5, 'caregivers')
+        + lesson('appetite', 7, 'When appetite is poor or food tastes wrong', c6, 'caregivers')
         + '<p class="kkl-next"><a class="kk-btn" href="/kidney-kitchen/learn-flavor">Next: Track 5, Flavor without the salt</a> <a class="kk-btn alt" href="/kidney-kitchen/learn">Back to all tracks</a></p></main>')
 page('learn-caregivers', 'For Caregivers and Cooks: Food Safety, Batch Prep, Labels, IDDSI | Kidney Kitchen',
-     'A practical guide for caregivers and cooks of people with CKD: safe handling of raw chicken and fish, weekly batch prep, reading the Nutrition Facts panel, preventing allergen cross-contact, IDDSI texture levels and cooking through a brownout.',
-     'Kidney Kitchen for caregivers and cooks', track_hero(t, 'For the person who shops, cooks and plates the food. Six lessons that make a kidney diet safer and easier to run in a busy household.'),
+     'A practical guide for caregivers and cooks of people with CKD: safe handling of raw chicken and fish, weekly batch prep, reading the Nutrition Facts panel, preventing allergen cross-contact, IDDSI texture levels, cooking through a brownout, and what to cook when appetite is poor or food tastes wrong.',
+     'Kidney Kitchen for caregivers and cooks', track_hero(t, 'For the person who shops, cooks and plates the food. Seven lessons that make a kidney diet safer and easier to run in a busy household.'),
      main, PAGE_REFS)
 
 # ═══════════════════════ Track 5: flavor without the salt (William, Dec 22 2026) ═══════════════════════
@@ -1096,7 +1133,7 @@ p2 = (f'<p class="kk-lead">Kidney disease, diabetes and transplant medicines all
  + steps('Step card: before you sit down to eat', [
      ('Set aside three plates first.', 'Divide the dish while you serve. You also keep your own portion to one plate.'),
      ('Use shallow containers.', f'Food in a deep pot stays warm for hours. In shallow containers it cools fast.{cite("fsis")}'),
-     ('Refrigerate within 2 hours.', f'Make it 1 hour if the room is hotter than 32 °C. Hot food can go straight into the refrigerator.{cite("fsis", "baglunch")}'),
+     ('Refrigerate within 2 hours.', f'Make it 1 hour if the room is hotter than 32 °C. Hot food can go straight into the refrigerator.{cite("fsis", "baglunch")} For the right shelf, see <a href="/kidney-kitchen/learn-prep#ref">Where each food goes in the ref</a>.'),
      ('Cover and label.', 'Write the dish, the date and whose plate it is.'),
      ('Freeze what you will not eat in 3 to 4 days.', 'Freeze it today, not on the last day.')])
  + note('stop', 'Do not leave the pot on the stove overnight', f'Reboiling it in the morning is not enough. Some germs leave toxins that heat does not destroy.{cite("warice")} When in doubt, throw it out.')
@@ -1252,10 +1289,251 @@ main = (nav([('choose', 'Which method'), ('freeze', 'Freeze'), ('dry', 'Dry it')
         + lesson('choose', 1, 'Which method for which food', q1, 'preserve') + lesson('freeze', 2, 'Freeze it', q2, 'preserve')
         + lesson('dry', 3, 'Dry it', q3, 'preserve') + lesson('pickle', 4, 'Quick atchara without salt', q4, 'preserve')
         + lesson('canning', 5, 'Home canning: what is safe', q5, 'preserve')
-        + '<p class="kkl-next"><a class="kk-btn" href="/kidney-kitchen/learn">Back to all tracks</a> <a class="kk-btn alt" href="/kidney-kitchen/#recipes">Cook a recipe</a></p></main>')
+        + '<p class="kkl-next"><a class="kk-btn" href="/kidney-kitchen/learn-prep">Next: Track 8, Food prep</a> <a class="kk-btn alt" href="/kidney-kitchen/learn">Back to all tracks</a></p></main>')
 page('learn-preserve', 'Preserve Food Safely with CKD: Freeze, Dry, Atchara, Canning | Kidney Kitchen',
      'How to keep food with little or no salt for chronic kidney disease: freezing and blanching times, drying, quick atchara without salt, and why home canning of meat, fish and vegetables is risky.',
      'Kidney Kitchen: preserve food safely', track_hero(t, 'Keep food longer with little or no salt. Five short lessons on freezing, drying, quick pickles and canning safety.'),
+     main, PAGE_REFS)
+
+# ═══════════════════════ Tracks 8 and 9: food prep; sauces, baking and fixes (William, Dec 23 2026) ═══════════════════════
+# Per-spoon values: USDA SR Legacy per 100 g x the household weight named in the caption.
+S['ukyknife'] = ('University of Kentucky, Human Resources. (n.d.). <em>Knife skills</em>.', 'https://hr.uky.edu/work-life-and-well-being/nutrition/food-preparation/knife-skills')
+S['ahaknife'] = ('American Heart Association. (n.d.). <em>Knife skills 101</em>.', 'https://heart.org/en/healthy-living/healthy-eating/cooking-skills/cutting/knife-skills-101')
+S['vtknife'] = ('Ahmed, S. (2022). <em>The basics of knife skills</em> (FST-268). Virginia Cooperative Extension.', 'https://pubs.ext.vt.edu/FST/FST-268/FST-268.html')
+S['gavin'] = ('Gavin, J. (2026). <em>What is a thickening agent and how to use it</em>. Jessica Gavin.', 'https://www.jessicagavin.com/thickening-agent/')
+S['isbe'] = ('Illinois State Board of Education. (n.d.). <em>The science of thickening agents</em>.', 'https://www.isbe.net/CTEDocuments/FCS-700032.pdf')
+S['umnbeef'] = ('University of Minnesota Extension. (n.d.). <em>Thinner cuts of beef</em>.', 'https://extension.umn.edu/beef-post-harvest/thinner-cuts-beef')
+S['ttsoda'] = ('Spina, M. (2016, July 27). <em>How to use baking soda to tenderize meat</em>. Tasting Table.', 'https://www.tastingtable.com/cook/national/baking-soda-meat-tenderizer-cooks-illustrated')
+S['leebicarb'] = ('Lee, N., Sharma, V., Brown, N., &amp; Mohan, A. (2015). Functional properties of bicarbonates and lactic acid on chicken breast retail display properties and cooked meat quality. <em>Poultry Science</em>, <em>94</em>(2), 302–310.', 'https://doi.org/10.3382/ps/peu063')
+S['fsisadd'] = ('U.S. Department of Agriculture, Food Safety and Inspection Service. (n.d.). <em>Additives in meat and poultry products</em>.', 'https://www.fsis.usda.gov/food-safety/safe-food-handling-and-preparation/food-safety-basics/additives-meat-and-poultry')
+S['ugagel'] = ('University of Georgia Extension. (n.d.). <em>Tropical fruit gelatin lab</em>. The Science Behind Our Food.', 'https://extension.uga.edu/content/dam/extension/programs-and-services/science-behind-our-food/documents/tropicalfruitgelatinlab.pdf')
+S['ahaoil'] = ('American Heart Association. (n.d.). <em>Healthy cooking oils</em>.', 'https://www.heart.org/healthy-living/healthy-eating/eat-smart/fats/healthy-cooking-oils')
+S['neelcoco'] = ('Neelakantan, N., Seah, J. Y. H., &amp; van Dam, R. M. (2020). The effect of coconut oil consumption on cardiovascular risk factors: A systematic review and meta-analysis of clinical trials. <em>Circulation</em>, <em>141</em>(10), 803–814.', 'https://doi.org/10.1161/CIRCULATIONAHA.119.043052')
+S['ngoil'] = ('Ng, C.-Y., Leong, X.-F., Masbah, N., Adam, S. K., Kamisah, Y., &amp; Jaarin, K. (2014). Heated vegetable oils and cardiovascular disease risk factors. <em>Vascular Pharmacology</em>, <em>61</em>(1), 1–9.', 'https://doi.org/10.1016/j.vph.2014.02.004')
+S['kcukbake'] = ('Kidney Care UK. (n.d.). <em>Kidney-friendly baking</em>.', 'https://kidneycareuk.org/get-support/healthy-diet-support/cooking-with-kidney-disease/kidney-friendly-baking/')
+S['davitabp'] = ('DaVita. (n.d.). <em>Homemade phosphorus-free baking powder</em>.', 'https://davita.com/diet-nutrition/recipes/sauces-seasonings/homemade-phosphorus-free-baking-powder')
+S['ndsubake'] = ('North Dakota State University Extension. (n.d.). <em>Prairie Fare: Add to the levity of baking with these tips</em>.', 'https://www.ag.ndsu.edu/news/columns/prairie-fare/prairie-fare-add-to-the-levity-of-baking-with-these-tips')
+S['popfix'] = ('Kennedy, J. (2021, September 16). <em>Quick fixes for common cooking mistakes</em>. Popular Science.', 'https://www.popsci.com/diy/fix-cooking-mistakes/')
+S['elfix'] = ('Opdahl, C. (2020, October 23). <em>5 meal fixes to save your recipe</em>. Experience Life.', 'https://experiencelife.lifetime.life/article/5-meal-fixes-to-save-your-recipe/')
+S['osumod'] = ('Brinkman, P. (2015). <em>Modifying a recipe to be healthier</em> (HYG-5543). Ohio State University Extension.', 'https://ohioline.osu.edu/factsheet/HYG-5543')
+S['ndsusod'] = ('North Dakota State University Extension. (n.d.). <em>Steps to reducing sodium in recipes</em>.', 'https://www.ndsu.edu/agriculture/extension/publications/steps-reducing-sodium-recipes')
+S['ilref'] = ('University of Illinois Extension. (n.d.). <em>Refrigerator storage</em>.', 'https://extension.illinois.edu/food-safety/refrigerator-storage')
+S['msref'] = ('Mississippi State University Extension. (n.d.). <em>Happyhealthy fact sheet: Refrigerator tips</em>.', 'https://extension.msstate.edu/publications/happyhealthy-fact-sheet-refrigerator-tips')
+S['fsisref'] = ('U.S. Department of Agriculture, Food Safety and Inspection Service. (n.d.). <em>Refrigeration &amp; food safety</em>.', 'https://www.fsis.usda.gov/es/node/3300')
+S['fdaproduce'] = ('U.S. Food and Drug Administration. (n.d.). <em>7 tips for cleaning fruits, vegetables</em>.', 'https://www.fda.gov/consumers/consumer-updates/7-tips-cleaning-fruits-vegetables')
+PAGE_REFS = ['ahaknife', 'ukyknife', 'vtknife', 'fdaproduce', 'usdawash', 'deabreu', 'picq', 'mpbeans', 'ilref', 'msref', 'fsisref', 'fsis', 'fssrice', 'umnbeef', 'fsisadd', 'ugagel', 'usda', 'ttsoda', 'leebicarb']
+t = TRACKS[7]
+r1 = (f'<p class="kk-lead">You do not need many tools. A sharp knife is also the safer knife: it needs less pressure, so it slips less.{cite("ahaknife")}</p>'
+ + steps('Step card: cut safely', [
+     ('Stop the board from sliding.', f'Put a damp towel under it.{cite("ukyknife", "ahaknife")}'),
+     ('Hold the knife at the blade.', f'Pinch the blade between your thumb and pointing finger, and wrap the other fingers around the handle.{cite("ukyknife", "vtknife")}'),
+     ('Make a claw.', f'Curl the fingertips of your other hand and hold the food with them. Your knuckles guide the knife.{cite("vtknife")}'),
+     ('Make a flat side.', f'Cut round food in half first and lay the flat side down, so it cannot roll.{cite("ukyknife")}'),
+     ('Let a falling knife fall.', f'Step back. Never try to catch it.{cite("ahaknife")}'),
+     ('Wash it by hand and dry it.', f'Do not leave it in the sink or loose in a drawer.{cite("ukyknife", "ahaknife")}')])
+ + table(['Cut', 'What it looks like', 'Use it for'], [
+     ['<b>Slice</b>', 'Thin, flat pieces', 'Potato and kamote before boiling, meat for quick cooking'],
+     ['<b>Chop</b>', 'Rough pieces, about ½ cm', 'Onion and tomato for gisa'],
+     ['<b>Dice</b>', 'Small, even cubes, the size of a pea', 'Carrot and sayote for giniling'],
+     ['<b>Mince</b>', 'As fine as you can', 'Garlic and ginger, so a little gives more flavor'],
+     ['<b>Julienne</b>', 'Thin matchsticks', 'Ginger on fish, carrot in pancit']], f'Cuts: University of Kentucky and Virginia Cooperative Extension.{cite("ukyknife", "vtknife")}', 'kkl-stack')
+ + note('kid', 'Why the cut matters for kidneys', 'Thin slices give up more potassium when you boil them in plenty of water and drain them. See <a href="/kidney-kitchen/learn-basics#leach">Leach root crops</a>. Even pieces also cook at the same speed, so nothing has to be overcooked.')
+ + checklist('Basic tools for a kidney kitchen', ['A chef’s knife and a small paring knife', 'Two cutting boards: one for raw meat and fish, one for everything else', 'Measuring spoons, for toyo, patis and oil', 'A digital kitchen scale, for protein portions', 'A big pot and a colander, for boiling and draining vegetables', 'A nonstick pan with a lid, and a steamer', 'A food thermometer'])
+ + note('warn', 'If you take a blood thinner', 'A small cut can bleed for longer. Press on it with a clean cloth without stopping to look. If it keeps bleeding, get medical help.'))
+r2 = (f'<p class="kk-lead">Clean the vegetables first, then the board, then the meat. Washing removes dirt and some germs. Soaking and boiling lower potassium. They are different jobs.</p>'
+ + steps('Step card: wash vegetables and fruit', [
+     ('Wash your hands.', f'20 seconds, with soap.{cite("fdaproduce")}'),
+     ('Cut away bad spots.', f'Remove bruised or damaged parts, and the outer leaves of cabbage and lettuce.{cite("fdaproduce")}'),
+     ('Rinse before you peel or cut.', f'So the knife does not carry dirt from the skin to the inside.{cite("fdaproduce")}'),
+     ('Use running water only.', f'Rub gently with your hands. No soap and no special produce wash.{cite("fdaproduce")}'),
+     ('Scrub the hard ones.', f'Use a clean brush for potato, kamote, carrots and melon, even if you will not eat the skin.{cite("fdaproduce")}'),
+     ('Dry with a clean towel.', f'This removes more germs.{cite("fdaproduce")} Dry vegetables also keep longer in the ref.')])
+ + table(['Food', 'Wash', 'If you limit potassium'], [
+     ['<b>Pechay, kangkong, malunggay</b>', 'Separate the leaves and rinse well', 'Boil in plenty of water, then drain'],
+     ['<b>Potato, kamote, gabi</b>', 'Scrub, then peel', 'Slice thin and boil in plenty of water, then drain. Soaking alone does little'],
+     ['<b>Sitaw, okra, talong, ampalaya</b>', 'Rinse whole, then cut', 'Cut, boil and drain'],
+     ['<b>Monggo and dried beans</b>', 'Pick out stones and rinse', 'Soak, throw away the water, then boil in fresh water'],
+     ['<b>Canned vegetables and beans</b>', 'Drain and rinse', 'Rinsing also removes some of the salt'],
+     ['<b>Raw chicken, meat, fish fillet</b>', 'Do not wash', 'Pat dry with a paper towel']],
+     f'{cite("fdaproduce", "usdawash", "deabreu", "picq", "mpbeans")} In one study, soaking potato removed 16% of its potassium, and boiling it in plenty of water removed 73%.{cite("picq")}', 'kkl-stack')
+ + note('kid', 'The full method is in Track 1', 'See <a href="/kidney-kitchen/learn-basics#leach">Know your foods and leach root crops</a>. If your potassium is normal, you may not need this step. Ask your doctor or dietitian.')
+ + steps('Step card: set up before you cook', [
+     ('Read the whole recipe.', 'Then take out everything you need.'),
+     ('Do the raw-eaten food first.', 'Salad and fruit, then vegetables to be cooked, then fish, meat and chicken last.'),
+     ('Measure the salty things into small dishes.', 'Toyo, patis and salt. If it is not in the dish, it does not go in the pot.'),
+     ('Weigh the protein raw.', 'Divide it by the number of plates before you cook it.'),
+     ('Keep a bowl for scraps.', 'Your board stays clear, and your knife stays safe.')])
+ + note('stop', 'Do not wash raw chicken', f'Water splashes its germs around the sink.{cite("usdawash")} See <a href="/kidney-kitchen/learn-caregivers#raw">Handle raw chicken and fish safely</a>.'))
+r3 = (f'<p class="kk-lead">Think of it as a building. Food that is ready to eat lives on top. Raw meat lives at the bottom, so its juices cannot drip on anything.{cite("ilref")}</p>'
+ + table(['Where', 'What goes there', 'Why'], [
+     ['<b>Top shelf</b>', 'Cooked ulam, leftovers, washed fruit, anything ready to eat', 'Nothing can drip on it, and you see it first'],
+     ['<b>Middle shelves</b>', 'Eggs in their carton, tofu, and yogurt or cheese toward the back', 'The temperature stays steady here'],
+     ['<b>Lower shelf, at the back</b>', 'Fresh milk', 'The coldest part of the shelves'],
+     ['<b>Bottom shelf</b>', 'Raw fish, meat and chicken, each in its own leakproof box or tray. Chicken goes lowest', 'If it leaks, it touches nothing else'],
+     ['<b>Drawers</b>', 'Vegetables in one, fruit in the other', 'Vegetables like more humidity than fruit'],
+     ['<b>Door</b>', 'Vinegar, calamansi juice, ketchup, other condiments, water', 'The warmest part. Not for eggs or milk']],
+     f'{cite("ilref", "msref", "fsisref")} Every ref is a little different, so check yours with a thermometer.', 'kkl-stack')
+ + facts([('4 °C / 40 °F', f'or colder, on every shelf.{cite("fsisref")}'), ('1 to 2 days', f'for raw chicken and ground meat. Freeze it if you will cook it later.{cite("ilref")}'), ('3 to 4 days', f'for cooked ulam, but only 1 day for rice.{cite("fsis", "fssrice")}')])
+ + steps('Step card: set up your ref in 15 minutes', [
+     ('Check the temperature.', f'Put a thermometer in a glass of water in the middle of the ref. Read it after 5 to 8 hours.{cite("ilref")}'),
+     ('Wipe the shelves.', 'Throw away old food first. Then wash with warm, soapy water.'),
+     ('Give raw meat a tray.', 'One deep tray on the bottom shelf. Raw food never leaves it until you cook.'),
+     ('Make a “my plate” spot.', 'Keep one part of the top shelf for the boxes of the person with CKD, with the name and date.'),
+     ('Leave space.', f'Cold air must move around the food, so do not pack the ref full.{cite("msref")}'),
+     ('Do a weekly check.', f'Clean spills at once, and look through everything once a week.{cite("msref", "fsisref")}')])
+ + bullets('warn', 'Common mistakes', [
+     'Thawing chicken above the vegetables. Thaw it in the bottom tray.',
+     'Keeping eggs in the door because the ref has egg holes there. Use the carton, on a shelf.',
+     'Putting a whole deep pot in the ref. Divide the food into shallow containers.',
+     'Keeping raw meat and vegetables on the same shelf.'])
+ + note('kid', 'For a kidney kitchen', 'Keep boiled, drained vegetables covered on the top shelf, not in the drawer with raw ones. If someone has a food allergy, keep that food below the allergy-safe food.')
+ + note('ok', 'Small ref, one shelf?', 'The same rule works: raw meat in a closed box at the very bottom, ready-to-eat food above it, and everything covered.'))
+r4 = ('<p class="kk-lead">Packaged meat tenderizer may have salt in it, so read the label. You can get tender meat with time, a knife, or things you already have.</p>'
+ + table(['Way', 'Best for', 'How'], [
+     ['<b>Cook it slowly in liquid</b>', 'Tough cuts: kambing, beef shank, brisket', 'Simmer on low heat, covered, until a fork goes in easily'],
+     ['<b>Cut across the grain</b>', 'Any meat with long lines', 'Find the lines in the meat and cut across them, in thin slices'],
+     ['<b>Sour marinade</b>', 'Thin slices, chicken, goat', 'Calamansi or vinegar with garlic, 2 to 24 hours in the refrigerator'],
+     ['<b>Papaya or pineapple</b>', 'Tougher slices', 'A little grated fresh fruit in the marinade'],
+     ['<b>Baking soda</b>', 'Thin slices for a quick stir-fry', 'A short soak. See the step card']],
+     f'Slow cooking, slicing and marinade times: University of Minnesota Extension.{cite("umnbeef")}', 'kkl-stack')
+ + '<div class="kkl-card"><h3>Why papaya and pineapple work</h3><p>'
+   f'Papain from papaya and bromelain from pineapple break down the tough parts of meat. Factories use them too.{cite("fsisadd")} Use the fruit fresh, because the heat of canning destroys the enzyme.{cite("ugagel")} Start with about 1 tablespoon and a short soak, since too much turns the surface mushy. A tablespoon has about 30 mg of potassium or less.{cite("usda")}</p></div>'
+ + steps('Step card: baking soda for thin slices', [
+     ('Mix.', f'1 teaspoon of baking soda in ½ cup of water, for 340 g of sliced meat.{cite("ttsoda")}'),
+     ('Soak in the refrigerator.', f'15 to 20 minutes, and never more than 45.{cite("ttsoda")}'),
+     ('Rinse in a bowl, not under the faucet.', f'Drain, then stir the slices in a bowl of clean water and drain again. Running water splashes germs.{cite("usdawash")}'),
+     ('Pat dry, then clean up.', 'Use paper towels. Wash your hands, the bowl and the sink with soap.'),
+     ('Cook without salt first.', 'Taste, then decide if it needs any.')])
+ + note('kid', 'Baking soda is sodium', f'One teaspoon has about 1,260 mg.{cite("usda")} Rinsing takes some away, but we have no measured number for what stays. Keep this for once in a while, and choose slow cooking for every day. In one study it did make chicken breast more tender.{cite("leebicarb")}')
+ + note('warn', 'Watch for meat that is already treated', f'Phosphates are added to some meat to keep it moist.{cite("fsisadd")} Look for “phos” on the label, as in <a href="/kidney-kitchen/learn-basics#phos">Spot phosphate additives</a>.')
+ + tip_links([('kalderetang-kambing', 'Kalderetang kambing'), ('chicken-adobo-classic-low-sodium', 'Classic chicken adobo'), ('goat-daube-provencale', 'Provençal goat daube')]))
+main = (nav([('knife', 'Knives and tools'), ('wash', 'Wash and soak'), ('ref', 'Ref shelves'), ('tender', 'Tender meat')]) +
+        '<main class="container kk kkl" data-kkl-track="prep">'
+        + lesson('knife', 1, 'Knives, cuts and basic tools', r1, 'prep') + lesson('wash', 2, 'Wash, peel and soak', r2, 'prep')
+        + lesson('ref', 3, 'Where each food goes in the ref', r3, 'prep') + lesson('tender', 4, 'Tender meat without the powder', r4, 'prep')
+        + '<p class="kkl-next"><a class="kk-btn" href="/kidney-kitchen/learn-skills">Next: Track 9, Sauces, baking and fixes</a> <a class="kk-btn alt" href="/kidney-kitchen/learn">Back to all tracks</a></p></main>')
+page('learn-prep', 'Food Prep for CKD: Knives, Washing, Ref Storage, Tender Meat | Kidney Kitchen',
+     'Food prep for chronic kidney disease: safe knife cuts and basic tools, washing and soaking vegetables, where each food goes in the refrigerator, and tender meat without salty tenderizer.',
+     'Kidney Kitchen: food prep', track_hero(t, 'Good cooking starts before the stove is on. Four short lessons on cutting, washing, storing and tenderizing.'),
+     main, PAGE_REFS)
+
+PAGE_REFS = ['gavin', 'usda', 'isbe', 'niddk', 'iddsi17', 'ahaoil', 'neelcoco', 'ngoil', 'kcukbake', 'ndsubake', 'davitabp', 'popfix', 'elfix', 'osumod', 'kdigo', 'ndsusod']
+t = TRACKS[8]
+k2 = ('<p class="kk-lead">A thick sauce sticks to the rice and the ulam, so a small amount gives more flavor. You need only a little starch, and it adds almost no potassium, phosphorus or sodium.</p>'
+ + table(['For 1 cup of liquid', 'Amount', 'Potassium', 'Phosphorus'], [
+     ['Cornstarch', '1 tablespoon', 'less than 1 mg', '1 mg'],
+     ['Tapioca starch (cassava)', '1 tablespoon', '1 mg', 'less than 1 mg'],
+     ['All-purpose flour', '2 tablespoons', '17 mg', '17 mg']],
+     f'Amounts: Jessica Gavin, food scientist.{cite("gavin")} Minerals worked out from USDA values, using 8 g of starch and 16 g of flour. The tapioca value is for tapioca pearls.{cite("usda")}', 'kkl-stack')
+ + steps('Step card: cornstarch slurry, for soups and stir-fries', [
+     ('Mix it cold.', f'1 tablespoon of cornstarch in 2 tablespoons of cold water, until smooth.{cite("gavin")} Dry starch in hot soup makes lumps.'),
+     ('Pour it in slowly.', 'Keep the sauce simmering and stir all the time.'),
+     ('Stop early.', f'It is ready when it coats the back of a spoon.{cite("gavin")} It gets thicker as it cools.')])
+ + steps('Step card: flour roux, for creamy sauces', [
+     ('Use equal parts.', f'2 tablespoons of oil or unsalted butter and 2 tablespoons of flour.{cite("isbe")}'),
+     ('Cook for a few minutes.', 'Stir on low heat until the raw flour smell is gone.'),
+     ('Add cool or warm liquid.', f'A little at a time, stirring. Hot liquid into a hot roux makes lumps.{cite("isbe")}')])
+ + cards([('Blend some of the vegetables', 'Take out a few pieces of sayote, upo or cooked onion, mash them, and stir them back in.'),
+          ('Use tapioca if you will freeze it', f'It keeps its texture in the freezer.{cite("gavin")}'),
+          ('Be careful with gata', f'Half a cup of canned coconut milk has about 250 mg of potassium and 110 mg of phosphorus.{cite("usda")} Use a few spoonfuls, and let cornstarch do the rest.')])
+ + note('kid', 'Boiling a sauce down makes it saltier', 'The water leaves but the salt stays. Thicken with starch first, and add toyo or patis only at the end.')
+ + note('warn', 'Count it, and ask first if you have trouble swallowing', f'Thick soup is still fluid if you have a fluid limit.{cite("niddk")} One tablespoon of cornstarch has about 7 g of carbohydrate, for people who count it.{cite("usda")} If you were told to thicken your drinks, use only the product and level your clinician gave you.{cite("iddsi17")}')
+ + tip_links([('chicken-chop-suey', 'Chicken chop suey'), ('egg-drop-soup-chicken-cabbage', 'Egg drop soup'), ('chicken-kare-kare', 'Chicken kare-kare')]))
+k4 = (f'<p class="kk-lead">Plain cooking oil has no potassium, phosphorus or sodium.{cite("usda")} So for kidneys, the question is your heart: which fat, and how much.</p>'
+ + table(['Fat', 'Use it', 'Good to know'], [
+     ['<b>Canola, soybean, corn, sunflower, peanut, olive</b>', 'Every day', 'Less saturated fat. Choose the one you can afford'],
+     ['<b>Coconut and palm oil</b>', 'Small amounts', 'More saturated fat. In trials, coconut oil raised LDL, the “bad” cholesterol, by about 10 mg/dL compared with other plant oils'],
+     ['<b>Butter</b>', 'A little, for flavor', 'Choose unsalted'],
+     ['<b>Margarine</b>', 'Check the label', 'Salted margarine has about 105 mg of sodium in a tablespoon'],
+     ['<b>Lard, bacon fat</b>', 'Rarely', 'High in saturated fat'],
+     ['<b>Gata</b>', 'By the spoon', 'Unlike oil, it has potassium and phosphorus']],
+     f'{cite("ahaoil", "neelcoco", "usda")} The American Heart Association advises oils with less than 4 g of saturated fat in a tablespoon.', 'kkl-stack')
+ + steps('Step card: use oil well', [
+     ('Measure it.', f'One tablespoon has about 120 calories.{cite("usda")} Two teaspoons are enough for most gisa in a nonstick pan.'),
+     ('Heat the pan on medium.', 'Add the garlic and onion before the oil smokes.'),
+     ('If it smokes, start again.', f'Throw smoking oil away and wipe the pan.{cite("ahaoil")}'),
+     ('Add flavor at the end.', 'A few drops of sesame or olive oil on the finished dish give more taste than a spoonful in the pan.'),
+     ('Store it dark and cool.', f'Not beside the stove. Buy small bottles.{cite("ahaoil")}')])
+ + note('stop', 'Do not reuse cooking oil', f'The American Heart Association advises against it.{cite("ahaoil")} A 2014 review linked oil that is heated again and again to higher blood pressure and cholesterol; much of that research was in animals.{cite("ngoil")} This is one more reason to go easy on food fried in old oil.')
+ + note('kid', 'Losing weight, or eating too little?', 'Then oil is useful: it adds calories without adding potassium or phosphorus. See <a href="/kidney-kitchen/learn-caregivers#appetite">When appetite is poor or food tastes wrong</a>.')
+ + '<p class="kkl-try"><b>Read more:</b> <a href="/guides/cooking-oils-fats-guide">Cooking oils and fats guide</a> · <a href="/kidney-kitchen/learn-techniques#instead">Instead of frying or inihaw</a></p>')
+k5 = (f'<p class="kk-lead">Bread and cakes rise because of gas bubbles. Many baking powders make that gas with phosphate, a form of phosphorus that the body absorbs easily. There are other ways to get the bubbles.</p>'
+ + table(['1 teaspoon of', 'Sodium', 'Phosphorus', 'Potassium'], [
+     ['Baking powder, phosphate type', '363 mg', '456 mg', 'less than 1 mg'],
+     ['Baking powder, aluminum sulfate type', '488 mg', '101 mg', '1 mg'],
+     ['Baking powder, low-sodium', '4 mg', '343 mg', '505 mg'],
+     ['Baking soda', '1,259 mg', '0 mg', '0 mg'],
+     ['Cream of tartar', '2 mg', 'less than 1 mg', '495 mg'],
+     ['Our mix: ½ teaspoon cream of tartar + ¼ teaspoon baking soda', '316 mg', 'less than 1 mg', '248 mg']],
+     f'Worked out from USDA values.{cite("usda")} One teaspoon is 4.6 g of powder or soda, 5 g of the low-sodium type, and 3 g of cream of tartar. These are for the whole recipe, so divide by the number of pieces.', 'kkl-stack')
+ + steps('Step card: replace 1 teaspoon of baking powder', [
+     ('Mix.', f'½ teaspoon of cream of tartar and ¼ teaspoon of baking soda.{cite("kcukbake")}'),
+     ('Sift it into the flour.', 'So no one bites into a lump of soda.'),
+     ('Bake right away.', 'The bubbles start as soon as it gets wet.')])
+ + cards([('Yeast', 'For pandesal, siopao and ensaymada. It needs time, not phosphate.'),
+          ('Beaten egg whites', f'For chiffon, sponge cake and soft pancakes. The air does the work.{cite("kcukbake")}'),
+          ('Baking soda with something sour', f'Buttermilk, yogurt, calamansi or vinegar. Baking soda needs an acid to make gas.{cite("ndsubake")}'),
+          ('Steam', 'For puff pastry, crepes and popovers.')])
+ + note('stop', 'If you have a potassium limit', f'Cream of tartar is very high in potassium. DaVita gives the same warning for its own mix.{cite("davitabp")} Choose yeast, egg whites, or baking soda with vinegar instead. Do not buy low-sodium baking powder: it is high in both potassium and phosphorus.')
+ + table(['Instead of', 'Use'], [
+     ['Self-rising flour', '1 cup (120 g) of all-purpose flour, ½ teaspoon of baking soda, and 1 teaspoon of vinegar or lemon juice in the liquid'],
+     ['Pancake or cake mix', 'Your own flour, egg, milk and a little sugar'],
+     ['A label with INS 341, 450, 451 or 452', 'A product without them. These numbers are phosphates']],
+     f'Flour swap: Kidney Care UK.{cite("kcukbake")} Self-rising flour has over 5 times the phosphorus of all-purpose flour, and about 1,190 mg of sodium in 100 g.{cite("usda")}', 'kkl-stack')
+ + bullets('chef', 'Four habits of a good baker', ['Weigh the flour. A packed cup can hold much more.', 'Use eggs and milk at room temperature, unless the recipe says cold.', 'Mix cakes only until you see no dry flour. Knead bread until it is smooth.', 'Heat the oven before you mix, and do not open it early.'])
+ + tip_links([('souffle-pancakes-no-baking-powder', 'Souffle pancakes'), ('spanish-bread-light', 'Spanish bread'), ('puto-calasiao', 'Puto Calasiao'), ('ensaymada-light', 'Ensaymada')]))
+k6 = ('<p class="kk-lead">Most dishes can be saved. But a dish that tastes less salty may still have all of its salt, so read the first card before you fix anything.</p>'
+ + note('stop', 'Too salty: hiding is not removing', 'Calamansi or sugar can cover the taste, but the sodium is still there. The same is true of a potato in the pot. Only two things lower the sodium on your plate: add more unsalted food and eat your usual portion, or leave the sauce behind.')
+ + table(['Problem', 'Fix', 'Kidney check'], [
+     ['<b>Too salty</b>', 'Pour off some of the sauce and add unsalted water or broth. Add more vegetables, tofu or meat with no salt', 'Now it makes more plates. Eat one, and store the rest'],
+     ['<b>Too sour</b>', 'Add a little sugar, more liquid, or a spoon of oil', 'A small pinch of baking soda works, but it adds sodium and can taste like soap'],
+     ['<b>Too spicy</b>', 'Add more vegetables or liquid. Serve it with rice, or with a spoon of plain yogurt', 'Yogurt has potassium and phosphorus, so keep it to a spoon'],
+     ['<b>Too bland</b>', 'Add calamansi or vinegar first, then toasted garlic, pepper, ginger or herbs', 'Do not use potassium chloride “salt substitute” if you have a potassium limit'],
+     ['<b>Too sweet</b>', 'Add vinegar or calamansi', 'Do not add toyo to balance it'],
+     ['<b>Too oily</b>', 'Chill it, then lift off the hard fat', 'It also lowers the calories'],
+     ['<b>Burned at the bottom</b>', 'Move the top part to a clean pot. Do not scrape', 'If it still tastes burned, let it go']],
+     f'Fixes for salty, sour, spicy, sweet and bland food: Popular Science and Experience Life.{cite("popfix", "elfix")}', 'kkl-stack')
+ + steps('Step card: the pot is too salty', [
+     ('Stop adding.', 'No more toyo, patis or cube, even if the recipe says so.'),
+     ('Take out some liquid.', 'Remove about half of the sauce or broth and throw it away.'),
+     ('Put back plain water.', 'The same amount, then simmer for a few minutes.'),
+     ('Add unsalted food.', 'Sayote, cabbage, upo, tofu or more chicken.'),
+     ('Finish with calamansi.', 'Then taste again. Serve the solids, with little sauce.')])
+ + note('chef', 'Stop it from happening', 'Season at the end, with a measuring spoon. Taste after each teaspoon. Let the spoon cool first, because very hot food is hard to taste.'))
+k7 = (f'<p class="kk-lead">You do not have to give up your family’s cooking. Write the recipe down, find the few ingredients that carry most of the salt, and change those first.</p>'
+ + steps('Step card: from Lola’s recipe to yours', [
+     ('Write it down.', 'Cook it once the usual way. Measure every spoon, weigh the meat, and count the plates.'),
+     ('Circle the salty ones.', 'Toyo, patis, bagoong, cubes, granules, canned sauce, hotdog and cheese. Two or three usually give most of the sodium.'),
+     ('Remove, reduce or replace.', f'In most dishes you can cut the salt by half or leave it out. Bread with yeast is different: it needs some.{cite("osumod")}'),
+     ('Fix the protein.', 'Weigh the meat for the number of plates you need. Add vegetables so the pot still looks full.'),
+     ('Lower the potassium if you need to.', 'Boil and drain root crops and leafy vegetables first. Choose sayote, upo or cabbage.'),
+     ('Take out added phosphate.', 'Use fresh meat, not hotdog or ham. Skip the processed cheese.'),
+     ('Put flavor back.', f'Garlic, onion, vinegar, calamansi, herbs and pepper.{cite("osumod")}'),
+     ('Change a little at a time.', 'Try one or two changes each time you cook. Write down what the family liked.')])
+ + table(['Chicken menudo, 6 plates', 'Usual', 'Kidney-friendly'], [
+     ['Toyo', '3 tablespoons: 2,637 mg', '1 tablespoon: 879 mg'],
+     ['Tomato sauce, 1 cup', 'Regular: 1,161 mg', 'No salt added: 27 mg'],
+     ['Hotdog, 4 pieces', '1,962 mg', 'None. More chicken and bell pepper'],
+     ['Chicken cube, 1', '2,388 mg', 'None. Garlic, onion, bay leaf'],
+     ['<b>Sodium from these, per plate</b>', '<b>about 1,360 mg</b>', '<b>about 150 mg</b>']],
+     f'Our example, worked out from USDA values for sodium: 245 g of tomato sauce, and 45 g for each hotdog.{cite("usda")} The chicken and vegetables add a little more. KDIGO advises less than 2,000 mg a day.{cite("kdigo")}', 'kkl-stack')
+ + table(['Family dish', 'Change this first'], [
+     ['Sinigang', 'Sampalok or kamias instead of the mix. Patis only at the table, by the drop'],
+     ['Kare-kare', 'Unsalted peanut butter in a small amount. <a href="/kidney-kitchen/learn-flavor#alamang">Dried alamang</a> instead of bagoong'],
+     ['Pancit', 'More vegetables, less noodle. No cube or granules'],
+     ['Pinakbet', 'Boil and drain the vegetables. A little rinsed alamang'],
+     ['Ginisang monggo', 'A smaller cup. Leave out the chicharon and tuyo'],
+     ['Canned beans in anything', f'Drain and rinse. This takes away about 40% of the sodium{cite("ndsusod")}']], '', 'kkl-stack')
+ + '<p class="kkl-try"><b>Check your recipe:</b> paste it into the <a href="/guides/ckd-recipe-analyzer">Recipe Analyzer</a> · <a href="/kidney-kitchen/chicken-menudo-light">Our chicken menudo</a> · <a href="/kidney-kitchen/learn-flavor">Low-salt seasonings</a></p>')
+main = (nav([('thicken', 'Thick sauces'), ('oils', 'Oils and fats'), ('baking', 'Baking'), ('rescue', 'Rescue a dish'), ('recipe', 'Your own recipe')]) +
+        '<main class="container kk kkl" data-kkl-track="skills">'
+        + lesson('thicken', 1, 'Thicken sauces and soups', k2, 'skills') + lesson('oils', 2, 'Choose and use oils and fats', k4, 'skills')
+        + lesson('baking', 3, 'Baking without phosphate', k5, 'skills') + lesson('rescue', 4, 'Rescue a dish', k6, 'skills')
+        + lesson('recipe', 5, 'Make your own recipe kidney-friendly', k7, 'skills')
+        + '<p class="kkl-next"><a class="kk-btn" href="/kidney-kitchen/learn">Back to all tracks</a> <a class="kk-btn alt" href="/kidney-kitchen/#recipes">Cook a recipe</a></p></main>')
+page('learn-skills', 'Sauces, Oils, Phosphate-Free Baking and Kitchen Fixes for CKD | Kidney Kitchen',
+     'For chronic kidney disease: how to thicken sauces, choose cooking oils, bake without phosphate baking powder, rescue a salty dish, and make a family recipe kidney-friendly.',
+     'Kidney Kitchen: sauces, baking and fixes', track_hero(t, 'The skills behind good low-salt cooking. Five short lessons, from a thick sauce to your own version of Lola’s recipe.'),
      main, PAGE_REFS)
 
 # ═══════════════════════ Resource: CKD-friendly dairy choices (William, Dec 20 2026) ═══════════════════════
@@ -2027,16 +2305,17 @@ hero = ('<section class="hero"><div class="container"><div class="hero-grid"><di
         '<div class="hero-meta"><span class="hero-published"><strong>Published</strong> December 20, 2026 · ' + str(len(TRACKS)) + ' tracks · ' + str(NLESSONS) + ' lessons · ' + str(len(RESOURCES)) + ' resources</span></div>'
         '</div>' + hero_fig('kk-hero', ALTS['kk-hero'], 1024, 1024) + '</div></div></section>')
 main = ('<main class="container kk kkl" data-kkl-landing>'
-        '<section class="kk-sec" style="margin-top:0"><h2>Seven tracks</h2><p class="kk-lead">Take them in order, or jump to what you need. Tick lessons as you go; your progress stays on this device.</p>'
+        '<section class="kk-sec" style="margin-top:0"><h2>Nine tracks</h2><p class="kk-lead">Take them in order, or jump to what you need. Tick lessons as you go; your progress stays on this device.</p>'
         f'<div class="kkl-tracks">{cards}</div></section>'
         '<section class="kk-sec" id="resources"><h2>Resources</h2><p class="kk-lead">Quick references to keep open while you shop and cook.</p><div class="kkl-mini kkl-res">'
         + ''.join(f'<a href="/kidney-kitchen/{s_}"><b>Resource</b>{E(nm)}<span>{E(d)}</span></a>' for s_, nm, d in RESOURCES) + '</div></section>'
         '<section class="kk-sec"><h2>Who these lessons are for</h2><div class="kkl-who">'
         '<div><b>People with CKD</b><span>Not on dialysis yet: start with Tracks 1 and 3. On dialysis: Track 3 has its own section for you.</span></div>'
-        '<div><b>Family caregivers</b><span>Track 4 covers batch prep, labels, allergies and soft textures.</span></div>'
+        '<div><b>Family caregivers</b><span>Track 4 covers batch prep, labels, allergies, soft textures and poor appetite.</span></div>'
         '<div><b>Cooks and kitchen staff</b><span>Track 2 is a set of step cards you can print and pin up by the stove.</span></div>'
         '<div><b>Anyone who misses the salt</b><span>Track 5 shows how to make low-salt seasonings, sauces and dips.</span></div>'
-        '<div><b>People who bring baon</b><span>Track 6 covers weekend cooking, storing extra plates, and food for dialysis day.</span></div></div></section>'
+        '<div><b>People who bring baon</b><span>Track 6 covers weekend cooking, storing extra plates, and food for dialysis day.</span></div>'
+        '<div><b>New cooks</b><span>Track 8 starts with the knife. Track 9 ends with your own recipe.</span></div></div></section>'
         '<section class="kk-sec"><h2>Where the advice comes from</h2><ul>'
         f'<li>Protein targets: KDOQI 2020 nutrition guideline and KDIGO 2024 CKD guideline.{cite("kdoqi", "kdigo")}</li>'
         f'<li>Gentle cooking: measured advanced glycation end products (AGEs) in foods by cooking method.{cite("uribarri")}</li>'
@@ -2050,7 +2329,7 @@ page('learn', 'Learn to Cook for CKD and Dialysis | Kidney Kitchen',
 LAND = 'kidney-kitchen/index.html'
 s = open(LAND).read()
 block = ('<!-- KK-LEARN-START --><section class="kk-sec kkl-promo" id="learn"><div class="section-tag">Learn to cook</div><h2>Cooking lessons for kidneys</h2>'
-         '<p class="kk-lead">Seven short tracks: kitchen basics, gentle cooking methods (including the air fryer and microwave), portions and protein, skills for caregivers and cooks, homemade low-salt seasonings, meal prep and baon, and preserving food safely. Plus quick references for dairy, rice swaps, fruits, and tea, coffee and other drinks.</p><div class="kkl-mini">'
+         '<p class="kk-lead">Nine short tracks: kitchen basics, gentle cooking methods (including the air fryer and microwave), portions and protein, skills for caregivers and cooks, homemade low-salt seasonings, meal prep and baon, preserving food safely, food prep, and sauces, baking and fixes. Plus quick references for dairy, rice swaps, fruits, and tea, coffee and other drinks.</p><div class="kkl-mini">'
          + ''.join(f'<a href="/kidney-kitchen/{s_}"><b>Track {n}</b>{E(nm)}</a>' for s_, n, nm, *_ in TRACKS) + ''.join(f'<a href="/kidney-kitchen/{s_}"><b>Resource</b>{E(nm)}</a>' for s_, nm, _ in RESOURCES) +
          f'</div><link rel="stylesheet" href="/assets/kidney-kitchen-learn.css?v={V}"></section><!-- KK-LEARN-END -->')
 s = re.sub(r'<!-- KK-LEARN-START -->.*?<!-- KK-LEARN-END -->', '', s, flags=re.S)

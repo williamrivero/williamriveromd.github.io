@@ -58,8 +58,8 @@ CARDS = {
    tl=('GABAY SA KIDNEY KITCHEN', ['Pamalit', '*sa kanin*'], '{n} klase ng kanin at butil para sa may CKD, mula adlai hanggang quinoa')),
  'learn': dict(accent='#00766E', layout='mosaic', count=r'(\d+) lessons',
    photos=['kkl-basics-limits', 'kkl-techniques-steam', 'kkl-portions-palm', 'kkl-caregivers-raw', 'kkl-flavor-ginisa', 'kkl-preserve-pickle'],
-   en=('FREE COOKING LESSONS', ['Learn', '*to cook*'], '7 tracks and {n} short lessons for CKD and dialysis'),
-   tl=('LIBRENG ARALIN SA PAGLULUTO', ['Matutong', '*magluto*'], '7 track at {n} maiikling aralin para sa CKD at dialysis')),
+   en=('FREE COOKING LESSONS', ['Learn', '*to cook*'], '9 tracks and {n} short lessons for CKD and dialysis'),
+   tl=('LIBRENG ARALIN SA PAGLULUTO', ['Matutong', '*magluto*'], '9 track at {n} maiikling aralin para sa CKD at dialysis')),
  'learn-basics': dict(accent='#00766E', layout='trio', track=1, count=LESSONS,
    photos=['kkl-basics-leach', 'kkl-basics-limits', 'kkl-basics-flavor'],
    en=(None, ['Kidney', '*kitchen basics*'], '{n} lessons: potassium, phosphate additives, salt and hidden fluid'),
@@ -88,6 +88,14 @@ CARDS = {
    photos=['kkl-preserve-pickle', 'kkl-preserve-freeze', 'kkl-preserve-dry'],
    en=(None, ['Preserve', '*food safely*'], '{n} lessons: freeze, dry and quick-pickle with little or no salt'),
    tl=(None, ['Ligtas na', 'pag-iimbak', '*ng pagkain*'], '{n} aralin: freeze, patuyo at atchara nang kaunti o walang asin')),
+ 'learn-prep': dict(accent='#1F6F54', layout='trio', track=8, count=LESSONS,
+   photos=['kkl-prep-ref', 'kkl-prep-knife', 'kkl-prep-wash'],
+   en=(None, ['Food', '*prep*'], '{n} lessons: knives, washing and soaking, ref shelves, tender meat'),
+   tl=(None, ['Paghahanda', '*ng pagkain*'], '{n} aralin: kutsilyo, paghugas at pagbabad, ayos ng ref, malambot na karne')),
+ 'learn-skills': dict(accent='#8A4B14', layout='trio', track=9, count=LESSONS,
+   photos=['kkl-skills-baking', 'kkl-skills-thicken', 'kkl-skills-recipe'],
+   en=(None, ['Sauces, baking', '*and fixes*'], '{n} lessons: thick sauces, oils, baking, rescues and your own recipes'),
+   tl=(None, ['Sarsa, baking', '*at pagsagip*'], '{n} aralin: malapot na sarsa, mantika, baking at sariling recipe')),
 }
 DAYS = {'en': ['MON', 'TUE', 'WED', 'THU', 'FRI', 'SAT', 'SUN'], 'tl': ['LUN', 'MAR', 'MIY', 'HUW', 'BIY', 'SAB', 'LIN']}
 
