@@ -61,7 +61,7 @@ d.setAttribute('data-dimg','im6tbnj ifijqqf i09vjsb ikxr3ga icyk0o2 cdu69xg jwvn
 <meta name="theme-color" content="#0f1e33">
 <meta property="og:type" content="article">
 <meta property="article:published_time" content="2026-06-23T04:42:42+08:00">
-<meta property="article:modified_time" content="2026-12-19T07:27:00+08:00">
+<meta property="article:modified_time" content="2026-12-24T13:15:00+08:00">
 <meta property="og:site_name" content="renalcarematters.com">
 <meta property="og:title" content="UACR and eGFR Calculator: KDIGO Albuminuria and CKD Risk">
 <meta property="og:description" content="Find the KDIGO risk category from a reported urine albumin-to-creatinine ratio and eGFR. View the A1–A3 category and risk heat map.">
@@ -2145,7 +2145,7 @@ html[data-theme="dark"] body .related-card-title {
     "name": "Renal Care Matters",
     "url": "https://renalcarematters.com/"
   },
-  "dateModified": "2026-12-19",
+  "dateModified": "2026-12-24",
   "datePublished": "2026-06-23",
   "inLanguage": "en-PH",
   "audience": {
@@ -2692,7 +2692,7 @@ function calcProt() {
   const effUACR = hasUACR ? uacr : pcr/1.2;
   let aCat, aColor, aLabel;
   if (effUACR < 30) { aCat='A1'; aColor='#2d7a4f'; aLabel='Normal/mildly ↑ (<30 mg/g)'; }
-  else if (effUACR < 300) { aCat='A2'; aColor='#9a6500'; aLabel='Moderately ↑ (30–300 mg/g)'; }
+  else if (effUACR <= 300) { aCat='A2'; aColor='#9a6500'; aLabel='Moderately ↑ (30–300 mg/g)'; }
   else { aCat='A3'; aColor='#c0392b'; aLabel='Severely ↑ (>300 mg/g)'; }
 
   // GFR category
@@ -2718,9 +2718,11 @@ function calcProt() {
   const riskColors = {'Low':'#2d7a4f','Moderate':'#9a6500','High':'#c0392b','Very High':'#8b0000'};
   const riskColor = riskColors[riskLevel];
 
-  // Monitoring frequency by risk
-  const freqMap = {'Low':1,'Moderate':1,'High':2,'Very High':4};
-  const freq = freqMap[riskLevel];
+  // Monitoring frequency per G×A cell (KDIGO 2024 risk grid); 4 means 4 or more
+  const freqGrid = {G1:[1,1,3],G2:[1,1,3],G3a:[1,2,3],G3b:[2,3,3],G4:[3,3,4],G5:[4,4,4]};
+  const freq = freqGrid[gCat][{A1:0,A2:1,A3:2}[aCat]];
+  const freqTimes = freq===1?'once a year':freq===2?'twice a year':freq===3?'3 times a year':'4 or more times a year';
+  const freqEvery = freq===1?'Every 12 months':freq===2?'Every 6 months':freq===3?'Every 4 months':'Every 3 months or less';
 
   const borderColor = riskColor;
   const bg = riskLevel==='Low'?(isDark?'rgba(45,122,79,.08)':'#edf7f2'):
@@ -2744,9 +2746,9 @@ function calcProt() {
   document.getElementById('pr-risk-badge').textContent=gCat+' × '+aCat;
   document.getElementById('pr-risk-badge').style.color=riskColor;
 
-  document.getElementById('pr-freq-val').textContent=freq+'×';
+  document.getElementById('pr-freq-val').textContent=freq===4?'4+':freq+'×';
   document.getElementById('pr-freq-val').style.color=riskColor;
-  document.getElementById('pr-freq-badge').textContent=freq>2?'Every 3 months':'Every '+(12/freq)+' months';
+  document.getElementById('pr-freq-badge').textContent=freqEvery;
   document.getElementById('pr-freq-badge').style.color=riskColor;
 
   const est24hr = hasUACR ? Math.round(uacr/1000*10)/10 : Math.round(pcr/1000*10)/10;
@@ -2754,7 +2756,7 @@ function calcProt() {
   const dispPCR  = hasPCR  ? dPCR(pcr)   : null;
   let verdict='KDIGO category '+gCat+'/'+aCat+' — '+riskLevel+' risk of CKD progression and cardiovascular events. '+
     (hasUACR?'UACR of '+dispUACR:hasPCR?'PCR of '+dispPCR:'')+' (≈'+est24hr+' g/day protein in urine). '+
-    'Combined '+gCat+'×'+aCat+' requires monitoring '+freq+' times per year (every '+(freq>2?'3':12/freq)+' months).';
+    'Combined '+gCat+'×'+aCat+': test eGFR and UACR '+freqTimes+' ('+freqEvery.toLowerCase()+') once CKD is confirmed.';
 
   let action='';
   if (aCat!=='A1' && raas==='no') {
@@ -2763,7 +2765,7 @@ function calcProt() {
     action='Continue RAAS blockade — ensure you are at the maximum tolerated dose. ';
     if (aCat==='A3') action+='With severely elevated proteinuria (>300 mg/g), consider adding finerenone (Firialta) — proven to reduce proteinuria and slow progression in CKD+DM patients. ';
   }
-  if (riskLevel==='Very High'||riskLevel==='High') action+='Add SGLT2 inhibitor if eGFR≥25 (dapagliflozin/empagliflozin — Forxiga or Catania brand). Target BP <130/80 mmHg. Protein restriction 0.6–0.8 g/kg/day. ';
+  if (riskLevel==='Very High'||riskLevel==='High') action+='Add SGLT2 inhibitor if eGFR≥20 (dapagliflozin/empagliflozin — Forxiga or Catania brand). Target BP <130/80 mmHg. Protein restriction 0.6–0.8 g/kg/day. ';
   action+='Recheck UACR in '+(freq>2?'3':'6')+' months after treatment changes to assess response.';
 
   document.getElementById('pr-verdict').innerHTML='<strong style="color:'+riskColor+'">'+riskLevel+' Risk — '+gCat+'/'+aCat+'</strong> — '+verdict;
