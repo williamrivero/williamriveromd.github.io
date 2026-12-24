@@ -1768,7 +1768,7 @@ d.setAttribute('data-dimg','im6tbnj jwvn5j4 j6z7rhe jqol95t');if(t==='dim'){d.se
     "@type": "Person",
     "name": "Renal Care Matters"
   },
-  "dateModified": "2026-11-10",
+  "dateModified": "2026-12-24",
   "inLanguage": [
     "en",
     "tl",
@@ -1792,6 +1792,48 @@ html:not([data-theme~="dark"]) .ref-table td{color:#875011!important}
 <meta name="twitter:title" content="Dyslipidemia Management Tool – 2026 ACC/AHA Guideline">
 <meta name="twitter:description" content="Interactive cholesterol management tool based on the 2026 ACC/AHA Dyslipidemia Guideline. Calculate ASCVD risk with PREVENT equations, get LDL-C targets, and receive personalized statin therapy recommendations with Philippine brand names.">
 <script defer src="/assets/guide-language.js"></script>
+<style id="dys-tool-css">
+/* Tool layout. Kept apart from the master stylesheet block, which patch_master_css.py overwrites. */
+#dys-tool,.guide-content:has(.tool-tabs){max-width:860px;margin:0 auto;padding:24px 20px 48px}
+.tool-tabs{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 20px;border-bottom:1px solid var(--border);padding-bottom:12px;scroll-margin-top:72px}
+.tool-tab{font:600 14px/1.2 Inter,system-ui,sans-serif;min-height:44px;padding:10px 16px;border:1px solid var(--border);border-radius:10px;background:var(--white);color:var(--text-mid);cursor:pointer}
+.tool-tab.active{background:#1f3864;border-color:#1f3864;color:#fff}
+.tool-panel{display:none}.tool-panel.active{display:block}.tool-panel .hidden,.result-panel.hidden{display:none}
+.info-box{border:1px solid var(--border);border-left:4px solid var(--teal);background:var(--teal-light);color:var(--text);border-radius:8px;padding:12px 16px;margin:0 0 18px;font-size:14.5px;line-height:1.6}
+.info-box.amber{border-left-color:var(--amber);background:var(--amber-soft)}
+.calc-section{border:1px solid var(--border);border-radius:12px;background:var(--white);padding:16px 18px;margin:0 0 14px}
+.calc-section-title{font:700 14px/1.3 Inter,system-ui,sans-serif;color:var(--text);margin:0 0 12px}
+.form-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px}
+.form-group label{display:block;font-size:14px;font-weight:600;color:var(--text-mid);margin:0 0 6px}
+.form-group .hint{display:block;font-size:12.5px;color:var(--text-muted);margin-top:4px}
+.tool-panel input[type=number],.tool-panel select{width:100%;min-height:44px;box-sizing:border-box;font-size:16px;padding:8px 12px;border:1px solid var(--text-muted);border-radius:8px;background:var(--bg);color:var(--text)}
+.checkbox-group{display:grid;gap:4px}
+.checkbox-item{display:flex!important;gap:10px;align-items:flex-start;min-height:40px;padding:8px 0;font-size:15px!important;font-weight:400!important;line-height:1.45;color:var(--text);cursor:pointer}
+.checkbox-item input{width:20px;height:20px;flex:none;margin:1px 0 0;accent-color:#1a6b72}
+.section-divider{border:0;border-top:1px solid var(--border);margin:16px 0}
+.optional-badge{font-size:12px;font-weight:500;color:var(--text-muted)}
+.calc-btn{font:600 16px/1.2 Inter,system-ui,sans-serif;min-height:48px;padding:12px 22px;border:0;border-radius:10px;background:#1f3864;color:#fff;cursor:pointer}
+.tool-tab:focus-visible,.calc-btn:focus-visible,.tool-panel input:focus-visible,.tool-panel select:focus-visible{outline:3px solid var(--teal);outline-offset:2px}
+.result-panel{scroll-margin-top:72px;border:1px solid var(--border);border-top:5px solid var(--teal);border-radius:12px;background:var(--white);color:var(--text);padding:18px;margin:20px 0 0}
+.risk-low{border-top-color:var(--green)}.risk-borderline,.risk-intermediate{border-top-color:var(--amber)}.risk-high,.risk-secondary{border-top-color:var(--red)}
+.result-header{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px;margin-bottom:14px}
+.result-big{font:700 40px/1.1 Inter,system-ui,sans-serif}.result-title{font:700 18px/1.3 Inter,system-ui,sans-serif}.result-sub{font-size:14px;color:var(--text-muted)}
+.risk-badge{font:700 13px/1 Inter,system-ui,sans-serif;padding:8px 12px;border-radius:8px;background:var(--red-soft);color:var(--red)}
+.risk-badge.low{background:var(--green-soft);color:var(--green)}.risk-badge.borderline,.risk-badge.intermediate{background:var(--amber-soft);color:var(--amber)}
+.result-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-bottom:14px}
+.result-item{border:1px solid var(--border);border-radius:10px;padding:10px 12px}
+.result-item-label,.result-item-note{font-size:12.5px;color:var(--text-muted)}.result-item-val{font:700 18px/1.3 Inter,system-ui,sans-serif}
+.rec-card{border:1px solid var(--border);border-radius:10px;padding:12px 16px;margin:0 0 10px;font-size:15px;line-height:1.6}
+.rec-card.info{background:var(--teal-light)}.rec-card.warn{background:var(--amber-soft)}.rec-card.urgent{background:var(--red-soft)}
+.rec-card-title{font:700 15px/1.4 Inter,system-ui,sans-serif;margin-bottom:4px}.rec-card ul{margin:6px 0 0;padding-left:20px}
+.ldl-bar-wrap{margin:0 0 14px}.ldl-bar-label{display:flex;justify-content:space-between;font-size:13px;margin-bottom:4px}
+.ldl-bar{height:10px;border-radius:5px;background:var(--border);overflow:hidden}.ldl-bar-fill{height:100%;background:var(--amber)}.ldl-bar-fill.optimal{background:var(--green)}.ldl-bar-fill.very-high{background:var(--red)}
+.tool-panel .ref-section{overflow-x:auto;margin:0 0 24px;padding:0!important;max-width:none!important}.statin-table,.tool-panel .ref-table{width:100%;border-collapse:collapse;font-size:14px;min-width:540px}
+.statin-table th,.statin-table td,.tool-panel .ref-table th,.tool-panel .ref-table td{text-align:left;vertical-align:top;padding:9px 10px;border-bottom:1px solid var(--border)}
+.brand-list{display:flex;flex-wrap:wrap;gap:6px}.brand-pill,.int-badge{font-size:12.5px;padding:3px 8px;border:1px solid var(--border);border-radius:6px;white-space:nowrap}.int-badge{font-weight:700}
+.tg-step{display:flex;gap:12px;margin:0 0 12px}.tg-step-num{flex:none;width:28px;height:28px;border-radius:50%;background:#1f3864;color:#fff;font-weight:700;display:grid;place-items:center}
+@media print{.tool-tabs,.calc-btn{display:none}}
+</style>
 </head>
 <body>
 
@@ -1851,36 +1893,123 @@ html:not([data-theme~="dark"]) .ref-table td{color:#875011!important}
   <!-- ═══════════════════ TAB 1: ASCVD RISK ═══════════════════ -->
   <div class="tool-panel active" id="tab-risk">
 
-    <!-- RISK-PAUSED 2026-12-24: form removed because preventRisk() was not the published PREVENT equation -->
-    <div class="info-box amber" id="risk-paused" role="note" style="border:2px solid #C8860D;border-radius:10px;padding:16px;margin:16px 12px;">
-      <div lang="en" data-lang="en">
-        <strong>This risk calculator is paused while we correct it</strong>
-        <p style="margin:8px 0 0;">It was giving 10-year risks that were too low, and it could label a high-risk person as low risk.</p>
-        <p style="margin:8px 0 0;">If you used it on or before December 24, 2026, please do not rely on that result. Calculate the risk again, and do not stop or skip a statin because of it. Patients: please check with your doctor.</p>
-        <p style="margin:8px 0 0;">For now, use our PREVENT calculator for the percentage, and read the 10-year ASCVD result with the 2026 ACC/AHA bands: low below 3%, borderline 3% to below 5%, intermediate 5% to below 10%, high 10% or more. The band names shown on that page are still the older ones.</p>
-        <p style="margin:12px 0 0;"><a href="/guides/calc-prevent-cvd">Open the PREVENT calculator</a></p>
+    <div class="info-box blue">
+      <strong>PREVENT-ASCVD, 10-year risk.</strong> For adults 30 to 79 without cardiovascular disease. It includes kidney function and does not use race. On December 24, 2026 the equation here was corrected: earlier results from this page were too low and should be recalculated.
+    </div>
+
+    <form onsubmit="calcRisk(event)">
+
+      <!-- Demographics -->
+      <div class="calc-section">
+        <div class="calc-section-title">Demographics</div>
+        <div class="form-grid">
+          <div class="form-group">
+            <label>Age <span>(years)</span></label>
+            <input type="number" id="r-age" min="30" max="79" placeholder="30–79" required>
+          </div>
+          <div class="form-group">
+            <label>Biological Sex</label>
+            <select id="r-sex" required>
+              <option value="">Select…</option>
+              <option value="male">Male</option>
+              <option value="female">Female</option>
+            </select>
+          </div>
+        </div>
       </div>
-      <div lang="tl" data-lang="tl" class="lang-hidden">
-        <strong>Pansamantalang nakatigil ang risk calculator na ito habang itinatama namin</strong>
-        <p style="margin:8px 0 0;">Masyadong mababa ang lumalabas na 10-taong panganib, at maaari nitong tawaging mababa ang panganib ng taong mataas pala ang panganib.</p>
-        <p style="margin:8px 0 0;">Kung ginamit ninyo ito noong Disyembre 24, 2026 o mas maaga, huwag po ninyong asahan ang resultang iyon. Kalkulahin muli ang panganib, at huwag itigil o laktawan ang statin dahil dito. Sa mga pasyente: kumonsulta po sa inyong doktor.</p>
-        <p style="margin:8px 0 0;">Sa ngayon, gamitin ang aming PREVENT calculator para sa porsiyento, at basahin ang 10-taong ASCVD na resulta ayon sa 2026 ACC/AHA: mababa kung wala pang 3%, borderline kung 3% hanggang wala pang 5%, intermediate kung 5% hanggang wala pang 10%, mataas kung 10% pataas. Luma pa ang mga pangalan ng antas na nakasulat sa pahinang iyon.</p>
-        <p style="margin:12px 0 0;"><a href="/guides/calc-prevent-cvd">Buksan ang PREVENT calculator</a></p>
+
+      <!-- Lipids -->
+      <div class="calc-section">
+        <div class="calc-section-title">Lipid Panel <span style="font-weight:400;text-transform:none;font-size:12px;color:var(--text-faint)">(mg/dL)</span></div>
+        <div class="form-grid">
+          <div class="form-group">
+            <label>Total Cholesterol</label>
+            <input type="number" id="r-tc" min="100" max="400" placeholder="e.g. 200" required>
+          </div>
+          <div class="form-group">
+            <label>HDL-C</label>
+            <input type="number" id="r-hdl" min="20" max="120" placeholder="e.g. 50" required>
+          </div>
+          <div class="form-group">
+            <label>LDL-C</label>
+            <input type="number" id="r-ldl" min="30" max="300" placeholder="e.g. 120" required>
+          </div>
+        </div>
       </div>
-      <div lang="ceb" data-lang="ceb" class="lang-hidden">
-        <strong>Gihunong una kini nga risk calculator samtang among gitul-id</strong>
-        <p style="margin:8px 0 0;">Ubos ra kaayo ang migawas nga 10-tuig nga risgo, ug mahimong tawgon niini nga ubos ang risgo sa tawo nga taas diay ug risgo.</p>
-        <p style="margin:8px 0 0;">Kon gigamit ninyo kini niadtong Disyembre 24, 2026 o mas sayo pa, ayaw salig sa maong resulta. Kuwentaha pag-usab ang risgo, ug ayaw hununga o laktawi ang statin tungod niini. Sa mga pasyente: pakigsulti sa inyong doktor.</p>
-        <p style="margin:8px 0 0;">Sa pagkakaron, gamita ang among PREVENT calculator para sa porsiyento, ug basaha ang 10-tuig nga ASCVD nga resulta sumala sa 2026 ACC/AHA: ubos kon ubos sa 3%, borderline kon 3% hangtod ubos sa 5%, intermediate kon 5% hangtod ubos sa 10%, taas kon 10% pataas. Karaan pa ang mga ngalan sa lebel nga makita sa maong pahina.</p>
-        <p style="margin:12px 0 0;"><a href="/guides/calc-prevent-cvd">Ablihi ang PREVENT calculator</a></p>
+
+      <!-- Blood Pressure -->
+      <div class="calc-section">
+        <div class="calc-section-title">Blood Pressure</div>
+        <div class="form-grid">
+          <div class="form-group">
+            <label>Systolic BP <span>(mmHg)</span></label>
+            <input type="number" id="r-sbp" min="90" max="220" placeholder="e.g. 130" required>
+          </div>
+          <div class="form-group" style="justify-content:flex-end;padding-top:22px;">
+            <label class="checkbox-item">
+              <input type="checkbox" id="r-bptx">
+              <span>On BP medication</span>
+            </label>
+          </div>
+        </div>
       </div>
-      <div lang="en" data-lang="kap" class="lang-hidden">
-        <strong>This risk calculator is paused while we correct it</strong>
-        <p style="margin:8px 0 0;">It was giving 10-year risks that were too low, and it could label a high-risk person as low risk.</p>
-        <p style="margin:8px 0 0;">If you used it on or before December 24, 2026, please do not rely on that result. Calculate the risk again, and do not stop or skip a statin because of it. Patients: please check with your doctor.</p>
-        <p style="margin:8px 0 0;">For now, use our PREVENT calculator for the percentage, and read the 10-year ASCVD result with the 2026 ACC/AHA bands: low below 3%, borderline 3% to below 5%, intermediate 5% to below 10%, high 10% or more. The band names shown on that page are still the older ones.</p>
-        <p style="margin:12px 0 0;"><a href="/guides/calc-prevent-cvd">Open the PREVENT calculator</a></p>
+
+      <!-- Risk Factors -->
+      <div class="calc-section">
+        <div class="calc-section-title">Risk Factors</div>
+        <div class="checkbox-group">
+          <label class="checkbox-item">
+            <input type="checkbox" id="r-dm">
+            <span>Diabetes mellitus (Type 1 or 2)</span>
+          </label>
+          <label class="checkbox-item">
+            <input type="checkbox" id="r-smoke">
+            <span>Current smoker (cigarettes within past 30 days)</span>
+          </label>
+          <label class="checkbox-item">
+            <input type="checkbox" id="r-statin">
+            <span>Currently on statin therapy</span>
+          </label>
+          <label class="checkbox-item">
+            <input type="checkbox" id="r-anc">
+            <span>Filipino or South Asian ancestry (risk enhancer, not part of the equation)</span>
+          </label>
+          <label class="checkbox-item">
+            <input type="checkbox" id="r-hd">
+            <span>On dialysis</span>
+          </label>
+        </div>
       </div>
+
+      <!-- Kidney & UACR -->
+      <div class="calc-section">
+        <div class="calc-section-title">Kidney Function</div>
+        <div class="form-grid">
+          <div class="form-group">
+            <label>eGFR <span>(mL/min/1.73m²)</span></label>
+            <input type="number" id="r-egfr" min="5" max="150" placeholder="e.g. 75" required>
+            <span class="hint">Needed for the PREVENT equation</span>
+          </div>
+          <div class="form-group">
+            <label>UACR <span class="optional-badge">Optional</span></label>
+            <input type="number" id="r-uacr" min="0" max="10000" placeholder="mg/g creatinine">
+            <span class="hint">Urine albumin-to-creatinine ratio</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Optional Enhancers -->
+      <button type="submit" class="calc-btn">
+        <span lang="en" data-lang="en">Calculate 10-Year ASCVD Risk →</span>
+        <span lang="tl" data-lang="tl" class="lang-hidden">Kalkulahin ang 10-Taong Panganib sa ASCVD →</span>
+        <span lang="ceb" data-lang="ceb" class="lang-hidden">Ihuwat ang 10-Tuig nga Risgo sa ASCVD →</span>
+        <span lang="pam" data-lang="kap" class="lang-hidden">Kalkulan ing 10-Tuig na Peligro sa ASCVD →</span>
+      </button>
+    </form>
+
+    <!-- RISK RESULT -->
+    <div id="risk-result" class="result-panel hidden">
+      <!-- Filled by JS -->
     </div>
 
   </div><!-- end tab-risk -->
@@ -1906,45 +2035,24 @@ html:not([data-theme~="dark"]) .ref-table td{color:#875011!important}
         </div>
 
         <div id="vhr-section" style="display:none;">
-          <div style="font-size:13px;font-weight:600;color:var(--text-mid);margin-bottom:8px;">Very-High-Risk ASCVD Criteria (check all that apply)</div>
+          <div style="font-size:13px;font-weight:600;color:var(--text-mid);margin:10px 0 8px;">Major ASCVD events (check all)</div>
           <div class="checkbox-group">
-            <label class="checkbox-item">
-              <input type="checkbox" class="vhr-check">
-              <span>Multiple major ASCVD events (MI, stroke, symptomatic PAD, ACS)</span>
-            </label>
-            <label class="checkbox-item">
-              <input type="checkbox" class="vhr-check">
-              <span>1 major ASCVD event + age ≥65 years</span>
-            </label>
-            <label class="checkbox-item">
-              <input type="checkbox" class="vhr-check">
-              <span>1 major ASCVD event + heterozygous familial hypercholesterolemia</span>
-            </label>
-            <label class="checkbox-item">
-              <input type="checkbox" class="vhr-check">
-              <span>1 major ASCVD event + prior CABG or PCI (non-index procedure)</span>
-            </label>
-            <label class="checkbox-item">
-              <input type="checkbox" class="vhr-check">
-              <span>1 major ASCVD event + diabetes mellitus</span>
-            </label>
-            <label class="checkbox-item">
-              <input type="checkbox" class="vhr-check">
-              <span>1 major ASCVD event + CKD (eGFR &lt;60)</span>
-            </label>
-            <label class="checkbox-item">
-              <input type="checkbox" class="vhr-check">
-              <span>1 major ASCVD event + hypertension</span>
-            </label>
-            <label class="checkbox-item">
-              <input type="checkbox" class="vhr-check">
-              <span>1 major ASCVD event + current smoking</span>
-            </label>
-            <label class="checkbox-item">
-              <input type="checkbox" class="vhr-check">
-              <span>1 major ASCVD event + LDL-C ≥100 mg/dL on maximally tolerated statin</span>
-            </label>
+            <label class="checkbox-item"><input type="checkbox" class="vhr-major"><span>Acute coronary syndrome in the past 12 months</span></label>
+            <label class="checkbox-item"><input type="checkbox" class="vhr-major"><span>Older myocardial infarction</span></label>
+            <label class="checkbox-item"><input type="checkbox" class="vhr-major"><span>Ischemic stroke</span></label>
+            <label class="checkbox-item"><input type="checkbox" class="vhr-major"><span>Symptomatic peripheral artery disease</span></label>
           </div>
+          <div style="font-size:13px;font-weight:600;color:var(--text-mid);margin:10px 0 8px;">High-risk conditions (check all)</div>
+          <div class="checkbox-group">
+            <label class="checkbox-item"><input type="checkbox" class="vhr-cond"><span>Age 65 or older</span></label>
+            <label class="checkbox-item"><input type="checkbox" class="vhr-cond"><span>Coronary bypass or percutaneous intervention</span></label>
+            <label class="checkbox-item"><input type="checkbox" class="vhr-cond"><span>Current smoker</span></label>
+            <label class="checkbox-item"><input type="checkbox" class="vhr-cond"><span>Diabetes</span></label>
+            <label class="checkbox-item"><input type="checkbox" class="vhr-cond"><span>Heart failure</span></label>
+            <label class="checkbox-item"><input type="checkbox" class="vhr-cond"><span>Hypertension</span></label>
+            <label class="checkbox-item"><input type="checkbox" class="vhr-cond"><span>LDL-C ≥100 mg/dL despite maximally tolerated statin and ezetimibe</span></label>
+          </div>
+          <p style="font-size:12px;color:var(--text-muted);margin:8px 0 0;">Very high risk = 2 or more major events, or 1 major event plus 2 or more conditions.</p>
         </div>
 
         <!-- Primary prevention risk if no ASCVD -->
@@ -1957,6 +2065,7 @@ html:not([data-theme~="dark"]) .ref-table td{color:#875011!important}
             <option value="intermediate">Intermediate Risk (5–&lt;10%)</option>
             <option value="high">High Risk (≥10%)</option>
           </select>
+          <div class="form-grid" style="margin-top:12px;"><div class="form-group"><label>Age</label><input type="number" id="l-age" min="18" max="100" placeholder="years"></div></div>
         </div>
       </div>
 
@@ -2017,6 +2126,9 @@ html:not([data-theme~="dark"]) .ref-table td{color:#875011!important}
         <hr class="section-divider">
         <div style="font-size:13px;font-weight:600;color:var(--text-mid);margin-bottom:8px;">Risk-Enhancing Factors (if applicable)</div>
         <div class="checkbox-group">
+          <label class="checkbox-item"><input type="checkbox" id="l-dm"><span>Diabetes</span></label>
+          <label class="checkbox-item"><input type="checkbox" id="l-ckd"><span>CKD stage 3 or higher (eGFR &lt;60)</span></label>
+          <label class="checkbox-item"><input type="checkbox" id="l-hd"><span>On dialysis</span></label>
           <label class="checkbox-item">
             <input type="checkbox" id="l-fh">
             <span>Familial hypercholesterolemia or primary hypercholesterolemia (LDL-C ≥190 mg/dL)</span>
@@ -2416,7 +2528,7 @@ html:not([data-theme~="dark"]) .ref-table td{color:#875011!important}
 /* ═══════════════════════════════════════════════════════════════
    DYSLIPIDEMIA MANAGEMENT TOOL
    Based on: 2026 ACC/AHA/Multisociety Guideline on Management
-   of Blood Cholesterol + PREVENT Equations (Khan et al. 2023)
+   of Blood Cholesterol + PREVENT Equations (Khan et al. 2024)
    Implementation: Renal Care Matters — original code
 ═══════════════════════════════════════════════════════════════ */
 
@@ -2453,70 +2565,23 @@ document.getElementById('l-cac').addEventListener('change', function() {
   document.getElementById('cac-input').style.display = this.checked ? 'block' : 'none';
 });
 
-// ── PREVENT EQUATIONS (Khan SS et al. Circulation 2023) ──────
-// Simplified PREVENT equations for 10-year CVD risk
-// Full equations use race/sex-specific coefficients from the paper
-// Reference: Khan SS, et al. Circulation. 2023;147:254-266.
-
-function preventRisk(inputs) {
-  const { age, sex, race, tc, hdl, sbp, bptx, dm, smoke, egfr, statin, hba1c, uacr, sdi } = inputs;
-
-  // Center variables (PREVENT paper centering values)
-  const age_c = age - 55;
-  const tc_c = tc - 170;
-  const hdl_c = hdl - 50;
-  const sbp_c = sbp - 120;
-  const egfr_c = egfr ? (egfr - 70) : 0;
-  const uacr_ln = uacr ? Math.log(Math.max(uacr, 1)) : 0;
-  const sdi_c = sdi ? (sdi - 50) : 0;
-  const hba1c_c = hba1c ? (hba1c - 7.0) : 0;
-
-  // PREVENT CVD equation coefficients differ by sex
-  // Using sex-pooled approximation with sex interaction terms
-  // Female reference values (sex = female baseline)
-  let lp;
-  if (sex === 'female') {
-    lp = -8.784  // baseline intercept (female)
-      + 0.208 * age_c
-      + 0.009 * age_c * age_c
-      + 0.004 * tc_c
-      - 0.022 * hdl_c
-      + 0.027 * sbp_c
-      + 0.018 * bptx
-      + 0.360 * dm
-      + 0.375 * smoke
-      - 0.008 * egfr_c
-      + 0.011 * statin
-      + 0.030 * uacr_ln
-      + 0.004 * sdi_c
-      + 0.035 * hba1c_c;
-  } else {
-    lp = -7.942  // baseline intercept (male)
-      + 0.223 * age_c
-      + 0.010 * age_c * age_c
-      + 0.005 * tc_c
-      - 0.020 * hdl_c
-      + 0.029 * sbp_c
-      + 0.020 * bptx
-      + 0.380 * dm
-      + 0.400 * smoke
-      - 0.009 * egfr_c
-      + 0.012 * statin
-      + 0.033 * uacr_ln
-      + 0.005 * sdi_c
-      + 0.040 * hba1c_c;
-  }
-
-  // Race adjustment (calibration factor)
-  // Asian populations in PH generally have lower baseline risk than US-calibrated equations
-  const raceAdj = { 'other': -0.15, 'white': 0, 'black': 0.10 };
-  lp += (raceAdj[race] || 0);
-
-  // S0 (10-year baseline survival) varies by sex
-  const S0 = sex === 'female' ? 0.9717 : 0.9613;
-  const risk = 1 - Math.pow(S0, Math.exp(lp));
-
-  return Math.min(Math.max(risk, 0.001), 0.999);
+// ── PREVENT (Khan SS et al. Circulation 2024;149:430-449) ─────
+// Published 10-year coefficients, the same ones as calc-prevent-cvd.html. No race term.
+// Reference: woman 50, TC 200, HDL 45, SBP 160 treated, diabetes, eGFR 90 -> total CVD 14.7%.
+const PREVENT_COEF = {"base_female_total_cvd":[0.793933,0.030524,-0.160686,-0.2394,0.360078,0.86676,0.536074,0.0,0.0,0.604592,0.043377,0.315167,-0.147765,-0.066361,0.119788,-0.081972,0.030677,-0.094635,-0.27057,-0.078715,0.0,-0.163781,-3.307728],"base_female_ascvd":[0.719883,0.117697,-0.151185,-0.083536,0.359285,0.834858,0.483108,0.0,0.0,0.486462,0.039778,0.226531,-0.059237,-0.039576,0.084442,-0.056784,0.032569,-0.103598,-0.241754,-0.079114,0.0,-0.167149,-3.819975],"base_male_total_cvd":[0.768853,0.073617,-0.095443,-0.434735,0.336266,0.769286,0.438687,0.0,0.0,0.537898,0.016483,0.288879,-0.133735,-0.047592,0.150273,-0.051787,0.019117,-0.104948,-0.225195,-0.089507,0.0,-0.15437,-3.031168],"base_male_ascvd":[0.709985,0.165866,-0.114429,-0.283721,0.323998,0.71896,0.395697,0.0,0.0,0.369007,0.020362,0.203652,-0.086558,-0.032292,0.114563,-0.03,0.023275,-0.092702,-0.201852,-0.097053,0.0,-0.121708,-3.500655],"uacr_female_total_cvd":[0.796925,0.025663,-0.158811,-0.22557,0.339665,0.804751,0.528534,0.0,0.0,0.480351,0.043447,0.298521,-0.149779,-0.074289,0.106756,-0.077813,0.030677,-0.090717,-0.270512,-0.083056,0.0,-0.138925,0.179304,0.013207,-3.738341],"uacr_female_ascvd":[0.7202,0.113577,-0.149351,-0.072668,0.343626,0.777309,0.474666,0.0,0.0,0.382465,0.039418,0.212518,-0.060305,-0.046605,0.073312,-0.053426,0.032569,-0.099989,-0.241176,-0.082694,0.0,-0.144474,0.150122,0.005026,-4.174614],"uacr_male_total_cvd":[0.776865,0.065995,-0.095111,-0.420667,0.312015,0.698521,0.431467,0.0,0.0,0.384136,0.009384,0.267649,-0.139097,-0.057931,0.138372,-0.048833,0.020041,-0.102454,-0.223635,-0.089485,0.0,-0.132185,0.188797,0.091698,-3.510705],"uacr_male_ascvd":[0.714172,0.160219,-0.113909,-0.271946,0.305872,0.660063,0.388402,0.0,0.0,0.246632,0.015185,0.186167,-0.08944,-0.041188,0.105821,-0.028089,0.024043,-0.091232,-0.200489,-0.096936,0.0,-0.102287,0.151007,0.0556,-3.85146]};
+function preventRisk(x, outcome) {
+  const { min, max, log, exp } = Math;
+  const age = (x.age - 55) / 10, nonhdl = (x.tc - x.hdl) / 38.67 - 3.5, hdl = (x.hdl / 38.67 - 1.3) / 0.3;
+  const sLo = (min(x.sbp, 110) - 110) / 20, sHi = (max(x.sbp, 110) - 130) / 20;
+  const eLo = (min(x.egfr, 60) - 60) / -15, eHi = (max(x.egfr, 60) - 90) / -15;
+  // BMI terms are zero for these two outcomes
+  const t = [age, nonhdl, hdl, sLo, sHi, x.dm, x.smoke, 0, 0, eLo, eHi, x.bptx, x.statin, x.bptx * sHi, x.statin * nonhdl,
+    age * nonhdl, age * hdl, age * sHi, age * x.dm, age * x.smoke, 0, age * eLo];
+  const useUacr = x.uacr > 0;
+  const B = PREVENT_COEF[(useUacr ? 'uacr_' : 'base_') + x.sex + '_' + outcome];
+  let lp = t.reduce((a, v, i) => a + v * B[i], 0);
+  lp += useUacr ? B[22] * log(x.uacr) + B[24] : B[22];
+  return 1 / (1 + exp(-lp));
 }
 
 function getRiskCategory(risk10) {
@@ -2567,108 +2632,91 @@ const STATIN_RECS = {
 // ── TAB 1: CALC RISK ─────────────────────────────────────────
 function calcRisk(e) {
   e.preventDefault();
-  const age = parseFloat(document.getElementById('r-age').value);
-  const sex = document.getElementById('r-sex').value;
-  const race = document.getElementById('r-race').value;
-  const tc = parseFloat(document.getElementById('r-tc').value);
-  const hdl = parseFloat(document.getElementById('r-hdl').value);
-  const ldl = parseFloat(document.getElementById('r-ldl').value);
-  const sbp = parseFloat(document.getElementById('r-sbp').value);
-  const bptx = document.getElementById('r-bptx').checked ? 1 : 0;
-  const dm = document.getElementById('r-dm').checked ? 1 : 0;
-  const smoke = document.getElementById('r-smoke').checked ? 1 : 0;
-  const statin = document.getElementById('r-statin').checked ? 1 : 0;
-  const egfr = document.getElementById('r-egfr').value ? parseFloat(document.getElementById('r-egfr').value) : 75;
-  const uacr = document.getElementById('r-uacr').value ? parseFloat(document.getElementById('r-uacr').value) : null;
-  const hba1c = document.getElementById('r-hba1c').value ? parseFloat(document.getElementById('r-hba1c').value) : null;
-  const sdi = document.getElementById('r-sdi').value ? parseFloat(document.getElementById('r-sdi').value) : null;
-
-  if (!sex) { alert('Please select biological sex.'); return; }
-
-  const risk10 = preventRisk({ age, sex, race, tc, hdl, sbp, bptx, dm, smoke, egfr, statin, hba1c, uacr: uacr || 0, sdi: sdi || 50 });
-  const cat = getRiskCategory(risk10);
-  const pct = (risk10 * 100).toFixed(1);
-
-  // Expected LDL without statin (if on statin, back-calculate)
-  const statinAdj = statin ? ldl / (1 - 0.40) : ldl;
-  const nonHDL = tc - hdl;
-
-  const catLabels = { low: 'Low Risk', borderline: 'Borderline Risk', intermediate: 'Intermediate Risk', high: 'High Risk' };
-  const catColors = { low: 'low', borderline: 'borderline', intermediate: 'intermediate', high: 'high' };
-
+  const num = id => parseFloat(document.getElementById(id).value);
+  const on = id => document.getElementById(id).checked ? 1 : 0;
+  const age = num('r-age'), sex = document.getElementById('r-sex').value, tc = num('r-tc'), hdl = num('r-hdl'), ldl = num('r-ldl'), sbp = num('r-sbp'), egfr = num('r-egfr');
+  const uacrIn = num('r-uacr'), uacr = uacrIn > 0 ? uacrIn : 0;
+  const bptx = on('r-bptx'), dm = on('r-dm'), smoke = on('r-smoke'), statin = on('r-statin'), anc = on('r-anc'), hd = on('r-hd');
   const panel = document.getElementById('risk-result');
+  if (!sex || [age, tc, hdl, ldl, sbp, egfr].some(isNaN)) {
+    panel.className = 'result-panel';
+    panel.innerHTML = '<p>Please fill in age, sex, the three cholesterol values, systolic blood pressure and eGFR.</p>';
+    return;
+  }
+  const x = { age, sex, tc, hdl, sbp, egfr, uacr, bptx, dm, smoke, statin };
+  const risk10 = preventRisk(x, 'ascvd'), total = preventRisk(x, 'total_cvd');
+  const cat = getRiskCategory(risk10);
+  const ckd3 = egfr < 60;
+  const adv = statinAdvice({ cat, age, dm, ckd3, ldl, hd, statin });
+  const catLabels = { low: 'Low Risk', borderline: 'Borderline Risk', intermediate: 'Intermediate Risk', high: 'High Risk' };
+  const band = { low: '<3%', borderline: '3 to <5%', intermediate: '5 to <10%', high: '≥10%' }[cat];
+  const notes = [];
+  if (ckd3) notes.push('eGFR ' + egfr + ': CKD stage 3 or higher if it has lasted 3 months or more. PREVENT already counts eGFR.');
+  if (uacr >= 30) notes.push('UACR ' + uacr + ' mg/g: albuminuria. PREVENT already counts it here.');
+  if (!uacr && (ckd3 || dm)) notes.push('No UACR entered. Test it: albuminuria raises the estimate and opens other treatments.');
+  if (anc) notes.push('Filipino or South Asian ancestry is a named risk enhancer in the 2026 prevention guideline. It matters most at 3 to <5%, where it favors a statin.');
+  if (total * 100 >= 7.5) notes.push('Total CVD risk is 7.5% or higher: this supports medicine for blood pressure from 130/80' + (dm ? ', and an SGLT2 inhibitor or GLP-1 therapy in type 2 diabetes.' : '.'));
+  if (age < 30 || age > 79) notes.push('PREVENT is validated for ages 30 to 79. Treat this figure as a rough guide.');
+  if (egfr < 15 || hd) notes.push('PREVENT was not built for kidney failure or dialysis. Treat this figure as a rough guide.');
   panel.className = 'result-panel risk-' + cat;
-
-  let advice = '';
-  if (cat === 'low') advice = 'Lifestyle modification is the cornerstone of management. Statin therapy is generally not indicated unless LDL-C ≥190 mg/dL or diabetes is present.';
-  else if (cat === 'borderline') advice = 'Risk discussion is recommended. Assess risk-enhancing factors (Lp(a), hs-CRP, CAC). Moderate-intensity statin may be considered if risk enhancers are present.';
-  else if (cat === 'intermediate') advice = 'Initiate moderate-intensity statin therapy. Consider high-intensity statin if LDL-C ≥160 mg/dL or other risk enhancers present. LDL-C goal: &lt;100 mg/dL.';
-  else advice = 'Initiate high-intensity statin therapy. LDL-C goal: &lt;70 mg/dL. Add ezetimibe if LDL-C remains above goal on maximally tolerated statin.';
-
-  // UACR, eGFR, SDI callouts
-  let enhancerNotes = [];
-  if (uacr && uacr >= 30) enhancerNotes.push('UACR ' + uacr + ' mg/g — albuminuria increases CV risk independently of eGFR');
-  if (egfr && egfr < 60) enhancerNotes.push('eGFR ' + egfr + ' — CKD G3+ is a risk-enhancing factor');
-  if (sdi && sdi >= 50) enhancerNotes.push('SDI ' + sdi + ' — social deprivation may underestimate clinical risk in this patient');
-  if (hba1c && hba1c > 8) enhancerNotes.push('HbA1c ' + hba1c + '% — suboptimal glycemic control increases residual CV risk');
-
   panel.innerHTML = `
     <div class="result-header">
       <div>
-        <div class="result-big">${pct}%</div>
-        <div class="result-sub">Estimated 10-year ASCVD risk (PREVENT equations)</div>
+        <div class="result-big">${(risk10 * 100).toFixed(1)}%</div>
+        <div class="result-sub">Estimated 10-year ASCVD risk (PREVENT${uacr ? ', with UACR' : ''})</div>
       </div>
-      <span class="risk-badge ${catColors[cat]}">${catLabels[cat]}</span>
+      <span class="risk-badge ${cat}">${catLabels[cat]}</span>
     </div>
     <div class="result-grid">
-      <div class="result-item">
-        <div class="result-item-label">Risk Category</div>
-        <div class="result-item-val">${catLabels[cat]}</div>
-        <div class="result-item-note">${cat === 'low' ? '<3%' : cat === 'borderline' ? '3–<5%' : cat === 'intermediate' ? '5–<10%' : '≥10%'} 10-yr CVD</div>
-      </div>
-      <div class="result-item">
-        <div class="result-item-label">LDL-C Goal</div>
-        <div class="result-item-val">${cat === 'low' ? '—' : cat === 'borderline' ? '<100' : cat === 'intermediate' ? '<100' : '<70'}</div>
-        <div class="result-item-note">${cat === 'low' ? 'Lifestyle first' : 'mg/dL'}</div>
-      </div>
-      <div class="result-item">
-        <div class="result-item-label">Non-HDL-C</div>
-        <div class="result-item-val">${nonHDL.toFixed(0)} mg/dL</div>
-        <div class="result-item-note">Goal: ${cat === 'high' ? '<100' : '<130'} mg/dL</div>
-      </div>
-      <div class="result-item">
-        <div class="result-item-label">LDL-C Entered</div>
-        <div class="result-item-val">${ldl} mg/dL</div>
-        <div class="result-item-note">${statin ? 'On statin — on-treatment value' : 'Untreated value'}</div>
-      </div>
+      <div class="result-item"><div class="result-item-label">ASCVD Band</div><div class="result-item-val">${band}</div><div class="result-item-note">2026 ACC/AHA</div></div>
+      <div class="result-item"><div class="result-item-label">Total CVD, 10-Year</div><div class="result-item-val">${(total * 100).toFixed(1)}%</div><div class="result-item-note">Includes heart failure</div></div>
+      <div class="result-item"><div class="result-item-label">LDL-C Goal</div><div class="result-item-val">${adv.goal ? '<' + adv.goal : 'None set'}</div><div class="result-item-note">${adv.goal ? 'mg/dL, once treated' : ''}</div></div>
+      <div class="result-item"><div class="result-item-label">Non-HDL-C</div><div class="result-item-val">${(tc - hdl).toFixed(0)}</div><div class="result-item-note">${adv.goal ? 'Goal <' + (adv.goal + 30) + ' mg/dL' : 'mg/dL'}</div></div>
     </div>
     <div class="rec-card">
-      <div class="rec-card-title">Clinical Recommendation</div>
-      <div class="rec-card-body">${advice}</div>
+      <div class="rec-card-title">${adv.title}</div>
+      <div class="rec-card-body">${adv.body}</div>
     </div>
-    ${enhancerNotes.length ? `
-    <div class="rec-card info">
-      <div class="rec-card-title">Risk-Modifying Factors Detected</div>
-      <div class="rec-card-body"><ul>${enhancerNotes.map(n => '<li>' + n + '</li>').join('')}</ul></div>
-    </div>` : ''}
-    <div style="margin-top:12px;">
-      <button class="calc-btn" style="background:var(--navy);" onclick="prefillLDLTab('${cat}', ${ldl})">
-        → Continue to LDL Therapy Advisor
-      </button>
-    </div>
-  `;
-  panel.classList.remove('hidden');
+    ${notes.length ? `<div class="rec-card info"><div class="rec-card-title">Also Consider</div><div class="rec-card-body"><ul>${notes.map(n => '<li>' + n.replace('<5%', '&lt;5%') + '</li>').join('')}</ul></div></div>` : ''}
+    <div style="margin-top:12px;"><button type="button" class="calc-btn" onclick="prefillLDLTab('${cat}', ${ldl}, ${age}, ${dm}, ${ckd3 ? 1 : 0}, ${hd})">Continue to LDL Therapy →</button></div>`;
   panel.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
 }
 
+// Statin decision without ASCVD: 2026 ACC/AHA dyslipidemia guideline (Figures 6 and 9; CKD section 4.2.8.8).
+// A low score never overrides LDL ≥190, diabetes or CKD.
+function statinAdvice({ cat, age, dm, ckd3, ldl, hd, statin }) {
+  const mid = age >= 40 && age <= 75, reasons = [];
+  if (hd) return { intensity: null, goal: null, title: 'On Dialysis: Do Not Decide From This Score', body: 'Starting a statin on maintenance hemodialysis has not been shown to help. If the patient already takes one, continuing may be reasonable (Class 2b, C-LD).' };
+  if (ldl >= 190) return { intensity: 'high', goal: 70, title: 'High-Intensity Statin', body: 'LDL-C of 190 mg/dL or higher calls for a high-intensity statin whatever the risk score. Look for familial hypercholesterolemia and secondary causes, including nephrotic syndrome and hypothyroidism.' };
+  if (ldl < 70 && !statin) return { intensity: null, goal: null, title: 'LDL-C Already Below 70', body: 'The guideline finds no clear net benefit in starting a statin for primary prevention at an untreated LDL-C below 70 mg/dL. Treat the other risk factors.' };
+  if (cat === 'high') return { intensity: 'high', goal: 70, title: 'High-Intensity Statin Recommended', body: 'Risk of 10% or higher: high-intensity statin (Class 1), aiming for at least a 50% LDL-C reduction. Add ezetimibe if LDL-C stays above goal.' + (ckd3 ? ' In CKD, use doses suited to the eGFR; keep rosuvastatin at 10 mg or less below eGFR 30.' : '') };
+  if (dm && mid) reasons.push('diabetes at ages 40 to 75 (Class 1)');
+  if (ckd3 && mid) reasons.push('CKD stage 3 or higher at ages 40 to 75, with or without ezetimibe (Class 1, B-R)');
+  if (reasons.length) return { intensity: 'moderate', goal: dm || cat !== 'low' ? 100 : null, title: 'Moderate-Intensity Statin Recommended', body: 'Recommended whatever the risk score, because of ' + reasons.join(' and ') + '.' + (ckd3 ? ' The guideline sets no CKD-specific LDL-C number without ASCVD. Keep rosuvastatin at 10 mg or less below eGFR 30.' : '') };
+  let r;
+  if (cat === 'intermediate') r = { intensity: 'moderate', goal: 100, title: 'Moderate- to High-Intensity Statin Recommended', body: 'Risk of 5 to &lt;10%: start after a benefit and risk discussion (Class 1).' };
+  else if (cat === 'borderline') r = { intensity: 'moderate', goal: 100, title: 'Consider a Moderate-Intensity Statin', body: 'Risk of 3 to &lt;5%: reasonable after a discussion (Class 2a). Risk enhancers favor it; a coronary calcium score can settle it.' };
+  else if (ldl >= 160) r = { intensity: 'moderate', goal: null, title: 'Consider a Moderate-Intensity Statin', body: 'The 10-year risk is low, but LDL-C is 160 to 189 mg/dL: a moderate-intensity statin is reasonable (Class 2a).' };
+  else r = { intensity: null, goal: null, title: 'Lifestyle First', body: 'The 10-year risk is low. Between ages 30 and 59, also check the 30-year risk: at 10% or higher, a moderate-intensity statin is reasonable (Class 2a). This tool does not calculate it.' };
+  if (ckd3 && age > 75) r.body += ' <strong>CKD:</strong> KDIGO recommends a statin from age 50. Above 75, weigh it against frailty and other medicines.';
+  if (ckd3 && age < 40) r.body += ' <strong>CKD:</strong> at ages 18 to 49, KDIGO suggests a statin with diabetes, vascular disease or a 10-year risk above 10%.';
+  if (dm && age > 75) r.body += ' <strong>Diabetes over 75:</strong> a moderate-intensity statin may be reasonable after a discussion (Class 2b).';
+  if (statin && r.intensity) r.body += ' Already on a statin: continue it, and judge the dose by the LDL-C goal.';
+  return r;
+}
+
 // Pre-fill LDL tab with risk result
-function prefillLDLTab(cat, ldl) {
+function prefillLDLTab(cat, ldl, age, dm, ckd, hd) {
   document.getElementById('l-risk-cat').value = cat;
   document.getElementById('l-ldl').value = ldl;
+  document.getElementById('l-age').value = age;
+  document.getElementById('l-dm').checked = !!dm;
+  document.getElementById('l-ckd').checked = !!ckd;
+  document.getElementById('l-hd').checked = !!hd;
   document.getElementById('l-ascvd').value = 'no';
   toggleVHR();
   showTab('tab-ldl');
-  window.scrollTo({ top: 0, behavior: 'smooth' });
+  document.querySelector('.tool-tabs').scrollIntoView({ behavior: 'smooth', block: 'start' });
 }
 
 // ── TAB 2: LDL RECOMMENDATIONS ───────────────────────────────
@@ -2686,40 +2734,47 @@ function calcLDL(e) {
   const hasCAC = document.getElementById('l-cac').checked;
   const cacVal = hasCAC && document.getElementById('l-cac-val').value ? parseFloat(document.getElementById('l-cac-val').value) : null;
 
-  let vhrCount = 0;
-  if (isSecondary) {
-    document.querySelectorAll('.vhr-check').forEach(cb => { if (cb.checked) vhrCount++; });
-  }
+  const chk = id => document.getElementById(id).checked;
+  const dm = chk('l-dm'), ckd3 = chk('l-ckd'), onHD = chk('l-hd');
+  const age = parseFloat(document.getElementById('l-age').value) || 60;
+  const majors = document.querySelectorAll('.vhr-major:checked').length, conds = document.querySelectorAll('.vhr-cond:checked').length;
 
-  // Determine risk category and target
-  let riskCat, ldlTarget, nonHDLTarget, apoBTarget, vhrStatus;
+  // Determine risk category, target and statin intensity
+  let riskCat, ldlTarget, nonHDLTarget, apoBTarget, reqIntensity, why = '';
+  const setGoal = g => { ldlTarget = g; nonHDLTarget = g ? g + 30 : null; apoBTarget = g ? { 55: 55, 70: 70, 100: 90 }[g] : null; };
   if (isSecondary) {
-    vhrStatus = vhrCount >= 1;
-    riskCat = vhrStatus ? 'secondary-vhr' : 'secondary';
-    ldlTarget = vhrStatus ? 55 : 70;
-    nonHDLTarget = vhrStatus ? 85 : 100;
-    apoBTarget = vhrStatus ? 55 : 70;
+    const vhr = majors >= 2 || (majors === 1 && conds >= 2);
+    riskCat = vhr ? 'secondary-vhr' : 'secondary';
+    reqIntensity = 'high';
+    setGoal(vhr || ckd3 ? 55 : 70);
+    if (ckd3 && !vhr) why = 'CKD stage 3 or higher with ASCVD: LDL-C goal below 55 mg/dL and non-HDL-C below 85 mg/dL (Class 1, B-R).';
+    if (!majors) why = (why + ' No major event is checked. Check the events above if they apply, because they can lower the goal.').trim();
   } else if (hasFH || ldl >= 190) {
-    riskCat = 'fh';
-    ldlTarget = 70;
-    nonHDLTarget = 100;
-    apoBTarget = 70;
+    riskCat = 'fh'; reqIntensity = 'high'; setGoal(70);
   } else {
-    const ppCat = document.getElementById('l-risk-cat').value;
-    riskCat = ppCat || 'intermediate';
-    if (riskCat === 'high') { ldlTarget = 70; nonHDLTarget = 100; apoBTarget = 70; }
-    else if (riskCat === 'intermediate') { ldlTarget = 100; nonHDLTarget = 130; apoBTarget = 90; }
-    else if (riskCat === 'borderline') { ldlTarget = 100; nonHDLTarget = 130; apoBTarget = 90; }
-    else { ldlTarget = null; nonHDLTarget = null; apoBTarget = null; } // low risk
+    riskCat = document.getElementById('l-risk-cat').value;
+    if (!riskCat) {
+      const p = document.getElementById('ldl-result');
+      p.className = 'result-panel';
+      p.innerHTML = '<p>Please choose a risk category, or calculate it in the ASCVD Risk tab.</p>';
+      return;
+    }
+    const adv = statinAdvice({ cat: riskCat, age, dm, ckd3, ldl, hd: false, statin: statnKey !== 'none' });
+    reqIntensity = adv.intensity; setGoal(adv.goal); why = adv.body;
   }
 
-  // CAC override
-  if (!isSecondary && hasCAC && cacVal !== null) {
-    if (cacVal === 0) { ldlTarget = null; } // can defer statin
-    else if (cacVal < 100) { ldlTarget = Math.min(ldlTarget || 999, 100); }
-    else if (cacVal < 300) { ldlTarget = Math.min(ldlTarget || 999, 70); }
-    else if (cacVal >= 1000) { ldlTarget = Math.min(ldlTarget || 999, 55); }
-    else { ldlTarget = Math.min(ldlTarget || 999, 70); }
+  // Coronary calcium. A score of 0 does not rule out treatment in FH, LDL-C ≥190, diabetes, CKD or high risk.
+  if (!isSecondary && cacVal !== null && !isNaN(cacVal)) {
+    const lower = g => { if (!ldlTarget || g < ldlTarget) setGoal(g); };
+    if (cacVal === 0) {
+      if (riskCat !== 'fh' && riskCat !== 'high' && !dm && !ckd3) { setGoal(null); reqIntensity = null; why = 'Coronary calcium score of 0: deferring a statin is an option if the patient prefers. Recheck in 3 to 7 years.'; }
+      else why = (why + ' A calcium score of 0 does not remove the reason to treat here.').trim();
+    } else if (cacVal < 100) { lower(100); reqIntensity = reqIntensity || 'moderate'; }
+    else { lower(cacVal >= 1000 ? 55 : 70); reqIntensity = 'high'; why = 'Coronary calcium score of ' + cacVal + ': aim for at least a 50% LDL-C reduction.'; }
+  }
+  if (onHD) {
+    setGoal(null);
+    why = 'On maintenance hemodialysis, starting a statin has not been shown to help. If the patient already takes one, continuing may be reasonable (Class 2b, C-LD).';
   }
 
   // Current statin
@@ -2729,13 +2784,6 @@ function calcLDL(e) {
   // On-treatment estimate: what was baseline LDL?
   const baseLDL = curIntensity !== 'none' ? ldl / (1 - curStatin.ldrPct / 100) : ldl;
   const withEzetiEst = onEzeti ? ldl * 0.82 : ldl;
-
-  // Determine recommended statin intensity
-  let reqIntensity;
-  if (riskCat === 'secondary-vhr' || riskCat === 'fh') reqIntensity = 'high';
-  else if (riskCat === 'secondary' || riskCat === 'high') reqIntensity = 'high';
-  else if (riskCat === 'intermediate' || riskCat === 'borderline') reqIntensity = 'moderate';
-  else reqIntensity = null; // low risk, lifestyle
 
   // Project LDL on target therapy
   let projLDL_highStatin = baseLDL * (1 - 0.52);
@@ -2748,8 +2796,8 @@ function calcLDL(e) {
 
   // Determine next step in cascade
   let nextSteps = [];
-  if (riskCat === 'low' && !hasFH) {
-    nextSteps.push({ type: 'lifestyle', title: 'Lifestyle Modification', body: 'Heart-healthy diet (Mediterranean or DASH pattern), regular aerobic exercise (150 min/wk moderate intensity), weight management, smoking cessation. Pharmacotherapy deferred unless LDL-C ≥190 mg/dL or diabetes present.' });
+  if (onHD || !reqIntensity) {
+    nextSteps.push({ type: 'lifestyle', title: 'Lifestyle Modification', body: 'Heart-healthy diet (Mediterranean or DASH pattern), regular aerobic exercise (150 min/wk moderate intensity), weight management, smoking cessation.' });
   } else {
     if (reqIntensity && (curIntensity === 'none' || curIntensity === 'low') && reqIntensity !== 'low') {
       nextSteps.push({
@@ -2762,7 +2810,7 @@ function calcLDL(e) {
         body: 'Current moderate-intensity statin is insufficient for this risk category.<br>' + formatStatinOptions('high')
       });
     } else if (atGoal) {
-      nextSteps.push({ type: 'atgoal', title: '✓ At LDL-C Goal', body: 'Current therapy is achieving the LDL-C target of ' + (ldlTarget || '—') + ' mg/dL. Continue current regimen and reassess in 4–12 weeks after any change, otherwise annually.' });
+      nextSteps.push({ type: 'atgoal', title: ldlTarget ? '✓ At LDL-C Goal' : 'Continue Current Statin', body: (ldlTarget ? 'Current therapy is achieving the LDL-C target of ' + ldlTarget + ' mg/dL. ' : '') + 'Continue current regimen and reassess in 4–12 weeks after any change, otherwise annually.' });
     }
 
     if (!atGoal && curIntensity === 'high' && !onEzeti) {
@@ -2800,7 +2848,7 @@ function calcLDL(e) {
 
   const catDisplay = {
     'secondary-vhr': 'Secondary — Very High Risk',
-    'secondary': 'Secondary — Not VHR',
+    'secondary': 'Secondary — Not at Very High Risk',
     'high': 'Primary — High Risk (≥10%)',
     'intermediate': 'Primary — Intermediate Risk (5–<10%)',
     'borderline': 'Primary — Borderline Risk (3–<5%)',
@@ -2813,6 +2861,7 @@ function calcLDL(e) {
   const panel = document.getElementById('ldl-result');
   panel.className = 'result-panel ' + (panelClass[riskCat] || '');
 
+  const whyCard = why ? `<div class="rec-card info"><div class="rec-card-title">Why This Plan</div><div class="rec-card-body">${why}</div></div>` : '';
   // LDL progress bar
   const barMax = 220;
   const barPct = Math.min((ldl / barMax) * 100, 100);
@@ -2828,7 +2877,7 @@ function calcLDL(e) {
     <div class="result-grid">
       <div class="result-item">
         <div class="result-item-label">LDL-C Target</div>
-        <div class="result-item-val">${ldlTarget ? '<' + ldlTarget + ' mg/dL' : 'Lifestyle first'}</div>
+        <div class="result-item-val">${ldlTarget ? '<' + ldlTarget + ' mg/dL' : reqIntensity && !onHD ? 'No set number' : onHD ? 'Not set on dialysis' : 'Lifestyle first'}</div>
         <div class="result-item-note">${atGoal && ldlTarget ? '✓ Currently at goal' : ldlTarget ? '✗ Not yet at goal' : ''}</div>
       </div>
       <div class="result-item">
@@ -2857,6 +2906,7 @@ function calcLDL(e) {
       </div>
       <div class="ldl-bar"><div class="ldl-bar-fill ${barClass}" style="width:${barPct}%"></div></div>
     </div>` : ''}
+    ${whyCard}
     ${nextSteps.map(s => `
     <div class="rec-card ${s.type === 'add-pcsk9' ? 'urgent' : s.type === 'lifestyle' ? '' : 'warn'}">
       <div class="rec-card-title">${s.title}</div>
