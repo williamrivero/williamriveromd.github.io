@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
-"""Build My Kidney Journey: /my-kidney-journey/ and its eight pathways, from content.py.
+"""Build My Kidney Journey: /my-kidney-journey/ and its eight pathways, from content.py
+and know.py (the folded "Want to know more?" rows).
 
     python3 tools/journey/build.py
 
@@ -23,6 +24,7 @@ import build_theme_dim  # noqa: E402
 import patch_share_slot  # noqa: E402
 from journey_map import journey_map  # noqa: E402
 from content import G, GROUPS, H, K, P, SEVEN, T, C, V  # noqa: E402
+from know import KNOW  # noqa: E402
 
 BASE = "/my-kidney-journey/"
 SITE = "https://renalcarematters.com"
@@ -130,6 +132,13 @@ def pathway(key):
         a, why = when(res["when"], labels)
         under += f'<li{a}><h3>{E(h)}</h3><div><p>{E(text)}</p><p class="kj-more">{E(res["kind"])}: {link(res)}</p>{why}</div></li>\n'
 
+    know = KNOW[key]
+    steps = "".join(f"<li><b>{E(t)}</b><span>{E(x)}</span></li>" for t, x in know["steps"])
+    more_rows = f'<details><summary>What usually happens next</summary><ol class="kj-steps">{steps}</ol></details>\n'
+    for q, a, res in know["qs"]:
+        extra = f'<p class="kj-more">{E(res["kind"])}: {link(res)}</p>' if res else ""
+        more_rows += f'<details><summary>{E(q)}</summary><div><p>{E(a)}</p>{extra}</div></details>\n'
+
     prep = ""
     for item in p["prepare"]:
         text, res, w = (item + (None,))[:3]
@@ -182,7 +191,9 @@ def pathway(key):
 <p><b>Get medical help the same day</b> for any of these:</p><ul>{"".join(f"<li>{E(u)}</li>" for u in p["urgent"])}</ul></aside>
 <fieldset class="kj-tell kj-js-only"><legend>{E(p.get("pick", "Tick anything that applies, and we will add what fits."))}</legend><div class="kj-chips">{chips}</div><p class="kj-said" role="status" data-said></p></fieldset>
 <section class="kj-stop" id="understand"><h2>Understand today</h2><ol class="kj-under">
-{under}</ol></section>
+{under}</ol>
+<div class="kj-know"><h3>Want to know more?</h3><p class="kj-sub">Tap only what you need. You can skip this and come back another day.</p>
+{more_rows}</div></section>
 <section class="kj-stop" id="prepare"><h2>Prepare</h2><p class="kj-sub">Tick each one as you finish. You do not have to do it all in one day.</p><ul class="kj-ticks">
 {prep}</ul></section>
 <section class="kj-stop" id="ask"><h2>Questions to ask</h2><p class="kj-sub kj-js-only">Tick the ones that matter most to you. They go on your visit sheet with space for the answers.</p><ul class="kj-ticks" data-asks>
