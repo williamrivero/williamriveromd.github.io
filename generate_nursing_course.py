@@ -44,7 +44,8 @@ FIGS = load("figures").FIGURES if (CONTENT / "figures.py").exists() else []
 
 
 def place_figures(page, key):
-    """Insert each figure listed for this page at the end of its section (in manifest order)."""
+    """Insert each figure listed for this page at the end of its section (in manifest order), or, when the figure has an
+    "after" list opener such as '<ol start="6">', right after that list."""
     for f in [x for x in FIGS if x["page"] == key]:
         if not (ROOT / "images" / f"{f['stem']}.webp").exists():
             continue
@@ -54,6 +55,15 @@ def place_figures(page, key):
             err(f"figure {f['id']}: section '{f['section']}' not found on page {key}")
             continue
         j = page.find("</section>", i)
+        if f.get("after"):
+            k = page.find(f["after"], i, j)
+            k = page.find("</ol>\n", k, j) if k >= 0 else -1
+            if k < 0:
+                err(f"figure {f['id']}: list '{f['after']}' not found in section '{f['section']}'")
+                continue
+            j = k + len("</ol>\n")
+            while page.startswith("<figure", j):   # keep manifest order when several follow one list
+                j = page.find("</figure>\n", j) + len("</figure>\n")
         shape = "nc-fig-tall" if f["h"] > f["w"] * 1.2 else ("nc-fig-card" if f["h"] > f["w"] * 0.66 else "nc-fig-wide")
         alt = html.escape(html.unescape(f["alt"]))
         fig = (f'<figure class="nc-fig {shape}" id="fig-{f["id"].lower()}">'

@@ -45,7 +45,7 @@ for f in MAN:
         page = re.match(r"Module (\d+)", pl).group(1).zfill(2)
     sec = re.search(r"section `([^`]+)`", pl).group(1)
     figs.append({"id": f["id"], "page": page, "section": sec, "stem": stem, "w": w, "h": h,
-                 "alt": f["alt"], "caption": f["caption"]})
+                 "alt": f["alt"], "caption": f["caption"], **({"after": f["after"]} if f.get("after") else {})})
 
 lines = ["# -*- coding: utf-8 -*-",
          '"""Course figures: written by tools/nursing/build_figures.py from the image manifest. Do not hand-edit;',
