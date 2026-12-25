@@ -78,6 +78,9 @@ jobs:
       - name: Navigation aids (guide breadcrumbs + "Keep going" data)
         run: python3 tools/nav/build_nav_aids.py
 
+      - name: Help panel data (help.html answers, latest updates, My Kidney Journey lists)
+        run: python3 tools/help/build_help_panel.py
+
       - name: Site navigation (link order + phone menu script, fingerprint site-nav.js)
         run: python3 patch_site_nav.py
 
@@ -174,7 +177,7 @@ jobs:
           git add -A -- '*.html'
           git add brand/ images/app/ images/og/ drugs/sw.js drugs/app.webmanifest drugs/offline-manifest.json
           git add -A data/academy-curricula functions-lib/curriculum-catalog.js
-          git add latest_guides.json data/site-search.json data/nav-aids.json
+          git add latest_guides.json data/site-search.json data/nav-aids.json data/help-panel.json
           git add academy/schola-offline.json academy/schola-sw.js academy/schola.webmanifest
           git add guides/atlas-offline.json guides/atlas-sw.js guides/atlas.webmanifest
           git add -A -- images/atlas-thumbs

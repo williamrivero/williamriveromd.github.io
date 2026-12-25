@@ -810,7 +810,7 @@
   })();
   // tag the floating buttons and hide them while scrolling down (phones; the calculators' bottom pill everywhere)
   (function () {
-    var FW = ".rcm-lf-solo,.float-controls,.float-controls-left,.print-btn,.dl-fab,.scroll-top-btn,.rcm-srch-fab,.rcn-fab,.rcf-fab,.sc-fab,.ckd-widget," +
+    var FW = ".rcm-lf-solo,.float-controls,.float-controls-left,.print-btn,.dl-fab,.scroll-top-btn,.rcm-srch-fab,.rcn-fab,.rcf-fab,.sc-fab,.rcm-help-fab,.ckd-widget," +
       ".atl-theme,.atl-pill,.guide-toggle-bar,.sch-tab,.pa-tab,.ca-tab,.dd-app-tab,.at-tab,.erd-tab,.calc-nav-pill";
     var lastY = window.pageYOffset || 0, ticking = false, H = document.documentElement, SH = 0;
     function measure() { SH = H.scrollHeight || 0; }
@@ -847,7 +847,7 @@
     var PG_ICON = '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="4" y="4" width="6" height="6" rx="1.5"/><rect x="14" y="4" width="6" height="6" rx="1.5"/><rect x="4" y="14" width="6" height="6" rx="1.5"/><rect x="14" y="14" width="6" height="6" rx="1.5"/></svg>';
     function pgName(e) {
       if (e.matches('.float-controls')) return e.querySelector('.rcm-lf') ? 'Language · Look' : 'Appearance';
-      var M = [['.rcf-fab','Focus'],['.print-btn','Print'],['.dl-fab','Download'],['.scroll-top-btn','Top'],['.sc-fab','Symptom check'],['.rcm-srch-fab','Search'],
+      var M = [['.rcf-fab','Focus'],['.print-btn','Print'],['.dl-fab','Download'],['.scroll-top-btn','Top'],['.sc-fab','Symptom check'],['.rcm-help-fab','Help'],['.rcm-srch-fab','Search'],
         ['.sch-tab','Schola'],['.erd-tab','Emergency'],['.pa-tab','Paratus'],['.ca-tab','Calculo'],['.dd-app-tab','Dosis'],['.ckd-widget','CKD Live'],['.rcm-fw-theme,.atl-theme','Appearance'],['.rcm-lf-solo','Language']];
       for (var i = 0; i < M.length; i++) if (e.matches(M[i][0])) return M[i][1];
       if (e.matches('.rcn-fab')) return /note/i.test(e.getAttribute('aria-label') || '') ? 'Notes' : 'Bookmarks';
@@ -915,14 +915,14 @@
           if (c.display !== 'none' && c.position === 'fixed' && e.offsetWidth && !left.includes(e) && !right.includes(e)) list.push(e);
         });
       }
-      add(left,'.rcf-fab'); add(left,'.rcn-fab'); add(left,'.print-btn'); add(left,'.dl-fab'); if(matchMedia('(max-width:640px)').matches){add(left,'.sch-tab,.pa-tab,.ca-tab,.dd-app-tab');var tbOn=document.querySelector('.rcm-tb');if(tbOn&&getComputedStyle(tbOn).display!=='none')add(left,'.erd-tab');} add(left,'.float-controls-left'); add(left,'.ckd-widget');
+      add(left,'.rcf-fab'); add(left,'.rcn-fab'); add(left,'.print-btn'); add(left,'.dl-fab'); if(matchMedia('(max-width:640px)').matches){add(left,'.rcm-help-fab');add(left,'.sch-tab,.pa-tab,.ca-tab,.dd-app-tab');var tbOn=document.querySelector('.rcm-tb');if(tbOn&&getComputedStyle(tbOn).display!=='none')add(left,'.erd-tab');} add(left,'.float-controls-left'); add(left,'.ckd-widget');
       var floatGroups=[].slice.call(document.querySelectorAll('.float-controls'));
       if(matchMedia('(max-width:640px)').matches)floatGroups.sort(function(a,b){return Number(!!a.querySelector('.rcm-lf'))-Number(!!b.querySelector('.rcm-lf'));});
       floatGroups.forEach(function(e){
         var c=getComputedStyle(e); if(c.display==='none'||c.position!=='fixed'||!Array.prototype.some.call(e.children,function(k){return getComputedStyle(k).display!=='none';})) return;
         (matchMedia('(max-width:640px)').matches ? right : (c.left!=='auto' && e.getBoundingClientRect().left < innerWidth/2 ? left : right)).push(e);
       });
-      add(right,'.rcm-fw-theme,.atl-theme,.rcm-lf-solo'); add(right,'.rcm-srch-fab'); add(right,'.scroll-top-btn'); add(right,'.sc-fab');
+      add(right,'.rcm-fw-theme,.atl-theme,.rcm-lf-solo'); add(right,'.rcm-srch-fab'); add(right,'.scroll-top-btn'); add(right,'.sc-fab'); add(right,'.rcm-help-fab');
       if (matchMedia('(max-width:640px)').matches) {
         if (!dockBar) { dockBar=document.createElement('div');dockBar.className='rcm-dock';dockBar.setAttribute('aria-hidden','true');document.body.appendChild(dockBar); }
         dockBar.hidden = !left.length && !right.length;
@@ -958,7 +958,17 @@
         H.style.removeProperty('--rc-dock-pill-h');H.classList.remove('rcm-dock-lifted');
         // Print/view controls are the base; bookmarks and Focus follow with 12px gaps.
         left.sort(function(a,b){function rank(e){return e.matches('.print-btn,.float-controls,.float-controls-left')?0:e.matches('.dl-fab')?1:e.matches('.rcn-fab')?2:3;}return rank(a)-rank(b);});
-        [left,right].forEach(function(group,side){var y=24,hs=group.map(function(e){return e.offsetHeight;});group.forEach(function(e,gi){e.dataset.rcmPositioned='1';e.style.setProperty(side?'right':'left','8px','important');e.style.setProperty(side?'left':'right','auto','important');e.style.setProperty('bottom',y+'px','important');y+=hs[gi]+12;owned.push(e);});});
+        // Right column, from the corner up: Help, Appearance and language, Search, Symptom Check. Back to top goes last, so while it is hidden it leaves no gap.
+        right.sort(function(a,b){function rank(e){return e.matches('.rcm-help-fab')?0:e.matches('.float-controls,.rcm-fw-theme,.atl-theme,.rcm-lf-solo')?1:e.matches('.scroll-top-btn')?3:2;}return rank(a)-rank(b);});
+        var rightTop=0;
+        [left,right].forEach(function(group,side){var y=24,hs=group.map(function(e){return e.offsetHeight;});group.forEach(function(e,gi){e.dataset.rcmPositioned='1';e.style.setProperty(side?'right':'left','8px','important');e.style.setProperty(side?'left':'right','auto','important');e.style.setProperty('bottom',y+'px','important');y+=hs[gi]+12;owned.push(e);});if(side)rightTop=y;});
+        // The guide side rail sits mid-screen: on a short window lift it clear of the column, and if both cannot fit, move the column beside it.
+        var rail=document.querySelector('.rcm-rail'), railH=rail&&getComputedStyle(rail).position==='fixed'?rail.offsetHeight:0;
+        if(railH&&right.length){
+          var mid=Math.min(innerHeight/2,innerHeight-rightTop-railH/2), least=80+railH/2;
+          rail.style.top=mid<innerHeight/2?Math.max(mid,Math.min(least,innerHeight/2))+'px':'';
+          if(mid<least)right.forEach(function(e){e.style.setProperty('right',(rail.offsetWidth+8)+'px','important');});
+        }
       }
       measure();
     }

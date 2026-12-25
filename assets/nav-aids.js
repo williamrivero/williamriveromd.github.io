@@ -198,7 +198,11 @@
     "@media (max-width:359px){.rcm-tb .rcm-tb-nav span{font-size:10px}}.rcm-tb [aria-disabled=true]{opacity:.38;cursor:default}",
     ".rcm-tb .rcm-tb-2l{font-size:10px;line-height:1.1;text-align:center;white-space:normal;max-width:68px}.rcm-tb svg{width:22px;height:22px}.rcm-tb .on{color:#e3c26a}.rcm-tb :focus-visible{outline:2px solid #e3c26a;outline-offset:-4px;border-radius:10px}",
     "html[data-shade=epaper] .rcm-tb{background:#fff;border-top:1px solid #000}html[data-shade=epaper] .rcm-tb :is(a,button){color:#000}",
-    "@media (prefers-reduced-motion:reduce){.rcm-tb{transition:none!important}}"
+    "@media (prefers-reduced-motion:reduce){.rcm-tb{transition:none!important}}",
+    // Help button
+    ".rcm-help-fab{position:fixed;right:8px;bottom:24px;z-index:9990;width:44px;height:44px;padding:0;border:1px solid #1f3864;border-radius:12px;background:#1f3864;color:#fff;display:flex;align-items:center;justify-content:center;cursor:pointer;box-shadow:0 4px 16px rgba(31,56,100,.22)}",
+    ".rcm-help-fab svg{width:24px;height:24px}.rcm-help-fab:hover{background:#162848}.rcm-help-fab:focus-visible{outline:3px solid #e2c06a;outline-offset:2px}",
+    "html[data-theme~=dark] .rcm-help-fab{background:#e3c26a;border-color:#e3c26a;color:#1f2a44}@media print{.rcm-help-fab{display:none!important}}"
   ].join("");
   var st = D.createElement("style"); st.id = "rcm-nav-aids-css"; st.textContent = css; D.head.appendChild(st);
 
@@ -326,7 +330,30 @@
     sections();
     tabBar();
     keepGoing();
+    helpButton();
   });
+
+  /* ---------- 7. Help button (Dec 25 2026) ----------
+   * Opens assets/help-panel.js: Home, Help, News, Tasks. The panel and its data load on the first tap. site-nav.js stacks
+   * the button above the other right-hand buttons; on phones it joins the "This page" sheet. Not on the Finder map, which
+   * has its own controls in that corner. */
+  function helpButton() {
+    if (/^\/kidney-care\/map/.test(path)) return;
+    var b = D.createElement("button"), wait = false;
+    b.type = "button"; b.className = "rcm-help-fab"; b.title = "Help"; b.setAttribute("aria-label", "Help");
+    b.setAttribute("aria-haspopup", "dialog"); b.setAttribute("aria-expanded", "false");
+    b.innerHTML = "<svg " + SV + '><path d="M9 9.2a3.1 3.1 0 1 1 4.5 2.8c-1 .5-1.5 1.1-1.5 2.2M12 18h.01"/></svg>';
+    b.addEventListener("click", function () {
+      if (W.rcmHelp) return W.rcmHelp.toggle();
+      if (wait) return; wait = true;
+      var s = D.createElement("script"); s.src = "/assets/help-panel.js?v=1";   // raise v when help-panel.js changes: browsers cache the file
+      s.onload = function () { wait = false; W.rcmHelp.open(); };
+      s.onerror = function () { location.href = "/help"; };
+      D.head.appendChild(s);
+    });
+    D.body.appendChild(b);
+    try { W.dispatchEvent(new Event("resize")); } catch (e) {}
+  }
 
   /* ---------- 3. reading progress ---------- */
   function progress() {
