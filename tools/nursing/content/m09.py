@@ -1,8 +1,8 @@
 # -*- coding: utf-8 -*-
 MODULE = {
-    "sub": "One treatment from arrival to departure: what to assess before, during, and after, how to recognize the complications that kill within minutes, and what to do first while help is on the way.",
-    "desc": "Module 9 of the Nephrology Nursing & Hemodialysis self-study series: pre-, intra- and post-dialysis assessment, documentation and escalation, and first response to symptomatic hypotension, needle dislodgement, hemolysis, air alarm, dialyzer reactions and cardiac arrest for registered nurses.",
-    "keywords": "hemodialysis session nursing, intradialytic hypotension management, venous needle dislodgement, hemolysis dialysis, air embolism dialysis, dialyzer reaction, cardiac arrest dialysis unit, intradialytic monitoring",
+    "sub": "One treatment, step by step: set up and prime, connect, monitor, return the blood, and prepare the station for the next patient. Then how to recognize the complications that kill within minutes, and what to do first while help is on the way.",
+    "desc": "Module 9 of the Nephrology Nursing & Hemodialysis self-study series: the hemodialysis procedure step by step from priming to station turnover, pre-, intra- and post-dialysis assessment, documentation and escalation, and first response to symptomatic hypotension, needle dislodgement, hemolysis, air alarm, dialyzer reactions and cardiac arrest for registered nurses.",
+    "keywords": "hemodialysis procedure step by step, priming the dialyzer, hemodialysis rinseback, dialysis station disinfection, hemodialysis session nursing, intradialytic hypotension management, venous needle dislodgement, hemolysis dialysis, air embolism dialysis, dialyzer reaction, cardiac arrest dialysis unit, intradialytic monitoring",
     "objectives": [
         "Carry out pre-treatment, intradialytic, and post-treatment assessments and document them.",
         "State the immediate priorities in symptomatic intradialytic hypotension.",
@@ -109,6 +109,10 @@ MODULE = {
     "practice": {
         "intro": "In the simulation area with a mannequin or simulated arm, your unit&rsquo;s machine, and your preceptor. Each scenario is run on the unit&rsquo;s own protocol.",
         "items": [
+            "Set up and prime: prepares the machine and primes a training circuit with no visible air, names the gate for each stage, and shows the residual disinfectant and alarm test records.",
+            "Connect: matches patient, prescription, and machine aloud, traces the circuit from the patient and back, and starts at low speed while watching the site and pressures.",
+            "Return the blood and disconnect: clears the arterial end and then the pump side with saline, and removes a needle before applying pressure on a simulated arm.",
+            "Turn over: strips, clears, cleans, and disinfects a station in order, timing the wet contact against the product label, and records the release.",
             "Completes and documents pre-, intra-, and post-treatment assessments for three full sessions.",
             "Symptomatic hypotension: performs first actions in the correct order and escalates.",
             "Needle dislodgement: stops the pump, controls bleeding, calls for help, and estimates loss.",

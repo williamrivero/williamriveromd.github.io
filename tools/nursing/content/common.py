@@ -198,6 +198,26 @@ MANUAL_REFS = {
         'chronic hemodialysis patients. <em>MMWR Recommendations and Reports</em>, <em>50</em>(RR-5), 1–43. '
         '<a href="https://www.cdc.gov/mmwr/preview/mmwrhtml/rr5005a1.htm">https://www.cdc.gov/mmwr/preview/mmwrhtml/rr5005a1.htm</a>'
     ),
+    "cdc_station": (
+        'Centers for Disease Control and Prevention (CDC). (n.d.). <em>Checklist: Dialysis station routine disinfection</em>. '
+        'Retrieved December 25, 2026, from <a href="https://www.cdc.gov/dialysis-safety/media/pdfs/Env-checklist-508.pdf">https://www.cdc.gov/dialysis-safety/media/pdfs/Env-checklist-508.pdf</a>'
+    ),
+    "cdc_av": (
+        'Centers for Disease Control and Prevention (CDC). (n.d.). <em>Audit tool: Arteriovenous fistula/graft cannulation and decannulation observations</em>. '
+        'Retrieved December 25, 2026, from <a href="https://www.cdc.gov/dialysis-safety/media/pdfs/AV-Fistula-Graft-Can-Decannulation-Observations-AT-P.pdf">https://www.cdc.gov/dialysis-safety/media/pdfs/AV-Fistula-Graft-Can-Decannulation-Observations-AT-P.pdf</a>'
+    ),
+    "cdc_hub": (
+        'Centers for Disease Control and Prevention (CDC). (n.d.). <em>Hemodialysis central venous catheter scrub-the-hub protocol</em>. '
+        'Retrieved December 25, 2026, from <a href="https://www.cdc.gov/dialysis-safety/media/pdfs/Hemodialysis-Central-Venous-Catheter-STH-Protocol-P.pdf">https://www.cdc.gov/dialysis-safety/media/pdfs/Hemodialysis-Central-Venous-Catheter-STH-Protocol-P.pdf</a>'
+    ),
+    "fmc_optiflux": (
+        'Fresenius Medical Care. (n.d.). <em>Optiflux high flux E-beam dialyzers: Instructions for use</em>. '
+        'Retrieved December 25, 2026, from <a href="https://freseniusmedicalcare.com/content/dam/fmcna/live/support/documents/instructions-for-use/hemodialyzers---ifus/DOP_0000268322_Optiflux_%20High_Flux_E-Beam_Artwork.pdf">https://freseniusmedicalcare.com/content/dam/fmcna/live/support/documents/instructions-for-use/hemodialyzers---ifus/DOP_0000268322_Optiflux_%20High_Flux_E-Beam_Artwork.pdf</a>'
+    ),
+    "bbv2019": (
+        'Garthwaite, E., Reddy, V., Douthwaite, S., Lines, S., Tyerman, K., &amp; Eccles, J. (2019). Clinical practice guideline management of blood borne viruses '
+        'within the haemodialysis unit. <em>BMC Nephrology</em>, <em>20</em>(1), Article 388. <a href="https://doi.org/10.1186/s12882-019-1529-1">https://doi.org/10.1186/s12882-019-1529-1</a>'
+    ),
 }
 
 # ── PubMed-verified references: key -> PMID (metadata in refs_pubmed_raw.json) ─

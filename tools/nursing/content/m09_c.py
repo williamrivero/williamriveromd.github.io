@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-MILESTONE = "After this module, the nurse can monitor a full hemodialysis session from pre-treatment assessment to handoff, and take the correct first actions in an intradialytic emergency while help is coming."
+MILESTONE = "After this module, the nurse can carry out a full hemodialysis session, from preparing the station and priming the circuit to handoff and station turnover, and take the correct first actions in an intradialytic emergency while help is coming."
 
 COMPETENCIES = [
     {"thread": "assessment", "statement": "Completes and documents pre-, intra-, and post-treatment assessments for three full sessions, calling the physician before connecting when a finding requires it.", "level": "D", "evidence": ["Observed practice", "Record review"]},
