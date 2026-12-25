@@ -24,6 +24,7 @@ from urllib.parse import urljoin, urlparse
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT))
+from tools.academy import shared_tracks as ST
 ACADEMY = ROOT / "academy"
 BASE = "https://renalcarematters.com/academy/"
 REPORT = "--report" in sys.argv
@@ -191,6 +192,10 @@ def hub_names(names):
 
 def track_of(name, hubs):
     stem = name[:-5]
+    if ST.track_slug(name):
+        return ST.track_slug(name)
+    if name in ("nephrology-nursing.html", "nephrology-nursing-educator.html"):   # umbrella and educator page travel with Core
+        return "nephrology-nursing-core"
     best = ""
     for h in hubs:
         if (stem == h or stem.startswith(h + "-")) and len(h) > len(best):

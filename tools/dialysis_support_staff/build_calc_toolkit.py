@@ -27,10 +27,10 @@ HERO = """<section class="hero">
 <div class="container">
 <div class="hero-tag">Dialysis Unit &middot; Support Staff &middot; Toolkit</div>
 <h1>Dialysis Support Staff <em>Toolkit</em></h1>
-<p class="hero-sub">Four practical tools for orderlies, environmental service aides and their supervisors: dilute by measurement from your own label, keep surfaces wet for the full contact time, check whether the shift gap allows a full station turnover, judge a lift before it hurts someone, and turn audit counts into honest percentages. Built for the Renal Care Academy Housekeeping & Support Staff subtrack.</p>
+<p class="hero-sub">Four practical tools for orderlies, environmental service aides and their supervisors: dilute by measurement from your own label, keep surfaces wet for the full contact time, check whether the shift gap allows a full station turnover, judge a lift before it hurts someone, and turn audit counts into honest percentages. Built for the Renal Care Academy Housekeeping & Support Staff track.</p>
 <div class="hero-meta">
 </div>
-<p style="margin:14px 0 0;font-size:.9rem;"><a href="calculators.html" class="hero-xlink">← All calculators &amp; tools</a> &nbsp;&middot;&nbsp; <a href="../academy/dialysis-unit-support-staff.html" class="hero-xlink">Support Staff subtrack →</a></p>
+<p style="margin:14px 0 0;font-size:.9rem;"><a href="calculators.html" class="hero-xlink">← All calculators &amp; tools</a> &nbsp;&middot;&nbsp; <a href="../academy/dialysis-unit-support-staff.html" class="hero-xlink">Support Staff track →</a></p>
 </div>
 </section>"""
 
@@ -79,7 +79,7 @@ MAIN = f"""<main class="container">
 <details class="mdc-acc" id="when">
 <summary>When to Use</summary>
 <div class="mdc-acc-body">
-<p>Use these tools while training (Modules 6, 7, 12 and 15 of the subtrack), when setting up task cards and storage, and when a supervisor reviews whether the schedule, products and storeroom let staff work safely. They make the arithmetic visible so problems can be fixed at the system level.</p>
+<p>Use these tools while training (Modules 6, 7, 12 and 15 of the track), when setting up task cards and storage, and when a supervisor reviews whether the schedule, products and storeroom let staff work safely. They make the arithmetic visible so problems can be fixed at the system level.</p>
 <div class="alert alert-amber">
 <div class="alert-icon">⚠️</div>
 <div class="alert-body">

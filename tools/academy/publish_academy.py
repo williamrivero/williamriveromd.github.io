@@ -24,7 +24,7 @@ from tools.link_safety import strip_missing_links
 GUIDES, ACADEMY = ROOT / "guides", ROOT / "academy"
 SITE = "https://renalcarematters.com"
 LANDING = "renal-care-academy.html"
-PREFIXES = ("nephrology-nursing", "hemodialysis-technician", "water-treatment-technician", "dialysis-biomedical-technician", "physician-on-duty", "renal-dietitian", "dialysis-clinical-head", "peritoneal-dialysis-nurse", "philhealth-claims", "dialysis-unit-manager", "transplant-nurse", "attending-nephrologist", "attending-pediatric-nephrologist", "medical-records-officer", "dialysis-head-nurse", "dialysis-unit-support-staff", "dialysis-charge-nurse", "special-dialysis-nurse-roles", "dialyzer-reprocessing-technician", "dialysis-nurse-assistant", "vascular-surgeon", "transplant-coordinator", "occupational-physical-therapist", "social-worker", "dialysis-unit-owner", "pediatric-dialysis-nurse", "nephrology-trainee", "resuscitation-lab", "disaster-preparedness", "patients-care-partners")
+PREFIXES = ("nephrology-nursing", "hemodialysis-nursing", "hemodialysis-technician", "water-treatment-technician", "dialysis-biomedical-technician", "physician-on-duty", "renal-dietitian", "dialysis-clinical-head", "peritoneal-dialysis-nurse", "philhealth-claims", "dialysis-unit-manager", "transplant-nurse", "attending-nephrologist", "attending-pediatric-nephrologist", "medical-records-officer", "dialysis-head-nurse", "dialysis-unit-support-staff", "dialysis-charge-nurse", "special-dialysis-nurse-roles", "dialyzer-reprocessing-technician", "dialysis-nurse-assistant", "vascular-surgeon", "transplant-coordinator", "occupational-physical-therapist", "social-worker", "dialysis-unit-owner", "pediatric-dialysis-nurse", "nephrology-trainee", "resuscitation-lab", "disaster-preparedness", "patients-care-partners")
 DRY = "--dry-run" in sys.argv
 
 
@@ -71,7 +71,7 @@ def rewrite(text, name, names):
     text = re.sub(r'\b(href)="([A-Za-z0-9][A-Za-z0-9._\-]*\.html)([#?][^"]*)?"', link, text)
     if 'href="/academy/"' not in text.split("</header>")[0]:
         text = re.sub(r'(<a href="/drugs/"[^>]*>DRUGS</a>)', r'\1<a href="/academy/" class="is-current" aria-current="page">ACADEMY</a>', text, count=1)
-    if name.startswith("nephrology-nursing") and "Renal Care Academy</a>" not in text.split("<main")[0]:
+    if name.startswith(("nephrology-nursing", "hemodialysis-nursing")) and "Renal Care Academy</a>" not in text.split("<main")[0]:
         text = text.replace('<div class="nc-bar">', '<div class="nc-bar"><a href="./">Renal Care Academy</a><span class="nc-sep">›</span>', 1)
     return strip_missing_links(text)
 

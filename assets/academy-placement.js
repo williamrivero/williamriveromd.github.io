@@ -20,7 +20,7 @@
   function fmtDate(ms) { try { return new Date(ms).toLocaleDateString("en-US", { year: "numeric", month: "short", day: "numeric" }); } catch (e) { return ""; } }
   function fmtWhen(ms) { try { return new Date(ms).toLocaleString("en-US", { month: "short", day: "numeric", hour: "numeric", minute: "2-digit" }); } catch (e) { return ""; } }
   function el(tag, cls, html) { var e = document.createElement(tag); if (cls) e.className = cls; if (html != null) e.innerHTML = html; return e; }
-  function modNum(nn) { return String(parseInt(nn, 10)); }
+  function modNum(m) { return m.l || String(parseInt(m.n, 10)); }   // m.l: number in a track that shares page addresses
 
   /* status of one module: req | out | study | none */
   function status(always, r, mastery) {
@@ -113,7 +113,7 @@
       var box = el("div");
       test.forEach(function (m) {
         var lab = el("label", "rcm-pt-pick");
-        lab.innerHTML = "<input type='checkbox' checked value='" + m.n + "'><span><b>Module " + modNum(m.n) + "</b> · " + esc(m.t) +
+        lab.innerHTML = "<input type='checkbox' checked value='" + m.n + "'><span><b>Module " + modNum(m) + "</b> · " + esc(m.t) +
           " <span class='rcm-pt-note'>(" + Math.min(D.per, m.q.length) + " questions)</span></span>";
         box.appendChild(lab);
       });
@@ -154,7 +154,7 @@
       var card = el("div", "rcm-pt-card");
       card.innerHTML = "<div class='rcm-pt-note'>Module " + (qi + 1) + " of " + queue.length + " in this sitting</div>" +
         "<div class='rcm-pt-bar'><span style='width:" + Math.round(qi / queue.length * 100) + "%'></span></div>" +
-        "<h3>Module " + modNum(m.n) + " · " + esc(m.t) + "</h3><p class='rcm-pt-muted'>Choose the single best answer. " +
+        "<h3>Module " + modNum(m) + " · " + esc(m.t) + "</h3><p class='rcm-pt-muted'>Choose the single best answer. " +
         "Answers are shown after this module is scored.</p>";
       var form = el("form"); form.noValidate = true;
       pick.forEach(function (bi, k) {
@@ -194,7 +194,7 @@
         var chip = { out: "Optional · placed out", study: "Study", req: "Required", none: "Not tested" }[st];
         var why = m.a ? esc(D.cats[m.a] || "") : (r && r.t ? "Pre-test " + r.s + " of " + r.t + " (" + Math.round(r.s / r.t * 100) + "%) on " + fmtDate(r.at) : "");
         if (st === "study" && !canRetake(m)) why += ". Retake from " + fmtWhen(r.at + retakeMs);
-        li.innerHTML = "<span class='rcm-pt-num'>" + modNum(m.n) + "</span><span class='rcm-pt-body'><a href='" + esc(m.f) + "'>" + esc(m.t) + "</a>" +
+        li.innerHTML = "<span class='rcm-pt-num'>" + modNum(m) + "</span><span class='rcm-pt-body'><a href='" + esc(m.f) + "'>" + esc(m.t) + "</a>" +
           (why ? "<span class='rcm-pt-why'>" + why + "</span>" : "") + "</span>" + (withResult === false && st === "req" ? "" : "<span class='rcm-pt-chip " + st + "'>" + chip + "</span>");
         if (withResult && r && r.q && m.q) li.querySelector(".rcm-pt-body").appendChild(review(m, r));
         ul.appendChild(li);
@@ -234,7 +234,7 @@
         "For the certificate you still pass every module quiz; for a module marked <b>Optional</b>, open it and go straight to its self-assessment.</p>";
       var row = el("div", "rcm-pt-row");
       var first = need[0];
-      if (first && validLink(first.f)) { var a = el("a", "nc-btn", "Start with Module " + modNum(first.n)); a.href = first.f; row.appendChild(a); }
+      if (first && validLink(first.f)) { var a = el("a", "nc-btn", "Start with Module " + modNum(first)); a.href = first.f; row.appendChild(a); }
       var more = testable(true);
       if (more.length) {
         var b = el("button", "nc-btn nc-btn-ghost"); b.type = "button";
@@ -246,7 +246,7 @@
       var rs = el("button", "nc-btn nc-btn-ghost"); rs.type = "button"; rs.textContent = "Start over";
       rs.addEventListener("click", function () {
         if (!window.confirm("Delete your pre-test results for this track on this device?")) return;
-        all = load(); delete all[D.track]; save(all); rec = trackRec(all, D.track); renderStart(); top();
+        all = load(); rec = trackRec(all, D.track); D.mods.forEach(function (m) { delete rec.mods[m.n]; }); save(all); rec = trackRec(all, D.track); renderStart(); top();
       });
       row.appendChild(rs);
       card.appendChild(row);
@@ -268,7 +268,7 @@
       var box = el("div");
       mods.forEach(function (m) {
         var lab = el("label", "rcm-pt-pick");
-        lab.innerHTML = "<input type='checkbox' checked value='" + m.n + "'><span><b>Module " + modNum(m.n) + "</b> · " + esc(m.t) + "</span>";
+        lab.innerHTML = "<input type='checkbox' checked value='" + m.n + "'><span><b>Module " + modNum(m) + "</b> · " + esc(m.t) + "</span>";
         box.appendChild(lab);
       });
       card.appendChild(box);
@@ -318,7 +318,7 @@
     var t = load()[track];
     if (!t || !t.mods) return;
     var r = t.mods[nn];
-    var page = track + "-pretest.html";
+    var page = (me && me.getAttribute("data-page")) || track + "-pretest.html";
     var b;
     if (r && r.t && r.s / r.t >= (r.m || 0.8) - 1e-9) {
       b = el("div", "rcm-pt-banner",

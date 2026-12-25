@@ -104,7 +104,7 @@ COURSE = {
 """,
     "related": [("calc-transplant-coordinator-toolkit.html", "Seven planning tools for the transplant coordinator."),
                 ("kidney-transplant.html", "The patient guide to kidney transplantation."),
-                ("transplant-nurse.html", "The Kidney Transplant Nurse subtrack, for bedside and clinic nursing care.")],
+                ("transplant-nurse.html", "The Kidney Transplant Nurse track, for bedside and clinic nursing care.")],
 }
 
 P1, P2, P3, P4, P5 = ("Part 1 &middot; Foundations", "Part 2 &middot; Evaluation and protection", "Part 3 &middot; Funding and access",

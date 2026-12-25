@@ -55,22 +55,9 @@ OLD_NAV = re.compile(r'^    <a class="acad-track[^"]*" href="(?:transplant-nurse
 
 
 def wire(path):
-    p = Path(path)
-    s = BLK.sub("", p.read_text(encoding="utf-8"))
-    s = OLD_NAV.sub("", s)
-    s = re.sub(r'^    <a class="tc-subtrack" href="peritoneal-dialysis-nurse\.html".*?</a>\n', "", s, flags=re.M | re.S)
-    i = s.find(CARD)
-    if i < 0:
-        return "anchor not found: Nephrology Nursing card"
-    j = s.find("</a>", i)
-    j = s.find("\n", j) + 1
-    s = s[:i] + OPEN + s[i:j] + CLOSE + s[j:]
-    k = s.find(NAV)
-    if k >= 0:
-        e = s.find("\n", s.find("</a>", k)) + 1
-        s = s[:e] + NAV_ITEM + s[e:]
-    p.write_text(s, encoding="utf-8")
-    return "ok"
+    """No-op since Dec 26 2026: Kidney Transplant Nursing is its own track, and the Academy home (hand-maintained,
+    tools/academy/LANDING.md) lists it directly. Re-adding the old nested card would undo that."""
+    return "skipped: the Academy home lists the track directly"
 
 
 if __name__ == "__main__":

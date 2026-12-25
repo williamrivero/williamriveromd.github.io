@@ -20,6 +20,8 @@ import sys
 from pathlib import Path
 
 ACADEMY = Path(__file__).resolve().parents[2] / "academy"
+sys.path.insert(0, str(ACADEMY.parent))
+from tools.academy import shared_tracks as ST
 
 CSS = """<style id="academy-pager">
 .nc-nextprev.rca-pager{display:block;--pg-num:var(--teal);--pg-go:#a84b0e;--pg-rule:var(--navy,#1f3864);--pg-done:var(--teal);--pg-cur:#a84b0e;
@@ -79,6 +81,8 @@ def build(name, prev_a, next_a, sizes):
     m = MOD_RE.match(name)
     prefix, cur = m.group(1), int(m.group(2))
     total = max(sizes.get(prefix, cur), cur)
+    if ST.module_id(name):                       # shared nursing pages: place in their own track, not the file number
+        cur, total = ST.place(name)
     pa, na = A_RE.match(prev_a), A_RE.match(next_a)
     if not (pa and na):
         return None
@@ -86,9 +90,9 @@ def build(name, prev_a, next_a, sizes):
     n_attrs, n_label, n_title = na.groups()
     p_attrs = p_attrs.replace('class="nc-np"', 'class="nc-np rca-prev"')
     n_attrs = n_attrs.replace('class="nc-np nc-np-next"', 'class="nc-np nc-np-next rca-next"')
-    nm = re.search(r'Module\s+(\d+)', n_label)
+    nm = re.search(r'(Advanced )?Module\s+(\d+)', n_label)
     if nm:
-        num, kicker, go = f"{int(nm.group(1)):02d}", "Next module", "Continue"
+        num, kicker, go = f"A{int(nm.group(2))}" if nm.group(1) else f"{int(nm.group(2)):02d}", "Next module", "Continue"
     else:
         plain = re.sub(r'\s*(→|&rarr;)\s*$', '', n_label).strip()
         href = re.search(r'href="([^"]*)"', n_attrs)

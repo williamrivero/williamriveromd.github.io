@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""Vascular Surgeon (VS) subtrack of the Renal Care Physicians Track: course definition in the POD package schema.
+"""Vascular Surgeon (VS) track of the Renal Care Physicians Track: course definition in the POD package schema.
 Built from the v2.0 final blueprint (06-final-blueprint.md, November 25, 2026). Clinical review pending. Every case is fictional."""
 
 HUB = "vascular-surgeon"

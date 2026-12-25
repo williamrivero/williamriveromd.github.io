@@ -119,7 +119,7 @@ MODULE = {
         ("epo-resistant-renal-anemia.html", "When erythropoietin does not seem to work."),
         ("understanding-iron.html", "Iron explained for patients."),
     ],
-    "academy": [("Hemodialysis Nurse Module 3: CKD complications, nutrition and medicines", "nephrology-nursing-03-ckd-complications-nutrition-medicines.html")],
+    "academy": [("Nephrology Nursing Core Module 4: CKD complications, nutrition and medicines", "nephrology-nursing-03-ckd-complications-nutrition-medicines.html")],
     "calcs": ["calc-dialysis-nurse-portfolio-toolkit.html", "calc-iron-status-tsat.html"],
     "terms": [
         ("Erythropoietin", "The kidney hormone that signals the bone marrow to make red blood cells."),

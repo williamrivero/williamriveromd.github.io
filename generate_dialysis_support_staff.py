@@ -227,7 +227,7 @@ def tn_expand(body_html, page):
 
 
 def finish(page):
-    """Add the subtrack's second style block and keep the shared nursing-course script."""
+    """Add the track's second style block and keep the shared nursing-course script."""
     return page.replace('<style id="nursing-course-style">', f'<style id="tn-course-style">{TN_CSS}</style>\n<style id="nursing-course-style">', 1)
 
 
@@ -424,7 +424,7 @@ def build_module(mid):
     if prev_m:
         np.append(f'<a class="nc-np" href="{prev_m["slug"]}.html"><small>← Previous &middot; Module {int(prev_m["id"])}</small>{prev_m["title"]}</a>')
     else:
-        np.append(f'<a class="nc-np" href="{HUB}"><small>← Subtrack home</small>{COURSE["title"]}</a>')
+        np.append(f'<a class="nc-np" href="{HUB}"><small>← Track home</small>{COURSE["title"]}</a>')
     if next_m:
         np.append(f'<a class="nc-np nc-np-next" href="{next_m["slug"]}.html"><small>Next &middot; Module {int(next_m["id"])} →</small>{next_m["title"]}</a>')
     else:
@@ -436,7 +436,7 @@ def build_module(mid):
 {chr(10).join(rd)}
   </ul>
 {calc_cards(m.get('calcs', []), f'module {mid}')}
-  <p>Back to the <a href="{HUB}">Support Staff course home</a> &middot; the <a href="{PARENT}">Nephrology Nursing course</a> &middot; the infection prevention lesson nurses study, <a href="{ENTRY}">Nephrology Nursing Module 7</a>.</p>
+  <p>Back to the <a href="{HUB}">Support Staff course home</a> &middot; the <a href="{PARENT}">Hemodialysis Nursing track</a> &middot; the infection prevention lesson nurses study, <a href="{ENTRY}">Hemodialysis Nursing Module 2</a>.</p>
   <div class="nc-nextprev">
     {np[0]}
     {np[1]}
@@ -446,7 +446,7 @@ def build_module(mid):
     main = tn_expand("\n\n".join(parts), fname)
     nav = [("objectives", "Objectives")] + [(s["id"], s["nav"]) for s in m["sections"]] + \
           [("case", "Case"), ("quiz", "Knowledge check"), ("competencies", "Competencies"), ("practice", "Supervised practice"), ("reading", "Reading")]
-    cards = [(HUB, "Subtrack home", COURSE["long_title"], "Syllabus, pathways, assessment and all fifteen modules.")]
+    cards = [(HUB, "Track home", COURSE["long_title"], "Syllabus, pathways, assessment and all fifteen modules.")]
     if next_m:
         cards.append((next_m["slug"] + ".html", "Next module", next_m["title"], html.unescape(next_m["sub"]).split(",")[0] + "."))
     if prev_m:
@@ -494,7 +494,7 @@ def build_hub():
     main = f"""<section class="section" id="start">
   <div class="section-tag">Start here</div>
   <h2>A nonclinical track that works alongside nursing</h2>
-  <p>This track is for the people who keep a hemodialysis unit clean, safe and moving: orderlies, environmental service (EVS) aides, utility workers, porters and contracted cleaners. It sits in the Ancillary Staff Track and links closely to the Nephrology Nursing course, because nurses direct the patient care that your work supports. That link does not make you a nurse or a nursing assistant, and nothing here authorizes nursing, machine or water-system work.</p>
+  <p>This track is for the people who keep a hemodialysis unit clean, safe and moving: orderlies, environmental service (EVS) aides, utility workers, porters and contracted cleaners. It sits in the Ancillary Staff Track and links closely to the Hemodialysis Nursing track, because nurses direct the patient care that your work supports. That link does not make you a nurse or a nursing assistant, and nothing here authorizes nursing, machine or water-system work.</p>
   <p>The {n_mod} modules explain the reason behind every task before the task itself. Why does dried blood matter if you cannot see it? Why does a disinfectant need to stay wet? Why does a patient faint after dialysis, and why should you never lift a person alone? Each module opens with a plain picture, then explains what is really happening, then says how strong the evidence is, then shows exactly what you do and what you leave to others. Every module has a fictional case set in a Philippine unit, a debrief, a harder second round, a 15-question knowledge check with a reason for every answer, and a checklist to practice with your preceptor.</p>
   <div class="alert alert-amber">
     <div class="alert-icon">⚠️</div>
@@ -600,8 +600,8 @@ def build_hub():
     nav = [("start", "Start here"), ("day", "A day in the unit"), ("pathways", "Pathways"), ("entry", "Entry"), ("modules", "Modules"),
            ("outcomes", "Competencies"), ("schedule", "Schedule"), ("assessment", "Assessment"), ("educators", "For educators"),
            ("calculators", "Toolkit"), ("sources", "Sources")]
-    related = [(PARENT, "Partner course", "Nephrology Nursing &amp; Hemodialysis", "The nursing course that directs the care this work supports."),
-               (ENTRY, "Related lesson", "Nephrology Nursing Module 7: Vascular Access and Infection Prevention", "How nurses prevent infection at the chairside."),
+    related = [(PARENT, "Related track", "Hemodialysis Nursing", "The nursing track that directs the care this work supports."),
+               (ENTRY, "Related lesson", "Hemodialysis Nursing Module 2: Vascular Access and Infection Prevention", "How nurses prevent infection at the chairside."),
                (MODS["01"]["slug"] + ".html", "Start", MODS["01"]["title"], "Module 1 of the course."),
                (EXAM, "Knowledge check", "End-of-Course Knowledge Check", f"{COURSE['exam_items']} questions, one per module; pass at {COURSE['pass_correct']}.")]
     page = N.shell(
@@ -611,7 +611,7 @@ def build_hub():
         "Ancillary Staff Track &middot; Course home", "Housekeeping & Support Staff",
         f"{n_mod} modules for orderlies and environmental service aides: the reason behind every cleaning, waste and transport task, what the evidence shows, and exactly where your role begins and ends.",
         "Orderlies, environmental service aides, utility workers and contracted cleaners in hemodialysis units &middot; their supervisors and preceptors",
-        nav, bar("Subtrack home").replace(f'<span class="nc-sep">›</span><a href="{HUB}">{COURSE["title"]}</a><span class="nc-sep">›</span><span>Subtrack home</span>', f'<span class="nc-sep">›</span><span>{COURSE["title"]}</span>'),
+        nav, bar("Track home").replace(f'<span class="nc-sep">›</span><a href="{HUB}">{COURSE["title"]}</a><span class="nc-sep">›</span><span>Track home</span>', f'<span class="nc-sep">›</span><span>{COURSE["title"]}</span>'),
         main, N.glossary_block(main, []), N.related_block(related),
         jsonld_extra={"@type": ["MedicalWebPage", "Course"], "description": "Nonclinical training track for dialysis unit orderlies and environmental service aides.",
                       "provider": {"@type": "Organization", "name": "Renal Care Matters", "url": SITE},
@@ -666,7 +666,7 @@ def build_exam():
         f"One question from each of the {n_mod} modules, drawn at random each sitting. Pass with {COURSE['pass_correct']} of {COURSE['exam_items']}.",
         "Learners who have completed the Housekeeping & Support Staff modules",
         [("exam", "Knowledge check"), ("next", "Next steps")], bar("Knowledge check"), main, N.glossary_block(main, []),
-        N.related_block([(HUB, "Subtrack home", COURSE["long_title"], "All modules, pathways and assessment details."),
+        N.related_block([(HUB, "Track home", COURSE["long_title"], "All modules, pathways and assessment details."),
                          (MODS["15"]["slug"] + ".html", "Capstone", MODS["15"]["title"], "The six practical stations.")]),
         jsonld_extra={"learningResourceType": "Quiz", "lastReviewed": COURSE["review_date"]},
         hero_img={"file": COURSE["hub_slug"] + "-vignette-hero", "alt": "A dialysis unit aide completing a knowledge check on a phone in a staff room."},
@@ -693,7 +693,7 @@ def entry_blocks():
 
 
 def wire_parent():
-    """Idempotently add the entry block to Nephrology Nursing Module 7 in academy/. The specialty card on the parent hub
+    """Idempotently add the entry block to Hemodialysis Nursing Module 2 in academy/. The specialty card on the parent hub
     comes from tools/academy/nursing_specialties.py (rendered by generate_transplant_nurse.entry_blocks())."""
     done = []
     p = ACADEMY / ENTRY
@@ -709,7 +709,7 @@ def wire_parent():
     s = s.replace(anchor, entry_blocks() + anchor, 1)
     if 'href="#support-staff"' not in s:
         s = s.replace('<a class="nav-pill" href="#case">', '<a class="nav-pill" href="#support-staff">Support staff track</a>\n<a class="nav-pill" href="#case">', 1)
-    s = s.replace('href="#support-staff">Support staff subtrack</a>', 'href="#support-staff">Support staff track</a>')
+    s = s.replace('href="#support-staff">Support staff track</a>', 'href="#support-staff">Support staff track</a>')
     p.write_text(s, encoding="utf-8")
     done.append(ENTRY)
     return done

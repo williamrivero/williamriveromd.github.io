@@ -137,7 +137,7 @@ ACADEMY = {
     "audience": "Dialysis and nephrology staff in training &middot; head nurses, chief technicians, educators, and medical directors",
     # href, card image, role line, title, blurb, meta line
     "nursing": ("nephrology-nursing.html", "nephrology-nursing-01-kidney-function-renal-assessment-vignette-hero.webp", "Registered nurses",
-                "Nephrology Nursing &amp; Hemodialysis",
+                "Nephrology Nursing",
                 "Kidney assessment, chronic kidney disease, acute kidney injury, hemodialysis, peritoneal dialysis, transplantation, quality improvement, and an advanced module on continuous therapy and hemodiafiltration.",
                 "16 core modules + 1 advanced &middot; two learner paths &middot; educator page"),
     "planned": [],

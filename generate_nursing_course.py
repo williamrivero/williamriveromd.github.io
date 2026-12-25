@@ -39,6 +39,7 @@ def load(name):
 
 C = load("common")
 D = load("display")
+T = load("tracks")   # which track each module belongs to, and the number readers see
 # course figures (tools/nursing/build_figures.py writes content/figures.py from the image manifest)
 FIGS = load("figures").FIGURES if (CONTENT / "figures.py").exists() else []
 
@@ -107,8 +108,8 @@ for _id, _slug, _title, _short, _neph, _hd in MODULES:
         _c = load(_cf.stem)
         m["competencies"] += list(getattr(_c, "COMPETENCIES", []))
         m["milestone"] = m["milestone"] or getattr(_c, "MILESTONE", "")
-    MODS[_id] = m
-ORDER = list(C.PATH_ORDER["neph"])   # default order and previous/next follow the Nephrology Nursing path
+    MODS[_id] = T.relabel_tree(m, T.TRACK_OF[_id])
+ORDER = [i for k in T.TRACKS for i in T.seq(k)]   # Core track, then Hemodialysis track
 BANK_SIZE = 15   # minimum questions per module bank (banks may grow)
 DRAW = 5         # questions shown per page load, drawn at random from the bank
 _PLAIN = {"CKD": "Chronic Kidney Disease", "AKI": "Acute Kidney Injury", "HD": "Hemodialysis", "PD": "Peritoneal Dialysis", "CRRT": "Continuous Renal Replacement Therapy"}
@@ -557,7 +558,9 @@ def shell(fname, title, desc, keywords, hero_tag, h1, sub, audience, nav, pre_ma
     pub_meta = f'\n<meta property="article:published_time" content="{pub}">' if pub else ""
     og_img = None
     from tools.academy.track_card import track_card, card_url
-    _card = track_card(slug, COURSE['hub_slug'])  # branded track card first for the hub, pretest, trainer, final exam
+    from tools.academy import shared_tracks as ST
+    _hub = ST.track_slug(fname) or next((h for h in ST.BY_SLUG if slug == h or slug.startswith(h + "-")), COURSE['hub_slug'])
+    _card = track_card(slug, _hub)  # branded track card first for the hub, pretest, trainer, final exam
     # share image: this page's hero (patch_og_images.py writes the <=300 KB JPEG into images/og/),
     # else the Module 12 team picture for the hub and educator page, else the dialysis category image
     team = f"{COURSE['hub_slug']}-12-philippine-practice-quality-capstone-vignette-hero"
@@ -572,7 +575,7 @@ def shell(fname, title, desc, keywords, hero_tag, h1, sub, audience, nav, pre_ma
                 og_img = f"{SITE}/{cand}"
                 break
         if og_img and ("vignette-hero" in og_img and not og_img.split('/')[-1].startswith(slug) or og_img.endswith('hero-cat-dialysis.webp')):
-            og_img = card_url(COURSE['hub_slug']) or og_img  # module without its own picture: the track card
+            og_img = card_url(_hub) or og_img  # module without its own picture: the track card
     og_tags = ""
     if og_img:
         og_tags = (f'\n<meta property="og:image" content="{og_img}">\n<meta property="og:image:alt" content="{html.escape(title)}">'
@@ -718,15 +721,6 @@ def shell(fname, title, desc, keywords, hero_tag, h1, sub, audience, nav, pre_ma
 """)
 
 
-def role_chip(m, long=False):
-    out = []
-    for key, label in (("neph", "Nephrology Nursing path"), ("hd", "Hemodialysis Nursing path")):
-        core = m[key] == "core"
-        txt = f"{label}: {'emphasized' if core else ('advanced, after the capstone' if m[key] == 'advanced' else 'foundation')}"
-        out.append(f'<span class="nc-chip{" nc-chip-core" if core else ""}">{txt}</span>')
-    return " ".join(out)
-
-
 # ───────────────────────── competencies ─────────────────────────
 LEVELS = "KSDI"
 
@@ -774,11 +768,11 @@ def competency_section(m):
 </section>"""
 
 
-def progression_section():
-    mods = [MODS[i] for i in ORDER if MODS[i]["competencies"]]
+def progression_section(key):
+    mods = [MODS[i] for i in T.seq(key) if MODS[i]["competencies"]]
     if not mods:
         return ""
-    head = "".join(f'<th class="nc-pm-mod"><a href="{m["slug"]}.html" title="{html.escape(html.unescape(m["plain"]))}">{int(m["id"])}</a></th>' for m in mods)
+    head = "".join(f'<th class="nc-pm-mod"><a href="{m["slug"]}.html" title="{html.escape(html.unescape(m["plain"]))}">{"A" if T.number(m["id"])[1] else ""}{T.number(m["id"])[0]}</a></th>' for m in mods)
     body = []
     for key, label in C.COMPETENCY_THREADS.items():
         cells, best = [], -1
@@ -791,11 +785,11 @@ def progression_section():
                 cells.append('<td class="nc-pm-cell nc-pm-none"><span aria-hidden="true">&middot;</span></td>')
         top = level_chip(LEVELS[best]) if best >= 0 else ""
         body.append(f"<tr><th scope=\"row\">{label}</th>{''.join(cells)}<td>{top}</td></tr>")
-    ms = "\n".join(f'<li><a href="{m["slug"]}.html">Module {int(m["id"])}</a> &middot; {m["milestone"]}</li>' for m in mods if m["milestone"])
+    ms = "\n".join(f'<li><a href="{m["slug"]}.html">{T.label(m["id"])}</a> &middot; {m["milestone"]}</li>' for m in mods if m["milestone"])
     return f"""<section class="section" id="progression">
   <div class="section-tag">Competency progression</div>
   <h2>How competence builds from module to module</h2>
-  <p>Twelve competency threads run through the course. Each cell shows the highest level a module aims for in that thread; the last column is the level reached by the end of the course. Read across a row to see a skill grow, for example from explaining fluid assessment in Module 1 to completing full treatment assessments on your own, after sign-off, in Module 9. Each module page lists its competencies in full, and the <a href="{COURSE['educator_slug']}.html#checklist">educator checklist</a> records them.</p>
+  <p>Twelve competency threads run through the nursing tracks. Each cell shows the highest level a module aims for in that thread; the last column is the level reached by the end of this track. Read across a row to see a skill grow; a dot means the module does not train that thread. Each module page lists its competencies in full, and the <a href="{COURSE['educator_slug']}.html#checklist">educator checklist</a> records them.</p>
   {level_legend()}
   <div class="table-wrap"><table class="nc-pm">
   <thead><tr><th>Thread</th>{head}<th>By the end</th></tr></thead>
@@ -822,7 +816,7 @@ def _mlink(ref):
     for _a, _x in (("HDF", "hemodiafiltration"), ("CRRT", "continuous kidney replacement therapy"), ("HD", "hemodialysis"),
                    ("PD", "peritoneal dialysis"), ("CKD", "kidney disease"), ("AKI", "acute kidney injury")):
         nav = re.sub(rf"\b{_a}\b", _x, nav)
-    label = f"Module {int(mid)}" + (f" &middot; {nav}" if sec else "")
+    label = f"{T.TRACKS[T.TRACK_OF[mid]]['short']} {T.label(mid)}" + (f" &middot; {nav}" if sec else "")
     if sec and sec not in [x["id"] for x in m["sections"]]:
         err(f"educator_psn: module {mid} has no section {sec}")
     return f'<a href="{m["slug"]}.html{"#" + sec if sec else ""}">{label}</a>'
@@ -893,12 +887,13 @@ def psn_sections():
 def build_module(mid):
     m = MODS[mid]
     fname = m["slug"] + ".html"
-    n = int(mid)
     order = number_refs(m)
-    i = ORDER.index(mid)
-    prev_m = MODS[ORDER[i - 1]] if i > 0 else None
-    next_m = MODS[ORDER[i + 1]] if i < len(ORDER) - 1 else None
-    hub = COURSE["hub_slug"] + ".html"
+    track = T.TRACKS[T.TRACK_OF[mid]]
+    line = T.seq(T.TRACK_OF[mid])
+    i = line.index(mid)
+    prev_m = MODS[line[i - 1]] if i > 0 else None
+    next_m = MODS[line[i + 1]] if i < len(line) - 1 else None
+    hub = track["slug"] + ".html"
 
     parts = []
     obj = "\n".join(f"    <li>{o}</li>" for o in m["objectives"])
@@ -1012,13 +1007,13 @@ def build_module(mid):
                      + "\n".join(calc) + "\n</div>")
     np = []
     if prev_m:
-        np.append(f'<a class="nc-np" href="{prev_m["slug"]}.html"><small>← Previous &middot; Module {int(prev_m["id"])}</small>{prev_m["plain"]}</a>')
+        np.append(f'<a class="nc-np" href="{prev_m["slug"]}.html"><small>← Previous &middot; {T.label(prev_m["id"])}</small>{prev_m["plain"]}</a>')
     else:
-        np.append(f'<a class="nc-np" href="{hub}"><small>← Course home</small>{COURSE["title"]}</a>')
+        np.append(f'<a class="nc-np" href="{hub}"><small>← Track home</small>{track["title"]}</a>')
     if next_m:
-        np.append(f'<a class="nc-np nc-np-next" href="{next_m["slug"]}.html"><small>Next &middot; Module {int(next_m["id"])} →</small>{next_m["plain"]}</a>')
+        np.append(f'<a class="nc-np nc-np-next" href="{next_m["slug"]}.html"><small>Next &middot; {T.label(next_m["id"])} →</small>{next_m["plain"]}</a>')
     else:
-        np.append(f'<a class="nc-np nc-np-next" href="{hub}"><small>Series complete →</small>Back to the course home</a>')
+        np.append(f'<a class="nc-np nc-np-next" href="{track["slug"]}-final-exam.html"><small>Last module · Next →</small>Final examination</a>')
     parts.append(f"""<section class="section" id="reading">
   <div class="section-tag">Assigned reading</div>
   <h2>Read next on this site</h2>
@@ -1035,9 +1030,9 @@ def build_module(mid):
     main = auto_expand("\n\n".join(parts), fname)
     pre = f"""<div class="container">
   <div class="nc-bar">
-    <a href="{hub}">{COURSE['title']}</a><span class="nc-sep">›</span><span>{"Advanced module " + str(n) if m["neph"] == "advanced" else f"Module {n}"}</span>
+    <a href="{T.UMBRELLA['slug']}.html">{T.UMBRELLA['title']}</a><span class="nc-sep">›</span><a href="{hub}">{track['title']}</a><span class="nc-sep">›</span><span>{T.label(mid)}</span>
     <span class="nc-spacer"></span>
-    {role_chip(m)}
+    <span class="nc-chip nc-chip-core">{T.label(mid)} of the {track['title']} track</span>
   </div>
   <div class="alert alert-teal">
     <div class="alert-icon">🩺</div>
@@ -1049,7 +1044,7 @@ def build_module(mid):
 </div>"""
     nav = [("objectives", "Objectives")] + [(s["id"], s["nav"]) for s in m["sections"]] + \
           [("case", "Nursing case"), ("quiz", "Self-assessment")] + ([("competencies", "Competencies")] if m["competencies"] else []) + [("practice", "Supervised practice"), ("reading", "Reading")]
-    cards = [(hub, "Course home", COURSE["title"], "Syllabus, both learner paths, and all modules.")]
+    cards = [(hub, "Track home", track["title"], "Syllabus, all modules, and the final examination.")]
     if next_m:
         cards.append((next_m["slug"] + ".html", "Next module", next_m["title"], html.unescape(next_m["sub"]).split(".")[0] + "."))
     if prev_m:
@@ -1058,13 +1053,13 @@ def build_module(mid):
         meta = page_meta(f)
         if meta:
             cards.append((f, "Assigned reading", D.READING_TITLES.get(f) or html.escape(meta[0], quote=False), why))
-    title = f"{m['title']}: Nephrology Nursing Module {n}"
+    title = f"{m['title']}: {track['title']} {T.label(mid)}"
     page = shell(
         fname, title, m["desc"], m["keywords"],
-        (f"Nephrology Nursing &middot; Specialization &middot; Advanced module {n}" if m["neph"] == "advanced" else f"Nephrology Nursing &middot; Specialization &middot; Module {n}"), m["title"], m["sub"],
+        f"{track['title']} &middot; {T.label(mid)}", m["title"], m["sub"],
         "Registered nurses entering nephrology or hemodialysis practice &middot; nurse educators and preceptors",
         nav, pre, main, glossary_block(main, m.get("terms", [])), related_block(cards),
-        jsonld_extra={"isPartOf": {"@type": "Course", "name": COURSE["title"], "url": f"{SITE}/guides/{COURSE['hub_slug']}"},
+        jsonld_extra={"isPartOf": {"@type": "Course", "name": track["title"], "url": f"{SITE}/guides/{track['slug']}"},
                       "learningResourceType": "Self-study module with case and self-assessment",
                       "lastReviewed": COURSE["review_date"]},
         hero_img={"file": m["slug"] + "-vignette-hero", "alt": m["image"]["alt"]},
@@ -1084,160 +1079,14 @@ def read_minutes(mid):
     return max(10, round(words / 200) + 10)  # reading + case and the self-assessment
 
 
-def build_hub():
-    fname = COURSE["hub_slug"] + ".html"
-    edu = COURSE["educator_slug"] + ".html"
-    order = HUB_REFS
-    cards = []
-    for mid in ORDER:
-        m = MODS[mid]
-        first = html.unescape(m["sub"])
-        emph = []
-        if m["neph"] == "advanced":
-            emph.append('<span class="nc-chip nc-emph-neph">Advanced</span>')
-        elif m["neph"] == "core":
-            emph.append('<span class="nc-chip nc-chip-core nc-emph-neph">Emphasized on this path</span>')
-        else:
-            emph.append('<span class="nc-chip nc-emph-neph">Foundation</span>')
-        if m["hd"] == "advanced":
-            emph.append('<span class="nc-chip nc-emph-hd">Advanced</span>')
-        elif m["hd"] == "core":
-            emph.append('<span class="nc-chip nc-chip-core nc-emph-hd">Emphasized on this path</span>')
-        else:
-            emph.append('<span class="nc-chip nc-emph-hd">Foundation</span>')
-        cards.append(tile(f"""    <a class="nc-mod" href="{m['slug']}.html" data-module="{mid}" data-order-neph="{C.PATH_ORDER['neph'].index(mid)}" data-order-hd="{C.PATH_ORDER['hd'].index(mid)}">""", f"""      <span class="nc-mod-top"><span class="nc-mod-step">Step {C.PATH_ORDER['neph'].index(mid) + 1}</span><span>Module {int(mid)}</span>{''.join(emph)}</span>
-      <span class="nc-mod-title">{m['plain']}</span>
-      <span class="nc-mod-desc">{html.escape(first, quote=False)}</span>
-      <span class="nc-mod-status" aria-live="off"></span>""", m['slug']))
-    syl = []
-    for mid in ORDER:
-        m = MODS[mid]
-        syl.append(f"<tr><td>{int(mid)}</td><td><a href=\"{m['slug']}.html\">{m['plain']}</a></td>"
-                   f"<td>{m['case']['title']}</td><td>About {read_minutes(mid)} min</td>"
-                   f"<td>{'Emphasized' if m['neph']=='core' else 'Foundation'}</td><td>{'Emphasized' if m['hd']=='core' else 'Foundation'}</td></tr>")
-    xw = []
-    for mid in ORDER:
-        m = MODS[mid]
-        x = m["crosswalk"]
-        xw.append(f"<tr><td>{int(mid)}. {m['short']}</td><td>{x['ph']}</td><td>{x['anna']}</td><td>{x['edtna']}</td><td>{x['nncc']}</td></tr>")
-
-    main = f"""<section class="section" id="start">
-  <div class="section-tag">Start here</div>
-  <h2>A study series for nurses entering kidney care</h2>
-  <p>This series is written for Philippine-licensed registered nurses who are starting work in a nephrology ward, a chronic kidney disease (CKD) clinic, or a hemodialysis (HD) unit, and for the educators and preceptors who train them. It has seventeen core modules, which run from kidney assessment and glomerular disease through acute kidney injury (AKI), hemodialysis, living well on dialysis, peritoneal dialysis (PD), transplantation, palliative care, patient teaching, and working safely as a reliever or per diem nurse, to quality improvement, and an advanced Module 13 on continuous kidney replacement in the intensive care unit and hemodiafiltration, studied after the capstone. Each one explains the reasoning first and the task second: what the kidney or the machine is doing, what the evidence supports, and what that means for the nurse at the bedside or chairside.</p>
-  <p>Every module has the same parts: learning objectives; an original lesson that moves from a plain mental model to physiology, evidence, and practice; a fictional nursing case organized around what to assess, communicate, teach, and escalate; a self-assessment that draws questions at random from a fifteen-question bank, with a rationale for every option; a supervised-practice prompt for use with a preceptor; and assigned reading from this site&rsquo;s guides and calculators. The series is free, needs no account, and sends nothing you answer to any server.</p>
-  <div class="alert alert-amber">
-    <div class="alert-icon">⚠️</div>
-    <div class="alert-body">
-      <h4>What this series is, and is not</h4>
-      <p>It is self-study. It is not a certificate of training in renal dialysis nursing under the Department of Health (DOH) licensing rules, it carries no Continuing Professional Development (CPD) units, and a self-assessment score does not attest to clinical competence. Competence is shown in supervised practice and signed off by a clinical preceptor or training provider.{cite('[[doh2012]][[psn2024]]', order)}</p>
-    </div>
-  </div>
-</section>
-
-<section class="section" id="paths">
-  <div class="section-tag">Two learner paths</div>
-  <h2>Choose the path that matches your work</h2>
-  <p>Both paths use the same seventeen core modules and end with the same advanced module. They differ in order and in which modules deserve the most time. Select a path to reorder the module list below.</p>
-  <div class="nc-paths" role="group" aria-label="Learner path">
-    <button type="button" class="nc-path" data-nc-path="neph" aria-pressed="true" data-note="Nephrology Nursing path: modules in numerical order, with most time on assessment, CKD, acute kidney injury, treatment choices, peritoneal dialysis, and transplantation.">
-      <b>Nephrology Nursing</b>
-      <span>For ward, clinic, and consult nurses. Emphasizes assessment, CKD and its complications, acute kidney injury, treatment choices, peritoneal dialysis, transplantation, and care over the long term.</span>
-    </button>
-    <button type="button" class="nc-path" data-nc-path="hd" aria-pressed="false" data-note="Hemodialysis Nursing path: Module 1, then Modules 6 to 9 on prescription, access, water, and the treatment session, followed by the remaining foundations.">
-      <b>Hemodialysis Nursing</b>
-      <span>For nurses entering a dialysis unit. Starts with the shared foundation, then goes straight to prescription, vascular access, water and equipment safety, monitoring during treatment, and emergency response.</span>
-    </button>
-  </div>
-  <p class="nc-pathnote" id="nc-path-note" role="status" aria-live="polite">Nephrology Nursing path: modules in numerical order, with most time on assessment, CKD, acute kidney injury, treatment choices, peritoneal dialysis, and transplantation.</p>
-  <div class="alert alert-teal" id="new-unit">
-    <div class="alert-icon">🧭</div>
-    <div class="alert-body">
-      <h4>Working in a new unit</h4>
-      <p>If you are a reliever, per diem, float, agency, or returning nurse, take the <a href="nephrology-nursing-pretest.html">placement pre-test</a> first, then <a href="nephrology-nursing-18-reliever-per-diem-nurses.html">Module 18, Reliever and Per Diem Nurses: Working Safely in an Unfamiliar Unit</a>, then the modules that are always required for everyone. Module 18 cannot be placed out of, and it comes with a printable orientation checklist for your unit to fill in.</p>
-    </div>
-  </div>
-  <div class="nc-progress" id="nc-progress" hidden><span class="nc-progress-text"></span><button type="button" class="nc-btn nc-btn-ghost">Clear saved progress</button></div>
-  <div class="nc-modgrid" id="nc-modules" data-path="neph">
-{chr(10).join(cards)}
-  </div>
-</section>
-
-<section class="section" id="syllabus">
-  <div class="section-tag">Syllabus</div>
-  <h2>The modules at a glance</h2>
-  <p>Study time is an estimate for reading the lesson, working the case, and completing the self-assessment. It does not include supervised practice.</p>
-  <div class="table-wrap"><table>
-  <thead><tr><th>No.</th><th>Module</th><th>Nursing case</th><th>Self-study time</th><th>Nephrology path</th><th>Hemodialysis path</th></tr></thead>
-  <tbody>
-{chr(10).join(syl)}
-  </tbody></table></div>
-</section>
-
-<section class="section" id="assessment">
-  <div class="section-tag">Assessment</div>
-  <h2>How self-assessment and sign-off differ</h2>
-  <p>The questions at the end of each module are formative. They are case-based, have one best answer, and explain why each of the other options is weaker, because understanding why a tempting answer is wrong is most of the learning. You can retry as often as you like. If you tick the box on a module page, your result is remembered in that browser only, so you can see where you left off; untick it and it is erased.</p>
-  <p>Skills are a different matter. Cannulating a fistula, connecting a catheter, testing water, or responding to a collapse cannot be learned or judged from a screen. Each module therefore ends with prompts for supervised practice, and the educator page gathers them into a printable checklist that a preceptor completes on the unit&rsquo;s own equipment and procedures.</p>
-</section>
-
-<section class="section" id="sources">
-  <div class="section-tag">Curriculum sources</div>
-  <h2>What the series is built on</h2>
-  <p>The scope follows Philippine practice expectations and internationally recognized nephrology nursing curricula. Philippine sources define what is required locally: the Philippine Nursing Act, the DOH licensing order for dialysis facilities, and the Philippine Society of Nephrology (PSN) 2024 guidelines, which describe a structured nurse training program of three months or more.{cite('[[ra9173]][[doh2012]][[psn2024]]', order)} International curricula were used to check that nothing important was left out: the American Nephrology Nurses Association (ANNA) core curriculum, the post-basic curriculum of the European Dialysis and Transplant Nurses Association/European Renal Care Association (EDTNA/ERCA), and the examination domains of the Nephrology Nursing Certification Commission (NNCC).{cite('[[anna7]]', order)} Clinical statements are supported by current guidelines, chiefly Kidney Disease: Improving Global Outcomes (KDIGO), the Kidney Disease Outcomes Quality Initiative (KDOQI), and the International Society for Peritoneal Dialysis (ISPD), and each module lists its own references.{cite('[[ckd2024]][[hd2015]][[va2019]][[ispd2022]][[txcand2020]][[iso23500_3]]', order)}</p>
-  <div class="table-wrap"><table>
-  <thead><tr><th>Module</th><th>Philippine source or expectation</th><th>ANNA core curriculum area</th><th>EDTNA/ERCA area</th><th>NNCC domain</th></tr></thead>
-  <tbody>
-{chr(10).join(xw)}
-  </tbody></table></div>
-  <p>The international columns map topics, not requirements; United States and European credentials do not apply to Philippine licensure. Mapping to NNCC domains uses domain names only, because the published examination weights were being revised during 2026.</p>
-</section>
-
-<section class="section" id="educators">
-  <div class="section-tag">For educators and preceptors</div>
-  <h2>Using the series in a training program</h2>
-  <p>A head nurse or training provider can use these modules as the guided-study component of a supervised program. The <a href="{edu}">educator and preceptor page</a> sets out a proposed twelve-week structure, suggested hours, completion criteria, practical stations, an optional final-examination blueprint, and a printable competency checklist. Those are proposals for a provider to adapt and validate; they are not requirements of any regulator.</p>
-  <ul class="nc-read">
-    <li><a href="{edu}">Educator and preceptor resource</a><span>Proposed program structure, practical stations, and the printable competency checklist.</span></li>
-    <li><a href="dialysis-qapi-vs-cqi.html">Dialysis center quality management</a><span>How staff training and competency fit into the unit&rsquo;s quality program.</span></li>
-  </ul>
-</section>"""
-    main = main.replace('<section class="section" id="syllabus">', progression_section() + '<section class="section" id="syllabus">', 1)
-    main = auto_expand(main, fname)
-    nav = [("start", "Start here"), ("paths", "Learner paths"), ("progression", "Competency map"), ("syllabus", "Syllabus"), ("assessment", "Assessment"),
-           ("sources", "Curriculum sources"), ("educators", "For educators")]
-    cards_rel = [(MODS["01"]["slug"] + ".html", "Module 1", MODS["01"]["title"], "Begin with kidney function and focused renal assessment."),
-                 (MODS["06"]["slug"] + ".html", "Module 6", MODS["06"]["title"], "The first module of the hemodialysis sequence."),
-                 (edu, "Educators", "Educator and Preceptor Resource", "Program structure, stations, and competency checklist."),
-                 ("dialysis-water-treatment-systems.html", "Related guide", "Hemodialysis Water Treatment Systems", "Assigned reading for Module 8."),
-                 ("code-blue-acls-dialysis-unit.html", "Related guide", "Cardiac Arrest Response in a Dialysis Unit", "Assigned reading for Module 9."),
-                 ("dialysis-qapi-vs-cqi.html", "Related guide", "Dialysis Center Quality Management", "Assigned reading for Module 12.")]
-    pre = f"""<div class="container">
-  <div class="nc-bar"><span class="nc-chip nc-chip-core">{COURSE['label']}</span><span class="nc-chip">16 core modules + 1 advanced</span><span class="nc-chip">Free &middot; no account</span><span class="nc-chip">English</span></div>
-</div>"""
-    title = "Nephrology Nursing & Hemodialysis: A Self-Study Series for Registered Nurses"
-    desc = ("A free 16-module self-study series, with an advanced module, for registered nurses entering nephrology or hemodialysis practice in the Philippines: "
-            "kidney assessment, CKD, AKI, treatment choices, hemodialysis prescription, vascular access, water safety, emergencies, "
-            "peritoneal dialysis, transplantation, quality improvement, and continuous therapy and hemodiafiltration, each with a nursing case and self-assessment.")
-    page = shell(
-        fname, title, desc,
-        "nephrology nursing course Philippines, hemodialysis nurse training, dialysis nursing self-study, renal nurse education, dialysis nurse competency, nephrology nursing syllabus",
-        "Nephrology Nursing &middot; Specialization &middot; Course home", "Nephrology Nursing &amp; <em>Hemodialysis</em>",
-        "A twelve-module study series for registered nurses, from kidney assessment and chronic kidney disease to safe hemodialysis care. Each module includes a nursing case and a self-assessment with answer rationales.",
-        "Registered nurses entering nephrology or hemodialysis practice &middot; head nurses, educators, and preceptors",
-        nav, pre, main, glossary_block(main, [("Preceptor", "An experienced nurse who supervises and assesses a learner in clinical practice."),
-                                              ("Formative assessment", "A check on learning that guides study and does not count toward a grade or credential.")]),
-        related_block(cards_rel),
-        jsonld_extra={"@type": ["MedicalWebPage", "Course"], "description": desc,
-                      "provider": {"@type": "Organization", "name": "Renal Care Matters", "url": SITE + "/"},
-                      "educationalLevel": "Post-registration nursing", "numberOfCredits": 0,
-                      "hasPart": [{"@type": "LearningResource", "name": MODS[i]["title"], "url": f"{SITE}/guides/{MODS[i]['slug']}"} for i in ORDER]},
-        hero_img={"file": COURSE["hub_slug"] + "-vignette-hero",
-                  "alt": "Senior Filipino nurse educator explains an unconnected dialyzer to two newer nurses inside a bright hemodialysis unit."},
-    )
-    page = place_figures(page, "hub")
-    (GUIDES / fname).write_text(page, encoding="utf-8")
-    return fname, [REFS[k] for k in order]
+def build_track_pages():
+    """The umbrella page, one home page per track, and one final examination per track -> {file: references}."""
+    from tools.nursing import track_pages as P
+    out = {}
+    for f, cites in [P.build_umbrella(sys.modules[__name__])] + \
+                    [x for k in T.TRACKS for x in (P.build_track_hub(sys.modules[__name__], k), P.build_exam(sys.modules[__name__], k))]:
+        out[f] = cites
+    return out
 
 
 # ───────────────────────── educator page ─────────────────────────
@@ -1253,7 +1102,7 @@ def build_educator():
         m = MODS[mid]
         items = [f'{c["statement"]} {level_chip(c["level"])}' for c in m["competencies"] if c["level"] in "SDI"] or m["practice"]["items"]
         rows = "\n".join(f'<tr class="nc-sign"><td>{x}</td><td></td><td></td><td></td></tr>' for x in items)
-        chk.append(f"""  <h3 style="font-family:Inter,system-ui,sans-serif;font-size:1rem;margin:22px 0 6px;color:var(--text);">Module {int(mid)}: {m['plain']}</h3>
+        chk.append(f"""  <h3 style="font-family:Inter,system-ui,sans-serif;font-size:1rem;margin:22px 0 6px;color:var(--text);">{T.TRACKS[T.TRACK_OF[mid]]['title']}, {T.label(mid)}: {m['plain']}</h3>
   <div class="table-wrap"><table>
   <thead><tr><th style="width:52%;">Competency and target level</th><th>Simulation or teach-back (date, initials)</th><th>Patient care (date, initials)</th><th>Preceptor comments</th></tr></thead>
   <tbody>
@@ -1273,20 +1122,20 @@ def build_educator():
   <div class="table-wrap"><table>
   <thead><tr><th>Component</th><th>Proposed hours</th><th>What it contains</th></tr></thead>
   <tbody>
-  <tr><td>Guided study</td><td>96</td><td>The core modules with facilitated discussion of each case and self-assessment; assigned reading</td></tr>
+  <tr><td>Guided study</td><td>96</td><td>The modules of the chosen track with facilitated discussion of each case and self-assessment; assigned reading</td></tr>
   <tr><td>Skills laboratory and simulation</td><td>48</td><td>Machine setup on unconnected equipment, access examination and cannulation on models, catheter connection, water testing, emergency scenarios</td></tr>
   <tr><td>Supervised clinical learning</td><td>336</td><td>Direct patient care with a preceptor; observed care and simulation are documented separately</td></tr>
   <tr><td><strong>Total</strong></td><td><strong>480</strong></td><td></td></tr>
   </tbody></table></div>
-  <p><strong>Clinical emphasis by path.</strong> For the Hemodialysis Nursing path: complete treatment encounters from pre-assessment to discharge, observation of the water system with the technician, and inpatient HD where available. For the Nephrology Nursing path: a renal ward or CKD clinic, HD exposure, and observational exposure to peritoneal dialysis (PD) and transplantation where a program exists. The provider sets the number of encounters and validates each competency on its own equipment and procedures.</p>
+  <p><strong>Clinical emphasis by track.</strong> For the Hemodialysis Nursing track: complete treatment encounters from pre-assessment to discharge, observation of the water system with the technician, and inpatient HD where available. For the Nephrology Nursing Core track: a renal ward or CKD clinic, HD exposure, and observational exposure to peritoneal dialysis (PD) and transplantation where a program exists. The provider sets the number of encounters and validates each competency on its own equipment and procedures.</p>
 </section>
 
 <section class="section" id="completion">
   <div class="section-tag">Proposed completion criteria</div>
   <h2>What finishing the program could require</h2>
   <ul>
-    <li>A score of at least 80% on a separate written examination set by the provider. The public self-assessments are formative and are not that examination.</li>
-    <li>A passing case presentation or quality audit (the capstone in Module 12).</li>
+    <li>A score of at least 80% on a separate written examination set by the provider. The public module quizzes and the online final examination are study tools and are not that examination.</li>
+    <li>A passing case presentation or quality audit (the capstone in Hemodialysis Nursing Module 14).</li>
     <li>Every safety-critical practical step demonstrated without prompting.</li>
     <li>Preceptor sign-off of the competency checklist, with simulation and observed patient care recorded separately.</li>
     <li>Current BLS for all, and ACLS as the facility&rsquo;s staffing plan requires.</li>
@@ -1295,16 +1144,15 @@ def build_educator():
 
 <section class="section" id="blueprint">
   <div class="section-tag">Optional examination blueprint</div>
-  <h2>A 60-item final, weighted by path</h2>
-  <p>If a provider writes a final examination, these weights reflect the emphasis of each path. They are course weights proposed for this series. They are not the weights of any certification examination and should be mapped separately if a learner is also preparing for one.</p>
+  <h2>A 60-item final, weighted by track</h2>
+  <p>If a provider writes a final examination, these weights reflect the emphasis of each track. They are course weights proposed for this series. They are not the weights of any certification examination and should be mapped separately if a learner is also preparing for one.</p>
   <div class="table-wrap"><table>
-  <thead><tr><th>Hemodialysis Nursing path</th><th>Items</th><th>Nephrology Nursing path</th><th>Items</th></tr></thead>
+  <thead><tr><th>Hemodialysis Nursing track</th><th>Items</th><th>Nephrology Nursing Core track</th><th>Items</th></tr></thead>
   <tbody>
-  <tr><td>Chronic HD (Modules 6, 7, 9)</td><td>30</td><td>CKD and its complications (Modules 1 to 3)</td><td>20</td></tr>
-  <tr><td>Adult kidney disease (Modules 1 to 3, 5)</td><td>15</td><td>Acute kidney injury (Module 4)</td><td>10</td></tr>
-  <tr><td>Acute kidney injury and acute HD (Module 4)</td><td>9</td><td>HD (Modules 6 to 9)</td><td>12</td></tr>
-  <tr><td>Water and dialysate (Module 8)</td><td>6</td><td>PD and transplantation (Modules 10, 11)</td><td>10</td></tr>
-  <tr><td></td><td></td><td>Conservative care, special populations, professional practice (Modules 5, 11, 12)</td><td>8</td></tr>
+  <tr><td>Running a safe session: prescription, access, water, and the treatment (Modules 1 to 4)</td><td>24</td><td>Kidney function, CKD, and glomerular disease (Modules 1 to 3)</td><td>20</td></tr>
+  <tr><td>Fluid, bleeding, difficult access, medicines, and emergencies (Modules 5 to 9)</td><td>20</td><td>Complications, nutrition, and medicines (Module 4)</td><td>10</td></tr>
+  <tr><td>Nutrition, laboratory trends, and patients who need a different plan (Modules 10 and 11)</td><td>8</td><td>Acute kidney injury and treatment choices (Modules 5 and 6)</td><td>14</td></tr>
+  <tr><td>Life on dialysis, reliever nursing, and quality (Modules 12 to 14)</td><td>8</td><td>PD, transplantation, supportive care, and teaching (Modules 7 to 10)</td><td>16</td></tr>
   <tr><td><strong>Total</strong></td><td><strong>60</strong></td><td><strong>Total</strong></td><td><strong>60</strong></td></tr>
   </tbody></table></div>
 </section>
@@ -1313,7 +1161,7 @@ def build_educator():
   <div class="section-tag">Practical stations and capstone</div>
   <h2>Observed stations</h2>
   <div class="table-wrap"><table>
-  <thead><tr><th>Hemodialysis Nursing path</th><th>Nephrology Nursing path</th></tr></thead>
+  <thead><tr><th>Hemodialysis Nursing track</th><th>Nephrology Nursing Core track</th></tr></thead>
   <tbody>
   <tr><td>1. Prescription verification and machine checks</td><td>1. CKD assessment and care plan</td></tr>
   <tr><td>2. Access examination and aseptic connection</td><td>2. Acute kidney injury recognition and escalation</td></tr>
@@ -1331,7 +1179,7 @@ def build_educator():
   <tbody>
   <tr class="nc-sign"><td style="width:25%;"><strong>Learner</strong></td><td></td><td style="width:20%;"><strong>PRC license no.</strong></td><td></td></tr>
   <tr class="nc-sign"><td><strong>Preceptor</strong></td><td></td><td><strong>Unit</strong></td><td></td></tr>
-  <tr class="nc-sign"><td><strong>Path</strong></td><td><span class="nc-box"></span> Hemodialysis Nursing &nbsp; <span class="nc-box"></span> Nephrology Nursing</td><td><strong>Start and end dates</strong></td><td></td></tr>
+  <tr class="nc-sign"><td><strong>Track</strong></td><td><span class="nc-box"></span> Hemodialysis Nursing &nbsp; <span class="nc-box"></span> Nephrology Nursing Core</td><td><strong>Start and end dates</strong></td><td></td></tr>
   </tbody></table></div>
 {chr(10).join(chk)}
   <h3 style="font-family:Inter,system-ui,sans-serif;font-size:1rem;margin:22px 0 6px;color:var(--text);">Final sign-off</h3>
@@ -1350,7 +1198,7 @@ def build_educator():
   <h2>Clinical review and open dependencies</h2>
   <p>High-risk content should be read by the appropriate reviewer before a provider relies on it: emergency sequences and vascular access by a senior HD nurse and nephrologist; water limits and machine checks by the unit&rsquo;s technician or biomedical engineer; isolation policy by infection control; medicines by a pharmacist; and pediatric, pregnancy, and transplant content by the relevant specialist nurse or physician. International curricula, including the American Nephrology Nurses Association (ANNA) core curriculum, were used to check coverage only.{cite('[[anna7]]', order)} Regulatory statements should be rechecked against the latest DOH issuances before each intake.</p>
   <ul class="nc-read">
-    <li><a href="{hub}">Course home</a><span>Syllabus, learner paths, and all modules.</span></li>
+    <li><a href="{hub}">Nephrology Nursing</a><span>All nursing tracks and their modules.</span></li>
   </ul>
 </section>"""
     main = auto_expand(main, fname)
@@ -1359,18 +1207,18 @@ def build_educator():
     pre = f"""<div class="container">
   <div class="nc-bar"><a href="{hub}">{COURSE['title']}</a><span class="nc-sep">›</span><span>Educator and preceptor resource</span></div>
 </div>"""
-    title = "Nephrology Nursing & Hemodialysis: Educator and Preceptor Resource"
-    desc = ("Educator syllabus for the Nephrology Nursing & Hemodialysis series: a proposed 12-week, 480-hour provider-led program, "
+    title = "Nephrology and Hemodialysis Nursing: Educator and Preceptor Resource"
+    desc = ("Educator syllabus for the Hemodialysis Nursing and Nephrology Nursing Core tracks: a proposed 12-week, 480-hour provider-led program, "
             "completion criteria, practical stations, a 60-item examination blueprint, and a printable preceptor competency checklist.")
     page = shell(
         fname, title, desc,
         "dialysis nurse training program Philippines, hemodialysis nurse competency checklist, nephrology nursing preceptor, renal nurse training syllabus, 480 hours dialysis training",
-        "Nephrology Nursing &middot; Specialization &middot; For educators", "Educator and <em>Preceptor</em> Resource",
+        "Nephrology Nursing &middot; For educators", "Educator and <em>Preceptor</em> Resource",
         "A proposed structure for a provider-led program built on the public modules, with practical stations and a printable competency checklist. Proposals to adapt, not regulatory requirements.",
         "Head nurses &middot; nurse educators &middot; clinical preceptors &middot; training providers &middot; medical directors",
         nav, pre, main, glossary_block(main, [("Preceptor", "An experienced nurse who supervises and assesses a learner in clinical practice."),
                                               ("Competency", "An observable ability to perform a task safely to a defined standard.")]),
-        related_block([(hub, "Course home", COURSE["title"], "Syllabus, both learner paths, and all modules."),
+        related_block([(hub, "Nephrology Nursing", COURSE["title"], "All nursing tracks and their modules."),
                        ("dialysis-qapi-vs-cqi.html", "Related guide", "Dialysis Center Quality Management", "Staff training and competency within the quality program."),
                        ("nephrology-workforce-crisis-or-opportunity.html", "Related guide", "Workforce Issues in Nephrology", "Context on the kidney-care workforce.")]),
         body_class="nc-educator",
@@ -1490,7 +1338,7 @@ def main():
         for mid in ORDER:
             f, cites = build_module(mid)
             all_refs[f] = cites
-        f, cites = build_hub(); all_refs[f] = cites
+        all_refs.update(build_track_pages())
         f, cites = build_educator(); all_refs[f] = cites
         write_docs(all_refs)
         print(f"wrote {len(all_refs)} pages to guides/ and docs to {DOCS.relative_to(ROOT)}/")

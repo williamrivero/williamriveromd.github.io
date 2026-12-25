@@ -148,7 +148,7 @@ MODULE = {
               ("REMAP", "Reframe, Expect emotion, Map out goals, Align with goals, Propose a plan")],
     "readings": [("attending-nephrologist-20-conservative-care.html", "Attending Nephrologist, Module 20: Conservative care"),
                  ("advance-care-planning-dialysis.html", "Advance Care Planning and Dialysis"),
-                 ("nephrology-nursing-16-supportive-palliative-kidney-care.html", "Nephrology Nursing, Module 16: Supportive and palliative kidney care"),
+                 ("nephrology-nursing-16-supportive-palliative-kidney-care.html", "Nephrology Nursing Core Module 9: Supportive and palliative kidney care"),
                  ("social-worker-16-supportive-care-grief-and-bereavement.html", "Social Worker, Module 16: Supportive care, grief and bereavement")],
     "calcs": ["calc-charlson-comorbidity.html", "calc-frailty-assessment.html", "calc-dialysis-prom.html", "calc-kfre.html"],
 }

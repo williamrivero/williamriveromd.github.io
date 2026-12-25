@@ -184,7 +184,7 @@ HUB_SECTIONS = [
      "h2": "Frequently asked questions",
      "html": """
 <h3>Do I need hemodialysis experience first?</h3>
-<p>No, but you need the foundations: kidney assessment, chronic kidney disease, infection prevention, medication safety, and Nephrology Nursing Module 10 or its equivalent. Many employers prefer a year of PD experience for independent roles; this track does not replace that.</p>
+<p>No, but you need the foundations: kidney assessment, chronic kidney disease, infection prevention, and medication safety. <a href="nephrology-nursing-core.html">Nephrology Nursing Core</a> covers them if you need a refresher; it is not required. Many employers prefer a year of PD experience for independent roles; this track does not replace that.</p>
 <h3>Does completing the track make me a recognized PD nurse for PhilHealth?</h3>
 <p>No. PhilHealth lists specific training pathways and unit-head validation.[[pd_ph_sat]] The Academy records your learning; recognized training, privileges and credentialing are separate.</p>
 <h3>How long does it take?</h3>

@@ -138,7 +138,7 @@ MODULE = {
         ("dialysis-access-care.html", "Patient-level access care you can teach."),
         ("dialysis-access-infection.html", "Recognizing and preventing access infection."),
     ],
-    "academy": [("Hemodialysis Nurse Module 7: Vascular access and infection prevention", "nephrology-nursing-07-hd-vascular-access-infection-prevention.html")],
+    "academy": [("Hemodialysis Nursing Module 2: Vascular access and infection prevention", "nephrology-nursing-07-hd-vascular-access-infection-prevention.html")],
     "calcs": ["calc-dialysis-nurse-portfolio-toolkit.html", "calc-access-infection-rate.html", "calc-access-intervention-burden.html"],
     "terms": [
         ("Thrill", "The continuous buzzing vibration felt over a working fistula."),

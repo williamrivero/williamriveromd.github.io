@@ -1,8 +1,8 @@
-"""Specialty subtrack cards shown on the Nephrology Nursing hub (academy/nephrology-nursing.html, #specialty).
+"""Specialty track cards shown on the Nephrology Nursing hub (academy/nephrology-nursing.html, #specialty).
 
 generate_transplant_nurse.entry_blocks() renders these cards ahead of the Transplant Nurse card, so the
-specialty section lists every Nephrology Nursing subtrack whichever generator last rewrote it.
-Order follows the parent module each subtrack continues (Module 10 before Module 11)."""
+specialty section lists every Nephrology Nursing track whichever generator last rewrote it.
+Order follows the parent module each track continues (Module 10 before Module 11)."""
 
 CARDS = [
     {

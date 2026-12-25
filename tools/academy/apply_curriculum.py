@@ -14,6 +14,7 @@ ROOT=Path(__file__).resolve().parents[2]
 sys.path.insert(0,str(ROOT))
 from tools.academy.apply_certificate import bundle, fingerprint
 import explainer_embed as xe
+from tools.academy import shared_tracks as ST
 from tools.academy.apply_placement import sub_meta
 A=ROOT/'academy'; AS=ROOT/'assets'; D=ROOT/'data/academy-curricula'
 def write(p,s):
@@ -94,6 +95,9 @@ def main():
         if any(m is None for m in ms):raise ValueError(f'{hub.stem}: every module needs a quiz and learning body')
         media['tracks'][hub.stem]=module_media(doc,hub,ms,inventory)
         payload={'id':hub.stem,'name':name,'policy':'reading-v1-238wpm-15sec-image','modules':ms}
+        if hub.stem==ST.STORE:      # one custom-curriculum list for the two tracks that share page addresses (assigned links and saved progress keep working)
+            payload['name']=name='Nephrology Nursing: Core and Hemodialysis'
+            for m in ms:m['no']={'nephrology-nursing-core':'Core ','hemodialysis-nursing':'Hemodialysis '}[ST.track_slug(m['href'])]+ST.label(m['id'])
         version=hashlib.sha256(dump(payload).encode()).hexdigest()[:20]
         bank_url='/assets/academy-curricula/bank.'+version+'.json'
         write(ROOT/bank_url.lstrip('/'),dump(payload)+'\n')
@@ -137,8 +141,8 @@ def main():
     page=refresh_dimg(A/'custom-curriculum.html',page)
     write(A/'custom-curriculum.html',page)
     sec_re=re.compile(r'\n*<!-- CUSTOM-CURRICULUM-START -->.*?<!-- CUSTOM-CURRICULUM-END -->\n*',re.S)
-    for hub in [A/'index.html']+hubs:
-        s=sec_re.sub('',hub.read_text());s=re.sub(r'\n?<a class="nav-pill cc-entry"[^>]*>.*?</a>', '', s);url='/academy/custom-curriculum'+('' if hub.name=='index.html' else '?track='+hub.stem)
+    for hub in [A/'index.html']+hubs+[A/(s+'.html') for s in ST.BY_SLUG]:
+        s=sec_re.sub('',hub.read_text());s=re.sub(r'\n?<a class="nav-pill cc-entry"[^>]*>.*?</a>', '', s);url='/academy/custom-curriculum'+('' if hub.name=='index.html' else '?track='+ST.store_of(hub.stem))
         section='''
 <!-- CUSTOM-CURRICULUM-START --><section class="section" id="custom-curriculum"><style>
 #custom-curriculum .cc-discover{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.5fr);gap:0;align-items:center;padding:0;overflow:hidden;border:1px solid var(--border);border-radius:14px;background:var(--white);text-decoration:none;color:var(--text)}#custom-curriculum .cc-discover img{display:block;width:100%;height:100%;min-height:220px;object-fit:cover}#custom-curriculum .cc-discover-body{display:block;padding:24px 28px}#custom-curriculum .cc-discover strong{display:block;font:700 clamp(22px,3vw,30px)/1.2 Inter,system-ui,sans-serif;margin:8px 0 12px;color:var(--text)}#custom-curriculum .cc-discover .cc-discover-note{display:block;font-size:16px;line-height:1.65;color:var(--text-mid)}#custom-curriculum .cc-discover .cc-discover-cta{display:inline-block;margin-top:18px;color:var(--teal);font-size:16px;font-weight:800}#custom-curriculum .cc-discover:hover{border-color:var(--teal)}@media(max-width:620px){#custom-curriculum .cc-discover{grid-template-columns:minmax(0,1fr)}#custom-curriculum .cc-discover img{aspect-ratio:16/8;min-height:0}#custom-curriculum .cc-discover-body{padding:22px}}

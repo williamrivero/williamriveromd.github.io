@@ -118,7 +118,7 @@ MODULE = {
         ("advance-care-planning-dialysis.html", "Advance care planning for people on dialysis."),
         ("hemodialysis-transfer-guide.html", "Transferring between dialysis units."),
     ],
-    "academy": [("Hemodialysis Nurse Module 16: Supportive and palliative kidney care", "nephrology-nursing-16-supportive-palliative-kidney-care.html")],
+    "academy": [("Nephrology Nursing Core Module 9: Supportive and palliative kidney care", "nephrology-nursing-16-supportive-palliative-kidney-care.html")],
     "calcs": ["calc-dialysis-nurse-portfolio-toolkit.html"],
     "terms": [
         ("Transition of care", "Any move of a patient between settings or teams, during which information and orders must be handed over."),

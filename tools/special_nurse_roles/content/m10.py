@@ -101,7 +101,7 @@ MODULE = {
         ("organ-donation-philippines.html", "Organ donation in the Philippines."),
         ("transplant-prehabilitation.html", "Getting fit for a kidney transplant."),
     ],
-    "academy": [("Kidney Transplant Nurse subtrack", "transplant-nurse.html"), ("Hemodialysis Nurse Module 5: Kidney failure treatment choices", "nephrology-nursing-05-kidney-failure-treatment-choices.html")],
+    "academy": [("Kidney Transplant Nurse track", "transplant-nurse.html"), ("Nephrology Nursing Core Module 6: Kidney failure treatment choices", "nephrology-nursing-05-kidney-failure-treatment-choices.html")],
     "calcs": ["calc-kfre.html"],
     "terms": [
         ("Referral", "Sending a patient's information to a transplant program to start evaluation."),

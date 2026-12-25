@@ -1,0 +1,111 @@
+# -*- coding: utf-8 -*-
+# Module 20 question bank (Dec 25 2026): 15 more items; the base file has 9.
+O1 = "Explain why blood clots in the circuit and why the same patient also bleeds easily."
+O2 = "Assess bleeding risk before every session and decide what must be reported before any anticoagulant is given."
+O3 = "Prepare, check, and give heparin safely, and name the points where errors happen."
+O4 = "Read the circuit for clotting, grade what you see, and act before blood is lost."
+O5 = "Carry out dialysis without heparin and explain what it costs and what it protects."
+O6 = "Recognize possible heparin-induced thrombocytopenia and remove every source of heparin when it is ordered."
+O7 = "Explain what blood thinners change at the chair, and give the physician the facts needed to weigh them."
+O8 = "Achieve hemostasis after needle removal, interpret prolonged bleeding, and respond to bleeding that threatens life."
+
+
+def _q(pos, stem, good, bad, objective, sources, flag=""):
+    """good = (text, reason); bad = three (text, reason); pos = position of the correct option (0-3)."""
+    opts = [(t, False, r) for t, r in bad]
+    opts.insert(pos, (good[0], True, good[1]))
+    return {"stem": stem, "options": opts, "objective": objective, "sources": sources, "flag": flag}
+
+
+QUIZ = [
+    _q(1, "In the HepZero trial, how often did the first session succeed with usual heparin-free care, meaning saline flushes or predilution?",
+       ("About half of the time", "Success was 50.4% with usual care and 68.5% with a heparin-bonded dialyzer. Clotting should be expected and planned for."),
+       [("Nearly always", "Usual care failed in about half of first sessions."),
+        ("About nine times in ten", "Neither strategy came near this figure."),
+        ("Almost never", "About half of the sessions did succeed.")],
+       O5, ["hepzero2014"]),
+    _q(3, "During a heparin-free session you give six saline flushes of 100 mL. What do you do with the 600 mL?",
+       ("Add it to the fluid goal, within a safe removal rate", "The saline stays in the patient unless it is removed. If the rate becomes unsafe, call the physician."),
+       [("Ignore it, because the flushes only rinse the dialyzer and leave with the dialysate", "The flush passes through the fibers and back to the patient."),
+        ("Subtract it from the goal", "This would leave the patient with even more fluid."),
+        ("Record it as blood returned", "Saline is not blood, and the record would mislead the next nurse.")],
+       O5, []),
+    _q(0, "A small study compared sessions with and without saline flushes in eight stable patients on reduced heparin. What is the fairest conclusion for your unit?",
+       ("Flushing did not prevent clotting there, so close watching still matters", "Clotting was not reduced and was even greater on flush days. The patients still received some heparin, so the result may not apply to everyone."),
+       [("Flushing is proven to be harmful and must be stopped in every heparin-free session worldwide", "Eight stable patients on reduced heparin cannot support such a broad statement."),
+        ("Flushing prevented most clots", "The study found the opposite."),
+        ("Flushing makes inspection unnecessary", "A flush helps you to see the fibers. It does not replace looking.")],
+       O5, ["flush2006"]),
+    _q(2, "Which finding most strongly raises concern for heparin-induced thrombocytopenia (HIT)?",
+       ("Platelets down by half on day 8 of heparin, with a new leg clot", "The size of the fall, the timing, and a new clot all point the same way."),
+       [("Platelets slightly low and unchanged for two years on the same heparin", "A stable count over years does not fit the timing."),
+        ("A clotted dialyzer after many arterial pressure alarms, with a normal platelet count", "Pump stops and poor flow explain this better."),
+        ("Bruising at a needle site after a missed heparin stop time", "This fits too much heparin effect, not HIT.")],
+       O6, ["hit2018"]),
+    _q(1, "The physician orders &ldquo;no heparin of any kind&rdquo; for possible HIT. Which source is most often forgotten?",
+       ("The heparin lock in the catheter", "Locks, flushes, priming fluid, and heparin-bonded dialyzers all count. A small amount can keep the reaction going."),
+       [("The bicarbonate concentrate", "It contains no heparin."),
+        ("The saline bag used for rinse-back, if nothing was added to it", "Plain saline contains no heparin."),
+        ("The citrate lock prepared by the pharmacy for this patient", "Citrate is one of the alternatives to heparin.")],
+       O6, []),
+    _q(3, "Why is low-molecular-weight heparin not a safe substitute in a patient with HIT?",
+       ("The same antibodies can react with it", "It is still a heparin. The physician chooses a different kind of anticoagulant."),
+       [("It is removed too quickly by high-flux dialyzers to have any effect", "Removal is not the problem here."),
+        ("It always causes more bleeding", "This is not the reason, and it is not always true."),
+        ("It can only be given by continuous infusion through a pump", "In dialysis it is usually given as one dose.")],
+       O6, []),
+    _q(0, "In the RENAL-AF trial of 154 hemodialysis patients with atrial fibrillation, what happened within one year?",
+       ("Bleeding was far more common than stroke in both groups", "Major or clinically relevant bleeding occurred in 32% and 26%. Stroke or embolism occurred in 3.0% and 3.3%."),
+       [("Apixaban was proven safer than warfarin and is now the only correct choice", "The trial stopped early and was too small to separate the drugs."),
+        ("Strokes were more common than bleeds", "The numbers show the reverse."),
+        ("Neither group had any clinically important bleeding", "Between one quarter and one third did.")],
+       O7, ["renalaf2022"]),
+    _q(2, "A patient on a new blood thinner bleeds for 25 minutes after needle removal and asks whether to skip tonight&rsquo;s tablet. What do you do?",
+       ("Call the prescriber and the nephrologist now, before he leaves", "The decision weighs bleeding against stroke or a blocked stent. It needs both doctors, and it needs an answer today."),
+       [("Tell him to skip tonight and tomorrow, then restart when the sites look dry", "Stopping can cause a stroke or stent clot. A nurse does not make this order."),
+        ("Tell him to take it and say nothing", "The prescriber does not know about the bleeding."),
+        ("Ask him to discuss it at next month&rsquo;s clinic visit and write it in the notes", "He will have many doses and several heparin exposures before then.")],
+       O7, []),
+    _q(1, "Why do two fingers press along the needle track, and not one finger on the skin hole?",
+       ("The hole in the vessel lies further along than the hole in the skin", "The needle enters at an angle. Covering only the skin lets the vessel bleed into the arm."),
+       [("Two fingers are needed to close the fistula completely", "Flow must continue. You should still feel the thrill."),
+        ("Two fingers let the nurse press both the arterial and the venous sites at once", "Each site needs its own pressure on its own two holes."),
+        ("One finger cannot be gloved safely", "This has nothing to do with gloves.")],
+       O8, []),
+    _q(3, "Both sites have bled beyond the usual time for three sessions. Venous pressure at the same flow has risen from 145 to 185 mmHg. What does this suggest first?",
+       ("Narrowing of the outflow of the access", "Raised pressure at the needle holes pushes the clot off. Three sessions in a row is a recognized sign that calls for evaluation."),
+       [("A poor needle spot on one side of the arm", "A local problem would usually affect one site and would not raise venous pressure at the same flow."),
+        ("Normal variation that can be watched for another three months", "The pattern is persistent and has a second sign beside it."),
+        ("Too little heparin in the circuit", "This would not prolong bleeding from the needle sites.")],
+       O8, ["va2019"]),
+    _q(0, "Mr. Mendoza has a dark scab over a tight, shiny bulge on his fistula. He says it bled a little at home on Tuesday. He feels well. What is the right action?",
+       ("No needle there, and same-day review by the access team", "A small bleed that stopped may be the only warning before rupture."),
+       [("Remove the scab gently to see how deep it is, then clean and dress it", "Lifting the scab can open the vessel."),
+        ("Needle above it and book a routine visit", "Rupture can happen before a routine visit."),
+        ("Cover it with a thick dressing and ask him to return if it bleeds again", "The next bleed can be fatal, and he lives alone.")],
+       O8, ["jose2017"]),
+    _q(2, "An access bursts at the chair. What is the first action?",
+       ("Press a gloved finger on the exact bleeding point", "Firm pressure on the point slows the loss at once. Others bring help and equipment."),
+       [("Run for the emergency trolley and a tourniquet before touching the arm", "The patient bleeds while you run."),
+        ("Wrap the arm in several towels", "Towels spread the pressure and hide the loss."),
+        ("Sit the patient up and check the blood pressure on the other arm", "Lay the patient flat. Pressure on the point comes first.")],
+       O8, []),
+    _q(1, "In a review of 88 deaths from access bleeding in the United States, where did most patients bleed, when the place was known?",
+       ("At home or in a nursing home", "This was 78%. Skin checks and teaching in the unit must reach the home."),
+       [("In the dialysis chair during treatment", "Most deaths happened away from the unit."),
+        ("In the operating room during access surgery", "This was not the main setting."),
+        ("In an ambulance on the way to dialysis", "The review did not find this.")],
+       O8, ["fatal2012"]),
+    _q(3, "The pump runs at 300 mL per minute and the venous needle has slipped out under a blanket. About how long until one liter is lost?",
+       ("Between three and four minutes", "1,000 divided by 300 is about 3.3 minutes. That is why the arm must stay uncovered."),
+       [("About fifteen minutes", "At this flow, 15 minutes would mean about 4.5 liters."),
+        ("About half an hour, so the usual checks are enough to find it", "A check every 30 minutes would come far too late."),
+        ("It cannot happen, because the venous pressure alarm stops the pump first", "The alarm often fails to detect dislodgement.")],
+       O8, []),
+    _q(2, "In a bench study, a needle dislodgement was simulated 19 times. How often did the machine alarm?",
+       ("In fewer than half", "It alarmed in 8 of 19. The needle may lie on the floor while the screen looks normal."),
+       [("Every time, within a few seconds of the needle leaving the vessel", "The machine missed more than half."),
+        ("In all but one", "Many more were missed."),
+        ("Never", "It did alarm in some, so an alarm must still be answered at the arm.")],
+       O8, ["vndsim2023"]),
+]

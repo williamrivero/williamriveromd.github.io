@@ -126,7 +126,7 @@ MODULE = {
         ("dry-weight-determination.html", "How target weight is determined."),
         ("dialysis-cramps-stasis-pigmentation.html", "Cramps during dialysis."),
     ],
-    "academy": [("Hemodialysis Nurse Module 6: Principles, prescription and adequacy", "nephrology-nursing-06-hd-principles-prescription-adequacy.html")],
+    "academy": [("Hemodialysis Nursing Module 1: Principles, prescription and adequacy", "nephrology-nursing-06-hd-principles-prescription-adequacy.html")],
     "calcs": ["calc-dialysis-nurse-portfolio-toolkit.html", "calc-dialysis-adequacy-ktv.html", "calc-ultrafiltration-rate.html", "calc-ufr-ceiling.html", "calc-idwg-fluid.html"],
     "terms": [
         ("Urea reduction ratio", "The percentage fall in blood urea during one session."),

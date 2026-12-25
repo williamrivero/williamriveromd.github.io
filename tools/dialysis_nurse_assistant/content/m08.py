@@ -51,7 +51,7 @@ MODULE = {
          "html": """
 <p>Cardiac arrest in a dialysis clinic happens in front of trained staff, with an AED nearby. That should mean fast help. A registry study of 398 cardiac arrests in outpatient dialysis clinics in the southeastern United States found that dialysis staff started CPR before emergency medical services (EMS) arrived in 81.4% of events, and applied a defibrillator in 52.3%. Staff-initiated CPR was associated with about three times the odds of surviving to hospital discharge with good neurological function.[[pun2019]] The study was observational: patients who received CPR may have differed in other ways. Still, the message for a unit is clear. One in five arrests did not get staff CPR, and those patients did worse.</p>
 <p>The 2025 AHA adult BLS guideline keeps the core: recognize the arrest quickly, activate the emergency response, start high-quality chest compressions, and use an AED as soon as it is available.[[aha2025bls]] The DOH requires current BLS for dialysis nurses; this course proposes current practical BLS for assistants before any patient contact.[[doh2012]]</p>
-<div class="tc-keyp"><strong>BLS is a skill of the hands, learned on a manikin and kept with drills.</strong> Reading this page does not make you competent in CPR. Your practical BLS course is in addition to the 120 hours of this subtrack.</div>
+<div class="tc-keyp"><strong>BLS is a skill of the hands, learned on a manikin and kept with drills.</strong> Reading this page does not make you competent in CPR. Your practical BLS course is in addition to the 120 hours of this track.</div>
 """},
         {"id": "after", "nav": "After the event", "tag": "Practice", "h2": "After the event",
          "html": """

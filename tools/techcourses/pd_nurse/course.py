@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""Peritoneal Dialysis Nurse: a Nephrology Nursing specialty subtrack, in the POD/DCH package schema.
+"""Peritoneal Dialysis Nurse: a Nephrology Nursing specialty track, in the POD/DCH package schema.
 Built from the PD Nurse v2 blueprint (~/Documents/PD Nurse/v2). Every case and record is fictional.
 Lesson IDs PD01 to PD12 map to module ids 01 to 12; slugs follow the blueprint filenames."""
 
@@ -10,25 +10,25 @@ COURSE = {
     "title": "Peritoneal Dialysis Nurse",
     "short": "PD Nurse",
     "hub_slug": HUB,
-    "label": "Nephrology Nursing specialty subtrack for peritoneal dialysis",
+    "label": "Independent track &middot; 12 modules",
     "tag": "Nephrology Nursing &middot; Specialization",
     "icon": "💧",
     "no_branch": True,
     "audience": ("Philippine-licensed registered nurses entering adult peritoneal dialysis practice &middot; PD nurse educators and preceptors"),
     "audience_type": "Registered nurses in peritoneal dialysis",
-    "level": "Registered nurses who have completed Nephrology Nursing Module 10",
+    "level": "Registered nurses",
     "review_date": "2026-11-24",
     "draw": 5,
     "mastery": "4 of 5",
     "keywords": ("peritoneal dialysis nurse Philippines, PD nurse training, CAPD APD nursing, PD peritonitis nursing ISPD 2022, "
                  "PD exit site infection ISPD 2023, peritoneal equilibration test nursing, PhilHealth PD First Z benefit, "
                  "assisted peritoneal dialysis, PD patient teaching, Renal Care Academy"),
-    "page_title": "Peritoneal Dialysis Nurse: A Nephrology Nursing Specialty Track",
-    "desc": ("A free six-week specialty track for registered nurses in peritoneal dialysis: physiology, home readiness, the catheter and exit site, "
+    "page_title": "Peritoneal Dialysis Nursing · Renal Care Academy",
+    "desc": ("A free six-week track for registered nurses in peritoneal dialysis: physiology, home readiness, the catheter and exit site, "
              "CAPD and APD, goal-directed monitoring, peritonitis, urgent problems, teaching, transitions, special populations, and Philippine "
              "practice and quality. Cases, skills checklists, and a self-assessment in every module."),
     "h1": "Peritoneal Dialysis <em>Nurse</em>",
-    "sub": ("A specialty track for registered nurses in peritoneal dialysis. Learn why each step protects the patient, read the small numbers "
+    "sub": ("A track for registered nurses in peritoneal dialysis. Learn why each step protects the patient, read the small numbers "
             "that warn early, and know exactly when to call."),
     "disclaimer": ("Educational material for registered nurses. Completing it is an Academy learning record only. It does not confer CPD units, "
                    "PSN or National Kidney and Transplant Institute (NKTI) training recognition, PhilHealth staffing credit, or clinical privileges, and it does not replace your facility&rsquo;s "
@@ -38,19 +38,19 @@ COURSE = {
                    "the written order. Nurses assess, verify, teach, document and escalate; prescription and medication decisions belong to the "
                    "nephrologist. Every case is fictional. Pending clinical review by a PD nephrologist and a PD nurse educator."),
     "branch_img": f"{HUB}-card.webp",
-    "branch_role": "Specialty subtrack &middot; registered nurses",
+    "branch_role": "Track &middot; registered nurses",
     "branch_blurb": ("For registered nurses in peritoneal dialysis: physiology, readiness, the catheter, CAPD and APD, monitoring, peritonitis, "
-                     "urgent problems, teaching, transitions, and quality. Part of Nephrology Nursing; continues Module 10."),
+                     "urgent problems, teaching, transitions, and quality. An independent track in the Nephrology Nursing family."),
     "parent": ("nephrology-nursing.html", "Nephrology Nursing",
-               "The parent course. Module 10 introduces peritoneal dialysis and home dialysis nursing."),
+               "The family of nursing tracks: Core, Hemodialysis, Peritoneal Dialysis, Kidney Transplant, and Pediatric Dialysis."),
     "academy_meta": "12 modules &middot; six weeks &middot; five skills stations",
     "hero_alt": "A peritoneal dialysis nurse kneeling beside a seated patient at a clean home exchange corner while the patient's grandson watches from the doorway.",
     "start_h2": "The nurse in the home program",
     "start_html": f"""
 <p>Most Filipinos with kidney failure start dialysis in a hemodialysis center, often after an urgent admission. Peritoneal dialysis (PD) lets many of them dialyze at home instead, with fewer trips, no needles, and more control of the day. It also asks a great deal: a catheter that must stay clean for years, a technique repeated more than a thousand times a year, and a person at home who must recognize trouble early. Internationally, nearly half of people who start PD are no longer on it at two years.[[pd_quinn2026]] Peritonitis, technique drift and unplanned transfers explain much of that, and the PD nurse is the program&rsquo;s main defense against all three.</p>
-<p>This track continues <a href="{NN10}">Nephrology Nursing Module 10: Peritoneal Dialysis and Home Dialysis Nursing</a>. It takes a registered nurse from the physiology of a single dwell to the quality numbers of a whole program, in twelve modules over six weeks.</p>
+<p>This track continues <a href="{NN10}">Nephrology Nursing Core Module 7: Peritoneal Dialysis and Home Dialysis Nursing</a>. It takes a registered nurse from the physiology of a single dwell to the quality numbers of a whole program, in twelve modules over six weeks.</p>
 {{{{cards:Exit competencies|A &middot; Readiness::Explain PD physiology, support an informed modality choice, and assess patient and home readiness.|B &middot; Technique and access::Verify treatment, demonstrate aseptic continuous ambulatory PD (CAPD) and automated PD (APD), and assess the catheter and exit site using International Society for Peritoneal Dialysis (ISPD) 2023 definitions.|C &middot; Triage::Triage infection, contamination, mechanical and volume problems, and close the loop.|D &middot; Teaching::Teach patients and caregivers, judge readiness by return demonstration and teach-back, and plan retraining.|E &middot; Monitoring and transitions::Monitor goal-directed treatment, collect valid samples, and hand over safely between home and hospital.|F &middot; Quality::Calculate PD infection and loss-from-PD indicators against ISPD targets and improve one thing at a time.}}}}
-<p>Prerequisites: a current Philippine nursing license, Nephrology Nursing Module 10 or equivalent, and basic infection prevention and medication safety. Rare emergencies are practiced in simulation, and every simulated event is recorded as simulation.</p>
+<p>Prerequisites: a current Philippine nursing license, and basic infection prevention and medication safety. Rare emergencies are practiced in simulation, and every simulated event is recorded as simulation.</p>
 """,
     "exam_draw": 40,
     "is_not": ("It is a training track written independently from published guidelines, research and Philippine issuances. It is not a license, PSN or "
@@ -71,7 +71,7 @@ COURSE = {
 <tr><td>5</td><td>9 &middot; Teach, validate, retrain<br>10 &middot; Longitudinal care and transitions</td><td>Teach-back lab with a learner who reads poorly; ward handoff with an icodextrin alert</td><td>Readiness and retraining records; a supervised handoff</td><td>D, E</td></tr>
 <tr><td>6</td><td>11 &middot; Pediatric, acute and assisted PD<br>12 &middot; Philippine practice and quality</td><td>Assistance plan for a stroke survivor; infection-rate calculation and run chart</td><td>Capstone and quality exercise</td><td>E, F</td></tr>
 </tbody></table></div>
-<p><strong>Before week 1.</strong> Confirm your current PRC license, complete Nephrology Nursing Module 10, meet your preceptor, obtain the unit&rsquo;s PD protocols and device instructions, and get oriented to emergency procedures and incident reporting. <strong>After week 6.</strong> Continue supervised practice until every sign-off item is observed on the unit&rsquo;s own equipment.</p>
+<p><strong>Before week 1.</strong> Confirm your current PRC license, meet your preceptor, obtain the unit&rsquo;s PD protocols and device instructions, and get oriented to emergency procedures and incident reporting. <strong>After week 6.</strong> Continue supervised practice until every sign-off item is observed on the unit&rsquo;s own equipment.</p>
 """,
     "modules_h2": "Twelve modules in six weeks",
     "modules_intro": ("Study the modules in order. Each starts from a plain picture of what is happening, moves to the physiology and the evidence, "

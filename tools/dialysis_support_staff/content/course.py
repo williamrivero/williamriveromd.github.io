@@ -22,7 +22,7 @@ COURSE = {
 }
 
 SCOPE_NOTE = (
-    "This subtrack prepares orderlies, environmental service (EVS) aides, utility workers and contracted cleaners for "
+    "This track prepares orderlies, environmental service (EVS) aides, utility workers and contracted cleaners for "
     "<strong>nonclinical</strong> support work in an adult hemodialysis unit. It does not authorize nursing care, "
     "machine operation, needle or catheter work, medicines, dialyzer reprocessing, water-treatment work or technical "
     "release of a station. Your employer&rsquo;s written task list, your supervisor and the nurse on duty decide what "
@@ -207,5 +207,5 @@ DAY_HTML = """
 <dt>What happens</dt><dd>You missed the wall-mounted handrub dispenser at Station 3 during terminal cleaning. Nobody would ever know.</dd>
 <dt class="tc-sit-do">What you do</dt><dd>Go back, clean it, and record the correction truthfully. Honest records are what make the next audit useful. Module 15.</dd></dl></div>
 </div>
-<p>None of these moments asks you to make a clinical decision. Every one depends on you noticing, doing your own task exactly, and telling the right person in time. That is what this subtrack trains.</p>
+<p>None of these moments asks you to make a clinical decision. Every one depends on you noticing, doing your own task exactly, and telling the right person in time. That is what this track trains.</p>
 """

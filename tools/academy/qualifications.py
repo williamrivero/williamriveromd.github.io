@@ -10,7 +10,7 @@ Used by apply_taxonomy.py (course-home boxes) and kept in step with the table on
 """
 NA = "No specific requirement in the DOH or PSN hemodialysis rules."
 QUAL = {
- "nephrology-nursing": ("Hemodialysis Nurse", [
+ "hemodialysis-nursing": ("Hemodialysis Nurse", [
    "PRC-licensed nurse (R.A. 9173). <span class=q-src>DOH, PSN</span>",
    "Certificate of training in nursing care of renal dialysis patients; PSN cites a structured program of 3 months or more where needed. <span class=q-src>DOH, PSN</span>",
    "Current BLS (DOH); PSN asks for current BLS and ACLS from a DOH-accredited provider. At least one nurse per shift with updated ACLS. <span class=q-src>DOH, PSN</span>",

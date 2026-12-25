@@ -72,17 +72,20 @@
     }
     function drawSet() {
       var previous = questions.slice();
-      var pick = shuffle(bank.slice()).slice(0, drawN);
-      if (form.hasAttribute('data-stratify')) {
-        /* one question per data-group, groups in random order */
+      function pickSet() {
+        if (!form.hasAttribute('data-stratify')) return shuffle(bank.slice()).slice(0, drawN);
+        /* stratified exam: an even share from each data-group (module), groups in random order */
         var groups = {}, keys = [];
         bank.forEach(function (q) { var g = q.getAttribute('data-group') || ''; if (!groups[g]) { groups[g] = []; keys.push(g); } groups[g].push(q); });
-        pick = shuffle(keys.map(function (g) { return groups[g][rand(groups[g].length)]; })).slice(0, drawN);
+        var per = Math.max(1, Math.ceil(drawN / keys.length)), out = [];
+        shuffle(keys).forEach(function (g) { out = out.concat(shuffle(groups[g].slice()).slice(0, per)); });
+        return shuffle(out.slice(0, Math.max(drawN, 0))).slice(0, drawN);
       }
+      var pick = pickSet();
       // a new set should not repeat the previous set exactly
       if (previous.length && bank.length > drawN &&
           pick.every(function (q) { return previous.indexOf(q) !== -1; })) {
-        pick = shuffle(bank.slice()).slice(0, drawN);
+        pick = pickSet();
       }
       var anchor = form.querySelector('.nc-remember');
       bank.forEach(function (q) {
@@ -266,27 +269,5 @@
         });
       }
     }
-    /* Path selector */
-    var buttons = document.querySelectorAll('[data-nc-path]');
-    Array.prototype.forEach.call(buttons, function (b) {
-      b.addEventListener('click', function () {
-        var path = b.getAttribute('data-nc-path');
-        Array.prototype.forEach.call(buttons, function (x) {
-          x.setAttribute('aria-pressed', x === b ? 'true' : 'false');
-        });
-        hub.setAttribute('data-path', path);
-        var cards = Array.prototype.slice.call(hub.querySelectorAll('[data-module]'));
-        cards.sort(function (a, c) {
-          return parseInt(a.getAttribute('data-order-' + path), 10) - parseInt(c.getAttribute('data-order-' + path), 10);
-        });
-        cards.forEach(function (c, i) {
-          hub.appendChild(c);
-          var step = c.querySelector('.nc-mod-step');
-          if (step) step.textContent = 'Step ' + (i + 1);
-        });
-        var note = document.getElementById('nc-path-note');
-        if (note) note.textContent = b.getAttribute('data-note');
-      });
-    });
   }
 })();

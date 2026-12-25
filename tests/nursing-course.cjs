@@ -151,26 +151,16 @@ function ok(cond, msg) { checks++; if (!cond) { failures++; console.log('  FAIL:
   }
   function fs_exists(h) { return fs.existsSync(path.resolve(guides, h)); }
 
-  // 3. Hub: path selector and progress display
-  {
+  // 3. Track hubs: each lists its own modules, in order, and nothing from the other track
+  for (const [f, want] of [
+    ['nephrology-nursing-core.html', '01,02,15,03,04,05,10,11,16,17'],
+    ['hemodialysis-nursing.html', '06,07,08,09,19,20,21,22,23,24,25,14,18,12,13,26'],
+  ]) {
     const ctx = await browser.newContext({ viewport: { width: 1280, height: 900 } });
     const page = await ctx.newPage();
-    await page.goto(url('nephrology-nursing.html'), { waitUntil: 'load' });
-    const order = () => page.$$eval('#nc-modules [data-module]', c => c.map(x => x.getAttribute('data-module')).join(','));
-    ok(await order() === '01,02,15,03,04,05,06,07,08,09,10,11,14,16,17,18,12,13', 'hub: default order wrong');
-    await page.focus('[data-nc-path="hd"]');
-    await page.keyboard.press('Enter');
-    ok(await order() === '01,06,07,08,09,14,02,03,04,05,16,10,11,15,17,18,12,13', 'hub: hemodialysis path order wrong: ' + await order());
-    ok(await page.getAttribute('[data-nc-path="hd"]', 'aria-pressed') === 'true', 'hub: aria-pressed not updated');
-    ok(await page.$$eval('#nc-modules a', a => a.length) === 18, 'hub: expected 18 module cards');
-    ok(await page.isHidden('#nc-progress'), 'hub: progress bar shown without opt-in');
-    ok(await page.$$eval('#progression table.nc-pm tbody tr', r => r.length) === 12, 'hub: competency map should have 12 threads');
-    ok(await page.$$eval('#progression table.nc-pm thead th.nc-pm-mod', r => r.length) === 18, 'hub: competency map should have 18 module columns');
-    await page.evaluate(() => localStorage.setItem('rcm-nursing-progress', JSON.stringify({ optin: true, modules: { '06': { score: 3, total: 3, date: '2026-11-23' } } })));
-    await page.reload({ waitUntil: 'load' });
-    ok(/1 of 18/.test(await page.textContent('#nc-progress')), 'hub: saved progress not shown');
-    await page.click('#nc-progress button');
-    ok(await page.evaluate(() => localStorage.getItem('rcm-nursing-progress') === null), 'hub: clear progress failed');
+    await page.goto(url(f), { waitUntil: 'load' });
+    const got = await page.$$eval('#nc-modules a[href*="nephrology-nursing-"]', a => [...new Set(a.map(x => (x.getAttribute('href').match(/nephrology-nursing-(\d\d)-/) || [])[1]).filter(Boolean))].join(','));
+    ok(got === want, `${f}: module order wrong: ${got}`);
     await ctx.close();
   }
 

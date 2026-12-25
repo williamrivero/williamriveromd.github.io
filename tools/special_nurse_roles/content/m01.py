@@ -16,9 +16,9 @@ MODULE = {
 <p>Picture a hemodialysis unit as a busy road. Every nurse drives a car: a group of patients, a shift, a set of machines. A special role is a <em>lane</em> painted on that road. The vascular access lane, the infection prevention lane, the education lane. The lane tells you where you are expected to watch, what you carry, and where you must not drift. It does not give you a faster car, and it does not let you drive in the surgeon's lane or the engineer's lane.</p>
 <p>The picture has a limit. On a real road the lanes are painted and everyone can see them. In a dialysis unit the lanes are usually invisible. A nurse is told "you handle access now" in a corridor. Nobody writes down what that means, how many hours it gets, who covers when she is on leave, or what she may and may not decide. Six months later the portfolio has either faded to nothing or quietly grown into tasks that belong to someone else. Your first job in any special role is to paint the lane: in writing, with your head nurse, before the work begins.</p>
 <div class="tc-plain"><span class="tc-lab">In plain words</span>A special role adds a responsibility to your nursing work. It does not add authority to prescribe, operate, repair or approve. Writing it down protects you, your patients and the colleague who takes over from you.</div>
-<p>Throughout this subtrack you will meet the same small team at a fictional unit in Quezon City. Nurse Aileen holds the vascular access portfolio. Nurse Benjo holds infection prevention. Ma'am Lorna is the head nurse. Dr. Reyes is the attending nephrologist, and Kuya Ramil is the senior water and machine technician. The patients change from module to module. All of them are fictional, built from situations dialysis units meet every week.</p>
+<p>Throughout this track you will meet the same small team at a fictional unit in Quezon City. Nurse Aileen holds the vascular access portfolio. Nurse Benjo holds infection prevention. Ma'am Lorna is the head nurse. Dr. Reyes is the attending nephrologist, and Kuya Ramil is the senior water and machine technician. The patients change from module to module. All of them are fictional, built from situations dialysis units meet every week.</p>
 """},
-        {"id": "portfolios", "nav": "Twelve portfolios", "tag": "Workflow", "h2": "What a special role is, and the twelve this subtrack covers",
+        {"id": "portfolios", "nav": "Twelve portfolios", "tag": "Workflow", "h2": "What a special role is, and the twelve this track covers",
          "html": """
 <p>A <strong>special role</strong> (or portfolio) is a defined body of work that a registered nurse carries for the whole unit, on top of or alongside direct patient care. It exists because some problems are invisible at the level of one shift: a slowly rising catheter rate, a referral that never comes back, a hand hygiene habit that slips on Saturdays, a hemoglobin trend nobody plotted. Someone has to look across patients and across weeks. That is the portfolio nurse.</p>
 <div class="table-wrap"><table>
@@ -142,7 +142,7 @@ MODULE = {
         ("dialysis-qapi-vs-cqi.html", "How quality assurance and continuous improvement differ in a dialysis unit."),
         ("code-blue-acls-dialysis-unit.html", "An example of a written, role-based emergency response in the unit."),
     ],
-    "academy": [("Head Nurse track", "dialysis-head-nurse.html"), ("Hemodialysis Nurse Module 12: Philippine practice and quality", "nephrology-nursing-12-philippine-practice-quality-capstone.html")],
+    "academy": [("Head Nurse track", "dialysis-head-nurse.html"), ("Hemodialysis Nursing Module 14: Philippine practice and quality", "nephrology-nursing-12-philippine-practice-quality-capstone.html")],
     "calcs": ["calc-dialysis-nurse-portfolio-toolkit.html"],
     "terms": [
         ("Portfolio", "A defined body of unit-level work assigned to one nurse in writing, with limits and a review date."),

@@ -472,7 +472,7 @@ def build_module(mid):
     if prev_m:
         np.append(f'<a class="nc-np" href="{prev_m["slug"]}.html"><small>← Previous &middot; Module {int(prev_m["id"])}</small>{prev_m["title"]}</a>')
     else:
-        np.append(f'<a class="nc-np" href="{HUB}"><small>← Subtrack home</small>{COURSE["long_title"]}</a>')
+        np.append(f'<a class="nc-np" href="{HUB}"><small>← Track home</small>{COURSE["long_title"]}</a>')
     if next_m:
         np.append(f'<a class="nc-np nc-np-next" href="{next_m["slug"]}.html"><small>Next &middot; Module {int(next_m["id"])} →</small>{next_m["title"]}</a>')
     else:
@@ -485,7 +485,7 @@ def build_module(mid):
 {chr(10).join(rd)}
   </ul>
 {calc_cards(m.get('calcs', []), f'module {mid}')}
-  <p>Back to the <a href="{HUB}">Nurse Assistant / PCA course home</a> &middot; the <a href="{PARENT}">Nephrology Nursing course</a>, where nurses learn the clinical reasoning behind the care you support.</p>
+  <p>Back to the <a href="{HUB}">Nurse Assistant / PCA course home</a> &middot; the <a href="{PARENT}">Hemodialysis Nursing track</a>, where nurses learn the clinical reasoning behind the care you support.</p>
   <div class="nc-nextprev">
     {np[0]}
     {np[1]}
@@ -495,7 +495,7 @@ def build_module(mid):
     main = tn_expand("\n\n".join(parts), fname)
     nav = [("objectives", "Objectives")] + [(s["id"], s["nav"]) for s in m["sections"]] + \
           [("case", "Case"), ("quiz", "Knowledge check"), ("competencies", "Competencies"), ("practice", "Supervised practice"), ("reading", "Reading")]
-    cards = [(HUB, "Subtrack home", COURSE["long_title"], "Role, syllabus, assessment and all twelve modules.")]
+    cards = [(HUB, "Track home", COURSE["long_title"], "Role, syllabus, assessment and all twelve modules.")]
     if next_m:
         cards.append((next_m["slug"] + ".html", "Next module", next_m["title"], html.unescape(next_m["sub"]).split(",")[0] + "."))
     if prev_m:
@@ -543,12 +543,12 @@ def build_hub():
     main = f"""<section class="section" id="start">
   <div class="section-tag">Start here</div>
   <h2>A supervised support role beside the dialysis nurse</h2>
-  <p>This subtrack is for the Dialysis Nurse Assistant, also called the Patient Care Assistant (PCA): the supervised support worker who greets patients, weighs them, takes the observations the registered nurse (RN) assigns, prepares supplies, helps with comfort and movement, keeps the access in view, cleans external surfaces, carries sealed specimens and keeps honest records. It sits in the Nephrology Nursing Track under <strong>By Role</strong>. It is not a registered-nurse specialty, it is not a shortened nursing program, and it is not equivalent to a dialysis technician. In this course, PCA always means Patient Care Assistant; the United States Patient Care Technician (PCT) is a different role.</p>
+  <p>This track is for the Dialysis Nurse Assistant, also called the Patient Care Assistant (PCA): the supervised support worker who greets patients, weighs them, takes the observations the registered nurse (RN) assigns, prepares supplies, helps with comfort and movement, keeps the access in view, cleans external surfaces, carries sealed specimens and keeps honest records. It sits in the Nephrology Nursing family, <strong>by role</strong>. It is not a registered-nurse specialty, it is not a shortened nursing program, and it is not equivalent to a dialysis technician. In this course, PCA always means Patient Care Assistant; the United States Patient Care Technician (PCT) is a different role.</p>
   <p>Each of the {n_mod} modules follows the same path: a plain picture first, then the physiology behind it, then what the evidence actually shows (and does not show), then exactly what you do, what you report and what you never do. Every module has worked bedside scenarios, a full fictional case set in a Philippine unit with a debrief and a harder second round, a {BANK_SIZE}-question knowledge check with a reason under every option, and a checklist to practice with your preceptor. Three modules connect to the new <a href="{CALC}">Patient Care Assistant Toolkit</a>.</p>
   <div class="alert alert-amber">
     <div class="alert-icon">⚠️</div>
     <div class="alert-body">
-      <h4>What this subtrack is, and is not</h4>
+      <h4>What this track is, and is not</h4>
       <p>It is education and practice preparation. Finishing it does not prove competence, grant permission for any task, or carry Department of Health (DOH), Philippine Society of Nephrology (PSN), Philippine Health Insurance Corporation (PhilHealth), Technical Education and Skills Development Authority (TESDA) or Professional Regulation Commission (PRC) recognition or continuing professional development (CPD) units. There is no national Philippine PCA license. Basic life support (BLS) needs its own practical course. Your employer authorizes tasks after observed practice. Hours and pass marks are Academy design proposals, not national minimums. {COURSE['status']}.</p>
     </div>
   </div>
@@ -571,7 +571,7 @@ def build_hub():
 <section class="section" id="entry">
   <div class="section-tag">Before you begin</div>
   <h2>Entry, readiness and the Philippine anchor</h2>
-  <p>Anyone may read this subtrack. For the Philippine workplace pathway, the PSN guidelines describe nursing assistants as BS Nursing graduates awaiting registration, BS Nursing undergraduates who have completed at least the second year, and BS Midwifery graduates; employers verify these records.[[psn2024]] A completed nursing degree without PRC registration does not authorize registered nursing practice. Before placement, this program proposes an occupational health review (including hepatitis B vaccination and immunity, decided by occupational health), employer induction, and a current practical BLS course from a recognized provider.</p>
+  <p>Anyone may read this track. For the Philippine workplace pathway, the PSN guidelines describe nursing assistants as BS Nursing graduates awaiting registration, BS Nursing undergraduates who have completed at least the second year, and BS Midwifery graduates; employers verify these records.[[psn2024]] A completed nursing degree without PRC registration does not authorize registered nursing practice. Before placement, this program proposes an occupational health review (including hepatitis B vaccination and immunity, decided by occupational health), employer induction, and a current practical BLS course from a recognized provider.</p>
   <p><strong>Delivery.</strong> {total:g} proposed hours: {ts:g} guided study, {tsim:g} simulation and skills lab, and {tw:g} supervised workplace learning. A suggested six-week part-time sequence covers two modules a week. The workplace blocks of Modules 1 to 4 are observation only. BLS, induction and any optional local endorsements are additional. Placement extends until competence is shown; experienced assistants may have a preceptor-led gap assessment, but seniority never waives a safety demonstration.</p>
 </section>
 
@@ -667,31 +667,31 @@ def build_hub():
 <section class="section" id="calculators">
   <div class="section-tag">Tools</div>
   <h2>The Patient Care Assistant Toolkit</h2>
-  <p>Built for this subtrack. Three tools check the numbers an assistant is asked to measure: a <strong>weight and tare check</strong> (net weight, pounds to kilograms, gain since the last session and your unit&rsquo;s report threshold); a <strong>standing blood pressure check</strong> against the consensus definition of orthostatic hypotension; and a <strong>timed count and temperature converter</strong>. Every tool ends in a report to the RN; none suggests a treatment change.</p>
+  <p>Built for this track. Three tools check the numbers an assistant is asked to measure: a <strong>weight and tare check</strong> (net weight, pounds to kilograms, gain since the last session and your unit&rsquo;s report threshold); a <strong>standing blood pressure check</strong> against the consensus definition of orthostatic hypotension; and a <strong>timed count and temperature converter</strong>. Every tool ends in a report to the RN; none suggests a treatment change.</p>
 {calc_cards([CALC, 'calc-dialysis-support-staff-toolkit.html', 'calc-qapi-run-chart-spc.html'], 'hub').replace('Calculators for this module', 'Calculators')}
 </section>
 
 <section class="section" id="sources">
   <div class="section-tag">Evidence and policy register</div>
-  <h2>Sources behind this subtrack</h2>
+  <h2>Sources behind this track</h2>
   <p>Evidence checked 25 November 2026 (Blueprint v2). Peer-reviewed studies were retrieved through PubMed; each module cites its own. Before publication or workplace use, the unit&rsquo;s medical director, head nurse, infection prevention lead and compliance officer should review the wording, and the current HFSRB assessment tool and staffing interpretation, current PhilHealth circulars and any PSN revision of the assistant role should be obtained and reconciled. Local procedures and device instructions always govern.{cites.render(src)}</p>
 </section>"""
     main = tn_expand(main, HUB)
     nav = [("start", "Start here"), ("day", "A day in the unit"), ("role", "The role"), ("entry", "Entry"), ("modules", "Modules"),
            ("outcomes", "Competencies"), ("schedule", "Syllabus"), ("assessment", "Assessment"), ("staffing", "Staffing rules"),
            ("international", "Abroad"), ("educators", "For educators"), ("calculators", "Toolkit"), ("sources", "Sources")]
-    related = [(PARENT, "Parent course", "Nephrology Nursing &amp; Hemodialysis", "The nursing course whose care this role supports."),
-               (ENTRY, "Related lesson", "Nephrology Nursing Module 9: the HD session and complication response", "How nurses respond to problems during a session."),
-               (MODS["01"]["slug"] + ".html", "Start", MODS["01"]["title"], "Module 1 of the subtrack."),
+    related = [(PARENT, "Related track", "Hemodialysis Nursing", "The nursing track whose care this role supports."),
+               (ENTRY, "Related lesson", "Hemodialysis Nursing Module 4: the HD session and complication response", "How nurses respond to problems during a session."),
+               (MODS["01"]["slug"] + ".html", "Start", MODS["01"]["title"], "Module 1 of the track."),
                (EXAM, "Knowledge check", "End-of-Course Knowledge Check", f"{COURSE['exam_items']} questions, two per module; pass at {COURSE['pass_correct']}.")]
     page = N.shell(
         HUB, "Dialysis Nurse Assistant / Patient Care Assistant (PCA) · Renal Care Academy",
-        f"A free Philippine-first training subtrack in the Renal Care Academy&rsquo;s Nephrology Nursing Track (By Role) for the Dialysis Nurse Assistant / Patient Care Assistant (PCA): {n_mod} modules on scope and delegation, kidney failure, dignity and privacy, infection prevention, weights and observations, station readiness, access protection, emergencies, safe mobility and departure, cleaning, records and specimens, quality and disasters, with a toolkit.",
+        f"A free Philippine-first training track in the Renal Care Academy&rsquo;s Nephrology Nursing family (by role) for the Dialysis Nurse Assistant / Patient Care Assistant (PCA): {n_mod} modules on scope and delegation, kidney failure, dignity and privacy, infection prevention, weights and observations, station readiness, access protection, emergencies, safe mobility and departure, cleaning, records and specimens, quality and disasters, with a toolkit.",
         "dialysis nurse assistant training Philippines, patient care assistant dialysis, PCA dialysis course, dialysis nursing assistant, dialysis assistant duties, nursing aide hemodialysis, renal care academy",
         "Nephrology Nursing Track &middot; By Role &middot; Course home", "Dialysis Nurse Assistant / PCA",
         f"{n_mod} modules for the supervised support worker in hemodialysis: the reason behind every task, what the evidence shows, worked scenarios and calculators, and exactly where the role begins and ends.",
         "Dialysis Nurse Assistants and Patient Care Assistants in adult hemodialysis &middot; their preceptors, nurse educators and head nurses",
-        nav, bar("Subtrack home").replace(f'<span class="nc-sep">›</span><a href="{HUB}">{COURSE["title"]}</a><span class="nc-sep">›</span><span>Subtrack home</span>', f'<span class="nc-sep">›</span><span>{COURSE["title"]}</span>'),
+        nav, bar("Track home").replace(f'<span class="nc-sep">›</span><a href="{HUB}">{COURSE["title"]}</a><span class="nc-sep">›</span><span>Track home</span>', f'<span class="nc-sep">›</span><span>{COURSE["title"]}</span>'),
         main, N.glossary_block(main, []), N.related_block(related),
         jsonld_extra={"@type": ["MedicalWebPage", "Course"], "description": "Supervised support-role training for Dialysis Nurse Assistants / Patient Care Assistants in hemodialysis.",
                       "alternateName": ["Dialysis Nursing Assistant", "Patient Care Assistant", "PCA", "Dialysis assistant"],
@@ -736,13 +736,13 @@ def build_exam():
     main = tn_expand(main, EXAM)
     page = N.shell(
         EXAM, "End-of-Course Knowledge Check: Dialysis Nurse Assistant / PCA · Renal Care Academy",
-        f"{COURSE['exam_items']}-question end-of-course knowledge check for the Renal Care Academy Dialysis Nurse Assistant / Patient Care Assistant subtrack: two questions from each module, pass mark {COURSE['pass_correct']} of {COURSE['exam_items']} with every safety-critical item correct, with reasons for every answer.",
+        f"{COURSE['exam_items']}-question end-of-course knowledge check for the Renal Care Academy Dialysis Nurse Assistant / Patient Care Assistant track: two questions from each module, pass mark {COURSE['pass_correct']} of {COURSE['exam_items']} with every safety-critical item correct, with reasons for every answer.",
         "dialysis nurse assistant quiz, patient care assistant test, PCA dialysis knowledge check, renal care academy",
         "Nephrology Nursing Track &middot; By Role &middot; Examination", "End-of-Course Knowledge Check",
         f"Two questions from each of the {n_mod} modules, drawn at random each sitting. Pass with {COURSE['pass_correct']} of {COURSE['exam_items']} and every safety-critical question correct.",
         "Learners who have completed the Dialysis Nurse Assistant / PCA modules",
         [("exam", "Knowledge check"), ("next", "Next steps")], bar("Knowledge check"), main, N.glossary_block(main, []),
-        N.related_block([(HUB, "Subtrack home", COURSE["long_title"], "All modules, the role and assessment details."),
+        N.related_block([(HUB, "Track home", COURSE["long_title"], "All modules, the role and assessment details."),
                          (MODS["12"]["slug"] + ".html", "Capstone", MODS["12"]["title"], "The six practical stations.")]),
         jsonld_extra={"learningResourceType": "Quiz", "lastReviewed": COURSE["review_date"]},
         hero_img={"file": COURSE["hub_slug"] + "-vignette-hero", "alt": "A dialysis nurse assistant completing a knowledge check on a phone in a staff room."},
@@ -767,21 +767,21 @@ NUM = ["zero", "one", "two", "three", "four", "five", "six", "seven", "eight", "
 
 
 def wire_landing_content(s):
-    """Landing-page prose and tables for this subtrack (idempotent): the nursing track paragraph, the subtrack count in
+    """Landing-page prose and tables for this track (idempotent): the nursing track paragraph, the track count in
     words (kept equal to the stat chip), and one row each in the qualifications, onboarding and career-move tables."""
     s = re.sub(re.escape(LMARK[0]) + r".*?" + re.escape(LMARK[1]) + r"\n?", "", s, flags=re.S)
     old_p = "and Special Dialysis Nurse Roles, for the nurse who holds a portfolio.</p>"
     new_p = ("and Special Dialysis Nurse Roles, for the nurse who holds a portfolio. Beside them sits the "
-             "<a href=\"dialysis-nurse-assistant.html\">Dialysis Nurse Assistant / Patient Care Assistant (PCA)</a> subtrack, for the "
+             "<a href=\"dialysis-nurse-assistant.html\">Dialysis Nurse Assistant / Patient Care Assistant (PCA)</a> track, for the "
              "supervised support worker who weighs, observes, prepares and reports on the nurse&rsquo;s delegation; it is a support role, "
              "not a nursing specialty.</p>")
-    if "dialysis-nurse-assistant.html\">Dialysis Nurse Assistant / Patient Care Assistant (PCA)</a> subtrack" not in s:
+    if "dialysis-nurse-assistant.html\">Dialysis Nurse Assistant / Patient Care Assistant (PCA)</a> track" not in s:
         s = s.replace(old_p, new_p, 1)
-    m = re.search(r'acad-stat"><b>(\d+)</b> subtracks', s)
+    m = re.search(r'acad-stat"><b>(\d+)</b> tracks', s)
     if m and int(m.group(1)) < len(NUM):
         n = int(m.group(1))
         for w in NUM[n - 3:n]:
-            s = re.sub(rf"\b(Five tracks and|with) {w} subtracks", rf"\1 {NUM[n]} subtracks", s)
+            s = re.sub(rf"\b(Five tracks and|with) {w} tracks", rf"\1 {NUM[n]} tracks", s)
     rows = {
         '<tr><td><a href="dialysis-charge-nurse.html">Charge Nurse</a></td>':
             f'{LMARK[0]}<tr><td><a href="{HUB}">Dialysis Nurse Assistant / PCA</a></td><td><ul class="acad-qual">'
@@ -815,8 +815,8 @@ def _qual_items():
 
 
 def wire_parent():
-    """Idempotently link the subtrack from the parent hub (role card via tools/academy/nursing_specialties.py, rendered by
-    generate_transplant_nurse.wire_parent()), from Nephrology Nursing Module 9, and from the Academy landing page
+    """Idempotently link the track from the parent hub (role card via tools/academy/nursing_specialties.py, rendered by
+    generate_transplant_nurse.wire_parent()), from Hemodialysis Nursing Module 4, and from the Academy landing page
     (By Role column and the track links, after Charge Nurse)."""
     done = []
     r = subprocess.run([sys.executable, "-c", "import generate_transplant_nurse as T; print(T.wire_parent())"], cwd=ROOT, capture_output=True, text=True)
@@ -831,7 +831,7 @@ def wire_parent():
 <section class="section" id="nurse-assistant">
   <div class="section-tag">For the whole team</div>
   <h2>Working with a Dialysis Nurse Assistant</h2>
-  <p>Many units add supervised assistants who weigh patients, take the observations you delegate, prepare supplies, keep the access in view and help with transfers and departure. The Renal Care Academy&rsquo;s <a href="{HUB}">Dialysis Nurse Assistant / PCA</a> subtrack trains them to report early and to stay inside the role, so that your assessment stays yours. Use it to orient new assistants and to agree what you delegate, how they report, and what they never do.</p>
+  <p>Many units add supervised assistants who weigh patients, take the observations you delegate, prepare supplies, keep the access in view and help with transfers and departure. The Renal Care Academy&rsquo;s <a href="{HUB}">Dialysis Nurse Assistant / PCA</a> track trains them to report early and to stay inside the role, so that your assessment stays yours. Use it to orient new assistants and to agree what you delegate, how they report, and what they never do.</p>
 </section>
 {MARK[1]}
 """

@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""Pediatric Dialysis Nurse: a Nephrology Nursing specialty subtrack, in the POD/DCH package schema.
+"""Pediatric Dialysis Nurse: a Nephrology Nursing specialty track, in the POD/DCH package schema.
 Built from the v2 blueprint (~/Downloads/Pedia Dialysis Nurse/PEDIATRIC-DIALYSIS-NURSE-BLUEPRINT-v2.md), which improves the
 v1.0 handoff package. Module ids 01 to 20 keep the handoff's PDN-01 to PDN-20 numbering. Every case and record is fictional."""
 from pathlib import Path as _P
@@ -12,7 +12,7 @@ COURSE = {
     "title": "Pediatric Dialysis Nurse",
     "short": "Pediatric Dialysis Nurse",
     "hub_slug": HUB,
-    "label": "Nephrology Nursing specialty subtrack for pediatric dialysis",
+    "label": "Independent track &middot; 20 modules",
     "tag": "Nephrology Nursing &middot; Specialization",
     "icon": "🧸",
     "no_branch": True,
@@ -27,13 +27,13 @@ COURSE = {
     "keywords": ("pediatric dialysis nurse Philippines, pediatric hemodialysis nursing, pediatric peritoneal dialysis nursing, "
                  "ISPD 2024 pediatric peritonitis guideline, SCOPE collaborative, extracorporeal volume children, PD fill volume "
                  "per square meter, pediatric CKRT fluid overload, caregiver teaching PD, transition adolescent kidney, Renal Care Academy"),
-    "page_title": "Pediatric Dialysis Nurse: A Nephrology Nursing Specialty Track",
-    "desc": ("A free eight-week specialty track for registered nurses caring for infants, children and adolescents on dialysis: "
+    "page_title": "Pediatric Dialysis Nursing · Renal Care Academy",
+    "desc": ("A free eight-week track for registered nurses caring for infants, children and adolescents on dialysis: "
              "development and consent, weight-based arithmetic, infection prevention, PD and hemodialysis in small bodies, emergencies, "
              "acute kidney injury, growth, caregiver teaching, transition and Philippine practice. Cases, skills checklists and a "
              "self-assessment in every module."),
     "h1": "Pediatric Dialysis <em>Nurse</em>",
-    "sub": ("A specialty track for registered nurses who dialyze children. Small bodies leave small margins: learn why each check "
+    "sub": ("A track for registered nurses who dialyze children. Small bodies leave small margins: learn why each check "
             "protects the child, how to teach the family, and exactly when to call."),
     "disclaimer": ("Educational material for registered nurses. Completing it is an Academy learning record only. It does not confer "
                    "CPD units, PSN or National Kidney and Transplant Institute (NKTI) training recognition, PhilHealth staffing credit, "
@@ -45,11 +45,11 @@ COURSE = {
                    "Every case is fictional and every value in a case is illustrative. Pending review by a pediatric nephrologist and a "
                    "senior pediatric dialysis nurse."),
     "branch_img": f"{HUB}-card.webp",
-    "branch_role": "Specialty subtrack &middot; registered nurses",
+    "branch_role": "Track &middot; registered nurses",
     "branch_blurb": ("For registered nurses who dialyze infants, children and adolescents: development and consent, weight-based "
                      "arithmetic, PD and hemodialysis in small bodies, emergencies, growth, caregiver teaching and transition."),
     "parent": ("nephrology-nursing.html", "Nephrology Nursing",
-               "The parent course. Its dialysis modules are the adult foundation this track builds on."),
+               "The family of nursing tracks: Core, Hemodialysis, Peritoneal Dialysis, Kidney Transplant, and Pediatric Dialysis."),
     "academy_meta": "20 modules &middot; eight weeks &middot; eight skills stations",
     "hero_alt": ("A pediatric dialysis nurse kneeling at eye level beside a seven-year-old girl in a small dialysis chair while the "
                  "girl's mother holds a picture book, in a bright pediatric dialysis room."),
@@ -58,7 +58,7 @@ COURSE = {
 <p>A child on dialysis is still growing, still learning to read, still deciding who to trust. Kidney failure in childhood is rare, and that rarity is part of the danger: most dialysis nurses meet children only now and then, and the routines built for adults are the ones their hands know. In a 70-kilogram adult, a few hundred milliliters of blood outside the body, a misplaced decimal, or a fill volume that is slightly large are absorbed by the size of the body. In a 10-kilogram child they are not.</p>
 <p>This track takes a registered nurse from the reasons children&rsquo;s kidneys fail to the quality numbers of a pediatric program, in twenty modules over eight weeks. It assumes you know adult dialysis or pediatric nursing, and it fills the gap between them. Most pediatric guidance rests on registries, consensus and quality-improvement collaboratives rather than large trials, because children on dialysis are few. The modules say so whenever it matters.[[pdn_warady2024]][[pdn_shroff2019]]</p>
 {{{{cards:Exit competencies|A &middot; The child and the family::Communicate by developmental stage, obtain assent alongside consent, and recognize safeguarding concerns.|B &middot; Measurement::Measure reliably and verify every weight-based order with units and an independent check.|C &middot; Infection and access::Protect PD catheters, central lines and fistulas with bundles that measurably lower infection.|D &middot; PD in small bodies::Verify fill volumes scaled to body surface area and deliver CAPD and APD safely.|E &middot; Hemodialysis in small bodies::Check extracorporeal volume, priming, blood flow and fluid removal against the child&rsquo;s size.|F &middot; Deterioration::Recognize emergencies, acute kidney injury and fluid overload early and escalate.|G &middot; Teaching and transitions::Teach caregivers to safe independence and prepare adolescents for school, transplant and adult care.|H &middot; Quality::Document honestly, know who governs what in the Philippines, and calculate infection rates.}}}}
-<p>Prerequisites: a current Philippine nursing license; adult dialysis training (for example Nephrology Nursing Modules 1 to 10) if you are new to dialysis, or a pediatric assessment and resuscitation refresher if you are new to children. Rare emergencies are practiced in simulation and recorded as simulation.</p>
+<p>Prerequisites: a current Philippine nursing license; adult dialysis training (for example the Hemodialysis Nursing or Peritoneal Dialysis Nursing track) if you are new to dialysis, or a pediatric assessment and resuscitation refresher if you are new to children. Rare emergencies are practiced in simulation and recorded as simulation.</p>
 """,
     "is_not": ("It is a training track written independently from published guidelines, research and Philippine issuances. It is not "
                "a license, PSN or National Kidney and Transplant Institute (NKTI) training, a PhilHealth staffing credential, CPD credit, "

@@ -30,7 +30,7 @@ HERO = """<section class="hero">
 <div class="container">
 <div class="hero-tag">Dialysis Nursing &middot; Portfolio &middot; Toolkit</div>
 <h1>Dialysis Nurse Portfolio <em>Toolkit</em></h1>
-<p class="hero-sub">Four tools for the nurse who looks across patients and across weeks: turn audit counts into honest percentages, calculate infection rates with the right denominator, check whether a treatment was delivered as prescribed, and see how fast hemoglobin is changing. Built for the Renal Care Academy Special Dialysis Nurse Roles subtrack. It never suggests a dose or a prescription change.</p>
+<p class="hero-sub">Four tools for the nurse who looks across patients and across weeks: turn audit counts into honest percentages, calculate infection rates with the right denominator, check whether a treatment was delivered as prescribed, and see how fast hemoglobin is changing. Built for the Renal Care Academy Special Dialysis Nurse Roles track. It never suggests a dose or a prescription change.</p>
 <div class="hero-meta">
 </div>
 <p style="margin:14px 0 0;font-size:.9rem;"><a href="calculators.html" class="hero-xlink">← All calculators &amp; tools</a> &nbsp;&middot;&nbsp; <a href="../academy/special-dialysis-nurse-roles.html" class="hero-xlink">Special Dialysis Nurse Roles →</a></p>

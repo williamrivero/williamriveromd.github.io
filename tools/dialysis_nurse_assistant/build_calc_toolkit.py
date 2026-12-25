@@ -28,10 +28,10 @@ HERO = """<section class="hero">
 <div class="container">
 <div class="hero-tag">Dialysis Unit &middot; Nurse Assistant &middot; Toolkit</div>
 <h1>Patient Care Assistant <em>Toolkit</em></h1>
-<p class="hero-sub">Three quick checks for the numbers a Dialysis Nurse Assistant is asked to measure: a true net weight with the wheelchair tare and the gain since last session, a standing blood pressure check, and timed counts and temperature conversions. Each tool shows its arithmetic and ends the same way: report to the nurse. Built for the Renal Care Academy Dialysis Nurse Assistant / PCA subtrack.</p>
+<p class="hero-sub">Three quick checks for the numbers a Dialysis Nurse Assistant is asked to measure: a true net weight with the wheelchair tare and the gain since last session, a standing blood pressure check, and timed counts and temperature conversions. Each tool shows its arithmetic and ends the same way: report to the nurse. Built for the Renal Care Academy Dialysis Nurse Assistant / PCA track.</p>
 <div class="hero-meta">
 </div>
-<p style="margin:14px 0 0;font-size:.9rem;"><a href="calculators.html" class="hero-xlink">← All calculators &amp; tools</a> &nbsp;&middot;&nbsp; <a href="../academy/dialysis-nurse-assistant.html" class="hero-xlink">Nurse Assistant / PCA subtrack →</a></p>
+<p style="margin:14px 0 0;font-size:.9rem;"><a href="calculators.html" class="hero-xlink">← All calculators &amp; tools</a> &nbsp;&middot;&nbsp; <a href="../academy/dialysis-nurse-assistant.html" class="hero-xlink">Nurse Assistant / PCA track →</a></p>
 </div>
 </section>"""
 
@@ -81,7 +81,7 @@ MAIN = f"""<main class="container">
 <details class="mdc-acc" id="when">
 <summary>When to Use</summary>
 <div class="mdc-acc-body">
-<p>Use these tools while training (Modules 5 and 9 of the subtrack) and at work when your unit allows a check of your arithmetic. They catch the common errors: a guessed tare, pounds read as kilograms, a timed count multiplied wrongly, a standing drop calculated from the wrong pair of readings.</p>
+<p>Use these tools while training (Modules 5 and 9 of the track) and at work when your unit allows a check of your arithmetic. They catch the common errors: a guessed tare, pounds read as kilograms, a timed count multiplied wrongly, a standing drop calculated from the wrong pair of readings.</p>
 <div class="alert alert-amber">
 <div class="alert-icon">⚠️</div>
 <div class="alert-body">

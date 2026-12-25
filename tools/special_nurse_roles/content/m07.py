@@ -124,7 +124,7 @@ MODULE = {
         ("code-blue-acls-dialysis-unit.html", "Resuscitation in the dialysis unit."),
         ("hemodialysis-complications.html", "Complications during hemodialysis."),
     ],
-    "academy": [("Hemodialysis Nurse Module 9: Responding to complications during a session", "nephrology-nursing-09-hd-session-complication-response.html")],
+    "academy": [("Hemodialysis Nursing Module 4: Responding to complications during a session", "nephrology-nursing-09-hd-session-complication-response.html")],
     "calcs": ["calc-dialysis-nurse-portfolio-toolkit.html"],
     "terms": [
         ("Venous needle dislodgement", "The venous needle coming out of the access while the blood pump keeps returning blood."),

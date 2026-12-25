@@ -29,6 +29,7 @@ import sys as _retention_sys
 from pathlib import Path as _RetentionPath
 _retention_sys.path.insert(0, str(_RetentionPath(__file__).resolve().parents[2]))
 from tools.asset_retention import prune_asset
+from tools.academy import shared_tracks as ST
 import hashlib, html, json, re, sys
 from pathlib import Path
 
@@ -52,7 +53,7 @@ def is_copy(name):
 
 
 def modules_of(hub):
-    return sorted(f for f in ACADEMY.glob(hub.stem + "-[0-9][0-9]-*.html") if not is_copy(f.name))
+    return ST.modules_of(hub.stem, ACADEMY)          # Nephrology Nursing Core and Hemodialysis Nursing share page addresses
 
 
 def is_hub(f):
@@ -151,8 +152,10 @@ def track_data(hub, hub_text, cfg):
     mods = []
     for f in modules_of(hub):
         t = f.read_text(encoding="utf-8")
-        nn = MOD_RE.search(f.name[len(hub.stem):]).group(1)
+        nn = MOD_RE.search(f.name).group(1)
         m = {"n": nn, "t": title_of(t, f.stem), "f": f.name}
+        if ST.is_shared(hub.stem):
+            m["l"] = ST.label(nn)            # number shown to the learner
         if nn in always:
             m["a"] = always[nn]
         else:
@@ -164,7 +167,7 @@ def track_data(hub, hub_text, cfg):
     unknown = sorted(set(always) - {m["n"] for m in mods})
     if unknown:
         sys.exit(f"{CONFIG}: {hub.stem}: no module(s) {', '.join(unknown)}")
-    return {"track": hub.stem, "name": track_name(hub_text), "hub": hub.name, "page": hub.stem + SUFFIX,
+    return {"track": ST.store_of(hub.stem), "name": track_name(hub_text), "hub": hub.name, "page": hub.stem + SUFFIX,
             "mastery": cfg["mastery"], "per": cfg["per_module"], "retake": cfg["retake_hours"],
             "cats": cfg["categories"], "mods": mods}
 
@@ -210,6 +213,10 @@ def page_main(d):
     n_req = len(d["mods"]) - n_test
     pct = round(d["mastery"] * 100)
     track = html.escape(d["name"] or d["track"])
+    always = f"""      <li><b>Always required:</b> {n_req} module{'s' if n_req != 1 else ''} in this track cannot be placed out of:
+        unit orientation, infection prevention, emergencies, water and machine safety, and the capstone with its
+        checklist sign-off. Experience elsewhere does not tell anyone how <em>this</em> unit does these things.</li>
+""" if n_req else ""
     return f"""
 <!-- ═══ HERO ════════════════════════════════════ -->
 <section class="hero rcm-pt-hero">
@@ -234,10 +241,7 @@ def page_main(d):
       <li><b>Placing out:</b> score {pct}% or better on a module and it becomes <b>optional</b> reading for you. Below
         {pct}%, the module stays on your study path. Answers and rationales are shown only after each module is scored,
         and a module can be retaken {d['retake']} hours after the last try.</li>
-      <li><b>Always required:</b> {n_req} module{'s' if n_req != 1 else ''} in this track cannot be placed out of:
-        unit orientation, infection prevention, emergencies, water and machine safety, and the capstone with its
-        checklist sign-off. Experience elsewhere does not tell anyone how <em>this</em> unit does these things.</li>
-      <li><b>The certificate still needs every module quiz.</b> For a module you placed out of, open it and go straight to
+{always}      <li><b>The certificate still needs every module quiz.</b> For a module you placed out of, open it and go straight to
         its self-assessment at the end; you do not have to read it first.</li>
       <li><b>Privacy:</b> your answers and results stay in this browser on this device. Nothing is sent anywhere. Your
         head nurse or preceptor decides how your onboarding goes; print your result to show them.</li>
@@ -253,7 +257,7 @@ def build_page(hub_text, d):
     desc = (f"Experienced in this role? Take the {track} placement pre-test: short checks from each module's question "
             f"bank show which modules you can treat as optional. Stored only on your device.")
     head, rest = hub_text.split("</head>", 1)
-    head = sub_meta(head + "</head>", title, desc, SITE + d["track"] + "-pretest")
+    head = sub_meta(head + "</head>", title, desc, SITE + d["page"][:-5])
     body_open = rest[:rest.index("</header>") + len("</header>")]
     tail = rest[rest.index('<footer class="guide-footer">'):]
     tail = re.sub(r'<button class="print-btn".*?</button>\s*', "", tail, count=1, flags=re.S)
@@ -375,12 +379,13 @@ def main():
         changed += write(hub, text, dry)
         hubs += 1
         # module pages
+        pg = f' data-page="{d["page"]}"' if ST.is_shared(hub.stem) else ""
         for m in d["mods"]:
             f = ACADEMY / m["f"]
             o = f.read_text(encoding="utf-8")
             t = TAG_RE.sub("", o)
             if "</body>" in t:
-                t = put_before_body(t, f'<script src="{src}" data-track="{d["track"]}" data-mod="{m["n"]}" defer></script>')
+                t = put_before_body(t, f'<script src="{src}" data-track="{d["track"]}" data-mod="{m["n"]}"{pg} defer></script>')
                 changed += write(f, t, dry)
                 mods += 1
     # pre-test pages of tracks that no longer exist

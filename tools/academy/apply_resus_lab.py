@@ -60,7 +60,7 @@ def modules(hub=HUB, out=None):
 
 # Readiness level per track hub (draft Academy recommendation; verified Philippine rules flagged)
 LEVEL = {
-    "ALS": ["nephrology-nursing", "dialysis-charge-nurse", "dialysis-head-nurse", "special-dialysis-nurse-roles", "peritoneal-dialysis-nurse",
+    "ALS": ["hemodialysis-nursing", "nephrology-nursing-core", "dialysis-charge-nurse", "dialysis-head-nurse", "special-dialysis-nurse-roles", "peritoneal-dialysis-nurse",
             "transplant-nurse", "nephrology-nursing-educator", "physician-on-duty", "dialysis-clinical-head", "attending-nephrologist",
             "nephrology-trainee", "vascular-surgeon"],
     "PALS": ["pediatric-dialysis-nurse", "attending-pediatric-nephrologist"],
@@ -70,7 +70,7 @@ LEVEL = {
     "BLS recommended": ["dialysis-unit-manager", "philhealth-claims", "dialysis-unit-owner"],
 }
 VERIFIED = {
-    "nephrology-nursing": "Philippine rule: current BLS for dialysis nurses, and at least one nurse per shift with updated ACLS (DOH, PSN).",
+    "hemodialysis-nursing": "Philippine rule: current BLS for dialysis nurses, and at least one nurse per shift with updated ACLS (DOH, PSN).",
     "dialysis-charge-nurse": "Philippine rule: current BLS; at least one ACLS-trained nurse per shift, often the charge nurse (DOH, PSN).",
     "dialysis-head-nurse": "Philippine rule: current BLS/ACLS from a DOH-accredited provider (PSN).",
     "physician-on-duty": "Philippine rule: current ACLS from a DOH-accredited provider (DOH, PSN).",

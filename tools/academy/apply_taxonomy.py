@@ -3,14 +3,15 @@
 
 One source of truth for how the Academy is organized (set by Dr. Rivero, Nov 2026):
 
-  Nephrology Nursing Track      By Specialization: Hemodialysis Nurse, Peritoneal Dialysis Nurse, Kidney Transplant Nurse
-                                By Role: Head Nurse, Charge Nurse
+  Nephrology Nursing            Umbrella page (nephrology-nursing.html), split Dec 26 2026 into independent tracks:
+                                Core, Hemodialysis, Peritoneal Dialysis, Kidney Transplant and Pediatric Dialysis Nursing
+                                By Role: Head Nurse, Charge Nurse, Special Roles, Nurse Assistant
   Renal Care Physicians Track   Dialysis Clinical Head, Attending Nephrologist, Physician-on-Duty
   Renal Technicians Track       Dialysis Technician, Water Treatment Technician, Biomedical Equipment Technician
   Ancillary Staff Track         Renal Dietitian, Medical Records Officer/Custodian, Housekeeping & Support Staff
   Administrative Staff Track    Unit Operations Manager/Unit Manager, Billing & Claims Officer
 
-For each page it sets: the hero tag ("<Group> Track · <By ...> · Module n of N"), the breadcrumb
+For each page it sets: the hero tag ("<Group> Track · Module n of N"; a nursing track's own pages carry the track name), the breadcrumb
 (Renal Care Academy › <Group> Track › <By ...> › <Track> › ...), the track name in <title>/og/twitter titles
 and image alt text, and the course-home H1. Page slugs never change.
 
@@ -22,6 +23,8 @@ import re, sys, importlib.util
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(ROOT))
+from tools.academy import shared_tracks as ST
 ACADEMY = ROOT / "academy"
 DRY = "--dry-run" in sys.argv
 _q = importlib.util.spec_from_file_location("acad_qual", Path(__file__).with_name("qualifications.py"))
@@ -39,21 +42,27 @@ def qual_box(slug):
             f'<style>.acad-qual{{margin:6px 0 8px;padding-left:20px;}}.acad-qual li{{margin:4px 0;}}.q-src{{display:inline-block;margin-left:4px;padding:0 6px;border-radius:999px;font-size:11px;font-weight:700;letter-spacing:.03em;color:var(--teal);border:1px solid var(--border);}}.q-note{{font-size:12.5px;color:var(--text-muted);}}</style>\n</section>\n{QEND}\n')
 
 GROUPS = {
-    "nursing":        ("Nephrology Nursing Track", "track-nursing"),
+    "nursing":        ("Nephrology Nursing", "nephrology-nursing.html"),
     "physicians":     ("Renal Care Physicians Track", "track-physicians"),
     "technicians":    ("Renal Technicians Track", "renal-technician-program"),
     "ancillary":      ("Ancillary Staff Track", "track-ancillary"),
     "administrative": ("Administrative Staff Track", "track-administrative"),
 }
-SUBS = {"spec": ("By Specialization", "nursing-specialization"), "role": ("By Role", "nursing-role")}
+SUBS = {"role": ("By Role", "nursing-role")}      # "track" = an independent nursing track: no extra crumb
 
 # slug: group, sub, name, H1, [old full names], [(old short, new short)]
 TRACKS = {
-    "nephrology-nursing": ("nursing", "spec", "Hemodialysis Nurse", "Hemodialysis <em>Nurse</em>",
-                           ["Nephrology Nursing &amp; Hemodialysis", "Nephrology Nursing & Hemodialysis"], [("Nephrology Nursing Module", "Hemodialysis Nurse Module")]),
-    "peritoneal-dialysis-nurse": ("nursing", "spec", "Peritoneal Dialysis Nurse", "Peritoneal Dialysis <em>Nurse</em>", [], []),
-    "transplant-nurse": ("nursing", "spec", "Kidney Transplant Nurse", "Kidney Transplant <em>Nurse</em>",
-                         ["Transplant Nurse"], [("Transplant Nurse Module", "Kidney Transplant Nurse Module")]),
+    # the umbrella and its two generated tracks (generate_nursing_course.py writes their titles; None = leave as generated)
+    "nephrology-nursing": ("nursing", "umbrella", "Nephrology Nursing", None, [], []),
+    "nephrology-nursing-core": ("nursing", "track", "Nephrology Nursing Core", None, [], []),
+    "hemodialysis-nursing": ("nursing", "track", "Hemodialysis Nursing", None, [], []),
+    "peritoneal-dialysis-nurse": ("nursing", "track", "Peritoneal Dialysis Nursing", "Peritoneal Dialysis <em>Nursing</em>",
+                                  ["Peritoneal Dialysis Nurse"], [("PD Nurse Module", "Peritoneal Dialysis Nursing Module")]),
+    "pediatric-dialysis-nurse": ("nursing", "track", "Pediatric Dialysis Nursing", "Pediatric Dialysis <em>Nursing</em>",
+                                 ["Pediatric Dialysis Nurse"], [("Pediatric Dialysis Nurse Module", "Pediatric Dialysis Nursing Module")]),
+    "transplant-nurse": ("nursing", "track", "Kidney Transplant Nursing", "Kidney Transplant <em>Nursing</em>",
+                         ["Kidney Transplant Nurse", "Transplant Nurse"],
+                         [("Kidney Transplant Nurse Module", "Kidney Transplant Nursing Module"), ("Transplant Nurse Module", "Kidney Transplant Nursing Module")]),
     "dialysis-head-nurse": ("nursing", "role", "Head Nurse", "Head <em>Nurse</em>", ["Dialysis Head Nurse"], []),
     "special-dialysis-nurse-roles": ("nursing", "role", "Special Dialysis Nurse Roles", "Special Dialysis <em>Nurse Roles</em>", [], []),
     "dialysis-charge-nurse": ("nursing", "role", "Charge Nurse", "Charge <em>Nurse</em>", ["Dialysis Charge Nurse"], []),
@@ -93,11 +102,14 @@ OLD_TAGS = sorted([
     "Renal Technician Program", "Dietitian Education", "Health Information", "Unit Operations", "Claims &amp; Coverage",
     "Nephrology Nursing &middot; Specialization", "Nephrology Nursing &middot; Role", "Renal Care Physicians", "Renal Technicians",
     "Ancillary Staff", "Administrative Staff", "Nephrology Nursing &middot; Support Staff",
-    "Nephrology Nursing Track &middot; By Specialization", "Nephrology Nursing Track &middot; By Role", "Renal Care Physicians Track",
+    "Nephrology Nursing Track &middot; By Specialization", "Nephrology Nursing Track &middot; By Role",
+    "Nephrology Nursing &middot; By Role", "Peritoneal Dialysis Nursing", "Pediatric Dialysis Nursing", "Kidney Transplant Nursing", "Renal Care Physicians Track",
     "Renal Technicians Track", "Ancillary Staff Track", "Administrative Staff Track"], key=len, reverse=True)
 
 
 def track_of(name):
+    if ST.module_id(name):
+        return ST.track_slug(name)
     for slug in sorted(TRACKS, key=len, reverse=True):
         if name == slug + ".html" or name.startswith(slug + "-"):
             return slug
@@ -106,13 +118,19 @@ def track_of(name):
 
 def tag_for(slug):
     g, sub = TRACKS[slug][0], TRACKS[slug][1]
-    return GROUPS[g][0] + (f" &middot; {SUBS[sub][0]}" if sub else "")
+    if sub == "track":
+        return TRACKS[slug][2]
+    return GROUPS[g][0] + (f" &middot; {SUBS[sub][0]}" if sub in SUBS else "")
 
 
 def crumbs(slug):
     g, sub, name = TRACKS[slug][:3]
-    out = ['<a href="./">Renal Care Academy</a>', f'<a class="nc-group" href="./#{GROUPS[g][1]}">{GROUPS[g][0]}</a>']
-    if sub:
+    out = ['<a href="./">Renal Care Academy</a>']
+    if sub == "umbrella":
+        return out, name
+    target = GROUPS[g][1]
+    out.append(f'<a class="nc-group" href="{target if target.endswith(".html") else "./#" + target}">{GROUPS[g][0]}</a>')
+    if sub in SUBS:
         out.append(f'<a class="nc-group" href="./#{SUBS[sub][1]}">{SUBS[sub][0]}</a>')
     return out, name
 
@@ -132,7 +150,10 @@ def apply(name, s):
         t = m.group(2)
         for a in OLD_TAGS:
             if t == a or t.startswith(a + " &middot; "):
-                return m.group(1) + tag_for(slug) + t[len(a):] + m.group(3)
+                rest = t[len(a):]
+                if sub == "track" and hub:      # course home of an independent nursing track
+                    return m.group(1) + "Nephrology Nursing &middot; Track" + m.group(3)
+                return m.group(1) + tag_for(slug) + rest + m.group(3)
         return m.group(0)
     s = re.sub(r'(<div class="hero-tag">)([^<]*)(</div>)', fix_tag, s, count=1)
     # breadcrumb
@@ -150,7 +171,7 @@ def apply(name, s):
     # track name in titles, social titles, image alt, JSON-LD names
     head, sep_, body = s.partition("</head>")
     for old in olds:
-        rx = r'(?<![A-Za-z])' + re.escape(old) + r'(?=:| ·| &middot;|"|<| End| Trainer)'
+        rx = r'(?<![A-Za-z])(?<!The )' + re.escape(old) + r'(?=:| ·| &middot;|"|<| End| Trainer)'
         if old == "Transplant Nurse":
             rx = r'(?<!Kidney )' + rx
         head = re.sub(rx, new, head)
@@ -159,7 +180,8 @@ def apply(name, s):
         head = re.sub(guard + r'(?<![A-Za-z])' + re.escape(a), b, head)
     s = head + sep_ + body
     if hub:
-        s = re.sub(r'<h1>.*?</h1>', f'<h1>{h1}</h1>', s, count=1, flags=re.S)
+        if h1:
+            s = re.sub(r'<h1>.*?</h1>', f'<h1>{h1}</h1>', s, count=1, flags=re.S)
         s = re.sub(re.escape(QSTART) + r".*?" + re.escape(QEND) + r"\n?", "", s, flags=re.S)
         i = s.find('<section class="section"', s.find("<main"))
         i = s.find('<section class="section"', i + 10) if i > 0 else i   # after the opening section

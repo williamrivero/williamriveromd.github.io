@@ -26,7 +26,7 @@ HERO = f"""<section class="hero">
 <div class="container">
 <div class="hero-tag">Nephrology &middot; Transplant &middot; Clinical Calculator</div>
 <h1>Tacrolimus Level Check <em>&amp; Variability</em></h1>
-<p class="hero-sub">Was this level really a trough? Enter the dose and blood-draw times to check, then see the concentration-to-dose ratio and, from a series of levels on an unchanged dose, the intrapatient variability. Built for the Renal Care Academy Transplant Nurse subtrack.</p>
+<p class="hero-sub">Was this level really a trough? Enter the dose and blood-draw times to check, then see the concentration-to-dose ratio and, from a series of levels on an unchanged dose, the intrapatient variability. Built for the Renal Care Academy Transplant Nurse track.</p>
 <div class="hero-meta">
 </div>
 <p style="margin:14px 0 0;font-size:.9rem;"><a href="calculators.html" class="hero-xlink">← All calculators &amp; tools</a> &nbsp;&middot;&nbsp; <a href="../academy/transplant-nurse-06-immunosuppression.html" class="hero-xlink">Transplant Nurse Module 6 →</a></p>

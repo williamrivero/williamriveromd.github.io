@@ -127,7 +127,7 @@ MODULE = {
         ("dialysis-machine-assignment.html", "Machine assignment in the dialysis unit."),
         ("hemodialysis-complications.html", "Complications during hemodialysis, including reactions."),
     ],
-    "academy": [("Water Treatment Technician track", "water-treatment-technician.html"), ("Biomedical Equipment Technician track", "dialysis-biomedical-technician.html"), ("Hemodialysis Nurse Module 8: Equipment, water and dialysate safety", "nephrology-nursing-08-hd-equipment-water-dialysate-safety.html")],
+    "academy": [("Water Treatment Technician track", "water-treatment-technician.html"), ("Biomedical Equipment Technician track", "dialysis-biomedical-technician.html"), ("Hemodialysis Nursing Module 3: Equipment, water and dialysate safety", "nephrology-nursing-08-hd-equipment-water-dialysate-safety.html")],
     "calcs": ["calc-dialysis-nurse-portfolio-toolkit.html", "calc-dialysis-water-reuse.html"],
     "terms": [
         ("Dialysate", "The fluid that flows on the other side of the dialyzer membrane from the blood."),

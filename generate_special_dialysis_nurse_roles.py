@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Generate the Special Dialysis Nurse Roles subtrack of the Renal Care Academy (Nephrology Nursing, By Role).
+"""Generate the Special Dialysis Nurse Roles track of the Renal Care Academy (Nephrology Nursing, By Role).
 
 Pages: hub (special-dialysis-nurse-roles), 14 modules (special-dialysis-nurse-roles-NN-<slug>), end-of-course knowledge check
 (special-dialysis-nurse-roles-final-exam). Content lives in tools/special_nurse_roles/content/*.py (hand-edited).
@@ -239,7 +239,7 @@ def tn_expand(body_html, page):
 
 
 def finish(page):
-    """Add the subtrack's second style block and keep the shared nursing-course script."""
+    """Add the track's second style block and keep the shared nursing-course script."""
     return page.replace('<style id="nursing-course-style">', f'<style id="tn-course-style">{TN_CSS}</style>\n<style id="nursing-course-style">', 1)
 
 
@@ -465,7 +465,7 @@ def build_module(mid):
     if prev_m:
         np.append(f'<a class="nc-np" href="{prev_m["slug"]}.html"><small>← Previous &middot; Module {int(prev_m["id"])}</small>{prev_m["title"]}</a>')
     else:
-        np.append(f'<a class="nc-np" href="{HUB}"><small>← Subtrack home</small>{COURSE["title"]}</a>')
+        np.append(f'<a class="nc-np" href="{HUB}"><small>← Track home</small>{COURSE["title"]}</a>')
     if next_m:
         np.append(f'<a class="nc-np nc-np-next" href="{next_m["slug"]}.html"><small>Next &middot; Module {int(next_m["id"])} →</small>{next_m["title"]}</a>')
     else:
@@ -477,7 +477,7 @@ def build_module(mid):
 {chr(10).join(rd)}
   </ul>
 {calc_cards(m.get('calcs', []), f'module {mid}')}
-  <p>Back to the <a href="{HUB}">Special Dialysis Nurse Roles home</a> &middot; the <a href="{PARENT}">Hemodialysis Nurse core course</a>.</p>
+  <p>Back to the <a href="{HUB}">Special Dialysis Nurse Roles home</a> &middot; the <a href="{PARENT}">Hemodialysis Nursing track</a>.</p>
   <div class="nc-nextprev">
     {np[0]}
     {np[1]}
@@ -487,7 +487,7 @@ def build_module(mid):
     main = tn_expand("\n\n".join(parts), fname)
     nav = [("objectives", "Objectives")] + [(s["id"], s["nav"]) for s in m["sections"]] + \
           [("case", "Case"), ("quiz", "Knowledge check"), ("competencies", "Competencies"), ("practice", "Supervised practice"), ("reading", "Reading")]
-    cards = [(HUB, "Subtrack home", COURSE["long_title"], "Role chooser, syllabus, competencies, assessment and all fourteen modules.")]
+    cards = [(HUB, "Track home", COURSE["long_title"], "Role chooser, syllabus, competencies, assessment and all fourteen modules.")]
     if next_m:
         cards.append((next_m["slug"] + ".html", "Next module", next_m["title"], html.unescape(next_m["sub"]).split(",")[0] + "."))
     if prev_m:
@@ -536,13 +536,13 @@ def build_hub():
     src = "".join(f"[[{k}]]" for k in C.HUB_REFS)
     main = f"""<section class="section" id="start">
   <div class="section-tag">Start here</div>
-  <h2>A role subtrack for the nurse who carries a portfolio</h2>
-  <p>Most hemodialysis units ask one nurse to look after vascular access, another to watch infection control, another to teach new staff or keep the registry. The title varies by unit; the work is real. This subtrack prepares Philippine registered nurses (RN) for twelve of those portfolios, after a shared foundation module and before an integrated capstone. One nurse studies the portfolio she has been assigned; nobody is expected to hold all twelve.</p>
-  <p>Each module follows the parent course&rsquo;s pattern: a plain-language picture, then the physiology or the system mechanism, then what the best evidence shows and how certain it is, then what the nurse actually does, with two or three worked scenarios from Philippine units. Every module has a practice case with a debrief and a harder second round, a 15-question knowledge check with a rationale for every option, a blank job aid, a portfolio measure, supervised-practice prompts, and links to this site&rsquo;s guides and calculators. The subtrack is free, needs no account, and sends nothing you answer to any server.</p>
+  <h2>A role track for the nurse who carries a portfolio</h2>
+  <p>Most hemodialysis units ask one nurse to look after vascular access, another to watch infection control, another to teach new staff or keep the registry. The title varies by unit; the work is real. This track prepares Philippine registered nurses (RN) for twelve of those portfolios, after a shared foundation module and before an integrated capstone. One nurse studies the portfolio she has been assigned; nobody is expected to hold all twelve.</p>
+  <p>Each module follows the same pattern: a plain-language picture, then the physiology or the system mechanism, then what the best evidence shows and how certain it is, then what the nurse actually does, with two or three worked scenarios from Philippine units. Every module has a practice case with a debrief and a harder second round, a 15-question knowledge check with a rationale for every option, a blank job aid, a portfolio measure, supervised-practice prompts, and links to this site&rsquo;s guides and calculators. The track is free, needs no account, and sends nothing you answer to any server.</p>
   <div class="alert alert-amber">
     <div class="alert-icon">⚠️</div>
     <div class="alert-body">
-      <h4>What this subtrack is, and is not</h4>
+      <h4>What this track is, and is not</h4>
       <p>It is self-study and simulation preparation for nurses already working in hemodialysis. Completing it does not appoint you to a role, grant clinical privileges or continuing professional development (CPD) credit, or create a recognized specialist qualification. None of the twelve portfolios is defined as a separate legally required post in the Philippine sources reviewed. Charge nurse and head nurse leadership are covered by their own tracks, not here.</p>
     </div>
   </div>
@@ -568,7 +568,7 @@ def build_hub():
 <section class="section" id="entry">
   <div class="section-tag">Before you begin</div>
   <h2>Entry preparation</h2>
-  <p>Complete the <a href="{PARENT}">Hemodialysis Nurse core course</a> through <a href="{ENTRY}">Module 12</a>, or show equivalent knowledge; current Professional Regulation Commission (PRC) registration; current basic life support (BLS), and advanced cardiovascular life support (ACLS) where your unit assigns it. These are workplace checks, not website gates. A nurse without a practice placement can complete the reading and simulations but cannot claim observed workplace competence.</p>
+  <p>Complete the <a href="{PARENT}">Hemodialysis Nursing track</a> through <a href="{ENTRY}">Module 14</a>, or show equivalent knowledge; current Professional Regulation Commission (PRC) registration; current basic life support (BLS), and advanced cardiovascular life support (ACLS) where your unit assigns it. These are workplace checks, not website gates. A nurse without a practice placement can complete the reading and simulations but cannot claim observed workplace competence.</p>
   <p>For shift and unit leadership, see the <a href="dialysis-charge-nurse.html">Charge Nurse</a> and <a href="dialysis-head-nurse.html">Head Nurse</a> tracks. For the technical depth behind Module 12, see the <a href="water-treatment-technician.html">Water Treatment Technician</a> and <a href="dialysis-biomedical-technician.html">Biomedical Equipment Technician</a> tracks.</p>
 </section>
 
@@ -606,7 +606,7 @@ def build_hub():
   <thead><tr><th>Week</th><th>Module</th><th>Code</th><th>Study</th><th>Workshop</th><th>Supervised</th><th>Total</th><th>Competencies</th></tr></thead>
   <tbody>
 {sched}
-  <tr><td></td><td><strong>Total (optional full subtrack)</strong></td><td></td><td><strong>{tot[0]:g}</strong></td><td><strong>{tot[1]:g}</strong></td><td><strong>{tot[2]:g}</strong></td><td><strong>{sum(tot):g}</strong></td><td></td></tr>
+  <tr><td></td><td><strong>Total (optional full track)</strong></td><td></td><td><strong>{tot[0]:g}</strong></td><td><strong>{tot[1]:g}</strong></td><td><strong>{tot[2]:g}</strong></td><td><strong>{sum(tot):g}</strong></td><td></td></tr>
   </tbody></table></div>
   <p>Hours are Academy planning estimates, not statutory minima or contact-hour accreditation. Preceptors may extend supervised exposure until the skill is shown safely.</p>
 </section>
@@ -626,31 +626,31 @@ def build_hub():
 
 <section class="section" id="calculators">
   <div class="section-tag">Tools</div>
-  <h2>Calculators used in this subtrack</h2>
-  <p>The <strong>Dialysis Nurse Portfolio Toolkit</strong> was built for this subtrack. It turns audit counts into honest percentages with a 95% range, calculates infection rates by access type, checks whether a treatment was delivered as prescribed (urea reduction ratio, minutes, ultrafiltration rate), and shows how fast hemoglobin is changing. It never suggests a dose. The others are existing site tools linked from the modules.</p>
+  <h2>Calculators used in this track</h2>
+  <p>The <strong>Dialysis Nurse Portfolio Toolkit</strong> was built for this track. It turns audit counts into honest percentages with a 95% range, calculates infection rates by access type, checks whether a treatment was delivered as prescribed (urea reduction ratio, minutes, ultrafiltration rate), and shows how fast hemoglobin is changing. It never suggests a dose. The others are existing site tools linked from the modules.</p>
 {calc_cards([TOOLKIT, 'calc-qapi-run-chart-spc.html', 'calc-access-infection-rate.html', 'calc-iron-status-tsat.html', 'calc-dialysis-adequacy-ktv.html', 'calc-ultrafiltration-rate.html', 'calc-idwg-fluid.html', 'calc-kfre.html'], 'hub').replace('Calculators for this module', 'Calculators')}
 </section>
 
 <section class="section" id="sources">
   <div class="section-tag">Evidence and policy register</div>
-  <h2>Sources behind this subtrack</h2>
+  <h2>Sources behind this track</h2>
   <p>Desk review dated 24 November 2026. Clinical content is reviewed at least annually; DOH orders, PhilHealth issuances (especially the 2026 kidney transplantation benefit circular, whose full operative text was not verified for this draft) and unit procedures must be checked before each use. Before release, the clinical content requires review by a Philippine nephrologist and an experienced dialysis nurse educator, with infection prevention, technical, pharmacy, records and transplant reviewers for their modules.{cites.render(src)}</p>
 </section>"""
     main = tn_expand(main, HUB)
     nav = [("start", "Start here"), ("week", "A week of portfolio work"), ("chooser", "Role chooser"), ("entry", "Entry"), ("crosswalk", "Philippine rules"),
            ("modules", "Modules"), ("outcomes", "Competencies"), ("schedule", "Syllabus"), ("assessment", "Assessment"), ("calculators", "Calculators"), ("sources", "Sources")]
-    related = [(PARENT, "Parent course", "Hemodialysis Nurse", "The core course this subtrack builds on."),
+    related = [(PARENT, "Related track", "Hemodialysis Nursing", "The chairside track these roles build on."),
                ("dialysis-head-nurse.html", "By Role", "Head Nurse", "Unit leadership, staffing and the roster."),
-               (MODS["01"]["slug"] + ".html", "Start", MODS["01"]["title"], "Module 1 of the subtrack."),
+               (MODS["01"]["slug"] + ".html", "Start", MODS["01"]["title"], "Module 1 of the track."),
                (EXAM, "Knowledge check", "End-of-Course Knowledge Check", "Fourteen questions, one per module; pass at 12 with all safety-critical items correct.")]
     page = N.shell(
         HUB, "Special Dialysis Nurse Roles: Portfolio Training for Hemodialysis Nurses · Renal Care Academy",
-        "A free Philippine-first Renal Care Academy subtrack for hemodialysis nurses who carry a special portfolio: vascular access, infection prevention, education, quality, safety, care coordination, anemia, transplant liaison, records and PhilHealth, water and equipment, and adequacy, with worked scenarios, knowledge checks and an OSCE capstone.",
+        "A free Philippine-first Renal Care Academy track for hemodialysis nurses who carry a special portfolio: vascular access, infection prevention, education, quality, safety, care coordination, anemia, transplant liaison, records and PhilHealth, water and equipment, and adequacy, with worked scenarios, knowledge checks and an OSCE capstone.",
         "dialysis nurse special roles, vascular access nurse coordinator Philippines, dialysis infection control nurse, dialysis nurse educator preceptor, anemia nurse, dialysis quality improvement nurse, renal care academy",
         "Nephrology Nursing &middot; Role", "Special Dialysis Nurse Roles",
         "Fourteen modules for the hemodialysis nurse who is handed a portfolio: the physiology and the system behind each role, what the evidence actually shows, worked scenarios from Philippine units, and exactly where nursing scope begins and ends.",
         "Philippine registered nurses assigned a special portfolio in a hemodialysis unit &middot; preceptors &middot; nurse educators &middot; head nurses",
-        nav, bar("Subtrack home").replace(f'<span class="nc-sep">›</span><a href="{HUB}">{COURSE["title"]}</a><span class="nc-sep">›</span><span>Subtrack home</span>', f'<span class="nc-sep">›</span><span>{COURSE["title"]}</span>'),
+        nav, bar("Track home").replace(f'<span class="nc-sep">›</span><a href="{HUB}">{COURSE["title"]}</a><span class="nc-sep">›</span><span>Track home</span>', f'<span class="nc-sep">›</span><span>{COURSE["title"]}</span>'),
         main, N.glossary_block(main, []), N.related_block(related),
         jsonld_extra={"@type": ["MedicalWebPage", "Course"], "description": "Special-portfolio training for Philippine hemodialysis nurses.",
                       "provider": {"@type": "Organization", "name": "Renal Care Matters", "url": SITE},
@@ -694,18 +694,18 @@ def build_exam():
 <section class="section" id="next">
   <div class="section-tag">After the check</div>
   <h2>Next steps</h2>
-  <p>Prepare for the facilitated <a href="{MODS['14']['slug']}.html">capstone OSCE</a> and arrange supervised portfolio exposure with your head nurse. Return to the <a href="{HUB}">subtrack home</a>.</p>
+  <p>Prepare for the facilitated <a href="{MODS['14']['slug']}.html">capstone OSCE</a> and arrange supervised portfolio exposure with your head nurse. Return to the <a href="{HUB}">track home</a>.</p>
 </section>"""
     main = tn_expand(main, EXAM)
     page = N.shell(
         EXAM, "End-of-Course Knowledge Check: Special Dialysis Nurse Roles · Renal Care Academy",
-        "Fourteen-question end-of-course knowledge check for the Renal Care Academy Special Dialysis Nurse Roles subtrack, one question from each module; pass mark 12 of 14 with every safety-critical item correct.",
+        "Fourteen-question end-of-course knowledge check for the Renal Care Academy Special Dialysis Nurse Roles track, one question from each module; pass mark 12 of 14 with every safety-critical item correct.",
         "dialysis nurse special roles quiz, vascular access nurse exam, dialysis infection control nurse quiz, renal care academy knowledge check",
         "Nephrology Nursing &middot; Role", "End-of-Course Knowledge Check",
         "One question from each of the fourteen modules, drawn at random each sitting. Pass with 12 of 14 and every safety-critical question correct.",
         "Learners who have completed the Special Dialysis Nurse Roles modules",
         [("exam", "Knowledge check"), ("next", "Next steps")], bar("Knowledge check"), main, N.glossary_block(main, []),
-        N.related_block([(HUB, "Subtrack home", COURSE["long_title"], "All modules and assessment details."),
+        N.related_block([(HUB, "Track home", COURSE["long_title"], "All modules and assessment details."),
                          (MODS["14"]["slug"] + ".html", "Capstone", MODS["14"]["title"], "The four-station OSCE.")]),
         jsonld_extra={"learningResourceType": "Quiz", "lastReviewed": COURSE["review_date"]},
         hero_img={"file": COURSE["hub_slug"] + "-vignette-hero", "alt": IMG.HUB_ALT},
@@ -724,7 +724,7 @@ def _strip(s):
 
 
 def wire_parent():
-    """Idempotently link the subtrack from the parent hub (Specialty/role section), the core capstone module, and the
+    """Idempotently link the track from the parent hub (Specialty/role section), the core capstone module, and the
     Academy landing page (By Role column, after Head Nurse and Charge Nurse)."""
     done = []
     # Parent hub: the specialty/role card comes from tools/academy/nursing_specialties.py, rendered by the
@@ -741,7 +741,7 @@ def wire_parent():
 <section class="section" id="special-roles">
   <div class="section-tag">Going further</div>
   <h2>Special Dialysis Nurse Roles</h2>
-  <p>When your unit hands you a portfolio (access, infection prevention, teaching, quality, safety, coordination, anemia, transplant liaison, records, water and equipment, or adequacy), the Renal Care Academy&rsquo;s <a href="{HUB}">Special Dialysis Nurse Roles</a> subtrack prepares you for it. Start with <a href="{MODS['01']['slug']}.html">Module 1: {MODS['01']['title']}</a>.</p>
+  <p>When your unit hands you a portfolio (access, infection prevention, teaching, quality, safety, coordination, anemia, transplant liaison, records, water and equipment, or adequacy), the Renal Care Academy&rsquo;s <a href="{HUB}">Special Dialysis Nurse Roles</a> track prepares you for it. Start with <a href="{MODS['01']['slug']}.html">Module 1: {MODS['01']['title']}</a>.</p>
 </section>
 {MARK[1]}
 """

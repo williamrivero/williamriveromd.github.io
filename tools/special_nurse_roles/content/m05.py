@@ -126,7 +126,7 @@ MODULE = {
         ("potassium-hyperkalemia-ckd.html", "Potassium explained in plain language."),
         ("starting-dialysis-new-beginning.html", "A guide to share with new patients and families."),
     ],
-    "academy": [("Hemodialysis Nurse Module 17: Teaching and evidence-based practice", "nephrology-nursing-17-teaching-evidence-based-practice.html")],
+    "academy": [("Nephrology Nursing Core Module 10: Teaching and evidence-based practice", "nephrology-nursing-17-teaching-evidence-based-practice.html")],
     "calcs": ["calc-idwg-fluid.html", "calc-dialysis-nurse-portfolio-toolkit.html"],
     "terms": [
         ("Health literacy", "The ability to find, understand and use health information to make decisions."),

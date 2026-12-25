@@ -68,7 +68,7 @@ MODULE = {
 <tr><td>Days 61 to 90</td><td>Review, sustain, share</td><td>Run chart presented at QAPI; cannulation reassessments with the educator; plan the next change</td></tr>
 </tbody></table></div>
 <p>Review the charter at 90 days with the head nurse: protected time used, measures, what to stop, and what support is needed. Keep learning: the Academy's parent and sibling tracks go deeper into many of these areas.</p>
-<div class="tc-plain"><span class="tc-lab">Your record</span>Completing this subtrack records self-study. The OSCE is recorded by the facilitator. Workplace competence is observed and signed off by your facility. Keep the three separate.</div>
+<div class="tc-plain"><span class="tc-lab">Your record</span>Completing this track records self-study. The OSCE is recorded by the facilitator. Workplace competence is observed and signed off by your facility. Keep the three separate.</div>
 """},
     ],
     "case": {
@@ -149,7 +149,7 @@ MODULE = {
                      ["To cancel the referral.", False, "Not the liaison's decision."],
                      ["It is not necessary.", False, "The program needs to know."],
                      ["To request a kidney sooner.", False, "Not appropriate."]], "sources": ["txcand2020"]},
-        {"stem": "What is the OSCE pass standard in this subtrack?",
+        {"stem": "What is the OSCE pass standard in this track?",
          "options": [["At least 32 of 40 overall, at least 7 of 10 per station, and no critical error.", True, "All three conditions."],
                      ["Any total above 20.", False, "Too low."],
                      ["Passing three of four stations.", False, "All stations must pass."],

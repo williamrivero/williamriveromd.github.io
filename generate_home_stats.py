@@ -94,7 +94,7 @@ def block(c):
         cell(f(c["refs"]), "references cited", "in the guides and calculators"),
         cell(f(c["generics"]), "medicines in the Drug Reference", f'{f(c["products"])} FDA Philippines product registrations'),
         cell(f(c["modules"]), "Renal Care Academy modules",
-             f'{c["tracks"]} tracks · {c["subtracks"]} subtracks · {f(c["questions"])} quiz and exam questions'),
+             f'{c["subtracks"]} tracks in {c["tracks"]} groups · {f(c["questions"])} quiz and exam questions'),
         cell(f(c["fresh"]), f'guides added or updated in {c["month"]}', "kept current as guidelines change"),
         cell("", "certificates of completion earned", "in the Renal Care Academy", ' id="hp-certs" hidden'),
         cell("", "average reader rating", "", ' id="hp-rating" hidden'),

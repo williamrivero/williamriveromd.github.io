@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""Transplant Nurse subtrack of the Renal Care Academy (Nephrology Nursing).
+"""Transplant Nurse track of the Renal Care Academy (Nephrology Nursing).
 
 Course metadata, abbreviations, references and shared copy. Module content lives in mNN.py.
 Rendered by generate_transplant_nurse.py; never hand-edit the generated academy pages.
@@ -11,7 +11,7 @@ COURSE = {
     "hub_slug": "transplant-nurse",
     "parent_slug": "nephrology-nursing",
     "entry_slug": "nephrology-nursing-11-transplantation-special-populations",
-    "label": "Specialty subtrack for registered nurses",
+    "label": "Independent track for registered nurses",
     "review_date": "2026-11-24",
     "core_hours": 30,
     "supervised_hours": 40,
@@ -20,7 +20,7 @@ COURSE = {
 }
 
 SCOPE_NOTE = (
-    "This subtrack prepares Philippine registered nurses for <strong>supervised</strong> kidney transplant ward and "
+    "This track prepares Philippine registered nurses for <strong>supervised</strong> kidney transplant ward and "
     "clinic work. It teaches assessment, communication and escalation within nursing scope. Candidacy, listing, organ "
     "allocation, compatibility decisions, dose changes and benefit approval belong to the authorized transplant team, "
     "the histocompatibility laboratory, the Philippine Health Insurance Corporation (PhilHealth) and the facility. All cases are synthetic."
@@ -246,7 +246,7 @@ HUB_REFS = ["txcand2020", "lentine2017", "txrecip2009", "kotton2025", "kotton202
 
 # Hub: a fictional week on the transplant service (scenarios drawn from the modules)
 WEEK_HTML = """
-<p>Before the modules, here is what the job looks like. The week below is fictional, and so are all the people in it, but every moment comes from situations transplant nurses meet regularly. Each day points to the module that prepares you for it. Nurse Carla, Joy the recipient coordinator, and Dr. Santos the transplant nephrologist appear throughout the subtrack.</p>
+<p>Before the modules, here is what the job looks like. The week below is fictional, and so are all the people in it, but every moment comes from situations transplant nurses meet regularly. Each day points to the module that prepares you for it. Nurse Carla, Joy the recipient coordinator, and Dr. Santos the transplant nephrologist appear throughout the track.</p>
 <div class="tc-sits">
 <div class="tc-sit"><h3>Monday &middot; kidney clinic</h3><dl>
 <dt>What happens</dt><dd>A truck driver with diabetic kidney disease has an estimated glomerular filtration rate (eGFR) that has fallen to 19. Nobody has mentioned transplant to him. He works on another island and can only take calls after 7 p.m.</dd>
@@ -267,7 +267,7 @@ WEEK_HTML = """
 <dt>What happens</dt><dd>Five months after transplant, a recipient who stopped her antiviral prophylaxis three weeks ago calls with chills and weakness. She is passing little urine and vomited her morning medicines.</dd>
 <dt class="tc-sit-do">What you do</dt><dd>Get her location and callback number first, route her to emergency care now, and notify the on-call transplant physician. Module 8.</dd></dl></div>
 </div>
-<p>None of these moments asks the nurse to make the medical decision. Every one of them depends on the nurse noticing, asking the right question, and handing over clearly to the person who decides. That is what this subtrack trains.</p>
+<p>None of these moments asks the nurse to make the medical decision. Every one of them depends on the nurse noticing, asking the right question, and handing over clearly to the person who decides. That is what this track trains.</p>
 """
 
 # Verified references added during the November 2026 teaching-standard pass live in newrefs_mNN.py files

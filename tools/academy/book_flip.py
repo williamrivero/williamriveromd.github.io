@@ -44,9 +44,9 @@ SHOWN = 4  # courses listed on a right page (phones show 3)
 def left_page(d, i, n):
     e = html.escape
     color, icon = ART[d["key"]]
-    unit = "course" if d["count"] == 1 else "courses"
+    unit = "track" if d["count"] == 1 else "tracks"
     return (f'<a class="bkf-page bkf-l" href="#{e(d["anchor"])}" style="--bk:{color}" tabindex="-1" aria-hidden="true">'
-            f'<span class="bkf-no">Track {i + 1:02d} / {n:02d}</span>'
+            f'<span class="bkf-no">Group {i + 1:02d} / {n:02d}</span>'
             f'<span class="bkf-art"><svg viewBox="0 0 24 24">{icon}</svg></span>'
             f'<span class="bkf-name">{e(d["label"])}</span>'
             f'<span class="bkf-count"><b>{d["count"]}</b> {unit}</span></a>')
@@ -62,10 +62,10 @@ def right_page(d, i, n):
     more = (f'<li class="bkf-more{"" if wide > 0 else " bkf-nw"}"><span class="bkf-mw">+ {wide} more</span>'
             f'<span class="bkf-mn">+ {narrow} more</span></li>') if narrow > 0 else ""
     return (f'<a class="bkf-page bkf-r" href="#{e(d["anchor"])}" style="--bk:{color}" '
-            f'aria-label="Track {i + 1} of {n}: {e(d["label"])}, {d["count"]} {"course" if d["count"] == 1 else "courses"}. Open this track">'
+            f'aria-label="Group {i + 1} of {n}: {e(d["label"])}, {d["count"]} {"track" if d["count"] == 1 else "tracks"}. Open this group">'
             f'<span class="bkf-kick">{e(d["label"])}</span><span class="bkf-title">{e(d["title"])}</span>'
             f'<span class="bkf-desc">{e(d["desc"])}</span><ul class="bkf-list">{items}{more}</ul>'
-            f'<span class="bkf-open">Open track →</span><span class="bkf-folio">{2 * i + 2}</span></a>')
+            f'<span class="bkf-open">See the tracks →</span><span class="bkf-folio">{2 * i + 2}</span></a>')
 
 
 def render(data):
@@ -77,20 +77,20 @@ def render(data):
                       f'<div class="bkf-face bkf-back">{left_page(data[j + 1], j + 1, n)}</div></div>')
     first = data[0]
     return (f'{START}<div><div class="rca-visual bkf" role="region" aria-roledescription="carousel" '
-            f'aria-label="Book of learning tracks, {n} tracks" data-tracks="{n}">'
+            f'aria-label="Book of learning tracks, {n} groups" data-tracks="{n}">'
             '<div class="rca-visual-head"><img src="/brand/care-loop-v2/master/rcm-horizontal-reverse.svg" width="136" height="40" alt="Renal Care Matters">'
             '<span>THE BOOK OF TRACKS</span></div>'
             '<div class="bkf-stage"><div class="bkf-book">'
             f'<div class="bkf-base bkf-base-l">{left_page(first, 0, n)}</div>'
             f'<div class="bkf-base bkf-base-r">{right_page(data[-1], n - 1, n)}</div>'
             f'{"".join(leaves)}<span class="bkf-spine" aria-hidden="true"></span></div></div>'
-            '<div class="bkf-foot"><button type="button" class="bkf-btn bkf-prev" aria-label="Previous track">←</button>'
+            '<div class="bkf-foot"><button type="button" class="bkf-btn bkf-prev" aria-label="Previous group">←</button>'
             f'<span class="bkf-pos" aria-hidden="true"><span class="bkf-at">01</span> / {n:02d}</span>'
-            '<button type="button" class="bkf-btn bkf-next" aria-label="Next track">→</button>'
+            '<button type="button" class="bkf-btn bkf-next" aria-label="Next group">→</button>'
             '<button type="button" class="bkf-pause" aria-pressed="false" hidden><svg class="bkf-i-pause" viewBox="0 0 12 12" aria-hidden="true"><rect x="2" y="1.5" width="3" height="9" rx="1"/><rect x="7" y="1.5" width="3" height="9" rx="1"/></svg>'
             '<svg class="bkf-i-play" viewBox="0 0 12 12" aria-hidden="true"><path d="M3 1.5v9l7.5-4.5z"/></svg><span class="bkf-lbl">Pause</span></button>'
             '<i class="bkf-timer" aria-hidden="true"></i></div></div>'
-            f'<p class="rca-caption">{n} tracks, one book. Turn the page to find your role, then open its track.</p></div>{END}')
+            f'<p class="rca-caption">{n} groups, one book. Turn the page to find your role, then open its track.</p></div>{END}')
 
 
 def patch(s):

@@ -34,6 +34,7 @@ import sys as _retention_sys
 from pathlib import Path as _RetentionPath
 _retention_sys.path.insert(0, str(_RetentionPath(__file__).resolve().parents[2]))
 from tools.asset_retention import prune_asset
+from tools.academy import shared_tracks as ST
 import argparse, datetime, hashlib, json, re, sys
 from pathlib import Path
 
@@ -129,7 +130,7 @@ def main(argv=None):
     by_page = check(load().get("updates", []))
     hubs = {}
     for page, entries in by_page.items():
-        hubs.setdefault(MOD_RE.match(page).group(1) + ".html", {})[page] = sorted({e["date"] for e in entries})
+        hubs.setdefault((ST.track_slug(page) or MOD_RE.match(page).group(1)) + ".html", {})[page] = sorted({e["date"] for e in entries})
 
     hashed = fingerprint(args.dry_run)
     changed = 0

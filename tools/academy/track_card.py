@@ -4,6 +4,7 @@ build_academy_og.py writes images/og/academy/<track>.<sha1-10>.jpg. Course gener
 home, its pre-test, trainer page and final exam (and any module without its own picture) keep pointing at that card
 when the pages are regenerated, instead of falling back to a square vignette or the generic dialysis picture.
 """
+import hashlib
 import re
 from pathlib import Path
 
@@ -16,6 +17,10 @@ def card_url(hub):
     """URL of the fingerprinted card for a track hub slug, or None."""
     hits = sorted(p for p in (ROOT / "images/og/academy").glob(f"{hub}.*.jpg")
                   if re.fullmatch(rf"{re.escape(hub)}\.[0-9a-f]{{10}}\.jpg", p.name))
+    if len(hits) > 1:       # older fingerprints are kept for a while (tools/asset_retention.py): take the current card's
+        stable = ROOT / "images/og/academy" / f"{hub}.jpg"
+        fp = hashlib.sha1(stable.read_bytes()).hexdigest()[:10] if stable.exists() else ""
+        hits = [p for p in hits if p.name == f"{hub}.{fp}.jpg"]
     return f"{SITE}/images/og/academy/{hits[-1].name}" if len(hits) == 1 else None
 
 

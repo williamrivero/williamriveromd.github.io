@@ -7,6 +7,13 @@ one-line description. Keys are file names in guides/.
 """
 
 READING_TITLES = {
+    "expanded-hemodialysis-hdx.html": "Expanded Hemodialysis",
+    "phosphorus-ckd.html": "Phosphorus and Kidney Disease",
+    "filipino-kidney-foods.html": "Filipino Foods and Your Kidneys",
+    "cardiac-rehab-ckd-post-mi.html": "After the Heart Attack: Cardiac Rehabilitation in Kidney Disease",
+    "heart-kidney-connection.html": "The Heart and Kidney Connection",
+    "epo-resistant-renal-anemia.html": "When Anemia Does Not Respond to ESA Treatment",
+    "medicines-and-your-kidneys.html": "Multiple Medicines and Your Kidneys",
     "diabetes-kidney-disease-not-always-diabetic.html": "Diabetes and Kidney Disease: When It May Not Be Diabetic Kidney Disease",
     "kidney-physiology.html": "How Your Kidneys Work",
     "understanding-ckd.html": "Understanding Your Kidney Disease",
@@ -46,6 +53,8 @@ READING_TITLES = {
     "home-hemodialysis-philippines.html": "Home Hemodialysis in the Philippines",
     "transplant-prehabilitation.html": "Getting Fit for a Kidney Transplant",
     "transplant-allograft-failure.html": "When a Kidney Transplant Fails",
+    "pregnancy-on-dialysis.html": "Pregnancy on Dialysis",
+    "aki-does-not-end-at-discharge.html": "Acute Kidney Injury Does Not End at Discharge",
     "ckd-children-young-adults.html": "Kidney Disease in Children and Young Adults",
     "ckd-and-pregnancy.html": "Kidney Disease and Pregnancy",
     "viral-infections-vaccinations-ckd.html": "Viral Infections and Vaccinations in Kidney Disease",
@@ -55,6 +64,15 @@ READING_TITLES = {
 }
 
 CALCS = {
+    "calc-qsofa-sofa.html": ('Sepsis Organ Failure Scores', 'Counts the bedside signs and organ changes that suggest sepsis.'),
+    "calc-nihss.html": ('Stroke Severity Scale', 'Scores the signs of an acute stroke in the order used by stroke teams.'),
+    "calc-gcs.html": ('Glasgow Coma Scale', 'Scores eye, voice, and movement responses.'),
+    "calc-av-fistula-maturation.html": ('AV Fistula Maturation Check', 'Sets ultrasound depth, diameter, and flow beside the time since surgery.'),
+    "calc-sarcopenia-sarcf.html": ('Muscle Weakness Screen', 'Five questions about strength, walking, standing up, stairs, and falls.'),
+    "calc-iron-status-tsat.html": ('Iron Status', 'Works out transferrin saturation and reads it beside ferritin.'),
+    "calc-transfusion-hgb.html": ('Red-Cell Transfusion Estimate', 'Estimates the hemoglobin rise expected from a red-cell transfusion.'),
+    "calc-4ts-hit.html": ('4Ts Score for Heparin-Induced Thrombocytopenia', 'Estimates the chance that a platelet fall is caused by heparin.'),
+    "calc-af-anticoagulation.html": ('Atrial Fibrillation Anticoagulation', 'Sets stroke risk beside bleeding risk for the physician&rsquo;s decision.'),
     "calc-proteinuria-uacr.html": ('Proteinuria and Albuminuria Staging', 'Turns a spot urine ratio into a KDIGO albuminuria category.'),
     "calc-urine-protein-excretion.html": ('Daily Urine Protein Estimate', 'Estimates 24-hour protein loss from a spot protein-to-creatinine ratio.'),
     "calc-igan-prediction.html": ('Immunoglobulin A Nephropathy Risk', 'Estimates the risk of kidney function decline after a biopsy diagnosis.'),
@@ -66,6 +84,7 @@ CALCS = {
     "calc-pediatric-egfr.html": ('Pediatric Kidney Function Estimate', 'Estimates filtration rate in children and young adults.'),
     "calc-cognitive-screen-ckd.html": ('Cognitive Screen in Kidney Disease', 'Scores a brief cognitive screen and explains when around the dialysis session to test.'),
     "calc-cognitive-score-trend.html": ('Cognitive Score Trend', 'Compares two cognitive scores only when the test, language, and timing match.'),
+    "calc-post-aki-followup.html": ('Follow-Up After Acute Kidney Injury', 'Suggests follow-up visits and tests after acute kidney injury.'),
     "calc-frailty-assessment.html": ('Frailty Assessment', 'Screens for frailty with standard questions and simple physical measures.'),
     "calc-exercise-hr-zones.html": ('Exercise Heart-Rate Zones', 'Estimates heart-rate ranges for light and moderate exercise.'),
     "calc-egfr-ckd-epi.html": ("Kidney Function Estimate", "Estimates filtration rate from serum creatinine with the 2021 race-free equation."),

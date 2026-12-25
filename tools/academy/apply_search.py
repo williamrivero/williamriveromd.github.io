@@ -35,6 +35,7 @@ import sys as _retention_sys
 from pathlib import Path as _RetentionPath
 _retention_sys.path.insert(0, str(_RetentionPath(__file__).resolve().parents[2]))
 from tools.asset_retention import prune_asset
+from tools.academy import shared_tracks as ST
 import asyncio, hashlib, html, re, shutil, sys
 from pathlib import Path
 
@@ -74,6 +75,8 @@ def hubs(names):
 
 
 def track_of(stem, hub_list):
+    if ST.track_slug(stem + ".html"):
+        return ST.track_slug(stem + ".html")
     best = ""
     for h in hub_list:
         if (stem == h or stem.startswith(h + "-")) and len(h) > len(best):
@@ -118,7 +121,7 @@ def record(page, names, hub_list):
         track = "Emergency quick cards"
     kind = kind_of(stem)
     num = re.search(r"-(\d\d)-", stem)
-    mod = str(int(num.group(1))) if num else ""
+    mod = ST.label(num.group(1)) if ST.module_id(page.name) else str(int(num.group(1))) if num else ""
     meta = (f'<span data-pagefind-meta="track">{html.escape(track)}</span>'
             f'<span data-pagefind-meta="kind">{kind}</span>'
             + (f'<span data-pagefind-meta="mod">{mod}</span>' if mod else "")

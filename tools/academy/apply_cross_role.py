@@ -38,7 +38,7 @@ HUB_START, HUB_END = "<!-- CROSS-ROLE-HUB-START -->", "<!-- CROSS-ROLE-HUB-END -
 PILL = '<a class="nav-pill" href="#team-drill">Team drill</a>'
 # hub file -> (role id, event ids the hub's role takes part in)
 HUBS = {
-    "nephrology-nursing.html": ("nurse", ("idh", "water")),
+    "hemodialysis-nursing.html": ("nurse", ("idh", "water")),
     "physician-on-duty.html": ("pod", ("idh", "water")),
     "hemodialysis-technician.html": ("tech", ("idh",)),
     "water-treatment-technician.html": ("tech", ("water",)),

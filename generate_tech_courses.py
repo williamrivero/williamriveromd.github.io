@@ -1172,7 +1172,7 @@ def build_hub(course, built):
         if meta:
             rel.append((f, "Related guide", SHARED.READING_TITLES.get(f) or html.escape(meta[0], quote=False), why))
     pre = f"""<div class="container">
-  <div class="nc-bar">{hub_crumb(C)}<span class="nc-chip nc-chip-core">{C['label']}</span><span class="nc-chip">{len(course.mods)} modules</span><span class="nc-chip">Free &middot; no account</span><span class="nc-chip">English</span></div>
+  <div class="nc-bar">{hub_crumb(C)}<span class="nc-chip nc-chip-core">{C['label']}</span>{'' if 'modules' in C['label'] else f'<span class="nc-chip">{len(course.mods)} modules</span>'}<span class="nc-chip">Free &middot; no account</span></div>
 </div>"""
     pg = shell(course, fname, C["page_title"], C["desc"], C["keywords"], f"{C['tag']} &middot; Course home", C["h1"], C["sub"],
                C["audience"], nav, pre, main,

@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""Special Dialysis Nurse Roles subtrack of the Renal Care Academy (Nephrology Nursing, By Role).
+"""Special Dialysis Nurse Roles track of the Renal Care Academy (Nephrology Nursing, By Role).
 
 Course metadata, abbreviations, references and shared copy. Module content lives in mNN.py.
 Rendered by generate_special_dialysis_nurse_roles.py; never hand-edit the generated academy pages.
@@ -12,7 +12,7 @@ COURSE = {
     "hub_slug": "special-dialysis-nurse-roles",
     "parent_slug": "nephrology-nursing",
     "entry_slug": "nephrology-nursing-12-philippine-practice-quality-capstone",
-    "label": "Role subtrack for registered nurses",
+    "label": "Role track for registered nurses",
     "review_date": "2026-11-24",
     "core_hours": 60,
     "supervised_hours": 51,
@@ -21,7 +21,7 @@ COURSE = {
 }
 
 SCOPE_NOTE = (
-    "This subtrack prepares Philippine registered nurses who are <strong>assigned</strong> a special portfolio in a "
+    "This track prepares Philippine registered nurses who are <strong>assigned</strong> a special portfolio in a "
     "hemodialysis unit: vascular access, infection prevention, education, quality, safety, coordination, anemia, transplant "
     "liaison, records, water and equipment liaison, or adequacy and outcomes. It teaches assessment, coordination, teaching "
     "and escalation within nursing scope. Prescriptions, dose changes, access procedures, transplant listing, water-system "
@@ -58,7 +58,7 @@ COMPETENCIES = [
 ]
 
 ABBR = {
-    "SDNR": ("Special Dialysis Nurse Roles", "the code used for this subtrack's modules"),
+    "SDNR": ("Special Dialysis Nurse Roles", "the code used for this track's modules"),
     "AVF": ("arteriovenous fistula", ""),
     "AVG": ("arteriovenous graft", ""),
     "CVC": ("central venous catheter", ""),
@@ -146,7 +146,7 @@ PUBMED_REFS = {
     "caruaru1998": "9516222", "daugirdas1993": "8305648", "flythe2011": "20927040",
     "thompson2009": "19124818", "pittet2000": "11073019", "hcv2022": "36410841",
     "bond1981": "6111645", "muir2014": "24370768", "wong2014": "25110302",
-    # new for this subtrack (verified 24 November 2026)
+    # new for this track (verified 24 November 2026)
     "ravani2013": "23431075", "ravani2016": "26776537", "cook2011": "21900138", "perla2011": "21228075",
     "taylor2014": "24025320", "pivotal2019": "30365356", "treat2009": "19880844", "owen1993": "8366899",
     "hemo2002": "12490682", "saran2006": "16609686",
@@ -245,7 +245,7 @@ HUB_REFS = ["doh2012", "psn2024", "ra9173", "ra10173", "phic2024_29", "phic2024_
             "va2019", "anemia2026", "hd2015", "txcand2020", "anna_spec", "bcr_team", "nhs_edu", "nhsbt_coord"]
 
 WEEK_HTML = """
-<p>Before the modules, here is what portfolio work looks like. The week below is fictional, and so are all the people in it, but every moment comes from situations dialysis units meet regularly. Each day points to the module that prepares you for it. Nurse Aileen, the unit's access coordinator, Nurse Benjo, who holds the infection prevention portfolio, and Dr. Reyes, the attending nephrologist, appear throughout the subtrack.</p>
+<p>Before the modules, here is what portfolio work looks like. The week below is fictional, and so are all the people in it, but every moment comes from situations dialysis units meet regularly. Each day points to the module that prepares you for it. Nurse Aileen, the unit's access coordinator, Nurse Benjo, who holds the infection prevention portfolio, and Dr. Reyes, the attending nephrologist, appear throughout the track.</p>
 <div class="tc-sits">
 <div class="tc-sit"><h3>Monday, 6:40 a.m. &middot; station 4</h3><dl>
 <dt>What happens</dt><dd>Mang Tonyo's fistula has no thrill this morning. He says his left hand has felt cold and painful since last night. His surgical follow-up is three weeks away.</dd>
@@ -266,7 +266,7 @@ WEEK_HTML = """
 <dt>What happens</dt><dd>After overnight disinfection, a machine's release sheet is unsigned and the residual disinfectant test is missing. The next patient is waiting.</dd>
 <dt class="tc-sit-do">What you do</dt><dd>Keep the machine out of use, call the technician on duty for release, and move the patient to a released machine. Module 12.</dd></dl></div>
 </div>
-<p>None of these moments asks the nurse to make the medical or engineering decision. Every one depends on a nurse who notices, checks what the evidence actually shows, and hands over clearly to the person who decides. That is what a special role adds to a unit, and what this subtrack trains.</p>
+<p>None of these moments asks the nurse to make the medical or engineering decision. Every one depends on a nurse who notices, checks what the evidence actually shows, and hands over clearly to the person who decides. That is what a special role adds to a unit, and what this track trains.</p>
 """
 
 CROSSWALK_HTML = """
@@ -295,5 +295,5 @@ PATHWAYS = [
     ("Records, registry or PhilHealth liaison nurse", ["01", "11", "06"]),
     ("Water, dialysate and equipment liaison nurse", ["01", "12", "03", "14"]),
     ("Adequacy, volume and outcomes nurse", ["01", "13", "06", "14"]),
-    ("Professional development: the whole subtrack", ["01", "02", "03", "04", "05", "06", "07", "08", "09", "10", "11", "12", "13", "14"]),
+    ("Professional development: the whole track", ["01", "02", "03", "04", "05", "06", "07", "08", "09", "10", "11", "12", "13", "14"]),
 ]

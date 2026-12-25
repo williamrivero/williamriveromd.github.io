@@ -20,6 +20,7 @@
  */
 (function () {
   "use strict";
+  var me = document.currentScript;
   // Reject missing values before URL construction; String(null) becomes a real /null request.
   function validLink(value) {
     return typeof value === 'string' && value.trim() !== '' &&
@@ -102,7 +103,7 @@
     var sec = document.getElementById("skills") || document.getElementById("competencies");
     if (!m || !sec) return;
     var track = m[1], nn = m[2], comp = sec.id === "competencies";
-    var hubHref = track + ".html#study-record";
+    var hubHref = ((me && me.getAttribute("data-hub")) || track) + ".html#study-record";
     var box = document.createElement("form");   // a form, so Listen does not read it aloud
     box.className = "rcm-sr-sign";
     box.setAttribute("onsubmit", "return false");
@@ -132,7 +133,7 @@
     var tm = (get("rcm-cert-time", {}) || {})[d.track] || {};
     var course = d.store ? get(d.store, null) : null;
     var sk = skills(d.track);
-    var out = { list: [], done: 0, taken: 0, secs: 0, signed: 0, withSkills: 0, exam: cert._exam || null };
+    var out = { list: [], done: 0, taken: 0, secs: 0, signed: 0, withSkills: 0, exam: (d.examTrack ? ((get("rcm-cert-progress", {}) || {})[d.examTrack] || {})._exam : cert._exam) || null };
     d.modules.forEach(function (m) {
       var nn = m[0], r = cert[nn] || null, pass = +m[4] || 0;
       var c = course && course.modules && course.modules[nn];
@@ -144,9 +145,9 @@
       var sec = +tm[nn] || 0, sd = m[3] ? (validDate(sk[nn]) ? sk[nn] : "") : null;
       if (r) out.taken++; if (r && r.p) out.done++; out.secs += sec;
       if (m[3]) { out.withSkills++; if (sd) out.signed++; }
-      out.list.push({ nn: nn, title: m[1], href: m[2], r: r, sec: sec, skills: !!m[3], sd: sd });
+      out.list.push({ nn: nn, no: m[5] || String(+nn), title: m[1], href: m[2], r: r, sec: sec, skills: !!m[3], sd: sd });
     });
-    if (!out.exam && course && course.modules && course.modules.exam && course.modules.exam.total) {
+    if (!out.exam && !d.examTrack && course && course.modules && course.modules.exam && course.modules.exam.total) {
       var e = course.modules.exam;
       if (+e.score >= Math.ceil(e.total * 0.8)) out.exam = { s: +e.score, t: +e.total, d: String(e.date || "").slice(0, 10), m: 0 };
     }
@@ -175,10 +176,10 @@
         '<div class="table-wrap"><table class="rcm-sr-tbl"><thead><tr><th>Module</th><th class="t">Time</th><th>Quiz</th><th>Sign-off</th></tr></thead><tbody>' +
         pr.list.map(function (m) {
           var r = m.r, ok = r && r.p;
-          return '<tr><td>' + (validLink(m.href) ? '<a href="' + esc(m.href) + '">' + +m.nn + '. ' + esc(m.title) + '</a>' : +m.nn + '. ' + esc(m.title)) + '</td><td class="t">' + dur(m.sec) + '</td>' +
+          return '<tr><td>' + (validLink(m.href) ? '<a href="' + esc(m.href) + '">' + m.no + '. ' + esc(m.title) + '</a>' : m.no + '. ' + esc(m.title)) + '</td><td class="t">' + dur(m.sec) + '</td>' +
             '<td class="' + (ok ? "ok" : r ? "try" : "") + '">' + (r ? r.s + "/" + r.t + (ok ? " ✓ " + shortDate(r.d) : " · not yet passed") : "not taken") + '</td>' +
             '<td>' + (m.skills ? '<input type="date" data-nn="' + esc(m.nn) + '" max="' + iso(new Date()) + '" min="2020-01-01" value="' + esc(m.sd || "") +
-              '" aria-label="Sign-off date, module ' + +m.nn + '">' : '<span style="color:#5a6678">no checklist</span>') + '</td></tr>';
+              '" aria-label="Sign-off date, module ' + m.no + '">' : '<span style="color:#5a6678">no checklist</span>') + '</td></tr>';
         }).join("") + '</tbody></table></div></details>' +
         '<form class="rcm-sr-make" onsubmit="return false"><input type="text" maxlength="70" autocomplete="name" placeholder="Full name, e.g. Juan Dela Cruz" aria-label="Name for the study record">' +
         '<button type="button" class="rcm-sr-btn">Make my study record</button></form>' +

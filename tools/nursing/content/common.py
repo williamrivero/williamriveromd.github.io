@@ -42,15 +42,18 @@ MODULES = [
     ("17", "teaching-evidence-based-practice", "Patient Teaching, Health Literacy, and Evidence-Based Practice", "Teaching and evidence", "core", "core"),
     # core module for reliever, per diem, float, and returning nurses (added Dec 6 2026); studied before the capstone
     ("18", "reliever-per-diem-nurses", "Reliever and Per Diem Nurses: Working Safely in an Unfamiliar Unit", "Reliever and per diem nurses", "foundation", "core"),
+    # Hemodialysis Nursing track, new module 5 (Dec 25 2026)
+    ("19", "fluid-blood-pressure-target-weight", "Fluid, Blood Pressure, and Target Weight", "Fluid and target weight", "foundation", "core"),
+    ("20", "anticoagulation-bleeding-safety", "Anticoagulation and Bleeding Safety", "Anticoagulation and bleeding", "foundation", "core"),
+    ("21", "advanced-cannulation-difficult-access", "Advanced Cannulation and the Difficult Access", "Advanced cannulation", "foundation", "core"),
+    ("22", "medicines-transfusion-at-the-chair", "Medicines and Transfusion at the Chair", "Medicines and transfusion", "foundation", "core"),
+    ("23", "heart-brain-sepsis-emergencies", "Heart, Brain, and Sepsis Emergencies on Dialysis", "Heart, brain, and sepsis emergencies", "foundation", "core"),
+    ("24", "nutrition-anemia-bone-laboratory-trends", "Nutrition, Anemia, Bone Health, and Laboratory Trends", "Nutrition, anemia, bone, and trends", "foundation", "core"),
+    ("25", "patients-who-need-a-different-plan", "Patients Who Need a Different Plan", "Different plans", "foundation", "core"),
     # advanced module, studied after the capstone on both paths
     ("13", "convective-therapies-crrt-hdf", "Convective Therapies: CRRT and Hemodiafiltration", "Continuous therapy and hemodiafiltration", "advanced", "advanced"),
+    ("26", "incremental-expanded-home-hemodialysis", "Incremental, Expanded, and Home Hemodialysis", "Incremental, expanded, and home hemodialysis", "advanced", "advanced"),
 ]
-
-# Suggested study order on each path (module ids)
-PATH_ORDER = {
-    "neph": ["01", "02", "15", "03", "04", "05", "06", "07", "08", "09", "10", "11", "14", "16", "17", "18", "12", "13"],
-    "hd": ["01", "06", "07", "08", "09", "14", "02", "03", "04", "05", "16", "10", "11", "15", "17", "18", "12", "13"],
-}
 
 # ── Abbreviations: used to build each page's glossary automatically ──────────
 # key = token as written in the text; value = (expansion, glossary note or "")
@@ -206,6 +209,18 @@ MANUAL_REFS = {
         'Centers for Disease Control and Prevention (CDC). (n.d.). <em>Audit tool: Arteriovenous fistula/graft cannulation and decannulation observations</em>. '
         'Retrieved December 25, 2026, from <a href="https://www.cdc.gov/dialysis-safety/media/pdfs/AV-Fistula-Graft-Can-Decannulation-Observations-AT-P.pdf">https://www.cdc.gov/dialysis-safety/media/pdfs/AV-Fistula-Graft-Can-Decannulation-Observations-AT-P.pdf</a>'
     ),
+    "nkfcann": (
+        'National Kidney Foundation. (n.d.). <em>Cannulation: How to cannulate and manage complications</em>. Retrieved December 25, 2026, from '
+        '<a href="https://www.kidney.org/sites/default/files/vait-11b_cannulation-how_cannulate_manage_complications.pdf">https://www.kidney.org/sites/default/files/vait-11b_cannulation-how_cannulate_manage_complications.pdf</a>'
+    ),
+    "brsneedling": (
+        'British Renal Society and Vascular Access Society of Britain and Ireland. (2018). <em>Clinical practice recommendations for needling of arteriovenous fistulae and grafts for haemodialysis</em>. '
+        '<a href="https://www.thinkkidneys.nhs.uk/kquip/">https://www.thinkkidneys.nhs.uk/kquip/</a>'
+    ),
+    "kcuk": (
+        'Kidney Care UK. (n.d.). <em>Controlling bleeds from a fistula or graft</em>. Retrieved December 25, 2026, from '
+        '<a href="https://www.kidneycareuk.org/about-kidney-health/treatments/dialysis/put-lid-on-it/">https://www.kidneycareuk.org/about-kidney-health/treatments/dialysis/put-lid-on-it/</a>'
+    ),
     "cdc_hub": (
         'Centers for Disease Control and Prevention (CDC). (n.d.). <em>Hemodialysis central venous catheter scrub-the-hub protocol</em>. '
         'Retrieved December 25, 2026, from <a href="https://www.cdc.gov/dialysis-safety/media/pdfs/Hemodialysis-Central-Venous-Catheter-STH-Protocol-P.pdf">https://www.cdc.gov/dialysis-safety/media/pdfs/Hemodialysis-Central-Venous-Catheter-STH-Protocol-P.pdf</a>'
@@ -238,6 +253,53 @@ PUBMED_REFS = {
 
 # Full journal names (APA wants the full title, not the PubMed abbreviation)
 JOURNALS = {
+    "Therapeutic apheresis and dialysis : official peer-reviewed journal of the International Society for Apheresis, the Japanese Society for Apheresis, the Japanese Society for Dialysis Therapy": "Therapeutic Apheresis and Dialysis",
+    "Journal of the American Geriatrics Society": "Journal of the American Geriatrics Society",
+    "Kidney international reports": "Kidney International Reports",
+    "Diabetes care": "Diabetes Care",
+    'Angewandte Chemie (International ed. in English)': 'Angewandte Chemie International Edition',
+    'Journal of renal nutrition : the official journal of the Council on Renal Nutrition of the National Kidney Foundation': 'Journal of Renal Nutrition',
+    'The Journal of clinical endocrinology and metabolism': 'The Journal of Clinical Endocrinology &amp; Metabolism',
+    'Journal of dialysis': 'Journal of Dialysis',
+    'Clinical and experimental nephrology': 'Clinical and Experimental Nephrology',
+    'Clinical toxicology (Philadelphia, Pa.)': 'Clinical Toxicology',
+    'Mayo Clinic proceedings': 'Mayo Clinic Proceedings',
+    'MMWR. Morbidity and mortality weekly report': 'MMWR Morbidity and Mortality Weekly Report',
+    'Artificial organs': 'Artificial Organs',
+    'European heart journal': 'European Heart Journal',
+    'Epilepsy currents': 'Epilepsy Currents',
+    'Archives of pathology & laboratory medicine': 'Archives of Pathology &amp; Laboratory Medicine',
+    'Clinical nephrology': 'Clinical Nephrology',
+    'Pharmacy practice': 'Pharmacy Practice',
+    'The Annals of pharmacotherapy': 'Annals of Pharmacotherapy',
+    'Critical care (London, England)': 'Critical Care',
+    'Turkish journal of medical sciences': 'Turkish Journal of Medical Sciences',
+    'Anesthesiology': 'Anesthesiology',
+    'Transfusion medicine reviews': 'Transfusion Medicine Reviews',
+    'Infection control and hospital epidemiology': 'Infection Control &amp; Hospital Epidemiology',
+    'Research and theory for nursing practice': 'Research and Theory for Nursing Practice',
+    'Haematologica': 'Haematologica',
+    'The journal of vascular access': 'The Journal of Vascular Access',
+    'Journal of vascular nursing : official publication of the Society for Peripheral Vascular Nursing': 'Journal of Vascular Nursing',
+    'American journal of nephrology': 'American Journal of Nephrology',
+    'Journal of infusion nursing : the official publication of the Infusion Nurses Society': 'Journal of Infusion Nursing',
+    'CANNT journal = Journal ACITN': 'CANNT Journal',
+    'International journal of nursing studies': 'International Journal of Nursing Studies',
+    'EDTNA/ERCA journal (English ed.)': 'EDTNA/ERCA Journal',
+    'Annals of vascular surgery': 'Annals of Vascular Surgery',
+    'Blood advances': 'Blood Advances',
+    'Journal of the American College of Emergency Physicians open': 'Journal of the American College of Emergency Physicians Open',
+    'Kidney360': 'Kidney360',
+    'Seminars in dialysis': 'Seminars in Dialysis',
+    'Nefrologia': 'Nefrologia',
+    'Hemodialysis international. International Symposium on Home Hemodialysis': 'Hemodialysis International',
+    'Seminars in nephrology': 'Seminars in Nephrology',
+    'American journal of health-system pharmacy : AJHP : official journal of the American Society of Health-System Pharmacists': 'American Journal of Health-System Pharmacy',
+    'Hypertension (Dallas, Tex. : 1979)': 'Hypertension',
+    'Health technology assessment (Winchester, England)': 'Health Technology Assessment',
+    'Current hypertension reports': 'Current Hypertension Reports',
+    'Clinical nutrition ESPEN': 'Clinical Nutrition ESPEN',
+    'Kidney & blood pressure research': 'Kidney &amp; Blood Pressure Research',
     'Health services research': 'Health Services Research',
     'Health care management review': 'Health Care Management Review',
     'Journal of clinical nursing': 'Journal of Clinical Nursing',
@@ -288,6 +350,48 @@ JOURNALS = {
 
 # Sentence-case titles for sources PubMed stores in title case (APA 7)
 TITLE_OVERRIDES = {
+    "26867814": "Incremental hemodialysis, residual kidney function, and mortality risk in incident dialysis patients: A cohort study",
+    "37849997": "Residual kidney function and cause-specific mortality among incident hemodialysis patients",
+    "41426040": "Randomized trial of twice-weekly versus thrice-weekly hemodiafiltration for initiation of renal replacement therapy",
+    "32843372": "Efficacy and safety of expanded hemodialysis with the Theranova 400 dialyzer: A randomized controlled trial",
+    "20605303": "Association of residual urine output with mortality, quality of life, and inflammation in incident hemodialysis patients: The Choices for Healthy Outcomes in Caring for End-Stage Renal Disease (CHOICE) Study",
+    "27772644": "Intensive hemodialysis and potential risks with increasing treatment",
+    "18288102": "Comparison of glycated albumin and hemoglobin A1c levels in diabetic subjects on hemodialysis",
+    "41201895": "A conservative dialysis strategy and kidney function recovery in dialysis-requiring acute kidney injury: The Liberation From Acute Dialysis (LIBERATE-D) randomized clinical trial",
+    "35570995": "Mortality trends after transfer from peritoneal dialysis to hemodialysis",
+    "35150277": "A real world comparison of HepB (Engerix-B) and HepB-CpG (Heplisav-B) vaccine seroprotection in patients receiving maintenance dialysis",
+    "15149347": "Patterns of hepatitis C prevalence and seroconversion in hemodialysis units from three continents: The DOPPS",
+    "30348259": 'Global prevalence of protein-energy wasting in kidney disease: A meta-analysis of contemporary observational studies from the International Society of Renal Nutrition and Metabolism',
+    "37897423": 'Predictive risk score for postparathyroidectomy hungry bone syndrome in patients with secondary hyperparathyroidism',
+    "29249295": 'Eating during hemodialysis treatment: A consensus statement from the International Society of Renal Nutrition and Metabolism',
+    "34853064": 'Dietary potassium intake and all-cause mortality in adults treated with hemodialysis',
+    "40638247": 'Higher versus lower phosphate targets for patients undergoing in-center hemodialysis: A randomized controlled trial',
+    "34003226": 'Effect of treating hyperphosphatemia with lanthanum carbonate vs calcium carbonate on cardiovascular events in patients with chronic kidney disease undergoing hemodialysis: The LANDMARK randomized clinical trial',
+    "42324064": 'Physiological and clinical implications of timing of hemoglobin measurement in hemodialysis',
+    "12480969": 'Intoxication by star fruit (<em>Averrhoa carambola</em>) in 32 uraemic patients: Treatment and outcome',
+    "28443386": 'Association of renal function and symptoms with mortality in star fruit (<em>Averrhoa carambola</em>) intoxication',
+    "30733235": 'Outcomes for hemodialysis patients given cardiopulmonary resuscitation for cardiac arrest at outpatient dialysis clinics',
+    "29395340": 'Primary outcomes of the Monitoring in Dialysis Study indicate that clinically significant arrhythmias are common in hemodialysis patients and related to dialytic cycle',
+    "36757874": 'Vital signs: Health disparities in hemodialysis-associated <em>Staphylococcus aureus</em> bloodstream infections – United States, 2017–2020',
+    "34709879": '2021 AHA/ACC/ASE/CHEST/SAEM/SCCT/SCMR guideline for the evaluation and diagnosis of chest pain: A report of the American College of Cardiology/American Heart Association Joint Committee on Clinical Practice Guidelines',
+    "41122888": 'Part 7: Adult basic life support: 2025 American Heart Association guidelines for cardiopulmonary resuscitation and emergency cardiovascular care',
+    "26900382": 'Evidence-based guideline: Treatment of convulsive status epilepticus in children and adults: Report of the Guideline Committee of the American Epilepsy Society',
+    "26717058": 'Diagnosis of acute myocardial infarction in hemodialysis patients with high-sensitivity cardiac troponin T assay',
+    "29784616": 'Seizures, antiepileptic drugs, and CKD',
+    "30365356": 'Intravenous iron in patients undergoing maintenance hemodialysis',
+    "26575062": 'Comparative risk of anaphylactic reactions associated with intravenous iron products',
+    "28152540": 'Vancomycin during the last hour of the hemodialysis session: A pharmacokinetic analysis',
+    "30345801": 'Pharmacokinetic study of cefazolin in short daily hemodialysis',
+    "29871945": 'Gabapentin and pregabalin use and association with adverse outcomes among hemodialysis patients',
+    "31705755": 'Association of baclofen with encephalopathy in patients with chronic kidney disease',
+    "37824153": 'Red blood cell transfusion: 2023 AABB international guidelines',
+    "28072601": 'Risk factors and clinical outcomes associated with perioperative transfusion-associated circulatory overload',
+    "26741512": 'Pre-emptive correction for haemodialysis arteriovenous access stenosis',
+    "28341509": 'Dialysis access hemorrhage: Access rescue from a surgical emergency',
+    "34111865": 'Efficacy and safety of plastic cannulae compared with metal needles in the initial use of an arteriovenous fistulae in incident hemodialysis patients: A randomized controlled study',
+    "40626775": 'The use of plastic cannulas versus metal cannulas in arteriovenous graft and fistula: A systematic review and meta-analysis',
+    "42168927": 'Investigation the implementation of evidence-based protocols for cannulation in arteriovenous fistula: A mixed methods study',
+    "40813633": 'UK Kidney Association clinical practice guideline on vascular access for haemodialysis',
     "7802519": "Dialysis discontinuation: A \u201cgood\u201d death?",
     "25863828": 'Long-term effects of frequent nocturnal hemodialysis on mortality: The Frequent Hemodialysis Network (FHN) Nocturnal Trial',
     "27125246": 'Patient education and peritoneal dialysis modality selection: A systematic review and meta-analysis',

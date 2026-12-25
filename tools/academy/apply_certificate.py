@@ -22,6 +22,7 @@ import sys as _retention_sys
 from pathlib import Path as _RetentionPath
 _retention_sys.path.insert(0, str(_RetentionPath(__file__).resolve().parents[2]))
 from tools.asset_retention import prune_asset
+from tools.academy import shared_tracks as ST
 import hashlib, html, json, re, sys
 from pathlib import Path
 
@@ -95,19 +96,34 @@ def add_howto(text, n_modules):
     return text[:j] + howto(n_modules).lstrip("\n") + text[j:]
 
 
+def shared_track(exam_name):
+    """Tracks whose modules share the nephrology-nursing-NN file names (the Core and Hemodialysis nursing tracks):
+    {"ids": [module ids in track order], "label": {id: number shown to the learner}}, else None."""
+    stem = exam_name[: -len("-final-exam.html")]
+    if not ST.is_shared(stem):
+        return None
+    ids = list(ST.T.seq(ST.BY_SLUG[stem]))
+    return {"ids": ids, "label": {i: ST.label(i) for i in ids}}
+
+
+SHARED_STORE = ST.STORE   # file prefix, and so the saved-progress key, of those modules
+
+
 def module_pages(exam_name):
-    return sorted(f for f in ACADEMY.glob(exam_name[: -len("-final-exam.html")] + "-[0-9][0-9]-*.html") if not is_copy(f.name))
+    return ST.modules_of(exam_name[: -len("-final-exam.html")], ACADEMY)
 
 
 def module_list(exam_name):
-    """[[NN, title, file]] for the exam page's certificate checklist."""
+    """[[NN, title, file]] for the exam page's certificate checklist (shared tracks add the number shown to the learner)."""
     out = []
+    st = shared_track(exam_name)
     for f in module_pages(exam_name):
         t = f.read_text(encoding="utf-8")
         m = re.search(r"<h1[^>]*>(.*?)</h1>", t, re.S) or re.search(r"<title>(.*?)</title>", t, re.S)
         title = html.unescape(re.sub(r"<[^>]+>", "", m.group(1))).strip() if m else f.stem
         title = re.sub(r":\s*[^:]*Module \d+$", "", re.sub(r"\s+", " ", title))
-        out.append([re.search(r"-(\d\d)-", f.name).group(1), title, f.name])
+        nn = re.search(r"-(\d\d)-", f.name).group(1)
+        out.append([nn, title, f.name] + ([0, st["label"][nn]] if st else []))
     return out
 WPM = 200          # reading pace, the same as the guides' reading-time badge
 EXAM_MIN = 40      # "about one minute per question", as the exam page says
@@ -115,11 +131,8 @@ EXAM_MIN = 40      # "about one minute per question", as the exam page says
 
 def study_minutes(exam_name):
     """Estimated study time for the track: English words in every module's <main> at WPM, plus the examination."""
-    prefix = exam_name[: -len("-final-exam.html")]
     words = 0
-    for f in ACADEMY.glob(prefix + "-[0-9][0-9]-*.html"):
-        if is_copy(f.name):
-            continue
+    for f in module_pages(exam_name):
         m = re.search(r"<main[^>]*>(.*?)</main>", f.read_text(encoding="utf-8"), re.S)
         if not m:
             continue
@@ -194,7 +207,8 @@ def main():
             mods = len(module_pages(f.name))
             text = add_howto(text, mods)
             tag = (f'<script src="../assets/{hashed}"' + (f' data-modules="{mods}"' if mods else "")
-                   + (f' data-study-min="{mins}"' if mins else "") + " defer></script>")
+                   + (f' data-study-min="{mins}"' if mins else "")
+                   + (f' data-store="{SHARED_STORE}"' if shared_track(f.name) else "") + " defer></script>")
             lst = json.dumps(module_list(f.name), ensure_ascii=False).replace("</", "<\\/")
             tag = f'<script type="application/json" id="rcm-cert-modules">{lst}</script>\n' + tag
             i = text.rfind("</body>")

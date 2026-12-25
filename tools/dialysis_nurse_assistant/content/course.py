@@ -24,7 +24,7 @@ COURSE = {
 }
 
 SCOPE_NOTE = (
-    "This subtrack prepares <strong>supervised support workers</strong> in adult maintenance hemodialysis: the Dialysis Nurse "
+    "This track prepares <strong>supervised support workers</strong> in adult maintenance hemodialysis: the Dialysis Nurse "
     "Assistant, also called the Patient Care Assistant (PCA). You work on the delegation of a registered nurse (RN). The course "
     "does not authorize assessment or treatment decisions, needle or catheter work, connection or disconnection, medicines, "
     "machine settings, alarm resetting, dialyzer reprocessing or water-system work. Your employer&rsquo;s written job description, "
@@ -260,7 +260,7 @@ DAY_HTML = """
 <dt>What happens</dt><dd>A post-dialysis blood pressure is missing from a chart. Someone says, &ldquo;Just write 130 over 80 so the claim goes through.&rdquo;</dd>
 <dt class="tc-sit-do">What you do</dt><dd>Refuse, kindly and clearly. Tell the RN. A missing value is corrected through the approved process, never invented. Module 11.</dd></dl></div>
 </div>
-<p>None of these moments asks you to make a treatment decision. Every one asks you to notice, to measure honestly, to keep the patient safe for the next minute, and to tell the RN in time. That is the job this subtrack trains.</p>
+<p>None of these moments asks you to make a treatment decision. Every one asks you to notice, to measure honestly, to keep the patient safe for the next minute, and to tell the RN in time. That is the job this track trains.</p>
 """
 
 ROLE_TABLE = """

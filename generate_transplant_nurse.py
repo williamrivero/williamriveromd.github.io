@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Generate the Transplant Nurse subtrack of the Renal Care Academy (Nephrology Nursing).
+"""Generate the Transplant Nurse track of the Renal Care Academy (Nephrology Nursing).
 
 Pages: hub (transplant-nurse), 12 modules (transplant-nurse-NN-<slug>), end-of-course knowledge check
 (transplant-nurse-final-exam). Content lives in tools/transplant_nurse/content/*.py (hand-edited).
@@ -226,7 +226,7 @@ def tn_expand(body_html, page):
 
 
 def finish(page):
-    """Add the subtrack's second style block and keep the shared nursing-course script."""
+    """Add the track's second style block and keep the shared nursing-course script."""
     return page.replace('<style id="nursing-course-style">', f'<style id="tn-course-style">{TN_CSS}</style>\n<style id="nursing-course-style">', 1)
 
 
@@ -435,7 +435,7 @@ def build_module(mid):
     if prev_m:
         np.append(f'<a class="nc-np" href="{prev_m["slug"]}.html"><small>← Previous &middot; Module {int(prev_m["id"])}</small>{prev_m["title"]}</a>')
     else:
-        np.append(f'<a class="nc-np" href="{HUB}"><small>← Subtrack home</small>{COURSE["title"]}</a>')
+        np.append(f'<a class="nc-np" href="{HUB}"><small>← Track home</small>{COURSE["title"]}</a>')
     if next_m:
         np.append(f'<a class="nc-np nc-np-next" href="{next_m["slug"]}.html"><small>Next &middot; Module {int(next_m["id"])} →</small>{next_m["title"]}</a>')
     else:
@@ -447,7 +447,7 @@ def build_module(mid):
 {chr(10).join(rd)}
   </ul>
 {calc_cards(m.get('calcs', []), f'module {mid}')}
-  <p>Back to the <a href="{HUB}">Transplant Nurse subtrack home</a> &middot; the <a href="{PARENT}">Nephrology Nursing course</a> &middot; the entry lesson, <a href="{ENTRY}">Nephrology Nursing Module 11</a>.</p>
+  <p>Back to the <a href="{HUB}">Transplant Nurse track home</a> &middot; the <a href="{PARENT}">Nephrology Nursing tracks</a> &middot; an optional introduction, <a href="{ENTRY}">Nephrology Nursing Core Module 8</a>.</p>
   <div class="nc-nextprev">
     {np[0]}
     {np[1]}
@@ -457,7 +457,7 @@ def build_module(mid):
     main = tn_expand("\n\n".join(parts), fname)
     nav = [("objectives", "Objectives")] + [(s["id"], s["nav"]) for s in m["sections"]] + \
           [("case", "Case"), ("quiz", "Knowledge check"), ("competencies", "Competencies"), ("practice", "Supervised practice"), ("reading", "Reading")]
-    cards = [(HUB, "Subtrack home", COURSE["long_title"], "Syllabus, competencies, assessment and all twelve modules.")]
+    cards = [(HUB, "Track home", COURSE["long_title"], "Syllabus, competencies, assessment and all twelve modules.")]
     if next_m:
         cards.append((next_m["slug"] + ".html", "Next module", next_m["title"], html.unescape(next_m["sub"]).split(",")[0] + "."))
     if prev_m:
@@ -502,13 +502,13 @@ def build_hub():
     src = "".join(f"[[{k}]]" for k in C.HUB_REFS)
     main = f"""<section class="section" id="start">
   <div class="section-tag">Start here</div>
-  <h2>A specialty subtrack for kidney transplant nursing</h2>
-  <p>This subtrack prepares Philippine registered nurses (RN) for supervised work on a kidney transplant ward or in a transplant clinic, and orients them to recipient and living donor coordination. Adult recipient care is the main setting; living donors, deceased donation, adolescents, frail older adults and reproductive care are included. It builds on <a href="{ENTRY}">Module 11 of the Nephrology Nursing course</a>, which introduces transplantation, and goes much further: from referral timing and the immunology of compatibility, through the first postoperative hours, immunosuppression and drug levels, rejection and infection surveillance, to Philippine benefits, privacy and quality improvement.</p>
-  <p>Each of the twelve modules follows the same pattern as the parent course: a plain-language mental model, then the physiology, then what the best evidence shows and how certain it is, then what the nurse actually does. Every module has a synthetic practice case with a debrief and a harder second round, a 15-question knowledge check with a rationale for every option, the competencies it builds, supervised-practice prompts, and links to this site&rsquo;s guides and calculators. The subtrack is free, needs no account, and sends nothing you answer to any server.</p>
+  <h2>An independent track for kidney transplant nursing</h2>
+  <p>This track prepares Philippine registered nurses (RN) for supervised work on a kidney transplant ward or in a transplant clinic, and orients them to recipient and living donor coordination. Adult recipient care is the main setting; living donors, deceased donation, adolescents, frail older adults and reproductive care are included. It stands on its own and starts at Module 1: from referral timing and the immunology of compatibility, through the first postoperative hours, immunosuppression and drug levels, rejection and infection surveillance, to Philippine benefits, privacy and quality improvement.</p>
+  <p>Each of the twelve modules follows the same pattern: a plain-language mental model, then the physiology, then what the best evidence shows and how certain it is, then what the nurse actually does. Every module has a synthetic practice case with a debrief and a harder second round, a 15-question knowledge check with a rationale for every option, the competencies it builds, supervised-practice prompts, and links to this site&rsquo;s guides and calculators. The track is free, needs no account, and sends nothing you answer to any server.</p>
   <div class="alert alert-amber">
     <div class="alert-icon">⚠️</div>
     <div class="alert-body">
-      <h4>What this subtrack is, and is not</h4>
+      <h4>What this track is, and is not</h4>
       <p>It is self-study and simulation preparation. Completing it does not grant clinical privileges, continuing professional development (CPD) credit, or a recognized transplant qualification. Clinical competence is observed and signed off by your facility. Candidacy, listing, allocation, compatibility, dose changes and benefit decisions belong to the authorized transplant team, laboratory, PhilHealth and facility.</p>
     </div>
   </div>
@@ -523,7 +523,7 @@ def build_hub():
 <section class="section" id="entry">
   <div class="section-tag">Before you begin</div>
   <h2>Entry preparation</h2>
-  <p>Complete <a href="{ENTRY}">Nephrology Nursing Module 11: Transplantation and Special Populations</a>, or show equivalent knowledge. Useful refreshers from the parent course are <a href="nephrology-nursing-01-kidney-function-renal-assessment.html">Module 1 (renal assessment)</a>, <a href="nephrology-nursing-04-aki-acute-kidney-support.html">Module 4 (acute kidney injury)</a>, <a href="nephrology-nursing-05-kidney-failure-treatment-choices.html">Module 5 (treatment choices)</a> and <a href="nephrology-nursing-17-teaching-evidence-based-practice.html">Module 17 (teaching)</a>. Facility placement requires verification of your current Professional Regulation Commission (PRC) registration and local orientation.</p>
+  <p>No earlier track is required. Read <a href="{ENTRY}">Nephrology Nursing Core Module 8: Transplantation and Special Populations</a> if transplantation is new to you. It is a helpful first look, not a requirement. Useful refreshers from the same Core track are <a href="nephrology-nursing-01-kidney-function-renal-assessment.html">Module 1 (renal assessment)</a>, <a href="nephrology-nursing-04-aki-acute-kidney-support.html">Module 5 (acute kidney injury)</a>, <a href="nephrology-nursing-05-kidney-failure-treatment-choices.html">Module 6 (treatment choices)</a> and <a href="nephrology-nursing-17-teaching-evidence-based-practice.html">Module 10 (teaching)</a>. Facility placement requires verification of your current Professional Regulation Commission (PRC) registration and local orientation.</p>
   <p><strong>Delivery.</strong> Six weeks at two modules a week: about {COURSE['core_hours']} hours of reading, case work and assessed simulation, plus about {COURSE['supervised_hours']} hours of supervised clinical exposure arranged locally. Both allocations are Academy design choices; preceptors may extend exposure until skills are demonstrated safely.</p>
 </section>
 
@@ -597,8 +597,8 @@ def build_hub():
 
 <section class="section" id="calculators">
   <div class="section-tag">Tools</div>
-  <h2>Calculators used in this subtrack</h2>
-  <p>The <strong>Tacrolimus Level Check</strong> was built for this subtrack: it tells you whether a sample was a true trough from the dose and draw times, computes the concentration-to-dose ratio, and calculates intrapatient variability from a series of levels. The others are existing site tools linked from the modules.</p>
+  <h2>Calculators used in this track</h2>
+  <p>The <strong>Tacrolimus Level Check</strong> was built for this track: it tells you whether a sample was a true trough from the dose and draw times, computes the concentration-to-dose ratio, and calculates intrapatient variability from a series of levels. The others are existing site tools linked from the modules.</p>
 {calc_cards(['calc-tacrolimus-level-check.html', 'calc-tacrolimus-dosing.html', 'calc-allograft-egfr-trend.html', 'calc-drug-interaction-checker.html', 'calc-transplant-prom.html', 'calc-donor-esrd-risk.html', 'calc-frailty-assessment.html', 'calc-kfre.html'], 'hub').replace('Calculators for this module', 'Calculators')}
 </section>
 
@@ -610,26 +610,26 @@ def build_hub():
 
 <section class="section" id="sources">
   <div class="section-tag">Evidence and policy register</div>
-  <h2>Sources behind this subtrack</h2>
+  <h2>Sources behind this track</h2>
   <p>Desk review dated 24 November 2026. Clinical recommendations are reviewed at least annually; PhilHealth issuances, forms, contracting status and center procedures must be verified before each use. Before release, the clinical content requires review by a transplant nurse educator and a transplant nephrologist, and the Philippine benefits and regulatory content by a benefits or regulatory lead.{cites.render(src)}</p>
 </section>"""
     main = tn_expand(main, HUB)
     nav = [("start", "Start here"), ("week", "A week on the service"), ("entry", "Entry"), ("modules", "Modules"), ("outcomes", "Competencies"), ("schedule", "Schedule"),
            ("assessment", "Assessment"), ("worksheets", "For educators"), ("calculators", "Calculators"), ("careers", "Careers"), ("sources", "Sources")]
-    related = [(PARENT, "Parent course", "Nephrology Nursing &amp; Hemodialysis", "The 17-module course this subtrack builds on."),
+    related = [(PARENT, "Related track", "Nephrology Nursing", "The family of nursing tracks: Core, Hemodialysis, Peritoneal Dialysis, Kidney Transplant, and Pediatric Dialysis."),
                (ENTRY, "Entry lesson", "Module 11: Transplantation and Special Populations", "The introductory transplant module."),
-               (MODS["01"]["slug"] + ".html", "Start", MODS["01"]["title"], "Module 1 of the subtrack."),
+               (MODS["01"]["slug"] + ".html", "Start", MODS["01"]["title"], "Module 1 of the track."),
                (EXAM, "Knowledge check", "End-of-Course Knowledge Check", "Twelve questions, one per module; pass at 10.")]
     page = N.shell(
-        HUB, "Transplant Nurse: Kidney Transplant Nursing Subtrack · Renal Care Academy",
-        "A free Philippine-first kidney transplant nursing subtrack of the Renal Care Academy: 12 modules on referral, compatibility, living and deceased donation, perioperative care, immunosuppression, rejection, infection, follow-up, PhilHealth and quality, with cases, knowledge checks and an OSCE capstone.",
+        HUB, "Kidney Transplant Nursing · Renal Care Academy",
+        "A free Philippine-first kidney transplant nursing track of the Renal Care Academy: 12 modules on referral, compatibility, living and deceased donation, perioperative care, immunosuppression, rejection, infection, follow-up, PhilHealth and quality, with cases, knowledge checks and an OSCE capstone.",
         "kidney transplant nursing course Philippines, transplant nurse training, transplant coordinator course, renal care academy, nephrology nursing transplant",
         "Nephrology Nursing &middot; Specialization", "Transplant Nurse",
         "Twelve modules that take a registered nurse from the transplant referral to lifelong follow-up: the physiology behind every task, what the latest evidence shows, and exactly where nursing scope begins and ends.",
         "Philippine registered nurses entering kidney transplant ward or clinic work &middot; transplant coordinators &middot; educators",
-        nav, bar("Subtrack home").replace(f'<span class="nc-sep">›</span><a href="{HUB}">{COURSE["title"]}</a><span class="nc-sep">›</span><span>Subtrack home</span>', f'<span class="nc-sep">›</span><span>{COURSE["title"]}</span>'),
+        nav, bar("Track home").replace(f'<span class="nc-sep">›</span><a href="{HUB}">{COURSE["title"]}</a><span class="nc-sep">›</span><span>Track home</span>', f'<span class="nc-sep">›</span><span>{COURSE["title"]}</span>'),
         main, N.glossary_block(main, []), N.related_block(related),
-        jsonld_extra={"@type": ["MedicalWebPage", "Course"], "description": "Kidney transplant nursing subtrack for Philippine registered nurses.",
+        jsonld_extra={"@type": ["MedicalWebPage", "Course"], "description": "Kidney transplant nursing track for Philippine registered nurses.",
                       "provider": {"@type": "Organization", "name": "Renal Care Matters", "url": SITE},
                       "hasPart": [{"@type": "LearningResource", "name": MODS[x]["title"], "url": f"{SITE}/guides/{MODS[x]['slug']}"} for x in ORDER],
                       "lastReviewed": COURSE["review_date"]},
@@ -670,18 +670,18 @@ def build_exam():
 <section class="section" id="next">
   <div class="section-tag">After the check</div>
   <h2>Next steps</h2>
-  <p>Prepare for the facilitated <a href="{MODS['12']['slug']}.html">capstone OSCE</a> and arrange the suggested supervised exposure with your nurse manager. Return to the <a href="{HUB}">subtrack home</a>.</p>
+  <p>Prepare for the facilitated <a href="{MODS['12']['slug']}.html">capstone OSCE</a> and arrange the suggested supervised exposure with your nurse manager. Return to the <a href="{HUB}">track home</a>.</p>
 </section>"""
     main = tn_expand(main, EXAM)
     page = N.shell(
         EXAM, "End-of-Course Knowledge Check: Transplant Nurse · Renal Care Academy",
-        "Twelve-question end-of-course knowledge check for the Renal Care Academy Transplant Nurse subtrack, one question drawn from each module, pass mark 10 of 12, with rationales.",
+        "Twelve-question end-of-course knowledge check for the Renal Care Academy Transplant Nurse track, one question drawn from each module, pass mark 10 of 12, with rationales.",
         "kidney transplant nursing quiz, transplant nurse exam, renal care academy knowledge check",
         "Nephrology Nursing &middot; Specialization", "End-of-Course Knowledge Check",
         "One question from each of the twelve modules, drawn at random each sitting. Pass with 10 of 12.",
         "Learners who have completed the twelve Transplant Nurse modules",
         [("exam", "Knowledge check"), ("next", "Next steps")], bar("Knowledge check"), main, N.glossary_block(main, []),
-        N.related_block([(HUB, "Subtrack home", COURSE["long_title"], "All modules and assessment details."),
+        N.related_block([(HUB, "Track home", COURSE["long_title"], "All modules and assessment details."),
                          (MODS["12"]["slug"] + ".html", "Capstone", MODS["12"]["title"], "The four-station OSCE.")]),
         jsonld_extra={"learningResourceType": "Quiz", "lastReviewed": COURSE["review_date"]},
         hero_img={"file": COURSE["hub_slug"] + "-vignette-hero", "alt": "A transplant nurse at a desk completing a knowledge check on a laptop."},
@@ -696,7 +696,7 @@ ENTRY_MARK = ("<!-- TN-SUBTRACK-START -->", "<!-- TN-SUBTRACK-END -->")
 
 
 def _other_specialty_cards():
-    """Cards for the other Nephrology Nursing subtracks (tools/academy/nursing_specialties.py)."""
+    """Cards for the other Nephrology Nursing tracks (tools/academy/nursing_specialties.py)."""
     import importlib.util
     p = ROOT / "tools" / "academy" / "nursing_specialties.py"
     if not p.exists():
@@ -711,8 +711,8 @@ def entry_blocks():
     m11 = f"""{ENTRY_MARK[0]}
 <section class="section" id="transplant-nurse">
   <div class="section-tag">Going further</div>
-  <h2>The Transplant Nurse subtrack</h2>
-  <p>This module is the entry lesson for the Renal Care Academy&rsquo;s <a href="{HUB}">Transplant Nurse subtrack</a>: twelve modules on referral, compatibility, living and deceased donation, perioperative care, immunosuppression and drug levels, rejection, infection, long-term follow-up, PhilHealth benefits and privacy, quality, and a four-station simulation capstone. Start with <a href="{MODS['01']['slug']}.html">Module 1: {MODS['01']['title']}</a>.</p>
+  <h2>The Transplant Nurse track</h2>
+  <p>This module is the entry lesson for the Renal Care Academy&rsquo;s <a href="{HUB}">Transplant Nurse track</a>: twelve modules on referral, compatibility, living and deceased donation, perioperative care, immunosuppression and drug levels, rejection, infection, long-term follow-up, PhilHealth benefits and privacy, quality, and a four-station simulation capstone. Start with <a href="{MODS['01']['slug']}.html">Module 1: {MODS['01']['title']}</a>.</p>
 </section>
 {ENTRY_MARK[1]}
 """
@@ -723,7 +723,7 @@ def entry_blocks():
                     HUB[:-5])
     hub = f"""{ENTRY_MARK[0]}
 <section class="section" id="specialty">
-  <div class="section-tag">Specialty subtracks</div>
+  <div class="section-tag">Specialty tracks</div>
   <h2>Go deeper after the core</h2>
   <div class="nc-modgrid">
 {_other_specialty_cards()}{_tn_card}
@@ -733,7 +733,7 @@ def entry_blocks():
 """
     landing = f"""{ENTRY_MARK[0]}
     <a class="tc-branch" href="{HUB}">
-      <span class="tc-branch-body"><small>Specialty subtrack &middot; registered nurses</small><b>Transplant Nurse</b><span>Kidney transplant ward and clinic nursing: referral, compatibility, living and deceased donation, perioperative care, immunosuppression, rejection and infection surveillance, PhilHealth benefits and privacy, quality, and a simulation capstone. Part of Nephrology Nursing.</span><span><strong>12 modules &middot; knowledge check &middot; OSCE capstone</strong></span></span>
+      <span class="tc-branch-body"><small>Track &middot; registered nurses</small><b>Transplant Nurse</b><span>Kidney transplant ward and clinic nursing: referral, compatibility, living and deceased donation, perioperative care, immunosuppression, rejection and infection surveillance, PhilHealth benefits and privacy, quality, and a simulation capstone. Part of Nephrology Nursing.</span><span><strong>12 modules &middot; knowledge check &middot; OSCE capstone</strong></span></span>
     </a>
 {ENTRY_MARK[1]}
 """
@@ -758,12 +758,12 @@ def wire_parent():
             continue
         s = s.replace(anchor, block + anchor, 1)
         if fname == ENTRY and 'href="#transplant-nurse"' not in s:
-            s = s.replace('<a class="nav-pill" href="#case">', '<a class="nav-pill" href="#transplant-nurse">Transplant Nurse subtrack</a>\n<a class="nav-pill" href="#case">', 1)
+            s = s.replace('<a class="nav-pill" href="#case">', '<a class="nav-pill" href="#transplant-nurse">Transplant Nurse track</a>\n<a class="nav-pill" href="#case">', 1)
         if fname == PARENT and 'href="#specialty"' not in s:
-            s = s.replace('<a class="nav-pill" href="#progression">', '<a class="nav-pill" href="#specialty">Specialty subtracks</a>\n<a class="nav-pill" href="#progression">', 1)
+            s = s.replace('<a class="nav-pill" href="#progression">', '<a class="nav-pill" href="#specialty">Specialty tracks</a>\n<a class="nav-pill" href="#progression">', 1)
         p.write_text(s, encoding="utf-8")
         done.append(fname)
-    # Academy landing page: Transplant Nurse shown as a subtrack nested under the Nephrology Nursing card
+    # Academy landing page: Transplant Nurse shown as a track nested under the Nephrology Nursing card
     spec = importlib.util.spec_from_file_location("tn_landing", ROOT / "tools" / "transplant_nurse" / "landing.py")
     L = importlib.util.module_from_spec(spec); spec.loader.exec_module(L)
     r = L.wire(ACADEMY / "index.html")

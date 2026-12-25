@@ -23,6 +23,7 @@ import sys as _retention_sys
 from pathlib import Path as _RetentionPath
 _retention_sys.path.insert(0, str(_RetentionPath(__file__).resolve().parents[2]))
 from tools.asset_retention import prune_asset
+from tools.academy import shared_tracks as ST
 import hashlib, html, json, re, sys
 from pathlib import Path
 
@@ -31,7 +32,7 @@ ACADEMY = ROOT / "academy"
 ASSETS = ROOT / "assets"
 NAME = "academy-study-record"
 
-TAG_RE = re.compile(r'\n?<script src="[^"]*assets/' + NAME + r'\.[0-9a-f]{10}\.js" defer></script>')
+TAG_RE = re.compile(r'\n?<script src="[^"]*assets/' + NAME + r'\.[0-9a-f]{10}\.js"(?: data-hub="[^"]*")? defer></script>')
 LIST_RE = re.compile(r'\n?<script type="application/json" id="rcm-study-modules">.*?</script>', re.S)
 SEC_RE = re.compile(r'\n?<!-- STUDY-RECORD-START -->.*?<!-- STUDY-RECORD-END -->', re.S)
 PILL_RE = re.compile(r'\n?<a class="nav-pill" href="#study-record">Study record</a>')
@@ -43,7 +44,7 @@ def is_copy(name):
 
 
 def modules_of(hub):
-    return sorted(f for f in ACADEMY.glob(hub.stem + "-[0-9][0-9]-*.html") if not is_copy(f.name))
+    return ST.modules_of(hub.stem, ACADEMY)          # Nephrology Nursing Core and Hemodialysis Nursing share page addresses
 
 
 def has_checklist(text):
@@ -80,8 +81,8 @@ def payload(hub, hub_text):
         store = store or store_key(t)
         pm = re.search(r'id="nc-quiz"[^>]*data-pass="(\d+)"', t) or re.search(r'data-pass="(\d+)"[^>]*id="nc-quiz"', t)
         mods.append([MOD_RE.search(f.name).group(1), title_of(t, f.stem), f.name, 1 if has_checklist(t) else 0,
-                     int(pm.group(1)) if pm else 0])
-    return {"track": hub.stem, "name": track_name(hub_text, hub.stem), "store": store,
+                     int(pm.group(1)) if pm else 0] + ([ST.label(ST.module_id(f.name))] if ST.is_shared(hub.stem) else []))
+    return {"track": ST.store_of(hub.stem), **({"examTrack": hub.stem} if ST.is_shared(hub.stem) else {}), "name": track_name(hub_text, hub.stem), "store": store,
             "exam": (ACADEMY / (hub.stem + "-final-exam.html")).exists(), "modules": mods}
 
 
@@ -161,7 +162,8 @@ def main():
             add = f'<script type="application/json" id="rcm-study-modules">{lst}</script>\n' + tag
             hubs += 1
         elif MOD_RE.search(f.name) and has_checklist(text):
-            add = tag
+            slug = ST.track_slug(f.name)          # shared pages: name the hub that holds this module's study record
+            add = tag.replace(" defer>", f' data-hub="{slug}" defer>') if slug else tag
             mods += 1
         if add:
             i = text.rfind("</body>")

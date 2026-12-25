@@ -164,6 +164,9 @@
   /* ---------- module quiz progress (recorded by academy-progress.js on each module page) ---------- */
   var PKEY = "rcm-cert-progress";
   var TRACK = CUSTOM ? CUSTOM.track : location.pathname.split("/").pop().replace(/\.html$/, "").replace(/-final-exam$/, "");
+  // Two tracks may share one set of module files (Nephrology Nursing Core and Hemodialysis Nursing): data-store names the
+  // record their module quizzes and study time are kept under; the examination result stays under the track itself.
+  var STORE = !CUSTOM && me && me.getAttribute("data-store") || TRACK;
   var MODS = [];
   try { MODS = JSON.parse((document.getElementById("rcm-cert-modules") || {}).textContent || "[]"); } catch (e) {}
   if (CUSTOM) MODS = CUSTOM.modules;
@@ -173,10 +176,10 @@
   (function importRemembered() {
     try {
       var store = document.documentElement.getAttribute("data-nc-store") ||
-        (document.body.getAttribute("data-course") ? "rcm-course-" + document.body.getAttribute("data-course") + "-progress" : "");
+        (document.body.getAttribute("data-course") ? "rcm-course-" + document.body.getAttribute("data-course") + "-progress" : STORE === "nephrology-nursing" ? "rcm-nursing-progress" : "");
       var prev = store && JSON.parse(localStorage.getItem(store) || "null");
       if (!prev || !prev.modules) return;
-      var o = pload(), t = o[TRACK] || (o[TRACK] = {}), changed = false;
+      var o = pload(), t = o[STORE] || (o[STORE] = {}), changed = false;
       Object.keys(prev.modules).forEach(function (k) {
         var mm = k.match(/(\d\d)$/), r = prev.modules[k];
         if (!mm || k === "exam" || !r || !r.total || t[mm[1]]) return;
@@ -186,9 +189,9 @@
       if (changed) psave(o);
     } catch (e) {}
   })();
-  function times() { try { return (JSON.parse(localStorage.getItem("rcm-cert-time") || "{}") || {})[TRACK] || {}; } catch (e) { return {}; } }
+  function times() { try { return (JSON.parse(localStorage.getItem("rcm-cert-time") || "{}") || {})[STORE] || {}; } catch (e) { return {}; } }
   function progress() {
-    var t = pload()[TRACK] || {}, tm = times(), done = 0, secs = 0;
+    var o = pload(), t = o[STORE] || {}, tm = times(), done = 0, secs = 0;
     var list = MODS.map(function (m) {
       var r = t[m[0]], sec = +tm[m[0]] || 0;
       if (CUSTOM && r) {
@@ -197,10 +200,11 @@
       }
       var complete = !!(r && r.p) && (!CUSTOM || sec >= CUSTOM.assignment.readMinutes[m[0]] * 60);
       if (complete) done++; secs += sec;
-      return { nn: m[0], title: m[1], href: m[2], r: r, sec: sec, complete: complete };
+      return { nn: m[0], no: !CUSTOM && m[4] || String(+m[0]), title: m[1], href: m[2], r: r, sec: sec, complete: complete };
     });
-    return { list: list, done: done, total: list.length, all: !list.length || done === list.length, exam: t._exam || null, secs: secs };
+    return { list: list, done: done, total: list.length, all: !list.length || done === list.length, exam: (o[TRACK] || {})._exam || null, secs: secs };
   }
+  function modName(m) { return (m.no.charAt(0) === "A" ? "Advanced Module " + m.no.slice(1) : "Module " + m.no); }
   // 3725 s -> "1 h 02 min"; under a minute -> "<1 min"
   function dur(sec) {
     var m = Math.round(sec / 60);
@@ -566,7 +570,7 @@
         ctx.textAlign = "center"; ctx.font = "800 " + (fs + 2) + "px " + SANS;
         ctx.fillStyle = ok ? "#2e6b3e" : r ? "#b45309" : "#9aa3b2"; ctx.fillText(ok ? "✓" : r ? "!" : "○", cx + 22, ty);
         ctx.textAlign = "left"; ctx.fillStyle = INK; ctx.font = "600 " + fs + "px " + SANS;
-        var label = ellipsize(ctx, +m.nn + ". " + m.title, cw - 420); ctx.fillText(label, cx + 44, ty);
+        var label = ellipsize(ctx, m.no + ". " + m.title, cw - 420); ctx.fillText(label, cx + 44, ty);
         ctx.textAlign = "right"; ctx.font = "500 " + fs + "px " + SANS; ctx.fillStyle = m.sec ? INK : MUTED;
         ctx.fillText(CUSTOM ? Math.floor(m.sec/60) + " / " + CUSTOM.assignment.readMinutes[m.nn] + "m" : dur(m.sec), cx + cw - 286, ty);
         ctx.font = "600 " + fs + "px " + SANS; ctx.fillStyle = ok ? INK : MUTED;
@@ -883,7 +887,7 @@
       '</span></span></summary><ol>' + pr.list.map(function (m) {
         var r = m.r, ok = r && r.p;
         return '<li class="' + (ok ? "ok" : r ? "try" : "") + '"><span class="rcm-cc-mk" aria-hidden="true">' + (ok ? "✓" : r ? "!" : "") + '</span>' +
-          (validLink(m.href) ? '<a href="' + esc(m.href) + '#quiz">Module ' + +m.nn + ': ' + esc(m.title) + '</a>' : 'Module ' + +m.nn + ': ' + esc(m.title)) +
+          (validLink(m.href) ? '<a href="' + esc(m.href) + '#quiz">' + modName(m) + ': ' + esc(m.title) + '</a>' : modName(m) + ': ' + esc(m.title)) +
           '<span class="rcm-cc-sc">' + (r ? r.s + "/" + r.t + (ok ? "" : ", not yet passed") : "not taken") + '</span></li>';
       }).join("") + '</ol>' + (pr.all ? '' :
         '<div class="rcm-cc-prog"><input type="text" maxlength="70" autocomplete="name" placeholder="Full name" aria-label="Name for the progress record">' +
@@ -913,7 +917,7 @@
       '<p>' + p.score + ' of ' + p.total + ' best answers (' + Math.round(100 * p.score / p.total) + '%). ' +
       'One step left: your certificate unlocks when every module quiz is passed. Still to pass (' + left.length + '):</p>' +
       '<ul class="rcm-cert-left">' + left.map(function (m) {
-        return '<li>' + (validLink(m.href) ? '<a href="' + esc(m.href) + '#quiz">Module ' + +m.nn + ': ' + esc(m.title) + '</a>' : 'Module ' + +m.nn + ': ' + esc(m.title)) + '</li>';
+        return '<li>' + (validLink(m.href) ? '<a href="' + esc(m.href) + '#quiz">' + modName(m) + ': ' + esc(m.title) + '</a>' : modName(m) + ': ' + esc(m.title)) + '</li>';
       }).join("") + '</ul>' +
       '<p>Need to show your progress to a preceptor? Print a progress record (it is not a certificate).</p>' +
       '<div class="rcm-cert-row"><input type="text" maxlength="70" autocomplete="name" placeholder="Full name, e.g. Juan Dela Cruz" aria-label="Name for the progress record">' +
