@@ -111,8 +111,6 @@ def build():
 <div class="rcm-share-slot" aria-hidden="true"></div>{slot_css}</div>
 {book_flip.render(data)}</div>
 {who(data)}
-<details class="rca-directory"><summary>See all {tracks} tracks in one list</summary>{directory}</details>
-<p class="rca-staff"><a href="staff-requirements.html">Hiring or onboarding? See the Philippine requirements for every role →</a></p>
 <p class="rca-live" id="rca-live" role="status" aria-live="polite"></p>
 </div></section><script type="application/json" id="rca-data">{payload}</script>
 <!-- ACADEMY-LANDING-END -->'''
@@ -120,6 +118,20 @@ def build():
   s=re.sub(r'<!-- ACADEMY-LANDING-START -->.*?<!-- ACADEMY-LANDING-END -->',lambda _:hero,s,flags=re.S)
  else:
   s=re.sub(r'<section class="hero acad-hero">.*?</section>\s*<script>.*?</script>',lambda _:hero,s,count=1,flags=re.S)
+ # Every track, always open, as the first section of the page body (never folded: Dr. Rivero, Dec 26 2026).
+ body=f'''<!-- ACADEMY-ALL-TRACKS-START -->
+<section class="section" id="all-tracks">
+  <div class="section-tag">All tracks</div>
+  <h2>All {tracks} tracks, by role</h2>
+  {directory}
+  <p class="at-staff"><a href="staff-requirements.html">Hiring or onboarding? See the Philippine requirements for every role</a></p>
+</section>
+<!-- ACADEMY-ALL-TRACKS-END -->
+'''
+ s=re.sub(r'<!-- ACADEMY-ALL-TRACKS-START -->.*?<!-- ACADEMY-ALL-TRACKS-END -->\n','',s,flags=re.S)
+ s=s.replace('<main class="container">\n','<main class="container">\n'+body,1)
+ if 'href="#all-tracks"' not in s:
+  s=s.replace('<a class="nav-pill" href="#tools">','<a class="nav-pill" href="#all-tracks">All tracks</a>\n<a class="nav-pill" href="#tools">',1)
  # A separate stylesheet keeps shared shell and existing clinical content intact. Tags already on the page stay
  # where they are and only get the current version; missing ones are appended to the head.
  for ext,tag in (('css','<link rel="stylesheet" href="{}">'),('js','<script defer src="{}"></script>')):
