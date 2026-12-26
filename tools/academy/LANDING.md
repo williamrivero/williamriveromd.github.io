@@ -2,6 +2,7 @@
 
 Dec 26 2026: `data/academy-groups.json` is the source for role groups and their tracks. Add or remove a track there (the old `wire_landing.py` scripts no longer apply to the home page), then run both builders:
 
+- `build_regulations.py` (`--check`) writes `academy/dialysis-regulations.html` (Dialysis Rules and Laws) from `data/dialysis-regulations.json`: edit the JSON, move `checked` only after opening the links again. Linked from the physicians, administrative-staff and staff-requirements pages, the home page and three track homes.
 - `build_groups.py` (`--check`) writes `academy/physicians.html`, `technicians.html`, `ancillary-staff.html`, `administrative-staff.html`, and the requirements, onboarding and new-role block in `nephrology-nursing.html`.
 - `build_landing.py` refreshes the marked landing block in `academy/index.html`: hero, Book of Tracks, the "Which one is you?" picture (person positions in `SPOTS`, phone faces in `images/academy/landing/group-faces.webp`), and the folded list of all tracks.
 

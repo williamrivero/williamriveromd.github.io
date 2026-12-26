@@ -53,6 +53,7 @@ COURSE = {
 {{cards:What this track will help you do|Take the job safely::Read an appointment, map who decides what, and refuse to sign what you cannot oversee.|Pass the inspection you did not prepare for::Trace a requirement from the rule to the floor and back.|Follow the money::Trace a session from the chart to the PhilHealth claim.|Hold the line::Stop a station, a shift, or a whole unit when a control fails, and restart it on evidence.|Count every patient::Run a disaster response that ends with every displaced patient accounted for.|Lead people and money::Defend safe staffing, resolve conflicts, and write a board brief an owner can act on.|Grow carefully::Judge a new service or technology on evidence, and plan your first 90 days.}}
 {{fig:dch00_map}}
 <p>The track is written in plain language. Every new term is explained when it first appears, and every module has figures, a case, a calculator, a skills checklist, and a self-assessment. Modules 9 to 14 rehearse the decisions that arrive with pressure attached: an owner, a family, a reporter, a regulator.</p>
+<p>Keep <a href="dialysis-regulations.html">Dialysis Rules and Laws</a> open beside the track. It lists the laws, orders, and circulars a clinical head answers to, with links to the official copies.</p>
 """,
     "exam_draw": 40,
     "is_not": ("It is a training track written independently from published laws, regulations, guidelines, and research. It is not a "

@@ -50,6 +50,7 @@ COURSE = {
 {{fig:uom00_map}}
 {{cards:What this track will help you do|Know who decides::Map decision rights, run a closed-loop opening huddle, and escalate so someone owns the problem.|Stay inspection-ready::Keep an evidence index current and write a corrective action that proves the fix worked.|Match capacity to safe staffing::Count stations, staff, and slots, and protect the long-gap day.|Keep the invisible barriers up::Close the loop on serology results, water logs, alarms, and recalls.|Follow the money::Trace a session from the chart to the PhilHealth payment, and a peso from the budget to the bank.|Pay people correctly::Run attendance, payroll, and statutory remittances that staff and regulators can trust.|Keep treating through a typhoon::Plan outages, transfers, and restarts so every patient is accounted for.}}
 <p>The track is written in plain language. Every new term is explained when it first appears. Each module has figures, a field case, a supervised-practice checklist, and a self-assessment. Module 13 is for freestanding units and Module 14 for hospital units; study the one that fits your setting, or both.</p>
+<p>Keep <a href="dialysis-regulations.html">Dialysis Rules and Laws</a> open beside the track. It lists the laws, orders, and circulars a unit manager answers to, with links to the official copies.</p>
 """,
     "exam_draw": 40,
     "is_not": ("It is a training track written independently from published laws, regulations, guidelines, and research. It is not a license, "

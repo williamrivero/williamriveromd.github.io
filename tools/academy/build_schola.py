@@ -184,7 +184,7 @@ def resources(text, page_url, small):
 
 # ── tracks ─────────────────────────────────────────────────────────────────────────────────────────────────
 SHARED_PAGES = ("custom-curriculum.html", "index.html", "review-deck.html", "same-event-every-role.html", "emergency-cards.html", "emergency-readiness.html",
-                "physicians.html", "technicians.html", "ancillary-staff.html", "administrative-staff.html", "staff-requirements.html")   # group pages (build_groups.py)
+                "physicians.html", "technicians.html", "ancillary-staff.html", "administrative-staff.html", "staff-requirements.html", "dialysis-regulations.html")   # group pages (build_groups.py), rules index (build_regulations.py)
 
 
 def hub_names(names):

@@ -131,6 +131,7 @@ def build():
   <h2>All {tracks} tracks, by role</h2>
   {link_headings(directory)}
   <p class="at-staff"><a href="staff-requirements.html">Hiring or onboarding? See the Philippine requirements for every role</a></p>
+  <p class="at-staff"><a href="dialysis-regulations.html">Running a unit? See Dialysis Rules and Laws: the orders, circulars, and laws to keep at hand</a></p>
 </section>
 <!-- ACADEMY-ALL-TRACKS-END -->
 '''

@@ -108,6 +108,8 @@ TRACKS = {
     "ancillary-staff": ("academy/ancillary-staff.html", "ancillary", "Ancillary Staff", "CHOOSE YOUR TRACK", "Six tracks for the wider kidney team"),
     "administrative-staff": ("academy/administrative-staff.html", "administrative", "Administrative Staff", "CHOOSE YOUR TRACK", "Unit manager · Claims · Owner"),
     "staff-requirements": ("academy/staff-requirements.html", "administrative", "Staff Requirements", "ROLE BY ROLE", "28 roles · DOH and PSN rules · Onboarding"),
+    # tools/academy/build_regulations.py
+    "dialysis-regulations": ("academy/dialysis-regulations.html", "administrative", "Dialysis Rules and Laws", "READY REFERENCE", "DOH · PhilHealth · PSN · and more"),
     "resuscitation-lab": ("academy/resuscitation-lab.html", "emergency", "Dialysis Team Resuscitation Lab",
                           "BLS-, ALS- AND PALS-ALIGNED REVIEW", "13 modules · 17 megacodes · Practice Lab"),
     "disaster-preparedness": ("academy/disaster-preparedness.html", "emergency", "Disaster Preparedness and Response",

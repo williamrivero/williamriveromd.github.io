@@ -52,6 +52,11 @@ CSS = """<style id="academy-group-css">
 </style>"""
 
 
+RULES = """
+  <p><a href="dialysis-regulations.html">Read the rules themselves: Dialysis Rules and Laws, with links to the official copies</a></p>"""
+RULES_ON = ("physicians", "administrative")               # the groups that answer for the clinic's license (page: build_regulations.py)
+
+
 def esc(t):
     return html.escape(t, quote=False)
 
@@ -75,7 +80,7 @@ def info(g):
   <h2>Who can hold each role</h2>
   <p>Open a role to see what the Department of Health (DOH) licensing rules and the Philippine Society of Nephrology (PSN) guidelines ask of it. Where the two differ, both are shown; the PSN guideline is usually the stricter.</p>
 {chr(10).join(req)}
-  <p><a href="staff-requirements.html">See every role in the unit in one table</a></p>
+  <p><a href="staff-requirements.html">See every role in the unit in one table</a></p>{RULES if g["key"] in RULES_ON else ""}
   <p class="ag-src">Sources: DOH Administrative Order No. 2012-0001, Sec. V.B.2.a; Philippine Society of Nephrology (2024), <em>Guidelines for nephrologists in the operation of hemodialysis clinics</em>, Sec. III.A.{acts} A summary for orientation, not legal advice. Check the current issuances and your unit&rsquo;s license and PhilHealth accreditation.</p>
 </section>
 
@@ -149,7 +154,7 @@ def staff_html():
   <div class="section-tag">Philippine requirements</div>
   <h2>Who can hold each role</h2>
   <p>{n} roles, in five groups. Each entry summarizes what the Department of Health (DOH) licensing rules and the Philippine Society of Nephrology (PSN) guidelines ask. Where the two differ, both are shown; the PSN guideline is usually the stricter. The role names open their study tracks.</p>
-{roles}
+{roles}{RULES}
 {src}
 </section>
 
