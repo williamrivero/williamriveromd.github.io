@@ -1869,3 +1869,7 @@ html[data-theme~="dark"] #lc-app .maplibregl-ctrl-attrib a{color:#9fd9d0}
 #lc-app .lc-service{font-size:12px;padding:1px 4px}
 #lc-app .lc-linkbtn[data-act="approx-info"]{min-width:24px;min-height:24px;display:inline-flex;align-items:center;justify-content:center}
 @media(max-width:640px){#lc-app .lc-panel-actions{grid-template-columns:none;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr)}}
+/* Open drawers stay inside the visible part of the map (offsets set by fitDrawer() in locator-drawers.js), so Reset and
+   Show results are never below the screen or under the phone bottom bar (Dec 27 2026). */
+#lc-app #lc-centers[data-side].atl-drw.atl-open,#lc-app #lc-details[data-side].atl-drw.atl-open{top:var(--lc-drawer-top,0px)!important;bottom:auto!important;height:calc(100% - var(--lc-drawer-top,0px) - var(--lc-drawer-bottom,0px))!important;max-height:none!important}
+#lc-app:not(:fullscreen,.lc-touch-fullscreen) .atl-x:is(.atl-l,.atl-r){top:calc(8px + var(--lc-drawer-top,0px))!important}

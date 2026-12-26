@@ -247,12 +247,27 @@
     ['left', 'right', 'transform'].forEach(function(p) { el.style.removeProperty(p); });
     set(el, 'atl-drw-l', k === 'l'); set(el, 'atl-drw-r', k === 'r');
   }
+  // The Finder drawers are as tall as the map box, which can run past the screen or under the phone bottom bar while the
+  // page is locked, so Reset / Show results could not be reached. Keep an open drawer inside the part of the map that shows.
+  function fitDrawer(reveal) {
+    var app = LOCATOR && D.getElementById('lc-app'); if (!app) return;
+    var full = D.fullscreenElement === app || app.classList.contains('lc-touch-fullscreen');
+    var head = D.querySelector('.site-header'), bar = D.querySelector('.rcm-tb');
+    var hr = head && head.getBoundingClientRect(), top = !full && hr && hr.top <= 0 && hr.bottom > 0 ? hr.bottom : 0;
+    var bottom = innerHeight - (!full && bar ? bar.offsetHeight : 0), box = app.getBoundingClientRect();
+    if (reveal && !full && Math.min(box.bottom, bottom) - Math.max(box.top, top) < Math.min(box.height, bottom - top) * .8) {
+      window.scrollBy({top:box.top - top, behavior:'instant'}); box = app.getBoundingClientRect();
+    }
+    var up = Math.max(0, Math.round(top - box.top)), down = Math.max(0, Math.round(box.bottom - bottom));
+    if (box.height - up - down < 200) up = down = 0;
+    app.style.setProperty('--lc-drawer-top', up + 'px'); app.style.setProperty('--lc-drawer-bottom', down + 'px');
+  }
   function open(k, selection) {
     apply();
     if (sides[k]) drawerSide(sides[k].el, k);
     var s = sides[k]; if (!s || !s.on) return; var trigger = D.activeElement; closeAll(true); opener = trigger && trigger !== D.body ? trigger : s.tab;
     if (LOCATOR && !selection && !(history.state && history.state.lcDrawer)) history.pushState(Object.assign({}, history.state, {lcDrawer:true}), '', location.href);
-    s.el.classList.add('atl-open'); scrim.classList.add('atl-open'); H.classList.add('atl-lock'); s.tab.setAttribute('aria-expanded', 'true'); s.pb.setAttribute('aria-expanded', 'true');
+    s.el.classList.add('atl-open'); scrim.classList.add('atl-open'); fitDrawer(true); H.classList.add('atl-lock'); s.tab.setAttribute('aria-expanded', 'true'); s.pb.setAttribute('aria-expanded', 'true');
     xbtn.className = 'atl-x atl-' + k; xbtn.setAttribute('aria-label', 'Close ' + s.name.toLowerCase()); syncFocusState();
     // Opening Centers should reveal results without summoning the mobile keyboard.
     // Journey actions can explicitly focus search afterward when it is useful.
@@ -317,11 +332,11 @@
     if ((!anyL && !anyR) || !D.querySelector('.atl-drw.atl-open')) { set(scrim, 'atl-open', false); set(H, 'atl-lock', false); }
   }
   var queued = false;
-  function later() { if (queued) return; queued = true; requestAnimationFrame(function () { queued = false; apply(); }); }
+  function later() { if (queued) return; queued = true; requestAnimationFrame(function () { queued = false; apply(); fitDrawer(); }); }
   var settleTimer;
   function settledLayout() {
     requestAnimationFrame(function() { requestAnimationFrame(apply); });
-    clearTimeout(settleTimer); settleTimer = setTimeout(apply, 300);
+    clearTimeout(settleTimer); settleTimer = setTimeout(function() { apply(); fitDrawer(); }, 300);
   }
   // Front dialogs own keyboard focus and Escape; never dismiss the panel behind them.
   function frontDialogOpen() { return !!D.querySelector('#vid-lb.open,#rc-appearance:not([hidden]),#lc-needs[open]'); }
@@ -354,6 +369,7 @@
       setTimeout(closeAll, 140);
     });
     window.addEventListener('resize', later);
+    if (LOCATOR) window.addEventListener('scroll', function () { if (D.querySelector('.atl-drw.atl-open')) later(); }, {passive:true});
     if (window.visualViewport) window.visualViewport.addEventListener('resize', settledLayout);
     window.addEventListener('orientationchange', settledLayout);
     window.addEventListener('pageshow', settledLayout);
