@@ -56,7 +56,7 @@ def who(data):
 
 def forward():
  return ('<script>(function(){var m='+json.dumps(MOVED,separators=(',',':'))+',q={qualifications:1,onboarding:1,"new-role":1};'
-  'function f(){var h=location.hash.slice(1);if(m[h])location.replace("/academy/"+m[h]);else if(q[h])location.replace("#tracks");}'
+  'function f(){var h=location.hash.slice(1);if(m[h])location.replace("/academy/"+m[h]);else if(q[h])location.replace("/academy/staff-requirements#"+h);}'
   'f();addEventListener("hashchange",f);})();</script>')
 
 
@@ -112,6 +112,7 @@ def build():
 {book_flip.render(data)}</div>
 {who(data)}
 <details class="rca-directory"><summary>See all {tracks} tracks in one list</summary>{directory}</details>
+<p class="rca-staff"><a href="staff-requirements.html">Hiring or onboarding? See the Philippine requirements for every role →</a></p>
 <p class="rca-live" id="rca-live" role="status" aria-live="polite"></p>
 </div></section><script type="application/json" id="rca-data">{payload}</script>
 <!-- ACADEMY-LANDING-END -->'''
