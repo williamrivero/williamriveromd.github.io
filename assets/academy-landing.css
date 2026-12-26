@@ -113,3 +113,13 @@ html[data-shade=epaper] .bkf-book{filter:none;transform:none}html[data-shade=epa
 /* "Ways to use" fifth card fills its row; the module steps start at the figure's edge */
 #use .tc-cards>.tc-card:last-child:nth-child(odd){grid-column:1/-1}
 #how .tc-flow,#how .tc-flow li{margin:0}#how .tc-flow{padding-left:0}
+
+/* Column headings in "All tracks" open the group's page */
+#all-tracks .acad-col-h{position:relative;align-items:center;min-height:44px;padding:0 2px}
+#all-tracks .acad-col-h small{margin-left:auto}
+#all-tracks .acad-col-h::after{content:"\203A";font-size:1.5em;line-height:1;color:var(--fam);transition:transform .15s}
+html[data-theme="dark"] #all-tracks .acad-col-h::after{color:color-mix(in srgb,var(--fam) 45%,#fff)}
+#all-tracks .acad-col-go{position:absolute;inset:0;border-radius:6px}
+#all-tracks .acad-col-go:focus-visible{outline:2px solid var(--teal);outline-offset:2px}
+#all-tracks .acad-tracks .acad-col-h:hover{border-bottom-color:currentColor}
+#all-tracks .acad-col-h:hover::after{transform:translateX(3px)}

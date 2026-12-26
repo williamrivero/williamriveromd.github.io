@@ -82,7 +82,13 @@ def course_directory(landing):
     match = re.search(r'<nav class="acad-tracks acad-cols".*?</nav>', landing, re.S)
     if not match:
         raise ValueError("Academy course directory missing from the landing page")
-    return match.group()
+    return re.sub(r'<a class="acad-col-go".*?</a>', '', match.group(), flags=re.S)
+
+
+def link_headings(directory):
+    """Each column heading opens that group's page. The link covers the heading, so its markup stays as the track tools expect."""
+    return re.sub(r'(<div class="acad-col" data-family="([^"]+)"><div class="acad-col-h">([^<]+)<small>\d+</small>)',
+                  lambda m: f'{m.group(1)}<a class="acad-col-go" href="{GROUP_PAGES[m.group(2)]["slug"]}.html" aria-label="{m.group(3)}: open the page for this group"></a>', directory)
 
 
 def build():
@@ -123,7 +129,7 @@ def build():
 <section class="section" id="all-tracks">
   <div class="section-tag">All tracks</div>
   <h2>All {tracks} tracks, by role</h2>
-  {directory}
+  {link_headings(directory)}
   <p class="at-staff"><a href="staff-requirements.html">Hiring or onboarding? See the Philippine requirements for every role</a></p>
 </section>
 <!-- ACADEMY-ALL-TRACKS-END -->
