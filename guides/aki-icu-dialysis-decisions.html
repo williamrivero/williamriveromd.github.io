@@ -30,7 +30,7 @@ var m=s.getItem('wgmr-theme-mode');if(m==='epaper'){m='light';s.setItem('wgmr-th
 var t=m;if(m==='auto'){var h=new Date().getHours();t=h>=6&&h<18?'light':(h>=18&&h<22?'dim':'dark');}
 d.setAttribute('data-theme-mode',m);s.setItem('wgmr-dark',t==='dim'||t==='dark'?'1':'0');
 if(t==='dim'||t==='dark')d.setAttribute('data-theme','dark');
-d.setAttribute('data-dimg','im6tbnj iw5e1xm iz3bdw3 jwvn5j4 j6z7rhe juq3f1e joa4zqd js9w7ak jup97ys jqol95t jkr1tqe j9mozki jx0cflf');if(t==='dim'){d.setAttribute('data-shade','dim');if(document.readyState==='loading'){document.write('<link id="rc-dim-css" rel="stylesheet" href="'+C+'">');}else{var l=document.createElement('link');l.id='rc-dim-css';l.rel='stylesheet';l.href=C;document.head.appendChild(l);}}
+d.setAttribute('data-dimg','im6tbnj ii3rgqw iz3bdw3 jwvn5j4 j6z7rhe juq3f1e joa4zqd js9w7ak jup97ys j9mozki jx0cflf jkr1tqe jqol95t');if(t==='dim'){d.setAttribute('data-shade','dim');if(document.readyState==='loading'){document.write('<link id="rc-dim-css" rel="stylesheet" href="'+C+'">');}else{var l=document.createElement('link');l.id='rc-dim-css';l.rel='stylesheet';l.href=C;document.head.appendChild(l);}}
 }catch(e){}})();</script>
 <script src="/assets/theme.02816c9ceb.js" defer></script>
 <!-- /rc-theme-boot -->
@@ -1830,9 +1830,9 @@ html[data-theme="dark"] .scenario-card p,html[data-theme="dark"] .scenario-card 
 
 /* ── PASSPORT / OUTCOME CHECKLIST (numbered light panel) ── */
 .passport{background:var(--bg);border:1px solid var(--border);border-radius:14px;padding:8px 8px;margin:24px 0;list-style:none;counter-reset:pp;}
-.passport li{display:flex;gap:14px;padding:12px 16px;border-bottom:1px solid var(--border);font-size:14px;color:var(--text-mid);line-height:1.55;counter-increment:pp;}
+.passport li{position:relative;padding:12px 16px 12px 54px;border-bottom:1px solid var(--border);font-size:14px;color:var(--text-mid);line-height:1.55;counter-increment:pp;}
 .passport li:last-child{border-bottom:none;}
-.passport li::before{content:counter(pp);flex-shrink:0;width:24px;height:24px;border-radius:50%;background:var(--navy);color:#fff;font-family:'Inter',sans-serif;font-size:12px;font-weight:700;display:flex;align-items:center;justify-content:center;}
+.passport li::before{content:counter(pp);position:absolute;left:16px;top:12px;width:24px;height:24px;border-radius:50%;background:var(--navy);color:#fff;font-family:'Inter',sans-serif;font-size:12px;font-weight:700;display:flex;align-items:center;justify-content:center;}
 .passport li strong{color:var(--navy);}
 html[data-theme="dark"] .passport{background:#1a2535;border-color:#2a3548;}
 html[data-theme="dark"] .passport li{border-color:#2a3548;color:#c0cad8;}

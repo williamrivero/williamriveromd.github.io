@@ -30,7 +30,7 @@ var m=s.getItem('wgmr-theme-mode');if(m==='epaper'){m='light';s.setItem('wgmr-th
 var t=m;if(m==='auto'){var h=new Date().getHours();t=h>=6&&h<18?'light':(h>=18&&h<22?'dim':'dark');}
 d.setAttribute('data-theme-mode',m);s.setItem('wgmr-dark',t==='dim'||t==='dark'?'1':'0');
 if(t==='dim'||t==='dark')d.setAttribute('data-theme','dark');
-d.setAttribute('data-dimg','igk93de ixctkfx jwvn5j4 j6z7rhe juq3f1e joa4zqd js9w7ak jup97ys j9mozki jx0cflf jkr1tqe');if(t==='dim'){d.setAttribute('data-shade','dim');if(document.readyState==='loading'){document.write('<link id="rc-dim-css" rel="stylesheet" href="'+C+'">');}else{var l=document.createElement('link');l.id='rc-dim-css';l.rel='stylesheet';l.href=C;document.head.appendChild(l);}}
+d.setAttribute('data-dimg','igk93de iehenc9 jwvn5j4 j6z7rhe juq3f1e joa4zqd js9w7ak jup97ys j9mozki jx0cflf jkr1tqe');if(t==='dim'){d.setAttribute('data-shade','dim');if(document.readyState==='loading'){document.write('<link id="rc-dim-css" rel="stylesheet" href="'+C+'">');}else{var l=document.createElement('link');l.id='rc-dim-css';l.rel='stylesheet';l.href=C;document.head.appendChild(l);}}
 }catch(e){}})();</script>
 <script src="/assets/theme.02816c9ceb.js" defer></script>
 <!-- /rc-theme-boot -->
@@ -1806,8 +1806,8 @@ d.setAttribute('data-dimg','igk93de ixctkfx jwvn5j4 j6z7rhe juq3f1e joa4zqd js9w
 
 /* Steps list */
 .kp-steps{counter-reset:kp;list-style:none;padding:0;margin:10px 0 14px;display:grid;gap:8px}
-.kp-steps li{counter-increment:kp;display:grid;grid-template-columns:30px 1fr;gap:10px;align-items:start;font-size:15.5px;line-height:1.55;color:var(--text)}
-.kp-steps li::before{content:counter(kp);display:grid;place-items:center;width:26px;height:26px;border-radius:8px;background:var(--kp-teal-d);color:#fff;font:800 12.5px Inter,sans-serif}
+.kp-steps li{counter-increment:kp;position:relative;min-height:26px;padding-left:40px;font-size:15.5px;line-height:1.55;color:var(--text)}
+.kp-steps li::before{content:counter(kp);position:absolute;left:0;top:0;display:grid;place-items:center;width:26px;height:26px;border-radius:8px;background:var(--kp-teal-d);color:#fff;font:800 12.5px Inter,sans-serif}
 
 .kp-table td,.kp-table th{font-size:14px;line-height:1.5;vertical-align:top}
 .kp-rule{border-left:4px solid var(--kp-teal);padding:8px 12px;background:var(--kp-soft);border-radius:0 10px 10px 0}

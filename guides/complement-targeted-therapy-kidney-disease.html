@@ -2298,20 +2298,20 @@ try{(function(){var v=localStorage.getItem('wgmr-complement-mode');if(v===null){
     <div class="tool-note">Population: adults/adolescents with suspected TMA. Evidence version: 2026-08-09. Missing or unsafe inputs return an indeterminate state. What this tool cannot decide: the diagnosis, whether to treat, or which drug.</div>
     <fieldset>
       <legend>Presenting features present</legend>
-      <label class="chk"><input type="checkbox" id="t1-organ"> Acute kidney injury or other acute organ injury (neuro / cardiac / GI / pregnancy)</label>
-      <label class="chk"><input type="checkbox" id="t1-plt"> Thrombocytopenia or a falling platelet count</label>
-      <label class="chk"><input type="checkbox" id="t1-hemol"> Microangiopathic hemolysis (schistocytes / high LDH / low haptoglobin)</label>
+      <label class="chk"><input type="checkbox" id="t1-organ"> <span>Acute kidney injury or other acute organ injury (neuro / cardiac / GI / pregnancy)</span></label>
+      <label class="chk"><input type="checkbox" id="t1-plt"> <span>Thrombocytopenia or a falling platelet count</span></label>
+      <label class="chk"><input type="checkbox" id="t1-hemol"> <span>Microangiopathic hemolysis (schistocytes / high LDH / low haptoglobin)</span></label>
     </fieldset>
     <fieldset>
       <legend>Urgent work-up already sent / done</legend>
-      <label class="chk"><input type="checkbox" id="t1-smear"> Blood film reviewed for schistocytes</label>
-      <label class="chk"><input type="checkbox" id="t1-ldh"> LDH, haptoglobin, bilirubin fractions, reticulocytes</label>
-      <label class="chk"><input type="checkbox" id="t1-adamts"> ADAMTS13 activity/inhibitor sent (before plasma exchange if feasible)</label>
-      <label class="chk"><input type="checkbox" id="t1-stec"> STEC / Shiga-toxin evaluation (if clinically relevant)</label>
-      <label class="chk"><input type="checkbox" id="t1-coag"> Coagulation panel to assess disseminated intravascular coagulation (DIC)</label>
-      <label class="chk"><input type="checkbox" id="t1-preg"> Pregnancy / HELLP (hemolysis, elevated liver enzymes, low platelets) assessment (if relevant)</label>
-      <label class="chk"><input type="checkbox" id="t1-sec"> Secondary-cause review (drugs, malignant HTN, autoimmune, infection, malignancy, transplant)</label>
-      <label class="chk"><input type="checkbox" id="t1-expert"> Expert contacted and infection-risk mitigation started</label>
+      <label class="chk"><input type="checkbox" id="t1-smear"> <span>Blood film reviewed for schistocytes</span></label>
+      <label class="chk"><input type="checkbox" id="t1-ldh"> <span>LDH, haptoglobin, bilirubin fractions, reticulocytes</span></label>
+      <label class="chk"><input type="checkbox" id="t1-adamts"> <span>ADAMTS13 activity/inhibitor sent (before plasma exchange if feasible)</span></label>
+      <label class="chk"><input type="checkbox" id="t1-stec"> <span>STEC / Shiga-toxin evaluation (if clinically relevant)</span></label>
+      <label class="chk"><input type="checkbox" id="t1-coag"> <span>Coagulation panel to assess disseminated intravascular coagulation (DIC)</span></label>
+      <label class="chk"><input type="checkbox" id="t1-preg"> <span>Pregnancy / HELLP (hemolysis, elevated liver enzymes, low platelets) assessment (if relevant)</span></label>
+      <label class="chk"><input type="checkbox" id="t1-sec"> <span>Secondary-cause review (drugs, malignant HTN, autoimmune, infection, malignancy, transplant)</span></label>
+      <label class="chk"><input type="checkbox" id="t1-expert"> <span>Expert contacted and infection-risk mitigation started</span></label>
     </fieldset>
     <div class="tool-btns">
       <button class="tool-btn go" type="button" onclick="runTMA()">Check work-up</button>
@@ -2502,18 +2502,18 @@ try{(function(){var v=localStorage.getItem('wgmr-complement-mode');if(v===null){
     <div class="tool-note">Population: patient starting/continuing a complement inhibitor. Evidence version: 2026-08-09. Sources: CDC complement-inhibitor guidance + current FDA label. Missing inputs return incomplete. What this tool cannot decide: prophylaxis choice, dose, or timing exceptions — those are documented by the treating team.</div>
     <fieldset>
       <legend>Readiness items</legend>
-      <label class="chk"><input type="checkbox" id="i-drug"> Exact drug and target confirmed, current product label reviewed</label>
-      <label class="chk"><input type="checkbox" id="i-menacwy"> MenACWY reviewed with booster plan</label>
-      <label class="chk"><input type="checkbox" id="i-menb"> MenB reviewed with booster plan</label>
-      <label class="chk"><input type="checkbox" id="i-pneumo"> Pneumococcal / Hib reviewed if proximal inhibitor or per label</label>
-      <label class="chk"><input type="checkbox" id="i-prophy"> Antimicrobial-prophylaxis decision documented by the treating team</label>
-      <label class="chk"><input type="checkbox" id="i-card"> Patient carries an emergency safety card</label>
-      <label class="chk"><input type="checkbox" id="i-educ"> Patient educated on emergency symptoms and immediate-ED rule</label>
-      <label class="chk"><input type="checkbox" id="i-ed"> Local emergency department has a complement-inhibitor alert plan</label>
+      <label class="chk"><input type="checkbox" id="i-drug"> <span>Exact drug and target confirmed, current product label reviewed</span></label>
+      <label class="chk"><input type="checkbox" id="i-menacwy"> <span>MenACWY reviewed with booster plan</span></label>
+      <label class="chk"><input type="checkbox" id="i-menb"> <span>MenB reviewed with booster plan</span></label>
+      <label class="chk"><input type="checkbox" id="i-pneumo"> <span>Pneumococcal / Hib reviewed if proximal inhibitor or per label</span></label>
+      <label class="chk"><input type="checkbox" id="i-prophy"> <span>Antimicrobial-prophylaxis decision documented by the treating team</span></label>
+      <label class="chk"><input type="checkbox" id="i-card"> <span>Patient carries an emergency safety card</span></label>
+      <label class="chk"><input type="checkbox" id="i-educ"> <span>Patient educated on emergency symptoms and immediate-ED rule</span></label>
+      <label class="chk"><input type="checkbox" id="i-ed"> <span>Local emergency department has a complement-inhibitor alert plan</span></label>
     </fieldset>
     <fieldset>
       <legend>Timing</legend>
-      <label class="chk"><input type="checkbox" id="i-urgent"> Treatment must start <strong>before</strong> the preferred post-vaccine interval (time-critical disease)</label>
+      <label class="chk"><input type="checkbox" id="i-urgent"> <span>Treatment must start <strong>before</strong> the preferred post-vaccine interval (time-critical disease)</span></label>
     </fieldset>
     <div class="tool-btns">
       <button class="tool-btn go" type="button" onclick="runInfection()">Check readiness</button>

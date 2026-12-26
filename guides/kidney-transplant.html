@@ -30,7 +30,7 @@ var m=s.getItem('wgmr-theme-mode');if(m==='epaper'){m='light';s.setItem('wgmr-th
 var t=m;if(m==='auto'){var h=new Date().getHours();t=h>=6&&h<18?'light':(h>=18&&h<22?'dim':'dark');}
 d.setAttribute('data-theme-mode',m);s.setItem('wgmr-dark',t==='dim'||t==='dark'?'1':'0');
 if(t==='dim'||t==='dark')d.setAttribute('data-theme','dark');
-d.setAttribute('data-dimg','im6tbnj i77owpt iz3bdw3 i8klwb7 jwvn5j4 j6z7rhe juq3f1e joa4zqd js9w7ak jqol95t jkr1tqe j9mozki jx0cflf');if(t==='dim'){d.setAttribute('data-shade','dim');if(document.readyState==='loading'){document.write('<link id="rc-dim-css" rel="stylesheet" href="'+C+'">');}else{var l=document.createElement('link');l.id='rc-dim-css';l.rel='stylesheet';l.href=C;document.head.appendChild(l);}}
+d.setAttribute('data-dimg','im6tbnj ivb9d4r iz3bdw3 i8klwb7 jwvn5j4 j6z7rhe juq3f1e joa4zqd js9w7ak j9mozki jx0cflf jkr1tqe jqol95t');if(t==='dim'){d.setAttribute('data-shade','dim');if(document.readyState==='loading'){document.write('<link id="rc-dim-css" rel="stylesheet" href="'+C+'">');}else{var l=document.createElement('link');l.id='rc-dim-css';l.rel='stylesheet';l.href=C;document.head.appendChild(l);}}
 }catch(e){}})();</script>
 <script src="/assets/theme.02816c9ceb.js" defer></script>
 <!-- /rc-theme-boot -->
@@ -1792,6 +1792,7 @@ d.setAttribute('data-dimg','im6tbnj i77owpt iz3bdw3 i8klwb7 jwvn5j4 j6z7rhe juq3
 .tx-q-text{font-size:13px;color:var(--text,#1e2a38);flex:1;line-height:1.5;}
 .tx-q-num{font-size:11px;font-weight:700;color:var(--teal,#1a6b72);min-width:22px;}
 .tx-pills{display:flex;gap:6px;flex-wrap:wrap;flex-shrink:0;}
+@media(max-width:600px){.tx-q-row{flex-wrap:wrap;}.tx-pills{flex-shrink:1;min-width:0;width:100%;}}
 .tx-pill{padding:5px 10px;border:1.5px solid var(--border,#e2e6eb);border-radius:14px;font-size:11px;font-weight:600;cursor:pointer;background:white;color:var(--text-mid,#2c3a4a);transition:all .15s;white-space:nowrap;}
 .tx-pill.sel{background:var(--teal,#1a6b72);border-color:var(--teal,#1a6b72);color:white;}
 .tx-pill.sel-alert{background:#dc2626;border-color:#dc2626;color:white;}

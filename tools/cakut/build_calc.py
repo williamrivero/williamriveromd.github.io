@@ -94,7 +94,7 @@ MAIN = r"""<section class="hero">
     </div>
     <div class="calc-field">
       <label><input type="checkbox" id="cgt-bil" onchange="calcCGT()"> Both kidneys affected</label>
-      <div style="margin:8px 0 0 0;" id="cgt-other-wrap"><label><input type="checkbox" id="cgt-other" onchange="calcCGT()"> One kidney absent or multicystic, <strong>and</strong> the other kidney is damaged</label>
+      <div style="margin:8px 0 0 0;" id="cgt-other-wrap"><label><input type="checkbox" id="cgt-other" onchange="calcCGT()"> <span>One kidney absent or multicystic, <strong>and</strong> the other kidney is damaged</span></label>
       <div class="field-hint">Small, scarred, reduced function, or reflux with injury.</div></div>
     </div>
   </div>
