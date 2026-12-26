@@ -8,6 +8,7 @@ import re, json, html, hashlib, sys
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import book_flip  # the hero's right panel (Dec 7 2026)
 ROOT = Path(__file__).resolve().parents[2]
+GROUP_PAGES = {g['key']: g for g in json.loads((ROOT / 'data/academy-groups.json').read_text(encoding='utf-8'))['groups']}
 PAGE = ROOT / 'academy/index.html'
 GROUPS = [
  ('nursing','Nursing','track-nursing','Build your practice, from the chairside to leading a shift.','Care begins with confident practice.'),
@@ -16,6 +17,48 @@ GROUPS = [
  ('ancillary','Ancillary staff','track-ancillary','Find the track that connects your work to the kidney team.','Every role supports the whole person.'),
  ('administrative','Administrative staff','track-administrative','Study unit operations, claims, and responsible ownership.','Build the knowledge to lead a unit.'),
  ('patients','Patients & care partners','track-patients','Learn about kidney care and prepare questions for your team.','Understand your care, one step at a time.')]
+
+# "Which one is you?" picture (Dec 26 2026, Dr. Rivero: "Use a different visual for the attached section").
+# The team photo; each person is one link. box = the person (left, top, width, height), pill = the label's left and top
+# edge (or center, when negative), all in percent of the picture.
+PHOTO = '/images/academy/landing/academy-team-teaching'
+SPOTS = {
+ 'nursing': ((26, 29, 45, 71), (-48, 86)),
+ 'physicians': ((5.5, 10, 11.8, 78), (2, 3)),
+ 'technicians': ((52, 8, 11, 17), (-57, 2)),
+ 'ancillary': ((17.3, 13.5, 11, 68), (17.6, 3)),
+ 'administrative': ((71, 12, 12.5, 22), (-77, 4)),
+ 'patients': ((29.5, 20, 10, 12.5), (-35.5, 12.5)),
+}
+
+# Old addresses of sections that moved to the group pages.
+MOVED = {'track-nursing': 'nephrology-nursing', 'nursing-role': 'nephrology-nursing', 'track-physicians': 'physicians',
+ 'renal-technician-program': 'technicians', 'track-ancillary': 'ancillary-staff', 'track-administrative': 'administrative-staff',
+ 'track-patients': 'patients-care-partners'}
+
+
+def who(data):
+ e=html.escape
+ links=''
+ for i,d in enumerate(data):
+  g=GROUP_PAGES[d['key']]; (x,y,w,h),(px,py)=SPOTS[d['key']]
+  unit='track' if d['count']==1 else 'tracks'
+  # label position relative to the person's box
+  left=(abs(px)-x)/w*100; top=(py-y)/h*100
+  links+=(f'<a class="rcw-p{" is-mid" if px<0 else ""}" href="{g["slug"]}.html" style="--x:{x}%;--y:{y}%;--w:{w}%;--h:{h}%;--lx:{left:.1f}%;--ly:{top:.1f}%;--i:{i}">'
+   f'<i class="rcw-face" aria-hidden="true"></i><span class="rcw-tag"><b>{e(g["label"])}</b> <small>{d["count"]} {unit}</small></span><span class="rcw-line">{e(g["line"])}</span></a>')
+ return (f'<section class="rcw" id="tracks" aria-labelledby="rcw-title"><h2 id="rcw-title">Which one is you?</h2>'
+  '<p>Choose the person who does your work. Each one opens a page with the tracks for that role.</p>'
+  f'<nav class="rcw-scene" aria-label="Tracks by role"><img src="{PHOTO}.webp" srcset="{PHOTO}.webp 960w, {PHOTO}-1792.webp 1792w" sizes="(max-width: 1180px) 100vw, 1180px" width="1792" height="1024" loading="lazy" decoding="async" '
+  'alt="A dialysis unit at work: two nurses at a hemodialysis machine, a physician and a dietitian reading a chart, a technician at the water system, a manager at the desk, and a patient reading in a dialysis chair">'
+  f'{links}</nav></section>')
+
+
+def forward():
+ return ('<script>(function(){var m='+json.dumps(MOVED,separators=(',',':'))+',q={qualifications:1,onboarding:1,"new-role":1};'
+  'function f(){var h=location.hash.slice(1);if(m[h])location.replace("/academy/"+m[h]);else if(q[h])location.replace("#tracks");}'
+  'f();addEventListener("hashchange",f);})();</script>')
+
 
 def course_groups(directory):
     """Read the course homes by role from the retained landing directory."""
@@ -31,7 +74,7 @@ def course_groups(directory):
             links.append({'name': name, 'href': href})
         if not links:
             raise ValueError(f"Academy course directory has no course homes for {key}")
-        groups.append(dict(key=key, label=label, anchor=anchor, desc=desc, title=title, links=links, count=len(links)))
+        groups.append(dict(key=key, label=label, anchor=anchor, desc=desc, title=title, links=links, count=len(links), href=GROUP_PAGES[key]['slug'] + '.html'))
     return groups
 
 
@@ -54,27 +97,21 @@ def build():
  search=m.group() if m else ''  # the search field may live in the sticky section bar instead
  data=course_groups(directory)
  e=html.escape
- first=data[0]
- def course_links(d):return ''.join(f'<a href="{e(x["href"])}">{e(x["name"])}</a>' for x in d['links'][:3])
- tiles=''.join(f'<a class="rca-count" href="#{d["anchor"]}" data-category="{i}" aria-current="{str(i==0).lower()}"><b data-total="{d["count"]}">{d["count"]}</b><span>{e(d["label"])}</span><small>{"track" if d["count"]==1 else "tracks"} ↗</small></a>' for i,d in enumerate(data))
- scenarios=[('Learn on your own','Choose your role, open its track, and follow the modules at your own pace.','#tracks','Find your track'),('Onboard a new hire','Choose the role’s track and pair study with supervised practice and your unit’s checklist.','#onboarding','Plan orientation'),('Step into a new role','Start with the responsibilities of the role you are moving into.','#new-role','Explore your next role'),('Teach your team','Choose modules across tracks and share a focused curriculum with your learners.','/academy/custom-curriculum','Build a curriculum')]
- cards=''.join(f'<article class="rca-scenario"><h3>{e(t)}</h3><p>{e(p)}</p><a class="rca-link" href="{u}">{e(a)} →</a></article>' for t,p,u,a in scenarios)
+ tracks=sum(d['count'] for d in data)
  payload=json.dumps(data).replace('</', '<' + chr(92) + '/')
  hero=f'''<!-- ACADEMY-LANDING-START -->
+{forward()}
 <section id="rca-landing" class="hero acad-hero rca-landing" aria-label="Renal Care Academy">
 <div class="container"><div class="rca-grid"><div>
 <div class="rca-eyebrow">Learn · Renal Care Academy</div>
 <h1>Learn your role.<br><em>Grow in kidney care.</em></h1>
-<div class="rca-reel"><div class="rca-reel-top"><span class="rca-position">EXPLORE <span id="rca-position">01 / 06</span></span><div class="rca-controls" hidden><button type="button" id="rca-prev" aria-label="Previous role">←</button><button type="button" id="rca-next" aria-label="Next role">→</button><button type="button" id="rca-pause" aria-pressed="false">Pause</button></div></div>
-<h2 id="rca-role">{e(first['label'])}</h2><p id="rca-description">{e(first['desc'])}</p><a class="rca-link" id="rca-category-link" href="#{first['anchor']}">Explore nursing →</a></div>
-<p class="rca-intro">Free, structured learning for every role in kidney care. Choose a track, study one module at a time, and put your learning into practice.</p>
-<div class="rca-actions"><a class="rca-primary" href="#tracks">Choose your track ↗</a><a class="rca-link" href="/academy/custom-curriculum">Teach your team →</a></div>
+<p class="rca-intro">Free, structured learning for every role in kidney care. Find your role, choose a track, and study one module at a time.</p>
+<div class="rca-actions"><a class="rca-primary" href="#tracks">Find your role</a><a class="rca-link" href="/academy/custom-curriculum">Teach your team →</a></div>
 {explainer}{search}<p class="rca-free hero-meta">Free · No account required · Progress saved on this device</p>
 <div class="rcm-share-slot" aria-hidden="true"></div>{slot_css}</div>
 {book_flip.render(data)}</div>
-<div class="rca-count-head"><h2>Six groups. Find your starting point.</h2><p>{sum(d['count'] for d in data)} tracks in the directory below. Counts are tracks, not modules.</p></div><nav class="rca-counts" aria-label="Tracks by role">{tiles}</nav>
-<section class="rca-scenarios" aria-labelledby="rca-scenarios-title"><div class="rca-eyebrow">Built around your next step</div><h2 id="rca-scenarios-title">One Academy. Different ways to learn.</h2><div class="rca-scenario-grid">{cards}</div></section>
-<details class="rca-directory"><summary>Browse every track · {sum(d['count'] for d in data)} tracks</summary>{directory}</details>
+{who(data)}
+<details class="rca-directory"><summary>See all {tracks} tracks in one list</summary>{directory}</details>
 <p class="rca-live" id="rca-live" role="status" aria-live="polite"></p>
 </div></section><script type="application/json" id="rca-data">{payload}</script>
 <!-- ACADEMY-LANDING-END -->'''

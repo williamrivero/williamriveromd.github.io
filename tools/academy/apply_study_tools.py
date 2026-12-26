@@ -4,8 +4,8 @@
 Dr. Rivero (Nov 27 2026): learners need instructions on the landing page for the tools inside the modules: the reader
 (Listen, Figure slideshow), highlights and notes, bookmarks, resume, offline use (Schola) and printing.
 
-The section sits between "Ways to use the Academy" (#use) and "Tracks" (#tracks), between STUDY-TOOLS markers, with a
-"Study tools" nav pill after "Ways to use it". Idempotent: the block is replaced on every run. publish_academy.py runs it.
+The section is the first one under the hero, before "Custom curriculum", between STUDY-TOOLS markers, with a
+"Study tools" nav pill after "Find your role". Idempotent: the block is replaced on every run. publish_academy.py runs it.
 """
 import re, sys
 from pathlib import Path
@@ -114,9 +114,9 @@ details.tc-viz-acc>summary:focus-visible{{outline:2px solid var(--teal);outline-
 def main():
     s = PAGE.read_text(encoding="utf-8")
     t = re.sub(re.escape(START) + r".*?" + re.escape(END) + r"\n?", "", s, flags=re.S)
-    anchor = '<section class="section" id="tracks">'
+    anchor = '<!-- CUSTOM-CURRICULUM-START -->'
     if anchor not in t:
-        print("apply_study_tools: #tracks section not found; nothing done", file=sys.stderr)
+        print("apply_study_tools: custom curriculum section not found; nothing done", file=sys.stderr)
         return
     t = t.replace(anchor, block() + "\n" + anchor, 1)
     # The explainer card sits in the hero, under its buttons (William, Dec 8 2026).
@@ -127,8 +127,8 @@ def main():
         j = m.end() if m.group(0).endswith("\n") else m.end()
         t = t[:j] + ("" if t[j - 1] == "\n" else "\n") + hx + t[j:]
     if PILL not in t:
-        t = t.replace('<a class="nav-pill" href="#use">Ways to use it</a>',
-                      '<a class="nav-pill" href="#use">Ways to use it</a>\n' + PILL, 1)
+        t = t.replace('<a class="nav-pill" href="#tracks">Find your role</a>',
+                      '<a class="nav-pill" href="#tracks">Find your role</a>\n' + PILL, 1)
     if t != s:
         PAGE.write_text(t, encoding="utf-8")
         print("apply_study_tools: Study tools section written to academy/index.html")

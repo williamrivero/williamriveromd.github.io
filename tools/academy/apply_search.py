@@ -71,7 +71,8 @@ def hero_names():
 
 def hubs(names):
     return [n[:-5] for n in names if not re.search(r"-\d{2}-|final-exam|trainer|educator|-pretest\.html$|-practice\.html$", n)
-            and n not in ("index.html", "review-deck.html", "same-event-every-role.html", "emergency-cards.html", "custom-curriculum.html")]
+            and n not in ("index.html", "review-deck.html", "same-event-every-role.html", "emergency-cards.html", "custom-curriculum.html",
+                          "physicians.html", "technicians.html", "ancillary-staff.html", "administrative-staff.html")]
 
 
 def track_of(stem, hub_list):
@@ -85,7 +86,7 @@ def track_of(stem, hub_list):
 
 
 def kind_of(stem):
-    if stem == "index" or stem == "same-event-every-role":
+    if stem == "index" or stem in ("same-event-every-role", "nephrology-nursing", "physicians", "technicians", "ancillary-staff", "administrative-staff"):
         return "Academy"
     if any(stem.startswith(e) for e in EMERGENCY):
         return "Emergency" if not re.search(r"-\d\d-", stem) else "Module"

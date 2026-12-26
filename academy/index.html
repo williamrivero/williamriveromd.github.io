@@ -32,7 +32,7 @@ var m=s.getItem('wgmr-theme-mode');if(m==='epaper'){m='light';s.setItem('wgmr-th
 var t=m;if(m==='auto'){var h=new Date().getHours();t=h>=6&&h<18?'light':(h>=18&&h<22?'dim':'dark');}
 d.setAttribute('data-theme-mode',m);s.setItem('wgmr-dark',t==='dim'||t==='dark'?'1':'0');
 if(t==='dim'||t==='dark')d.setAttribute('data-theme','dark');
-d.setAttribute('data-dimg','im6tbnj irep30q i4tcorr i58mrib izn7k1k i5nuy6g iv5cxiw iu3e59d c29uixt jwvn5j4 j6z7rhe joa4zqd js9w7ak jx0cflf j15110s jish0vu');if(t==='dim'){d.setAttribute('data-shade','dim');if(document.readyState==='loading'){document.write('<link id="rc-dim-css" rel="stylesheet" href="'+C+'">');}else{var l=document.createElement('link');l.id='rc-dim-css';l.rel='stylesheet';l.href=C;document.head.appendChild(l);}}
+d.setAttribute('data-dimg','im6tbnj irep30q i4tcorr izn7k1k ixwl75m i5nuy6g ihtd981 iu3e59d c29uixt jwvn5j4 j6z7rhe joa4zqd js9w7ak jx0cflf j15110s jish0vu');if(t==='dim'){d.setAttribute('data-shade','dim');if(document.readyState==='loading'){document.write('<link id="rc-dim-css" rel="stylesheet" href="'+C+'">');}else{var l=document.createElement('link');l.id='rc-dim-css';l.rel='stylesheet';l.href=C;document.head.appendChild(l);}}
 }catch(e){}})();</script>
 <script src="/assets/theme.02816c9ceb.js" defer></script>
 <!-- /rc-theme-boot -->
@@ -2033,6 +2033,20 @@ html body .hero.hero h1 { font-size: 46px; line-height: 1.12; }   /* page title:
 :where(main, .hero, .related-guides, .glossary-section, .ref-section) :where(a:not([class])) { color: var(--teal); text-underline-offset: 2px; }
 :where(.xpl-thumb) { color: inherit; }
 </style>
+<!-- SCHOLA-HEAD -->
+<link rel="manifest" href="/academy/schola.webmanifest">
+<link rel="apple-touch-icon" sizes="180x180" href="/brand/care-loop-v2/apps/schola-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Schola">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<!-- /SCHOLA-HEAD -->
+<style id="hx-wash-css">/* hx-wash: moving color wash on the compositor (hero_wash.py, Nov 30 2026) */.hx-wash{position:absolute;left:0;top:0;width:240%;height:240%;background:inherit;background-size:100% 100%!important;background-position:0 0!important;background-attachment:scroll!important;z-index:-1;pointer-events:none;will-change:transform;animation:hx-wash 26s ease-in-out infinite alternate}@keyframes hx-wash{0%{transform:translate3d(0,0,0)}50%{transform:translate3d(-49.6%,-23.3%,0)}100%{transform:translate3d(-58.3%,-58.3%,0)}}@media (prefers-reduced-motion:reduce){.hx-wash{animation:none}}html[data-shade=epaper] .hx-wash{animation:none}@media print{.hx-wash{display:none}}body .hero.acad-hero{animation:none!important;isolation:isolate}</style>
+<style id="hx-title-css">/* hx-title: landing-page title (hero_title.py, Nov 30 2026) */body .hero.acad-hero h1{font:800 clamp(40px,5.2vw,64px)/1.04 Inter,system-ui,sans-serif!important;letter-spacing:-.035em!important;white-space:nowrap;max-width:none!important;color:#123a36!important}body .hero.acad-hero h1 br{display:none}body .hero.acad-hero h1 em{font-style:normal!important;font-weight:800;padding-bottom:.06em;background:linear-gradient(100deg,#7a5200,#b8860b 45%,#1a6b72);-webkit-background-clip:text!important;background-clip:text!important;-webkit-text-fill-color:transparent}body .hero.acad-hero h1::after{content:"";display:block;width:clamp(64px,7vw,96px);height:6px;margin-top:.24em;border-radius:6px;background:linear-gradient(90deg,#c9a227,#e0a43a 40%,#1a6b72)}@media (max-width:760px){body .hero.acad-hero h1{white-space:normal;font-size:clamp(32px,9.5vw,44px)!important;text-wrap:balance}}@media print{body .hero.acad-hero h1 em{-webkit-text-fill-color:currentColor;background:none!important}body .hero.acad-hero h1::after{display:none}}html[data-theme~="dark"] body .hero.acad-hero h1 em{background-image:linear-gradient(100deg,#f3d27a,#e0a43a 45%,#7fd6c4);-webkit-background-clip:text;background-clip:text}html[data-theme~="dark"] body .hero.acad-hero h1{color:#fff!important}</style>
+<link rel="stylesheet" href="/assets/academy-landing.css?v=78395311fe">
+<script defer src="/assets/academy-landing.js?v=8c543de85e"></script>
+<link rel="stylesheet" href="/assets/title-gradient.css?v=3">
+<script defer src="/assets/title-gradient.js?v=3"></script>
 <style id="academy-track-colors">
 .acad-hero .hero-tagline{margin:-2px 0 12px;font-family:Inter,Manrope,system-ui,sans-serif;font-size:clamp(1.05rem,1.9vw,1.4rem);font-weight:600;line-height:1.3;letter-spacing:-.005em;color:#1a5953;max-width:760px;}
 html[data-theme="dark"] .acad-hero .hero-tagline{color:#a9e3d6;}
@@ -2089,27 +2103,13 @@ html[data-theme="dark"] .acad-track[data-family] .acad-track-ico{background:colo
 html[data-theme="dark"] .acad-cols .acad-track[data-family] .acad-track-ico{background:none;color:color-mix(in srgb,var(--fam) 60%,#fff);opacity:.2;}
 html[data-theme="dark"] .acad-col-h{color:#eef7f4;}
 html[data-theme="dark"] .acad-col-h small{color:rgba(232,246,241,.74);}
-/* Calmer tiles (Nov 26 2026, Renal Care Matters: "visually glaring ... it's the lines"): no colored top bar or left
+/* Calmer tiles (Nov 26 2026, Dr. Rivero: "visually glaring ... it's the lines"): no colored top bar or left
    bar, one soft hairline in the family tint; the column heading rule is thinner and softer.
    Selector specificity beats the light and dark rules above, so no new dark-mode rule is needed. */
 .acad-tracks.acad-cols .acad-track[data-family]{box-shadow:none;border:1px solid color-mix(in srgb,var(--fam) 22%,transparent);border-left-width:1px;}
 .acad-tracks.acad-cols .acad-track[data-family]:hover{box-shadow:0 6px 18px rgba(18,58,54,.10);border-color:color-mix(in srgb,var(--fam) 45%,transparent);}
 .acad-tracks.acad-cols .acad-col-h{border-bottom:1.5px solid color-mix(in srgb,var(--fam) 55%,transparent);}
 </style>
-<!-- SCHOLA-HEAD -->
-<link rel="manifest" href="/academy/schola.webmanifest">
-<link rel="apple-touch-icon" sizes="180x180" href="/brand/care-loop-v2/apps/schola-180.png">
-<meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="Schola">
-<meta name="apple-mobile-web-app-status-bar-style" content="default">
-<!-- /SCHOLA-HEAD -->
-<style id="hx-wash-css">/* hx-wash: moving color wash on the compositor (hero_wash.py, Nov 30 2026) */.hx-wash{position:absolute;left:0;top:0;width:240%;height:240%;background:inherit;background-size:100% 100%!important;background-position:0 0!important;background-attachment:scroll!important;z-index:-1;pointer-events:none;will-change:transform;animation:hx-wash 26s ease-in-out infinite alternate}@keyframes hx-wash{0%{transform:translate3d(0,0,0)}50%{transform:translate3d(-49.6%,-23.3%,0)}100%{transform:translate3d(-58.3%,-58.3%,0)}}@media (prefers-reduced-motion:reduce){.hx-wash{animation:none}}html[data-shade=epaper] .hx-wash{animation:none}@media print{.hx-wash{display:none}}body .hero.acad-hero{animation:none!important;isolation:isolate}</style>
-<style id="hx-title-css">/* hx-title: landing-page title (hero_title.py, Nov 30 2026) */body .hero.acad-hero h1{font:800 clamp(40px,5.2vw,64px)/1.04 Inter,system-ui,sans-serif!important;letter-spacing:-.035em!important;white-space:nowrap;max-width:none!important;color:#123a36!important}body .hero.acad-hero h1 br{display:none}body .hero.acad-hero h1 em{font-style:normal!important;font-weight:800;padding-bottom:.06em;background:linear-gradient(100deg,#7a5200,#b8860b 45%,#1a6b72);-webkit-background-clip:text!important;background-clip:text!important;-webkit-text-fill-color:transparent}body .hero.acad-hero h1::after{content:"";display:block;width:clamp(64px,7vw,96px);height:6px;margin-top:.24em;border-radius:6px;background:linear-gradient(90deg,#c9a227,#e0a43a 40%,#1a6b72)}@media (max-width:760px){body .hero.acad-hero h1{white-space:normal;font-size:clamp(32px,9.5vw,44px)!important;text-wrap:balance}}@media print{body .hero.acad-hero h1 em{-webkit-text-fill-color:currentColor;background:none!important}body .hero.acad-hero h1::after{display:none}}html[data-theme~="dark"] body .hero.acad-hero h1 em{background-image:linear-gradient(100deg,#f3d27a,#e0a43a 45%,#7fd6c4);-webkit-background-clip:text;background-clip:text}html[data-theme~="dark"] body .hero.acad-hero h1{color:#fff!important}</style>
-<link rel="stylesheet" href="/assets/academy-landing.css?v=37c9397ebc">
-<script defer src="/assets/academy-landing.js?v=968c2d0366"></script>
-<link rel="stylesheet" href="/assets/title-gradient.css?v=3">
-<script defer src="/assets/title-gradient.js?v=3"></script>
 </head>
 
 <body class="physician-mode single-mode" data-course="academy">
@@ -2175,14 +2175,13 @@ html[data-theme="dark"] .acad-c2{color:#e6bf62;} html[data-theme="dark"] .acad-c
 @media print{.acad-float{display:none;}body .hero.acad-hero{background:#fff !important;color:#000 !important;}}
 </style>
 <!-- ACADEMY-LANDING-START -->
+<script>(function(){var m={"track-nursing":"nephrology-nursing","nursing-role":"nephrology-nursing","track-physicians":"physicians","renal-technician-program":"technicians","track-ancillary":"ancillary-staff","track-administrative":"administrative-staff","track-patients":"patients-care-partners"},q={qualifications:1,onboarding:1,"new-role":1};function f(){var h=location.hash.slice(1);if(m[h])location.replace("/academy/"+m[h]);else if(q[h])location.replace("#tracks");}f();addEventListener("hashchange",f);})();</script>
 <section id="rca-landing" class="hero acad-hero rca-landing" aria-label="Renal Care Academy">
 <div class="container"><div class="rca-grid"><div>
 <div class="rca-eyebrow">Learn · Renal Care Academy</div>
 <h1>Learn your role.<br><em>Grow in kidney care.</em></h1>
-<div class="rca-reel"><div class="rca-reel-top"><span class="rca-position">EXPLORE <span id="rca-position">01 / 06</span></span><div class="rca-controls" hidden><button type="button" id="rca-prev" aria-label="Previous role">←</button><button type="button" id="rca-next" aria-label="Next role">→</button><button type="button" id="rca-pause" aria-pressed="false">Pause</button></div></div>
-<h2 id="rca-role">Nursing</h2><p id="rca-description">Build your practice, from the chairside to leading a shift.</p><a class="rca-link" id="rca-category-link" href="#track-nursing">Explore nursing →</a></div>
-<p class="rca-intro">Free, structured learning for every role in kidney care. Choose a track, study one module at a time, and put your learning into practice.</p>
-<div class="rca-actions"><a class="rca-primary" href="#tracks">Choose your track ↗</a><a class="rca-link" href="/academy/custom-curriculum">Teach your team →</a></div>
+<p class="rca-intro">Free, structured learning for every role in kidney care. Find your role, choose a track, and study one module at a time.</p>
+<div class="rca-actions"><a class="rca-primary" href="#tracks">Find your role</a><a class="rca-link" href="/academy/custom-curriculum">Teach your team →</a></div>
 <!-- ACADEMY-HERO-EXPLAINER-START -->
 <style id="xpl-css">
 .xpl{--xpl-bg:#fff;--xpl-bd:#d9e1ea;--xpl-tx:#475569;display:grid;grid-template-columns:auto minmax(0,1fr);column-gap:14px;align-items:center;margin:16px 0 0;max-width:540px;padding:10px;border:1px solid var(--xpl-bd);border-radius:14px;background:var(--xpl-bg);box-shadow:0 4px 14px rgba(15,30,51,.07);box-sizing:border-box;text-align:left;}
@@ -2209,7 +2208,7 @@ html[data-theme~="dark"] .xpl-t{color:var(--xpl-ac-d);}
 @media print{.xpl{display:none!important;}}
 #vid-lb{display:none;position:fixed;inset:0;z-index:100050;background:rgba(0,0,0,.93);flex-direction:column;align-items:center;justify-content:center;padding:20px 16px 16px;box-sizing:border-box;cursor:pointer;opacity:0;transition:opacity .22s ease;}
 #vid-lb.open{display:flex;} #vid-lb.shown{opacity:1;}
-#vid-lb .vlb-body{width:min(95vw,1280px,calc((100vh - 190px) * 16 / 9));cursor:default;transform-origin:0 0;}
+#vid-lb .vlb-body{width:min(95vw,1280px,calc((100svh - 190px) * 16 / 9));cursor:default;transform-origin:0 0;}
 #vid-lb video{display:block;width:100%;height:auto;aspect-ratio:16/9;background:#000;border-radius:8px;box-shadow:0 8px 48px rgba(0,0,0,.7);}
 #vid-lb .vlb-cap{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-top:0;padding:12px 16px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.13);border-top:none;border-radius:0 0 8px 8px;}
 #vid-lb .vlb-t{flex:1 1 200px;color:rgba(255,255,255,.92);font:700 15px/1.3 Inter,system-ui,sans-serif;}
@@ -2219,7 +2218,7 @@ html[data-theme~="dark"] .xpl-t{color:var(--xpl-ac-d);}
 #vid-lb .vlb-close:hover{background:rgba(255,255,255,.28);}
 #vid-lb .vlb-hint{margin:14px 0 0;color:rgba(255,255,255,.4);font:500 11px Inter,system-ui,sans-serif;text-align:center;letter-spacing:.02em;pointer-events:none;}
 @media (max-width:600px){#vid-lb{padding:64px 0 12px;justify-content:center;}#vid-lb .vlb-body{width:100vw;}#vid-lb video{border-radius:0;}#vid-lb .vlb-cap{border-radius:0;border-left:0;border-right:0;}}
-@media (max-height:500px) and (orientation:landscape){#vid-lb{padding:0;}#vid-lb .vlb-body{width:min(100vw,calc(100vh * 16 / 9));}#vid-lb video{border-radius:0;max-height:100vh;}#vid-lb .vlb-cap,#vid-lb .vlb-hint{display:none;}#vid-lb .vlb-close{top:8px;right:8px;}}
+@media (max-height:500px) and (orientation:landscape){#vid-lb{padding:0;}#vid-lb .vlb-body{width:min(100vw,calc(100svh * 16 / 9));}#vid-lb video{border-radius:0;max-height:100svh;}#vid-lb .vlb-cap,#vid-lb .vlb-hint{display:none;}#vid-lb .vlb-close{top:8px;right:8px;}}
 @media (prefers-reduced-motion:reduce){#vid-lb{transition:none;}.xpl-thumb img,.xpl-play{transition:none;}}
 @media print{#vid-lb{display:none!important;}}
 html.vlb-lock,html.vlb-lock body{overflow:hidden!important;}
@@ -2273,10 +2272,9 @@ window.addEventListener('popstate',function(){if(lb&&lb.classList.contains('open
 <!-- ACADEMY-HERO-EXPLAINER-END -->
 <p class="rca-free hero-meta">Free · No account required · Progress saved on this device</p>
 <div class="rcm-share-slot" aria-hidden="true"></div><style id="rcm-share-slot-css">.rcm-share-slot:empty{display:block;margin:12px 0 0;height:34px}@media (max-width:420px){.rcm-share-slot:empty{height:74px}}@media (max-width:480px) and (hover:none){.rcm-share-slot:empty{height:74px}}.rcm-share+.rcm-share-slot:empty{display:none}@media print{.rcm-share-slot:empty{display:none}}</style></div>
-<!-- BOOKFLIP-START --><div><div class="rca-visual bkf" role="region" aria-roledescription="carousel" aria-label="Book of learning tracks, 6 groups" data-tracks="6"><div class="rca-visual-head"><img src="/brand/care-loop-v2/master/rcm-horizontal-reverse.svg" width="136" height="40" alt="Renal Care Matters"><span>THE BOOK OF TRACKS</span></div><div class="bkf-stage"><div class="bkf-book"><div class="bkf-base bkf-base-l"><a class="bkf-page bkf-l" href="#track-nursing" style="--bk:#1a7f78" tabindex="-1" aria-hidden="true"><span class="bkf-no">Group 01 / 06</span><span class="bkf-art"><svg viewBox="0 0 24 24"><path d="M12 21s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 11c0 5.6-7 10-7 10z"/><path d="M12 9v5"/><path d="M9.5 11.5h5"/></svg></span><span class="bkf-name">Nursing</span><span class="bkf-count"><b>9</b> tracks</span></a></div><div class="bkf-base bkf-base-r"><a class="bkf-page bkf-r" href="#track-patients" style="--bk:#a3315f" aria-label="Group 6 of 6: Patients &amp; care partners, 1 track. Open this group"><span class="bkf-kick">Patients &amp; care partners</span><span class="bkf-title">Understand your care, one step at a time.</span><span class="bkf-desc">Learn about kidney care and prepare questions for your team.</span><ul class="bkf-list"><li>Renal Patients &amp; Care Partners</li></ul><span class="bkf-open">See the tracks →</span><span class="bkf-folio">12</span></a></div><div class="bkf-leaf" data-leaf="0" style="--j:0"><div class="bkf-face bkf-front"><a class="bkf-page bkf-r" href="#track-nursing" style="--bk:#1a7f78" aria-label="Group 1 of 6: Nursing, 9 tracks. Open this group"><span class="bkf-kick">Nursing</span><span class="bkf-title">Care begins with confident practice.</span><span class="bkf-desc">Build your practice, from the chairside to leading a shift.</span><ul class="bkf-list"><li>Hemodialysis Nursing</li><li>Nephrology Nursing Core</li><li>Peritoneal Dialysis Nursing</li><li>Pediatric Dialysis Nursing</li><li class="bkf-more"><span class="bkf-mw">+ 5 more</span><span class="bkf-mn">+ 6 more</span></li></ul><span class="bkf-open">See the tracks →</span><span class="bkf-folio">2</span></a></div><div class="bkf-face bkf-back"><a class="bkf-page bkf-l" href="#track-physicians" style="--bk:#2a4a86" tabindex="-1" aria-hidden="true"><span class="bkf-no">Group 02 / 06</span><span class="bkf-art"><svg viewBox="0 0 24 24"><path d="M6 3v6a6 6 0 0 0 12 0V3"/><path d="M12 15v2a4 4 0 0 0 8 0v-3"/><circle cx="20" cy="12" r="2"/></svg></span><span class="bkf-name">Physicians</span><span class="bkf-count"><b>6</b> tracks</span></a></div></div><div class="bkf-leaf" data-leaf="1" style="--j:1"><div class="bkf-face bkf-front"><a class="bkf-page bkf-r" href="#track-physicians" style="--bk:#2a4a86" aria-label="Group 2 of 6: Physicians, 6 tracks. Open this group"><span class="bkf-kick">Physicians</span><span class="bkf-title">Reason through your next decision.</span><span class="bkf-desc">Follow the learning path for your clinical responsibility.</span><ul class="bkf-list"><li>Dialysis Clinical Head</li><li>Attending Nephrologist</li><li>Attending Pediatric Nephrologist</li><li>Nephrology Fellow / Resident / Intern</li><li class="bkf-more"><span class="bkf-mw">+ 2 more</span><span class="bkf-mn">+ 3 more</span></li></ul><span class="bkf-open">See the tracks →</span><span class="bkf-folio">4</span></a></div><div class="bkf-face bkf-back"><a class="bkf-page bkf-l" href="#renal-technician-program" style="--bk:#b4541a" tabindex="-1" aria-hidden="true"><span class="bkf-no">Group 03 / 06</span><span class="bkf-art"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M4.2 4.2l2.1 2.1M17.7 17.7l2.1 2.1M2 12h3M19 12h3M4.2 19.8l2.1-2.1M17.7 6.3l2.1-2.1"/></svg></span><span class="bkf-name">Technicians</span><span class="bkf-count"><b>4</b> tracks</span></a></div></div><div class="bkf-leaf" data-leaf="2" style="--j:2"><div class="bkf-face bkf-front"><a class="bkf-page bkf-r" href="#renal-technician-program" style="--bk:#b4541a" aria-label="Group 3 of 6: Technicians, 4 tracks. Open this group"><span class="bkf-kick">Technicians</span><span class="bkf-title">Understand the systems behind care.</span><span class="bkf-desc">Explore the chairside, water room, workshop, and reprocessing.</span><ul class="bkf-list"><li>Dialysis Technician</li><li>Water Treatment Technician</li><li>Biomedical Equipment Technician</li><li>Reprocessing Technician</li><li class="bkf-more bkf-nw"><span class="bkf-mw">+ 0 more</span><span class="bkf-mn">+ 1 more</span></li></ul><span class="bkf-open">See the tracks →</span><span class="bkf-folio">6</span></a></div><div class="bkf-face bkf-back"><a class="bkf-page bkf-l" href="#track-ancillary" style="--bk:#2e6b3e" tabindex="-1" aria-hidden="true"><span class="bkf-no">Group 04 / 06</span><span class="bkf-art"><svg viewBox="0 0 24 24"><circle cx="7" cy="6" r="2.5"/><circle cx="17" cy="6" r="2.5"/><path d="M3 20v-4a4 4 0 0 1 4-4M21 20v-4a4 4 0 0 0-4-4"/><path d="M9 15h6M12 12v6"/></svg></span><span class="bkf-name">Ancillary staff</span><span class="bkf-count"><b>6</b> tracks</span></a></div></div><div class="bkf-leaf" data-leaf="3" style="--j:3"><div class="bkf-face bkf-front"><a class="bkf-page bkf-r" href="#track-ancillary" style="--bk:#2e6b3e" aria-label="Group 4 of 6: Ancillary staff, 6 tracks. Open this group"><span class="bkf-kick">Ancillary staff</span><span class="bkf-title">Every role supports the whole person.</span><span class="bkf-desc">Find the track that connects your work to the kidney team.</span><ul class="bkf-list"><li>Renal Dietitian</li><li>Medical Records Officer/Custodian</li><li>Renal Transplant Coordinator</li><li>Renal Social Worker</li><li class="bkf-more"><span class="bkf-mw">+ 2 more</span><span class="bkf-mn">+ 3 more</span></li></ul><span class="bkf-open">See the tracks →</span><span class="bkf-folio">8</span></a></div><div class="bkf-face bkf-back"><a class="bkf-page bkf-l" href="#track-administrative" style="--bk:#6b46c1" tabindex="-1" aria-hidden="true"><span class="bkf-no">Group 05 / 06</span><span class="bkf-art"><svg viewBox="0 0 24 24"><path d="M3 21h18"/><path d="M4 10h16"/><path d="M12 3l8 5H4z"/><path d="M6 10v9M10 10v9M14 10v9M18 10v9"/></svg></span><span class="bkf-name">Administrative staff</span><span class="bkf-count"><b>3</b> tracks</span></a></div></div><div class="bkf-leaf" data-leaf="4" style="--j:4"><div class="bkf-face bkf-front"><a class="bkf-page bkf-r" href="#track-administrative" style="--bk:#6b46c1" aria-label="Group 5 of 6: Administrative staff, 3 tracks. Open this group"><span class="bkf-kick">Administrative staff</span><span class="bkf-title">Build the knowledge to lead a unit.</span><span class="bkf-desc">Study unit operations, claims, and responsible ownership.</span><ul class="bkf-list"><li>Unit Operations Manager/Unit Manager</li><li>Billing &amp; Claims Officer</li><li>Dialysis Unit Owner</li></ul><span class="bkf-open">See the tracks →</span><span class="bkf-folio">10</span></a></div><div class="bkf-face bkf-back"><a class="bkf-page bkf-l" href="#track-patients" style="--bk:#a3315f" tabindex="-1" aria-hidden="true"><span class="bkf-no">Group 06 / 06</span><span class="bkf-art"><svg viewBox="0 0 24 24"><circle cx="8" cy="7" r="2.5"/><circle cx="16" cy="7" r="2.5"/><path d="M3 20v-2a5 5 0 0 1 5-5h1"/><path d="M21 20v-2a5 5 0 0 0-5-5h-1"/><path d="M12 20s-3-1.8-3-4a1.6 1.6 0 0 1 3-.9 1.6 1.6 0 0 1 3 .9c0 2.2-3 4-3 4z"/></svg></span><span class="bkf-name">Patients &amp; care partners</span><span class="bkf-count"><b>1</b> track</span></a></div></div><span class="bkf-spine" aria-hidden="true"></span></div></div><div class="bkf-foot"><button type="button" class="bkf-btn bkf-prev" aria-label="Previous group">←</button><span class="bkf-pos" aria-hidden="true"><span class="bkf-at">01</span> / 06</span><button type="button" class="bkf-btn bkf-next" aria-label="Next group">→</button><button type="button" class="bkf-pause" aria-pressed="false" hidden><svg class="bkf-i-pause" viewBox="0 0 12 12" aria-hidden="true"><rect x="2" y="1.5" width="3" height="9" rx="1"/><rect x="7" y="1.5" width="3" height="9" rx="1"/></svg><svg class="bkf-i-play" viewBox="0 0 12 12" aria-hidden="true"><path d="M3 1.5v9l7.5-4.5z"/></svg><span class="bkf-lbl">Pause</span></button><i class="bkf-timer" aria-hidden="true"></i></div></div><p class="rca-caption">6 groups, one book. Turn the page to find your role, then open its track.</p></div><!-- BOOKFLIP-END --></div>
-<div class="rca-count-head"><h2>Six groups. Find your starting point.</h2><p>29 tracks in the directory below. Counts are tracks, not modules.</p></div><nav class="rca-counts" aria-label="Tracks by role"><a class="rca-count" href="#track-nursing" data-category="0" aria-current="true"><b data-total="9">9</b><span>Nursing</span><small>tracks ↗</small></a><a class="rca-count" href="#track-physicians" data-category="1" aria-current="false"><b data-total="6">6</b><span>Physicians</span><small>tracks ↗</small></a><a class="rca-count" href="#renal-technician-program" data-category="2" aria-current="false"><b data-total="4">4</b><span>Technicians</span><small>tracks ↗</small></a><a class="rca-count" href="#track-ancillary" data-category="3" aria-current="false"><b data-total="6">6</b><span>Ancillary staff</span><small>tracks ↗</small></a><a class="rca-count" href="#track-administrative" data-category="4" aria-current="false"><b data-total="3">3</b><span>Administrative staff</span><small>tracks ↗</small></a><a class="rca-count" href="#track-patients" data-category="5" aria-current="false"><b data-total="1">1</b><span>Patients &amp; care partners</span><small>track ↗</small></a></nav>
-<section class="rca-scenarios" aria-labelledby="rca-scenarios-title"><div class="rca-eyebrow">Built around your next step</div><h2 id="rca-scenarios-title">One Academy. Different ways to learn.</h2><div class="rca-scenario-grid"><article class="rca-scenario"><h3>Learn on your own</h3><p>Choose your role, open its track, and follow the modules at your own pace.</p><a class="rca-link" href="#tracks">Find your track →</a></article><article class="rca-scenario"><h3>Onboard a new hire</h3><p>Choose the role’s track and pair study with supervised practice and your unit’s checklist.</p><a class="rca-link" href="#onboarding">Plan orientation →</a></article><article class="rca-scenario"><h3>Step into a new role</h3><p>Start with the responsibilities of the role you are moving into.</p><a class="rca-link" href="#new-role">Explore your next role →</a></article><article class="rca-scenario"><h3>Teach your team</h3><p>Choose modules across tracks and share a focused curriculum with your learners.</p><a class="rca-link" href="/academy/custom-curriculum">Build a curriculum →</a></article></div></section>
-<details class="rca-directory"><summary>Browse every track · 29 tracks</summary><nav class="acad-tracks acad-cols" aria-label="Academy tracks">
+<!-- BOOKFLIP-START --><div><div class="rca-visual bkf" role="region" aria-roledescription="carousel" aria-label="Book of learning tracks, 6 groups" data-tracks="6"><div class="rca-visual-head"><img src="/brand/care-loop-v2/master/rcm-horizontal-reverse.svg" width="136" height="40" alt="Renal Care Matters"><span>THE BOOK OF TRACKS</span></div><div class="bkf-stage"><div class="bkf-book"><div class="bkf-base bkf-base-l"><a class="bkf-page bkf-l" href="nephrology-nursing.html" style="--bk:#1a7f78" tabindex="-1" aria-hidden="true"><span class="bkf-no">Group 01 / 06</span><span class="bkf-art"><svg viewBox="0 0 24 24"><path d="M12 21s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 11c0 5.6-7 10-7 10z"/><path d="M12 9v5"/><path d="M9.5 11.5h5"/></svg></span><span class="bkf-name">Nursing</span><span class="bkf-count"><b>9</b> tracks</span></a></div><div class="bkf-base bkf-base-r"><a class="bkf-page bkf-r" href="patients-care-partners.html" style="--bk:#a3315f" aria-label="Group 6 of 6: Patients &amp; care partners, 1 track. Open this group"><span class="bkf-kick">Patients &amp; care partners</span><span class="bkf-title">Understand your care, one step at a time.</span><span class="bkf-desc">Learn about kidney care and prepare questions for your team.</span><ul class="bkf-list"><li>Renal Patients &amp; Care Partners</li></ul><span class="bkf-open">See the tracks →</span><span class="bkf-folio">12</span></a></div><div class="bkf-leaf" data-leaf="0" style="--j:0"><div class="bkf-face bkf-front"><a class="bkf-page bkf-r" href="nephrology-nursing.html" style="--bk:#1a7f78" aria-label="Group 1 of 6: Nursing, 9 tracks. Open this group"><span class="bkf-kick">Nursing</span><span class="bkf-title">Care begins with confident practice.</span><span class="bkf-desc">Build your practice, from the chairside to leading a shift.</span><ul class="bkf-list"><li>Hemodialysis Nursing</li><li>Nephrology Nursing Core</li><li>Peritoneal Dialysis Nursing</li><li>Pediatric Dialysis Nursing</li><li class="bkf-more"><span class="bkf-mw">+ 5 more</span><span class="bkf-mn">+ 6 more</span></li></ul><span class="bkf-open">See the tracks →</span><span class="bkf-folio">2</span></a></div><div class="bkf-face bkf-back"><a class="bkf-page bkf-l" href="physicians.html" style="--bk:#2a4a86" tabindex="-1" aria-hidden="true"><span class="bkf-no">Group 02 / 06</span><span class="bkf-art"><svg viewBox="0 0 24 24"><path d="M6 3v6a6 6 0 0 0 12 0V3"/><path d="M12 15v2a4 4 0 0 0 8 0v-3"/><circle cx="20" cy="12" r="2"/></svg></span><span class="bkf-name">Physicians</span><span class="bkf-count"><b>6</b> tracks</span></a></div></div><div class="bkf-leaf" data-leaf="1" style="--j:1"><div class="bkf-face bkf-front"><a class="bkf-page bkf-r" href="physicians.html" style="--bk:#2a4a86" aria-label="Group 2 of 6: Physicians, 6 tracks. Open this group"><span class="bkf-kick">Physicians</span><span class="bkf-title">Reason through your next decision.</span><span class="bkf-desc">Follow the learning path for your clinical responsibility.</span><ul class="bkf-list"><li>Dialysis Clinical Head</li><li>Attending Nephrologist</li><li>Attending Pediatric Nephrologist</li><li>Nephrology Fellow / Resident / Intern</li><li class="bkf-more"><span class="bkf-mw">+ 2 more</span><span class="bkf-mn">+ 3 more</span></li></ul><span class="bkf-open">See the tracks →</span><span class="bkf-folio">4</span></a></div><div class="bkf-face bkf-back"><a class="bkf-page bkf-l" href="technicians.html" style="--bk:#b4541a" tabindex="-1" aria-hidden="true"><span class="bkf-no">Group 03 / 06</span><span class="bkf-art"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M4.2 4.2l2.1 2.1M17.7 17.7l2.1 2.1M2 12h3M19 12h3M4.2 19.8l2.1-2.1M17.7 6.3l2.1-2.1"/></svg></span><span class="bkf-name">Technicians</span><span class="bkf-count"><b>4</b> tracks</span></a></div></div><div class="bkf-leaf" data-leaf="2" style="--j:2"><div class="bkf-face bkf-front"><a class="bkf-page bkf-r" href="technicians.html" style="--bk:#b4541a" aria-label="Group 3 of 6: Technicians, 4 tracks. Open this group"><span class="bkf-kick">Technicians</span><span class="bkf-title">Understand the systems behind care.</span><span class="bkf-desc">Explore the chairside, water room, workshop, and reprocessing.</span><ul class="bkf-list"><li>Dialysis Technician</li><li>Water Treatment Technician</li><li>Biomedical Equipment Technician</li><li>Reprocessing Technician</li><li class="bkf-more bkf-nw"><span class="bkf-mw">+ 0 more</span><span class="bkf-mn">+ 1 more</span></li></ul><span class="bkf-open">See the tracks →</span><span class="bkf-folio">6</span></a></div><div class="bkf-face bkf-back"><a class="bkf-page bkf-l" href="ancillary-staff.html" style="--bk:#2e6b3e" tabindex="-1" aria-hidden="true"><span class="bkf-no">Group 04 / 06</span><span class="bkf-art"><svg viewBox="0 0 24 24"><circle cx="7" cy="6" r="2.5"/><circle cx="17" cy="6" r="2.5"/><path d="M3 20v-4a4 4 0 0 1 4-4M21 20v-4a4 4 0 0 0-4-4"/><path d="M9 15h6M12 12v6"/></svg></span><span class="bkf-name">Ancillary staff</span><span class="bkf-count"><b>6</b> tracks</span></a></div></div><div class="bkf-leaf" data-leaf="3" style="--j:3"><div class="bkf-face bkf-front"><a class="bkf-page bkf-r" href="ancillary-staff.html" style="--bk:#2e6b3e" aria-label="Group 4 of 6: Ancillary staff, 6 tracks. Open this group"><span class="bkf-kick">Ancillary staff</span><span class="bkf-title">Every role supports the whole person.</span><span class="bkf-desc">Find the track that connects your work to the kidney team.</span><ul class="bkf-list"><li>Renal Dietitian</li><li>Medical Records Officer/Custodian</li><li>Renal Transplant Coordinator</li><li>Renal Social Worker</li><li class="bkf-more"><span class="bkf-mw">+ 2 more</span><span class="bkf-mn">+ 3 more</span></li></ul><span class="bkf-open">See the tracks →</span><span class="bkf-folio">8</span></a></div><div class="bkf-face bkf-back"><a class="bkf-page bkf-l" href="administrative-staff.html" style="--bk:#6b46c1" tabindex="-1" aria-hidden="true"><span class="bkf-no">Group 05 / 06</span><span class="bkf-art"><svg viewBox="0 0 24 24"><path d="M3 21h18"/><path d="M4 10h16"/><path d="M12 3l8 5H4z"/><path d="M6 10v9M10 10v9M14 10v9M18 10v9"/></svg></span><span class="bkf-name">Administrative staff</span><span class="bkf-count"><b>3</b> tracks</span></a></div></div><div class="bkf-leaf" data-leaf="4" style="--j:4"><div class="bkf-face bkf-front"><a class="bkf-page bkf-r" href="administrative-staff.html" style="--bk:#6b46c1" aria-label="Group 5 of 6: Administrative staff, 3 tracks. Open this group"><span class="bkf-kick">Administrative staff</span><span class="bkf-title">Build the knowledge to lead a unit.</span><span class="bkf-desc">Study unit operations, claims, and responsible ownership.</span><ul class="bkf-list"><li>Unit Operations Manager/Unit Manager</li><li>Billing &amp; Claims Officer</li><li>Dialysis Unit Owner</li></ul><span class="bkf-open">See the tracks →</span><span class="bkf-folio">10</span></a></div><div class="bkf-face bkf-back"><a class="bkf-page bkf-l" href="patients-care-partners.html" style="--bk:#a3315f" tabindex="-1" aria-hidden="true"><span class="bkf-no">Group 06 / 06</span><span class="bkf-art"><svg viewBox="0 0 24 24"><circle cx="8" cy="7" r="2.5"/><circle cx="16" cy="7" r="2.5"/><path d="M3 20v-2a5 5 0 0 1 5-5h1"/><path d="M21 20v-2a5 5 0 0 0-5-5h-1"/><path d="M12 20s-3-1.8-3-4a1.6 1.6 0 0 1 3-.9 1.6 1.6 0 0 1 3 .9c0 2.2-3 4-3 4z"/></svg></span><span class="bkf-name">Patients &amp; care partners</span><span class="bkf-count"><b>1</b> track</span></a></div></div><span class="bkf-spine" aria-hidden="true"></span></div></div><div class="bkf-foot"><button type="button" class="bkf-btn bkf-prev" aria-label="Previous group">←</button><span class="bkf-pos" aria-hidden="true"><span class="bkf-at">01</span> / 06</span><button type="button" class="bkf-btn bkf-next" aria-label="Next group">→</button><button type="button" class="bkf-pause" aria-pressed="false" hidden><svg class="bkf-i-pause" viewBox="0 0 12 12" aria-hidden="true"><rect x="2" y="1.5" width="3" height="9" rx="1"/><rect x="7" y="1.5" width="3" height="9" rx="1"/></svg><svg class="bkf-i-play" viewBox="0 0 12 12" aria-hidden="true"><path d="M3 1.5v9l7.5-4.5z"/></svg><span class="bkf-lbl">Pause</span></button><i class="bkf-timer" aria-hidden="true"></i></div></div><p class="rca-caption">6 groups, one book. Turn the page to find your role, then open its tracks.</p></div><!-- BOOKFLIP-END --></div>
+<section class="rcw" id="tracks" aria-labelledby="rcw-title"><h2 id="rcw-title">Which one is you?</h2><p>Choose the person who does your work. Each one opens a page with the tracks for that role.</p><nav class="rcw-scene" aria-label="Tracks by role"><img src="/images/academy/landing/academy-team-teaching.webp" srcset="/images/academy/landing/academy-team-teaching.webp 960w, /images/academy/landing/academy-team-teaching-1792.webp 1792w" sizes="(max-width: 1180px) 100vw, 1180px" width="1792" height="1024" loading="lazy" decoding="async" alt="A dialysis unit at work: two nurses at a hemodialysis machine, a physician and a dietitian reading a chart, a technician at the water system, a manager at the desk, and a patient reading in a dialysis chair"><a class="rcw-p is-mid" href="nephrology-nursing.html" style="--x:26%;--y:29%;--w:45%;--h:71%;--lx:48.9%;--ly:80.3%;--i:0"><i class="rcw-face" aria-hidden="true"></i><span class="rcw-tag"><b>Nurses</b> <small>9 tracks</small></span><span class="rcw-line">Five tracks by where you practice, four by what you are responsible for.</span></a><a class="rcw-p" href="physicians.html" style="--x:5.5%;--y:10%;--w:11.8%;--h:78%;--lx:-29.7%;--ly:-9.0%;--i:1"><i class="rcw-face" aria-hidden="true"></i><span class="rcw-tag"><b>Physicians</b> <small>6 tracks</small></span><span class="rcw-line">For the attending, the physician on duty, the fellow, and the surgeon.</span></a><a class="rcw-p is-mid" href="technicians.html" style="--x:52%;--y:8%;--w:11%;--h:17%;--lx:45.5%;--ly:-35.3%;--i:2"><i class="rcw-face" aria-hidden="true"></i><span class="rcw-tag"><b>Technicians</b> <small>4 tracks</small></span><span class="rcw-line">For the chairside, the water room, the workshop, and the reuse room.</span></a><a class="rcw-p" href="ancillary-staff.html" style="--x:17.3%;--y:13.5%;--w:11%;--h:68%;--lx:2.7%;--ly:-15.4%;--i:3"><i class="rcw-face" aria-hidden="true"></i><span class="rcw-tag"><b>Ancillary staff</b> <small>6 tracks</small></span><span class="rcw-line">For the dietitian, social worker, therapist, coordinator, records officer, and support staff.</span></a><a class="rcw-p is-mid" href="administrative-staff.html" style="--x:71%;--y:12%;--w:12.5%;--h:22%;--lx:48.0%;--ly:-36.4%;--i:4"><i class="rcw-face" aria-hidden="true"></i><span class="rcw-tag"><b>Administrative staff</b> <small>3 tracks</small></span><span class="rcw-line">For the unit manager, the claims team, and the owner.</span></a><a class="rcw-p is-mid" href="patients-care-partners.html" style="--x:29.5%;--y:20%;--w:10%;--h:12.5%;--lx:60.0%;--ly:-60.0%;--i:5"><i class="rcw-face" aria-hidden="true"></i><span class="rcw-tag"><b>Patients &amp; care partners</b> <small>1 track</small></span><span class="rcw-line">Plain-language lessons for patients and the people who support them.</span></a></nav></section>
+<details class="rca-directory"><summary>See all 29 tracks in one list</summary><nav class="acad-tracks acad-cols" aria-label="Academy tracks">
       <div class="acad-col" data-family="nursing"><div class="acad-col-h">Nursing<small>9</small></div>
         <a class="acad-track" href="hemodialysis-nursing.html" data-family="nursing"><span class="acad-track-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 11c0 5.6-7 10-7 10z"/><path d="M12 9v5"/><path d="M9.5 11.5h5"/></svg></span><span class="acad-track-t"><strong>Hemodialysis Nursing</strong><small>14 modules + 2 advanced</small></span></a>
         <a class="acad-track" href="nephrology-nursing-core.html" data-family="nursing"><span class="acad-track-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 3c-4 0-6 4-6 9s2 9 6 9c2.5 0 3-2 2-4s-1-3 0-5 1-3 1-5-1-4-3-4z"/><path d="M14 8v8M18 5v14M22 9v6"/></svg></span><span class="acad-track-t"><strong>Nephrology Nursing Core</strong><small>10 modules</small></span></a>
@@ -2322,22 +2320,17 @@ window.addEventListener('popstate',function(){if(lb&&lb.classList.contains('open
       </div>
     </nav></details>
 <p class="rca-live" id="rca-live" role="status" aria-live="polite"></p>
-</div></section><script type="application/json" id="rca-data">[{"key": "nursing", "label": "Nursing", "anchor": "track-nursing", "desc": "Build your practice, from the chairside to leading a shift.", "title": "Care begins with confident practice.", "links": [{"name": "Hemodialysis Nursing", "href": "hemodialysis-nursing.html"}, {"name": "Nephrology Nursing Core", "href": "nephrology-nursing-core.html"}, {"name": "Peritoneal Dialysis Nursing", "href": "peritoneal-dialysis-nurse.html"}, {"name": "Pediatric Dialysis Nursing", "href": "pediatric-dialysis-nurse.html"}, {"name": "Kidney Transplant Nursing", "href": "transplant-nurse.html"}, {"name": "Charge Nurse", "href": "dialysis-charge-nurse.html"}, {"name": "Dialysis Nurse Assistant / PCA", "href": "dialysis-nurse-assistant.html"}, {"name": "Head Nurse", "href": "dialysis-head-nurse.html"}, {"name": "Special Dialysis Nurse Roles", "href": "special-dialysis-nurse-roles.html"}], "count": 9}, {"key": "physicians", "label": "Physicians", "anchor": "track-physicians", "desc": "Follow the learning path for your clinical responsibility.", "title": "Reason through your next decision.", "links": [{"name": "Dialysis Clinical Head", "href": "dialysis-clinical-head.html"}, {"name": "Attending Nephrologist", "href": "attending-nephrologist.html"}, {"name": "Attending Pediatric Nephrologist", "href": "attending-pediatric-nephrologist.html"}, {"name": "Nephrology Fellow / Resident / Intern", "href": "nephrology-trainee.html"}, {"name": "Vascular Surgeon", "href": "vascular-surgeon.html"}, {"name": "Physician-on-Duty", "href": "physician-on-duty.html"}], "count": 6}, {"key": "technicians", "label": "Technicians", "anchor": "renal-technician-program", "desc": "Explore the chairside, water room, workshop, and reprocessing.", "title": "Understand the systems behind care.", "links": [{"name": "Dialysis Technician", "href": "hemodialysis-technician.html"}, {"name": "Water Treatment Technician", "href": "water-treatment-technician.html"}, {"name": "Biomedical Equipment Technician", "href": "dialysis-biomedical-technician.html"}, {"name": "Reprocessing Technician", "href": "dialyzer-reprocessing-technician.html"}], "count": 4}, {"key": "ancillary", "label": "Ancillary staff", "anchor": "track-ancillary", "desc": "Find the track that connects your work to the kidney team.", "title": "Every role supports the whole person.", "links": [{"name": "Renal Dietitian", "href": "renal-dietitian.html"}, {"name": "Medical Records Officer/Custodian", "href": "medical-records-officer.html"}, {"name": "Renal Transplant Coordinator", "href": "transplant-coordinator.html"}, {"name": "Renal Social Worker", "href": "social-worker.html"}, {"name": "Occupational and Physical Therapist", "href": "occupational-physical-therapist.html"}, {"name": "Housekeeping & Support Staff", "href": "dialysis-unit-support-staff.html"}], "count": 6}, {"key": "administrative", "label": "Administrative staff", "anchor": "track-administrative", "desc": "Study unit operations, claims, and responsible ownership.", "title": "Build the knowledge to lead a unit.", "links": [{"name": "Unit Operations Manager/Unit Manager", "href": "dialysis-unit-manager.html"}, {"name": "Billing & Claims Officer", "href": "philhealth-claims.html"}, {"name": "Dialysis Unit Owner", "href": "dialysis-unit-owner.html"}], "count": 3}, {"key": "patients", "label": "Patients & care partners", "anchor": "track-patients", "desc": "Learn about kidney care and prepare questions for your team.", "title": "Understand your care, one step at a time.", "links": [{"name": "Renal Patients & Care Partners", "href": "patients-care-partners.html"}], "count": 1}]</script>
+</div></section><script type="application/json" id="rca-data">[{"key": "nursing", "label": "Nursing", "anchor": "track-nursing", "desc": "Build your practice, from the chairside to leading a shift.", "title": "Care begins with confident practice.", "links": [{"name": "Hemodialysis Nursing", "href": "hemodialysis-nursing.html"}, {"name": "Nephrology Nursing Core", "href": "nephrology-nursing-core.html"}, {"name": "Peritoneal Dialysis Nursing", "href": "peritoneal-dialysis-nurse.html"}, {"name": "Pediatric Dialysis Nursing", "href": "pediatric-dialysis-nurse.html"}, {"name": "Kidney Transplant Nursing", "href": "transplant-nurse.html"}, {"name": "Charge Nurse", "href": "dialysis-charge-nurse.html"}, {"name": "Dialysis Nurse Assistant / PCA", "href": "dialysis-nurse-assistant.html"}, {"name": "Head Nurse", "href": "dialysis-head-nurse.html"}, {"name": "Special Dialysis Nurse Roles", "href": "special-dialysis-nurse-roles.html"}], "count": 9, "href": "nephrology-nursing.html"}, {"key": "physicians", "label": "Physicians", "anchor": "track-physicians", "desc": "Follow the learning path for your clinical responsibility.", "title": "Reason through your next decision.", "links": [{"name": "Dialysis Clinical Head", "href": "dialysis-clinical-head.html"}, {"name": "Attending Nephrologist", "href": "attending-nephrologist.html"}, {"name": "Attending Pediatric Nephrologist", "href": "attending-pediatric-nephrologist.html"}, {"name": "Nephrology Fellow / Resident / Intern", "href": "nephrology-trainee.html"}, {"name": "Vascular Surgeon", "href": "vascular-surgeon.html"}, {"name": "Physician-on-Duty", "href": "physician-on-duty.html"}], "count": 6, "href": "physicians.html"}, {"key": "technicians", "label": "Technicians", "anchor": "renal-technician-program", "desc": "Explore the chairside, water room, workshop, and reprocessing.", "title": "Understand the systems behind care.", "links": [{"name": "Dialysis Technician", "href": "hemodialysis-technician.html"}, {"name": "Water Treatment Technician", "href": "water-treatment-technician.html"}, {"name": "Biomedical Equipment Technician", "href": "dialysis-biomedical-technician.html"}, {"name": "Reprocessing Technician", "href": "dialyzer-reprocessing-technician.html"}], "count": 4, "href": "technicians.html"}, {"key": "ancillary", "label": "Ancillary staff", "anchor": "track-ancillary", "desc": "Find the track that connects your work to the kidney team.", "title": "Every role supports the whole person.", "links": [{"name": "Renal Dietitian", "href": "renal-dietitian.html"}, {"name": "Medical Records Officer/Custodian", "href": "medical-records-officer.html"}, {"name": "Renal Transplant Coordinator", "href": "transplant-coordinator.html"}, {"name": "Renal Social Worker", "href": "social-worker.html"}, {"name": "Occupational and Physical Therapist", "href": "occupational-physical-therapist.html"}, {"name": "Housekeeping & Support Staff", "href": "dialysis-unit-support-staff.html"}], "count": 6, "href": "ancillary-staff.html"}, {"key": "administrative", "label": "Administrative staff", "anchor": "track-administrative", "desc": "Study unit operations, claims, and responsible ownership.", "title": "Build the knowledge to lead a unit.", "links": [{"name": "Unit Operations Manager/Unit Manager", "href": "dialysis-unit-manager.html"}, {"name": "Billing & Claims Officer", "href": "philhealth-claims.html"}, {"name": "Dialysis Unit Owner", "href": "dialysis-unit-owner.html"}], "count": 3, "href": "administrative-staff.html"}, {"key": "patients", "label": "Patients & care partners", "anchor": "track-patients", "desc": "Learn about kidney care and prepare questions for your team.", "title": "Understand your care, one step at a time.", "links": [{"name": "Renal Patients & Care Partners", "href": "patients-care-partners.html"}], "count": 1, "href": "patients-care-partners.html"}]</script>
 <!-- ACADEMY-LANDING-END -->
 
 <!-- ═══ SECTION NAVIGATION ═════════════════════════ -->
 <nav class="nav-strip">
 <div class="nav-pills">
 <a class="nav-pill cc-entry" href="/academy/custom-curriculum">Custom curriculum</a>
-<a class="nav-pill" href="#about">About</a>
-<a class="nav-pill" href="#use">Ways to use it</a>
+<a class="nav-pill" href="#tracks">Find your role</a>
 <a class="nav-pill" href="#tools">Study tools</a>
 <a class="nav-pill" href="#team-drill">Team drill</a>
-<a class="nav-pill" href="#tracks">Tracks</a>
-<a class="nav-pill" href="#qualifications">Qualifications</a>
-<a class="nav-pill" href="#onboarding">Onboarding</a>
-<a class="nav-pill" href="#new-role">New role</a>
-<a class="nav-pill" href="#how">How it works</a>
+<a class="nav-pill" href="#about">About</a>
 <a class="nav-pill" href="#limits">What it is not</a>
 </div>
 </nav>
@@ -2410,43 +2403,6 @@ function h(){if(location.hash==='#emergency-readiness')o();}window.addEventListe
 <!-- ACADEMY-LANDING: hand-maintained, not regenerated by generate_tech_courses.py -->
 <!-- ═══ MAIN CONTENT ════════════════════════════════ -->
 <main class="container">
-<section class="section" id="about">
-  <div class="section-tag">Renal Care Academy</div>
-  <h2>Training for the people who deliver kidney care</h2>
-<figure class="acad-team-fig" style="margin:6px 0 18px;"><img src="../images/academy/landing/academy-team-teaching.webp" srcset="../images/academy/landing/academy-team-teaching.webp 960w, ../images/academy/landing/academy-team-teaching-1792.webp 1792w" sizes="(max-width: 1000px) 100vw, 968px" alt="A senior dialysis nurse teaches a new nurse the blood-line setup on a hemodialysis machine while a nephrologist and dietitian review a chart, a technician checks the water treatment system, and the unit manager works at the nurses station" loading="lazy" decoding="async" width="960" height="540" style="display:block;width:100%;height:auto;border-radius:14px;border:1px solid var(--border);"></figure>
-
-<p>The guides on this site answer questions. The Academy teaches roles. Each track is a complete, ordered course of study for one job in kidney care, written so that a new staff member can work through it module by module alongside supervised practice on the unit. It was built for studying on your own, bringing a new hire or a replacement up to speed, moving into a role you have not held before, and giving trainers and educators a ready teaching guide. Because each new staff member can study the basics before the first shift, it also shortens orientation, so preceptors can spend their time on the skills only your unit can teach.</p>
-<div class="tc-viz" role="group" aria-label="How the Academy differs from the guide library"><p class="tc-viz-title">Figure 1 &middot; How the Academy differs from the guide library</p><div class="tc-cards"><div class="tc-card"><b>Built around a role</b>Each track follows what one kind of staff member needs to know and do, in the order they need it.</div><div class="tc-card"><b>Ordered and complete</b>Modules are numbered and build on each other, with a syllabus and a course home.</div><div class="tc-card"><b>Practice, not just reading</b>Every module has a fictional case, a skills checklist for a preceptor, and a self-assessment.</div><div class="tc-card"><b>Made for trainers too</b>Each track has a page for educators and preceptors with printable checklists.</div></div></div>
-<p>Everything is free, needs no account, and sends nothing you answer to any server. Your progress is kept only in the browser on your own device.</p>
-
-</section>
-<!-- CUSTOM-CURRICULUM-START --><section class="section" id="custom-curriculum"><style>
-#custom-curriculum .cc-discover{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.5fr);gap:0;align-items:center;padding:0;overflow:hidden;border:1px solid var(--border);border-radius:14px;background:var(--white);text-decoration:none;color:var(--text)}#custom-curriculum .cc-discover img{display:block;width:100%;height:100%;min-height:220px;object-fit:cover}#custom-curriculum .cc-discover-body{display:block;padding:24px 28px}#custom-curriculum .cc-discover strong{display:block;font:700 clamp(22px,3vw,30px)/1.2 Inter,system-ui,sans-serif;margin:8px 0 12px;color:var(--text)}#custom-curriculum .cc-discover .cc-discover-note{display:block;font-size:16px;line-height:1.65;color:var(--text-mid)}#custom-curriculum .cc-discover .cc-discover-cta{display:inline-block;margin-top:18px;color:var(--teal);font-size:16px;font-weight:800}#custom-curriculum .cc-discover:hover{border-color:var(--teal)}@media(max-width:620px){#custom-curriculum .cc-discover{grid-template-columns:minmax(0,1fr)}#custom-curriculum .cc-discover img{aspect-ratio:16/8;min-height:0}#custom-curriculum .cc-discover-body{padding:22px}}
-</style><div class="section-tag">For clinical heads and educators</div><h2>Custom curriculum</h2><a class="cc-discover" href="/academy/custom-curriculum"><img src="/images/academy/landing/academy-team-teaching.webp" width="640" height="360" loading="lazy" decoding="async" alt=""><span class="cc-discover-body"><span class="section-tag">A learning path for your team</span><strong>Choose the modules. Share the curriculum.</strong><span class="cc-discover-note">Build a focused learning plan from any Academy track. Add an optional completion date, then share one link or QR code with your learners.</span><span class="cc-discover-cta">Create custom curriculum</span></span></a></section><!-- CUSTOM-CURRICULUM-END -->
-<section class="section" id="use">
-  <div class="section-tag">Ways to use the Academy</div>
-  <h2>Self-study, onboarding, a new role, and teaching</h2>
-  <p>The same modules serve each purpose. What changes is who assigns them, in what order, and what counts as done.</p>
-<div class="tc-viz" role="group" aria-label="Five ways to use the Academy"><p class="tc-viz-title">Figure 2 &middot; Five ways to use the Academy</p><div class="tc-cards tc-two">
-<div class="tc-card"><b>Self-study</b>Work through your track at your own pace on a phone or computer. Return to a single module before a task you have not done in a while.</div>
-<div class="tc-card"><b>Onboarding a new hire</b>Assign the track for the role on day one. Pair each module with its preceptor checklist on the unit, and use the end-of-course exam before the person works a shift alone.</div>
-<div class="tc-card"><b>Stepping into a new role</b>Promoted to head nurse, moving to the water room, or taking over as clinical head? Study the track for the role you are moving into, not the one you already know.</div>
-<div class="tc-card"><b>Refresher and remediation</b>After an incident, an audit finding, or a long leave, assign the one module that covers the gap instead of the whole track.</div>
-<div class="tc-card tc-card-wide"><b>A teaching guide for trainers and educators</b>Clinical instructors, preceptors, and unit educators can teach from the modules directly: the figures, cases, and skills checklists work as lecture and return-demonstration material, the self-assessments as quizzes, and each track&rsquo;s trainer or educator page gives the printable checklists and a way to run the course.</div>
-</div></div>
-</section>
-
-<!-- CROSS-ROLE-START -->
-<section class="section" id="team-drill">
-  <div class="section-tag">Team drill</div>
-  <h2>Same event, every role</h2>
-  <p>Emergencies on the dialysis floor are handled by a team, so learn them as one. <a href="same-event-every-role.html"><strong>Same Event, Every Role</strong></a> follows one event through four roles, phase by phase: what the Hemodialysis Nurse, the Physician-on-Duty, the technician, and the Head Nurse each do, where the handoffs happen, and where it usually breaks. Read it alone, or run it at a huddle with everyone playing a role that is not their own.</p>
-  <div class="tc-cards tc-two">
-    <div class="tc-card"><b><a href="same-event-every-role.html?event=idh">Intradialytic hypotension</a></b>Hour 3, Station 7: a patient with a large weight gain feels faint as her blood pressure falls.</div>
-    <div class="tc-card"><b><a href="same-event-every-role.html?event=water">Water system alarm</a></b>6:10 a.m.: total chlorine is high after the first carbon tank, with patients already connected.</div>
-  </div>
-</section>
-<!-- CROSS-ROLE-END -->
 <!-- STUDY-TOOLS-START -->
 <section class="section" id="tools">
   <div class="section-tag">Study tools</div>
@@ -2480,275 +2436,39 @@ details.tc-viz-acc>summary:focus-visible{outline:2px solid var(--teal);outline-o
 <p>Your notes, highlights, bookmarks, reading place and saved tracks stay on your own device. There is no account and nothing is sent anywhere. They do not move to another phone or computer; use <b>Back up all</b> under the orange pen button to keep a copy.</p>
 </section>
 <!-- STUDY-TOOLS-END -->
-<section class="section" id="tracks">
-  <div class="section-tag">Tracks</div>
-  <h2>Choose your role</h2>
-  <p>Twenty-nine tracks, in six groups: five groups for the staff of a dialysis unit and one for patients and their care partners. Each track stands on its own, with its own home page, syllabus, and module self-assessments. Most also have a trainer page and an end-of-course exam.</p>
-  <h3 id="track-nursing">Nephrology Nursing</h3>
-  <p><a href="nephrology-nursing.html">Nephrology Nursing</a> is the family name for five separate tracks, chosen by <b>where you practice</b>: Hemodialysis, Nephrology Nursing Core, Peritoneal Dialysis, Kidney Transplant, and Pediatric Dialysis. Each one starts at Module 1 and ends with its own examination and certificate, and none is a requirement for another. A second set is chosen by <b>what you are responsible for</b>: Charge Nurse, Head Nurse, and Special Dialysis Nurse Roles. The <a href="dialysis-nurse-assistant.html">Dialysis Nurse Assistant / Patient Care Assistant (PCA)</a> track is for the supervised support worker who weighs, observes, prepares and reports on the nurse&rsquo;s delegation; it is a support role, not a nursing specialty.</p>
-<style id="nn-cols-css">
-.tc-tracks.tc-three{grid-template-columns:repeat(3,minmax(0,1fr));}
-.tc-tracks.tc-four{grid-template-columns:repeat(2,minmax(0,1fr));}
-.tc-cards.tc-two{grid-template-columns:repeat(2,minmax(0,1fr));}
-.tc-cards .tc-card-wide{grid-column:1/-1;}
-@media (max-width:900px){.tc-tracks.tc-three{grid-template-columns:repeat(2,minmax(0,1fr));}}
-@media (max-width:720px){.tc-tracks.tc-four,.tc-tracks.tc-three,.tc-cards.tc-two,.tc-tracks.tc-top{grid-template-columns:1fr;}}
-.tc-tracks.tc-top{align-items:start;}
-.nn-col{display:flex;flex-direction:column;gap:10px;min-width:0;}
-.nn-sub{margin:0 0 2px;font-family:Inter,system-ui,sans-serif;font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--teal);}
-.nn-sub span{display:block;margin-top:2px;font-size:13px;font-weight:500;letter-spacing:0;text-transform:none;color:var(--text-muted);}
-</style>
-  <div class="tc-branches tc-tracks tc-top">
-    <div class="nn-col" id="nursing-specialization">
-      <p class="nn-sub">By specialty<span>Where the nurse practices</span></p>
-<!-- TN-SUBTRACK-START --><!-- TN-SUBTRACK-END -->
-    <a class="tc-branch" href="hemodialysis-nursing.html"><img class="nc-fig-img" src="../images/academy/landing/hemodialysis-nursing.webp" alt="" loading="lazy" decoding="async" width="960" height="540">
-      <span class="tc-branch-body"><small>Track</small><b>Hemodialysis Nursing</b><span>For the nurse at the hemodialysis chair: the prescription, vascular access, water and machine, the complete session, fluid and blood pressure, bleeding, difficult cannulation, medicines and transfusion, emergencies, laboratory trends, and patients who need a different plan.</span><span><strong>14 modules + 2 advanced &middot; final examination &middot; certificate</strong></span></span>
-    </a>
-    <a class="tc-branch" href="nephrology-nursing-core.html"><img class="nc-fig-img" src="../images/academy/landing/nephrology-nursing-core.webp" alt="" loading="lazy" decoding="async" width="960" height="540">
-      <span class="tc-branch-body"><small>Track</small><b>Nephrology Nursing Core</b><span>For the ward, clinic, or consult nurse, and for anyone new to kidney care: kidney assessment, chronic and acute kidney disease, glomerular disease, treatment choices, transplantation, supportive care, and patient teaching.</span><span><strong>10 modules &middot; final examination &middot; certificate</strong></span></span>
-    </a>
-    <a class="tc-branch" href="peritoneal-dialysis-nurse.html"><img class="nc-fig-img" src="../images/academy/landing/peritoneal-dialysis-nurse.webp" alt="" loading="lazy" decoding="async" width="960" height="540">
-      <span class="tc-branch-body"><small>Track</small><b>Peritoneal Dialysis Nursing</b><span>For the nurse who trains and follows patients on peritoneal dialysis (PD): the catheter, manual and automated exchanges, monitoring, peritonitis, and home teaching.</span><span><strong>12 modules &middot; five skills stations &middot; final examination &middot; certificate</strong></span></span>
-    </a>
-    <a class="tc-branch" href="transplant-nurse.html"><img class="nc-fig-img" src="../images/academy/landing/transplant-nurse.webp" alt="" loading="lazy" decoding="async" width="960" height="540">
-      <span class="tc-branch-body"><small>Track</small><b>Kidney Transplant Nursing</b><span>For the transplant ward or clinic nurse: referral, donation, immunosuppression, graft and infection surveillance, PhilHealth benefits, and a simulation capstone.</span><span><strong>12 modules &middot; final examination &middot; certificate</strong></span></span>
-    </a>
-    <a class="tc-branch" href="pediatric-dialysis-nurse.html"><img class="nc-fig-img" src="../images/academy/landing/pediatric-dialysis-nurse.webp" alt="" loading="lazy" decoding="async" width="960" height="540">
-      <span class="tc-branch-body"><small>Track</small><b>Pediatric Dialysis Nursing</b><span>For the nurse who dialyzes infants, children, and adolescents: development and assent, weight-based arithmetic, PD and hemodialysis in small bodies, emergencies, growth, and transition.</span><span><strong>20 modules &middot; three interactive cases &middot; final examination &middot; certificate</strong></span></span>
-    </a>
-    </div>
-    <div class="nn-col" id="nursing-role">
-      <p class="nn-sub">By role<span>What the nurse is responsible for</span></p>
-    <a class="tc-branch" href="dialysis-head-nurse.html"><img class="nc-fig-img" src="../images/academy/landing/dialysis-head-nurse.webp" alt="" loading="lazy" decoding="async" width="960" height="540">
-      <span class="tc-branch-body"><small>By Role &middot; leadership</small><b>Head Nurse</b><span>For nurses who lead a hemodialysis shift or unit: safe opening, staffing and delegation, water and infection control, emergencies, records and PhilHealth, improvement, disasters, and the roster, absences, and replacements.</span><span><strong>13 modules &middot; calculators in every module &middot; end-of-course exam</strong></span></span>
-    </a>
-    <a class="tc-branch" href="dialysis-charge-nurse.html"><img class="nc-fig-img" src="../images/academy/landing/dialysis-charge-nurse.webp" alt="" loading="lazy" decoding="async" width="960" height="540">
-      <span class="tc-branch-body"><small>By Role &middot; shift leadership</small><b>Charge Nurse</b><span>For the nurse in charge of a hemodialysis shift: the opening sweep, the assignment and breaks, the live board, risk before connection, surveillance across many chairs, emergencies, downtime, handoffs, delegation, and the record.</span><span><strong>18 modules &middot; a capstone &middot; 8 shift calculators &middot; end-of-course exam</strong></span></span>
-    </a>
-<!-- SDNR-START -->
-    <a class="tc-branch" href="special-dialysis-nurse-roles.html"><img class="nc-fig-img" src="../images/academy/landing/special-dialysis-nurse-roles.webp" alt="" loading="lazy" decoding="async" width="960" height="540" onerror="this.remove()">
-      <span class="tc-branch-body"><small>By Role &middot; portfolios</small><b>Special Dialysis Nurse Roles</b><span>For the hemodialysis nurse assigned a portfolio: vascular access, infection prevention, educator and preceptor, patient education, quality, safety and emergencies, care coordination, anemia, transplant liaison, records and PhilHealth, water and equipment, and adequacy.</span><span><strong>14 modules &middot; worked scenarios &middot; portfolio toolkit &middot; OSCE capstone</strong></span></span>
-    </a>
-<!-- SDNR-END -->
-<!-- DNA-START -->
-    <a class="tc-branch" href="dialysis-nurse-assistant.html"><img class="nc-fig-img" src="../images/academy/landing/dialysis-nurse-assistant.webp" alt="" loading="lazy" decoding="async" width="960" height="540" onerror="this.remove()">
-      <span class="tc-branch-body"><small>By Role &middot; supervised support</small><b>Dialysis Nurse Assistant / PCA</b><span>For the supervised assistant beside the dialysis nurse: role and delegation, kidney failure, dignity and privacy, infection prevention, weights and observations, station readiness, access protection, emergencies, safe departure, cleaning, records and specimens, quality and disasters.</span><span><strong>12 modules &middot; worked scenarios &middot; assistant toolkit &middot; six-station capstone</strong></span></span>
-    </a>
-<!-- DNA-END -->
-    </div>
+<!-- CUSTOM-CURRICULUM-START --><section class="section" id="custom-curriculum"><style>
+#custom-curriculum .cc-discover{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.5fr);gap:0;align-items:center;padding:0;overflow:hidden;border:1px solid var(--border);border-radius:14px;background:var(--white);text-decoration:none;color:var(--text)}#custom-curriculum .cc-discover img{display:block;width:100%;height:100%;min-height:220px;object-fit:cover}#custom-curriculum .cc-discover-body{display:block;padding:24px 28px}#custom-curriculum .cc-discover strong{display:block;font:700 clamp(22px,3vw,30px)/1.2 Inter,system-ui,sans-serif;margin:8px 0 12px;color:var(--text)}#custom-curriculum .cc-discover .cc-discover-note{display:block;font-size:16px;line-height:1.65;color:var(--text-mid)}#custom-curriculum .cc-discover .cc-discover-cta{display:inline-block;margin-top:18px;color:var(--teal);font-size:16px;font-weight:800}#custom-curriculum .cc-discover:hover{border-color:var(--teal)}@media(max-width:620px){#custom-curriculum .cc-discover{grid-template-columns:minmax(0,1fr)}#custom-curriculum .cc-discover img{aspect-ratio:16/8;min-height:0}#custom-curriculum .cc-discover-body{padding:22px}}
+</style><div class="section-tag">For clinical heads and educators</div><h2>Custom curriculum</h2><a class="cc-discover" href="/academy/custom-curriculum"><img src="/images/academy/landing/dialysis-head-nurse.webp" width="640" height="360" loading="lazy" decoding="async" alt=""><span class="cc-discover-body"><span class="section-tag">A learning path for your team</span><strong>Choose the modules. Share the curriculum.</strong><span class="cc-discover-note">Build a focused learning plan from any Academy track. Add an optional completion date, then share one link or QR code with your learners.</span><span class="cc-discover-cta">Create custom curriculum</span></span></a></section><!-- CUSTOM-CURRICULUM-END -->
+<!-- CROSS-ROLE-START -->
+<section class="section" id="team-drill">
+  <div class="section-tag">Team drill</div>
+  <h2>Same event, every role</h2>
+  <p>Emergencies on the dialysis floor are handled by a team, so learn them as one. <a href="same-event-every-role.html"><strong>Same Event, Every Role</strong></a> follows one event through four roles, phase by phase: what the Hemodialysis Nurse, the Physician-on-Duty, the technician, and the Head Nurse each do, where the handoffs happen, and where it usually breaks. Read it alone, or run it at a huddle with everyone playing a role that is not their own.</p>
+  <div class="tc-cards tc-two">
+    <div class="tc-card"><b><a href="same-event-every-role.html?event=idh">Intradialytic hypotension</a></b>Hour 3, Station 7: a patient with a large weight gain feels faint as her blood pressure falls.</div>
+    <div class="tc-card"><b><a href="same-event-every-role.html?event=water">Water system alarm</a></b>6:10 a.m.: total chlorine is high after the first carbon tank, with patients already connected.</div>
   </div>
-<h3 id="track-physicians">Renal Care Physicians</h3>
-  <p>From the physician who heads the dialysis service, to the attending nephrologist and the attending pediatric nephrologist, to the physician on duty covering a shift, and the surgeon who creates and rescues the dialysis access.</p>
-  <div class="tc-branches tc-tracks tc-four">
-    <a class="tc-branch" href="dialysis-clinical-head.html"><img class="nc-fig-img" src="../images/academy/landing/dialysis-clinical-head.webp" alt="" loading="lazy" decoding="async" width="960" height="540">
-      <span class="tc-branch-body"><small>Clinical heads</small><b>Dialysis Clinical Head</b><span>For physicians who head a hemodialysis service: authority and appointment, licensing, PhilHealth, oversight, water and infection, risk, disasters, capacity, people, money, privacy, serious events, and growth.</span><span><strong>14 modules &middot; a capstone &middot; calculators in every module &middot; end-of-course exam</strong></span></span>
-    </a>
-    <a class="tc-branch" href="attending-nephrologist.html"><img class="nc-fig-img" src="../images/academy/landing/attending-nephrologist.webp" alt="" loading="lazy" decoding="async" width="960" height="540">
-      <span class="tc-branch-body"><small>Attending nephrologists</small><b>Attending Nephrologist</b><span>For nephrologists and senior fellows: the consult, AKI and emergencies, CRRT, CKD and glomerular disease, HD and PD, transplant and supportive care, PhilHealth claims, disasters, and quality.</span><span><strong>24 modules &middot; a capstone &middot; calculators in every module &middot; end-of-course exam</strong></span></span>
-    </a>
-    <a class="tc-branch" href="physician-on-duty.html"><img class="nc-fig-img" src="../images/academy/landing/physician-on-duty.webp" alt="" loading="lazy" decoding="async" width="960" height="540">
-      <span class="tc-branch-body"><small>Physicians</small><b>Physician-on-Duty</b><span>For physicians covering a hemodialysis shift: how patients without kidney function differ, how the treatment works, assessment before and after a session, and emergencies in the chair.</span><span><strong>32 modules &middot; three tiers &middot; end-of-course exam</strong></span></span>
-    </a>
-<!-- APN-BRANCH-START -->
-    <a class="tc-branch" href="attending-pediatric-nephrologist.html"><img class="nc-fig-img" src="../images/academy/landing/attending-pediatric-nephrologist.webp" alt="" loading="lazy" decoding="async" width="960" height="540" onerror="this.remove()">
-      <span class="tc-branch-body"><small>Attending pediatric nephrologists</small><b>Attending Pediatric Nephrologist</b><span>For pediatric nephrologists and fellows: the growing kidney, fluid and electrolyte emergencies, hypertension, CAKUT and UTI, nephrotic and nephritic disease, HUS, neonatal and pediatric AKI, CKRT, CKD and growth, peritoneal dialysis and hemodialysis in children, transplantation, medicines, safeguarding and PhilHealth.</span><span><strong>29 modules &middot; seven on dialysis &middot; a capstone &middot; calculators in every module &middot; end-of-course exam</strong></span></span>
-    </a>
-<!-- APN-BRANCH-END -->
-<!-- NTR-BRANCH-START -->
-    <a class="tc-branch" href="nephrology-trainee.html"><img class="nc-fig-img" src="../images/academy/landing/nephrology-trainee.webp" alt="" loading="lazy" decoding="async" width="960" height="540" onerror="this.remove()">
-      <span class="tc-branch-body"><small>Fellows, residents and interns</small><b>Nephrology Fellow / Resident / Medical Intern</b><span>For adult and pediatric nephrology fellows, internal medicine and pediatric residents, and medical interns: physiology and the renal consult, fluids and electrolytes, AKI including tropical causes, ICU dialysis, CKD and kidney protection, glomerular disease, hemodialysis, PD, transplant, supportive care and Philippine practice.</span><span><strong>36 modules &middot; six pathways, adult and pediatric &middot; calculators in every module &middot; end-of-course exam</strong></span></span>
-    </a>
-<!-- NTR-BRANCH-END -->
-    <a class="tc-branch" href="vascular-surgeon.html"><img class="nc-fig-img" src="../images/academy/landing/vascular-surgeon.webp" alt="" loading="lazy" decoding="async" width="960" height="540" onerror="this.remove()">
-      <span class="tc-branch-body"><small>Vascular access surgeons</small><b>Vascular Surgeon</b><span>For surgeons and supervised trainees who create and maintain dialysis access: the Life-Plan, mapping and creation, grafts and catheters, first use, salvage, hand ischemia, bleeding and infection, complex access, and quality.</span><span><strong>20 modules &middot; a capstone &middot; 3 new calculators &middot; end-of-course exam</strong></span></span>
-    </a>
-  </div>
-  <h3 id="renal-technician-program">Renal Technicians</h3>
-  <p>Four technician tracks written in the same format. Most people start at the chairside as a dialysis technician; three specialist branches lead to the water room, the biomedical workshop, and the dialyzer reuse room.</p>
-  <div class="tc-branches tc-tracks tc-four">
-    <a class="tc-branch" href="hemodialysis-technician.html"><img class="nc-fig-img" src="../images/academy/landing/hemodialysis-technician.webp" alt="" loading="lazy" decoding="async" width="960" height="540">
-      <span class="tc-branch-body"><small>Foundation &middot; chairside</small><b>Dialysis Technician</b><span>Stations, machines, the blood circuit, the treatment session, and safe teamwork with the dialysis nurse.</span><span><strong>12 modules &middot; skills checklists &middot; trainer page &middot; end-of-course exam</strong></span></span>
-    </a>
-    <a class="tc-branch" href="water-treatment-technician.html"><img class="nc-fig-img" src="../images/academy/landing/water-treatment-technician.webp" alt="" loading="lazy" decoding="async" width="960" height="540">
-      <span class="tc-branch-body"><small>Specialist branch &middot; water room</small><b>Water Treatment Technician</b><span>Pretreatment, carbon tanks, reverse osmosis, the distribution loop, daily testing, sampling, and disinfection.</span><span><strong>12 modules &middot; skills checklists &middot; trainer page &middot; end-of-course exam</strong></span></span>
-    </a>
-    <a class="tc-branch" href="dialysis-biomedical-technician.html"><img class="nc-fig-img" src="../images/academy/landing/dialysis-biomedical-technician.webp" alt="" loading="lazy" decoding="async" width="960" height="540">
-      <span class="tc-branch-body"><small>Specialist branch &middot; workshop</small><b>Biomedical Equipment Technician</b><span>How dialysis machines work inside, preventive maintenance, calibration, safety testing, troubleshooting, and return to service.</span><span><strong>12 modules &middot; skills checklists &middot; trainer page &middot; end-of-course exam</strong></span></span>
-    </a>
-<!-- RT-BRANCH-START -->
-    <a class="tc-branch" href="dialyzer-reprocessing-technician.html"><img class="nc-fig-img" src="../images/academy/landing/dialyzer-reprocessing-technician.webp" alt="" loading="lazy" decoding="async" width="960" height="540" onerror="this.remove()">
-      <span class="tc-branch-body"><small>Specialist branch &middot; reuse room</small><b>Dialyzer Reprocessing Technician</b><span>For the people who clean, test and return a patient&rsquo;s own dialyzer: the evidence on reuse, Philippine rules, infection and chemical safety, water, identity, cleaning, testing, storage and handoff, equipment faults, and quality. Builds on Dialysis Technician Module 11.</span><span><strong>12 modules &middot; 480 planned hours &middot; 6 training calculators &middot; end-of-course exam</strong></span></span>
-    </a>
-<!-- RT-BRANCH-END -->
-  </div>
-  <h3 id="track-ancillary">Ancillary Staff</h3>
-  <p>The renal dietitian who shares the clinical care, the transplant coordinator who walks kidney recipients and living donors through every gate, the social worker who sees the household behind every patient and keeps the person&rsquo;s own goals at the center, the medical records officer who keeps the record that proves it, the occupational and physical therapists who restore movement and daily life, and the orderlies and environmental services aides who keep the unit clean, safe, and moving.</p>
-  <div class="tc-branches tc-tracks">
-    <a class="tc-branch" href="renal-dietitian.html"><img class="nc-fig-img" src="../images/academy/landing/renal-dietitian.webp" alt="" loading="lazy" decoding="async" width="960" height="540">
-      <span class="tc-branch-body"><small>Dietitians</small><b>Renal Dietitian</b><span>For registered nutritionist-dietitians: assessment, medical nutrition therapy, and counseling across chronic kidney disease, dialysis, acute kidney injury, transplantation, and supportive care.</span><span><strong>16 modules &middot; four parts &middot; end-of-course exam from a 240-question bank</strong></span></span>
-    </a>
-    <a class="tc-branch" href="medical-records-officer.html"><img class="nc-fig-img" src="../images/academy/landing/medical-records-officer.webp" alt="" loading="lazy" decoding="async" width="960" height="540">
-      <span class="tc-branch-body"><small>Records officers</small><b>Medical Records Officer/Custodian</b><span>For the person who keeps the dialysis record: identity, the chart and its technical logs, coding, PhilHealth evidence, registries, privacy, certificates, retention, downtime, audits, and transfers.</span><span><strong>14 modules &middot; a capstone &middot; a calculator toolkit &middot; end-of-course exam</strong></span></span>
-    </a>
-    <a class="tc-branch" href="transplant-coordinator.html"><img class="nc-fig-img" src="../images/academy/landing/transplant-coordinator.webp" alt="" loading="lazy" decoding="async" width="960" height="540">
-      <span class="tc-branch-body"><small>Transplant coordinators</small><b>Renal Transplant Coordinator</b><span>For the person who navigates the kidney recipient and the living donor through medical, legal, ethical, and PhilHealth systems: two protected journeys, donor safeguards, consent and ethics review, the Z Benefits package, organ offers, readiness, discharge, urgent escalation, and lifelong follow-up.</span><span><strong>20 modules &middot; clinical and support paths &middot; a seven-tool toolkit &middot; capstone &middot; end-of-course check</strong></span></span>
-    </a>
-<!-- SW-BRANCH-START -->
-    <a class="tc-branch" href="social-worker.html"><img class="nc-fig-img" src="../images/academy/landing/social-worker.webp" alt="" loading="lazy" decoding="async" width="960" height="540" onerror="this.remove()">
-      <span class="tc-branch-body"><small>Social workers</small><b>Renal Social Worker</b><span>For the registered social worker in a dialysis unit, hospital, or transplant program: psychosocial assessment and formulation, PhilHealth and assistance navigation without promises, transport and work barriers, depression screening and immediate safety, caregivers and children, home therapy, donor protection, supportive care and bereavement, and continuity through transfers and typhoons.</span><span><strong>20 modules &middot; professional and navigation paths &middot; a six-tool toolkit &middot; six observed stations &middot; end-of-course check</strong></span></span>
-    </a>
-<!-- SW-BRANCH-END -->
-<!-- OTPT-BRANCH-START -->
-    <a class="tc-branch" href="occupational-physical-therapist.html"><img class="nc-fig-img" src="../images/academy/landing/occupational-physical-therapist.webp" alt="" loading="lazy" decoding="async" width="960" height="540" onerror="this.remove()">
-      <span class="tc-branch-body"><small>Occupational and physical therapists</small><b>Occupational and Physical Therapist</b><span>Renal rehabilitation for licensed OTs and PTs: why kidney failure makes movement expensive, safe screening and escalation, access protection, function testing, exercise during and around dialysis, fatigue, falls, home and community access, transplant prehabilitation, and PhilHealth rehabilitation pathways.</span><span><strong>20 modules &middot; OT and PT pathways &middot; a six-tool rehabilitation toolkit &middot; eight practical stations &middot; end-of-course exam</strong></span></span>
-    </a>
-<!-- OTPT-BRANCH-END -->
-    <a class="tc-branch" href="dialysis-unit-support-staff.html"><img class="nc-fig-img" src="../images/academy/landing/dialysis-unit-support-staff.webp" alt="" loading="lazy" decoding="async" width="960" height="540">
-      <span class="tc-branch-body"><small>Orderlies and environmental services aides</small><b>Housekeeping & Support Staff</b><span>For the people who clean stations, move patients, and handle waste and linen: how germs travel, hand hygiene and PPE, cleaning products and wet contact time, station turnover, spills and sharps, health care waste, patient transport, safe lifting, emergencies, and knowing where your job stops.</span><span><strong>15 modules &middot; six capstone stations &middot; a calculator toolkit &middot; end-of-course exam</strong></span></span>
-    </a>
-  </div>
-  <h3 id="track-administrative">Administrative Staff</h3>
-  <p>The people who keep a unit licensed, staffed, paid, and governed: the operations manager, the PhilHealth liaison and claims team, and the owners and boards who answer for the whole service.</p>
-  <div class="tc-branches tc-tracks">
-    <a class="tc-branch" href="dialysis-unit-manager.html"><img class="nc-fig-img" src="../images/academy/landing/dialysis-unit-manager.webp" alt="" loading="lazy" decoding="async" width="960" height="540">
-      <span class="tc-branch-body"><small>Unit managers</small><b>Unit Operations Manager/Unit Manager</b><span>For operations managers of freestanding and hospital dialysis units: decision rights, licensing, staffing, capacity, infection, water, emergencies, supplies, quality, claims, money, payroll, and benefits.</span><span><strong>19 modules &middot; freestanding and hospital paths &middot; a capstone &middot; end-of-course exam</strong></span></span>
-    </a>
-    <a class="tc-branch" href="philhealth-claims.html"><img class="nc-fig-img" src="../images/academy/landing/philhealth-claims.webp" alt="" loading="lazy" decoding="async" width="960" height="540">
-      <span class="tc-branch-body"><small>Claims staff</small><b>Billing &amp; Claims Officer</b><span>For PhilHealth liaisons, claims officers, and clerks: eligibility and the dialysis database, the hemodialysis benefit, session evidence and codes, eClaims, returns and denials, reconciliation, privacy, the shift to DRG, and HMO claims and collections.</span><span><strong>13 modules + a capstone practicum &middot; 7 calculators &middot; end-of-course exam</strong></span></span>
-    </a>
-    <a class="tc-branch" href="dialysis-unit-owner.html"><img class="nc-fig-img" src="../images/academy/landing/dialysis-unit-owner.webp" alt="" loading="lazy" decoding="async" width="960" height="540">
-      <span class="tc-branch-body"><small>Owners and boards</small><b>Dialysis Unit Owner</b><span>For owners, investors, and boards of dialysis units: the owner&rsquo;s authority and its limits, kidney care for non-clinicians, licensing, protected clinical leadership, ethics, capital, safe capacity, workforce, water and infection, PhilHealth stewardship, claims integrity, money, quality, privacy, continuity, and responsible exit.</span><span><strong>24 modules &middot; 8 owner calculators &middot; a capstone &middot; end-of-course exam</strong></span></span>
-    </a>
-  </div>
-<!-- PCP-TRACK-START -->
-  <h3 id="track-patients">Patients &amp; Care Partners</h3>
-  <p>For the people kidney care is for: patients at every stage and the family members and friends who support them. Short lessons in plain words, real Filipino situations, and questions to bring to the next visit. It builds understanding, not self-treatment: any target, dose or machine setting comes from your own kidney team.</p>
-  <div class="tc-branches tc-tracks">
-    <a class="tc-branch" href="patients-care-partners.html"><img class="nc-fig-img" src="../images/academy/landing/patients-care-partners.webp" alt="" loading="lazy" decoding="async" width="960" height="540" onerror="this.remove()">
-      <span class="tc-branch-body"><small>Patients, families and care partners</small><b>Renal Patients &amp; Care Partners</b><span>For people living with kidney disease and the people who support them: your test results, treatment choices, medicines and phone reminders, products to avoid, food, fluid, exercise, your records and appointments, infection and access care, safety in the dialysis unit, the rest of your body, emergencies, PhilHealth, hemodialysis, peritoneal dialysis, transplant, conservative care, and caring for someone without burning out.</span><span><strong>50 short modules &middot; ten pathways &middot; a toolkit and printable worksheets &middot; free, no account</strong></span></span>
-    </a>
-  </div>
-<!-- PCP-TRACK-END -->
 </section>
+<!-- CROSS-ROLE-END --><details class="rca-more"><summary>More about the Academy</summary>
+<section class="section" id="about">
+  <div class="section-tag">Renal Care Academy</div>
+  <h2>Training for the people who deliver kidney care</h2>
+<p>The guides on this site answer questions. The Academy teaches roles. Each track is a complete, ordered course of study for one job in kidney care, written so that a new staff member can work through it module by module alongside supervised practice on the unit. It was built for studying on your own, bringing a new hire or a replacement up to speed, moving into a role you have not held before, and giving trainers and educators a ready teaching guide. Because each new staff member can study the basics before the first shift, it also shortens orientation, so preceptors can spend their time on the skills only your unit can teach.</p>
+<div class="tc-viz" role="group" aria-label="How the Academy differs from the guide library"><p class="tc-viz-title">Figure 1 &middot; How the Academy differs from the guide library</p><div class="tc-cards"><div class="tc-card"><b>Built around a role</b>Each track follows what one kind of staff member needs to know and do, in the order they need it.</div><div class="tc-card"><b>Ordered and complete</b>Modules are numbered and build on each other, with a syllabus and a course home.</div><div class="tc-card"><b>Practice, not just reading</b>Every module has a fictional case, a skills checklist for a preceptor, and a self-assessment.</div><div class="tc-card"><b>Made for trainers too</b>Each track has a page for educators and preceptors with printable checklists.</div></div></div>
+<p>Everything is free, needs no account, and sends nothing you answer to any server. Your progress is kept only in the browser on your own device.</p>
 
-<section class="section" id="qualifications">
-  <div class="section-tag">Philippine requirements</div>
-  <h2>Who can hold each role</h2>
-  <p>A summary of what Philippine rules ask of each role, for orientation and hiring. Each track&rsquo;s home page repeats its own row. Where the DOH licensing rules and the PSN guidelines differ, both are shown; the PSN guideline is usually the stricter.</p>
-<style>.acad-qual{margin:0;padding-left:18px;}.acad-qual li{margin:3px 0;}.q-src{display:inline-block;margin-left:4px;padding:0 6px;border-radius:999px;font-size:11px;font-weight:700;letter-spacing:.03em;color:var(--teal);border:1px solid var(--border);}tr.q-grp th{padding:10px 14px;background:var(--bg);color:var(--text);text-align:left;font-size:13px;letter-spacing:.04em;text-transform:uppercase;}</style>
-<div class="table-wrap"><table>
-<thead><tr><th style="width:26%">Role</th><th>Qualifications</th></tr></thead>
-<tbody>
-<tr class="q-grp"><th colspan="2">Nephrology Nursing</th></tr>
-<tr><td><a href="hemodialysis-nursing.html">Hemodialysis Nurse</a></td><td><ul class="acad-qual"><li>PRC-licensed nurse (R.A. 9173). <span class=q-src>DOH, PSN</span></li><li>Certificate of training in nursing care of renal dialysis patients; PSN cites a structured program of 3 months or more where needed. <span class=q-src>DOH, PSN</span></li><li>Current BLS (DOH); PSN asks for current BLS and ACLS from a DOH-accredited provider. At least one nurse per shift with updated ACLS. <span class=q-src>DOH, PSN</span></li><li>Ratio: no more than 1 nurse to 4 stations per shift; PSN allows 1:6 when a nursing assistant is present. <span class=q-src>DOH, PSN</span></li></ul></td></tr>
-<tr><td><a href="peritoneal-dialysis-nurse.html">Peritoneal Dialysis Nurse</a></td><td><ul class="acad-qual"><li>Licensed nurse with dialysis nursing training, as for a hemodialysis nurse. No specific requirement in the DOH or PSN hemodialysis rules for a separate PD nurse role. Follow your PD program&rsquo;s credentialing.</li></ul></td></tr>
-<tr><td><a href="pediatric-dialysis-nurse.html">Pediatric Dialysis Nurse</a></td><td><ul class="acad-qual"><li>Licensed nurse with dialysis nursing training, as for a hemodialysis or PD nurse. No separate pediatric dialysis nurse license, training length or nurse-to-patient ratio was found in the DOH, PSN or PhilHealth rules (reviewed Nov 2026). The facility authorizes by modality, device and age or size band.</li></ul></td></tr>
-<tr><td><a href="transplant-nurse.html">Kidney Transplant Nurse</a></td><td><ul class="acad-qual"><li>Licensed nurse (R.A. 9173). The DOH and PSN dialysis rules do not cover transplant nursing; follow your transplant center&rsquo;s credentialing.</li></ul></td></tr>
-<tr><td><a href="dialysis-head-nurse.html">Head Nurse</a></td><td><ul class="acad-qual"><li>PRC-licensed nurse (R.A. 9173). <span class=q-src>PSN</span></li><li>Certificate from a structured renal dialysis nursing program of 3 months or more, where needed. <span class=q-src>PSN</span></li><li>Current BLS/ACLS from a DOH-accredited provider. <span class=q-src>PSN</span></li><li>At least 2 years&rsquo; experience as a dialysis nurse. <span class=q-src>PSN</span></li><li>DOH AO 2012-0001 does not define the head nurse role separately.</li></ul></td></tr>
-<tr><td><a href="dialysis-charge-nurse.html">Charge Nurse</a></td><td><ul class="acad-qual"><li>Not defined in the DOH or PSN rules. In practice, a dialysis nurse who meets the hemodialysis nurse requirements, with current ACLS, designated by the head nurse for the shift.</li></ul></td></tr>
-<tr><td><a href="special-dialysis-nurse-roles.html">Special Dialysis Nurse Roles</a></td><td><ul class="acad-qual"><li>A hemodialysis nurse who meets the hemodialysis nurse requirements: PRC license (R.A. 9173), dialysis nursing training certificate, current BLS, ACLS where assigned. <span class="q-src">DOH, PSN</span></li><li>The DOH and PSN rules name facility duties (patient education, transplant linkage, registry and records, QAPI) but do not define any of the twelve portfolios as a separate post; the employer assigns the portfolio in writing.</li><li>Portfolio work is added to safe licensed staffing: DOH sets no more than 1 nurse to 4 stations; PSN describes 1:4 patients, or 1:6 with a nursing assistant.</li></ul></td></tr>
-<!-- DNA-ROW-START --><tr><td><a href="dialysis-nurse-assistant.html">Dialysis Nurse Assistant / PCA</a></td><td><ul class="acad-qual"><li>PSN describes nursing assistants as BS Nursing graduates awaiting registration, BS Nursing undergraduates who completed at least second year, or BS Midwifery graduates, working under supervision. <span class=q-src>PSN</span></li><li>Not a registered nurse and not counted as one; a nursing degree without PRC registration does not authorize nursing practice. <span class=q-src>DOH, PSN</span></li><li>No national assistant license or TESDA equivalence; scope is the employer&rsquo;s written job description plus the tasks signed off under RN supervision.</li><li>Ratio: DOH sets no more than 1 nurse to 4 stations; PSN discusses 1:6 patients when an assistant is present. Confirm with DOH licensing before relying on any exception. <span class=q-src>DOH, PSN</span></li></ul></td></tr><!-- DNA-ROW-END -->
-<tr class="q-grp"><th colspan="2">Renal Care Physicians</th></tr>
-<tr><td><a href="dialysis-clinical-head.html">Dialysis Clinical Head</a></td><td><ul class="acad-qual"><li>PRC-licensed physician; preferably a PSN board-certified nephrologist with a PSN Certificate of Attestation and PSN or chapter endorsement. <span class=q-src>DOH, PSN</span></li><li>If none is available, in order: board-eligible nephrologist; board-certified, then board-eligible internist or pediatrician with HDC experience (3 months under DOH, 6 months under PSN); general practitioner with 6 months&rsquo; experience. <span class=q-src>DOH, PSN</span></li><li>PSN limits: a non-board-certified nephrologist may serve up to 3 years; a non-nephrologist may head only one HDC, for one year. <span class=q-src>PSN</span></li><li>Visits at least once a week; heads no more than 3 HDCs (PSN allows up to 5 where nephrologists are scarce). <span class=q-src>DOH, PSN</span></li><li>PSN post-graduate course certificate for clinical heads, required from August 1, 2025, with an exemption for 10 years&rsquo; experience. <span class=q-src>PSN</span></li></ul></td></tr>
-<tr><td><a href="attending-nephrologist.html">Attending Nephrologist</a></td><td><ul class="acad-qual"><li>PRC-licensed, with nephrology training from a PSN-accredited or recognized institution. <span class=q-src>PSN</span></li><li>Practices in the area and is easily reached by the HDC; submits CV, updated PhilHealth accreditation, PRC license, and PSN or chapter endorsement. <span class=q-src>PSN</span></li></ul></td></tr>
-<!-- APN-QUAL-START -->
-<tr><td><a href="attending-pediatric-nephrologist.html">Attending Pediatric Nephrologist</a></td><td><ul class="acad-qual"><li>PRC-licensed, with pediatrics credentials and pediatric nephrology training and certification through PNSP and the specialty board; adult nephrology status is not a substitute. <span class=q-src>PNSP</span></li><li>Hospital privileges delineated by age and size, modality and procedure; PhilHealth professional accreditation where required (the pediatric PD package names the attending pediatric nephrologist). <span class=q-src>PhilHealth</span></li></ul></td></tr>
-<!-- APN-QUAL-END -->
-<!-- NTR-QUAL-START -->
-<tr><td><a href="nephrology-trainee.html">Nephrology Fellow / Resident / Medical Intern</a></td><td><ul class="acad-qual"><li>Interns: one-year post-graduate internship in an APMC-accredited hospital, under direct supervision of a registered physician; not yet licensed. <span class=q-src>PRC</span></li><li>Residents: PRC-licensed, appointed to a PCP- or PPS-accredited residency; renal duties per the rotation and the attending&rsquo;s plan. <span class=q-src>PCP &middot; PPS</span></li><li>Fellows: appointed to a PSN- (adult) or PNSP-accredited (pediatric) training institution. A paid POD shift requires the DOH and PSN POD qualifications for that unit. <span class=q-src>PSN &middot; PNSP &middot; DOH</span></li></ul></td></tr>
-<!-- NTR-QUAL-END -->
-<tr><td><a href="vascular-surgeon.html">Vascular Surgeon</a></td><td><ul class="acad-qual"><li>PRC-licensed physician with surgical training; specialty credentials verified by the appointing hospital. No DOH or PSN rule defines a separate vascular surgeon post for a dialysis unit. <span class=q-src>DOH, PSN</span></li><li>PSN 2024 &sect;1.2 b3 asks the attending nephrologist to coordinate access with a vascular surgeon or trained general surgeon; it does not credential the surgeon. <span class=q-src>PSN</span></li><li>Privileges for each procedure come from the operating hospital; completing this track grants none.</li></ul></td></tr>
-<tr><td><a href="physician-on-duty.html">Physician-on-Duty</a></td><td><ul class="acad-qual"><li>PRC-licensed, in order of preference: nephrologist (board-certified, then board-eligible); internist or pediatrician with at least 3 months&rsquo; HDC experience; nephrology fellow or qualifying resident; general or family practitioner with at least 6 months&rsquo; experience. <span class=q-src>DOH, PSN</span></li><li>Current ACLS from a DOH-accredited provider, and a PSN-conducted or accredited post-graduate course for PODs. <span class=q-src>DOH, PSN</span></li><li>Present during all operating hours. Ratio no more than 1:15 stations (DOH); PSN allows up to 1:20 where PODs are scarce. <span class=q-src>DOH, PSN</span></li></ul></td></tr>
-<tr class="q-grp"><th colspan="2">Renal Technicians</th></tr>
-<tr><td><a href="hemodialysis-technician.html">Dialysis Technician</a></td><td><ul class="acad-qual"><li>At least a high school graduate, with structured dialysis technician training of 3 months or more where needed (renal function, machines, water treatment, infection control, emergency roles). <span class=q-src>PSN</span></li><li>Works under the supervision of the physician and nurse; assists in emergencies. DOH lists duties but no qualifications. <span class=q-src>DOH, PSN</span></li></ul></td></tr>
-<tr><td><a href="water-treatment-technician.html">Water Treatment Technician</a></td><td><ul class="acad-qual"><li>No specific requirement in the DOH or PSN hemodialysis rules. Water duties (daily RO maintenance, monthly microbiology, chemical analysis every 6 months at DOH-accredited laboratories) fall to the dialysis technician. <span class=q-src>PSN</span></li></ul></td></tr>
-<tr><td><a href="dialysis-biomedical-technician.html">Biomedical Equipment Technician</a></td><td><ul class="acad-qual"><li>No specific requirement in the DOH or PSN hemodialysis rules. Follow the manufacturer&rsquo;s service training and your unit&rsquo;s service agreement.</li></ul></td></tr>
-<tr><td><a href="dialyzer-reprocessing-technician.html">Dialyzer Reprocessing Technician</a></td><td><ul class="acad-qual"><li>DOH lists reprocessor calibration, reprocessing, acceptance testing, labeling, records and storage among dialysis technician duties; PSN expects a high school graduate with structured technician training of 3 months or longer. Release authority is granted by the facility after an observed practical.</li></ul></td></tr>
-<tr class="q-grp"><th colspan="2">Ancillary Staff</th></tr>
-<tr><td><a href="renal-dietitian.html">Renal Dietitian</a></td><td><ul class="acad-qual"><li>Must be a registered and licensed Nutritionist-Dietitian (PRC and Board of Nutrition and Dietetics), which requires a BS in Nutrition and Dietetics and the licensure examination. <span class=q-src>RA 10862</span></li><li>The DOH and PSN dialysis rules do not list a dietitian position.</li></ul></td></tr>
-<tr><td><a href="medical-records-officer.html">Medical Records Officer/Custodian</a></td><td><ul class="acad-qual"><li>A designated staff member who keeps the records and serves as the PRDR coordinator. <span class=q-src>DOH</span></li><li>Training in ICD-10, basic records management, and hospital health information management as required by DOH. <span class=q-src>PSN</span></li></ul></td></tr>
-<tr><td><a href="transplant-coordinator.html">Renal Transplant Coordinator</a></td><td><ul class="acad-qual"><li>Each PhilHealth-contracted kidney transplant facility appoints at least one Z Benefits Coordinator, handling no more than three Z packages. <span class=q-src>PhilHealth</span></li><li>No national coordinator credential was found; employers commonly ask for a registered nurse with clinical experience. The donor advocate is a separate designated role under DOH AO 2021-0059. <span class=q-src>DOH</span></li></ul></td></tr>
-<!-- OTPT-QUAL-START -->
-<tr><td><a href="social-worker.html">Renal Social Worker</a></td><td><ul class="acad-qual"><li>Must be a registered social worker: a recognized social work degree and current PRC registration under Republic Act No. 4373 as amended by Republic Act No. 10847. <span class=q-src>RA 4373, RA 10847</span></li><li>No social worker post, staffing ratio, or renal specialty certificate was identified in the reviewed DOH dialysis licensing order or the PSN 2024 hemodialysis guidelines; confirm the current licensing checklist and your employer&rsquo;s requirements. <span class=q-src>DOH, PSN</span></li><li>Navigators and assistants may support navigation under supervision but may not sign professional social work assessments. Completing this track grants no license or credential.</li></ul></td></tr>
-<tr><td><a href="occupational-physical-therapist.html">Occupational and Physical Therapist</a></td><td><ul class="acad-qual"><li>Physical therapists: PRC-registered under RA 5680; treatment requires a physician&rsquo;s prescription (Sec. 12). <span class=q-src>RA 5680</span></li><li>Occupational therapists: PRC-registered under RA 11241, a separate profession with its own scope; works on referral. <span class=q-src>RA 11241</span></li><li>The DOH and PSN dialysis rules list no renal OT or PT position, staffing ratio or renal therapist certificate. <span class=q-src>DOH, PSN</span></li></ul></td></tr>
-<!-- OTPT-QUAL-END -->
-<tr><td><a href="dialysis-unit-support-staff.html">Housekeeping & Support Staff</a></td><td><ul class="acad-qual"><li>No specific requirement in the DOH or PSN hemodialysis rules. PSN groups housekeeping with the other nonmedical staff and expects written unit policies on infection control, waste, emergencies, and the environment. <span class=q-src>PSN</span></li><li>Scope is the employer&rsquo;s written task list plus the tasks the worker has been trained and signed off on. <span class=q-src>DOH, PSN</span></li></ul></td></tr>
-<tr class="q-grp"><th colspan="2">Administrative Staff</th></tr>
-<tr><td><a href="dialysis-unit-manager.html">Unit Operations Manager/Unit Manager</a></td><td><ul class="acad-qual"><li>At least 2 years of proven success in operations management, or as head of a unit or department with at least 5 employees. <span class=q-src>PSN</span></li><li>Bachelor&rsquo;s degree in operations management, business administration, or a medically related 4-year course; master&rsquo;s in hospital or business administration preferred. <span class=q-src>PSN</span></li><li>A separate manager is required for non-hospital HDCs with more than 15 stations; smaller units may combine the role. <span class=q-src>PSN</span></li></ul></td></tr>
-<tr><td><a href="philhealth-claims.html">Billing &amp; Claims Officer</a></td><td><ul class="acad-qual"><li>Listed among administrative staff (PhilHealth officer or clerk); no qualifications are specified. <span class=q-src>DOH, PSN</span></li></ul></td></tr>
-<tr><td><a href="dialysis-unit-owner.html">Dialysis Unit Owner</a></td><td><ul class="acad-qual"><li>No owner degree, license, or training credential was found in the DOH or PSN hemodialysis rules. Legal eligibility to own and the facility&rsquo;s license need separate verification with counsel and the CHD. <span class=q-src>DOH, PSN</span></li><li>Owning a unit confers no clinical or technical authority; an owner who also practices needs that role&rsquo;s own credentials and appointment. The course&rsquo;s entry expectations are Academy recommendations only.</li></ul></td></tr>
-</tbody></table></div>
-<p style="font-size:13px;color:var(--text-muted);">Sources: DOH Administrative Order No. 2012-0001, Sec. V.B.2.a; Philippine Society of Nephrology (2024), <em>Guidelines for nephrologists in the operation of hemodialysis clinics</em>, Sec. III.A; Republic Act No. 10862. A summary for orientation, not legal advice: check the current issuances, and your unit&rsquo;s license and PhilHealth accreditation.</p>
 </section>
-
-<section class="section" id="onboarding">
-  <div class="section-tag">For unit leaders and preceptors</div>
-  <h2>Onboarding a new hire</h2>
-  <p>Give the new staff member the track on day one and agree on the order. The table suggests where to start so the first modules match the first shifts. It does not replace your unit&rsquo;s orientation program or its competency sign-off.</p>
-<div class="table-wrap"><table>
-<thead><tr><th>You are hiring</th><th>Assign</th><th>Start with</th><th>Before working alone</th></tr></thead>
-<tbody>
-<tr><td>Hemodialysis nurse</td><td><a href="hemodialysis-nursing.html">Hemodialysis Nursing</a></td><td>Modules 1&ndash;4: prescription, access, equipment and water, the session</td><td>Preceptor checklists for Modules 1&ndash;4 signed; self-assessments passed</td></tr>
-<tr><td>Ward, clinic, or consult nurse caring for kidney patients</td><td><a href="nephrology-nursing-core.html">Nephrology Nursing Core</a></td><td>Modules 1, 2, and 5: assessment, chronic kidney disease, acute kidney injury</td><td>Checklists for the assigned modules; self-assessments passed</td></tr>
-<tr><td>Peritoneal dialysis nurse</td><td><a href="peritoneal-dialysis-nurse.html">Peritoneal Dialysis Nursing</a></td><td>PD Modules 1&ndash;4: role, readiness, the catheter, CAPD</td><td>Five skills stations; end-of-course exam</td></tr>
-<tr><td>Pediatric dialysis nurse</td><td><a href="pediatric-dialysis-nurse.html">Pediatric Dialysis Nursing</a> (adult dialysis training or pediatric nursing experience first)</td><td>Modules 1, 3, 4, and 15: role, assent and safeguarding, weight-based arithmetic, emergencies</td><td>Eight skills stations; end-of-course exam; facility sign-off by modality and age or size band</td></tr>
-<tr><td>Transplant ward or clinic nurse</td><td><a href="transplant-nurse.html">Kidney Transplant Nursing</a></td><td>Modules 1, 5, and 6: role, early recovery, immunosuppression</td><td>End-of-course exam; unit sign-off</td></tr>
-<!-- DNA-ROW-START --><tr><td>Dialysis nurse assistant or patient care assistant</td><td><a href="dialysis-nurse-assistant.html">Dialysis Nurse Assistant / PCA</a></td><td>Modules 1, 4, 5, and 7: role and delegation, infection prevention, weights and observations, the access</td><td>Practical BLS; observed sign-off on each delegated task; six capstone stations; end-of-course knowledge check</td></tr><!-- DNA-ROW-END -->
-<tr><td>Head nurse, new or promoted</td><td><a href="dialysis-head-nurse.html">Head Nurse</a></td><td>Modules 1, 7, and 13: accountability, emergencies, the roster</td><td>End-of-course exam within the first 90 days</td></tr>
-<tr><td>Charge nurse, new or designated</td><td><a href="dialysis-charge-nurse.html">Charge Nurse</a></td><td>Modules 1&ndash;3 and 12: authority, the opening sweep, the assignment, the first ten minutes of an emergency</td><td>Capstone shift; checklist sign-off; end-of-course exam</td></tr>
-<tr><td>Nurse assigned a portfolio (access, infection prevention, educator, quality, and others)</td><td><a href="special-dialysis-nurse-roles.html">Special Dialysis Nurse Roles</a></td><td>Module 1 (the role charter), then the module for the assigned portfolio</td><td>Portfolio checklist sign-off; objective structured clinical examination (OSCE) capstone</td></tr>
-<tr><td>Clinical head of a dialysis service, new or appointed</td><td><a href="dialysis-clinical-head.html">Dialysis Clinical Head</a></td><td>Modules 1, 2, and 14: authority and appointment, licensing and inspection, the first 90 days</td><td>Capstone defense of a written unit plan; end-of-course exam</td></tr>
-<tr><td>Attending nephrologist</td><td><a href="attending-nephrologist.html">Attending Nephrologist</a></td><td>Modules 1&ndash;4: responsibility, the consult, coverage, consent</td><td>End-of-course exam</td></tr>
-<!-- APN-ONBOARD-START -->
-<tr><td>Pediatric nephrologist starting an attending post</td><td><a href="attending-pediatric-nephrologist.html">Attending Pediatric Nephrologist</a></td><td>Modules 1&ndash;4, 16 and 20&ndash;25: responsibility, assessment, fluids and electrolyte emergencies, CKRT, and pediatric PD and HD</td><td>Scenario stations; end-of-course exam</td></tr>
-<!-- APN-ONBOARD-END -->
-<!-- NTR-ONBOARD-START -->
-<tr><td>Intern, resident or fellow starting a renal rotation</td><td><a href="nephrology-trainee.html">Nephrology Fellow / Resident / Medical Intern</a></td><td>Modules 1&ndash;9 and 25: scope and supervision, physiology, the consult, urine, fluids, sodium, potassium, acid-base, AKI and HD emergencies</td><td>Pathway modules; scenario stations; end-of-course exam</td></tr>
-<!-- NTR-ONBOARD-END -->
-<tr><td>Access surgeon, new to a dialysis network</td><td><a href="vascular-surgeon.html">Vascular Surgeon</a></td><td>Modules 1, 2, 9, and 12&ndash;15: responsibility, the Life-Plan, first use, and the emergency set</td><td>Emergency stations; end-of-course exam</td></tr>
-<tr><td>Physician on duty</td><td><a href="physician-on-duty.html">Physician-on-Duty</a></td><td>Modules 1, 11, 13, 15, and 16: the first-shift set</td><td>Open modules completed; end-of-course exam</td></tr>
-<tr><td>Dialysis technician</td><td><a href="hemodialysis-technician.html">Dialysis Technician</a></td><td>Modules 1, 5, 6, and 9 in the first two weeks</td><td>Skills checklists; Module 12 competency assessment; exam</td></tr>
-<tr><td>Water treatment technician</td><td><a href="water-treatment-technician.html">Water Treatment Technician</a></td><td>Modules 1, 4, 5, and 8: why it matters, chlorine, RO, daily logs</td><td>Skills checklists; end-of-course exam</td></tr>
-<tr><td>Biomedical technician</td><td><a href="dialysis-biomedical-technician.html">Biomedical Equipment Technician</a></td><td>Modules 1, 7, and 11: safe working, alarm testing, electrical safety</td><td>Skills checklists; end-of-course exam</td></tr>
-<tr><td>Reprocessing technician</td><td><a href="dialyzer-reprocessing-technician.html">Dialyzer Reprocessing Technician</a></td><td>Modules 1, 4, 7, 9, and 10: scope, infection safety, identity, acceptance gates, handoff</td><td>Skills checklists; observed practical; end-of-course exam</td></tr>
-<tr><td>Renal dietitian</td><td><a href="renal-dietitian.html">Renal Dietitian</a></td><td>Part 1, Modules 1&ndash;3: role, physiology, assessment</td><td>End-of-course exam</td></tr>
-<tr><td>Medical records officer</td><td><a href="medical-records-officer.html">Medical Records Officer/Custodian</a></td><td>Modules 1&ndash;3: authority, the chart, identity and intake</td><td>End-of-course exam</td></tr>
-<tr><td>Transplant coordinator or Z Benefits coordinator</td><td><a href="transplant-coordinator.html">Renal Transplant Coordinator</a></td><td>Modules 1, 2, 6, and 10: two journeys, scope, donor protection, PhilHealth</td><td>Skills checklists; capstone; end-of-course check</td></tr>
-<!-- OTPT-ONBOARD-START -->
-<tr><td>Social worker new to kidney care, or a navigator</td><td><a href="social-worker.html">Renal Social Worker</a></td><td>Modules 1, 2, 5, 10, and 11: role and boundaries, the dialysis week, assessment, distress screening, immediate safety (navigators: Modules 1&ndash;4, 6&ndash;9, 17, 18)</td><td>Six observed stations; supervised practicum; end-of-course check</td></tr>
-<tr><td>Occupational or physical therapist new to renal care</td><td><a href="occupational-physical-therapist.html">Occupational and Physical Therapist</a></td><td>Modules 1&ndash;5: role and referral, kidney disease and function, screening, access, assessment</td><td>Practical stations; end-of-course exam</td></tr>
-<!-- OTPT-ONBOARD-END -->
-<tr><td>Orderly, utility worker, or environmental services aide</td><td><a href="dialysis-unit-support-staff.html">Housekeeping & Support Staff</a></td><td>Modules 1, 3, 4, and 9: scope, how germs travel, hand hygiene and PPE, spills and exposures</td><td>Observed sign-off on each assigned task; six capstone stations; end-of-course exam</td></tr>
-<tr><td>Unit operations manager</td><td><a href="dialysis-unit-manager.html">Unit Operations Manager/Unit Manager</a></td><td>Module 1, then Module 13 (freestanding) or 14 (hospital)</td><td>End-of-course exam</td></tr>
-<tr><td>PhilHealth liaison, claims officer, or clerk</td><td><a href="philhealth-claims.html">Billing &amp; Claims Officer</a></td><td>Modules 1&ndash;4 before handling a claim</td><td>Module 11 practicum; end-of-course exam</td></tr>
-<tr><td>Owner, investor, or board member</td><td><a href="dialysis-unit-owner.html">Dialysis Unit Owner</a></td><td>Modules 1, 2, 5, and 8: authority and its limits, the patient&rsquo;s week, ethics, safe capacity</td><td>Portfolio; capstone with a clinical reviewer; end-of-course exam</td></tr>
-</tbody></table></div>
-<p>Trainer and educator pages in each track carry printable checklists and suggested schedules for the preceptor.</p>
-</section>
-
-<section class="section" id="new-role">
-  <div class="section-tag">Career moves</div>
-  <h2>Moving into a new role</h2>
-  <p>Most people join the Academy at one track and move to another as their job changes. These are the common moves and the track that prepares for each.</p>
-<div class="table-wrap"><table>
-<thead><tr><th>Moving from</th><th>Moving to</th><th>Study</th></tr></thead>
-<tbody>
-<tr><td>Hemodialysis staff nurse</td><td>Charge nurse or head nurse</td><td><a href="dialysis-charge-nurse.html">Charge Nurse</a>, then <a href="dialysis-head-nurse.html">Head Nurse</a></td></tr>
-<tr><td>Hemodialysis staff nurse</td><td>Peritoneal dialysis or transplant nurse</td><td><a href="peritoneal-dialysis-nurse.html">Peritoneal Dialysis Nursing</a> or <a href="transplant-nurse.html">Kidney Transplant Nursing</a></td></tr>
-<!-- DNA-ROW-START --><tr><td>Dialysis nurse assistant who passes the nursing board</td><td>Hemodialysis staff nurse</td><td><a href="hemodialysis-nursing.html">Hemodialysis Nursing</a>, from Module 1; the assistant modules do not count toward it</td></tr><!-- DNA-ROW-END -->
-<tr><td>Head nurse</td><td>Unit operations manager or unit manager</td><td><a href="dialysis-unit-manager.html">Unit Operations Manager/Unit Manager</a></td></tr>
-<tr><td>Clinician, manager, or family member</td><td>Owner or board member of a dialysis unit</td><td><a href="dialysis-unit-owner.html">Dialysis Unit Owner</a>, with <a href="dialysis-clinical-head.html">Dialysis Clinical Head</a> Module 1 for the clinical side</td></tr>
-<tr><td>Dialysis technician</td><td>Water room, biomedical workshop, or reuse room</td><td><a href="water-treatment-technician.html">Water Treatment Technician</a>, <a href="dialysis-biomedical-technician.html">Biomedical Equipment Technician</a>, or <a href="dialyzer-reprocessing-technician.html">Dialyzer Reprocessing Technician</a></td></tr>
-<tr><td>Physician on duty or fellow</td><td>Attending nephrologist</td><td><a href="attending-nephrologist.html">Attending Nephrologist</a></td></tr>
-<tr><td>Attending nephrologist</td><td>Clinical head of a dialysis service</td><td><a href="dialysis-clinical-head.html">Dialysis Clinical Head</a>, starting with Modules 1 and 14</td></tr>
-<tr><td>Clerk or unit secretary</td><td>Claims officer or records officer</td><td><a href="philhealth-claims.html">Billing &amp; Claims Officer</a> or <a href="medical-records-officer.html">Medical Records Officer/Custodian</a></td></tr>
-<tr><td>Experienced hemodialysis nurse</td><td>Portfolio nurse (access, infection prevention, educator, quality, safety)</td><td><a href="special-dialysis-nurse-roles.html">Special Dialysis Nurse Roles</a>, Module 1 and the portfolio module</td></tr>
-<tr><td>Dialysis nurse or social worker</td><td>Transplant coordinator</td><td><a href="transplant-coordinator.html">Renal Transplant Coordinator</a></td></tr>
-<tr><td>Medical intern or resident</td><td>Renal rotation or nephrology fellowship</td><td><a href="nephrology-trainee.html">Nephrology Fellow / Resident / Medical Intern</a></td></tr>
-<tr><td>Pediatric nephrology fellow</td><td>Attending pediatric nephrologist</td><td><a href="attending-pediatric-nephrologist.html">Attending Pediatric Nephrologist</a></td></tr>
-<tr><td>General or vascular surgeon</td><td>Access surgeon for a dialysis network</td><td><a href="vascular-surgeon.html">Vascular Surgeon</a></td></tr>
-</tbody></table></div>
+<section class="section" id="use">
+  <div class="section-tag">Ways to use the Academy</div>
+  <h2>Self-study, onboarding, a new role, and teaching</h2>
+  <p>The same modules serve each purpose. What changes is who assigns them, in what order, and what counts as done.</p>
+<div class="tc-viz" role="group" aria-label="Five ways to use the Academy"><p class="tc-viz-title">Figure 2 &middot; Five ways to use the Academy</p><div class="tc-cards tc-two">
+<div class="tc-card"><b>Self-study</b>Work through your track at your own pace on a phone or computer. Return to a single module before a task you have not done in a while.</div>
+<div class="tc-card"><b>Onboarding a new hire</b>Assign the track for the role on day one. Pair each module with its preceptor checklist on the unit, and use the end-of-course exam before the person works a shift alone.</div>
+<div class="tc-card"><b>Stepping into a new role</b>Promoted to head nurse, moving to the water room, or taking over as clinical head? Study the track for the role you are moving into, not the one you already know.</div>
+<div class="tc-card"><b>Refresher and remediation</b>After an incident, an audit finding, or a long leave, assign the one module that covers the gap instead of the whole track.</div>
+<div class="tc-card tc-card-wide"><b>A teaching guide for trainers and educators</b>Clinical instructors, preceptors, and unit educators can teach from the modules directly: the figures, cases, and skills checklists work as lecture and return-demonstration material, the self-assessments as quizzes, and each track&rsquo;s trainer or educator page gives the printable checklists and a way to run the course.</div>
+</div></div>
 </section>
 
 <section class="section" id="how">
@@ -2760,6 +2480,8 @@ details.tc-viz-acc>summary:focus-visible{outline:2px solid var(--teal);outline-o
 <p>Modules link to the site&rsquo;s guides and calculators as further reading, so the Academy and the guide library support each other without being mixed together.</p>
 
 </section>
+
+</details>
 
 <section class="section" id="limits">
   <div class="section-tag">Please read</div>
@@ -2785,17 +2507,8 @@ details.tc-viz-acc>summary:focus-visible{outline:2px solid var(--teal);outline-o
 <div style="padding:6px 26px 20px 26px;font-size:13.5px;line-height:1.7;color:var(--text-mid);">
   <h4 style="font-family:Inter,system-ui,sans-serif;font-size:13px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--text-muted);margin:8px 0 4px;">Abbreviations</h4>
   <dl style="display:grid;grid-template-columns:max-content 1fr;column-gap:14px;row-gap:4px;margin:0 0 16px;">
-    <dt style="font-weight:700;color:var(--text);">AKI</dt><dd style="margin:0;">Acute kidney injury.</dd>
-    <dt style="font-weight:700;color:var(--text);">APD</dt><dd style="margin:0;">Automated peritoneal dialysis &mdash; A machine performs peritoneal dialysis exchanges at night.</dd>
-    <dt style="font-weight:700;color:var(--text);">CAPD</dt><dd style="margin:0;">Continuous ambulatory peritoneal dialysis.</dd>
-    <dt style="font-weight:700;color:var(--text);">CKD</dt><dd style="margin:0;">Chronic kidney disease.</dd>
     <dt style="font-weight:700;color:var(--text);">CPD</dt><dd style="margin:0;">Continuing professional development &mdash; Credit for ongoing professional education; this series does not award it.</dd>
-    <dt style="font-weight:700;color:var(--text);">CRRT</dt><dd style="margin:0;">Continuous renal replacement therapy.</dd>
     <dt style="font-weight:700;color:var(--text);">DOH</dt><dd style="margin:0;">Department of Health &mdash; Philippines.</dd>
-    <dt style="font-weight:700;color:var(--text);">DRG</dt><dd style="margin:0;">Diagnosis-related group &mdash; A payment method that groups hospital cases by diagnosis.</dd>
-    <dt style="font-weight:700;color:var(--text);">HD</dt><dd style="margin:0;">Hemodialysis.</dd>
-    <dt style="font-weight:700;color:var(--text);">PD</dt><dd style="margin:0;">Peritoneal dialysis.</dd>
-    <dt style="font-weight:700;color:var(--text);">PhilHealth</dt><dd style="margin:0;">Philippine Health Insurance Corporation.</dd>
   </dl>
 </div>
 </details>
@@ -2809,12 +2522,12 @@ details.tc-viz-acc>summary:focus-visible{outline:2px solid var(--teal);outline-o
 <summary style="cursor:pointer;list-style:none;padding:15px 20px;font-family:Inter,system-ui,sans-serif;font-weight:600;font-size:15px;color:var(--text);display:flex;align-items:center;gap:10px;">
 <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex:none;color:var(--teal);"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
 <span data-lang="en">References</span><span class="lang-hidden" data-lang="tl">Mga Sanggunian</span><span class="lang-hidden" data-lang="ceb">Mga Tinubdan</span><span class="lang-hidden" data-lang="kap">Reng Reperensya</span>
-<span style="margin-left:auto;font-weight:500;font-size:12px;color:var(--text-muted);">3 sources</span>
+<span style="margin-left:auto;font-weight:500;font-size:12px;color:var(--text-muted);">2 sources</span>
 </summary>
 <ol style="margin:0;padding:4px 26px 18px 44px;font-size:13.5px;line-height:1.75;color:var(--text-mid);">
 <li>Department of Health (DOH). (2012). <em>Administrative Order No. 2012-0001: New rules and regulations governing the licensure and regulation of dialysis facilities in the Philippines</em>. <a href="https://hfsrb.doh.gov.ph/wp-content/uploads/2021/05/AO-2012-0001.pdf">https://hfsrb.doh.gov.ph/wp-content/uploads/2021/05/AO-2012-0001.pdf</a></li>
 <li>Philippine Society of Nephrology (PSN) Committee on Hemodialysis. (2024). <em>Guidelines for nephrologists in the operation of hemodialysis clinics in the Philippines</em>. <a href="https://psn.org.ph/wp-content/uploads/2024/03/HD-Guidelines-for-Nephrologists-Final-Revision-3.14.24.pdf">https://psn.org.ph/wp-content/uploads/2024/03/HD-Guidelines-for-Nephrologists-Final-Revision-3.14.24.pdf</a></li>
-<li>Republic Act No. 10862. (2016). <em>Nutrition and Dietetics Law of 2016</em>. <a href="https://elibrary.judiciary.gov.ph/thebookshelf/showdocs/2/67177">https://elibrary.judiciary.gov.ph/thebookshelf/showdocs/2/67177</a></li>
+
 </ol>
 </details>
 </section>
@@ -2839,182 +2552,6 @@ details.tc-viz-acc>summary:focus-visible{outline:2px solid var(--teal);outline-o
     </div>
   </div>
 </div>
-
-<!-- RELATED-GUIDES-START -->
-<div class="related-guides">
-  <h2>Related Guides</h2>
-  <div class="related-cards">
-    <a class="related-card has-thumb" href="hemodialysis-nursing.html">
-      <div class="related-card-tag">Track</div>
-      <div class="related-card-title">Hemodialysis Nursing</div>
-      <div class="related-card-desc">14 modules and 2 advanced modules for the nurse at the hemodialysis chair, with a final examination and certificate.</div>
-      <div class="related-card-arrow">Read →</div>
-      <img class="related-card-thumb" src="../images/hemodialysis-nursing-rg-thumb.webp" alt="" loading="lazy" decoding="async" width="220" height="160"></a>
-    <a class="related-card has-thumb" href="nephrology-nursing-core.html">
-      <div class="related-card-tag">Track</div>
-      <div class="related-card-title">Nephrology Nursing Core</div>
-      <div class="related-card-desc">10 modules for ward, clinic, and consult nurses, with a final examination and certificate.</div>
-      <div class="related-card-arrow">Read →</div>
-      <img class="related-card-thumb" src="../images/nephrology-nursing-core-rg-thumb.webp" alt="" loading="lazy" decoding="async" width="220" height="160"></a>
-    <a class="related-card has-thumb" href="peritoneal-dialysis-nurse.html">
-      <div class="related-card-tag">Track</div>
-      <div class="related-card-title">Peritoneal Dialysis Nursing</div>
-      <div class="related-card-desc">12 modules over six weeks for nurses in peritoneal dialysis. The catheter, CAPD and APD, monitoring, peritonitis, home teaching, and five skills stations, with an end-of-course exam.</div>
-      <div class="related-card-arrow">Read →</div>
-      <img class="related-card-thumb" src="../images/peritoneal-dialysis-nurse-rg-thumb.webp" alt="" loading="lazy" decoding="async" width="220" height="160"></a>
-    <a class="related-card has-thumb" href="pediatric-dialysis-nurse.html">
-      <div class="related-card-tag">Track</div>
-      <div class="related-card-title">Pediatric Dialysis Nursing</div>
-      <div class="related-card-desc">20 modules over eight weeks for nurses who dialyze infants, children and adolescents. Development and assent, weight-based arithmetic, PD and hemodialysis in small bodies, emergencies, growth, caregiver teaching and transition, with three interactive cases and an end-of-course exam.</div>
-      <div class="related-card-arrow">Read →</div>
-      <img class="related-card-thumb" src="../images/pediatric-dialysis-nurse-rg-thumb.webp" alt="" loading="lazy" decoding="async" width="220" height="160"></a>
-    <a class="related-card has-thumb" href="transplant-nurse.html">
-      <div class="related-card-tag">Track</div>
-      <div class="related-card-title">Kidney Transplant Nursing</div>
-      <div class="related-card-desc">12 modules for kidney transplant ward and clinic nurses. Referral, donation, immunosuppression, graft and infection surveillance, PhilHealth benefits, and a simulation capstone.</div>
-      <div class="related-card-arrow">Read →</div>
-      <img class="related-card-thumb" src="../images/transplant-nurse-rg-thumb.webp" alt="" loading="lazy" decoding="async" width="220" height="160"></a>
-    <a class="related-card has-thumb" href="dialysis-charge-nurse.html">
-      <div class="related-card-tag">Track</div>
-      <div class="related-card-title">Charge Nurse</div>
-      <div class="related-card-desc">For the nurse in charge of a hemodialysis shift: the opening sweep, the assignment and breaks, the live board, risk before connection, surveillance across many chairs, emergencies, downtime, handoffs, delegation, and the record.</div>
-      <div class="related-card-arrow">Read →</div>
-      <img class="related-card-thumb" src="../images/dialysis-charge-nurse-rg-thumb.webp" alt="" loading="lazy" decoding="async" width="220" height="160"></a>
-    <a class="related-card has-thumb" href="dialysis-nurse-assistant.html">
-      <div class="related-card-tag">Track</div>
-      <div class="related-card-title">Dialysis Nurse Assistant / PCA</div>
-      <div class="related-card-desc">For the supervised support worker in a dialysis unit: scope and delegation, dignity and privacy, infection prevention, weights and observations, station readiness, access protection, emergencies, safe mobility, cleaning, records and specimens.</div>
-      <div class="related-card-arrow">Read →</div>
-      <img class="related-card-thumb" src="../images/dialysis-nurse-assistant-rg-thumb.webp" alt="" loading="lazy" decoding="async" width="220" height="160"></a>
-    <a class="related-card has-thumb" href="dialysis-head-nurse.html">
-      <div class="related-card-tag">Track</div>
-      <div class="related-card-title">Head Nurse</div>
-      <div class="related-card-desc">For nurses who lead a hemodialysis shift or unit: safe opening, staffing and delegation, water and infection control, emergencies, records and PhilHealth, improvement, disasters, and the roster, absences, and replacements.</div>
-      <div class="related-card-arrow">Read →</div>
-      <img class="related-card-thumb" src="../images/dialysis-head-nurse-rg-thumb.webp" alt="" loading="lazy" decoding="async" width="220" height="160"></a>
-    <a class="related-card has-thumb" href="special-dialysis-nurse-roles.html">
-      <div class="related-card-tag">Track</div>
-      <div class="related-card-title">Special Dialysis Nurse Roles</div>
-      <div class="related-card-desc">For the hemodialysis nurse assigned a portfolio: vascular access, infection prevention, educator and preceptor, patient education, quality, safety and emergencies, care coordination, anemia, transplant liaison, records and PhilHealth, water and equipment, and adequacy.</div>
-      <div class="related-card-arrow">Read →</div>
-      <img class="related-card-thumb" src="../images/special-dialysis-nurse-roles-rg-thumb.webp" alt="" loading="lazy" decoding="async" width="220" height="160"></a>
-    <a class="related-card has-thumb" href="dialysis-clinical-head.html">
-      <div class="related-card-tag">Track</div>
-      <div class="related-card-title">Dialysis Clinical Head</div>
-      <div class="related-card-desc">For physicians who head a hemodialysis service: authority and appointment, licensing, PhilHealth, oversight, water and infection, risk, disasters, capacity, people, money, privacy, serious events, and growth.</div>
-      <div class="related-card-arrow">Read →</div>
-      <img class="related-card-thumb" src="../images/dialysis-clinical-head-rg-thumb.webp" alt="" loading="lazy" decoding="async" width="220" height="160"></a>
-    <a class="related-card has-thumb" href="attending-nephrologist.html">
-      <div class="related-card-tag">Track</div>
-      <div class="related-card-title">Attending Nephrologist</div>
-      <div class="related-card-desc">For nephrologists and senior fellows: the consult, AKI and emergencies, CRRT, CKD and glomerular disease, HD and PD, transplant and supportive care, PhilHealth claims, disasters, and quality.</div>
-      <div class="related-card-arrow">Read →</div>
-      <img class="related-card-thumb" src="../images/attending-nephrologist-rg-thumb.webp" alt="" loading="lazy" decoding="async" width="220" height="160"></a>
-    <a class="related-card has-thumb" href="attending-pediatric-nephrologist.html">
-      <div class="related-card-tag">Track</div>
-      <div class="related-card-title">Attending Pediatric Nephrologist</div>
-      <div class="related-card-desc">For pediatric nephrologists and fellows: the growing kidney, fluid and electrolyte emergencies, hypertension, CAKUT and UTI, nephrotic and nephritic disease, HUS, neonatal and pediatric AKI, CKRT, CKD and growth, peritoneal dialysis and hemodialysis in children, transplantation, medicines, safeguarding and PhilHealth.</div>
-      <div class="related-card-arrow">Read →</div>
-      <img class="related-card-thumb" src="../images/attending-pediatric-nephrologist-rg-thumb.webp" alt="" loading="lazy" decoding="async" width="220" height="160"></a>
-    <a class="related-card has-thumb" href="nephrology-trainee.html">
-      <div class="related-card-tag">Track</div>
-      <div class="related-card-title">Nephrology Fellow / Resident / Intern</div>
-      <div class="related-card-desc">For adult and pediatric nephrology fellows, internal medicine and pediatric residents, and medical interns: physiology and the renal consult, fluids and electrolytes, AKI including tropical causes, ICU dialysis, CKD and kidney protection, glomerular disease, hemodialysis, PD, transplant, supportive care and Philippine practice.</div>
-      <div class="related-card-arrow">Read →</div>
-      <img class="related-card-thumb" src="../images/nephrology-trainee-rg-thumb.webp" alt="" loading="lazy" decoding="async" width="220" height="160"></a>
-    <a class="related-card has-thumb" href="vascular-surgeon.html">
-      <div class="related-card-tag">Track</div>
-      <div class="related-card-title">Vascular Surgeon</div>
-      <div class="related-card-desc">For surgeons and supervised trainees who create and maintain dialysis access: the Life-Plan, mapping and creation, grafts and catheters, first use, salvage, hand ischemia, bleeding and infection, complex access, and quality.</div>
-      <div class="related-card-arrow">Read →</div>
-      <img class="related-card-thumb" src="../images/vascular-surgeon-rg-thumb.webp" alt="" loading="lazy" decoding="async" width="220" height="160"></a>
-    <a class="related-card has-thumb" href="physician-on-duty.html">
-      <div class="related-card-tag">Track</div>
-      <div class="related-card-title">Physician-on-Duty</div>
-      <div class="related-card-desc">For physicians covering a hemodialysis shift: how patients without kidney function differ, how the treatment works, assessment before and after a session, and emergencies in the chair.</div>
-      <div class="related-card-arrow">Read →</div>
-      <img class="related-card-thumb" src="../images/physician-on-duty-rg-thumb.webp" alt="" loading="lazy" decoding="async" width="220" height="160"></a>
-    <a class="related-card has-thumb" href="hemodialysis-technician.html">
-      <div class="related-card-tag">Track</div>
-      <div class="related-card-title">Dialysis Technician</div>
-      <div class="related-card-desc">Stations, machines, the blood circuit, the treatment session, and safe teamwork with the dialysis nurse.</div>
-      <div class="related-card-arrow">Read →</div>
-      <img class="related-card-thumb" src="../images/hemodialysis-technician-rg-thumb.webp" alt="" loading="lazy" decoding="async" width="220" height="160"></a>
-    <a class="related-card has-thumb" href="water-treatment-technician.html">
-      <div class="related-card-tag">Track</div>
-      <div class="related-card-title">Water Treatment Technician</div>
-      <div class="related-card-desc">Pretreatment, carbon tanks, reverse osmosis, the distribution loop, daily testing, sampling, and disinfection.</div>
-      <div class="related-card-arrow">Read →</div>
-      <img class="related-card-thumb" src="../images/water-treatment-technician-rg-thumb.webp" alt="" loading="lazy" decoding="async" width="220" height="160"></a>
-    <a class="related-card has-thumb" href="dialysis-biomedical-technician.html">
-      <div class="related-card-tag">Track</div>
-      <div class="related-card-title">Biomedical Equipment Technician</div>
-      <div class="related-card-desc">How dialysis machines work inside, preventive maintenance, calibration, safety testing, troubleshooting, and return to service.</div>
-      <div class="related-card-arrow">Read →</div>
-      <img class="related-card-thumb" src="../images/dialysis-biomedical-technician-rg-thumb.webp" alt="" loading="lazy" decoding="async" width="220" height="160"></a>
-    <a class="related-card has-thumb" href="dialyzer-reprocessing-technician.html">
-      <div class="related-card-tag">Track</div>
-      <div class="related-card-title">Reprocessing Technician</div>
-      <div class="related-card-desc">For the people who clean, test and return a patient&rsquo;s own dialyzer: the evidence on reuse, Philippine rules, infection and chemical safety, water, identity, cleaning, testing, storage and handoff, equipment faults, and quality. Builds on Dialysis Technician Module 11.</div>
-      <div class="related-card-arrow">Read →</div>
-      <img class="related-card-thumb" src="../images/dialyzer-reprocessing-technician-rg-thumb.webp" alt="" loading="lazy" decoding="async" width="220" height="160"></a>
-    <a class="related-card has-thumb" href="renal-dietitian.html">
-      <div class="related-card-tag">Track</div>
-      <div class="related-card-title">Renal Dietitian</div>
-      <div class="related-card-desc">For registered nutritionist-dietitians: assessment, medical nutrition therapy, and counseling across chronic kidney disease, dialysis, acute kidney injury, transplantation, and supportive care.</div>
-      <div class="related-card-arrow">Read →</div>
-      <img class="related-card-thumb" src="../images/renal-dietitian-rg-thumb.webp" alt="" loading="lazy" decoding="async" width="220" height="160"></a>
-    <a class="related-card has-thumb" href="medical-records-officer.html">
-      <div class="related-card-tag">Track</div>
-      <div class="related-card-title">Medical Records Officer / Custodian</div>
-      <div class="related-card-desc">For the person who keeps the dialysis record: identity, the chart and its technical logs, coding, PhilHealth evidence, registries, privacy, certificates, retention, downtime, audits, and transfers.</div>
-      <div class="related-card-arrow">Read →</div>
-      <img class="related-card-thumb" src="../images/medical-records-officer-rg-thumb.webp" alt="" loading="lazy" decoding="async" width="220" height="160"></a>
-    <a class="related-card has-thumb" href="transplant-coordinator.html">
-      <div class="related-card-tag">Track</div>
-      <div class="related-card-title">Renal Transplant Coordinator</div>
-      <div class="related-card-desc">For the person who navigates the kidney recipient and the living donor through medical, legal, ethical, and PhilHealth systems: two protected journeys, donor safeguards, consent and ethics review, the Z Benefits package, organ offers, readiness, discharge, urgent escalation, and lifelong follow-up.</div>
-      <div class="related-card-arrow">Read →</div>
-      <img class="related-card-thumb" src="../images/transplant-coordinator-rg-thumb.webp" alt="" loading="lazy" decoding="async" width="220" height="160"></a>
-    <a class="related-card has-thumb" href="social-worker.html">
-      <div class="related-card-tag">Track</div>
-      <div class="related-card-title">Renal Social Worker</div>
-      <div class="related-card-desc">For the registered social worker in a dialysis unit, hospital, or transplant program: psychosocial assessment and formulation, PhilHealth and assistance navigation without promises, transport and work barriers, depression screening and immediate safety, caregivers and children, home therapy, donor protection, supportive care and bereavement, and continuity through transfers and typhoons.</div>
-      <div class="related-card-arrow">Read →</div>
-      <img class="related-card-thumb" src="../images/social-worker-rg-thumb.webp" alt="" loading="lazy" decoding="async" width="220" height="160"></a>
-    <a class="related-card has-thumb" href="occupational-physical-therapist.html">
-      <div class="related-card-tag">Track</div>
-      <div class="related-card-title">Occupational and Physical Therapist</div>
-      <div class="related-card-desc">Renal rehabilitation for licensed OTs and PTs: why kidney failure makes movement expensive, safe screening and escalation, access protection, function testing, exercise during and around dialysis, fatigue, falls, home and community access, transplant prehabilitation, and PhilHealth rehabilitation pathways.</div>
-      <div class="related-card-arrow">Read →</div>
-      <img class="related-card-thumb" src="../images/occupational-physical-therapist-rg-thumb.webp" alt="" loading="lazy" decoding="async" width="220" height="160"></a>
-    <a class="related-card has-thumb" href="dialysis-unit-support-staff.html">
-      <div class="related-card-tag">Track</div>
-      <div class="related-card-title">Housekeeping &amp; Support Staff</div>
-      <div class="related-card-desc">For the people who clean stations, move patients, and handle waste and linen: how germs travel, hand hygiene and PPE, cleaning products and wet contact time, station turnover, spills and sharps, health care waste, patient transport, safe lifting, emergencies, and knowing where your job stops.</div>
-      <div class="related-card-arrow">Read →</div>
-      <img class="related-card-thumb" src="../images/dialysis-unit-support-staff-rg-thumb.webp" alt="" loading="lazy" decoding="async" width="220" height="160"></a>
-    <a class="related-card has-thumb" href="dialysis-unit-manager.html">
-      <div class="related-card-tag">Track</div>
-      <div class="related-card-title">Unit Operations Manager / Unit Manager</div>
-      <div class="related-card-desc">For operations managers of freestanding and hospital dialysis units: decision rights, licensing, staffing, capacity, infection, water, emergencies, supplies, quality, claims, money, payroll, and benefits.</div>
-      <div class="related-card-arrow">Read →</div>
-      <img class="related-card-thumb" src="../images/dialysis-unit-manager-rg-thumb.webp" alt="" loading="lazy" decoding="async" width="220" height="160"></a>
-    <a class="related-card has-thumb" href="philhealth-claims.html">
-      <div class="related-card-tag">Track</div>
-      <div class="related-card-title">Billing &amp; Claims Officer</div>
-      <div class="related-card-desc">For PhilHealth liaisons, claims officers, and clerks: eligibility and the dialysis database, the hemodialysis benefit, session evidence and codes, eClaims, returns and denials, reconciliation, privacy, the shift to DRG, and HMO claims and collections.</div>
-      <div class="related-card-arrow">Read →</div>
-      <img class="related-card-thumb" src="../images/philhealth-claims-rg-thumb.webp" alt="" loading="lazy" decoding="async" width="220" height="160"></a>
-    <a class="related-card has-thumb" href="dialysis-unit-owner.html">
-      <div class="related-card-tag">Track</div>
-      <div class="related-card-title">Dialysis Unit Owner</div>
-      <div class="related-card-desc">For owners, investors, and boards of dialysis units: the owner&rsquo;s authority and its limits, kidney care for non-clinicians, licensing, protected clinical leadership, ethics, capital, safe capacity, workforce, water and infection, PhilHealth stewardship, claims integrity, money, quality, privacy, continuity, and responsible exit.</div>
-      <div class="related-card-arrow">Read →</div>
-      <img class="related-card-thumb" src="../images/dialysis-unit-owner-rg-thumb.webp" alt="" loading="lazy" decoding="async" width="220" height="160"></a>
-  </div>
-</div>
-<!-- RELATED-GUIDES-END -->
 
 <footer class="guide-footer">
 <div class="footer-inner">

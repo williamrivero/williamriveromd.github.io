@@ -10,6 +10,7 @@ each headed by the family name; on tablets and phones the families stack, tiles 
 
     python3 tools/academy/apply_track_colors.py
 """
+import json
 import re
 from pathlib import Path
 
@@ -105,6 +106,13 @@ def families_from_page(s):
             cur = next((k for k, w, _ in FAMILIES if w in head), None)
         elif cur:
             out.setdefault(m.group(2), cur)
+    # Dec 26 2026: the track cards moved to the group pages; the families are in their data file.
+    data = Path(__file__).resolve().parents[2] / "data/academy-groups.json"
+    for g in json.loads(data.read_text(encoding="utf-8"))["groups"]:
+        for t in g.get("tracks", []):
+            out.setdefault(t[0] + ".html", g["key"])
+    for href, fam in re.findall(r'<a class="acad-track[^"]*" href="([^"]+)"[^>]*data-family="([a-z]+)"', s):
+        out.setdefault(href, fam)
     return out
 
 

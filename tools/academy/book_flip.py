@@ -5,11 +5,10 @@ learning tracks" on /academy/).
 Replaces the hero's right panel (the "Your learning path" preview card) with a small 3D book: one two-page spread per
 learning track (Nursing, Physicians, Technicians, Ancillary staff, Administrative staff, Patients & care partners).
 The left page carries the track's picture, name and course count; the right page its title, blurb, first courses and
-"Open track". Both pages of a spread are links to that track in the Tracks section.
+"Open track". Both pages of a spread are links to that group's own page.
 
 The book is a stack of leaves (CSS 3D, transform only): leaf j has the right page of track j on its front and the left
-page of track j+1 on its back, so turning a leaf turns one real page. academy-landing.js turns it from the hero's role
-reel (one timer, 7 s a track), so the reel, the count tiles and the book always show the same track. Panel controls:
+page of track j+1 on its back, so turning a leaf turns one real page. academy-landing.js turns it (7 s a group). Panel controls:
 previous / next, Pause, arrow keys, swipe on touch screens. Pages not showing are `inert`.
 
 Still (open book, no auto-turn, page changes without the turn): reduced motion, Dim, E-paper, data saver, the hero's
@@ -45,7 +44,7 @@ def left_page(d, i, n):
     e = html.escape
     color, icon = ART[d["key"]]
     unit = "track" if d["count"] == 1 else "tracks"
-    return (f'<a class="bkf-page bkf-l" href="#{e(d["anchor"])}" style="--bk:{color}" tabindex="-1" aria-hidden="true">'
+    return (f'<a class="bkf-page bkf-l" href="{e(d["href"])}" style="--bk:{color}" tabindex="-1" aria-hidden="true">'
             f'<span class="bkf-no">Group {i + 1:02d} / {n:02d}</span>'
             f'<span class="bkf-art"><svg viewBox="0 0 24 24">{icon}</svg></span>'
             f'<span class="bkf-name">{e(d["label"])}</span>'
@@ -61,7 +60,7 @@ def right_page(d, i, n):
     wide, narrow = len(names) - SHOWN, len(names) - (SHOWN - 1)
     more = (f'<li class="bkf-more{"" if wide > 0 else " bkf-nw"}"><span class="bkf-mw">+ {wide} more</span>'
             f'<span class="bkf-mn">+ {narrow} more</span></li>') if narrow > 0 else ""
-    return (f'<a class="bkf-page bkf-r" href="#{e(d["anchor"])}" style="--bk:{color}" '
+    return (f'<a class="bkf-page bkf-r" href="{e(d["href"])}" style="--bk:{color}" '
             f'aria-label="Group {i + 1} of {n}: {e(d["label"])}, {d["count"]} {"track" if d["count"] == 1 else "tracks"}. Open this group">'
             f'<span class="bkf-kick">{e(d["label"])}</span><span class="bkf-title">{e(d["title"])}</span>'
             f'<span class="bkf-desc">{e(d["desc"])}</span><ul class="bkf-list">{items}{more}</ul>'
@@ -90,7 +89,7 @@ def render(data):
             '<button type="button" class="bkf-pause" aria-pressed="false" hidden><svg class="bkf-i-pause" viewBox="0 0 12 12" aria-hidden="true"><rect x="2" y="1.5" width="3" height="9" rx="1"/><rect x="7" y="1.5" width="3" height="9" rx="1"/></svg>'
             '<svg class="bkf-i-play" viewBox="0 0 12 12" aria-hidden="true"><path d="M3 1.5v9l7.5-4.5z"/></svg><span class="bkf-lbl">Pause</span></button>'
             '<i class="bkf-timer" aria-hidden="true"></i></div></div>'
-            f'<p class="rca-caption">{n} groups, one book. Turn the page to find your role, then open its track.</p></div>{END}')
+            f'<p class="rca-caption">{n} groups, one book. Turn the page to find your role, then open its tracks.</p></div>{END}')
 
 
 def patch(s):

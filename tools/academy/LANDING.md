@@ -1,8 +1,11 @@
 # Academy landing composition
 
-The hand-maintained `academy/index.html` retains its course directory, clinical content, navigation, study tools and install drawers. `build_landing.py` refreshes only the marked landing block and its asset references. It derives each category count and preview links from the retained `.acad-tracks` directory; add or remove courses there and in the full Tracks section before rebuilding. These counts describe course homes, not modules.
+Dec 26 2026: `data/academy-groups.json` is the source for role groups and their tracks. Add or remove a track there (the old `wire_landing.py` scripts no longer apply to the home page), then run both builders:
 
-The hero follows the RCM landing composition: Manrope content, Inter shared controls, system monospace count tiles, approved Care Loop identity, and a changing course preview. Auto changes stop for keyboard focus, hover, hidden/offscreen state, reduced motion and E-paper; previous/next remain available. All directory links and final counts are present without JavaScript.
+- `build_groups.py` (`--check`) writes `academy/physicians.html`, `technicians.html`, `ancillary-staff.html`, `administrative-staff.html`, and the requirements, onboarding and new-role block in `nephrology-nursing.html`.
+- `build_landing.py` refreshes the marked landing block in `academy/index.html`: hero, Book of Tracks, the "Which one is you?" picture (person positions in `SPOTS`, phone faces in `images/academy/landing/group-faces.webp`), and the folded list of all tracks.
+
+Old addresses (`/academy/#track-physicians`, `#nursing-role`, ...) are forwarded to the group pages by a small script in the landing block (`MOVED`), because the site menu still uses them. The picture and every link work without JavaScript.
 
 Run from the repository root:
 

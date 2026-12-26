@@ -102,6 +102,11 @@ TRACKS = {
                                         "RENAL REHABILITATION", "20 modules · OT and PT pathways · six-tool toolkit"),
     "dialysis-unit-support-staff": ("academy/dialysis-unit-support-staff.html", "ancillary", "Housekeeping & Support Staff",
                                     "ORDERLIES AND EVS AIDES", "15 modules · capstone stations · final exam"),
+    # group landing pages (tools/academy/build_groups.py)
+    "physicians": ("academy/physicians.html", "physicians", "Kidney Care Physicians", "CHOOSE YOUR TRACK", "Six tracks, from the shift to the service"),
+    "technicians": ("academy/technicians.html", "technician", "Renal Technicians", "CHOOSE YOUR TRACK", "Chairside · Water · Workshop · Reuse"),
+    "ancillary-staff": ("academy/ancillary-staff.html", "ancillary", "Ancillary Staff", "CHOOSE YOUR TRACK", "Six tracks for the wider kidney team"),
+    "administrative-staff": ("academy/administrative-staff.html", "administrative", "Administrative Staff", "CHOOSE YOUR TRACK", "Unit manager · Claims · Owner"),
     "resuscitation-lab": ("academy/resuscitation-lab.html", "emergency", "Dialysis Team Resuscitation Lab",
                           "BLS-, ALS- AND PALS-ALIGNED REVIEW", "13 modules · 17 megacodes · Practice Lab"),
     "disaster-preparedness": ("academy/disaster-preparedness.html", "emergency", "Disaster Preparedness and Response",

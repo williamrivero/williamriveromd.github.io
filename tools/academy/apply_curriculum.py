@@ -149,8 +149,9 @@ def main():
 </style><div class="section-tag">For clinical heads and educators</div><h2>Custom curriculum</h2><a class="cc-discover" href="__URL__"><img src="/images/academy/landing/academy-team-teaching.webp" width="640" height="360" loading="lazy" decoding="async" alt=""><span class="cc-discover-body"><span class="section-tag">A learning path for your team</span><strong>Choose the modules. Share the curriculum.</strong><span class="cc-discover-note">Build a focused learning plan from any Academy track. Add an optional completion date, then share one link or QR code with your learners.</span><span class="cc-discover-cta">Create custom curriculum</span></span></a></section><!-- CUSTOM-CURRICULUM-END -->
 '''.replace('__URL__',url)
         s=s.replace('<div class="nav-pills">','<div class="nav-pills">\n<a class="nav-pill cc-entry" href="'+url+'">Custom curriculum</a>',1)
-        if hub.name=='index.html' and '<section class="section" id="use">' in s:
-            s=s.replace('<section class="section" id="use">',section+'<section class="section" id="use">',1)
+        if hub.name=='index.html' and '<!-- CROSS-ROLE-START -->' in s:
+            section=section.replace('academy-team-teaching.webp','dialysis-head-nurse.webp')   # the team photo is the picture chooser above
+            s=s.replace('<!-- CROSS-ROLE-START -->',section+'<!-- CROSS-ROLE-START -->',1)
         else:
             s=s.replace('</main>',section+'</main>',1)
         write(hub,s)

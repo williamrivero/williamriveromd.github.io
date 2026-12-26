@@ -33,22 +33,23 @@ QSTART, QEND = "<!-- ACAD-QUAL-START -->", "<!-- ACAD-QUAL-END -->"
 
 
 def qual_box(slug):
+    label, page = GROUPS[TRACKS[slug][0]]
     role, items = Q.QUAL[slug]
     lis = "".join(f"<li>{i}</li>" for i in items)
     return (f'{QSTART}\n<section class="section" id="qualifications">\n  <div class="section-tag">Philippine requirements</div>\n'
             f'  <h2>Who can hold this role</h2>\n  <div class="alert alert-teal"><div class="alert-icon">📋</div><div class="alert-body">'
             f'<h4>{role}: qualifications at a glance</h4><ul class="acad-qual">{lis}</ul>'
-            f'<p class="q-note">{Q.SOURCES} The full table for every role is on the <a href="./#qualifications">Academy home</a>.</p></div></div>\n'
+            f'<p class="q-note">{Q.SOURCES} The other roles in this group are on the <a href="{page}#qualifications">{label}</a> page.</p></div></div>\n'
             f'<style>.acad-qual{{margin:6px 0 8px;padding-left:20px;}}.acad-qual li{{margin:4px 0;}}.q-src{{display:inline-block;margin-left:4px;padding:0 6px;border-radius:999px;font-size:11px;font-weight:700;letter-spacing:.03em;color:var(--teal);border:1px solid var(--border);}}.q-note{{font-size:12.5px;color:var(--text-muted);}}</style>\n</section>\n{QEND}\n')
 
 GROUPS = {
     "nursing":        ("Nephrology Nursing", "nephrology-nursing.html"),
-    "physicians":     ("Renal Care Physicians Track", "track-physicians"),
-    "technicians":    ("Renal Technicians Track", "renal-technician-program"),
-    "ancillary":      ("Ancillary Staff Track", "track-ancillary"),
-    "administrative": ("Administrative Staff Track", "track-administrative"),
+    "physicians":     ("Renal Care Physicians Track", "physicians.html"),
+    "technicians":    ("Renal Technicians Track", "technicians.html"),
+    "ancillary":      ("Ancillary Staff Track", "ancillary-staff.html"),
+    "administrative": ("Administrative Staff Track", "administrative-staff.html"),
 }
-SUBS = {"role": ("By Role", "nursing-role")}      # "track" = an independent nursing track: no extra crumb
+SUBS = {"role": ("By Role", "nephrology-nursing.html#roles")}      # "track" = an independent nursing track: no extra crumb
 
 # slug: group, sub, name, H1, [old full names], [(old short, new short)]
 TRACKS = {
@@ -129,9 +130,9 @@ def crumbs(slug):
     if sub == "umbrella":
         return out, name
     target = GROUPS[g][1]
-    out.append(f'<a class="nc-group" href="{target if target.endswith(".html") else "./#" + target}">{GROUPS[g][0]}</a>')
+    out.append(f'<a class="nc-group" href="{target}">{GROUPS[g][0]}</a>')
     if sub in SUBS:
-        out.append(f'<a class="nc-group" href="./#{SUBS[sub][1]}">{SUBS[sub][0]}</a>')
+        out.append(f'<a class="nc-group" href="{SUBS[sub][1]}">{SUBS[sub][0]}</a>')
     return out, name
 
 
