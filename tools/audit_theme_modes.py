@@ -79,7 +79,8 @@ CONTRAST_JS = r"""() => {
   let f=blend([fg[0],fg[1],fg[2],fg[3]*op],bg);
   let ratio=cr(f,bg);
   if(isField){const own=parse(cs.backgroundColor);if(own&&own[3]>0.5){ratio=Math.max(ratio,cr(blend(own,bg),bg))}}
-  if(ratio<need){const rec={r:+ratio.toFixed(2),need,kind,sel:sel(el),fg:fgc,bg:'rgb('+bg.slice(0,3).map(Math.round)+')',t:(txt||el.getAttribute('aria-label')||'').slice(0,40),
+  // A gradient or picture has no background-color to measure, so always check those against the rendered pixels.
+  if(ratio<need||img){const rec={r:+ratio.toFixed(2),need,kind,sel:sel(el),fg:fgc,bg:'rgb('+bg.slice(0,3).map(Math.round)+')',t:(txt||el.getAttribute('aria-label')||'').slice(0,40),
      box:[r.left+scrollX,r.top+scrollY,r.width,r.height],path:(()=>{let o=[],e=el;while(e&&e!==document.body&&o.length<4){o.push(e.tagName.toLowerCase()+(typeof e.className==='string'&&e.className.trim()?'.'+e.className.trim().split(/\s+/)[0]:'')+(e.id?'#'+e.id:''));e=e.parentElement}return o.join(' ')})()};
    if(img)cand.push(rec);else fails.push(rec)}
  }

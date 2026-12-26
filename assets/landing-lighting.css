@@ -32,6 +32,13 @@
   html.dr-idle[data-landing]:is(:not([data-theme=dark]),[data-shade=dim]) body.dd-index-page .dv-search-dock {background:transparent!important}
   html.dr-idle[data-landing]:is(:not([data-theme=dark]),[data-shade=dim]) body.dd-index-page :is(.dr-brand,.dr-home-links button,.dr-home-links a,.dr-resources h2,.dr-intro h1){color:#ecfffb!important}
   html.dr-idle[data-landing]:is(:not([data-theme=dark]),[data-shade=dim]) .dr-intro h1 {--rcm-title-gradient:var(--rcm-title,linear-gradient(100deg,#edcb79,#9edbd5))!important}
+  /* By day the whole page is ocean-dark, so text sitting directly on it (About, folds, footer) turns light. White cards keep their dark text. */
+  html.dr-idle[data-landing]:not([data-theme=dark]) body.dd-index-page .dv-about{--dv-ink:#f3fbfc;--dv-mid:#d9eaf0;--dv-line:#ffffff4d}
+  html.dr-idle[data-landing]:not([data-theme=dark]) body.dd-index-page :is(.dl-context>summary,.dl-context>.hero-meta,.dl-context>.hero-meta *,.dl-context .dd-note,.dl-context .rcm-share-lbl,
+    .dl-scenarios>h2,.dl-scenarios>.dl-boundary,.guide-footer,.guide-footer *){color:#eaf5f8!important}
+  html.dr-idle[data-landing]:not([data-theme=dark]) body.dd-index-page .dl-scenarios>.dl-eyebrow{color:#9edbd5!important}
+  html.dr-idle[data-landing]:not([data-theme=dark]) body.dd-index-page .guide-footer{border-top-color:#ffffff40}
+  html.dr-idle[data-landing]:is(:not([data-theme=dark]),[data-shade=dim]) body.dd-index-page .dl-hero :is(.dl-eyebrow,#dl-caption,.dl-intro){color:#e3f3f6!important}
   /* Keep the About photograph and the Kitchen illustration. */
   html[data-landing=about]:not([data-theme=dark]) body,
   html[data-landing=about][data-shade=dim] body{
@@ -70,4 +77,11 @@ html[data-landing=section]:is(:not([data-theme=dark]),[data-shade=dim]) body :is
   #dl-position,#cl-position,#gl-position,.gl-meta span,.at-label,#hs-ly-h,.dm-map-caption,.dm-map-caption :is(a,span),.dm-free,.al-screen-label span,.rv-eyebrow){color:#eef7fa!important;opacity:1!important}
 html[data-landing=kitchen]:not([data-theme=dark]) body .kk-living .hero-sub em{color:#805300}
 html[data-landing=kitchen]:not([data-theme=dark]) body .kk-living .rcm-crumbs span{color:#3b5563}
+/* Leftover labels from the Dec 26 2026 sweep: pale on pale (Journal Club), dark on dark (Atlas search, physiology reference count). */
+html[data-landing]:not([data-theme=dark]) body .jl-section .jl-eyebrow{color:#0f625b}
+html[data-landing][data-theme=dark] body .asb-chips>span{color:#c3ccd9}
+html[data-landing][data-theme=dark] body .asb-in input::placeholder{color:#c3ccd9;opacity:1}
+html[data-landing=section]:not([data-theme=dark]) body .pl-hero .hero-meta :is(span,strong,time){color:#eaf5f8!important}
+html[data-landing=section]:not([data-theme=dark]) body .pl-hero .hero-refcount span[style]{color:#eaf5f8!important;background:#ffffff1f!important;border-color:#ffffff59!important}
+html.dr-idle[data-landing]:not([data-theme=dark]) body.dd-index-page .dl-context>.hero-meta svg{color:#9edbd5!important;stroke:#9edbd5}
 }
