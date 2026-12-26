@@ -107,5 +107,9 @@ html[data-shade=epaper] .bkf-book{filter:none;transform:none}html[data-shade=epa
  .rcw-tag,.is-mid .rcw-tag,.rcw-p:is(:hover,:focus-visible) .rcw-tag{position:static;transform:none;padding:0;background:none;box-shadow:none;color:#fff;align-self:end}.rcw-tag b{font-size:16px}.rcw-tag small,.rcw-p:is(:hover,:focus-visible) small{display:inline;color:#a9d8d2}
  .rcw-line{position:static;width:auto;height:auto;clip-path:none;font:400 13.5px/1.45 Manrope,Inter,system-ui,sans-serif;color:#c7dbe0;align-self:start}}
 @media print{.rcw-p::before{display:none}}
-.rca-more{border-bottom:1px solid var(--border)}.rca-more>summary{cursor:pointer;padding:28px 0;font:700 20px/1.4 Inter,system-ui,sans-serif;color:var(--text)}.rca-more>.section:first-of-type{padding-top:12px}
+
 #all-tracks .acad-tracks{margin-top:20px}#all-tracks .at-staff{margin:22px 0 0}
+
+/* "Ways to use" fifth card fills its row; the module steps start at the figure's edge */
+#use .tc-cards>.tc-card:last-child:nth-child(odd){grid-column:1/-1}
+#how .tc-flow,#how .tc-flow li{margin:0}#how .tc-flow{padding-left:0}

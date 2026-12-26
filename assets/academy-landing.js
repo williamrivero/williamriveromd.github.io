@@ -122,7 +122,7 @@
   document.addEventListener('visibilitychange', preferencesChanged);
   new IntersectionObserver(entries => { visible = entries[0].isIntersecting; syncTimer(); }).observe(root);
   select(0, false);
-  // Sections folded under "More about the Academy" open when a link points into them.
+  // A folded section opens when a link points into it.
   const reveal = () => { const el = location.hash.length > 1 && document.getElementById(location.hash.slice(1)), fold = el && el.closest('details'); if (fold && !fold.open) { fold.open = true; el.scrollIntoView(); } };
   addEventListener('hashchange', reveal); reveal();
 })();
