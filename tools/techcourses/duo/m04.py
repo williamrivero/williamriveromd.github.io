@@ -58,8 +58,8 @@ MODULE = {
 """),
     ],
     "debrief": ["""
-<p><strong>What is wrong.</strong> The letter has no list of sites, no time commitment, no protection for clinical judgment, no authority to stop unsafe care, and no change in resources. It quietly adds a fourth unit ninety minutes away to an unchanged role.</p>
-<p><strong>What the contract should say.</strong> A schedule of named sites and stations; a realistic visit and coverage plan, which may mean a separate clinical head for Tarlac; protected clinical judgment; authority to stop unsafe care; non-retaliation; and a named substitute. Dr. Reyes should sign only for what he can actually oversee.</p>
+<p><strong>What is wrong.</strong> The letter has no list of sites, no time commitment, no protection for clinical judgment, no authority to stop unsafe care, and no change in resources. It quietly adds a fourth unit ninety minutes away to an unchanged role. A fourth unit is also outside the licensing rule: DOH Administrative Order 2012-0001 allows one head for no more than three hemodialysis clinics. PSN allows up to five in underserved areas, but the DOH order has no such exception.</p>
+<p><strong>What the contract should say.</strong> A schedule of named sites and stations; a realistic visit and coverage plan, with a separate clinical head for Tarlac; protected clinical judgment; authority to stop unsafe care; non-retaliation; and a named substitute. Dr. Reyes should sign for no more than three clinics, and only for what he can actually oversee.</p>
 <p><strong>How to judge him in a year.</strong> By closed safety actions, infection and missed-session trends, referrals, staff competency, and how he handled the hardest week. Not by how many chairs were full.</p>
 """],
     "skills": {"title": "Leadership appointment checklist and contract review",

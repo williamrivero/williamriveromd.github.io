@@ -13,7 +13,7 @@ MODULE = {
     ],
     "big": """
 {{plain:A license is a photograph of your unit on the day it was approved. Every change you make afterward, a new chair, a moved wall, a new owner, makes the photograph a little less true.}}
-<p>The picture has a limit. A photograph does not change, but the rules do. The DOH can revise what a clinic must show, and your regional office decides how a new rule applies to you. Readiness means knowing both what your unit looks like today and which version of the rules it is being measured against.</p>
+<p>The picture has a limit. A photograph does not change, but the rules do. The DOH can revise what a clinic must show, and your licensing office decides how a new rule applies to you. Readiness means knowing both what your unit looks like today and which version of the rules it is being measured against.</p>
 {{cards:Key terms for this module|PTC::Permit to Construct, the DOH approval to build or substantially alter a facility before it operates.|Assessment tool::The checklist the regional licensing office uses during inspection. Ask for the current revision.|Tracer::Following one patient, machine, or process through the unit to test whether the system works as written.|Finding::A gap between a requirement and what the inspector, or you, observed.|Containment::The immediate step that stops a finding from harming anyone while the real fix is made.|Closure evidence::Objective proof that a corrective action works, checked by a named person on a named date.|PRDR::Philippine Renal Disease Registry, to which dialysis clinics report their patients.}}
 """,
     "case": {"title": "Two machines and an empty bay", "html": """
@@ -21,7 +21,7 @@ MODULE = {
 <p>&ldquo;The inspector already came last month,&rdquo; she says. &ldquo;We passed. Two more chairs will help eight patients on the list. Can you approve them today?&rdquo;</p>
 """, "questions": ["What can you approve today, and what can you not?",
                   "What evidence would change your decision about each machine and the bay?",
-                  "What will you ask the regional office, and how?"]},
+                  "What will you ask the licensing office, and how?"]},
     "sections": [
         ("rules", "The rules", "Which issuance answers which question", """
 <p>The core licensing order for dialysis facilities sets out how hemodialysis clinics are licensed, who must head and staff them, what the physical plant needs, and what they must report, including registration of patients in the PRDR.[[doh2012]] A separate order governs the analysis, monitoring, and maintenance of dialysis water.[[dch_doh2013]] The DOH has also issued planning and design guidelines for dialysis clinics, which describe room relationships and controlled entry to the treatment area.[[dch_doh_design2025]]</p>
@@ -31,10 +31,10 @@ MODULE = {
 <tr><td>What must a licensed hemodialysis clinic have and report?</td><td>DOH Administrative Order 2012-0001[[doh2012]]</td><td>Baseline order, in force</td></tr>
 <tr><td>How is dialysis water tested and released?</td><td>DOH Administrative Order 2013-0003[[dch_doh2013]]</td><td>In force; see Module 5</td></tr>
 <tr><td>How must the space be laid out?</td><td>DOH planning and design guidelines for dialysis clinics, 2025[[dch_doh_design2025]]</td><td>Posted by a regional office; confirm it is the edition your region applies</td></tr>
-<tr><td>Have licensing rules for hemodialysis clinics changed?</td><td>DOH Department Circular 2026-0112, interim guidelines on licensing hemodialysis clinics[[dch_doh2026]]</td><td>Title confirmed; text not reviewed. Read it, with its annexes and transition clauses, before applying any earlier rule</td></tr>
-<tr><td>How are applications filed?</td><td>Your regional office&rsquo;s current instructions, including any online licensing system</td><td>Varies by region and year</td></tr>
+<tr><td>Which office licenses a freestanding clinic?</td><td>DOH Department Circular 2026-0112, interim guidelines on licensing hemodialysis clinics[[dch_doh2026]]</td><td>The regional office, since April 1, 2026. Clinics in Central Luzon or inside an ambulatory surgical clinic stay with the national office. AO 2012-0001 standards are unchanged</td></tr>
+<tr><td>How are applications filed?</td><td>The current One-Stop Shop instructions of the office that licenses you</td><td>Applications filed before April 1, 2026 stay with the national office until decided</td></tr>
 </tbody></table></div>
-{{call:Stop and ask the Regulatory, Licensing and Enforcement Division (RLED) in writing whenever a change touches stations, rooms, location, services, or ownership. Hold the change until the written answer is in your file.}}
+{{call:Stop and ask your licensing office in writing whenever a change touches stations, rooms, location, services, or ownership. For most freestanding clinics that is the Regulatory, Licensing and Enforcement Division (RLED) of the DOH regional office. In Central Luzon it is the Health Facilities and Services Regulatory Bureau (HFSRB). Hold the change until the written answer is in your file.}}
 """),
         ("change", "Changes", "Changes that need a decision before they happen", """
 {{fig:dch02_change}}
@@ -66,9 +66,9 @@ MODULE = {
 """),
     ],
     "debrief": ["""
-<p><strong>What can you approve today?</strong> Nothing that adds stations in the bay. Keep the bay closed and ask the RLED, in writing, what approval the change requires. The machine returned Friday stays tagged out until the biomedical lead signs a release. The second machine, if it has a valid release, can stay in an approved station where it already belongs.</p>
-<p><strong>What evidence would change your decision?</strong> For the bay: a written regional answer that the change is permitted, and any required approvals in hand. For the repaired machine: a signed technical release. For both: confirmation that staffing and water capacity can support two more stations, which is Module 8&rsquo;s question.</p>
-<p><strong>What do you ask, and how?</strong> A letter to the RLED describing the proposed change, the current approved plan, and the date you need an answer. Meanwhile, tell Ms. Dizon what the waiting-list patients need instead: their attending nephrologists should review urgency, and the unit can look for verified capacity elsewhere.</p>
+<p><strong>What can you approve today?</strong> Nothing that adds stations in the bay. Keep the bay closed and ask the HFSRB, in writing, what approval the change requires. The unit is a freestanding clinic in Bulacan, and Central Luzon clinics are still licensed by the HFSRB. The machine returned Friday stays tagged out until the biomedical lead signs a release. The second machine, if it has a valid release, can stay in an approved station where it already belongs.</p>
+<p><strong>What evidence would change your decision?</strong> For the bay: a written answer from the licensing office that the change is permitted, and any required approvals in hand. For the repaired machine: a signed technical release. For both: confirmation that staffing and water capacity can support two more stations, which is Module 8&rsquo;s question.</p>
+<p><strong>What do you ask, and how?</strong> A letter to the HFSRB describing the proposed change, the current approved plan, and the date you need an answer. Meanwhile, tell Ms. Dizon what the waiting-list patients need instead: their attending nephrologists should review urgency, and the unit can look for verified capacity elsewhere.</p>
 """],
     "skills": {"title": "Three-source tracer and finding record",
                "intro": "Run one shift tracer and one machine tracer on a real or simulated unit while a preceptor observes, and write up two findings.",
@@ -87,11 +87,11 @@ MODULE = {
         ("Which DOH order sets the baseline rules for licensing dialysis facilities?",
          ["AO 2013-0003", "AO 2012-0001", "PhilHealth Circular 2024-0023", "RA 10173"], 1,
          "AO 2013-0003 covers dialysis water."),
-        ("What should you do before applying a 2026 interim licensing circular you have seen only by title?",
-         ["Apply it from the title", "Read its full text, annexes, and transition clauses, and ask the RLED how it applies", "Ignore it", "Wait for an inspection"], 1,
-         "A title is not a rule."),
+        ("Since April 1, 2026, which office licenses most freestanding hemodialysis clinics outside Central Luzon?",
+         ["The PhilHealth regional office", "The RLED of the DOH regional office", "The local PSN chapter", "The city or municipal health office"], 1,
+         "DOH Department Circular 2026-0112 moved this work from the HFSRB to the RLEDs. The HFSRB still licenses freestanding clinics in Central Luzon."),
         ("The administrator wants two chairs in an unapproved bay. What is your first step?",
-         ["Approve if the room is clean", "Keep the bay closed and ask the RLED in writing", "Open one chair as a trial", "Ask the patients"], 1,
+         ["Approve if the room is clean", "Keep the bay closed and ask the licensing office in writing", "Open one chair as a trial", "Ask the patients"], 1,
          "Changes to stations and rooms may need approval first."),
         ("A machine returned from repair has no signed release. Who closes that gap?",
          ["The clinical head by signing", "The designated technical lead by documenting checks and signing", "The administrator", "The nurse at that station"], 1,

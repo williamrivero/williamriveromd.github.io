@@ -38,10 +38,10 @@ QUAL = {
    "Current Basic Life Support (BLS); DOH requires at least one nurse trained in Advanced Cardiovascular Life Support (ACLS) per shift, and the charge nurse is often that nurse. <span class=q-src>DOH, PSN</span>",
    "Designated by the head nurse or employer for the shift; completing a study series is not an appointment."]),
  "dialysis-clinical-head": ("Dialysis Clinical Head", [
-   "PRC-licensed physician; preferably a PSN board-certified nephrologist with a PSN Certificate of Attestation and PSN or chapter endorsement. <span class=q-src>DOH, PSN</span>",
-   "If none is available, in order: board-eligible nephrologist; board-certified, then board-eligible internist or pediatrician with HDC experience (3 months under DOH, 6 months under PSN); general practitioner with 6 months&rsquo; experience. <span class=q-src>DOH, PSN</span>",
-   "PSN limits: a non-board-certified nephrologist may serve up to 3 years; a non-nephrologist may head only one HDC, for one year. <span class=q-src>PSN</span>",
-   "Visits at least once a week; heads no more than 3 HDCs (PSN allows up to 5 where nephrologists are scarce). <span class=q-src>DOH, PSN</span>",
+   "PRC-licensed physician who is a PSN board-certified nephrologist (PSN: &ldquo;should be&rdquo;; DOH: &ldquo;preferably&rdquo;), with a PSN Certificate of Attestation and PSN or chapter endorsement. <span class=q-src>DOH, PSN</span>",
+   "If none is available, in order: board-eligible nephrologist; board-certified, then board-eligible internist or pediatrician with HDC experience (3 months under DOH, 6 months under PSN); general practitioner with 6 months&rsquo; experience (PSN: only in areas the DOH identifies as in need). <span class=q-src>DOH, PSN</span>",
+   "PSN limits: a non-board-certified nephrologist may serve up to 3 years; a non-nephrologist may head only one HDC, for one year. A board-certified nephrologist named through the PSN chapter guides either one. <span class=q-src>PSN</span>",
+   "Visits at least once a week, documented; heads no more than 3 HDCs. PSN allows up to 5 in isolated areas or where nephrologists are few, but the DOH order has no such exception. <span class=q-src>DOH, PSN</span>",
    "PSN post-graduate course certificate for clinical heads, required from August 1, 2025, with an exemption for 10 years&rsquo; experience. <span class=q-src>PSN</span>"]),
  "attending-nephrologist": ("Attending Nephrologist", [
    "PRC-licensed, with nephrology training from a PSN-accredited or recognized institution. <span class=q-src>PSN</span>",

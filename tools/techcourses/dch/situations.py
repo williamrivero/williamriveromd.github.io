@@ -28,7 +28,7 @@ SITUATIONS = {
      "Inspectors interview staff for this reason."),
     ("Two chairs by Monday", "The owner wants two extra chairs in a storage room before the licensing visit.",
      "A change in stations that may need approval.",
-     "Ask the regional office before moving a single machine. Keep the room closed until you have an answer.",
+     "Ask the licensing office before moving a single machine. Keep the room closed until you have an answer.",
      "Adding stations is a licensing event, not an interior decision."),
     ("The finding that came back", "A finding closed last year with &ldquo;staff retrained&rdquo; is found again.",
      "The weakest kind of fix.",
