@@ -2,6 +2,8 @@
 <html lang="en">
 <head>
 <!-- rc-theme-boot -->
+<script>document.documentElement.dataset.landing="section"</script>
+<link rel="stylesheet" href="/assets/landing-lighting.css?v=378abaca9a">
 <style id="rc-text-size-css">
 html { --rc-text-scale: 1; }
 html body main#main > section:not(.rcm-hero) { zoom: var(--rc-text-scale); }
@@ -30,7 +32,7 @@ var m=s.getItem('wgmr-theme-mode');if(m==='epaper'){m='light';s.setItem('wgmr-th
 var t=m;if(m==='auto'){var h=new Date().getHours();t=h>=6&&h<18?'light':(h>=18&&h<22?'dim':'dark');}
 d.setAttribute('data-theme-mode',m);s.setItem('wgmr-dark',t==='dim'||t==='dark'?'1':'0');
 if(t==='dim'||t==='dark')d.setAttribute('data-theme','dark');
-d.setAttribute('data-dimg','im6tbnj irep30q i4tcorr izn7k1k ixwl75m ihtd981 c29uixt c4zdziq jwvn5j4 j6z7rhe jish0vu');if(t==='dim'){d.setAttribute('data-shade','dim');if(document.readyState==='loading'){document.write('<link id="rc-dim-css" rel="stylesheet" href="'+C+'">');}else{var l=document.createElement('link');l.id='rc-dim-css';l.rel='stylesheet';l.href=C;document.head.appendChild(l);}}
+d.setAttribute('data-dimg','im6tbnj irep30q i4tcorr izn7k1k i58mrib ihtd981 c29uixt c4zdziq jwvn5j4 j6z7rhe jish0vu');if(t==='dim'){d.setAttribute('data-shade','dim');if(document.readyState==='loading'){document.write('<link id="rc-dim-css" rel="stylesheet" href="'+C+'">');}else{var l=document.createElement('link');l.id='rc-dim-css';l.rel='stylesheet';l.href=C;document.head.appendChild(l);}}
 }catch(e){}})();</script>
 <script src="/assets/theme.02816c9ceb.js" defer></script>
 <!-- /rc-theme-boot -->
@@ -2013,7 +2015,7 @@ html body .hero.hero h1 { font-size: 46px; line-height: 1.12; }   /* page title:
 <!-- /SCHOLA-HEAD -->
 <style id="hx-wash-css">/* hx-wash: moving color wash on the compositor (hero_wash.py, Nov 30 2026) */.hx-wash{position:absolute;left:0;top:0;width:240%;height:240%;background:inherit;background-size:100% 100%!important;background-position:0 0!important;background-attachment:scroll!important;z-index:-1;pointer-events:none;will-change:transform;animation:hx-wash 26s ease-in-out infinite alternate}@keyframes hx-wash{0%{transform:translate3d(0,0,0)}50%{transform:translate3d(-49.6%,-23.3%,0)}100%{transform:translate3d(-58.3%,-58.3%,0)}}@media (prefers-reduced-motion:reduce){.hx-wash{animation:none}}html[data-shade=epaper] .hx-wash{animation:none}@media print{.hx-wash{display:none}}body .hero.acad-hero{animation:none!important;isolation:isolate}</style>
 <style id="hx-title-css">/* hx-title: landing-page title (hero_title.py, Nov 30 2026) */body .hero.acad-hero h1{font:800 clamp(40px,5.2vw,64px)/1.04 Inter,system-ui,sans-serif!important;letter-spacing:-.035em!important;white-space:nowrap;max-width:none!important;color:#123a36!important}body .hero.acad-hero h1 br{display:none}body .hero.acad-hero h1 em{font-style:normal!important;font-weight:800;padding-bottom:.06em;background:linear-gradient(100deg,#7a5200,#b8860b 45%,#1a6b72);-webkit-background-clip:text!important;background-clip:text!important;-webkit-text-fill-color:transparent}body .hero.acad-hero h1::after{content:"";display:block;width:clamp(64px,7vw,96px);height:6px;margin-top:.24em;border-radius:6px;background:linear-gradient(90deg,#c9a227,#e0a43a 40%,#1a6b72)}@media (max-width:760px){body .hero.acad-hero h1{white-space:normal;font-size:clamp(32px,9.5vw,44px)!important;text-wrap:balance}}@media print{body .hero.acad-hero h1 em{-webkit-text-fill-color:currentColor;background:none!important}body .hero.acad-hero h1::after{display:none}}html[data-theme~="dark"] body .hero.acad-hero h1 em{background-image:linear-gradient(100deg,#f3d27a,#e0a43a 45%,#7fd6c4);-webkit-background-clip:text;background-clip:text}html[data-theme~="dark"] body .hero.acad-hero h1{color:#fff!important}</style>
-<link rel="stylesheet" href="/assets/academy-landing.css?v=78395311fe">
+<link rel="stylesheet" href="/assets/academy-landing.css?v=3b418cc580">
 <script defer src="/assets/academy-landing.js?v=8c543de85e"></script>
 <link rel="stylesheet" href="/assets/title-gradient.css?v=3">
 <script defer src="/assets/title-gradient.js?v=3"></script>
@@ -2073,7 +2075,7 @@ html[data-theme="dark"] .acad-track[data-family] .acad-track-ico{background:colo
 html[data-theme="dark"] .acad-cols .acad-track[data-family] .acad-track-ico{background:none;color:color-mix(in srgb,var(--fam) 60%,#fff);opacity:.2;}
 html[data-theme="dark"] .acad-col-h{color:#eef7f4;}
 html[data-theme="dark"] .acad-col-h small{color:rgba(232,246,241,.74);}
-/* Calmer tiles (Nov 26 2026, Dr. Rivero: "visually glaring ... it's the lines"): no colored top bar or left
+/* Calmer tiles (Nov 26 2026, Renal Care Matters: "visually glaring ... it's the lines"): no colored top bar or left
    bar, one soft hairline in the family tint; the column heading rule is thinner and softer.
    Selector specificity beats the light and dark rules above, so no new dark-mode rule is needed. */
 .acad-tracks.acad-cols .acad-track[data-family]{box-shadow:none;border:1px solid color-mix(in srgb,var(--fam) 22%,transparent);border-left-width:1px;}
