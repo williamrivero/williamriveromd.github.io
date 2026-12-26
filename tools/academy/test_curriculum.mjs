@@ -45,6 +45,30 @@ bad=clone();delete bad.final_test;await assert.rejects(validateCurriculum(bad),/
 assert.notEqual((await validateCurriculum({...body,curriculum:{...a,title:'Another curriculum'}})).exam,good.exam);
 assert.equal(publicRecord({curriculum:JSON.stringify(good.snapshot)}).curriculum.final_test.answers,undefined);
 assert.equal(publicRecord({}).curriculum,null);
+// Existing v1 links keep their exact identifier; a v2 assignment without extra modules collapses to v1.
+assert.equal(core.canonical(a),JSON.stringify({v:1,catalog:a.catalog,track:a.track,modules:a.modules,perModule:3,completeBy:'',title:a.title,assignedBy:a.assignedBy,facility:a.facility}));
+assert.deepEqual(core.normalize({...a,v:2,extra:[]},catalog),a);
+// Modules from several tracks: same two-digit ids stay apart, and every gate applies to each module.
+const rl=catalog.tracks['resuscitation-lab'],dp=catalog.tracks['disaster-preparedness'];
+const mix=core.normalize({...a,v:2,modules:['01','03'],extra:[[rl,['03','01']],[dp,['02']]]},catalog);
+assert.equal(mix.v,2);assert.deepEqual(mix.extra,[[dp,['02']],[rl,['01','03']]]);
+assert.deepEqual(core.normalize(core.decode(core.encode(mix)),catalog),mix);
+assert.deepEqual(core.normalize(JSON.parse(JSON.stringify(mix)),catalog),mix);
+assert.deepEqual(core.selected(mix,catalog).map(m=>m.id),['01','03','disaster-preparedness/02','resuscitation-lab/01','resuscitation-lab/03']);
+const mx=extra=>core.normalize({...a,v:2,extra},catalog);
+assert.throws(()=>mx([[ver,['02']]]),/twice/);assert.throws(()=>mx([[rl,['01']],[rl,['02']]]),/twice/);
+assert.throws(()=>mx([[rl,['99']]]),/unknown/);assert.throws(()=>mx([['nope',['01']]]),/unavailable/);assert.throws(()=>mx([[rl,['01','01']]]));
+const patients=catalog.tracks['patients-care-partners'];
+assert.throws(()=>mx([[patients,catalog.versions[patients].modules.slice(0,44).map(m=>m.id)]]),/up to 50/);
+{
+ const ms=core.selected(mix,catalog),qs=core.questions(mix,catalog,banks);
+ const b={curriculum:mix,results:ms.map(m=>({id:m.id,score:5,total:5,passed:true,date:'2026-12-26',seconds:m.minutes*60})),final_test:{minutes:1,answers:qs.flatMap(m=>{const k=m.questions.filter(q=>q.critical),r=m.questions.filter(q=>!q.critical);return k.concat(r.slice(0,Math.max(0,Math.min(3,m.questions.length)-k.length))).map(q=>({module:m.id,question:q.id,answer:q.correct}));})}};
+ const ok=await validateCurriculum(b);assert.equal(ok.modules,5);assert.equal(ok.snapshot.modules[3].track_name,'Dialysis Team Resuscitation Lab');assert.equal(ok.snapshot.modules[3].module,'01');assert.equal(ok.snapshot.modules[0].track_name,undefined);
+ const swap=structuredClone(b);swap.results[3].id='01';await assert.rejects(validateCurriculum(swap),/modules/);
+ const short=structuredClone(b);short.results[4].seconds--;await assert.rejects(validateCurriculum(short),/reading_time/);
+ const miss=structuredClone(b);miss.final_test.answers=miss.final_test.answers.filter(x=>x.module!=='resuscitation-lab/01');await assert.rejects(validateCurriculum(miss),/final_test/);
+}
+console.log('Passed mixed-track curriculum checks.');
 let n=0;
 for(const [id,version] of Object.entries(catalog.tracks)){
  const t=catalog.versions[version],b=banks[version];assert.equal(t.id,id);assert.equal(t.modules.length,b.modules.length);
@@ -54,14 +78,15 @@ console.log(`Passed curriculum validation and completion-gate tests across ${Obj
 
 const {onRequestPost}=await import('../../functions/api/certs.js');
 let insert=null;
-const database={prepare(sql){return {bind(...values){this.values=values;return this;},async first(){return sql.includes('COUNT')?{n:0}:null;},async run(){if(sql.startsWith('INSERT'))insert={sql,values:this.values};return {success:true};}};}};
+const database={prepare(sql){return {bind(...values){this.values=values;return this;},async all(){return {results:[]};},async first(){return sql.includes('COUNT')?{n:0}:null;},async run(){if(sql.startsWith('INSERT'))insert={sql,values:this.values};return {success:true};}};}};
 const ctx=b=>({request:new Request('https://test.invalid/api/certs',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(b)}),env:{REVIEWS_DB:database},waitUntil(){}});
 let response=await onRequestPost(ctx({...body,name:'Test Learner',exam:'custom-curriculum'}));
 assert.equal(response.status,200,await response.clone().text());
 assert.equal((insert.sql.match(/\?/g)||[]).length,insert.values.length);
-const snapshot=JSON.parse(insert.values.at(-1));assert.equal(snapshot.modules.length,7);
+const recordOf=i=>i.values.find(v=>typeof v==='string'&&v.startsWith('{')&&v.includes('"modules"'))??null;
+const snapshot=JSON.parse(recordOf(insert));assert.equal(snapshot.modules.length,7);
 response=await onRequestPost(ctx({name:'Test Learner',track:'Hemodialysis Nurse',exam:'nephrology-nursing-final-exam',score:34,total:40,modules:17,modules_passed:17,exam_min:40,study_min:450}));
-assert.equal(response.status,200,await response.clone().text());assert.equal(insert.values.at(-1),null,'full-track certificate must remain unchanged');
+assert.equal(response.status,200,await response.clone().text());assert.equal(recordOf(insert),null,'full-track certificate must remain unchanged');
 response=await onRequestPost(ctx({name:'Test Learner',track:'Custom',exam:good.exam,score:40,total:40}));assert.equal(response.status,400);
 console.log('Passed certificate API integration, SQL binding, custom-record persistence, and full-track regression checks.');
 

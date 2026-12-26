@@ -14,3 +14,7 @@ Build: `python3 tools/academy/apply_certificate.py`, then `python3 tools/academy
 The assigning clinical head may set an optional Complete by date (11:59 p.m., Philippine time). This is part of the fixed assignment identity. An overdue learner may continue; the record shows the assigned deadline, actual issue date and whether completion was late. It never backdates a certificate.
 
 Public catalog and question banks are served from `/assets/academy-curricula/`; `/data/academy-curricula/catalog.json` retains the build history. This avoids depending on host delivery of source-data directories.
+
+## Modules from other tracks (schema v2, Dec 26 2026)
+
+A curriculum has one home track and may add modules from any other track. `extra` holds `[[catalog version, [module ids]], ...]`; an assignment without extra modules is always written as v1, so every existing link keeps its identifier. Inside the app a module's key is its two-digit id in the home track and `<track>/<id>` from another track (`core.key`); `core.selected()` adds `mid`, `track` and `trackName`, and `core.record()` reads its quiz result or study time from that track's own saved record. Mixed curricula hold up to 50 modules (one readable results page). The final test draws from each track's frozen bank, and the API applies the same gates per module. The results record numbers mixed modules 1 to N; `/verify` names the track of each added module. The builder's track chooser and suggestions use `GROUPS` in `assets/academy-curriculum.js`: add a new track there, or it appears under "Other tracks".

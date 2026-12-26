@@ -191,16 +191,18 @@
   })();
   function times() { try { return (JSON.parse(localStorage.getItem("rcm-cert-time") || "{}") || {})[STORE] || {}; } catch (e) { return {}; } }
   function progress() {
-    var o = pload(), t = o[STORE] || {}, tm = times(), done = 0, secs = 0;
-    var list = MODS.map(function (m) {
-      var r = t[m[0]], sec = +tm[m[0]] || 0;
+    var o = pload(), t = o[STORE] || {}, tm = times(), allTimes = {}, done = 0, secs = 0;
+    if (CUSTOM) try { allTimes = JSON.parse(localStorage.getItem("rcm-cert-time") || "{}") || {}; } catch (e) {}   // a custom curriculum may use modules of several tracks
+    var mixed = CUSTOM && !!CUSTOM.assignment.extra;
+    var list = MODS.map(function (m, i) {
+      var r = CUSTOM ? ((o[m[4]] || {})[m[5]]) : t[m[0]], sec = +(CUSTOM ? (allTimes[m[4]] || {})[m[5]] : tm[m[0]]) || 0;
       if (CUSTOM && r) {
         if (!Number.isInteger(r.s) || !Number.isInteger(r.t) || r.t < 1 || r.t > 500 || r.s < 0 || r.s > r.t) r = null;
         else r = {s:r.s,t:r.t,d:r.d,p:r.p === true && r.s >= Math.max(Math.ceil(r.t * 0.8),m[3] || 0)};
       }
       var complete = !!(r && r.p) && (!CUSTOM || sec >= CUSTOM.assignment.readMinutes[m[0]] * 60);
       if (complete) done++; secs += sec;
-      return { nn: m[0], no: !CUSTOM && m[4] || String(+m[0]), title: m[1], href: m[2], r: r, sec: sec, complete: complete };
+      return { nn: m[0], no: mixed ? String(i + 1) : !CUSTOM && m[4] || String(+m[0]), title: m[1], href: m[2], r: r, sec: sec, complete: complete };
     });
     return { list: list, done: done, total: list.length, all: !list.length || done === list.length, exam: (o[TRACK] || {})._exam || null, secs: secs };
   }

@@ -5,7 +5,7 @@
  var core=window.RCMCurriculum,EXAMS="rcm-custom-exams";
  function get(k){try{return JSON.parse(localStorage.getItem(k)||"{}")||{};}catch(e){return {};}}
  function esc(s){return String(s).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];});}
- function eligible(){var p=get("rcm-cert-progress")[assignment.track]||{},tm=get("rcm-cert-time")[assignment.track]||{};return mods.every(function(m){return core.passing(p[m.id],m)&&Number(tm[m.id])>=assignment.readMinutes[m.id]*60;});}
+ function eligible(){var p=get("rcm-cert-progress"),tm=get("rcm-cert-time");return mods.every(function(m){return core.passing(core.record(p,m),m)&&Number(core.record(tm,m))>=assignment.readMinutes[m.id]*60;});}
  function shuffle(a){a=a.slice();for(var i=a.length-1;i>0;i--){var n=new Uint32Array(1);crypto.getRandomValues(n);var j=n[0]%(i+1),v=a[i];a[i]=a[j];a[j]=v;}return a;}
  function saved(){var r=get(EXAMS)[ident];return r&&grade(r).passed?r:null;}
  function grade(r){
@@ -40,5 +40,5 @@
    attempt=null;host.innerHTML='<p class="'+(r.passed?'cc-status':'cc-error')+'">'+(r.passed?'Passed':'Not yet passed')+': '+r.score+'/'+r.total+' ('+Math.round(r.score/r.total*100)+'%). '+(!r.passed?'Reach 80% and answer every safety-critical question correctly.':'')+'</p><details><summary>Review answers</summary><ol>'+detail+'</ol></details>'+(!r.passed?'<button type="button" id="cc-exam-again">Draw a new test</button>':'');
    if(!r.passed)document.getElementById("cc-exam-again").onclick=render;else notify();
  }
- window.RCMCustomExam={init:async function(a,id,m,c,fn){assignment=a;ident=id;mods=m;catalog=c;notify=fn;host=document.getElementById("cc-exam");try{var response=await fetch(c.versions[a.catalog].bank);if(!response.ok)throw Error("The custom final-test bank could not load. Reconnect and reload.");var source=await response.json();bank={modules:source.modules.filter(function(m){return a.modules.includes(m.id);})};if(bank.modules.length!==a.modules.length||bank.modules.some(function(m){return !m.questions.length;}))throw Error("A selected module has no final-test questions.");render();window.addEventListener("rcm-curriculum-progress",render);}catch(e){host.innerHTML='<p class="cc-error" role="alert">'+esc(e.message)+'</p>';throw e;}},result:function(){return saved();}};
+ window.RCMCustomExam={init:async function(a,id,m,c,fn){assignment=a;ident=id;mods=m;catalog=c;notify=fn;host=document.getElementById("cc-exam");try{var sources={};await Promise.all(core.parts(a).filter(function(x){return x[1].length;}).map(async function(x){var response=await fetch(c.versions[x[0]].bank);if(!response.ok)throw Error("The custom final-test bank could not load. Reconnect and reload.");sources[x[0]]=await response.json();}));bank={modules:core.questions(a,c,sources)};render();window.addEventListener("rcm-curriculum-progress",render);}catch(e){host.innerHTML='<p class="cc-error" role="alert">'+esc(e.message)+'</p>';throw e;}},result:function(){return saved();}};
 })();
