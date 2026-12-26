@@ -136,7 +136,7 @@ def item(i):
 def section(s):
     live, old = [i for i in s["items"] if not i.get("status")], [i for i in s["items"] if i.get("status")]
     out = [f'<section class="section rg-sec" id="{s["id"]}" data-name="{html.escape(s["name"])}">', f'  <h2>{s["name"]}</h2>', f'  <p class="rg-sub">{s["sub"]}</p>',
-           f'  <p class="rg-home">Look for newer issuances: {link(s["home"][1], s["home"][0])}</p>', '  <ul class="rg-list">', *map(item, live), "  </ul>"]
+           f'  <p class="rg-home">Look for newer issuances: {link(s["home"][1], s["home"][0])}</p>', *([f'  <p class="rg-home">{link(s["search"][1], s["search"][0])} {s["search"][2]}</p>'] if s.get("search") else []), '  <ul class="rg-list">', *map(item, live), "  </ul>"]
     if old:
         out += [f'  <details class="rg-old"><summary>Replaced or past rules ({len(old)})</summary><ul class="rg-list">', *map(item, old), "</ul></details>"]
     return "\n".join(out + ["</section>"])
