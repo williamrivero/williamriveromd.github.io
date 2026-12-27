@@ -656,6 +656,11 @@ html.dr-reader .dd-main .dc-line .dd-uselist{color:var(--dv-ink)}
  html.dr-app #dd-index .dv-quick{gap:4px;padding:0;margin:0 0 18px;border-bottom:1px solid var(--dv-line)}
  html.dr-app .dv-quick .dv-q{padding:10px 14px;border:0;border-radius:0;background:transparent;box-shadow:none;color:var(--dv-mid);font:700 15px/1.4 Manrope,system-ui,sans-serif;border-bottom:3px solid transparent}
  html.dr-app .dv-quick .dv-q[aria-pressed=true]{color:var(--dv-teal-ink);border-color:var(--dv-teal)}
+ html.dr-app .dv-quick .dv-q[aria-pressed=true] span{background:var(--dv-teal-soft);color:var(--dv-teal-ink)}
+ /* The generated Twilight copy of the older pill rule outranks the two lines above, so the dark modes state it again. */
+ html.dr-app[data-theme~="dark"] .dv-quick .dv-q[aria-pressed="true"]{color:var(--dv-teal-ink)}
+ html.dr-app[data-theme~="dark"] .dv-quick .dv-q[aria-pressed="true"] span{background:var(--dv-teal-soft);color:var(--dv-teal-ink)}
+ html.drug-v2 :is(.dv-search #dd-sq,.dn-search input)::placeholder{color:var(--dv-muted);opacity:1}
  html.dr-app #dd-index.dv-list ul.dd-list>li{padding:12px 22px 12px 16px;align-items:center}
  html.dr-app #dd-index.dv-list ul.dd-list>li>a:first-child{font:750 16px/1.45 Manrope,system-ui,sans-serif}
  html.dr-app #dd-index.dv-list ul.dd-list>li>a:first-child:before{display:none}
