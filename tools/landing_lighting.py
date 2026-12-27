@@ -36,6 +36,7 @@ LANDINGS = {
     "guides/ckd-label-scanner.html": ".cnh-hero",
     "guides/calc-ckd-nutrition-rx.html": ".cnh-hero",
     "guides/ckd-recipe-analyzer.html": ".cnh-hero",
+    "nutrition-tools.html": ".cnh-hero",
     "drugs/interactions.html": ".dl-hero",
     "drugs/med-scheduler.html": ".msl-hero",
     "guides/nephrology-atlas-illustrations.html": ".at-hero",

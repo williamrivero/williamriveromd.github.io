@@ -81,7 +81,7 @@
     try { p = new URL(href, location.href).pathname; } catch (e) { return null; }
     p = p.replace(/\.html$/, "");
     if (/\/guides\/lab-interpreter-guide$/.test(p)) return "labs";   // Lab Interpreter (Dr. Rivero, Dec 8 2026)
-    if (/\/guides\/(calc-ckd-nutrition-rx|ckd-recipe-analyzer|ckd-label-scanner)$/.test(p)) return "nutrition";   // Nutrition Tools (Dec 8 2026)
+    if (/\/guides\/(calc-ckd-nutrition-rx|ckd-recipe-analyzer|ckd-label-scanner)$|^\/nutrition-tools$/.test(p)) return "nutrition";   // Nutrition Tools (Dec 8 2026)
     if (/\/guides\/calc/.test(p)) return "calculators";
     if (/\/guides\/(normal-)?kidney-physiology(-\d\d-[a-z0-9-]+)?$/.test(p)) return "physiology";   // course home, Module 0 tour, Modules 1-12
     if (/\/guides\/nephrology-atlas(-illustrations|-3d|-radiology|-pathology|-videos)?$/.test(p) || /^\/atlas(\/|$)/.test(p)) return "atlas";   // landing /atlas/ (Nov 30 2026)
@@ -136,7 +136,7 @@
   hrefs.whyfree = "/why-free";
   hrefs.stats = "/health-statistics";                     // menu only: Health Statistics (Dr. Rivero, Dec 14 2026)
   hrefs.labs = "/guides/lab-interpreter-guide";          // menu only (Dr. Rivero, Dec 8 2026)
-  hrefs.nutrition = "/guides/calculators#nutrition";     // menu only: the Nutrition category of the calculators index; the three tools are its sub-links
+  hrefs.nutrition = "/nutrition-tools";     // menu only: the Nutrition Tools landing page (Dec 27 2026; before, the Nutrition category of the calculators index); the three tools are its sub-links
   hrefs.pathways = "/kidney-pathways/";                  // menu only: Kidney Pathways for Doctors (Dec 24 2026)
   hrefs.journey = "/my-kidney-journey/";                 // menu only: My Kidney Journey (Dec 23 2026)
   hrefs.kitchen = "/kidney-kitchen/";                   // menu only: Kidney Kitchen (Dr. Rivero, Dec 20 2026)
@@ -1722,7 +1722,7 @@
   function kind(pth) {
     if (/^\/guides\/calc-|^\/guides\/calculators|ckd-dri-calculator/.test(pth)) return "calc";
     if (/^\/drugs\/(rx-check|interactions|med-scheduler|scpwd-calculator|offline)/.test(pth)) return "tool";
-    if (/^\/guides\/(lab-interpreter|symptom-checker|nutrition|recipe-analyzer|food-label)/.test(pth) || /^\/(cibus|kidney-care)/.test(pth)) return "tool";
+    if (/^\/guides\/(lab-interpreter|symptom-checker|nutrition|recipe-analyzer|food-label)/.test(pth) || /^\/(cibus|kidney-care|nutrition-tools)/.test(pth)) return "tool";
     if (/^\/downloads\/|^\/handouts\//.test(pth) || /\.pdf$/i.test(pth)) return "handout";
     if (/^\/drugs\//.test(pth)) return "drug";
     if (/^\/academy\//.test(pth)) return "academy";

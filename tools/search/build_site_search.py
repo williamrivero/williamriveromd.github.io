@@ -118,7 +118,7 @@ MENU_TOOLS = [("rxcheck", "/drugs/rx-check", "rx check renal dose dosing prescri
               ("drugs", "/drugs/", "drug index monographs medicines dosing brands philippines"),
               ("calculators", "/guides/calculators", "calculator calculators score egfr"),
               ("labs", "/guides/lab-interpreter-guide", "lab interpreter laboratory results report pdf photo creatinine potassium"),
-              ("nutrition", "/guides/calculators#nutrition", "nutrition diet protein potassium phosphorus sodium"),
+              ("nutrition", "/nutrition-tools", "nutrition diet protein potassium phosphorus sodium"),
               ("locator", "/kidney-care/", "kidney care finder dialysis center facility near me hospital assistance"),
               ("reasoning", "/clinical-reasoning/", "renal rounds clinical reasoning case"),
               ("arcade", "/renal-arcade", "games arcade play")]

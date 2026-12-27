@@ -549,7 +549,7 @@
     var tools = null, a2 = null;
     var TOOLS = [["/guides/calculators", "Calculators", "More than 250 clinical calculators"], ["/drugs/", "Drug Reference", "Philippine medicines, kidney dosing"],
       ["/drugs/interactions", "Interaction Analyzer", "Check a prescription for interactions"], ["/guides/lab-interpreter-guide", "Lab Interpreter", "What your lab numbers mean"],
-      ["/guides/calculators#nutrition", "Nutrition Tools", "Diet prescription, recipes, food labels"], ["/guides/symptom-checker", "Symptom Checker", "When should you worry?"],
+      ["/nutrition-tools", "Nutrition Tools", "Diet prescription, recipes, food labels"], ["/guides/symptom-checker", "Symptom Checker", "When should you worry?"],
       ["/kidney-care/", "Kidney Care Finder", "Dialysis and kidney care near you"]];
     var bar = D.createElement("div");
     bar.className = "rcm-tb"; bar.setAttribute("role", "navigation"); bar.setAttribute("aria-label", "Quick links");
