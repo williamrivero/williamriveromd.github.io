@@ -56,52 +56,17 @@
   }
 
   function render(r) {
-    var p = profile.get(), t = N.targets(p), b = N.mealBudget(t);
-    var ps = r.perServing, out = $('cnr-out');
+    var p = profile.get(), ps = r.perServing, out = $('cnr-out');
+    view = null;   // the PDF reads this: never leave an earlier patient's result behind
     if (!r.lines.length) { out.innerHTML = '<div class="cn-alert warn">Type or paste the ingredients, one per line, with amounts (for example "2 cups kangkong").</div>'; return; }
     var unk = function (n) { var u = r.unknown[n]; return u.length ? 'Not counted: ' + u.slice(0, 3).join('; ') + (u.length > 3 ? ' and ' + (u.length - 3) + ' more' : '') : ''; };
     var known = function (n) { return r.unknown[n].length === r.lines.filter(function (l) { return !l.skip; }).length ? null : ps[n]; };
-    // ── verdict ──
-    var rows = [
-      ['sodium', 'Sodium', b.sodium], ['potassium', 'Potassium', b.potassium], ['phosphorus', 'Phosphorus', b.phosphorus]
-    ];
-    var reasons = [], worst = 'ok';
-    var rank = { ok: 0, info: 0, caution: 1, unknown: 1, high: 2, low: 1 };
-    rows.forEach(function (x) {
-      var v = known(x[0]); if (!x[2]) return;
-      var lv = N.rate(v, x[2]).level;
-      if (lv === 'high') reasons.push(x[1] + ' is ' + Math.round(v / x[2] * 100) + '% of this patient\'s meal budget');
-      else if (lv === 'caution') reasons.push(x[1] + ' is above the meal budget (' + Math.round(v / x[2] * 100) + '%)');
-      if (rank[lv] > rank[worst]) worst = lv;
-      if (r.unknown[x[0]].length && lv === 'ok') { reasons.push(x[1] + ' may be higher: some ingredients have no value'); if (rank.caution > rank[worst]) worst = 'caution'; }
-    });
-    if (b.fluid && r.fluidPerServing > b.fluid) { reasons.push('Fluid from the sabaw is about ' + fmt(r.fluidPerServing) + ' mL per serving'); if (worst === 'ok') worst = 'caution'; }
     var avoid = r.lines.filter(function (l) { return l.food && l.food.avoid && !l.skip; });
-    if (avoid.some(function (l) { return /Avoid it|Do not use/.test(l.food.avoid); })) worst = 'high';
-    if (r.unmatched.length && worst === 'ok') worst = 'unknown';
-    var missing = rows.filter(function (x) { return r.unknown[x[0]].length; });
-    if (missing.length && !r.unmatched.length) {
-      if (worst === 'ok') worst = 'unknown';
-      reasons.push('Incomplete nutrient data for ' + missing.map(function (x) { return x[1]; }).join(', ') + '. Check the ingredient details before relying on the totals.');
-    }
-    var title = { ok: 'Fits this patient\'s meal budget', caution: 'Use with changes', high: 'Not a good fit as written', unknown: r.unmatched.length ? 'Check the unmatched ingredients first' : 'Some nutrient values are unknown' }[worst];
-    view = { r: r, p: p, t: t, b: b, worst: worst, title: title, reasons: reasons, avoid: avoid, tips: [] };
-    var html = avoid.map(function (l) { return '<div class="cn-alert"><b>' + esc(l.food.name) + ':</b> ' + esc(l.food.avoid) + '</div>'; }).join('');
-    html += '<div class="cn-verdict ' + worst + '" role="status"><span class="cn-dot" aria-hidden="true"></span><div><h4>' + title + '</h4>' +
-      '<p>Per serving (1 of ' + r.servings + '), for ' + esc(t.stageLabel) + (p.weight ? ', ' + fmt(p.weight, 1) + ' kg' : '') + '.</p>' +
-      (reasons.length ? '<ul>' + reasons.map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ul>' : '') + '</div></div>';
-    // ── tiles ──
-    html += '<div class="cn-tiles">' +
-      U.tile({ name: 'Sodium', value: known('sodium'), unit: 'mg', budget: b.sodium, unknownNote: unk('sodium') }) +
-      U.tile({ name: 'Potassium', value: known('potassium'), unit: 'mg', budget: b.potassium, unknownNote: unk('potassium'), noBudget: t.potassium.src }) +
-      U.tile({ name: 'Phosphorus', value: known('phosphorus'), unit: 'mg', budget: b.phosphorus, unknownNote: unk('phosphorus'), noBudget: t.phosphorus.src,
-        extra: r.hasAdditiveFoods ? 'Processed ingredients here often carry phosphate additives, which are absorbed far more than natural phosphorus and are not fully counted.' : '' }) +
-      (N.STAGES[t.stage].dialysis ? U.tile({ name: 'Protein', value: known('protein'), unit: 'g', budget: b.proteinLo, isMin: true, unknownNote: unk('protein'), budgetLabel: 'dialysis meal goal', noBudget: 'Enter weight for a protein goal' }) : U.tile({ name: 'Protein', value: known('protein'), unit: 'g', budget: b.proteinHi, unknownNote: unk('protein'), budgetLabel: 'upper meal target', noBudget: 'Enter weight for a protein target' })) +
-      U.tile({ name: 'Energy', value: known('kcal'), unit: 'kcal', budget: null, unknownNote: unk('kcal'), noBudget: b.energyLo ? 'Meal share of 25–35 kcal/kg/day: ' + fmt(b.energyLo) + '–' + fmt(b.energyHi) + ' kcal' : 'Enter weight for an energy range' }) +
-      U.tile({ name: 'Fluid (sabaw, drinks)', value: r.fluidUnknown ? null : r.fluidPerServing, unit: 'mL', budget: b.fluid, noBudget: t.fluid.src }) +
-      '</div>';
-    // ── tips ──
-    html += tips(r, b, t);
+    var warn = avoid.map(function (l) { return '<div class="cn-alert"><b>' + esc(l.food.name) + ':</b> ' + esc(l.food.avoid) + '</div>'; }).join('');   // star fruit and the like: shown for everyone
+    var html = warn + (p ? judged(p, r, unk, known, avoid) : U.needProfile('The amounts below are per serving. Confirm whose targets to use, then the verdict appears here.') +
+      '<div class="cn-tiles">' + [['Sodium', 'sodium', 'mg'], ['Potassium', 'potassium', 'mg'], ['Phosphorus', 'phosphorus', 'mg'], ['Protein', 'protein', 'g'], ['Energy', 'kcal', 'kcal']].map(function (x) {
+        return U.tile({ name: x[0], value: known(x[1]), unit: x[2], budget: null, unknownNote: unk(x[1]), noBudget: 'Not compared: no patient confirmed' });
+      }).join('') + '</div>');
     // ── match table ──
     html += '<div class="cn-card"><h3>Check each ingredient</h3><p class="cn-sub">The analyzer matched each line to a food in its USDA-based table. Fix a wrong match or amount here and the totals update. Values are for the whole recipe line, per serving.</p>' +
       '<div class="cn-table-wrap"><table class="cn-table"><thead><tr><th>You wrote</th><th>Matched food</th><th class="num">Grams</th><th class="num">Na mg</th><th class="num">K mg</th><th class="num">P mg</th><th class="num">Protein g</th></tr></thead><tbody>' +
@@ -121,6 +86,53 @@
     out.innerHTML = html;
     out.querySelectorAll('.cnr-food').forEach(function (s) { s.addEventListener('change', function () { var i = +s.dataset.i; overrides[i] = overrides[i] || {}; if (s.value === '__skip') overrides[i] = { skip: true }; else { overrides[i].skip = false; overrides[i].foodId = s.value; } analyze(); }); });
     out.querySelectorAll('.cnr-g').forEach(function (s) { s.addEventListener('change', function () { var i = +s.dataset.i; overrides[i] = overrides[i] || {}; overrides[i].grams = N.num(s.value); analyze(); }); });
+  }
+
+  // Verdict, tiles and tips against one confirmed patient's targets for a meal.
+  function judged(p, r, unk, known, avoid) {
+    var t = N.targets(p), b = N.mealBudget(t);
+    var rows = [
+      ['sodium', 'Sodium', b.sodium], ['potassium', 'Potassium', b.potassium], ['phosphorus', 'Phosphorus', b.phosphorus]
+    ];
+    var reasons = [], worst = 'ok';
+    var rank = { ok: 0, info: 0, caution: 1, unknown: 1, high: 2, low: 1 };
+    rows.forEach(function (x) {
+      var v = known(x[0]); if (!x[2]) return;
+      var lv = N.rate(v, x[2]).level;
+      if (lv === 'high') reasons.push(x[1] + ' is ' + Math.round(v / x[2] * 100) + '% of this patient\'s meal budget');
+      else if (lv === 'caution') reasons.push(x[1] + ' is above the meal budget (' + Math.round(v / x[2] * 100) + '%)');
+      if (rank[lv] > rank[worst]) worst = lv;
+      if (r.unknown[x[0]].length && lv === 'ok') { reasons.push(x[1] + ' may be higher: some ingredients have no value'); if (rank.caution > rank[worst]) worst = 'caution'; }
+    });
+    if (b.fluid && r.fluidPerServing > b.fluid) { reasons.push('Fluid from the sabaw is about ' + fmt(r.fluidPerServing) + ' mL per serving'); if (worst === 'ok') worst = 'caution'; }
+    if (avoid.some(function (l) { return /Avoid it|Do not use/.test(l.food.avoid); })) worst = 'high';
+    if (r.unmatched.length && worst === 'ok') worst = 'unknown';
+    var missing = rows.filter(function (x) { return r.unknown[x[0]].length; });
+    if (missing.length && !r.unmatched.length) {
+      if (worst === 'ok') worst = 'unknown';
+      reasons.push('Incomplete nutrient data for ' + missing.map(function (x) { return x[1]; }).join(', ') + '. Check the ingredient details before relying on the totals.');
+    }
+    var kOpen = t.potassium.assumed && !t.potassium.restrict && N.STAGES[t.stage].late;   // potassium compared with nothing: not a fit
+    if (kOpen) reasons.push('Potassium was not judged: no serum potassium entered for this patient');
+    var title = kOpen && worst === 'ok' ? 'Potassium not judged: enter the serum potassium' : { ok: 'Fits this patient\'s meal budget', caution: 'Use with changes', high: 'Not a good fit as written', unknown: r.unmatched.length ? 'Check the unmatched ingredients first' : 'Some nutrient values are unknown' }[worst];
+    if (kOpen && worst === 'ok') worst = 'unknown';
+    view = { r: r, p: p, t: t, b: b, worst: worst, title: title, reasons: reasons, avoid: avoid, tips: [] };
+    var html = '<div class="cn-verdict ' + worst + '" role="status"><span class="cn-dot" aria-hidden="true"></span><div><h4>' + title + '</h4>' +
+      '<p>Per serving (1 of ' + r.servings + '), for ' + esc(t.stageLabel) + (p.weight ? ', ' + fmt(p.weight, 1) + ' kg' : '') + '.</p>' +
+      (reasons.length ? '<ul>' + reasons.map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ul>' : '') + '</div></div>';
+    // ── tiles ──
+    html += '<div class="cn-tiles">' +
+      U.tile({ name: 'Sodium', value: known('sodium'), unit: 'mg', budget: b.sodium, unknownNote: unk('sodium') }) +
+      U.tile({ name: 'Potassium', value: known('potassium'), unit: 'mg', budget: b.potassium, unknownNote: unk('potassium'), noBudget: t.potassium.src }) +
+      U.tile({ name: 'Phosphorus', value: known('phosphorus'), unit: 'mg', budget: b.phosphorus, unknownNote: unk('phosphorus'), noBudget: t.phosphorus.src,
+        extra: r.hasAdditiveFoods ? 'Processed ingredients here often carry phosphate additives, which are absorbed far more than natural phosphorus and are not fully counted.' : '' }) +
+      (N.STAGES[t.stage].dialysis ? U.tile({ name: 'Protein', value: known('protein'), unit: 'g', budget: b.proteinLo, isMin: true, unknownNote: unk('protein'), budgetLabel: 'dialysis meal goal', noBudget: 'Enter weight for a protein goal' }) : U.tile({ name: 'Protein', value: known('protein'), unit: 'g', budget: b.proteinHi, unknownNote: unk('protein'), budgetLabel: 'upper meal target', noBudget: 'Enter weight for a protein target' })) +
+      U.tile({ name: 'Energy', value: known('kcal'), unit: 'kcal', budget: null, unknownNote: unk('kcal'), noBudget: b.energyLo ? 'Meal share of 25–35 kcal/kg/day: ' + fmt(b.energyLo) + '–' + fmt(b.energyHi) + ' kcal' : 'Enter weight for an energy range' }) +
+      U.tile({ name: 'Fluid (sabaw, drinks)', value: r.fluidUnknown ? null : r.fluidPerServing, unit: 'mL', budget: b.fluid, noBudget: t.fluid.src }) +
+      '</div>';
+    // ── tips ──
+    html += tips(r, b, t);
+    return html;
   }
 
   // Rule-based, ingredient-specific suggestions. Each names the line and the number it changes.
@@ -246,6 +258,7 @@
     '<div id="cnr-out" aria-live="polite"></div>' +
     '<p class="cn-disclaimer">An educational estimate for clinicians, dietitians and patients, not a prescription. Amounts and brands change the result; potassium and phosphorus are often missing for Philippine processed foods. Confirm the plan with the nephrologist and renal dietitian.</p>' +
     '</div>';
+  root.addEventListener('click', function (e) { if (e.target.closest && e.target.closest('[data-cn-ask]')) profile.ask(); });
   profile = U.profileCard($('cnr-prof'), function () { if (last) analyze(); });
   var query = new URLSearchParams(location.search);
   var entry = catalog.find(function (food) { return food.id === 'rcm' + query.get('record'); });
@@ -258,11 +271,13 @@
   $('cnr-print').addEventListener('click', function () {
     if (!last) analyze();
     if (!last || !last.lines.length) return;
+    render(last);   // checks the patient again right before the PDF
+    if (!view) { profile.ask(); return; }
     var bt = $('cnr-print'), label = bt.textContent;
     if (!window.RCMPdf) { window.print(); return; }
     bt.disabled = true; bt.textContent = 'Preparing PDF…';
     RCMPdf.load(function (err) {
-      try { if (err) throw err; exportPDF(); } catch (e) { alert('PDF export error: ' + e.message); }
+      try { if (err) throw err; if (profile.get() && view) exportPDF(); } catch (e) { alert('PDF export error: ' + e.message); }
       bt.disabled = false; bt.textContent = label;
     });
   });

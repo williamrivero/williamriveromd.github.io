@@ -105,6 +105,37 @@
     return { kg: wt, bmi: bmi, note: (dry ? 'Dry weight' : 'Actual weight') + ' (BMI ' + bmi.toFixed(1) + (bmi < 18.5 ? '; underweight: energy may need to be set above this from ideal weight, by clinical judgment' : '') + ')' };
   }
 
+  // ───────────────────────── Potassium policy (one source for every nutrition tool) ─────────────────────────
+  // Dec 27 2026: the Nutrition Calculator, Recipe Analyzer, Label Scanner (Cibus) and Kidney Kitchen all read this
+  // function. Do not write potassium numbers anywhere else. The serum level decides, not the CKD stage: KDOQI 2020
+  // (statement 6.4) and KDIGO 2024 give no fixed mg/day, so the mg figures are starting points set by the clinician.
+  //   target = what the prescription shows; max = the one number meals are judged and planned against.
+  var K_LOW = 3.5, K_MILD = 5.0, K_HIGH = 5.5;   // mmol/L: below K_LOW; above K_MILD; at or above K_HIGH
+  function potassiumPolicy(p) {
+    p = p || {};
+    var k = num(p.serumK), st = STAGES[stageKey(p.stage)] || {}, r;
+    if (k !== null && k <= 0) k = null;
+    var at = 'Serum K ' + k + ' mmol/L';
+    if (k !== null && k < K_LOW) {
+      r = { band: 'low', target: 'No limit', max: null, low: true, src: at + ' is low: do not restrict potassium. Ask your doctor about the cause; no potassium supplements or potassium salt substitutes unless prescribed' };
+    } else if (k !== null && (k >= K_HIGH || p.hyperkalemia)) {
+      r = { band: 'high', target: '2,000 mg', max: 2000, src: at + (k < K_HIGH ? ' with a history of hyperkalemia' : '') + ': restrict. 2,000 mg/day is a common starting point; KDOQI 2020 sets no fixed number' };
+    } else if (k !== null && k > K_MILD) {
+      r = { band: 'mild', target: '2,000–3,000 mg', max: 2500, src: at + ': moderate restriction (starting point 2,000–3,000 mg/day; meals are judged against 2,500)' };
+    } else if (k !== null) {
+      r = { band: 'normal', target: 'No limit', max: null, src: at + ' is normal: no restriction needed (KDOQI 2020)' };
+    } else if (p.hyperkalemia) {
+      r = { band: 'high', target: '2,000 mg', max: 2000, src: 'Recurrent hyperkalemia: restrict (starting point 2,000 mg/day)' };
+    } else if (st.hd) {
+      r = { band: 'hd-unknown', target: '2,000–3,000 mg', max: 2500, assumed: true, src: 'Hemodialysis, no serum K entered: 2,000–3,000 mg/day starting point (meals are judged against 2,500); adjust to serum K' };
+    } else {
+      r = { band: 'unknown', target: 'No limit until measured', max: null, assumed: true,
+        src: st.pd ? 'Peritoneal dialysis: low potassium is common; restrict only if serum K is high' : 'No serum K entered: restrict only if serum K is high (KDOQI 2020)' };
+    }
+    r.restrict = r.max !== null; r.unit = 'mg/day';
+    return r;
+  }
+
   /* targets(profile) → daily targets with sources.
      profile: {stage, weight, height, sex, age, diabetes, proteinStrategy,
                serumK, serumP, urineOutput (mL/day), edema} */
@@ -149,24 +180,7 @@
       ? { max: 2000, unit: 'mg/day', src: 'KDIGO 2024: <2 g/day (KDOQI 2020: <2.3 g/day)' }
       : { max: 2300, unit: 'mg/day', src: 'Adult upper limit' };
 
-    // Potassium: KDOQI 2020: adjust intake to keep serum K in the normal range. No fixed mg.
-    var k = num(p.serumK);
-    if (k !== null && k < 3.5) {
-      t.potassium = { max: null, restrict: false, low: true, unit: 'mg/day', src: 'Serum K ' + k + ' mmol/L is low: do not restrict potassium. Ask your doctor about the cause; no potassium supplements or potassium salt substitutes unless prescribed' };
-    } else if (k !== null && (k >= 5.5 || p.hyperkalemia)) {
-      t.potassium = { max: 2000, restrict: true, unit: 'mg/day', src: 'Serum K ' + k + ' mmol/L' + (k < 5.5 ? ' with a history of hyperkalemia' : '') + ': restrict. 2,000 mg/day is a common starting point; KDOQI 2020 sets no fixed number' };
-    } else if (k !== null && k > 5.0) {
-      t.potassium = { max: 2500, restrict: true, unit: 'mg/day', src: 'Serum K ' + k + ' mmol/L: moderate restriction (starting point 2,000–3,000 mg/day)' };
-    } else if (k !== null) {
-      t.potassium = { max: null, restrict: false, unit: 'mg/day', src: 'Serum K ' + k + ' mmol/L is normal: no restriction needed (KDOQI 2020)' };
-    } else if (st.hd) {
-      t.potassium = { max: 2500, restrict: true, assumed: true, unit: 'mg/day', src: 'Hemodialysis, no serum K entered: 2,000–3,000 mg/day starting point; adjust to serum K' };
-    } else if (p.hyperkalemia) {
-      t.potassium = { max: 2000, restrict: true, unit: 'mg/day', src: 'Recurrent hyperkalemia: restrict (starting point 2,000 mg/day)' };
-    } else {
-      t.potassium = { max: null, restrict: false, assumed: true, unit: 'mg/day',
-        src: st.pd ? 'Peritoneal dialysis: low potassium is common; restrict only if serum K is high' : 'No serum K entered: restrict only if serum K is high (KDOQI 2020)' };
-    }
+    t.potassium = potassiumPolicy(p);
 
     // Phosphorus: KDOQI 2020: adjust intake to keep serum P normal; prefer natural foods.
     var ph = num(p.serumP);
@@ -235,6 +249,13 @@
     try { var o = JSON.parse(localStorage.getItem(KEY) || 'null'); return o && o.p ? o : null; } catch (e) { return null; }
   }
   function clearProfile() { try { localStorage.removeItem(KEY); } catch (e) {} }
+  // The clinical part of a profile as one string: two profiles with the same signature give the same targets.
+  // Tools compare it with the stored profile to notice that another tab changed or removed the patient.
+  function profileSig(p) {
+    if (!p) return null;
+    return JSON.stringify([stageKey(p.stage), num(p.weight), num(p.height), sexKey(p.sex), num(p.serumK), num(p.serumP), num(p.urineOutput),
+      p.proteinStrategy || 'kdigo', !!p.diabetes, !!p.hyperkalemia, !!p.edema]);
+  }
 
   // ───────────────────────── Ingredient parsing ─────────────────────────
   var FRAC = { '½': 0.5, '¼': 0.25, '¾': 0.75, '⅓': 1 / 3, '⅔': 2 / 3, '⅛': 0.125, '⅜': 0.375, '⅝': 0.625, '⅞': 0.875 };
@@ -706,13 +727,13 @@
   // DASH and the healthful plant-based diet index. Every "aim for" item is framed WITHIN the patient's
   // own prescription, so it can never earn credit for going past a potassium, phosphorus, protein or
   // fluid target. On dialysis, or with the hyperkalemia flag, only the limit items are shown.
-  // o: { stage, hyperkalemia, hyperphosphatemia, potassium:'≤ 2,000', protein:'45–50', sodium:'< 2,000' }
+  // o: { stage, hyperkalemia, potassiumRestrict (from potassiumPolicy), hyperphosphatemia, potassium:'≤ 2,000', protein:'45–50', sodium:'< 2,000' }
   function foodQuality(o) {
     o = o || {};
     var sk = stageKey(o.stage) || 'g3a', st = STAGES[sk];
     var dial = !!st.dialysis, hk = !!o.hyperkalemia, hp = !!o.hyperphosphatemia;
     var mode = (dial || hk) ? 'limits' : 'full';
-    var kRestrict = hk || dial || sk === 'g3b' || sk === 'g4' || sk === 'g5';
+    var kRestrict = hk || (o.potassiumRestrict !== undefined ? !!o.potassiumRestrict : (dial || sk === 'g3b' || sk === 'g4' || sk === 'g5'));
     var pTxt = o.protein ? ' (' + o.protein + ' g a day)' : '';
     var kTxt = o.potassium ? ' (' + o.potassium + ' mg a day)' : '';
     var naTxt = o.sodium ? ' (' + o.sodium + ' mg a day)' : '';
@@ -754,8 +775,8 @@
 
   root.RCMNutri = {
     STAGES: STAGES, PROTEIN: PROTEIN, MEAL_SHARE: MEAL_SHARE, NUTRIENTS: NUTRIENTS,
-    num: num, stageKey: stageKey, sexKey: sexKey, heightCm: heightCm, weightKg: weightKg, phosMgdl: phosMgdl, weightBasis: weightBasis, targets: targets, mealBudget: mealBudget, rate: rate,
-    saveProfile: saveProfile, loadProfile: loadProfile, clearProfile: clearProfile,
+    num: num, stageKey: stageKey, sexKey: sexKey, heightCm: heightCm, weightKg: weightKg, phosMgdl: phosMgdl, weightBasis: weightBasis, targets: targets, potassiumPolicy: potassiumPolicy, mealBudget: mealBudget, rate: rate,
+    PROFILE_KEY: KEY, saveProfile: saveProfile, loadProfile: loadProfile, clearProfile: clearProfile, profileSig: profileSig,
     words: words, parseQty: parseQty, matchFood: matchFood, parseLine: parseLine,
     lineNutrients: lineNutrients, analyzeRecipe: analyzeRecipe,
     scanIngredients: scanIngredients, parseLabel: parseLabel, LABEL_REFS: LABEL_REFS, foodQuality: foodQuality

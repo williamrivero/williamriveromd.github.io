@@ -446,7 +446,13 @@
 
   function render() {
     var out = $('cnl-out');
-    var p = profile.get(), t = N.targets(p), b = N.mealBudget(t);
+    var p = profile.get();
+    if (!p) {   // no confirmed patient: no verdict, and nothing left over from the last one
+      lastNF = null;
+      out.innerHTML = FIELDS.some(function (f) { return val('cnl-' + f[0]) !== null; }) ? U.needProfile('The label values are kept. Confirm whose targets to use, then the verdict appears here.') : '';
+      return;
+    }
+    var t = N.targets(p), b = N.mealBudget(t);
     var basis = $('cnl-basis').value, sg = val('cnl-sg'), amt = val('cnl-amt'), au = $('cnl-amtu').value;
     var vals = {}; FIELDS.forEach(function (f) { vals[f[0]] = val('cnl-' + f[0]); });
     var any = FIELDS.some(function (f) { return vals[f[0]] !== null; });
@@ -482,7 +488,12 @@
     if (addP.length && b.phosphorus) { reasons.push('Phosphate additive in the ingredients: absorbed far more than natural phosphorus'); bump(e.phosphorus === null ? 'high' : 'caution'); }
     if (addK.length && b.potassium && addK.some(function (a) { return /chloride|508|kcl/i.test(a.text); })) { reasons.push('Contains potassium chloride (salt substitute)'); bump('high'); }
     else if (addK.length && b.potassium) { reasons.push('Potassium additive in the ingredients'); bump('caution'); }
-    var title = { ok: 'Fits this patient\'s targets for one meal', caution: 'Use with care: smaller amount or less often', high: 'Not a good fit for this patient', unknown: 'Not enough on the label to judge' }[worst];
+    // Late CKD or PD with no serum potassium: the food's potassium was not compared with anything, so never call it a fit.
+    var kOpen = t.potassium.assumed && !t.potassium.restrict && N.STAGES[t.stage].late;
+    if (kOpen) reasons.push('Potassium was not judged: no serum potassium entered for this patient');
+    if (kOpen && worst === 'ok') worst = 'unjudged';
+    var title = { unjudged: 'Potassium not judged: enter the serum potassium', ok: 'Fits this patient\'s targets for one meal', caution: 'Use with care: smaller amount or less often', high: 'Not a good fit for this patient', unknown: 'Not enough on the label to judge' }[worst];
+    if (worst === 'unjudged') worst = 'unknown';
     lastNF = { worst: worst, title: title, reasons: reasons, amount: au === 'g' ? fmt(amt, 1) + ' g' : fmt(amt, 1) + ' serving' + (amt === 1 ? '' : 's'),
       rows: [['sodium', 'Sodium'], ['potassium', 'Potassium'], ['phosphorus', 'Phosphorus']].map(function (x) {
         var bud = b[x[0]], v = e[x[0]], r = bud ? N.rate(v, bud) : null;
@@ -536,11 +547,14 @@
     var box = $('cnl-ingout'), txt = $('cnl-ing').value;
     if (!IG) { box.innerHTML = ''; lastIng = null; return; }
     if (!txt.trim()) { lastIng = null; box.innerHTML = '<p class="cn-sub" style="margin:4px 0 0">Paste or type an ingredient list, or read a label photo or PDF above. Flags appear here.</p>'; return; }
-    var p = profile.get(), r = IG.scan(/ingredients?\s*[:;.]|sangkap/i.test(txt) ? txt : 'Ingredients: ' + txt, { stage: p.stage, hyperkalemia: p.hyperkalemia });
+    var p = profile.get();
+    if (!p) { lastIng = null; box.innerHTML = U.needProfile('The ingredient list is kept. The kidney cautions depend on the stage and potassium of the patient.'); return; }
+    var hyperK = N.potassiumPolicy(p).band === 'high';   // the serum value counts, not only the history box
+    var r = IG.scan(/ingredients?\s*[:;.]|sangkap/i.test(txt) ? txt : 'Ingredients: ' + txt, { stage: p.stage, hyperkalemia: hyperK });
     var cnt = { avoid: 0, limit: 0, note: 0 }; r.items.forEach(function (i) { cnt[i.level]++; });
     lastIng = { cnt: cnt, ctx: r.ctxLabel, avoid: r.items.filter(function (i) { return i.level === 'avoid'; }).map(function (i) { return i.e.name; }),
       limit: r.items.filter(function (i) { return i.level === 'limit'; }).map(function (i) { return i.e.name; }) };
-    var html = '<p class="cn-sub" style="margin:0 0 6px">Judged for: <b>' + esc(r.ctxLabel) + '</b>' + (p.hyperkalemia ? ', with high potassium' : '') + ' (change it in the profile at the top).</p>';
+    var html = '<p class="cn-sub" style="margin:0 0 6px">Judged for: <b>' + esc(r.ctxLabel) + '</b>' + (hyperK ? ', with high potassium' : '') + ' (change it in the profile at the top).</p>';
     if (!r.items.length) {
       html += '<div class="cn-verdict ok"><span class="cn-dot" aria-hidden="true"></span><div><h4>Nothing on the watch list was recognized</h4><p>No phosphate, potassium or sodium additives, flagged herbs or classified additives were found in the list as read. OCR can miss words: compare with the pack. The amounts of sodium, potassium and phosphorus still matter (see the values above).</p></div></div>';
     } else {
@@ -970,7 +984,13 @@
     var box = $('cnl-answer'); if (!box) return;
     var has = anyData(); root.querySelector('.cx').classList.toggle('cx-has', has);
     if (!has) { box.innerHTML = '<div class="cx-wait"><b>Your answer appears here</b><p>Start with any check below. The verdict, the reasons and what to do next show here.</p></div>'; box.className = 'cx-ans cx-empty'; return; }
-    var p = profile.get(), t = N.targets(p), pr = st.barcode.product, bs = st.barcode.state;
+    var p = profile.get(), pr = st.barcode.product, bs = st.barcode.state;
+    if (!p) {
+      box.className = 'cx-ans cx-empty';
+      box.innerHTML = (pr && pr.name ? '<div class="cx-prod"><div><b>' + esc(pr.name) + '</b></div></div>' : '') + U.needProfile('This food is not judged until you confirm whose targets to use.');
+      return;
+    }
+    var t = N.targets(p);
     var rank = { ok: 0, info: 0, unknown: 1, caution: 1, low: 1, high: 2 };
     // verdict: the Nutrition Facts verdict; an ingredient to avoid or limit can only make it stricter
     var lv = 'unknown', title = '', sub = '';
@@ -981,7 +1001,7 @@
         lv = il || 'unknown';
         title = lastIng.cnt.avoid ? 'Has an ingredient to avoid' : lastIng.cnt.limit ? 'Has ingredients to limit' : 'No flagged ingredients';
         sub = 'Sodium, potassium and phosphorus amounts are not checked yet.';
-      } else if (il && rank[il] > rank[lv]) { lv = il; title = il === 'high' ? 'Not a good fit: an ingredient to avoid' : 'Use with care: ingredients to limit'; }
+      } else if (il && (rank[il] > rank[lv] || lv === 'unknown')) { lv = il; title = il === 'high' ? 'Not a good fit: an ingredient to avoid' : 'Use with care: ingredients to limit'; }
     }
     if (!lastNF && !lastIng) {
       if (bs === 'found') { title = 'Product found'; sub = 'This entry has no label values yet. Run the other checks with photos of the pack.'; }
@@ -1089,6 +1109,7 @@
     '<p class="cn-disclaimer">An educational check for clinicians, dietitians and patients, not a prescription or individual advice. Photo reading can misread numbers, and database entries can be out of date: compare every value with the pack. Confirm the plan with the nephrologist and renal dietitian.</p>' +
     '</div>';
 
+  root.addEventListener('click', function (e) { if (e.target.closest && e.target.closest('[data-cn-ask]')) profile.ask(); });
   profile = U.profileCard($('cnl-prof'), function () { render(); renderIng(); paint(); }, { compact: true });
   // folds, fold toggles and the answer card's buttons (one listener for the whole tool)
   function setColl(id, open) { var b = root.querySelector('[aria-controls="' + id + '"]'), x = $(id); if (!b || !x) return; b.setAttribute('aria-expanded', open ? 'true' : 'false'); x.hidden = !open; }
@@ -1188,7 +1209,7 @@
   window.RCMLabelState = { get: function () { return { barcode: st.barcode.code || null, product: st.barcode.product ? { name: st.barcode.product.name, brand: st.barcode.product.brand } : null, ing: st.ing.src, nf: st.nf.src, order: on() }; },
     set: function (o) { if (!o) return; if (o.barcode) { st.barcode = { src: 'saved', code: o.barcode, product: o.product || null, state: o.product ? 'found' : 'read' }; $('cnb-code').value = o.barcode; }
       if (o.ing) st.ing.src = o.ing; if (o.nf) st.nf.src = o.nf; paint(); },
-    first: function () { return on()[0]; }, go: go };
+    who: function () { return profile.who(); }, first: function () { return on()[0]; }, go: go };
 })();
 
 /* Print-only site logo (Dec 11 2026, Dr. Rivero: every printed or saved PDF shows the current kidney-in-hand logo).

@@ -232,5 +232,27 @@ ok(N.parseLabel('No artificial ingredients\nSodium 200 mg').ingredients === null
 { const q = N.foodQuality({ stage: 'tx' }); ok(q.mode === 'full' && q.limit.some(x => x.key === 'starfruit'), 'transplant: full checklist, star fruit warning'); }
 { const q = N.foodQuality({ stage: 'healthy' }); ok(q.mode === 'full' && !q.limit.some(x => x.key === 'starfruit') && /variety/.test(q.more[0].text), 'no CKD: plain healthy-eating wording'); }
 ok(/not validated/.test(N.foodQuality({ stage: 'g4' }).note) && /targets above always come first/.test(N.foodQuality({ stage: 'hd' }).note), 'label says not validated, targets win');
+// ── Potassium policy (Dec 27 2026): one table for every tool; edit the policy and this table together ──
+[ // stage, serum K, hyperkalemia flag -> band, max, shown target
+  ['g4', 3.4, 0, 'low', null], ['g4', 3.4, 1, 'low', null], ['g4', 3.5, 0, 'normal', null], ['g4', 5.0, 0, 'normal', null],
+  ['g4', 5.1, 0, 'mild', 2500], ['g4', 5.4, 0, 'mild', 2500], ['g4', 5.5, 0, 'high', 2000], ['g4', 5.6, 0, 'high', 2000], ['g4', '5,5', 0, 'high', 2000],
+  ['g3a', 5.5, 0, 'high', 2000], ['hd', 5.5, 0, 'high', 2000], ['pd', 5.5, 0, 'high', 2000], ['none', 5.8, 0, 'high', 2000],
+  ['g4', 4.6, 1, 'high', 2000], ['g4', null, 1, 'high', 2000], ['hd', null, 1, 'high', 2000],
+  ['hd', null, 0, 'hd-unknown', 2500], ['pd', null, 0, 'unknown', null], ['g5', null, 0, 'unknown', null], ['g3b', '', 0, 'unknown', null], ['g4', 0, 0, 'unknown', null]
+].forEach(function (c) {
+  const p = { stage: c[0], serumK: c[1], hyperkalemia: !!c[2], weight: 60 }, k = N.potassiumPolicy(p);
+  ok(k.band === c[3] && k.max === c[4] && k.restrict === (c[4] !== null), 'potassium policy ' + JSON.stringify(c) + ' got ' + k.band + ' ' + k.max);
+  ok(JSON.stringify(N.targets(p).potassium) === JSON.stringify(k), 'targets() uses the policy: ' + JSON.stringify(c));
+});
+ok(N.potassiumPolicy({ stage: '4', serumK: '5.5' }).max === 2000, 'calculator stage key "4" reads the same policy');
+{ const a = { stage: 'g4', weight: '60', serumK: '5.5', sex: 'F' };
+  ok(N.profileSig(a) === N.profileSig({ stage: '4', weight: 60, serumK: 5.5, sex: 'F', proteinStrategy: 'kdigo', diabetes: false, allergies: ['egg'] }), 'profile signature ignores format and non-clinical fields');
+  ok(N.profileSig(a) !== N.profileSig(Object.assign({}, a, { serumK: 5.4 })) && N.profileSig(a) !== N.profileSig(Object.assign({}, a, { hyperkalemia: true })) && N.profileSig(null) === null, 'profile signature changes with K, the hyperkalemia flag, and removal'); }
+{ const q = N.foodQuality({ stage: '4', potassium: 'No limit', potassiumRestrict: false }); ok(!/potassium limit/.test(JSON.stringify(q.more)), 'G4 with normal K: no potassium limit text'); }
+// The calculator page must not carry its own potassium numbers.
+{ const page = require('fs').readFileSync(require('path').join(__dirname, '..', 'guides', 'calc-ckd-nutrition-rx.html'), 'utf8');
+  const code = page.slice(page.indexOf('// ── POTASSIUM ──'), page.indexOf('// ── PHOSPHORUS ──'));
+  ok(/potassiumPolicy\(/.test(code) && !/\b[2-4],000/.test(code), 'calculator takes potassium from the shared policy, no numbers of its own'); }
+
 console.log(pass + ' passed, ' + fail + ' failed');
 process.exit(fail ? 1 : 0);

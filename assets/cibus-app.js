@@ -205,7 +205,8 @@
     var ing = $('cnl-ing') ? $('cnl-ing').value : '';
     var flags = [].slice.call(document.querySelectorAll('#cnl-ingout .cni-item > summary')).map(function (s) { var lv = s.querySelector('.cni-lv'), nm = s.querySelector('b'); return ((lv ? lv.textContent.trim() + ': ' : '') + (nm ? nm.textContent : s.textContent)).replace(/\s+/g, ' ').trim().slice(0, 80); }).slice(0, 12);
     var sum = document.querySelector('#cnl-ingout .cni-sum'); sum = sum ? [].slice.call(sum.children).map(function (x) { return x.textContent.trim(); }).join(' · ') : '';
-    return { t: Date.now(), level: level, verdict: v ? (v.querySelector('h4') || v).textContent.trim() : 'Nutrition Facts Check not done', state: ls, checks: checks,
+    return { t: Date.now(), level: level, verdict: v ? (v.querySelector('h4') || v).textContent.trim() : out && out.querySelector('.cn-needprofile') ? 'Not judged: patient not confirmed' : 'Nutrition Facts Check not done',
+      who: window.RCMLabelState && window.RCMLabelState.who ? window.RCMLabelState.who() : '', state: ls, checks: checks,
       basis: ($('cnl-basis') || {}).value || 'serving', sg: ($('cnl-sg') || {}).value || '', amt: ($('cnl-amt') || {}).value || '', amtu: ($('cnl-amtu') || {}).value || 'serving',
       vals: vals, ing: ing.slice(0, 3000), flags: flags, sum: sum };
   }
@@ -238,6 +239,7 @@
       var v = FIELDS.filter(function (f) { return s.vals && s.vals[f[0]] !== ''; }).map(function (f) { return f[1] + ' ' + s.vals[f[0]] + ' ' + f[2]; }).join(', ');
       return '<li><div class="cb-h-top"><span class="cb-h-dot ' + esc(s.level) + '" aria-hidden="true"></span><b>' + esc(s.name) + '</b></div>'
         + '<p class="cb-h-v">' + esc(s.verdict) + '</p>'
+        + (s.who ? '<p class="cb-h-n">Judged for: ' + esc(s.who) + '</p>' : '')
         + (v ? '<p class="cb-h-n">Label (' + (s.basis === '100g' ? 'per 100 g or mL' : 'per serving') + '): ' + esc(v) + '</p>' : '')
         + (s.checks && s.checks.length ? '<p class="cb-h-n">' + s.checks.filter(function (c) { return !/\b(todo|off)\b/.test(c.c); }).map(function (c) { return esc(c.t); }).join('<br>') + '</p>' : '')
         + (s.sum ? '<p class="cb-h-n">Ingredients: ' + esc(s.sum) + (s.flags && s.flags.length ? ' (' + esc(s.flags.join('; ')) + ')' : '') + '</p>' : '')

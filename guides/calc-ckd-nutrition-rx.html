@@ -33,7 +33,7 @@ var m=s.getItem('wgmr-theme-mode');if(m==='epaper'){m='light';s.setItem('wgmr-th
 var t=m;if(m==='auto'){var h=new Date().getHours();t=h>=6&&h<18?'light':(h>=18&&h<22?'dim':'dark');}
 d.setAttribute('data-theme-mode',m);s.setItem('wgmr-dark',t==='dim'||t==='dark'?'1':'0');
 if(t==='dim'||t==='dark')d.setAttribute('data-theme','dark');
-d.setAttribute('data-dimg','im6tbnj ifijqqf izymdsa ikxr3ga ijunfog iv5cxiw if1gpf4 ia9i2yt ig5ip2m icyk0o2 c7bwu51 ctj9t44 cdu69xg jwvn5j4 jk902h8 j6z7rhe joa4zqd js9w7ak');if(t==='dim'){d.setAttribute('data-shade','dim');if(document.readyState==='loading'){document.write('<link id="rc-dim-css" rel="stylesheet" href="'+C+'">');}else{var l=document.createElement('link');l.id='rc-dim-css';l.rel='stylesheet';l.href=C;document.head.appendChild(l);}}
+d.setAttribute('data-dimg','im6tbnj ifijqqf i7grhah ikxr3ga ijunfog iv5cxiw if1gpf4 ia9i2yt ig5ip2m icyk0o2 c7bwu51 ctj9t44 cdu69xg jwvn5j4 jk902h8 j6z7rhe joa4zqd js9w7ak');if(t==='dim'){d.setAttribute('data-shade','dim');if(document.readyState==='loading'){document.write('<link id="rc-dim-css" rel="stylesheet" href="'+C+'">');}else{var l=document.createElement('link');l.id='rc-dim-css';l.rel='stylesheet';l.href=C;document.head.appendChild(l);}}
 }catch(e){}})();</script>
 <script src="/assets/theme.02816c9ceb.js" defer></script>
 <!-- /rc-theme-boot -->
@@ -2203,7 +2203,11 @@ html[data-theme="dark"] .feat-card h4{color:#e8eaf0;}
 .form-group .hint{font-size:11px;color:var(--text-muted);margin-top:4px;line-height:1.4;}
 .calc-card-header .cnr-sample-pdfs{margin-top:6px;font-size:13.5px;color:rgba(255,255,255,.85);}
 .calc-card-header .cnr-sample-pdfs a{color:#fff;text-decoration:underline;text-underline-offset:2px;font-weight:600;}
-@media print{.cnr-sample-pdfs{display:none!important;}}
+@media print{.cnr-sample-pdfs,.cnr-filled{display:none!important;}}
+.cnr-filled{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;margin:0 0 16px;padding:12px 14px;border:1.5px solid #c98a1b;border-radius:10px;background:#fff7e6;color:#3d2c05;font-size:14px;line-height:1.5;}
+.cnr-filled[hidden]{display:none;}
+.cnr-filled span{flex:1 1 260px;}
+.cnr-filled button{min-height:44px;padding:8px 14px;border:1.5px solid #7a5410;border-radius:8px;background:#fff;color:#5a3d08;font:inherit;font-weight:600;cursor:pointer;}
 html[data-theme="dark"] .form-group input,html[data-theme="dark"] .form-group select,html[data-theme="dark"] .dark-inp{background:#141c2a;border-color:#2a3548;color:#e8eaf0;}
 html[data-theme="dark"] .form-group label{color:#25949d;}
 html[data-theme="dark"] .form-group .hint{color:#8a95a8;}
@@ -2887,6 +2891,7 @@ window.addEventListener('popstate',function(){if(lb&&lb.classList.contains('open
 <p class="cnr-sample-pdfs">See a finished report: <a href="/assets/samples/nutrition-rx-sample-ckd3b.pdf" target="_blank" rel="noopener">CKD stage 3b sample (PDF)</a> · <a href="/assets/samples/nutrition-rx-sample-hemodialysis.pdf" target="_blank" rel="noopener">Hemodialysis sample (PDF)</a></p>
 </div>
 <div class="calc-card-body">
+<div id="cnr-filled" class="cnr-filled" role="status" hidden><span>Filled from the profile saved on this device: <b></b>. Check that this is your patient.</span> <button type="button">Clear, new patient</button></div>
 <div class="form-grid">
 <div class="form-group" style="grid-column:1/-1;">
 <label>Patient Name <span style="font-weight:400;color:var(--text-muted);font-size:12px;">(optional — appears on printed Rx)</span></label>
@@ -2994,7 +2999,7 @@ window.addEventListener('popstate',function(){if(lb&&lb.classList.contains('open
 <div class="check-section-label"><span data-lang="en">Clinical Modifiers</span></div>
 <div class="check-row">
 <label class="check-pill"><input id="c-dm" type="checkbox"/><span><span data-lang="en">Diabetes mellitus</span></span></label>
-<label class="check-pill"><input id="c-hk" type="checkbox"/><span><span data-lang="en">Hyperkalemia (K &gt;5.5)</span></span></label>
+<label class="check-pill"><input id="c-hk" type="checkbox"/><span><span data-lang="en">Hyperkalemia, now or recurrent (K ≥5.5)</span></span></label>
 <label class="check-pill"><input id="c-hp" type="checkbox"/><span><span data-lang="en">Hyperphosphatemia (P &gt;5.5)</span></span></label>
 <label class="check-pill"><input id="c-pew" type="checkbox"/><span><span data-lang="en">Protein-energy wasting / underweight</span></span></label>
 <label class="check-pill"><input id="c-prot" type="checkbox"/><span><span data-lang="en">Heavy proteinuria (&gt;3 g/day)</span></span></label>
@@ -3722,12 +3727,12 @@ function toggleDesktop(){const on=document.documentElement.getAttribute('data-vi
 
 // ── PRINT RX ────────────────────────────────────────────────────────
 // ── Food-quality check (Dec 19 2026): no score; dialysis / hyperkalemia see the limit items only ──
-function renderFoodQuality(stage, hk, hp, cells){
+function renderFoodQuality(stage, hk, hp, cells, kRestrict){
   const box = document.getElementById('fq-box');
   if(!box || !window.RCMNutri || !RCMNutri.foodQuality){ if(box) box.hidden = true; return; }
   const tmp = document.createElement('div');
   const cv = l => { const c = (cells||[]).find(x => x.label === l); if(!c) return ''; tmp.innerHTML = String(c.val); return tmp.textContent.replace(/\s*g$/,'').replace(/\u2009/g,'').trim(); };
-  const q = RCMNutri.foodQuality({ stage: stage, hyperkalemia: hk, hyperphosphatemia: hp, protein: cv('Protein'), potassium: cv('Potassium'), sodium: cv('Sodium') });
+  const q = RCMNutri.foodQuality({ stage: stage, hyperkalemia: hk, potassiumRestrict: kRestrict, hyperphosphatemia: hp, protein: cv('Protein'), potassium: cv('Potassium'), sodium: cv('Sodium') });
   const e = t => String(t).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
   const li = (x, ic) => `<li><span class="fq-ic" aria-hidden="true">${ic}</span><span><b>${e(x.title)}.</b> ${e(x.text)}</span></li>`;
   let h = '';
@@ -4456,6 +4461,11 @@ function runCalc(){
     err.style.display='block';return;
   }
 
+  if(!window.RCMNutri || !RCMNutri.potassiumPolicy){
+    err.textContent='The nutrition targets did not load. Check the connection, reload the page and try again.';
+    err.style.display='block';return;
+  }
+
   // ── Derived values ──
   const bmi = wt / ((ht/100)**2);
   const isHealthy = stage==='healthy';
@@ -4463,7 +4473,6 @@ function runCalc(){
   const isHD = stage==='HD';
   const isPD = stage==='PD';
   const isPreD = ['3b','4','5'].includes(stage);
-  const isEarly = ['1','2','3a'].includes(stage);
 
   // Ideal body weight (Devine formula)
   const ibw = sex==='M' ? 50 + 2.3*(ht/2.54 - 60) : 45.5 + 2.3*(ht/2.54 - 60);
@@ -4604,32 +4613,29 @@ function runCalc(){
   let kTarget, kUL, kNote, kBadge;
   const sK = parseFloat(document.getElementById('f-sk').value), sP = spMgdl();
   const hasK = isFinite(sK) && sK > 0, hasP = isFinite(sP) && sP > 0;
-  if(!isHealthy && hasK){
-    if(sK < 3.5){ kTarget='No restriction'; kUL='Not restricted'; kBadge='<span class="badge-warn">LOW K</span>';
-      kNote='Serum K ' + sK + ' mmol/L is low: do not restrict potassium. Keep ordinary fruit and vegetable portions and look for the cause with the doctor (diuretics, poor intake, diarrhea). No potassium supplements or potassium salt substitutes unless prescribed.'; }
-    else if(sK > 5.5 || hk){ kTarget='2,000 mg'; kUL='2,000 mg (starting point)'; kBadge='<span class="badge-restrict">RESTRICT</span>';
-      kNote='Serum K ' + sK + ' mmol/L: restrict potassium (KDOQI 2020 adjusts intake to the serum level; 2,000 mg/day is a common starting point). Leach vegetables, limit saging, buko and dried fruit, and review medicines that raise potassium.'; }
-    else if(sK > 5.0){ kTarget='2,000–3,000 mg'; kUL='3,000 mg'; kBadge='<span class="badge-warn">MODERATE</span>';
-      kNote='Serum K ' + sK + ' mmol/L is upper-normal to mildly high: moderate restriction and recheck. KDOQI 2020 sets no fixed number.'; }
-    else { kTarget='No restriction'; kUL='Not restricted'; kBadge='<span class="badge-ok">NORMAL K</span>';
-      kNote='Serum K ' + sK + ' mmol/L is normal: no potassium restriction is needed (KDOQI 2020). Fruit and vegetables help blood pressure and acid load. Recheck with each lab panel.'; }
-  } else if(isHealthy){
+  // Numbers come from RCMNutri.potassiumPolicy (assets/ckd-nutrition-core.js), the same rule the Recipe Analyzer, the
+  // Label Scanner and Kidney Kitchen use. Do not write potassium numbers for CKD here (Dec 27 2026).
+  const kPol = RCMNutri.potassiumPolicy({ stage: stage, serumK: hasK ? sK : null, hyperkalemia: hk });
+  if(isHealthy && !kPol.restrict && !kPol.low){
     kTarget='3,500–4,700 mg'; kUL='No formal limit from food'; kBadge='<span class="badge-ok">STANDARD</span>';
     kNote='IOM Adequate Intake: 3,500–4,700 mg/day. Potassium-rich diet (fruits, vegetables, legumes) lowers blood pressure and reduces stroke risk in healthy adults.';
-  } else if(isEarly && !hk){
-    kTarget='3,000–4,000 mg'; kUL='No formal limit'; kBadge='<span class="badge-ok">STANDARD</span>';
-    kNote='No restriction needed in early CKD unless hyperkalemia develops. Adequate potassium intake supports blood pressure control.';
-  } else if(isPreD && !hk){
-    kTarget='2,000–3,000 mg'; kUL='3,000 mg'; kBadge='<span class="badge-warn">MONITOR</span>';
-    kNote='Moderate restriction as eGFR falls. Monitor serum K monthly. Leach vegetables before eating (soak + boil in fresh water). Avoid buko juice, saging, banana peel tea.';
-  } else if(hk || isDialysis){
-    kTarget='2,000 mg'; kUL='2,000 mg'; kBadge='<span class="badge-restrict">STRICT</span>';
-    kNote='Strict 2,000 mg/day. Hyperkalemia (K&gt;5.5) risk. Fatal arrhythmia at K&gt;6.5. Leach all vegetables, avoid high-K fruits (banana, melon, buko), use potassium binders (patiromer/SPS) if prescribed.';
   } else {
-    kTarget='2,000–3,000 mg'; kUL='3,000 mg'; kBadge='<span class="badge-warn">RESTRICT</span>';
-    kNote='Restrict based on serum K. Recheck labs every 1–3 months.';
+    kTarget = kPol.target;
+    kUL = kPol.restrict ? kPol.max.toLocaleString('en-US') + ' mg (starting point)' : 'Not restricted';
+    kBadge = { low:'<span class="badge-warn">LOW K</span>', normal:'<span class="badge-ok">NORMAL K</span>', mild:'<span class="badge-warn">MODERATE</span>',
+      high:'<span class="badge-restrict">RESTRICT</span>', 'hd-unknown':'<span class="badge-warn">MODERATE</span>', unknown:'<span class="badge-warn">CHECK K</span>' }[kPol.band];
+    kNote = kPol.src + '.' + ({
+      low:' Keep ordinary fruit and vegetable portions and look for the cause (diuretics, poor intake, diarrhea).',
+      normal:' Fruit and vegetables help blood pressure and acid load. Recheck with each lab panel.',
+      mild:' Recheck serum potassium and review medicines that raise it.',
+      high:' Leach vegetables, limit saging, buko and dried fruit, avoid potassium salt substitutes, and review medicines that raise potassium.',
+      'hd-unknown':' Enter the latest pre-dialysis serum potassium to refine this.',
+      unknown:' Enter serum potassium to refine this.' }[kPol.band]);
   }
-  if(!isHealthy && !hasK) kNote += ' No serum potassium entered: KDOQI 2020 adjusts potassium to the serum level, so enter it to refine this.';
+  const kDay = kPol.band==='high' ? '≤ ' + kPol.max.toLocaleString('en-US') : kPol.restrict ? kTarget.replace(/\s*mg$/,'') : 'No limit';
+  const kLine = kPol.low ? '<strong>Serum potassium is low: do not restrict potassium</strong> — look for the cause'
+    : kPol.restrict ? '<strong>Potassium '+kTarget+'/day</strong> — '+(kPol.assumed ? 'starting point; adjust to the pre-dialysis serum potassium' : 'high potassium can cause a dangerous heart rhythm; leach vegetables')
+    : kPol.assumed ? '<strong>Check serum potassium</strong> — it sets whether potassium needs a limit' : '';
 
   // ── PHOSPHORUS ──
   let pTarget, pUL, pNote, pBadge;
@@ -4843,29 +4849,31 @@ function runCalc(){
     clinItems.push({icon:'🥩',text:`<strong>Protein ${protMin} g/day</strong> — emphasize lean fish, poultry, legumes, and low-fat dairy. Spread across meals to maximize muscle protein synthesis.`});
     clinItems.push({icon:'🌾',text:'<strong>Carbohydrates: choose complex, high-fiber options</strong> — brown rice, oats, camote, legumes. Aim for at least 25–38 g fiber/day.'});
     clinItems.push({icon:'🧂',text:'<strong>Sodium &lt;2,300 mg/day</strong> — cook at home, use herbs and spices, limit processed and instant foods.'});
-    clinItems.push({icon:'🍌',text:'<strong>Potassium-rich foods are encouraged</strong> — fruits, vegetables, and legumes support blood pressure control and cardiovascular health.'});
+    clinItems.push({icon:'🍌',text: kPol.restrict || kPol.low ? kLine : '<strong>Potassium-rich foods are encouraged</strong> — fruits, vegetables, and legumes support blood pressure control and cardiovascular health.'});
     clinItems.push({icon:'📊',text:'<strong>Annual health screening</strong> — blood pressure, fasting glucose, lipids, kidney function (eGFR + urine protein). Early CKD is silent.'});
     if(dm) clinItems.push({icon:'🍚',text:'<strong>Diabetes: low-GI carbohydrates, consistent meal timing</strong> — target HbA1c &lt;7% (ADA 2024). Monitor kidney function annually.'});
   } else if(isHD){
     clinItems.push({icon:'🥩',text:'<strong>Increase protein to '+protMin+'–'+protMax+' g/day</strong> — dialysis removes amino acids; restriction causes muscle wasting'});
     clinItems.push({icon:'🧂',text:'<strong>Strict sodium &lt;2,000 mg/day</strong> — controls inter-dialytic weight gain and hypertension'});
-    clinItems.push({icon:'🍌',text:'<strong>Potassium 2,000 mg limit</strong> — hyperkalemia causes fatal arrhythmia; leach all vegetables'});
+    if(kLine) clinItems.push({icon:'🍌',text:kLine});
     clinItems.push({icon:'💊',text:'<strong>Take phosphate binders with every meal and snack</strong> — not before or after eating'});
     clinItems.push({icon:'💧',text:'<strong>Fluid: '+ flTarget+'</strong> — inter-dialytic weight gain max 2–3 kg'});
     clinItems.push({icon:'🔴',text:'<strong>Daily renal B-complex required</strong> — dialysis strips all water-soluble vitamins'});
   } else if(isPD){
     clinItems.push({icon:'🥩',text:'<strong>Protein '+protMin+'–'+protMax+' g/day</strong> — highest CKD requirement due to peritoneal protein losses'});
     clinItems.push({icon:'🧂',text:'<strong>Sodium &lt;2,000 mg/day</strong>'});
+    if(kLine) clinItems.push({icon:'🍌',text:kLine});
     clinItems.push({icon:'💊',text:'<strong>Phosphate binders with every meal</strong>'});
     clinItems.push({icon:'🔴',text:'<strong>Daily renal B-complex required</strong>'});
   } else if(isPreD){
     clinItems.push({icon:'🥩',text:`<strong>Protein restriction ${protMin}–${protMax} g/day</strong> — reduces uremic toxin production and slows GFR decline. Increase to 1.0+ g/kg when starting dialysis.`});
     clinItems.push({icon:'🧂',text:`<strong>Sodium &lt;2,000 mg/day (KDIGO 2024)</strong>${htn?' — especially important with resistant hypertension':''}`});
-    if(!isEarly) clinItems.push({icon:'🍌',text:'<strong>Begin potassium monitoring</strong> — check serum K every 1–3 months; avoid high-K foods if elevated'});
+    clinItems.push({icon:'🍌',text: kLine || '<strong>Monitor serum potassium</strong> every 1–3 months; no potassium limit while it stays normal'});
     clinItems.push({icon:'💊',text:'<strong>Phosphate restriction 800–1,000 mg/day</strong> — eliminate phosphate food additives'});
   } else {
     clinItems.push({icon:'🥩',text:'<strong>Protein 0.8 g/kg/day</strong> — standard adult target; restriction not yet needed in early CKD'});
     clinItems.push({icon:'🧂',text:'<strong>Sodium &lt;2,000 mg/day (KDIGO 2024)</strong> — controls blood pressure and slows CKD progression'});
+    if(kPol.restrict || kPol.low) clinItems.push({icon:'🍌',text:kLine});
     clinItems.push({icon:'📊',text:'<strong>Monitor labs every 3–6 months</strong> — eGFR, potassium, phosphorus, albumin, urine protein'});
   }
   if(wg==='loss' && !pew) clinItems.push({icon:'⬇',text:isHealthy
@@ -4911,7 +4919,7 @@ function runCalc(){
     {label:'Total Fat',val:`${fatMin}–${fatMax}`,unit:'g / day',cls:''},
     {label:'Dietary Fiber',val:fiberTarget+'',unit:'g / day',cls:''},
     {label:'Sodium',val:isHealthy?'< 2,300':'< 2,000',unit:'mg / day',cls:'rx-restrict'},
-    {label:'Potassium',val:isHealthy?'3,500–4,700':hk||isDialysis?'≤ 2,000':isPreD?'2,000–3,000':'3,000–4,000',unit:'mg / day',cls:hk||isDialysis?'rx-restrict':isHealthy?'rx-increase':''},
+    {label:'Potassium',val:isHealthy && !kPol.restrict && !kPol.low?'3,500–4,700':kDay,unit:kPol.restrict||(isHealthy&&!kPol.low)?'mg / day':kPol.assumed?'serum K not entered':'adjust to serum K',cls:kPol.restrict?'rx-restrict':isHealthy&&!kPol.low?'rx-increase':''},
     {label:'Phosphorus',val:isHealthy?'700':hp||isDialysis||isPreD?'800–1,000':'800–1,000',unit:'mg / day',cls:(!isHealthy)?'rx-restrict':''},
     {label:'Calcium',val:isHealthy?(age>=51&&sex==='F'?'1,200':'1,000'):'800–1,000',unit:'mg / day',cls:''},
     {label:'Fluid',val:flTarget,unit:'/ day',cls:isHD?'rx-restrict':isHealthy?'rx-increase':''},
@@ -4941,7 +4949,7 @@ function runCalc(){
     if(isHD) rxNotes.push('Weigh yourself daily; inter-dialytic weight gain must not exceed 2–3 kg');
     rxNotes.push(`Protein: ${isDialysis?'high-biological-value sources ≥50% (egg, fish, chicken)':isPreD?'limit to '+protMin+'–'+protMax+' g/day; increase to 1.0 g/kg when starting dialysis':'0.8 g/kg from varied sources'}`);
     rxNotes.push('Sodium: limit to &lt;2,000 mg/day (KDIGO 2024) — avoid patis, toyo, bagoong, instant foods');
-    rxNotes.push(`Potassium: ${hk||isDialysis?'strict 2,000 mg limit — leach all vegetables (soak + boil in fresh water)':isPreD?'moderate restriction — monitor serum K every 1–3 months':'adequate intake supports blood pressure control'}`);
+    rxNotes.push('Potassium: ' + (kPol.low ? 'do not restrict; serum potassium is low' : kPol.restrict ? (kPol.band==='high' ? 'limit to ' : 'limit to about ') + kTarget + '/day — leach vegetables (soak + boil in fresh water)' : kPol.assumed ? 'check serum potassium first; limit only if it is high' : 'no limit while serum potassium is normal; recheck every 1–3 months'));
     rxNotes.push('Avoid phosphate food additives (labels with "PHOS") — absorbed 90–100%');
     if(isDialysis) rxNotes.push('Daily renal B-complex supplement — dialysis removes water-soluble vitamins');
     rxNotes.push('Vitamin C: meet the RDA (75–90 mg/day); avoid high-dose supplements of 500 mg/day or more');
@@ -4974,7 +4982,7 @@ function runCalc(){
     if(TXN[tx]) rxNotes.unshift(TXN[tx]);
   }
   document.getElementById('rx-notes').innerHTML = rxNotes.map(n=>`<li>${n}</li>`).join('');
-  renderFoodQuality(stage, hk, hp, rxCells);
+  renderFoodQuality(stage, (hk && !kPol.low) || kPol.band==='high', hp, rxCells, kPol.restrict);
 
   // ── Weight Goal Summary Panel ──
   const wgPanel = document.getElementById('wg-summary');
@@ -5041,7 +5049,7 @@ function runCalc(){
   const otherAllergies = (document.getElementById('f-allergy-other').value||'').trim();
 
   // ── Build 7-day meal plan ──
-  buildMealPlan({stage,hk,hp,dm,pew,huc,allergens,otherAllergies,protMin,protMax,kcalMin,kcalMax,isDialysis,isPreD,isHD,isPD,isHealthy,kaMode,kaTabs,sex,wg,naUL,kUL,pUL,flMlPerDay,serumK:(hasK?sK:null)});
+  buildMealPlan({stage,hk,hp,dm,pew,huc,allergens,otherAllergies,protMin,protMax,kcalMin,kcalMax,isDialysis,isPreD,isHD,isPD,isHealthy,kaMode,kaTabs,sex,wg,naUL,kMax:kPol.max,pUL,flMlPerDay,serumK:(hasK?sK:null)});
 
   // ── Show results ──
   const panel = document.getElementById('results-panel');
@@ -5061,7 +5069,7 @@ function buildMealPlan(p){
   const prof = {
     energy:{lo:p.kcalMin, hi:p.kcalMax}, protein:{lo:p.protMin, hi:p.protMax},
     sodiumMax: num(p.naUL) || 2000,
-    potassiumMax: p.isHealthy ? null : num(p.kUL),
+    potassiumMax: p.kMax,
     phosphorusMax: p.isHealthy ? null : (/additives/i.test(p.pUL) ? null : num(p.pUL)),
     fluidMax: p.isHD ? p.flMlPerDay : null,
     dm: p.dm, sex: p.sex, pew: p.pew, weightGoal: p.wg,
@@ -5495,19 +5503,37 @@ html[data-theme="dark"] .calc-nav-pill>a:hover,html[data-theme="dark"] .calc-nav
   document.addEventListener('DOMContentLoaded',function(){
     var N=window.RCMNutri; if(!N) return;
     var s=N.loadProfile(); if(!s||!s.p) return;
-    var p=s.p, set=function(id,val){var e=document.getElementById(id); if(e&&!e.value&&val!=null&&val!=='') e.value=val;};
-    if(!v('f-stage')&&BACK[p.stage]){ st.value=BACK[p.stage]; sync(); }
-    if((window._unitMode||'metric')==='metric'){ set('f-wt',p.weight); set('f-ht',p.height); }
+    var p=s.p, metric=(window._unitMode||'metric')==='metric';
+    // Never mix two patients: if the form already holds a value (another calculator fills weight and height too) that
+    // differs from the saved profile, leave the saved profile out altogether.
+    var clash=[['f-stage',BACK[p.stage]],['f-sex',p.sex],['f-sk',p.serumK],['f-sp',p.serumP]].concat(metric?[['f-wt',p.weight],['f-ht',p.height]]:[])
+      .some(function(x){ var a=v(x[0]); return a && x[1]!=null && x[1]!=='' && String(+a||a)!==String(+x[1]||x[1]); });
+    if(clash) return;
+    var set=function(id,val){var e=document.getElementById(id); if(e&&!e.value&&val!=null&&val!=='') e.value=val;};
+    if(BACK[p.stage]){ st.value=BACK[p.stage]; sync(); }
+    if(metric){ set('f-wt',p.weight); set('f-ht',p.height); }
     set('f-sex',p.sex); set('f-sk',p.serumK); set('f-sp',p.serumP); set('f-sp-unit','mgdl');
     if(p.proteinStrategy&&document.getElementById('f-pstrat')) document.getElementById('f-pstrat').value=p.proteinStrategy;
     if(p.diabetes) document.getElementById('c-dm').checked=true;
+    if(p.hyperkalemia) document.getElementById('c-hk').checked=true;
+    var U=N.STAGES[p.stage], box=document.getElementById('cnr-filled'); if(!box) return;
+    var bits=[U?U.label:'', p.weight?p.weight+' kg':'', p.serumK?'K '+p.serumK:'', p.serumP?'P '+p.serumP+' mg/dL':'', p.diabetes?'diabetes':'', p.hyperkalemia?'history of high potassium':''].filter(Boolean).join(', ');
+    box.querySelector('b').textContent=bits; box.hidden=false;
+    box.querySelector('button').addEventListener('click',function(){
+      N.clearProfile();
+      ['f-stage','f-wt','f-ht','f-sex','f-sk','f-sp'].forEach(function(id){var e=document.getElementById(id); if(e) e.value='';});
+      ['c-dm','c-hk'].forEach(function(id){document.getElementById(id).checked=false;});
+      var ps=document.getElementById('f-pstrat'); if(ps) ps.value='kdigo';
+      sync(); box.hidden=true; document.getElementById('f-wt').focus();
+    });
   });
   var orig=window.runCalc;
   if(typeof orig==='function') window.runCalc=function(){
     var r=orig.apply(this,arguments);
     try{
       var N=window.RCMNutri, panel=document.getElementById('results-panel');
-      if(N && MAP[v('f-stage')] && v('f-wt')){
+      var sample=window.__rcmSampleActive||(st&&st.hasAttribute('data-rcm-sample'));   // a fictional sample never replaces the saved patient
+      if(N && !sample && MAP[v('f-stage')] && v('f-wt')){
         var wt=parseFloat(v('f-wt')), ht=parseFloat(v('f-ht'));
         if((window._unitMode||'metric')==='imperial') wt=wt*0.453592;
         var ui=window._unitMode==='metric'||!window._unitMode;
@@ -5521,7 +5547,7 @@ html[data-theme="dark"] .calc-nav-pill>a:hover,html[data-theme="dark"] .calc-nav
   };
 })();
 </script>
-<script src="/assets/ckd-nutrition-core.js?v=12" defer></script>
+<script src="/assets/ckd-nutrition-core.js?v=13" defer></script>
 <script src="/assets/ckd-foods.js?v=3" defer></script>
 <script src="/assets/ckd-mealplan.js?v=5" defer></script>
 </body>

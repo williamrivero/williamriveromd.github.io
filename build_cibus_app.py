@@ -29,7 +29,7 @@ from tools.brand.identity import manifest_text, refresh_worker, version_identity
 
 PAGE = REPO / "guides" / "ckd-label-scanner.html"
 URL = "/guides/ckd-label-scanner"
-ASSET_V = "2"   # bump when assets/cibus-app.js changes
+ASSET_V = "3"   # bump when assets/cibus-app.js changes
 
 HEAD_START, HEAD_END = "<!-- CIBUS-APP-START -->", "<!-- CIBUS-APP-END -->"
 SITE_MANIFEST = '<link rel="manifest" href="/site.webmanifest">'
