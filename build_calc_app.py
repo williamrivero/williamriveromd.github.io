@@ -335,6 +335,10 @@ def offline_manifest(texts: dict[Path, str]) -> dict:
         assets |= assets_of(p, t)
     assets.add(f"/assets/calc-app.js")
     assets.update({"/assets/rcm-hero-effects.js", "/assets/rcm-hero-effects.css"})
+    if "/assets/rcm-pdf-kit.js" in assets:
+        # The PDF kit fetches its fonts and logo by script, so no page markup names them.
+        assets.update("/" + f.relative_to(REPO).as_posix() for f in (REPO / "assets/fonts/inter-pdf").glob("*.ttf"))
+        assets.add("/images/brand-rcm-logo-pdf.png")
     if any("icd10-search-widget" in text for text in texts.values()):
         # The lazy lookup datasets are dependencies of the saved ICD-10 calculator.
         manifest = REPO / "assets/icd10-manifest.json"

@@ -33,7 +33,7 @@ var m=s.getItem('wgmr-theme-mode');if(m==='epaper'){m='light';s.setItem('wgmr-th
 var t=m;if(m==='auto'){var h=new Date().getHours();t=h>=6&&h<18?'light':(h>=18&&h<22?'dim':'dark');}
 d.setAttribute('data-theme-mode',m);s.setItem('wgmr-dark',t==='dim'||t==='dark'?'1':'0');
 if(t==='dim'||t==='dark')d.setAttribute('data-theme','dark');
-d.setAttribute('data-dimg','im6tbnj ifijqqf i7grhah ikxr3ga ijunfog iv5cxiw if1gpf4 ia9i2yt ig5ip2m icyk0o2 c7bwu51 ctj9t44 cdu69xg jwvn5j4 jk902h8 j6z7rhe joa4zqd js9w7ak');if(t==='dim'){d.setAttribute('data-shade','dim');if(document.readyState==='loading'){document.write('<link id="rc-dim-css" rel="stylesheet" href="'+C+'">');}else{var l=document.createElement('link');l.id='rc-dim-css';l.rel='stylesheet';l.href=C;document.head.appendChild(l);}}
+d.setAttribute('data-dimg','im6tbnj ifijqqf i7wp9ud ikxr3ga ijunfog iv5cxiw if1gpf4 ia9i2yt ig5ip2m icyk0o2 c7bwu51 ctj9t44 cdu69xg jwvn5j4 jk902h8 j6z7rhe joa4zqd js9w7ak');if(t==='dim'){d.setAttribute('data-shade','dim');if(document.readyState==='loading'){document.write('<link id="rc-dim-css" rel="stylesheet" href="'+C+'">');}else{var l=document.createElement('link');l.id='rc-dim-css';l.rel='stylesheet';l.href=C;document.head.appendChild(l);}}
 }catch(e){}})();</script>
 <script src="/assets/theme.02816c9ceb.js" defer></script>
 <!-- /rc-theme-boot -->
@@ -2272,6 +2272,21 @@ html[data-theme="dark"] .section-body p { color: #c0cad8; }
 .rx-cell-unit{font-size:11px;color:#6b7280;margin-top:2px;}
 .rx-restrict{color:#c0392b;}
 .rx-increase{color:#166534;}
+.rx-report-bar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;padding:14px 20px;background:#f6f9fa;border:1px solid #e2e6eb;border-top:0;}
+.rx-report-text{flex:1 1 240px;font-size:13.5px;line-height:1.5;color:#4a5568;}
+.rx-report-text strong{display:block;font-size:15px;color:#1e2a38;}
+.rx-report-text a{color:#1a6b72;font-weight:700;text-decoration:underline;}
+.rx-report-btns{display:flex;flex-wrap:wrap;gap:8px;}
+.rx-report-bar .rx-sign-btn{min-height:44px;}
+.rx-report-bar .rx-sign-btn:disabled{opacity:.65;cursor:progress;}
+html[data-theme="dark"] .rx-report-bar{background:#f6f9fa !important;border-color:#e2e6eb !important;}
+html[data-theme="dark"] .rx-report-text{color:#4a5568 !important;}
+html[data-theme="dark"] .rx-report-text strong{color:#1e2a38 !important;}
+html[data-theme="dark"] .rx-report-text a{color:#1a6b72 !important;}
+/* Both boxes stay light in every theme. The Twilight builder lightens teal text, so pin it here (an id outranks it). */
+#rx-report-bar .rx-report-text a,#rx-report-bar .rx-sign-btn:not(.rx-sign-pdf),#rx-sign .rx-sign-head,#rx-sign .rx-sign-btn:not(.rx-sign-pdf){color:#1a6b72 !important;}
+@media(max-width:560px){.rx-report-btns,.rx-report-btns .rx-sign-btn{width:100%;}}
+@media print{.rx-report-bar{display:none;}}
 .rx-sign{border-top:1px solid var(--border,#e2e6eb);padding:16px 20px 18px;background:#f6f9fa;}
 .rx-sign-head{font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--teal,#1a6b72);margin-bottom:10px;}
 .rx-sign-head span{display:block;font-size:12px;font-weight:400;letter-spacing:0;text-transform:none;color:#4a5568;margin-top:3px;}
@@ -3160,6 +3175,11 @@ window.addEventListener('popstate',function(){if(lb&&lb.classList.contains('open
 <p id="res-sub">Based on your weight, stage, and clinical profile</p>
 </div>
 <span class="stage-pill" id="stage-pill" style="background:rgba(255,255,255,.12);color:white;"></span>
+</div>
+<!-- PDF REPORT BAR: first thing under the result title, so the report is never buried below the tables -->
+<div class="rx-report-bar" id="rx-report-bar">
+<div class="rx-report-text"><strong>PDF report</strong><span id="rx-report-status" role="status">The full prescription with the meal or feeding plan, ready to download.</span></div>
+<div class="rx-report-btns"><button type="button" class="rx-sign-btn rx-sign-pdf rx-pdf-btn" onclick="exportDietPDF(this)">⬇ Download PDF report</button><button type="button" class="rx-sign-btn" onclick="document.getElementById('rx-sign').scrollIntoView({behavior:'smooth',block:'center'})">Add name, clinic or remarks</button></div>
 </div>
 <!-- WEIGHT GOAL SUMMARY (populated by runCalc when wg != maintain) -->
 <div id="wg-summary" style="display:none;"></div>
@@ -4165,16 +4185,40 @@ function _addLogoToPDF(doc, logo, pageW, headerH, margin) {
 
 // ── PDF EXPORT ────────────────────────────────────────────────────────
 // Medical-document layout from assets/rcm-pdf-kit.js (shared with the Recipe Analyzer).
+// The report bar under the result title says what happened, with a link to the finished file:
+// some phones and in-app browsers save a download silently or not at all.
+var RX_REPORT_READY = 'The full prescription with the meal or feeding plan, ready to download.';
+function _rxReportStatus(msg, url, file) {
+  var el = document.getElementById('rx-report-status');
+  if (!el) return;
+  el.textContent = msg;
+  if (url) {
+    var a = document.createElement('a');
+    a.href = url; a.target = '_blank'; a.rel = 'noopener'; a.textContent = 'Open the PDF';
+    a.setAttribute('aria-label', 'Open the PDF ' + file);
+    el.appendChild(document.createTextNode(' ')); el.appendChild(a);
+  }
+}
 function exportDietPDF(btn) {
   if (!window.RCMPdf) { alert('The PDF tools have not finished loading. Wait a moment and try again.'); return; }
   var allBtns = document.querySelectorAll('.rx-pdf-btn');
-  allBtns.forEach(function(b){ b.disabled=true; b.textContent='Generating…'; });
-  var done = function(){ allBtns.forEach(function(b){ b.disabled=false; b.textContent='⬇ PDF'; }); };
+  allBtns.forEach(function(b){ if (!b.dataset.label) b.dataset.label = b.textContent; b.disabled=true; b.textContent='Generating…'; });
+  _rxReportStatus('Making the PDF…');
+  var done = function(){ allBtns.forEach(function(b){ b.disabled=false; b.textContent=b.dataset.label; }); };
+  var fail = function(e){ _rxReportStatus('The PDF could not be made. Check the connection and try again.'); alert('PDF export error: '+e.message); done(); };
   RCMPdf.load(function(err){
-    if (err) { alert('PDF export error: '+err.message); done(); return; }
+    if (err) { fail(err); return; }
     _loadClinicLogo(_clinicSlug(), function(logo) {
       setTimeout(function(){
-        try { _doExportDietPDF(logo); } catch(e) { alert('PDF export error: '+e.message); }
+        try {
+          var out = _doExportDietPDF(logo);
+          if (window._rxPdfUrl) URL.revokeObjectURL(window._rxPdfUrl);
+          window._rxPdfUrl = URL.createObjectURL(out.blob);
+          var a = document.createElement('a');
+          a.href = window._rxPdfUrl; a.download = out.file; a.style.display = 'none';
+          document.body.appendChild(a); a.click(); a.remove();
+          _rxReportStatus('Report made: ' + out.file + '. Look in Downloads, or', window._rxPdfUrl, out.file);
+        } catch(e) { fail(e); return; }
         done();
       }, 30);
     });
@@ -4405,7 +4449,12 @@ function _doExportDietPDF(logo) {
    .concat(val('mp-texture') === 'tube' ? ['Boullata, J. I., Carrera, A. L., Harvey, L., et al. (2017). ASPEN safe practices for enteral nutrition therapy. Journal of Parenteral and Enteral Nutrition, 41(1), 15–103. https://doi.org/10.1177/0148607116673053'] : []), 'Guideline sources');
 
   var file = (name||'Patient').replace(/\s+/g,'-').replace(/[^A-Za-z0-9\-]/g,'') || 'Patient';
-  K.finish(new Date().toISOString().slice(0,10)+'-Nutrition-Rx-'+file+'.pdf');
+  file = new Date().toISOString().slice(0,10)+'-Nutrition-Rx-'+file+'.pdf';
+  // Build the file once (a second jsPDF output repeats the fonts): the same copy is downloaded and linked.
+  var blob;
+  K.doc.save = function(){ blob = K.doc.output('blob'); };
+  K.finish(file);
+  return { file: file, blob: blob };
 }
 
 // ── WEIGHT GOAL TOGGLE ──────────────────────────────────────────────
@@ -5054,6 +5103,7 @@ function runCalc(){
   // ── Show results ──
   const panel = document.getElementById('results-panel');
   panel.classList.add('show');
+  _rxReportStatus(RX_REPORT_READY);
   panel.scrollIntoView({behavior:'smooth', block:'start'});
 }
 
