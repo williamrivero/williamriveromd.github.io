@@ -1696,6 +1696,21 @@
     }
     if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", run); else run();
   })();
+  /* Follow line (Dec 30 2026, William): the channel and the Facebook Page under every page's footer. The homepage and
+     About carry the same links in their own footers; /why-free keeps its own design. */
+  (function () {
+    function run() {
+      if (/^\/why-free/.test(location.pathname) || document.querySelector(".rcm-follow")) return;
+      var f = document.querySelectorAll("body>footer:is(.guide-footer,.w-foot,.atlas-footer,.site-footer,.rr-footer,.dm-foot,.rv-foot)");
+      if (!f.length) return;
+      var p = document.createElement("p"); p.className = "rcm-follow";
+      p.style.cssText = "margin:8px 0 0;flex-basis:100%;grid-column:1/-1;text-align:center";
+      p.innerHTML = 'Follow us: <a href="https://www.youtube.com/@RenalCareMatters" target="_blank" rel="noopener" style="display:inline-block;padding:6px 4px">YouTube</a> \u00b7 ' +
+        '<a href="https://www.facebook.com/renalcarematters" target="_blank" rel="noopener" style="display:inline-block;padding:6px 4px">Facebook</a>';
+      f[f.length - 1].appendChild(p);
+    }
+    if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", run); else run();
+  })();
 })();
 
 /* Cookie-free usage events (Dec 18 2026, Dr. Rivero said "implement" to the analytics growth plan, action 1).

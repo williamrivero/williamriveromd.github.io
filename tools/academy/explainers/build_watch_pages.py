@@ -908,6 +908,8 @@ def build_index(durs: dict) -> None:
     page = wl_apply(page)
     from home_intro import apply as intro_apply
     page = intro_apply(page)
+    from teaching_videos import apply_watch   # the YouTube teaching videos (Dec 30 2026)
+    page = apply_watch(page)
     (REPO / "watch" / "index.html").write_text(page, encoding="utf-8")
     print(f"watch/index.html  ({len(by)} videos, {round(secs / 60)} min)")
 

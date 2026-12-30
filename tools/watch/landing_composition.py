@@ -135,7 +135,7 @@ def render(groups):
     <a class="wl-topic-link" id="wl-topic-link" href="#{g0["id"]}">Browse {len(g0["videos"])} video{"s" if len(g0["videos"]) != 1 else ""} →</a>
    </div>
    <p class="wl-desc hero-tagline">Short cartoon explainers, one to four minutes each, show how to use the free tools on this site. Tap a video to play it here. Each one also has its own page to share and a button that opens the tool.</p>
-   <div class="wl-actions"><a class="wl-button wl-primary" href="#{g0["id"]}">Browse all videos</a><a class="wl-button" href="#sharing">How sharing works</a></div>
+   <div class="wl-actions"><a class="wl-button wl-primary" href="#{g0["id"]}">Browse all videos</a><a class="wl-button" href="#teaching">Teaching videos</a><a class="wl-button" href="#sharing">How sharing works</a></div>
    <p class="wl-free hero-meta">{n} videos · {minutes} minutes in all · Each with a transcript · Free</p>
    <span id="wl-status" class="wl-vh" role="status"></span>
   </div>
