@@ -339,7 +339,7 @@ D = {
     pit=['Assuming the unit’s holiday schedule is known to the patient: confirm it in writing before December.',
          'Over-the-counter pain relievers for “hangover” in CKD.'],
     faq=[('Can I eat lechon?', 'One slice of the meat, no skin and no sarsa, fits most plans.'),
-         ('My unit is closed on the 25th. What do I do?', 'Ask now for the rescheduled session; never skip one.'),
+         ('My unit is closed on the 25th. What do I do?', 'Ask now for the rescheduled session; never skip one. If you miss one, contact your unit right away, even if you feel well.'),
          ('Is fruit salad a healthy dessert?', 'It is high in potassium and sugar: 2 kutsara, not a bowl.'),
          ('What if I ate too much?', 'Keep the next meals plain and low in salt; watch for red-flag symptoms.')],
     teach=['Name your three biggest holiday kidney traps.', 'When is your next dialysis session over the holidays?', 'Which symptoms mean the ER now?'],
