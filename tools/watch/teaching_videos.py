@@ -23,13 +23,13 @@ BLOCK = re.compile(re.escape(START) + ".*?" + re.escape(END) + r"\n?", re.S)
 E = lambda v: html.escape(str(v), quote=True)
 
 VIDEOS = [
-    dict(key="diabetes", id="fwcZ0kb9574", dur="5:43", title="Diabetes: Paano Kumain Nang Hindi Iniiwan ang Kanin",
+    dict(key="diabetes", id="_23AFgiv2us", dur="5:51", title="May Diabetes Ka? Hindi Mo Kailangang Iwan ang Kanin",
          desc="How to eat with diabetes without giving up rice: what your sugar numbers mean, how to divide the plate, and what to do when sugar drops too low.",
          guide="filipino-diabetic-diet", guide_label="Read the food guide"),
-    dict(key="high-blood", id="MU9lYml2w28", dur="6:33", title="High Blood: Bakit Walang Sintomas Pero Delikado",
+    dict(key="high-blood", id="nN89gy52lSo", dur="6:41", title="High Blood: Bakit Wala Kang Nararamdaman?",
          desc="Why high blood pressure is silent, what the two numbers mean, how to measure it correctly at home, and when medicine is needed.",
          guide="managing-hypertension", guide_label="Read the BP guide"),
-    dict(key="cholesterol", id="N_PQETW8bfk", dur="6:10", title="Cholesterol: Ang Tahimik na Bara sa Ugat",
+    dict(key="cholesterol", id="nWs0PW3MHxM", dur="6:16", title="Cholesterol: Ang Tahimik na Bara sa Ugat",
          desc="How arteries narrow, how to read a lipid panel, what to swap in Filipino cooking, and who needs a statin.",
          guide="cholesterol-diet-guide", guide_label="Read the cholesterol guide"),
     dict(key="dialysis-options", id="RSCdtfVZXEM", dur="6:14", title="Dialysis Na Ba? May 4 Options Ka",
