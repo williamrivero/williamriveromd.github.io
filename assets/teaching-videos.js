@@ -29,6 +29,7 @@
       (lang === "tl" ? "" : "&cc_load_policy=1&cc_lang_pref=en");
     f.title = t; f.allow = "autoplay; encrypted-media; fullscreen; picture-in-picture"; f.allowFullscreen = true;
     f.referrerPolicy = "strict-origin-when-cross-origin";
+    dlg.classList.toggle("ytl-v", a.hasAttribute("data-ytl-short"));
     dlg.querySelector(".ytl-frame").replaceChildren(f);
     dlg.querySelector("#ytl-dlg-t").textContent = t;
     dlg.querySelector(".ytl-open").href = a.href;

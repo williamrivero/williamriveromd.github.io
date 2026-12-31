@@ -3,7 +3,7 @@
 
 The picture is our own copy; YouTube is contacted only after a tap (assets/teaching-videos.js, youtube-nocookie.com).
 On a guide the card sits in the hero, like every explainer card. To add a video: one VIDEOS row, an 800x450 picture in
-images/teaching/<key>.webp, then run this script.
+images/teaching/<key>.webp, then run this script. A Short is one SHORTS row and images/teaching/short-<key>.webp.
 
     python3 tools/watch/teaching_videos.py           # patch watch/index.html and the guides (idempotent)
     python3 tools/watch/teaching_videos.py --check   # exit 1 when a page would change
@@ -28,13 +28,31 @@ VIDEOS = [
          guide="filipino-diabetic-diet", guide_label="Read the food guide"),
     dict(key="high-blood", id="MU9lYml2w28", dur="6:33", title="High Blood: Bakit Walang Sintomas Pero Delikado",
          desc="Why high blood pressure is silent, what the two numbers mean, how to measure it correctly at home, and when medicine is needed.",
-         guide="managing-hypertension", guide_label="Read the blood pressure guide"),
+         guide="managing-hypertension", guide_label="Read the BP guide"),
     dict(key="cholesterol", id="tGw-2KC8Pf0", dur="6:25", title="Cholesterol: Ang Tahimik na Bara sa Ugat",
          desc="How arteries narrow, how to read a lipid panel, what to swap in Filipino cooking, and who needs a statin.",
          guide="cholesterol-diet-guide", guide_label="Read the cholesterol guide"),
+    dict(key="dialysis-options", id="RSCdtfVZXEM", dur="6:14", title="Dialysis Na Ba? May 4 Options Ka",
+         desc="When dialysis is really needed, the four options (hemodialysis, peritoneal dialysis, transplant and conservative kidney care), and what to ask your doctor.",
+         guide="dialysis-coming-pre-eskd", guide_label="Read the preparing guide"),
 ]
 
-CSS = """.ytl{display:grid;grid-template-columns:176px minmax(0,1fr);gap:14px;align-items:center;max-width:540px;margin:16px 0 0;padding:10px;box-sizing:border-box;text-align:left;background:#fff;border:1px solid #d9e1ea;border-radius:14px;box-shadow:0 4px 14px rgba(15,30,51,.07);color:#3d4a5c}
+# YouTube Shorts, on /watch/ only, newest first. Picture: images/teaching/short-<key>.webp, 360x512, the top of a frame.
+# link: the free handout or guide on the same subject.
+SHORTS = [
+    dict(key="options", id="_uRzrX4lKhc", dur="0:57", title="Dialysis Na Raw? May 4 Options Ka", link="/handouts/choosing-kidney-treatment"),
+    dict(key="foamy", id="Q0JUEHZzFto", dur="0:51", title="Mabula ang Ihi Mo? Kailan Dapat Magpa-test", link="/guides/proteins-proteinuria"),
+    dict(key="fluid", id="KyzGq6mxf74", dur="1:06", title="Gaano Karami ang Puwede Kong Inumin? (Dialysis)", link="/handouts/how-much-can-i-drink"),
+    dict(key="diabetes", id="Icj-sWNfxq4", dur="1:13", title="May Diabetes? Hindi Mo Kailangang Iwan ang Kanin", link="/handouts/diabetic-diet-guide"),
+    dict(key="catheter", id="f0XvPLKtXAg", dur="0:47", title="Nabasa ang Dialysis Catheter Mo? Gawin Ito", link="/handouts/dialysis-catheter-care"),
+    dict(key="first", id="fYImv_qNEFg", dur="0:53", title="First Dialysis Mo Bukas? Ito ang Aasahan", link="/handouts/first-month-hemodialysis"),
+    dict(key="albumin", id="lo_a1F2s3pQ", dur="0:51", title="Kumakain Ka Naman, Bakit Mababa ang Albumin?", link="/handouts/low-albumin-dialysis"),
+    dict(key="cramps", id="IIUW6Y7sjB4", dur="0:50", title="Pinupulikat sa Dialysis? Huwag Mong Tiisin", link="/guides/dialysis-cramps-stasis-pigmentation"),
+    dict(key="missed", id="HjxIdqFiI_g", dur="0:52", title="Na-miss ang Dialysis? Gawin Ito Agad", link="/handouts/three-day-emergency-kidney-diet"),
+    dict(key="fistula", id="AOCT-zzqMKc", dur="0:50", title="Walang Masakit, Pero Humihina na Pala ang Fistula?", link="/handouts/av-fistula-graft-self-care"),
+]
+
+CSS = """.ytl{display:grid;grid-template-columns:176px minmax(0,1fr);gap:14px;align-items:center;max-width:540px;margin:16px 0;padding:10px;box-sizing:border-box;text-align:left;background:#fff;border:1px solid #d9e1ea;border-radius:14px;box-shadow:0 4px 14px rgba(15,30,51,.07);color:#3d4a5c}
 .ytl-thumb{position:relative;display:block;aspect-ratio:16/9;border-radius:9px;overflow:hidden;background:#fff}
 .ytl-thumb img{display:block;width:100%;height:100%;object-fit:cover}
 .ytl-play{position:absolute;right:6px;bottom:6px;display:flex;align-items:center;gap:5px;padding:6px 11px 6px 8px;border-radius:999px;background:#0e4a50;color:#fff;font:700 13px/1 Inter,system-ui,sans-serif;box-shadow:0 0 0 2px #fff,0 4px 12px rgba(0,0,0,.35)}
@@ -53,6 +71,12 @@ CSS = """.ytl{display:grid;grid-template-columns:176px minmax(0,1fr);gap:14px;al
 .ytl-grid .ytl-body{display:flex;flex-direction:column;flex:1;padding:14px 16px 16px}
 .ytl-grid .ytl-t{font-size:17px}.ytl-grid .ytl-s{font-size:14.5px;line-height:1.55}.ytl-grid .ytl-acts{margin-top:auto;padding-top:12px}
 .ytl-head{display:flex;flex-wrap:wrap;align-items:center;gap:10px 18px;margin:0 0 14px}.ytl-head .vi-gd{flex:1 1 380px;margin:0}
+.ytl-sh-h{margin:28px 0 12px;font:700 20px/1.3 Inter,system-ui,sans-serif}
+.ytl-shorts{display:grid;grid-template-columns:repeat(auto-fill,minmax(172px,1fr));gap:16px}
+.ytl-shorts .ytl{display:flex;flex-direction:column;align-items:stretch;gap:0;max-width:none;margin:0;padding:0;overflow:hidden}
+.ytl-shorts .ytl-thumb{aspect-ratio:360/512;border-radius:0}.ytl-shorts .ytl-body{display:flex;flex-direction:column;flex:1;padding:12px 12px 14px}
+.ytl-shorts .ytl-acts{margin-top:auto;padding-top:10px}
+#ytl-dlg.ytl-v{width:min(94vw,440px,calc((100vh - 170px)*9/16))}#ytl-dlg.ytl-v .ytl-frame{aspect-ratio:9/16}
 html[data-theme~="dark"] .ytl{background:#161d2b;border-color:#2b3647;box-shadow:none}
 html[data-theme~="dark"] .ytl .ytl-t{color:#8fd3d8}html[data-theme~="dark"] .ytl .ytl-s{color:#c3ccd9}
 html[data-theme~="dark"] .ytl-acts a:not(.ytl-sub){color:#8fd3d8;border-color:#4a7f84}html[data-theme~="dark"] .ytl-acts a:not(.ytl-sub):hover{background:#1d2a40}
@@ -62,7 +86,7 @@ html[data-theme~="dark"] .ytl-acts a:not(.ytl-sub){color:#8fd3d8;border-color:#4
 .ytl-close{flex:none;width:44px;height:44px;border:0;border-radius:10px;background:rgba(255,255,255,.14);color:#fff;font-size:26px;line-height:1;cursor:pointer}
 .ytl-frame{aspect-ratio:16/9;background:#000}.ytl-frame iframe{display:block;width:100%;height:100%;border:0}
 .ytl-links{display:flex;flex-wrap:wrap;gap:10px;padding:12px 16px}.ytl-links a.ytl-open{color:#fff;border-color:rgba(255,255,255,.5)}
-@media (max-width:520px){.ytl{grid-template-columns:1fr}}
+@media (max-width:520px){.ytl{grid-template-columns:1fr}.ytl-shorts{grid-template-columns:1fr 1fr;gap:12px}#ytl-dlg.ytl-v{width:min(94vw,calc((100vh - 170px)*9/16))}}
 @media print{.ytl,#teaching,#ytl-dlg{display:none!important}}"""
 
 PLAY = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l11-6.5z"/></svg>'
@@ -84,6 +108,15 @@ def thumb(v, lazy):
             f'{" loading=" + chr(34) + "lazy" + chr(34) if lazy else ""} decoding="async"><span class="ytl-play" aria-hidden="true">{PLAY}{v["dur"]}</span></a>')
 
 
+def short(v):
+    src = f'images/teaching/short-{v["key"]}.webp'
+    label = "Free handout" if v["link"].startswith("/handouts/") else "Read the guide"
+    return (f'<div class="ytl"><a class="ytl-thumb" href="https://www.youtube.com/shorts/{v["id"]}" data-ytl="{v["id"]}" data-ytl-short data-ytl-title="{E(v["title"])}" '
+            f'aria-label="Play the Short: {E(v["title"])}, {v["dur"]}"><img src="/{src}?v={digest(src)}" alt="" width="360" height="512" loading="lazy" decoding="async">'
+            f'<span class="ytl-play" aria-hidden="true">{PLAY}{v["dur"]}</span></a><div class="ytl-body"><h4 class="ytl-t" lang="tl">{E(v["title"])}</h4>'
+            f'<div class="ytl-acts"><a href="{v["link"]}" aria-label="{label}: {E(v["title"])}">{label}</a></div></div></div>')
+
+
 def subscribe(label="Subscribe on YouTube"):
     return f'<a class="ytl-sub" href="{CHANNEL}?sub_confirmation=1" target="_blank" rel="noopener">{label}</a>'
 
@@ -92,12 +125,17 @@ def section():
     cards = "\n".join(
         f'<div class="ytl">{thumb(v, True)}<div class="ytl-body"><h3 class="ytl-t" lang="tl">{E(v["title"])}</h3><p class="ytl-s">{E(v["desc"])}</p>'
         f'<div class="ytl-acts"><a href="/guides/{v["guide"]}">{E(v["guide_label"])} &rarr;</a></div></div></div>' for v in VIDEOS)
+    shorts = "\n".join(short(v) for v in SHORTS)
     return f'''{START}
 <section class="vi-group" id="teaching" aria-labelledby="teaching-title">{assets()}
 <h2 id="teaching-title">Teaching videos</h2>
 <div class="ytl-head"><p class="vi-gd">Longer lessons for patients and families, about six minutes each, in Filipino with English subtitles. They play from YouTube when you tap.</p><div class="ytl-acts" style="margin:0">{subscribe()}</div></div>
 <div class="ytl-grid">
 {cards}
+</div>
+<h3 class="ytl-sh-h" id="shorts">Shorts: one question, about a minute</h3>
+<div class="ytl-shorts">
+{shorts}
 </div>
 </section>
 {END}
