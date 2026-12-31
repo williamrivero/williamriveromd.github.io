@@ -25,7 +25,7 @@
   var $ = function (id) { return document.getElementById(id); };
   var el = {
     q: $("lc-q"), clearSearch: $("lc-search-clear"), near: $("lc-near"), region: $("lc-region"), prov: $("lc-prov"), muni: $("lc-muni"),
-    sector: $("lc-sector"), year: $("lc-year"), prec: $("lc-prec"), clear: $("lc-clear"), area: $("lc-area"),
+    sector: $("lc-sector"), training: $("lc-training"), year: $("lc-year"), prec: $("lc-prec"), clear: $("lc-clear"), area: $("lc-area"),
     count: $("lc-count"), live: $("lc-live"), list: $("lc-list"), card: $("lc-card"), panel: $("lc-panel"),
     msg: $("lc-msg"), mapmsg: $("lc-mapmsg"), map: $("lc-map"), print: $("lc-print"), printBtn: $("lc-printbtn"),
     bar: $("lc-bar"), toast: $("lc-toast"), listhead: $("lc-listhead"), more: $("lc-more"),
@@ -35,7 +35,7 @@
   // Hospital context: card callbacks keep optional context out of the core data.
   var cardCallbacks = [];
   var META = null, ZMETA = null, ALL = [], ZALL = [], EVERY = [], BYID = {}, today = todayIso();
-  var state = { q: "", region: "", prov: "", muni: "", sector: "", year: "", prec: "", here: null, hereLabel: null, nearMode: false,
+  var state = { q: "", region: "", prov: "", muni: "", sector: "", year: "", prec: "", training: "", here: null, hereLabel: null, nearMode: false,
                 areaOnly: true, results: [], selected: null, hd: true, kt: true, pd: true };
   var map = null, mapReady = false, mapLoading = false, lastFocus = null, panelBounds = null;
 
@@ -347,7 +347,7 @@
     var active = allowedTypes().filter(function(t) { return state[t]; }).sort().join(",");
     if (chosen === active) return;
     var memory = event.state && event.state.lcList;
-    if (memory) { listMemory = memory; ["q","region","prov","muni","sector","year","prec"].forEach(function(key) { state[key] = memory[key] || ""; if (el[key]) el[key].value = state[key]; }); }
+    if (memory) { listMemory = memory; ["q","region","prov","muni","sector","year","prec","training"].forEach(function(key) { state[key] = memory[key] || ""; if (el[key]) el[key].value = state[key]; }); }
     readShow();
     allowedTypes().forEach(function(t) { if (state[t]) loadType(t); });
     update();
@@ -871,7 +871,7 @@
   }
   var listMemory = null;
   function rememberList() {
-    listMemory = {scrollTop:listScroll.scrollTop,q:state.q,region:state.region,prov:state.prov,muni:state.muni,sector:state.sector,year:state.year,prec:state.prec,show:allowedTypes().filter(function(t) { return state[t]; })};
+    listMemory = {scrollTop:listScroll.scrollTop,q:state.q,region:state.region,prov:state.prov,muni:state.muni,sector:state.sector,year:state.year,prec:state.prec,training:state.training,show:allowedTypes().filter(function(t) { return state[t]; })};
     history.replaceState(Object.assign({},history.state,{lcList:listMemory}),"",location.href);
   }
   function restoreList() {
@@ -1237,7 +1237,30 @@
     state.muni = el.muni.value;
   }
 
+  // Nephrology fellowship training (PSN public list): programs of the hospital on this card, whichever listing leads it.
+  var TRAINING = CFG.training || {h:{},regions:[],counts:{}}, trainingTurnedOnHospitals = false;
+  function trainingOf(c) {
+    var hit = [c].concat(c._optional || []).find(function(r) { return TRAINING.h[r.id]; });
+    return hit ? TRAINING.h[hit.id] : null;
+  }
+  function trainingTotal(kind) { return Object.keys(TRAINING.h).filter(function(id) { return kind === "all" || TRAINING.h[id].indexOf(kind) >= 0; }).length; }
+  function syncTraining() {
+    if (!el.training) return;
+    el.training.value = state.training;
+    var note = $("lc-training-note"); note.hidden = !state.training; if (!state.training) return;
+    var adult = TRAINING.counts.adult, peds = TRAINING.counts.peds, noPeds = peds - trainingTotal("peds");
+    note.innerHTML = "The Finder has the " + trainingTotal("all") + " hospitals named on the " + safeLink(TRAINING.source, "PSN list of accredited institutions") + " (checked " + esc(fmtDate(TRAINING.checked)) + "). Accreditation dates on that list end in " + esc(TRAINING.through.slice(0,4)) + ". PSN counted " + adult + " adult and " + peds + " pediatric programs in December 2026, so at least " + (adult - trainingTotal("adult") + noPeds) + " programs (" + (adult - trainingTotal("adult")) + " adult, " + noPeds + " pediatric) are not shown here.";
+  }
+  function setTraining(value) {
+    state.training = value;
+    if (value && !state.hospitals) { trainingTurnedOnHospitals = true; state.hospitals = true; writeShow(); }
+    else if (!value && trainingTurnedOnHospitals) { trainingTurnedOnHospitals = false; state.hospitals = false; writeShow(); }
+    syncTraining(); if (state.selected) closeCard(); refreshSelects(); update();
+    if (value) Promise.resolve(loadType("hospitals")).then(function() { return loadNeededRegions("hospitals", null, TRAINING.regions); }).then(function() { if (state.training === value) update(); }).catch(function() { showStatus(); });
+  }
+
   function matches(c, tokens, hidden) {
+    if (state.training) { var programs = trainingOf(c); if (!programs || state.training !== "all" && programs.indexOf(state.training) < 0) return false; }
     if (!hidden && !(state.hd && isHdInquiry(c)) && !services(c).some(function(t) { return state[t]; })) return false;
     if (c._malasakit && !faSub.malasakit && services(c).filter(function(t) { return t !== "assist-local" && state[t]; }).length === 0) return false;
     if (c._type === "assist-local" && !faSub[c._sub]) return false;
@@ -1271,12 +1294,12 @@
     if (normalizedQuery !== state.q) { normalizedQuery = state.q; normalizedTokens = expand(state.q, true).split(" ").filter(Boolean); }
     return normalizedTokens;
   }
-  function hasNamedSearch() { return !!(queryTokens().length || state.hereLabel || state.region || state.prov || state.muni); }
+  function hasNamedSearch() { return !!(queryTokens().length || state.hereLabel || state.region || state.prov || state.muni || state.training); }
   function mapViewLimited() { return !hasNamedSearch() && (state.areaOnly || phoneMq.matches); }
   var searchNarrow = null;
   function compute(prefiltered) {
     var tokens = queryTokens(), query = tokens.join(" ");
-    var scope = JSON.stringify([state.region,state.prov,state.muni,state.sector,state.year,state.prec,el.sector.disabled,allowedTypes().map(function(t) { return state[t]; }),faSub,geographicNames.has(query),Object.keys(searchAddresses).length]);
+    var scope = JSON.stringify([state.region,state.prov,state.muni,state.sector,state.year,state.prec,state.training,el.sector.disabled,allowedTypes().map(function(t) { return state[t]; }),faSub,geographicNames.has(query),Object.keys(searchAddresses).length]);
     var candidates = searchNarrow && searchNarrow.rows === EVERY && searchNarrow.scope === scope && query.indexOf(searchNarrow.query) === 0 ? searchNarrow.results : EVERY;
     var res = prefiltered || candidates.filter(function (c) { return matches(c, tokens) && (c._type !== "assist-local" || located(c)); });
     searchNarrow = {rows:EVERY,scope:scope,query:query,results:res};
@@ -1480,7 +1503,7 @@
       (nz ? " and Z Benefits: " + num(nz) + " facilities; some offer both" : "") + (parts.length ? " " + parts.join(", ") : "");
     var unmapped = res.filter(function(c) { return !located(c); }).length;
     // Dec 18 2026 review: the count line wrapped to five lines on phones. One short line; the breakdown sits behind "Details".
-    var countText = num(res.length) + (res.length === 1 ? " center" : " centers") + (queryTokens().length ? " matching your search" : state.hereLabel ? " within " + NEAR_KM + " km of " + state.hereLabel : hasNamedSearch() ? " in the selected area" : mapViewLimited() ? " in this view" : " listed");
+    var countText = num(res.length) + (res.length === 1 ? " center" : " centers") + (queryTokens().length ? " matching your search" : state.hereLabel ? " within " + NEAR_KM + " km of " + state.hereLabel : state.training && !state.region && !state.prov && !state.muni ? " with nephrology training" : hasNamedSearch() ? " in the selected area" : mapViewLimited() ? " in this view" : " listed");
     var countParts = [];
     if (unmapped) countParts.push(num(unmapped) + " not on the map");
     if (state.hd) {
@@ -1695,7 +1718,7 @@
     [[".lc-search","locator-search-row"],[".lc-quick","locator-title-row"],["#lc-count","locator-count-note"],["#lc-pop-map-legend","locator-pop-legend"],["#lc-map","locator-map"],["#lc-details","locator-filters"],["#lc-centers","locator-index"]].forEach(function(pair) { var node = document.querySelector(pair[0]); if (node) node.dataset.testid = pair[1]; });
     layout(true);
   }
-  function cardContext() { return {favoriteButton, NHFR_TYPES, META, ZMETA, typeMeta, services, esc, safeLink, displayName, formatAddress, markerColors, markerSvg, badgesHtml, buildingPin, located, directionsAddress, approximateExplanation, precText, exactAddressRequest, zNote, TYPE_NAMES, PROGRAM_URLS, homeLookup, uniq, EVERY, zSourceLine, sourceLine, reportHref, allowedTypes, state, copy, address, zLabel, fmtDate, SITE, today, actionIcon, markerType}; }
+  function cardContext() { return {favoriteButton, NHFR_TYPES, META, ZMETA, typeMeta, services, esc, safeLink, displayName, formatAddress, markerColors, markerSvg, badgesHtml, buildingPin, located, directionsAddress, approximateExplanation, precText, exactAddressRequest, zNote, TYPE_NAMES, PROGRAM_URLS, homeLookup, uniq, EVERY, zSourceLine, sourceLine, reportHref, allowedTypes, state, copy, address, zLabel, fmtDate, SITE, today, actionIcon, markerType, trainingOf, TRAINING}; }
   function ensureCard() {
     if (cardModule) return Promise.resolve(cardModule);
     if (!cardLoading) cardLoading = Promise.all([
@@ -2546,7 +2569,7 @@
     if (state.here && state.nearMode) {
       var pts = res.filter(located).slice(0, 40).map(function (c) { return [c.x, c.y]; }).concat([[state.here.x, state.here.y]]);
       if (fit(pts, 13)) pendingScopeFit = false;
-    } else if (state.q || state.region || state.prov || state.muni) {
+    } else if (state.q || state.region || state.prov || state.muni || state.training) {
       if (fit(res.filter(located).map(function (c) { return [c.x, c.y]; }), 14)) pendingScopeFit = false;
     }
   }
@@ -2839,6 +2862,7 @@
     el.sector.addEventListener("change", function () { state.sector = el.sector.value; update(); });
     el.year.addEventListener("change", function () { state.year = el.year.value; update(); });
     el.prec.addEventListener("change", function () { state.prec = el.prec.value; update(); });
+    if (el.training) el.training.addEventListener("change", function () { setTraining(el.training.value); });
     el.area.addEventListener("change", function () {
       state.areaOnly = el.area.checked;
       if (!state.areaOnly && map && mapReady) { setSource("clinics", geojson()); setSource("zfac", zgeojson()); }
@@ -2956,7 +2980,7 @@
     document.querySelectorAll("[data-subtype]").forEach(function(input) { input.checked = true; });
     el.q.value = ""; el.region.value = ""; el.sector.value = ""; el.year.value = ""; el.prec.value = "";
     el.prov.value = ""; el.muni.value = "";
-    state.q = state.region = state.prov = state.muni = state.sector = state.year = state.prec = "";
+    state.q = state.region = state.prov = state.muni = state.sector = state.year = state.prec = state.training = ""; trainingTurnedOnHospitals = false; syncTraining();
     state.nearMode = false; state.here = null; state.hereLabel = null; el.near.setAttribute("aria-pressed", "false"); setMe(null); window.dispatchEvent(new CustomEvent("rcm:locator-place-cleared"));
     writeShow();
     [el.hd, el.zkt, el.zpd].forEach(function (b) { if (b) b.setAttribute("aria-pressed", "true"); });

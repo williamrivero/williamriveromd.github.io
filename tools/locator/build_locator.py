@@ -108,10 +108,27 @@ SOURCES_EXTRA = [
     {"name": "Boundaries: NAMRIA, PSA via OCHA HDX", "url": "https://data.humdata.org/dataset/cod-ab-phl", "note": "CC BY-IGO"},
     {"name": "Nephrologists by region: Philippine Society of Nephrology (PSN), 2026", "url": "#lc-nephrologists", "checked": "2026-12-14",
      "note": "Adult and pediatric nephrologists PSN lists in each region; people, not a count of full-time practice. Rates per million use the PSA 2024 census."},
+    {"name": "Nephrology fellowship training hospitals: PSN list of accredited institutions", "url": "https://psn.org.ph/education/accredited-institutions/", "checked": "2026-12-31",
+     "note": "Accreditation dates on the list end in December 2022. PSN counted 29 adult and 6 pediatric programs in December 2026; programs it has not named publicly are not shown."},
 ]
 
 
 NEPHRO_DATA = REPO / "data/locator/psn-nephrologists-2026.json"
+TRAINING_DATA = REPO / "data/locator/nephrology-training.json"
+
+
+def training_cfg():
+    """Nephrology fellowship training hospitals named on PSN's public list: {hospital record id: programs} for locator.js."""
+    d = json.loads(TRAINING_DATA.read_text(encoding="utf-8"))
+    index = json.loads((DATA_DIR / "hospitals/hospitals-index.json").read_text(encoding="utf-8"))
+    rows = index if isinstance(index, list) else index.get("records") or index.get("rows")
+    region = {r[0]: r[5] for r in rows}
+    for h in d["hospitals"]:
+        if region.get(h["id"]) != h["region"]:
+            raise ValueError(f"nephrology-training.json: {h['name']} has no matching hospital record ({h['id']})")
+    return {"source": d["source"], "checked": d["checked"], "through": d["latest_date_shown"],
+            "counts": {k: d["psn_counts"][k] for k in ("adult", "peds")},
+            "h": {h["id"]: h["programs"] for h in d["hospitals"]}, "regions": sorted({h["region"] for h in d["hospitals"]})}
 
 
 def nephrologists_cfg():
@@ -283,6 +300,7 @@ def page(data_name, meta, js, css, transport_js, hospital_js, financial_js, atla
         cfg["nephrologists"] = nephrologists_cfg()
     if hazards_js:
         cfg["hazards"] = {"url": HAZARDS_URL, "preview": HAZARDS_PREVIEW}
+    cfg["training"] = training_cfg()
     # Hospital context: immutable fingerprinted JSON, requested only on a hospital card.
     hospital_data = sorted((DATA_DIR / "hospital-context").glob("context.*.json"))
     if len(hospital_data) != 1:
@@ -456,6 +474,8 @@ var welcome=!location.search&&!location.hash;try{{welcome=welcome&&!localStorage
       <label class="lc-vh" for="lc-sector">Private or government</label><select class="lc-sel" id="lc-sector"><option value="">All ownership</option><option value="P">Private</option><option value="G">Government</option></select>
         <label class="lc-vh" for="lc-year">Accreditation listed through</label><select class="lc-sel" id="lc-year"><option value="">Any year</option>{"".join(f'<option value="{y}">Through {y}</option>' for y in years)}</select>
         <label class="lc-vh" for="lc-prec">Location precision</label><select class="lc-sel" id="lc-prec"><option value="">All locations</option><option value="exact">Exact building only</option></select>
+      <label class="lc-vh" for="lc-training">Nephrology fellowship training</label><select class="lc-sel" id="lc-training" style="grid-column:1/-1"><option value="">Fellowship training: any</option><option value="all">Nephrology training hospitals</option><option value="adult">Adult nephrology training</option><option value="peds">Pediatric nephrology training</option></select>
+      <p class="lc-small" id="lc-training-note" style="grid-column:1/-1;margin:0" hidden></p>
       </div></details>
     </div>
     </div>

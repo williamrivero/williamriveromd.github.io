@@ -109,6 +109,9 @@ window.RCMLocatorCard = function(context) {
       programs += '<p><strong>Ask the hospital about hemodialysis.</strong>' + (c.hospital_level === "Level 3" ? ' Level 3 hospitals provide dialysis: hemodialysis, peritoneal dialysis, or both.' : '') + '</p>';
     }
     if (c.hospital_level) programs += '<p>Hospital level: ' + esc(c.hospital_level) + ' · ' + safeLink('https://nhfr.doh.gov.ph/VActivefacilitiesList','DOH NHFR, December 3, 2026 export') + '</p>';
+    // Nephrology fellowship training: hospitals named on PSN's public list (data/locator/nephrology-training.json).
+    var training = context().trainingOf && context().trainingOf(c), trainingList = context().TRAINING;
+    if (training) programs += '<p><strong>Nephrology fellowship training:</strong> ' + (training.length > 1 ? 'adult and pediatric' : training[0] === 'peds' ? 'pediatric' : 'adult') + ' · ' + safeLink(trainingList.source, 'PSN list of accredited institutions') + ', which shows accreditation dates only through ' + esc(trainingList.through.slice(0,4)) + '.</p>';
     // Emergency room: DOH AO 2012-0012 requires emergency services in every licensed Level 1, 2 and 3 hospital.
     if (/^Level [123]$/.test(c.hospital_level || '')) programs += '<p><strong>Emergency room:</strong> DOH licensing requires emergency services in every Level 1, 2 and 3 hospital (Administrative Order 2012-0012). What the ER can handle differs by level; Level 2 and 3 hospitals add intensive care. For a life-threatening emergency, call 911 or go to the nearest hospital.</p>';
     if (c.prc_categories) programs += '<p>PRC directory category: ' + esc(c.prc_categories.join('; ')) + '</p>';
