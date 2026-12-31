@@ -23,10 +23,10 @@ BLOCK = re.compile(re.escape(START) + ".*?" + re.escape(END) + r"\n?", re.S)
 E = lambda v: html.escape(str(v), quote=True)
 
 VIDEOS = [
-    dict(key="diabetes", id="wQgYyQ871Sk", dur="6:02", title="Diabetes: Paano Kumain Nang Hindi Iniiwan ang Kanin",
+    dict(key="diabetes", id="fwcZ0kb9574", dur="5:43", title="Diabetes: Paano Kumain Nang Hindi Iniiwan ang Kanin",
          desc="How to eat with diabetes without giving up rice: what your sugar numbers mean, how to divide the plate, and what to do when sugar drops too low.",
          guide="filipino-diabetic-diet", guide_label="Read the food guide"),
-    dict(key="high-blood", id="JVY-KHZcL3Y", dur="6:57", title="High Blood: Bakit Walang Sintomas Pero Delikado",
+    dict(key="high-blood", id="MU9lYml2w28", dur="6:33", title="High Blood: Bakit Walang Sintomas Pero Delikado",
          desc="Why high blood pressure is silent, what the two numbers mean, how to measure it correctly at home, and when medicine is needed.",
          guide="managing-hypertension", guide_label="Read the blood pressure guide"),
     dict(key="cholesterol", id="tGw-2KC8Pf0", dur="6:25", title="Cholesterol: Ang Tahimik na Bara sa Ugat",
@@ -95,7 +95,7 @@ def section():
     return f'''{START}
 <section class="vi-group" id="teaching" aria-labelledby="teaching-title">{assets()}
 <h2 id="teaching-title">Teaching videos</h2>
-<div class="ytl-head"><p class="vi-gd">Longer lessons for patients and families, six to seven minutes each, in Filipino with English subtitles. They play from YouTube when you tap.</p><div class="ytl-acts" style="margin:0">{subscribe()}</div></div>
+<div class="ytl-head"><p class="vi-gd">Longer lessons for patients and families, about six minutes each, in Filipino with English subtitles. They play from YouTube when you tap.</p><div class="ytl-acts" style="margin:0">{subscribe()}</div></div>
 <div class="ytl-grid">
 {cards}
 </div>
