@@ -29,7 +29,7 @@ VIDEOS = [
     dict(key="high-blood", id="MU9lYml2w28", dur="6:33", title="High Blood: Bakit Walang Sintomas Pero Delikado",
          desc="Why high blood pressure is silent, what the two numbers mean, how to measure it correctly at home, and when medicine is needed.",
          guide="managing-hypertension", guide_label="Read the BP guide"),
-    dict(key="cholesterol", id="tGw-2KC8Pf0", dur="6:25", title="Cholesterol: Ang Tahimik na Bara sa Ugat",
+    dict(key="cholesterol", id="N_PQETW8bfk", dur="6:10", title="Cholesterol: Ang Tahimik na Bara sa Ugat",
          desc="How arteries narrow, how to read a lipid panel, what to swap in Filipino cooking, and who needs a statin.",
          guide="cholesterol-diet-guide", guide_label="Read the cholesterol guide"),
     dict(key="dialysis-options", id="RSCdtfVZXEM", dur="6:14", title="Dialysis Na Ba? May 4 Options Ka",
@@ -80,7 +80,7 @@ CSS = """.ytl{display:grid;grid-template-columns:176px minmax(0,1fr);gap:14px;al
 html[data-theme~="dark"] .ytl{background:#161d2b;border-color:#2b3647;box-shadow:none}
 html[data-theme~="dark"] .ytl .ytl-t{color:#8fd3d8}html[data-theme~="dark"] .ytl .ytl-s{color:#c3ccd9}
 html[data-theme~="dark"] .ytl-acts a:not(.ytl-sub){color:#8fd3d8;border-color:#4a7f84}html[data-theme~="dark"] .ytl-acts a:not(.ytl-sub):hover{background:#1d2a40}
-#ytl-dlg{width:min(96vw,1100px,calc((100vh - 170px)*16/9));max-width:none;max-height:none;padding:0;border:0;border-radius:12px;background:#0b1220;color:#fff}
+#ytl-dlg{margin:auto;width:min(96vw,1100px,calc((100vh - 170px)*16/9));max-width:none;max-height:none;padding:0;border:0;border-radius:12px;background:#0b1220;color:#fff}
 #ytl-dlg::backdrop{background:rgba(0,0,0,.88)}
 .ytl-bar{display:flex;align-items:center;gap:12px;padding:8px 8px 8px 16px}#ytl-dlg-t{flex:1;margin:0;font:700 15px/1.35 Inter,system-ui,sans-serif;color:#fff}
 .ytl-close{flex:none;width:44px;height:44px;border:0;border-radius:10px;background:rgba(255,255,255,.14);color:#fff;font-size:26px;line-height:1;cursor:pointer}
