@@ -318,75 +318,47 @@ ICON = {
 
 
 def tile_json(r) -> str:
-    """What the Taglish pill swaps on a tile (TL_JS): title, description, cover, page, PDF, prepare, booklet, share."""
+    """What the English | Taglish switch changes on a tile (TL_JS): title, cover, page and PDF."""
     w, h = r["thumb_wh"]
-    return json.dumps({"t": r["title"], "d": r["desc"], "img": r["thumb"], "w": w, "h": h, "href": r["landing"],
-                       "pdf": r["pdf"], "slug": r["slug"], "pages": r["pages"], "bk": bool(r["booklet"]),
-                       "su": SITE + r["landing"], "st": hp.caption(r)}, ensure_ascii=False, separators=(",", ":"))
+    return json.dumps({"t": r["title"], "img": r["thumb"], "w": w, "h": h, "href": r["landing"], "pdf": r["pdf"]},
+                      ensure_ascii=False, separators=(",", ":"))
 
 
-def card(it, eager=False) -> str:
-    """One handout tile. Every tile has the same rows (Dec 11 2026, William: "too large with uneven content"):
-    cover strip, title (2 lines), description (2 lines), language/fillable tags, one meta line, one row of
-    equal action buttons, one links line. Long text is clamped in CSS; the full text stays in the HTML."""
-    tags = []
-    if it["fillable"]:
-        tags.append('<li class="b-fill">Fillable</li>')
-    if len(it["languages"]) > 1:
-        tags.append(f'<li class="b-lang" title="{esc(", ".join(dict(LANGS)[x] for x in it["languages"]))}">'
-                    f'{"+".join(LANG_SHORT[x] for x in it["languages"] if x != "en")} card</li>')
-    meta = []
-    if it["pages"]:
-        meta.append(f'{it["pages"]} page{"s" if it["pages"] != 1 else ""}')
-    rev_full = ""
-    if it["reviewed"]:
-        r = it["reviewed"]
-        rev_full = f'Last reviewed {MONTHS[r.month - 1]} {r.day}, {r.year}'
-        meta.append(f'Reviewed {MONTHS[r.month - 1][:3]}. {r.year}')
-    href = it["landing"]
-    w, h = it["thumb_wh"]
-    blank = ""
-    thumb = (f'<a class="ho-thumb" href="{esc(href)}"{blank} tabindex="-1" aria-hidden="true">'
-             f'<img src="{esc(it["thumb"])}" alt="" width="{w}" height="{h}" loading="{"eager" if eager else "lazy"}" decoding="async"></a>')
-    acts = []
-    if it["pdf"]:
-        acts.append(f'<a class="ho-btn ho-btn-main" href="{esc(it["pdf"])}" target="_blank" rel="noopener" type="application/pdf" '
-                    f'aria-label="Download PDF" title="Download the PDF">{ICON["dl"]}<span>Download</span></a>')
-        acts.append(f'<a class="ho-btn ho-btn-ghost" href="/downloads/prepare?h={esc(it["slug"])}" aria-label="Prepare &amp; print" '
-                    f'title="Fill in, mark up and add notes before printing">{ICON["pen"]}<span>Prepare</span></a>')
-        if it["booklet"]:
-            acts.append(f'<button type="button" class="ho-btn ho-btn-ghost ho-bk" data-pdf="{esc(it["pdf"])}" data-slug="{esc(it["slug"])}" '
-                        f'data-title="{esc(it["title"])}" data-pages="{it["pages"]}" aria-haspopup="dialog" aria-label="Print booklet" '
-                        f'title="Print as a fold-and-staple booklet">{ICON["fold"]}<span>Booklet</span></button>')
+def card(it, eager=False, added="") -> str:
+    """One handout tile: cover, title, at most one badge, Download (Dec 31 2026, William: "there's so much going on on the
+    tile cards ... They have their own individual pages, right?"). The tile opens the handout's page, which carries Share,
+    Print as a booklet, Prepare & print, Add to packet, the guide, the web version, the language switch and the details.
+    `added` is the date badge of the Latest strip; elsewhere the badge says which other language the handout has.
+    "Select several" (pk.TILE_JS) swaps Download for Add while it is on."""
+    href, tl, langs = it["landing"], it.get("tl"), list(it["languages"])
+    if added:
+        badge = f'<span class="ho-badge b-new">{added}</span>'
+    elif tl:
+        badge = '<span class="ho-badge b-tl">Also in Taglish</span>'
+    elif len(langs) > 1:
+        badge = (f'<span class="ho-badge b-lang" title="{esc(", ".join(dict(LANGS)[x] for x in langs))}">'
+                 f'{"+".join(LANG_SHORT[x] for x in langs if x != "en")} card</span>')
     else:
-        acts.append(f'<a class="ho-btn ho-btn-main ho-btn-wide" href="{esc(it["page"])}">{ICON["eye"]}<span>Open the printable form</span></a>')
-    links = []
-    if it["guide"]:
-        links.append(f'<a href="/guides/{esc(it["guide"])}">Open the guide</a>')
-    if it["html"]:
-        links.append(f'<a href="{esc(it["html"])}">View online</a>')
+        badge = ""
+    w, h = it["thumb_wh"]
+    thumb = (f'<a class="ho-thumb" href="{esc(href)}" tabindex="-1" aria-hidden="true">'
+             f'<img src="{esc(it["thumb"])}" alt="" width="{w}" height="{h}" loading="{"eager" if eager else "lazy"}" decoding="async"></a>')
+    if it["pdf"]:
+        act = (f'<a class="ho-btn ho-btn-main" href="{esc(it["pdf"])}" target="_blank" rel="noopener" type="application/pdf" '
+               f'aria-label="Download PDF: {esc(it["title"])}">{ICON["dl"]}<span>Download</span></a>{pk.tile_button(it)}')
+    else:
+        act = f'<a class="ho-btn ho-btn-main" href="{esc(it["page"])}">{ICON["eye"]}<span>Open the form</span></a>'
     q = " ".join([it["title"], it["desc"], it["keywords"], CAT_LABEL[it["category"]]]).lower()
-    langs, alt = list(it["languages"]), ""
-    tl = it.get("tl")
+    alt = ""
     if tl:
         q += " taglish tagalog " + " ".join([tl["title"], tl["desc"]]).lower()
         if "tl" not in langs:
             langs.append("tl")
         alt = f' data-en="{esc(tile_json(it))}" data-tl="{esc(tile_json(tl))}"'
-        tags.insert(0, '<li class="b-tl"><button type="button" class="ho-tlpill" aria-pressed="false" '
-                       f'title="Show this handout in Taglish" aria-label="Taglish version of {esc(it["title"])}">Taglish</button></li>')
     return (f'<article class="ho-card" data-cat="{it["category"]}" data-for="{" ".join(it["audience"])}" '
             f'data-fill="{1 if it["fillable"] else 0}" data-lang="{" ".join(langs)}" data-q="{esc(re.sub(r"\s+", " ", q))}"{alt}>'
-            f'{thumb}<button type="button" class="ho-share" data-share-url="{SITE}{esc(it["landing"])}" '
-            f'data-share-title="{esc(it["title"])}" data-share-text="{esc(hp.caption(it))}" '
-            f'aria-label="Share {esc(it["title"])}" title="Share this handout (sends its page, not the PDF)">{ICON["share"]}</button>{pk.tile_button(it)}'
-            f'<div class="ho-body"><h3><a href="{esc(href)}"{blank}>{esc(it["title"])}</a></h3>'
-            f'<p class="ho-desc" title="{esc(it["desc"])}">{esc(it["desc"])}</p>'
-            + (f'<ul class="ho-badges" aria-label="Details">{"".join(tags)}</ul>' if tags else "")
-            + f'<p class="ho-meta"{f" title={chr(34)}{esc(rev_full)}{chr(34)}" if rev_full else ""}>{" · ".join(meta)}</p>'
-            f'<div class="ho-acts">{"".join(acts)}</div>'
-            f'<p class="ho-links">{" · ".join(links)}</p>'
-            "</div></article>")
+            f'{thumb}<div class="ho-body"><h3><a href="{esc(href)}">{esc(it["title"])}</a></h3>{badge}'
+            f'<div class="ho-acts">{act}</div></div></article>')
 
 
 PAGE_CSS = r"""<style id="ho-css">
@@ -443,7 +415,7 @@ html[data-theme~="dark"] .ho-note b{color:#f3d27a;}
 .ho-ddb .k{color:var(--muted);font-weight:700;}
 .ho-ddb .v{overflow:hidden;text-overflow:ellipsis;min-width:0;}
 .ho-ddb .n{display:none;}
-.ho-ddb-all,.ho-moreb{display:none;}
+.ho-ddb-all{display:none;}
 .ho-ddf{width:17px;height:17px;flex:none;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;}
 .ho-ddb.on{border-color:#6b4a00;box-shadow:inset 0 0 0 1px #6b4a00;}
 .ho-ddb.on .v{color:#6b4a00;}
@@ -460,7 +432,7 @@ html[data-theme~="dark"] .ho-ddp{box-shadow:0 14px 34px rgba(0,0,0,.55);}
 .ho-chip{font:700 13.5px/1 Inter,system-ui,sans-serif;border:1px solid var(--border);background:var(--card);color:var(--text-mid);border-radius:999px;padding:8px 13px;cursor:pointer;min-height:36px;}
 .ho-ddx{margin:12px 0 0;text-align:right;}
 .ho-ddok{font:700 14px/1 Inter,system-ui,sans-serif;min-height:40px;padding:8px 18px;border-radius:10px;border:1px solid var(--border);background:var(--bg);color:var(--text);cursor:pointer;}
-@media (pointer:coarse){.ho-chip{min-height:44px;padding:10px 15px;}.ho-ddok{min-height:44px;}.ho-links{margin-top:0;}.ho-links a{display:inline-block;padding:11px 0;}}
+@media (pointer:coarse){.ho-chip{min-height:44px;padding:10px 15px;}.ho-ddok{min-height:44px;}}
 .ho-chip[aria-pressed="true"]{background:#6b4a00;border-color:#6b4a00;color:#fff;}
 html[data-theme~="dark"] .ho-chip[aria-pressed="true"]{background:#f3d27a;border-color:#f3d27a;color:#1f1a12;}
 .ho-sub{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;margin:7px 0 0;min-height:22px;}
@@ -492,50 +464,29 @@ html[data-theme~="dark"] .ho-catsh{background:#0e4a50;color:#e6fffb;box-shadow:i
 .ho-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:14px;align-items:stretch;grid-auto-rows:1fr;}
 .ho-card{position:relative;display:flex;flex-direction:column;background:var(--card);border:1px solid var(--border);border-radius:14px;overflow:hidden;box-shadow:0 1px 3px rgba(15,30,46,.05);transition:transform .15s,box-shadow .15s;}
 .ho-card:hover{transform:translateY(-2px);box-shadow:0 6px 18px rgba(15,30,46,.1);}
-.ho-share{position:absolute;top:8px;left:8px;z-index:2;display:flex;align-items:center;justify-content:center;width:44px;height:44px;padding:0;border-radius:12px;border:1px solid rgba(31,56,100,.22);background:rgba(255,255,255,.94);color:#1A6B72;cursor:pointer;box-shadow:0 2px 6px rgba(15,30,46,.16);}
-.ho-share svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;}
-.ho-share:hover{background:#1A6B72;color:#fff;border-color:#1A6B72;}
-.ho-share:focus-visible{outline:3px solid #b8860b;outline-offset:2px;}
-html[data-theme~="dark"] .ho-share{background:rgba(23,34,53,.94);color:#7fd6c4;border-color:#2c3a52;}
-html[data-theme~="dark"] .ho-share:hover{background:#0e4a50;color:#fff;}
-.ho-thumb{display:block;aspect-ratio:2/1;overflow:hidden;background:#fff;border-bottom:1px solid var(--border);}
+.ho-thumb{display:block;aspect-ratio:4/3;overflow:hidden;background:#fff;border-bottom:1px solid var(--border);}
 .ho-thumb img{display:block;width:100%;height:100%;object-fit:cover;object-position:50% 0;}
 .ho-body{position:relative;min-width:0;flex:1;display:flex;flex-direction:column;padding:11px 12px 12px;}
-.ho-body h3{font:800 15px/1.3 Inter,system-ui,sans-serif;margin:0 0 4px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;min-height:2.6em;}
+.ho-body h3{font:800 15.5px/1.3 Inter,system-ui,sans-serif;margin:0 0 10px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;min-height:2.6em;}
 .ho-body h3 a{color:var(--navy);text-decoration:none;} .ho-body h3 a:hover{text-decoration:underline;}
 .ho-body h3 a:after{content:"";position:absolute;inset:0;z-index:0;}
 html[data-theme~="dark"] .ho-body h3 a{color:#fff;}
-.ho-desc{margin:0 0 8px;color:var(--text-mid);font-size:13.5px;line-height:1.45;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;min-height:2.9em;}
-.ho-badges{list-style:none;display:flex;align-items:center;gap:4px;margin:0;padding:0;position:absolute;bottom:calc(100% + 8px);left:8px;z-index:1;max-width:calc(100% - 16px);pointer-events:none;}
-.ho-badges li{display:inline-flex;align-items:center;min-height:26px;box-sizing:border-box;font:800 11px/1 Inter,system-ui,sans-serif;padding:0 9px;border-radius:999px;white-space:nowrap;box-shadow:0 1px 3px rgba(15,30,46,.18);}
-.ho-badges .b-fill{background:#dcfce7;color:#14532d;} .ho-badges .b-lang{background:#e0e7ff;color:#312e81;}
-html[data-theme~="dark"] .ho-badges .b-fill{background:#14532d;color:#bbf7d0;}
-html[data-theme~="dark"] .ho-badges .b-lang{background:#312e81;color:#e0e7ff;}
-.ho-badges .b-tl{padding:0;background:none;pointer-events:auto;}
-.ho-tlpill{display:inline-flex;align-items:center;gap:5px;min-height:26px;box-sizing:border-box;padding:0 11px;border-radius:999px;border:1.5px solid #1a6b72;background:#fff;color:#0e4a50;font:800 12px/1 Inter,system-ui,sans-serif;letter-spacing:.02em;cursor:pointer;position:relative;}
-.ho-tlpill::before{content:"";position:absolute;inset:-9px -4px;}
-.ho-tlpill::after{content:"";width:7px;height:7px;border-radius:50%;border:1.5px solid currentColor;}
-.ho-tlpill[aria-pressed="true"]{background:#0e4a50;border-color:#0e4a50;color:#fff;}
-.ho-tlpill[aria-pressed="true"]::after{background:#7fd6c4;border-color:#7fd6c4;}
-.ho-tlpill:focus-visible{outline:3px solid #b8860b;outline-offset:2px;}
-html[data-theme~="dark"] .ho-tlpill{background:#0f1520;border-color:#7fd6c4;color:#7fd6c4;}
-html[data-theme~="dark"] .ho-tlpill[aria-pressed="true"]{background:#7fd6c4;border-color:#7fd6c4;color:#0f1520;}
-html[data-theme~="dark"] .ho-tlpill[aria-pressed="true"]::after{background:#0f1520;border-color:#0f1520;}
-.ho-meta{margin:0 0 9px;font:600 12.5px/1.3 Inter,system-ui,sans-serif;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-height:1.3em;}
-.ho-acts{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:auto;position:relative;z-index:1;}
-.ho-btn{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-height:48px;padding:6px 4px;border-radius:10px;font:700 12px/1.1 Inter,system-ui,sans-serif;text-decoration:none;text-align:center;}
-.ho-btn-wide{grid-column:1/-1;flex-direction:row;gap:7px;min-height:44px;font-size:13.5px;}
+.ho-badge{position:absolute;bottom:calc(100% + 9px);left:8px;z-index:1;display:inline-flex;align-items:center;min-height:24px;box-sizing:border-box;padding:0 10px;border-radius:999px;font:700 12px/1 Inter,system-ui,sans-serif;white-space:nowrap;background:#fff;color:#0e4a50;box-shadow:0 1px 3px rgba(15,30,46,.24);pointer-events:none;}
+.ho-badge.b-new{background:#071b42;color:#fff;}
+html[data-theme~="dark"] .ho-badge{background:#0f1520;color:#7fd6c4;}
+html[data-theme~="dark"] .ho-badge.b-new{background:#071b42;color:#fff;}
+.ho-acts{margin-top:auto;position:relative;z-index:1;}
+.ho-btn{display:flex;align-items:center;justify-content:center;gap:7px;width:100%;box-sizing:border-box;min-height:44px;padding:6px 10px;border-radius:10px;font:700 14px/1.1 Inter,system-ui,sans-serif;text-decoration:none;text-align:center;}
 .ho-btn svg{width:17px;height:17px;flex:none;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;}
 .ho-btn-main{background:#6b4a00;color:#fff;border:2px solid #6b4a00;} .ho-btn-main:hover{background:#7f5a06;}
-.ho-btn-ghost{background:transparent;color:#5c3f00;border:2px solid rgba(146,113,10,.45);}
-.ho-btn-ghost:hover{background:#fff8e6;}
 html[data-theme~="dark"] .ho-btn-main{background:#f3d27a;border-color:#f3d27a;color:#1f1a12;}
-html[data-theme~="dark"] .ho-btn-ghost{color:#f3d27a;border-color:rgba(243,210,122,.5);}
-html[data-theme~="dark"] .ho-btn-ghost:hover{background:rgba(243,210,122,.1);}
-button.ho-btn{cursor:pointer;font-family:Inter,system-ui,sans-serif;}
-/* Print booklet dialog (#hb-dlg) styles live in assets/handout-booklet.js (injected), so the handout pages get them too. */
-.ho-links{margin:8px 0 0;font:700 12.5px/1.3 Inter,system-ui,sans-serif;color:var(--muted);min-height:1.3em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;position:relative;z-index:1;}
-.ho-links a{color:var(--teal);text-decoration:none;} .ho-links a:hover{text-decoration:underline;}
+/* English | Taglish for every tile at once, and "Select several" (packet picking) */
+.ho-lsw{display:inline-flex;border:1px solid var(--border);border-radius:10px;overflow:hidden;background:var(--card);}
+.ho-lsw button,.ho-sel{min-height:36px;padding:0 13px;border:0;background:transparent;color:var(--text-mid);font:700 13.5px/1 Inter,system-ui,sans-serif;cursor:pointer;}
+.ho-lsw button[aria-pressed="true"]{background:#1A6B72;color:#fff;}
+html[data-theme~="dark"] .ho-lsw button[aria-pressed="true"]{background:#7fd6c4;color:#0f1520;}
+.ho-lsw button:focus-visible{outline:3px solid #b8860b;outline-offset:-3px;}
+@media (pointer:coarse){.ho-lsw button,.ho-sel{min-height:44px;}}
 .ho-card[hidden],.ho-cat[hidden],.ho-feat[hidden],.ho-late[hidden]{display:none;}
 /* Latest Handouts & Booklets strip (Dec 11 2026, William): newest first, one row that scrolls sideways */
 .ho-late-row{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(220px,232px);gap:14px;overflow-x:auto;
@@ -544,14 +495,11 @@ button.ho-btn{cursor:pointer;font-family:Inter,system-ui,sans-serif;}
 .ho-late .ho-new{display:inline-block;margin-left:8px;padding:2px 9px;border-radius:999px;background:#008C82;color:#fff;
  font:700 11px/1.5 Inter,system-ui,sans-serif;letter-spacing:.06em;text-transform:uppercase;vertical-align:3px;}
 html[data-theme~="dark"] .ho-late .ho-new{background:#0e4a50;}
-.ho-added{position:absolute;top:8px;right:8px;z-index:1;padding:2px 8px;border-radius:999px;background:rgba(7,27,66,.88);color:#fff;
- font:600 11px/1.5 Inter,system-ui,sans-serif;}
 @media (max-width:600px){.ho-late-row{grid-auto-columns:78%;}
  .ho-late-row>.ho-card{grid-template-columns:none;display:flex;}
  .ho-late-row .ho-body{position:relative;}
- .ho-late-row .ho-thumb{aspect-ratio:2/1;height:auto;width:100%;}
- .ho-late-row .ho-thumb img{height:100%;}
- .ho-late-row .ho-badges{position:absolute;bottom:calc(100% + 8px);left:8px;flex-direction:row;max-width:none;}}
+ .ho-late-row .ho-thumb{aspect-ratio:4/3;height:auto;width:100%;}
+ .ho-late-row .ho-thumb img{height:100%;} .ho-late-row .ho-badge{position:absolute;margin:0;}}
 @media print{.ho-late{display:none;}}
 .ho-empty{padding:18px;border:1px dashed var(--border);border-radius:14px;color:var(--text-mid);}
 .ho-cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:14px;}
@@ -570,16 +518,9 @@ html[data-theme~="dark"] .ho-rel b{color:#fff;}
  .ho-card{display:grid;grid-template-columns:88px 1fr;}
  .ho-thumb{aspect-ratio:auto;height:100%;border-bottom:0;border-right:1px solid var(--border);}
  .ho-body{position:static;padding:10px 11px 10px;}
- .ho-body h3{font-size:14.5px;}
- .ho-desc{font-size:13px;margin-bottom:6px;}
- .ho-badges{bottom:8px;left:6px;max-width:76px;flex-direction:column;align-items:flex-start;}
- .ho-badges li{font-size:10px;padding:0 7px;min-height:24px;}
+ .ho-body h3{font-size:15.5px;min-height:0;}
+ .ho-badge{position:static;align-self:flex-start;margin:-4px 0 9px;min-height:22px;box-shadow:none;border:1px solid var(--border);}
  .ho-feat{padding:14px 12px 14px;margin-inline:-13px;}
- .ho-share{top:6px;left:6px;width:44px;height:44px;}
- .ho-meta{margin-bottom:7px;}
- .ho-btn{min-height:44px;}
- .ho-btn-wide{min-height:49px;}
- .ho-links{margin-top:6px;}
  .ho-tools{top:0;position:relative;padding:8px 0 6px;}.ho-hbtn{flex:1 1 auto;justify-content:center;}
  .ho-bar{flex-wrap:wrap;}.ho-search{flex:1 1 0;}
  .ho-dd{display:none;position:static;flex:1 1 100%;min-width:0;}.ho-dd .ho-ddb{display:none;}
@@ -590,13 +531,11 @@ html[data-theme~="dark"] .ho-rel b{color:#fff;}
  .ho-fopen .ho-ddp,.ho-fopen .ho-ddp[hidden]{display:block;position:static;width:auto;margin-top:0;box-shadow:none;}
  .ho-sub{margin-top:5px;}
  #browse>.ho-intro{margin-bottom:8px;}
- .ho-more{display:none;}.ho-more-on .ho-more{display:inline;}
- .ho-moreb{display:inline-flex;align-items:center;min-height:44px;padding:0;border:0;background:none;color:var(--teal);font:700 15px/1.2 Manrope,system-ui,sans-serif;text-decoration:underline;text-underline-offset:3px;cursor:pointer;vertical-align:middle;}
- .ho-more-on .ho-moreb{display:none;}}
+}
 @media print{.ho-float,.ho-tools,.ho-hbtns,.ho-acts,.rcm-share,.rcm-share-slot{display:none!important;}.ho-card{break-inside:avoid;box-shadow:none;transform:none;}
  .w-hero.ho-anim{background:none;}}
 </style>
-<noscript><style>.ho-tools,.ho-bk,.ho-moreb{display:none!important}.ho-more{display:inline!important}</style></noscript>"""
+<noscript><style>.ho-tools{display:none!important}</style></noscript>"""
 
 # Filters: progressive (every card is in the HTML; this only hides). Runs right after the cards, before first paint, so a
 # ?cat= link never shifts the layout. State in the URL: ?cat=&for=&q=&fill=1&lang=
@@ -614,7 +553,6 @@ function allOn(){return !!(all&&all.offsetParent!==null);}
 function shutF(focus){if(!tl||!tl.classList.contains('ho-fopen'))return;tl.classList.remove('ho-fopen');all.setAttribute('aria-expanded','false');if(focus)all.focus();}
 if(all)all.addEventListener('click',function(){var o=!tl.classList.contains('ho-fopen');shutAll();tl.classList.toggle('ho-fopen',o);all.setAttribute('aria-expanded',String(o));
  if(o){var f=tl.querySelector('.ho-chip[aria-pressed="true"]')||tl.querySelector('.ho-chip');if(f)f.focus({preventScroll:true});}});
-var mb=root.querySelector('.ho-moreb');if(mb)mb.addEventListener('click',function(){document.getElementById('ho-intro').classList.add('ho-more-on');mb.setAttribute('aria-expanded','true');});
 dds.forEach(function(d){d.b.addEventListener('click',function(){var open=d.p.hidden;shutAll();if(open){d.p.hidden=false;d.b.setAttribute('aria-expanded','true');
  var f=d.p.querySelector('.ho-chip[aria-pressed="true"]')||d.p.querySelector('.ho-chip');if(f)f.focus({preventScroll:true});}});
  var ok=d.p.querySelector('.ho-ddok');if(ok)ok.addEventListener('click',function(){if(allOn())shutF(true);else shut(d,true);});});
@@ -656,28 +594,23 @@ if(st.cat||st.for||st.fill||st.lang||st.q){addEventListener('load',function(){if
 })();</script>"""
 
 
-# Dec 16 2026 (William): a "Taglish" pill on tiles that have a Taglish copy. Tapping it switches that tile (cover, title,
-# description, page link, Download, Prepare, Booklet, Share) to the Taglish PDF; the choice is remembered on this device
-# (localStorage rcm-ho-lang) and applied to every such tile. Tiles without a Taglish copy have no pill.
+# Dec 16 2026 (William): Taglish copies of the handouts. Dec 31 2026: one English | Taglish switch above the list instead of a
+# button on every tile; it changes the cover, title, page link and Download of each tile that has a Taglish copy. The choice
+# is remembered on this device (localStorage rcm-ho-lang, shared with the "Read in" switch on the handout pages).
 TL_JS = r"""<script id="ho-tl-js">(function(){
-var K='rcm-ho-lang',cards=[].slice.call(document.querySelectorAll('.ho-card[data-tl]'));if(!cards.length)return;
+var K='rcm-ho-lang',cards=[].slice.call(document.querySelectorAll('.ho-card[data-tl]')),sw=[].slice.call(document.querySelectorAll('.ho-lsw button'));if(!cards.length)return;
 function set(c,lang){var d;try{d=JSON.parse(c.getAttribute(lang==='tl'?'data-tl':'data-en'));}catch(e){return;}
  var im=c.querySelector('.ho-thumb img');if(im){im.src=d.img;im.width=d.w;im.height=d.h;}
  c.querySelectorAll('.ho-thumb,.ho-body h3 a').forEach(function(a){a.href=d.href;});
  var h=c.querySelector('.ho-body h3 a');if(h)h.textContent=d.t;
- var p=c.querySelector('.ho-desc');if(p){p.textContent=d.d;p.title=d.d;}
- var m=c.querySelector('.ho-btn-main[type="application/pdf"]');if(m)m.href=d.pdf;
- c.querySelectorAll('a.ho-btn[href^="/downloads/prepare"]').forEach(function(a){a.href='/downloads/prepare?h='+encodeURIComponent(d.slug);});
- var b=c.querySelector('.ho-bk');if(b){b.hidden=!d.bk;b.setAttribute('data-pdf',d.pdf);b.setAttribute('data-slug',d.slug);b.setAttribute('data-title',d.t);b.setAttribute('data-pages',d.pages);}
- var s=c.querySelector('.ho-share');if(s){s.setAttribute('data-share-url',d.su);s.setAttribute('data-share-title',d.t);s.setAttribute('data-share-text',d.st);s.setAttribute('aria-label','Share '+d.t);}
- var mt=c.querySelector('.ho-meta');if(mt&&d.pages){mt.textContent=mt.textContent.replace(/^\d+ pages?/,d.pages+' page'+(d.pages===1?'':'s'));}
- var pl=c.querySelector('.ho-tlpill');if(pl){pl.setAttribute('aria-pressed',String(lang==='tl'));pl.title=lang==='tl'?'Showing Taglish. Tap to show English':'Show this handout in Taglish';}
+ var m=c.querySelector('.ho-btn-main[type="application/pdf"]');if(m){m.href=d.pdf;m.setAttribute('aria-label','Download PDF: '+d.t);}
+ var b=c.querySelector('.ho-badge.b-tl');if(b)b.textContent=lang==='tl'?'Taglish':'Also in Taglish';
  c.setAttribute('lang',lang==='tl'?'tl':'en');}
-function all(lang){cards.forEach(function(c){set(c,lang);});}
-var cur='en';try{cur=localStorage.getItem(K)==='tl'?'tl':'en';}catch(e){}
-if(cur==='tl')all('tl');
-document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('.ho-tlpill');if(!b)return;e.preventDefault();
- cur=b.getAttribute('aria-pressed')==='true'?'en':'tl';try{localStorage.setItem(K,cur);}catch(_){}all(cur);});
+function all(lang){cards.forEach(function(c){set(c,lang);});sw.forEach(function(b){b.setAttribute('aria-pressed',String(b.getAttribute('data-l')===lang));});}
+function saved(){try{return localStorage.getItem(K)==='tl'?'tl':'en';}catch(e){return 'en';}}
+if(saved()==='tl')all('tl');
+addEventListener('pageshow',function(e){if(e.persisted)all(saved());});
+sw.forEach(function(b){b.addEventListener('click',function(){var l=b.getAttribute('data-l');try{localStorage.setItem(K,l);}catch(_){}all(l);});});
 })();</script>"""
 
 
@@ -697,10 +630,10 @@ def landing(rows) -> str:
 <div class="ho-how">
 <div class="ho-tip"><h3>Print at 100%</h3><p>Choose A4 paper and &ldquo;Actual size&rdquo; or 100% in the print box, not &ldquo;Fit to page&rdquo;, so tables, tick boxes and the QR code keep their size. Black and white works; color helps with the food tables.</p></div>
 <div class="ho-tip"><h3>Print as a booklet</h3><p>Handouts of three pages or more have <b>Print booklet</b>: it lays two pages on each side of an A4 (or Letter) sheet in booklet order. Print on both sides (flip on the short edge; if your printer only flips on the long edge, choose that in the panel and the backs are turned for you), fold the stack in half and staple on the fold.</p></div>
-<div class="ho-tip"><h3>Fill in on screen</h3><p>Handouts marked <b>Fillable</b> have boxes you can type in. Open the PDF in a PDF app (Adobe Acrobat Reader, the iPhone or iPad Files app, or your computer&rsquo;s PDF viewer), type, save, then print or share it.</p></div>
+<div class="ho-tip"><h3>Fill in on screen</h3><p>Handouts marked <b>Fillable on screen</b> on their page have boxes you can type in. Open the PDF in a PDF app (Adobe Acrobat Reader, the iPhone or iPad Files app, or your computer&rsquo;s PDF viewer), type, save, then print or share it.</p></div>
 <div class="ho-tip"><h3>Save it to your phone</h3><p>Download the PDF and keep it in your phone&rsquo;s Files or Downloads folder, so it opens without a signal: useful in a typhoon or a power outage.</p></div>
 <div class="ho-tip"><h3>QR code to the full guide</h3><p>Each handout carries a QR code and a link to its guide on renalcarematters.com. Scan it with the phone camera to read more, watch the figures and see the references.</p></div>
-<div class="ho-tip"><h3>Four languages</h3><p>Most handouts are in English. Some have Tagalog, Cebuano and Kapampangan pages or wallet cards; their cards here show the languages.</p></div>
+<div class="ho-tip"><h3>Four languages</h3><p>Most handouts are in English. Some have Tagalog, Cebuano and Kapampangan pages or wallet cards; their pages here show the languages.</p></div>
 <div class="ho-tip"><h3>Review dates</h3><p>Every handout shows when it was last reviewed. Medicine advice and benefits change: if a handout is more than a year old, check the guide for updates.</p></div>
 </div>
 <p class="ho-note"><b>Education, not personal medical advice.</b> These handouts explain kidney care in general. Your own targets (blood pressure, weight, fluid allowance, potassium, phosphorus and the rest) are left as write-in blanks on purpose: <b>ask your care team for your own targets</b> and write them in. If a handout and your doctor disagree, follow your doctor.</p>
@@ -711,7 +644,7 @@ def landing(rows) -> str:
     # filters show as removable chips next to the count. The chips keep their classes and data-k/data-v, so the
     # filter script and ?cat=&for=&fill=&lang= links work unchanged.
     # Phones (<= 600 px, Dec 16 2026, William: check it does not take too much of a phone screen): search and one "Filters"
-    # button share one row; Filters opens both panels in place. The long intro folds behind "What the card buttons do".
+    # button share one row; Filters opens both panels in place.
     chev = '<svg class="ho-ddc" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>'
     def chip(k, v, label):
         return f'<button type="button" class="ho-chip" data-k="{k}" data-v="{v}" aria-pressed="false">{esc(label)}</button>'
@@ -735,17 +668,17 @@ def landing(rows) -> str:
              f'<svg class="ho-ddf" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M7 12h10M10 18h4"/></svg><span class="k2">Filters</span><span class="n" hidden></span>{chev}</button>'
              f'{dd("cat", "Category", cat_panel)}{dd("for", "For", for_panel, done)}</div>'
              f'<div class="ho-sub"><p class="ho-count" id="ho-count" aria-live="polite">{len(pub)} handouts</p>'
-             f'<div class="ho-act" id="ho-act" aria-label="Filters in use"></div><a class="ho-pkl" id="ho-pkl" href="/downloads/packet">Build a packet</a>'
-             '<span id="ho-pks" role="status" style="position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)"></span></div></div>')
+             f'<div class="ho-act" id="ho-act" aria-label="Filters in use"></div><div class="ho-view"><div class="ho-lsw" role="group" aria-label="Language of the handouts"><button type="button" data-l="en" aria-pressed="true">English</button>'
+             '<button type="button" data-l="tl" aria-pressed="false">Taglish</button></div>'
+             '<button type="button" class="ho-sel" id="ho-sel" aria-pressed="false">Select several</button></div>'
+             '</div></div>')
 
     late = ""
     newest = sorted((r for r in pub if r.get("added")), key=lambda r: (r["added"], r["title"].lower()), reverse=True)[:12]
     if newest:
         cards = []
         for r in newest:
-            c = card(r, True)
-            lab = f'Added {MONTHS[r["added"].month - 1][:3]}. {r["added"].day}'.replace("May.", "May")
-            c = c.replace('<a class="ho-thumb"', f'<span class="ho-added">{lab}</span><a class="ho-thumb"', 1)
+            c = card(r, True, f'Added {MONTHS[r["added"].month - 1][:3]}. {r["added"].day}'.replace("May.", "May"))
             cards.append(c)
         late = ('<section class="ho-sec ho-late" id="latest" aria-labelledby="late-h">'
                 '<h2 id="late-h">Latest Handouts &amp; Booklets<span class="ho-new">New</span></h2>'
@@ -771,7 +704,7 @@ def landing(rows) -> str:
         groups.append(f'<section class="ho-cat" id="cat-{k}" aria-labelledby="cat-{k}-h">{h2}'
                       f'<p class="ho-cd">{esc(line)}</p><div class="ho-grid">{"".join(card(r) for r in rs)}</div></section>')
     browse = (f'<section class="ho-sec" id="browse" aria-labelledby="browse-h"><h2 id="browse-h">Browse the handouts</h2>'
-              f'<p class="ho-intro" id="ho-intro">Search, or pick a category.<span class="ho-more" id="ho-more"> Every card opens the handout&rsquo;s page with its <b>Download</b> button; the <b>Share</b> button on the cover sends that page, with its title and a short description, not the PDF file. <b>Prepare &amp; print</b> lets you fill it in, mark it up and add notes before printing, and <b>Print booklet</b> makes a fold-and-staple A5 booklet from A4 paper.</span> <button type="button" class="ho-moreb" aria-expanded="false" aria-controls="ho-more">What the card buttons do</button></p>'
+              f'<p class="ho-intro" id="ho-intro">Tap a handout to open its page, where you can share it, fill it in before printing, or print it as a booklet. To put several in one PDF, use <b>Select several</b>.</p>'
               f'{tools}<div id="ho-all">{"".join(groups)}</div>'
               f'<p class="ho-empty" id="ho-empty" hidden>No handout matches. Try another word, or clear the filters.</p></section>')
 
@@ -784,7 +717,7 @@ def landing(rows) -> str:
 <li>Close with teach-back: ask the patient to say in their own words what they will do at home, and what sign means they should call or go to the emergency room.</li></ul></div>
 <div class="ho-box"><h3>Prepare &amp; print</h3><p>Open any handout with <b>Prepare &amp; print</b> to fill its form fields, highlight lines, add notes, stamps and a <b>Clinician notes</b> page (patient&rsquo;s name, date, targets, medicines to note, next visit), choose which pages to include, then print, save or share the finished PDF.</p>
 <p>Everything happens in your browser: the PDF and your notes are not uploaded, and nothing leaves your device. Nothing is kept unless you tick the option to keep a draft.</p></div>
-<div class="ho-box"><h3>Build one packet</h3><p>Tap <b>+</b> on the covers you want, or open the <a href="/downloads/packet">packet builder</a>, to put up to __PKMAX__ handouts in one PDF: your order, English or Taglish, only the pages you choose, and a cover page with the patient&rsquo;s name, your message and the clinic. Print it, make it a booklet, or share it.</p></div>
+<div class="ho-box"><h3>Build one packet</h3><p>Tap <b>Select several</b> above the list and add the ones you want, or open the <a href="/downloads/packet">packet builder</a>, to put up to __PKMAX__ handouts in one PDF: your order, English or Taglish, only the pages you choose, and a cover page with the patient&rsquo;s name, your message and the clinic. Print it, make it a booklet, or share it.</p></div>
 <div class="ho-box"><h3>From the handout to the guide</h3><ul>
 <li>The QR code on each handout opens its guide. Guides with a <b>Clinicians</b> tab carry the evidence, the references and the clinician summary.</li>
 <li>Check doses and kidney adjustments in the <a href="/drugs/">Drug Reference</a>, combinations in the <a href="/drugs/interactions">Interaction checker</a>, and build a dosing timetable with the <a href="/drugs/med-scheduler">Med Scheduler</a>.</li>
@@ -807,7 +740,7 @@ def landing(rows) -> str:
 <a href="/watch/"><b>How-to videos</b><span>Short cartoon explainers for the tools on this site.</span></a>
 </div></section>"""
 
-    body = hero + '\n<main class="w-main">\n' + "\n".join([scenarios, late, feat, browse, FILTER_JS, TL_JS, pk.TILE_JS, how, clin, made, related]) + "\n</main>"
+    body = hero + '\n<main class="w-main">\n' + "\n".join([scenarios, late, feat, browse, pk.TRAY, FILTER_JS, TL_JS, pk.TILE_JS, how, clin, made, related]) + "\n</main>"
 
     url, img = f"{SITE}/downloads/", f"{SITE}/images/og/handouts.jpg"
     desc = (f"{len(pub)} free printable kidney-care handouts and booklets: Filipino food guides, logs and trackers, emergency plans and "
@@ -843,7 +776,6 @@ def landing(rows) -> str:
 <meta name="twitter:image" content="{img}">
 <script type="application/ld+json">{jsonld}</script>"""
     tail = (lc.script() + '\n<script defer src="/assets/share-buttons.js"></script>'
-            + f'\n<script defer src="/assets/{bk_name()}" data-pdflib="{PDFLIB}"></script>'
             + f'\n<script defer src="/assets/{hp.share_js()}"></script>')
     page = bw.shell("downloads/index.html", meta, PAGE_CSS.replace("</style>", pk.TILE_CSS + "</style>", 1) + lc.css(), body, tail)
     return finish(page, "downloads/index.html", hero=True)

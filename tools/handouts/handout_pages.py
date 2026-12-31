@@ -24,6 +24,8 @@ import re
 import subprocess
 from pathlib import Path
 
+from tools.handouts import packet_page as pk  # "Add to packet" on each handout page
+
 ROOT = Path(__file__).resolve().parents[2]
 OUT = ROOT / "handouts"
 P1_DIR = ROOT / "images" / "handouts" / "pages"
@@ -284,7 +286,7 @@ html[data-theme~="dark"] .hp-lsw a[aria-current]{background:#7fd6c4;color:#0f152
 @media (max-width:820px){.hp-in{grid-template-columns:1fr;padding-top:24px;}.hp-cover{max-width:250px;}.hp-send{grid-template-columns:1fr;}.hp-qr{width:auto;}}
 @media (max-width:640px){.hp-btn{flex:1 1 calc(50% - 10px);justify-content:center;padding:11px 12px;}.hp-btn.main{flex-basis:100%;}}
 @media print{.hp-btns,.hp-send,.hp-more,.hp-cover a{box-shadow:none;}.hp-btns,.hs-row{display:none;}}
-</style>"""
+__PK__</style>""".replace("__PK__", pk.PAGE_CSS.strip() + "\n")
 
 
 def page(it, rows, cat_label, langs_name, months, bw, finish, bk_name, pdflib) -> str:
@@ -324,6 +326,7 @@ def page(it, rows, cat_label, langs_name, months, bw, finish, bk_name, pdflib) -
                     f'data-title="{esc(it["title"])}" data-pages="{it["pages"]}" aria-haspopup="dialog">{ICON["fold"]}Print as a booklet</button>')
     if it["pdf"]:
         btns.append(f'<a class="hp-btn" href="/downloads/prepare?h={esc(it["slug"])}">{ICON["pen"]}Prepare &amp; print</a>')
+        btns.append(pk.page_button(it))
     links = []
     if it["pdf"]:
         links.append(f'<a href="{esc(it["pdf"])}" target="_blank" rel="noopener">Open the PDF in a new tab</a>')
@@ -355,7 +358,7 @@ def page(it, rows, cat_label, langs_name, months, bw, finish, bk_name, pdflib) -
 <p class="hp-lead"{' lang="tl"' if tl_page else ""}>{esc(cap)}</p>
 <ul class="hp-meta" aria-label="Details">{"".join(meta)}</ul>
 <div class="hp-btns">{"".join(btns)}</div>
-<p class="hp-links">{" · ".join(links)}</p>
+<p class="hp-links">{" · ".join(links)}{pk.PAGE_LINK if it["pdf"] else ""}</p>
 </div>
 <figure class="hp-cover"><a href="{esc(open_href)}"{blank} aria-label="Open {esc(it["title"])}"><img src="{esc(img)}" width="{w}" height="{h}" alt="First page of {esc(it["title"])}" fetchpriority="high"></a>
 <figcaption>{L["tap"] if tl_page else f"Tap the cover to open the {chr(80)+chr(68)+chr(70) if it[chr(112)+chr(100)+chr(102)] else chr(102)+chr(111)+chr(114)+chr(109)}"}</figcaption></figure>
@@ -387,7 +390,7 @@ def page(it, rows, cat_label, langs_name, months, bw, finish, bk_name, pdflib) -
                 + "".join(f'<a href="{path(r["slug"])}"><img src="{esc(r["thumb"])}" alt="" width="54" height="76" loading="lazy" decoding="async"><span>{esc(r["title"])}</span></a>' for r in same[:8])
                 + f'</div><p style="margin-top:14px"><a href="/downloads/">See all handouts and booklets →</a></p></section>')
 
-    body = hero + '\n<main class="hp-main">\n' + "\n".join([inside, send, note, more]) + "\n</main>"
+    body = hero + '\n<main class="hp-main">\n' + "\n".join([inside, send, note, more]) + "\n</main>" + (pk.PAGE_JS if it["pdf"] else "")
     desc = cap if len(cap) > 60 else it["desc"]
     jsonld = json.dumps({"@context": "https://schema.org", "@type": "WebPage", "name": it["title"], "url": url,
                          "description": it["desc"], "inLanguage": "tl" if it.get("tl_of") else "en",

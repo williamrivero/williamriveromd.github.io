@@ -30,7 +30,7 @@ var m=s.getItem('wgmr-theme-mode');if(m==='epaper'){m='light';s.setItem('wgmr-th
 var t=m;if(m==='auto'){var h=new Date().getHours();t=h>=6&&h<18?'light':(h>=18&&h<22?'dim':'dark');}
 d.setAttribute('data-theme-mode',m);s.setItem('wgmr-dark',t==='dim'||t==='dark'?'1':'0');
 if(t==='dim'||t==='dark')d.setAttribute('data-theme','dark');
-d.setAttribute('data-dimg','inz014u iaz2ce2 i6292ba jwvn5j4 j6z7rhe');if(t==='dim'){d.setAttribute('data-shade','dim');if(document.readyState==='loading'){document.write('<link id="rc-dim-css" rel="stylesheet" href="'+C+'">');}else{var l=document.createElement('link');l.id='rc-dim-css';l.rel='stylesheet';l.href=C;document.head.appendChild(l);}}
+d.setAttribute('data-dimg','inz014u ikw1x9j i6292ba jwvn5j4 j6z7rhe');if(t==='dim'){d.setAttribute('data-shade','dim');if(document.readyState==='loading'){document.write('<link id="rc-dim-css" rel="stylesheet" href="'+C+'">');}else{var l=document.createElement('link');l.id='rc-dim-css';l.rel='stylesheet';l.href=C;document.head.appendChild(l);}}
 }catch(e){}})();</script>
 <script src="/assets/theme.02816c9ceb.js" defer></script>
 <!-- /rc-theme-boot -->
@@ -179,6 +179,7 @@ html[data-theme~="dark"] .hp-lsw a[aria-current]{background:#7fd6c4;color:#0f152
 @media (max-width:820px){.hp-in{grid-template-columns:1fr;padding-top:24px;}.hp-cover{max-width:250px;}.hp-send{grid-template-columns:1fr;}.hp-qr{width:auto;}}
 @media (max-width:640px){.hp-btn{flex:1 1 calc(50% - 10px);justify-content:center;padding:11px 12px;}.hp-btn.main{flex-basis:100%;}}
 @media print{.hp-btns,.hp-send,.hp-more,.hp-cover a{box-shadow:none;}.hp-btns,.hs-row{display:none;}}
+.hp-btn[hidden],.hp-pkl[hidden]{display:none;} .hp-pk{cursor:pointer;} .hp-pk .b,.hp-pk[aria-pressed="true"] .a{display:none;} .hp-pk[aria-pressed="true"] .b{display:inline;}
 </style><style id="hc-css">
 .hc-fan{display:grid;grid-template-columns:1fr 1fr;gap:14px;justify-self:center;width:100%;max-width:330px;margin:0;}
 .hc-fan a{display:block;border-radius:5px;overflow:hidden;background:#fff;box-shadow:0 12px 26px rgba(60,40,0,.22),0 2px 6px rgba(0,0,0,.12);transition:transform .2s;}

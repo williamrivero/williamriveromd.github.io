@@ -207,39 +207,83 @@ def page(rows, cats, bw, finish, bk_name, pdflib, share_js) -> str:
     return finish(bw.shell("downloads/packet.html", meta, CSS, body, tail), "downloads/packet.html", hero=False)
 
 
-# ------------------------------------------------------------ /downloads/ : "Add to packet" on every tile with a PDF
+# ------------------------------------------------------------ /downloads/ : "Select several", then Add on every tile with a PDF
 TILE_ICON = ('<svg viewBox="0 0 24 24" aria-hidden="true"><path class="a" d="M12 5v14M5 12h14"/><path class="b" d="M5 12.5l4.5 4.5L19 7.5"/></svg>')
 TILE_CSS = r"""
-.ho-pk{position:absolute;top:8px;left:58px;z-index:2;display:flex;align-items:center;justify-content:center;width:44px;height:44px;padding:0;border-radius:12px;border:1px solid rgba(31,56,100,.22);background:rgba(255,255,255,.94);color:#1A6B72;cursor:pointer;box-shadow:0 2px 6px rgba(15,30,46,.16);}
-.ho-pk svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;} .ho-pk .b,.ho-pk[aria-pressed="true"] .a{display:none;} .ho-pk[aria-pressed="true"] .b{display:inline;}
-.ho-pk:hover,.ho-pk[aria-pressed="true"]{background:#1A6B72;color:#fff;border-color:#1A6B72;}
-.ho-pk:focus-visible,.ho-pkl:focus-visible{outline:3px solid #b8860b;outline-offset:2px;}
-html[data-theme~="dark"] .ho-pk{background:rgba(23,34,53,.94);color:#7fd6c4;border-color:#2c3a52;}
-html[data-theme~="dark"] .ho-pk:hover,html[data-theme~="dark"] .ho-pk[aria-pressed="true"]{background:#0e4a50;color:#fff;}
-.ho-pkl{display:inline-flex;align-items:center;min-height:32px;margin-left:auto;font:700 14px/1.2 Inter,system-ui,sans-serif;color:var(--teal);text-underline-offset:3px;}
-@media (pointer:coarse){.ho-pkl{min-height:44px;}}
-@media (max-width:600px){.ho-pk{top:56px;left:6px;}}
+.ho-view{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-left:auto;}
+.ho-sel{border:1px solid var(--border);border-radius:10px;background:var(--card);}
+.ho-sel[aria-pressed="true"]{background:#1A6B72;border-color:#1A6B72;color:#fff;}
+html[data-theme~="dark"] .ho-sel[aria-pressed="true"]{background:#7fd6c4;border-color:#7fd6c4;color:#0f1520;}
+.ho-pk{display:none;border:2px solid #1A6B72;background:transparent;color:#0e4a50;cursor:pointer;}
+.ho-pk .b,.ho-pk[aria-pressed="true"] .a{display:none;} .ho-pk[aria-pressed="true"] .b{display:inline;}
+.ho-pk[aria-pressed="true"]{background:#1A6B72;color:#fff;}
+html[data-theme~="dark"] .ho-pk{border-color:#7fd6c4;color:#7fd6c4;}
+html[data-theme~="dark"] .ho-pk[aria-pressed="true"]{background:#7fd6c4;color:#0f1520;}
+.ho-pk:focus-visible,.ho-sel:focus-visible,.ho-tray a:focus-visible,.ho-tray button:focus-visible{outline:3px solid #b8860b;outline-offset:2px;}
+html.ho-picking .ho-acts .ho-pk{display:flex;} html.ho-picking .ho-btn-main[type="application/pdf"]{display:none;}
+html.ho-picking .ho-card.in{border-color:#1A6B72;box-shadow:0 0 0 2px #1A6B72;} html[data-theme~="dark"].ho-picking .ho-card.in{border-color:#7fd6c4;box-shadow:0 0 0 2px #7fd6c4;}
+.ho-tray{display:none;position:fixed;left:50%;bottom:18px;transform:translateX(-50%);z-index:60;align-items:center;gap:8px;max-width:calc(100vw - 24px);box-sizing:border-box;padding:8px 8px 8px 18px;border-radius:14px;background:#071b42;color:#fff;font:700 15px/1.2 Inter,system-ui,sans-serif;box-shadow:0 10px 30px rgba(7,27,66,.35);}
+html.ho-picking .ho-tray{display:flex;} html[data-theme~="dark"] .ho-tray{box-shadow:0 0 0 1px #3a4a66,0 10px 30px rgba(0,0,0,.5);}
+.ho-tray p{margin:0 10px 0 0;color:#fff;font:inherit;white-space:nowrap;}
+.ho-tray a,.ho-tray button{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 16px;border-radius:10px;border:0;font:inherit;white-space:nowrap;text-decoration:none;cursor:pointer;}
+.ho-tray a{background:#f3d27a;color:#1f1a12;} .ho-tray a[hidden]{display:none;} .ho-tray button{background:transparent;color:#fff;box-shadow:inset 0 0 0 1px rgba(255,255,255,.45);}
+@media (max-width:600px){.ho-view{margin-left:0;width:100%;justify-content:space-between;}
+ .ho-tray{left:0;right:0;bottom:0;transform:none;max-width:none;border-radius:14px 14px 0 0;padding:10px 12px calc(10px + env(safe-area-inset-bottom,0px)) 16px;} .ho-tray p{margin-right:auto;}
+ html.ho-picking .rcm-tb{display:none!important;}}
+@media print{.ho-tray{display:none!important;}}
 """
-TILE_JS = r"""<script id="ho-pk-js">(function(){
-/* Packet builder (tools/handouts/packet_page.py): the + on a cover adds that handout, in the language shown, to localStorage rcm-packet. */
-var K='rcm-packet',MAX=__MAX__,link=document.getElementById('ho-pkl'),say=document.getElementById('ho-pks');
+TRAY = ('<div class="ho-tray" id="ho-tray" role="region" aria-label="Your packet"><p id="ho-pks" role="status"></p>'
+        '<a id="ho-pkl" href="/downloads/packet">Open packet</a><button type="button" id="ho-pkd">Done</button></div>')
+_STORE = r"""var K='rcm-packet',MAX=__MAX__;
 function get(){try{var a=JSON.parse(localStorage.getItem(K)||'[]');return Array.isArray(a)?a.filter(function(x){return x&&typeof x.s==='string';}):[];}catch(e){return [];}}
 function base(s){return s.replace(/-tl$/,'');}
-function draw(){var on={},a=get();a.forEach(function(x){on[base(x.s)]=1;});
- document.querySelectorAll('.ho-pk').forEach(function(b){var p=!!on[b.getAttribute('data-slug')],t=b.getAttribute('data-title');b.setAttribute('aria-pressed',String(p));
-  b.title=p?'In your packet. Tap to remove':'Add to a packet';b.setAttribute('aria-label',(p?'Remove from packet: ':'Add to packet: ')+t);});
- if(link)link.textContent=a.length?'Open your packet ('+a.length+')':'Build a packet';}
-document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('.ho-pk');if(!b)return;e.preventDefault();
- var s=b.getAttribute('data-slug'),c=b.closest('.ho-card'),a=get(),n=a.filter(function(x){return base(x.s)!==s;});
- if(n.length===a.length){if(a.length>=MAX){say.textContent='A packet holds up to '+MAX+' handouts.';b.title=say.textContent;return;}n.push({s:c&&c.getAttribute('lang')==='tl'?s+'-tl':s,p:''});}
- try{localStorage.setItem(K,JSON.stringify(n));}catch(_){location.href='/downloads/packet?h='+encodeURIComponent(s);return;}
- draw();say.textContent=(n.length>a.length?'Added to':'Removed from')+' your packet. '+n.length+' in it now.';});
+function flip(s,tl){var a=get(),n=a.filter(function(x){return base(x.s)!==s;});
+ if(n.length===a.length){if(a.length>=MAX)return false;n.push({s:tl?s+'-tl':s,p:''});}
+ try{localStorage.setItem(K,JSON.stringify(n));}catch(_){location.href='/downloads/packet?h='+encodeURIComponent(s.replace(/^rcm-/,''));}return true;}
+""".replace("__MAX__", str(MAX))
+TILE_JS = r"""<script id="ho-pk-js">(function(){
+/* Packet builder (tools/handouts/packet_page.py): "Select several" turns every tile into a pick; picks go to localStorage rcm-packet. */
+__STORE__var H=document.documentElement,sel=document.getElementById('ho-sel'),link=document.getElementById('ho-pkl'),say=document.getElementById('ho-pks'),done=document.getElementById('ho-pkd');
+function on(){return H.classList.contains('ho-picking');}
+function draw(full){var has={},a=get();a.forEach(function(x){has[base(x.s)]=1;});
+ document.querySelectorAll('.ho-pk').forEach(function(b){var p=!!has[b.getAttribute('data-slug')],t=b.getAttribute('data-title');b.setAttribute('aria-pressed',String(p));
+  b.lastChild.textContent=p?'Added':'Add';b.setAttribute('aria-label',(p?'Added, remove from packet: ':'Add to packet: ')+t);b.closest('.ho-card').classList.toggle('in',p);});
+ sel.textContent=!on()&&a.length?'Select several ('+a.length+')':'Select several';link.hidden=!a.length;
+ say.textContent=full?'Full: '+MAX+' is the most':a.length?a.length+' selected':'Tap to add';}
+function mode(v){H.classList.toggle('ho-picking',v);sel.setAttribute('aria-pressed',String(v));draw();}
+sel.addEventListener('click',function(){mode(!on());});
+done.addEventListener('click',function(){mode(false);sel.focus({preventScroll:true});});
+document.addEventListener('click',function(e){if(!on()||!e.target.closest)return;var c=e.target.closest('.ho-card'),b=c&&c.querySelector('.ho-pk');if(!b)return;
+ e.preventDefault();draw(!flip(b.getAttribute('data-slug'),c.getAttribute('lang')==='tl'));});
 addEventListener('storage',function(e){if(e.key===K)draw();});addEventListener('pageshow',function(e){if(e.persisted)draw();});draw();
-})();</script>""".replace("__MAX__", str(MAX))
+})();</script>""".replace("__STORE__", _STORE)
 
 
 def tile_button(it) -> str:
     if not (it["pdf"] and it["pages"]):
         return ""
-    return (f'<button type="button" class="ho-pk" data-slug="{esc(it["slug"])}" data-title="{esc(it["title"])}" aria-pressed="false" '
-            f'aria-label="Add to packet: {esc(it["title"])}" title="Add to a packet">{TILE_ICON}</button>')
+    return (f'<button type="button" class="ho-btn ho-pk" data-slug="{esc(it["slug"])}" data-title="{esc(it["title"])}" aria-pressed="false" '
+            f'aria-label="Add to packet: {esc(it["title"])}">{TILE_ICON}<span>Add</span></button>')
+
+
+# ------------------------------------------------------------ /handouts/<name> : "Add to packet" (Dec 31 2026)
+def page_button(it) -> str:
+    if not (it["pdf"] and it["pages"]):
+        return ""
+    tl = bool(it.get("tl_of"))
+    add, inn = ("Idagdag sa packet", "Nasa packet na") if tl else ("Add to packet", "In your packet")
+    return (f'<button type="button" class="hp-btn hp-pk" hidden data-slug="{esc(it.get("tl_of") or it["slug"])}" data-tl="{int(tl)}" data-add="{add}" data-in="{inn}" '
+            f'aria-pressed="false">{TILE_ICON}<span>{add}</span></button>')
+
+
+PAGE_CSS = """
+.hp-btn[hidden],.hp-pkl[hidden]{display:none;} .hp-pk{cursor:pointer;} .hp-pk .b,.hp-pk[aria-pressed="true"] .a{display:none;} .hp-pk[aria-pressed="true"] .b{display:inline;}
+"""
+PAGE_LINK = '<span class="hp-pkl" id="hp-pkl" hidden> · <a href="/downloads/packet"></a></span>'
+PAGE_JS = r"""<script id="hp-pk-js">(function(){
+__STORE__var b=document.querySelector('.hp-pk'),l=document.getElementById('hp-pkl');if(!b)return;
+function draw(){var a=get(),p=a.some(function(x){return base(x.s)===b.getAttribute('data-slug');});b.setAttribute('aria-pressed',String(p));
+ b.lastChild.textContent=b.getAttribute(p?'data-in':'data-add');l.hidden=!a.length;l.querySelector('a').textContent='Open your packet ('+a.length+')';}
+b.hidden=false;b.addEventListener('click',function(){if(flip(b.getAttribute('data-slug'),b.getAttribute('data-tl')==='1'))draw();else b.lastChild.textContent='Packet is full ('+MAX+')';});
+addEventListener('storage',function(e){if(e.key===K)draw();});addEventListener('pageshow',function(e){if(e.persisted)draw();});draw();
+})();</script>""".replace("__STORE__", _STORE)
