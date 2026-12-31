@@ -365,7 +365,7 @@ def av_access():
     bleed = (steps(['Sit or lie down. Press <b>firmly</b> on the bleeding spot with clean gauze or cloth, with two fingers.',
                     'Hold for <b>10 minutes</b> without peeking. Raise the arm if you can.',
                     'If blood soaks through, put more cloth on top; do not remove the first layer.',
-                    'If it is still bleeding after 10 to 20 minutes, or it is spurting, <b>call 911 or go to the ER now</b>, still pressing.',
+                    'If it is still bleeding after 10 minutes, or it is spurting, <b>call 911 or go to the ER now</b>, still pressing.',
                     'Never put a tight band or tourniquet around the access arm.'], 'red')
              + pfig(S, 'bleeding', 'A person pressing firmly with gauze on a bleeding needle site on the forearm while sitting',
                     'Firm, steady pressure on the exact spot, for 10 minutes, without peeking.'))
