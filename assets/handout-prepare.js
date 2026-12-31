@@ -105,7 +105,7 @@
     items: [], fields: {}, off: {}, notes: {}, notesOn: false
   };
   var undoStack = [], redoStack = [];
-  var pdf = null, bytes = null, pages = [], fieldsMeta = {}, sel = null;
+  var pdf = null, bytes = null, pages = [], fieldsMeta = {}, fieldPages = {}, sel = null;
   var draftKey = "rcm-hp-draft:" + slug;
   // Draft saved before the rename (key rcm-hp-draft:wgmr-<name>), and the marker that records it was carried over.
   var legacyKey = /^rcm-/.test(slug) ? "rcm-hp-draft:wgmr-" + slug.slice(4) : null;
@@ -307,6 +307,7 @@
       if (a.subtype !== "Widget" || !a.fieldName || a.hidden) return;
       var r = a.rect, x = Math.min(r[0], r[2]) - P.x0, y = (P.y0 + P.h) - Math.max(r[1], r[3]), w = Math.abs(r[2] - r[0]), h = Math.abs(r[3] - r[1]);
       (P.wr = P.wr || []).push([x, y, w, h]);
+      (fieldPages[a.fieldName] = fieldPages[a.fieldName] || []).push(P.i);
       var name = a.fieldName, f, fs = Math.max(7, Math.min(11, h * 0.62));
       if (a.fieldType === "Tx") {
         f = a.multiLine ? el("textarea") : el("input", { type: "text" });
@@ -1013,9 +1014,15 @@
   // Print / Save PDF menu: full pages or a folded booklet (portrait handouts; booklets need 3+ printed pages, as on /downloads/)
   function outCount() { return pages.length - Object.keys(S.off).length + (S.notesOn ? 1 : 0); }
   function canBooklet() { return pages.length && pages[0].h > pages[0].w && window.rcmBooklet && window.rcmBooklet.open; }
+  // a booklet's outside is the first and last printed page: true when either one carries something entered for this patient
+  function outsideMarked() {
+    var on = pages.filter(function (P) { return !S.off[P.i]; }), ends = [on[0], on[on.length - 1]].filter(Boolean).map(function (P) { return P.i; });
+    if (S.items.some(function (it) { return ends.indexOf(it.page) >= 0; })) return true;
+    return Object.keys(S.fields).some(function (k) { var v = S.fields[k], on_ = fieldPages[k]; return v && !(on_ && !on_.some(function (i) { return ends.indexOf(i) >= 0; })); });
+  }
   function openBooklet(btn) {
     var c = clinicFor(readNotes().clinic || "");
-    window.rcmBooklet.open({ title: H.t, slug: slug, pages: outCount(), opener: btn, getBytes: build,
+    window.rcmBooklet.open({ title: H.t, slug: slug, pages: outCount(), opener: btn, getBytes: build, notesLast: S.notesOn, wrap: outsideMarked(),
       note: "Made from the copy you are preparing: your filled-in boxes, marks, chosen pages" + (S.notesOn ? ", the Clinician notes page" : "") +
         (c ? " and the " + c.name + " logo" : "") + " are included." });
   }

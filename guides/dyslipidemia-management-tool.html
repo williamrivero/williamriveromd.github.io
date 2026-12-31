@@ -1987,8 +1987,8 @@ html:not([data-theme~="dark"]) .ref-table td{color:#875011!important}
         <div class="form-grid">
           <div class="form-group">
             <label>eGFR <span>(mL/min/1.73m²)</span></label>
-            <input type="number" id="r-egfr" min="5" max="150" placeholder="e.g. 75" required>
-            <span class="hint">Needed for the PREVENT equation</span>
+            <input type="number" id="r-egfr" min="1" max="250" step="any" placeholder="e.g. 75" required>
+            <span class="hint">PREVENT is validated for 15 to 140, not on dialysis</span>
           </div>
           <div class="form-group">
             <label>UACR <span class="optional-badge">Optional</span></label>
@@ -2064,6 +2064,7 @@ html:not([data-theme~="dark"]) .ref-table td{color:#875011!important}
             <option value="borderline">Borderline Risk (3–&lt;5%)</option>
             <option value="intermediate">Intermediate Risk (5–&lt;10%)</option>
             <option value="high">High Risk (≥10%)</option>
+            <option value="none">No score (dialysis, or eGFR below 15 or above 140)</option>
           </select>
           <div class="form-grid" style="margin-top:12px;"><div class="form-group"><label>Age</label><input type="number" id="l-age" min="18" max="100" placeholder="years"></div></div>
         </div>
@@ -2584,6 +2585,14 @@ function preventRisk(x, outcome) {
   return 1 / (1 + exp(-lp));
 }
 
+// The equations are validated for eGFR 15 to 140 without dialysis (AHA PREVENT). Outside that, no estimate is given.
+function preventUnsupported(egfr, hd) {
+  if (hd) return 'the patient is on dialysis';
+  if (egfr < 15) return 'an eGFR of ' + egfr + ' is below 15';
+  if (egfr > 140) return 'an eGFR of ' + egfr + ' is above 140';
+  return '';
+}
+
 function getRiskCategory(risk10) {
   if (risk10 < 0.03) return 'low';
   if (risk10 < 0.05) return 'borderline';
@@ -2643,6 +2652,24 @@ function calcRisk(e) {
     panel.innerHTML = '<p>Please fill in age, sex, the three cholesterol values, systolic blood pressure and eGFR.</p>';
     return;
   }
+  const unsupported = preventUnsupported(egfr, hd);
+  if (unsupported) {
+    const ck = egfr < 60, ind = statinAdvice({ cat: null, age, dm, ckd3: ck, ldl, hd, statin });
+    const more = [];
+    if (egfr > 140) more.push('Check the eGFR first: confirm the creatinine, units, age and sex. Low muscle mass or early diabetic hyperfiltration can push it this high.');
+    if (ck && !hd) more.push('An eGFR below 15 is CKD stage 5 if it has lasted 3 months or more. Cardiovascular risk is high at this stage even though PREVENT cannot measure it.');
+    if (uacr >= 30) more.push('UACR ' + uacr + ' mg/g: albuminuria.');
+    if (anc) more.push('Filipino or South Asian ancestry is a named risk enhancer in the 2026 prevention guideline.');
+    panel.className = 'result-panel';
+    panel.innerHTML = `
+    <div class="result-header"><div><div class="result-title">No PREVENT Score</div>
+      <div class="result-sub">PREVENT is validated for eGFR 15 to 140 without dialysis. Here, ${unsupported}, so no percentage, risk band or score-based LDL-C goal is shown.</div></div></div>
+    <div class="rec-card"><div class="rec-card-title">Without a Score: ${ind.title}</div><div class="rec-card-body">${ind.body}</div></div>
+    ${more.length ? `<div class="rec-card info"><div class="rec-card-title">Also Consider</div><div class="rec-card-body"><ul>${more.map(n => '<li>' + n + '</li>').join('')}</ul></div></div>` : ''}
+    <div style="margin-top:12px;"><button type="button" class="calc-btn" onclick="prefillLDLTab('none', ${ldl}, ${age}, ${dm}, ${ck ? 1 : 0}, ${hd})">Continue to LDL Therapy Without a Score →</button></div>`;
+    panel.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    return;
+  }
   const x = { age, sex, tc, hdl, sbp, egfr, uacr, bptx, dm, smoke, statin };
   const risk10 = preventRisk(x, 'ascvd'), total = preventRisk(x, 'total_cvd');
   const cat = getRiskCategory(risk10);
@@ -2657,7 +2684,6 @@ function calcRisk(e) {
   if (anc) notes.push('Filipino or South Asian ancestry is a named risk enhancer in the 2026 prevention guideline. It matters most at 3 to <5%, where it favors a statin.');
   if (total * 100 >= 7.5) notes.push('Total CVD risk is 7.5% or higher: this supports medicine for blood pressure from 130/80' + (dm ? ', and an SGLT2 inhibitor or GLP-1 therapy in type 2 diabetes.' : '.'));
   if (age < 30 || age > 79) notes.push('PREVENT is validated for ages 30 to 79. Treat this figure as a rough guide.');
-  if (egfr < 15 || hd) notes.push('PREVENT was not built for kidney failure or dialysis. Treat this figure as a rough guide.');
   panel.className = 'result-panel risk-' + cat;
   panel.innerHTML = `
     <div class="result-header">
@@ -2692,10 +2718,11 @@ function statinAdvice({ cat, age, dm, ckd3, ldl, hd, statin }) {
   if (cat === 'high') return { intensity: 'high', goal: 70, title: 'High-Intensity Statin Recommended', body: 'Risk of 10% or higher: high-intensity statin (Class 1), aiming for at least a 50% LDL-C reduction. Add ezetimibe if LDL-C stays above goal.' + (ckd3 ? ' In CKD, use doses suited to the eGFR; keep rosuvastatin at 10 mg or less below eGFR 30.' : '') };
   if (dm && mid) reasons.push('diabetes at ages 40 to 75 (Class 1)');
   if (ckd3 && mid) reasons.push('CKD stage 3 or higher at ages 40 to 75, with or without ezetimibe (Class 1, B-R)');
-  if (reasons.length) return { intensity: 'moderate', goal: dm || cat !== 'low' ? 100 : null, title: 'Moderate-Intensity Statin Recommended', body: 'Recommended whatever the risk score, because of ' + reasons.join(' and ') + '.' + (ckd3 ? ' The guideline sets no CKD-specific LDL-C number without ASCVD. Keep rosuvastatin at 10 mg or less below eGFR 30.' : '') };
+  if (reasons.length) return { intensity: 'moderate', goal: dm || (cat && cat !== 'low') ? 100 : null, title: 'Moderate-Intensity Statin Recommended', body: 'Recommended whatever the risk score, because of ' + reasons.join(' and ') + '.' + (ckd3 ? ' The guideline sets no CKD-specific LDL-C number without ASCVD. Keep rosuvastatin at 10 mg or less below eGFR 30.' : '') };
   let r;
   if (cat === 'intermediate') r = { intensity: 'moderate', goal: 100, title: 'Moderate- to High-Intensity Statin Recommended', body: 'Risk of 5 to &lt;10%: start after a benefit and risk discussion (Class 1).' };
   else if (cat === 'borderline') r = { intensity: 'moderate', goal: 100, title: 'Consider a Moderate-Intensity Statin', body: 'Risk of 3 to &lt;5%: reasonable after a discussion (Class 2a). Risk enhancers favor it; a coronary calcium score can settle it.' };
+  else if (!cat) r = { intensity: null, goal: null, title: 'No Score-Based Recommendation', body: 'No indication independent of the score was entered (LDL-C of 190 or higher, diabetes, or CKD at ages 40 to 75). Decide from the whole clinical picture' + (ldl >= 160 ? ', including an LDL-C of 160 mg/dL or higher.' : '.') };
   else if (ldl >= 160) r = { intensity: 'moderate', goal: null, title: 'Consider a Moderate-Intensity Statin', body: 'The 10-year risk is low, but LDL-C is 160 to 189 mg/dL: a moderate-intensity statin is reasonable (Class 2a).' };
   else r = { intensity: null, goal: null, title: 'Lifestyle First', body: 'The 10-year risk is low. Between ages 30 and 59, also check the 30-year risk: at 10% or higher, a moderate-intensity statin is reasonable (Class 2a). This tool does not calculate it.' };
   if (ckd3 && age > 75) r.body += ' <strong>CKD:</strong> KDIGO recommends a statin from age 50. Above 75, weigh it against frailty and other medicines.';
@@ -2759,7 +2786,7 @@ function calcLDL(e) {
       p.innerHTML = '<p>Please choose a risk category, or calculate it in the ASCVD Risk tab.</p>';
       return;
     }
-    const adv = statinAdvice({ cat: riskCat, age, dm, ckd3, ldl, hd: false, statin: statnKey !== 'none' });
+    const adv = statinAdvice({ cat: riskCat === 'none' ? null : riskCat, age, dm, ckd3, ldl, hd: false, statin: statnKey !== 'none' });
     reqIntensity = adv.intensity; setGoal(adv.goal); why = adv.body;
   }
 
@@ -2853,6 +2880,7 @@ function calcLDL(e) {
     'intermediate': 'Primary — Intermediate Risk (5–<10%)',
     'borderline': 'Primary — Borderline Risk (3–<5%)',
     'low': 'Primary — Low Risk (<3%)',
+    'none': 'Primary — No PREVENT Score',
     'fh': 'Familial Hypercholesterolemia / LDL-C ≥190'
   };
 
@@ -2872,7 +2900,7 @@ function calcLDL(e) {
       <div>
         <div class="result-title">${catDisplay[riskCat] || riskCat}</div>
       </div>
-      <span class="risk-badge ${riskCat === 'secondary-vhr' ? 'vhr' : riskCat === 'secondary' ? 'secondary' : riskCat === 'high' || riskCat === 'fh' ? 'high' : riskCat === 'intermediate' ? 'intermediate' : riskCat === 'borderline' ? 'borderline' : 'low'}">${riskCat === 'secondary-vhr' ? 'VHR' : riskCat === 'secondary' ? 'Secondary' : riskCat.toUpperCase()}</span>
+      <span ${riskCat === 'none' ? 'style="display:none" ' : ''}class="risk-badge ${riskCat === 'secondary-vhr' ? 'vhr' : riskCat === 'secondary' ? 'secondary' : riskCat === 'high' || riskCat === 'fh' ? 'high' : riskCat === 'intermediate' ? 'intermediate' : riskCat === 'borderline' ? 'borderline' : 'low'}">${riskCat === 'secondary-vhr' ? 'VHR' : riskCat === 'secondary' ? 'Secondary' : riskCat.toUpperCase()}</span>
     </div>
     <div class="result-grid">
       <div class="result-item">

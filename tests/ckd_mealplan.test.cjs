@@ -181,5 +181,21 @@ ok(!MP.allowed(MP.DISHES.find(d => d.id === 'me-kofta'), { avoid: ['vegetarian']
 const txw = MP.build({ energy: { lo: 1600, hi: 2000 }, protein: { lo: 55, hi: 70 }, sodiumMax: 2000, potassiumMax: 2500, texture: 'pureed', cuisine: 'western' });
 txw.days.forEach(d => { ok(d.meals.length === 5, 'pureed western: five meals'); d.meals.forEach(m => ok((MP.TXMAX[m.dishId] || 0) >= 3, 'pureed western: ' + m.dishId + ' can be pureed')); });
 
+// Seasoning line (Jan 1 2027): never more sodium than is left, and nothing on the avoid list
+[0, 150, 200, 250, 300, 350, 450, 500, 700, 950, 1400, 1900].forEach(mg => MP.CUISINE_ORDER.concat(['ph']).forEach(cu => {
+  const st = MP.settings({ cuisine: cu, sodiumMax: 2000 });
+  MP.seasoningParts(mg, st).forEach(x => ok(x.sodiumMg <= mg, cu + ' ' + mg + ' mg left: ' + x.text + ' carries ' + x.sodiumMg));
+  ['fish', 'soy', 'gluten'].forEach(a => {
+    const t = MP.seasoningText(mg, MP.settings({ cuisine: cu, sodiumMax: 2000, avoid: [a] }));
+    ok(!(a === 'fish' ? /patis|fish/i : /toyo|soy/i).test(t), cu + ' ' + mg + ' without ' + a + ': ' + t);
+  });
+}));
+ok(/1\/8 tsp salt, or ½ tsp patis/.test(MP.seasoningText(300, MP.settings({ sodiumMax: 2000 }))), '300 mg left: ' + MP.seasoningText(300, MP.settings({ sodiumMax: 2000 })));
+['ph', 'thai', 'vietnamese'].forEach(cu => {
+  const nf = MP.build({ energy: { lo: 1600, hi: 2100 }, protein: { lo: 50, hi: 60 }, sodiumMax: 2000, avoid: ['fish'], cuisine: cu });
+  ok(!/patis|fish/i.test(JSON.stringify(nf.days.map(d => [d.seasoning, d.flags, d.meals.map(m => [m.name, m.text])])).replace(/no fish sauce/g, '')), cu + ': fish-free week names no fish or fish sauce');
+  nf.days.forEach(d => ok(d.totals.sodium + d.seasoning.sodiumMg <= 2000, cu + ' ' + d.label + ': seasoning fits the day'));
+});
+
 console.log(pass + ' passed, ' + fail + ' failed');
 process.exit(fail ? 1 : 0);

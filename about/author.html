@@ -1728,29 +1728,21 @@ body>footer.guide-footer p+p{margin-top:4px}
   <div class="section-inner">
     <div class="section-eyebrow">Request a Consultation</div>
     <h2 class="section-title">Book an Appointment</h2>
-    <p class="section-sub">Choose the option that works best for you — instant booking through SeriousMD, or send a request and the clinic will confirm your schedule within 24 hours.</p>
+    <p class="section-sub">Book online through SeriousMD, or email the clinic if you need help with a referral or records.</p>
 
     <div class="appt-wrap">
 
       <!-- Left: context -->
       <div class="appt-info">
         <h3>Two ways to reach us</h3>
-        <p>Both options go to the same clinics. Use SeriousMD for instant confirmation. Use the form below if you are a new patient or prefer to describe your concern first.</p>
+        <p>Book on SeriousMD for all clinics, or email the clinic if you need help with a referral or records.</p>
 
         <div class="appt-option">
           <div class="appt-option-icon">⚡</div>
           <div class="appt-option-body">
             <h4>Instant — via SeriousMD</h4>
-            <p>Real-time availability, instant confirmation. Recommended for returning patients.<br>
+            <p>Real-time availability, instant confirmation. For new and returning patients.<br>
             <a href="https://www.seriousmd.com/doc/williamrivero" target="_blank">seriousmd.com/doc/williamrivero →</a></p>
-          </div>
-        </div>
-
-        <div class="appt-option">
-          <div class="appt-option-icon">📋</div>
-          <div class="appt-option-body">
-            <h4>Request Form — this page</h4>
-            <p>Fill out the form. Clinic staff will contact you within 24 hours to confirm your schedule. Ideal for new patients.</p>
           </div>
         </div>
 
@@ -1758,7 +1750,7 @@ body>footer.guide-footer p+p{margin-top:4px}
           <div class="appt-option-icon">📧</div>
           <div class="appt-option-body">
             <h4>Email directly</h4>
-            <p style="margin-bottom:10px;">For referral letters, medical records, and urgent clinical concerns.</p><div style="display:flex;gap:8px;flex-wrap:wrap;"><button class="email-btn light" onclick="emailAction('main',this,'mailto')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,12 2,6"/></svg> Send Email</button><button class="email-btn light" onclick="emailAction('main',this,'copy')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg> Copy</button></div>
+            <p style="margin-bottom:10px;">For referral letters and medical records. In an emergency, call 911 or go to the nearest emergency room instead of emailing.</p><div style="display:flex;gap:8px;flex-wrap:wrap;"><button class="email-btn light" onclick="emailAction('main',this,'mailto')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,12 2,6"/></svg> Send Email</button><button class="email-btn light" onclick="emailAction('main',this,'copy')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg> Copy</button></div>
           </div>
         </div>
 
@@ -1772,97 +1764,20 @@ body>footer.guide-footer p+p{margin-top:4px}
         <div class="appt-form-card">
           <div class="appt-form-header">
             <div>
-              <h3>Appointment Request</h3>
-              <p>We will confirm your schedule within 24 hours.</p>
+              <h3>Book an appointment</h3>
+              <p>New and returning patients, any time of day.</p>
             </div>
           </div>
           <div class="appt-form-body">
-            <form id="apptForm" onsubmit="submitApptForm(event)">
-
-              <input type="hidden" name="access_key" value="52209a70-96fc-4d8f-8c6b-d8e7e7a3fb9e">
-              <input type="hidden" name="subject" value="New Appointment Request — renalcarematters.com">
-              <input type="hidden" name="from_name" value="renalcarematters.com">
-              <input type="hidden" name="redirect" value="false">
-              <input type="checkbox" name="botcheck" style="display:none;">
-
-              <div class="form-row">
-                <div class="form-group">
-                  <label>Full Name <span class="required-star">*</span></label>
-                  <input type="text" name="name" placeholder="Juan Dela Cruz" required autocomplete="name">
-                </div>
-                <div class="form-group">
-                  <label>Email Address <span class="required-star">*</span></label>
-                  <input type="email" name="email" placeholder="juan@email.com" required autocomplete="email">
-                </div>
-              </div>
-
-              <div class="form-row">
-                <div class="form-group">
-                  <label>Mobile Number <span class="required-star">*</span></label>
-                  <input type="tel" name="phone" placeholder="09XX XXX XXXX" required autocomplete="tel">
-                </div>
-                <div class="form-group">
-                  <label>Preferred Date</label>
-                  <input type="date" name="preferred_date" id="prefDate">
-                </div>
-              </div>
-
-              <div class="form-group">
-                <label>Preferred Clinic <span class="required-star">*</span></label>
-                <select name="preferred_clinic" required>
-                  <option value="" disabled selected>Select a clinic…</option>
-                  <option>Fe Del Mundo Medical Center — Banawe, Quezon City (Mon &amp; Sat 10:30AM–2PM)</option>
-                  <option>St. John Biocare Center — Quezon Ave, QC (Wednesday 1PM–4PM)</option>
-                  <option>RCU Ospital Ning Angeles — Angeles City (Tuesday 11AM–5PM)</option>
-                  <option>St. Josef Renal Care Center — Marilao, Bulacan (Thursday 12PM–4PM)</option>
-                  <option>No preference — any available clinic</option>
-                </select>
-              </div>
-
-              <div class="form-group">
-                <label>Primary Concern <span class="required-star">*</span></label>
-                <select name="concern" required>
-                  <option value="" disabled selected>What brings you in?</option>
-                  <optgroup label="Kidney / Nephrology">
-                    <option>Abnormal creatinine or eGFR</option>
-                    <option>Protein or blood in urine</option>
-                    <option>Chronic Kidney Disease (CKD) follow-up</option>
-                    <option>Hemodialysis / dialysis concerns</option>
-                    <option>Kidney transplant consultation</option>
-                    <option>Kidney stones</option>
-                    <option>Swelling / fluid retention (edema)</option>
-                  </optgroup>
-                  <optgroup label="Internal Medicine / Metabolic">
-                    <option>Diabetes management</option>
-                    <option>Hypertension / high blood pressure</option>
-                    <option>High cholesterol / dyslipidemia</option>
-                    <option>Gout / high uric acid</option>
-                    <option>General internal medicine check-up</option>
-                  </optgroup>
-                  <optgroup label="Nutrition">
-                    <option>Renal diet consultation</option>
-                    <option>Weight management</option>
-                    <option>Nutritional assessment</option>
-                  </optgroup>
-                  <option>Other — please contact me to discuss</option>
-                </select>
-              </div>
-
-              <button type="submit" class="form-submit" id="submitBtn">
-                Send Appointment Request
-              </button>
-
-              <div class="form-success" id="formSuccess">
-                <h4>✓ Request sent!</h4>
-                <p>Thank you, <strong id="successName"></strong>. We will contact you at <strong id="successContact"></strong> within 24 hours to confirm your appointment.</p>
-              </div>
-              <div class="form-error" id="formError">
-                <p>Something went wrong. Please try again or use the email button in the Clinics section below.</p>
-              </div>
-
-            </form>
+            <p style="margin:0 0 12px;">On SeriousMD you can:</p>
+            <ol style="margin:0 0 18px;padding-left:22px;line-height:1.8;">
+              <li>See the open dates and times at each clinic, or for an online consultation</li>
+              <li>Choose the clinic, date and time that suit you</li>
+              <li>Get your booking confirmation there</li>
+            </ol>
+            <a href="https://www.seriousmd.com/doc/williamrivero" target="_blank" rel="noopener" class="form-submit" style="display:block;text-align:center;text-decoration:none;box-sizing:border-box;">Book on SeriousMD</a>
             <p class="form-note">
-              Fields marked <span class="required-star">*</span> are required. Your information is used solely to confirm your appointment and is never shared with third parties.
+              This page does not ask for your name, contact details or reason for visit. You give your booking details to SeriousMD, a separate service with its own privacy notice.
             </p>
           </div>
         </div>
@@ -2015,54 +1930,6 @@ body>footer.guide-footer p+p{margin-top:4px}
     if (dark) applyDark(true);
     if (desk) applyDesktop(true);
   })();
-</script>
-
-<script>
-// Set minimum date to today
-document.addEventListener('DOMContentLoaded', function() {
-  const d = document.getElementById('prefDate');
-  if (d) d.min = new Date().toISOString().split('T')[0];
-});
-
-// Web3Forms submission
-async function submitApptForm(e) {
-  e.preventDefault();
-  const form = document.getElementById('apptForm');
-  const btn  = document.getElementById('submitBtn');
-  const ok   = document.getElementById('formSuccess');
-  const err  = document.getElementById('formError');
-
-  ok.style.display = 'none';
-  err.style.display = 'none';
-  btn.disabled = true;
-  btn.textContent = 'Sending…';
-
-  try {
-    const data = new FormData(form);
-    const res  = await fetch('https://api.web3forms.com/submit', {
-      method: 'POST',
-      body: data
-    });
-    const json = await res.json();
-
-    if (json.success) {
-      const name  = data.get('name') || '';
-      const phone = data.get('phone') || data.get('email') || '';
-      document.getElementById('successName').textContent    = name;
-      document.getElementById('successContact').textContent = phone;
-      ok.style.display = 'block';
-      form.reset();
-      btn.textContent = '✓ Sent';
-      ok.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
-    } else {
-      throw new Error(json.message || 'Submission failed');
-    }
-  } catch(ex) {
-    err.style.display = 'block';
-    btn.disabled = false;
-    btn.textContent = 'Send Appointment Request';
-  }
-}
 </script>
 
 <script>

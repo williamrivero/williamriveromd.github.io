@@ -3165,7 +3165,8 @@ window.addEventListener('popstate',function(){if(lb&&lb.classList.contains('open
 <input type="hidden" id="wg-value" value="maintain"/>
 <div id="rcm-kk-diet" class="hint" style="margin:0 0 14px;padding:10px 12px;border:1px solid var(--border);border-radius:10px"><b>Allergies and eating style:</b> <span id="rcm-kk-diet-v">none saved</span>. Set them in the <a href="/kidney-kitchen/#profile">Kidney Kitchen profile</a>; they are kept with this same profile, and Kidney Kitchen uses them to flag recipes and offer swaps.</div><script>(function(){function show(){try{var o=JSON.parse(localStorage.getItem("rcm-ckd-nutri-profile")||"null"),p=o&&o.p||{},d={};try{d=JSON.parse(localStorage.getItem("rcm-kitchen-diet")||"{}")||{}}catch(e){}var al=(p.allergies||d.allergies||[]),di=p.diet||d.diet||"",dl=p.dislikes||d.dislikes||"",t=[];var N={shellfish:"shellfish",fish:"fish",egg:"egg",peanut:"peanut",tree_nut:"tree nuts",soy:"soy",wheat:"wheat or gluten",dairy:"milk",sesame:"sesame"},D={vegetarian:"vegetarian",vegan:"vegan",pescatarian:"pescatarian",halal:"halal",nopork:"no pork"};if(al.length)t.push("allergic to "+al.map(function(a){return N[a]||a}).join(", "));if(di)t.push(D[di]||di);if(dl)t.push("dislikes: "+dl);var el=document.getElementById("rcm-kk-diet-v");if(el)el.textContent=t.length?t.join("; "):"none saved"}catch(e){}}if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",show);else show();window.addEventListener("storage",show)})();</script>
 <button class="calc-btn" onclick="runCalc()"><span data-lang="en">Calculate My Daily Targets →</span></button>
-<div id="err-msg" style="display:none;color:var(--red);font-size:13px;margin-top:10px;font-weight:600;"></div>
+<div id="rx-stale" role="status" class="hint" style="margin-top:10px;font-weight:600" hidden></div>
+<div id="err-msg" role="alert" style="display:none;color:var(--red);font-size:13px;margin-top:10px;font-weight:600;"></div>
 <div class="hint" style="margin-top:8px">The stage, weight and serum values are also kept in this browser (not sent anywhere) so the <a href="ckd-recipe-analyzer.html">Recipe Analyzer</a> and <a href="ckd-label-scanner.html">Label Scanner</a> judge food against the same targets.</div>
 <!-- ═══ RESULTS PANEL ═══ -->
 <div id="results-panel">
@@ -3769,7 +3770,7 @@ function renderFoodQuality(stage, hk, hp, cells, kRestrict){
 
 function printRx(){
   const box = document.getElementById('diet-rx-box');
-  if(!box) return;
+  if(!box || !_rxCurrent()) return;
 
   const validatorName = (document.getElementById('f-validator')||{value:''}).value.trim();
   const clinicName    = _clinicDisplayName((document.getElementById('f-clinic')||{value:''}).value);
@@ -4043,6 +4044,7 @@ function _updateKAhint() {
 }
 
 function _setUnit(mode) {
+  var _valid = _rxCurrent();
   var prev = window._unitMode || 'metric';
   window._unitMode = mode;
   var isImp    = mode === 'imperial';
@@ -4108,6 +4110,7 @@ function _setUnit(mode) {
     var ft = parseInt(htFt.value)||0, ins = parseFloat(htIn.value)||0;
     if (ft || ins) htMetric.value = parseFloat(((ft*12+ins)*2.54).toFixed(1));
   }
+  if (_valid) window._rxCalc.sig = _rxSig(); // only the units changed, so the results still stand
 }
 
 function _clinicSlug() {
@@ -4200,11 +4203,12 @@ function _rxReportStatus(msg, url, file) {
   }
 }
 function exportDietPDF(btn) {
+  if (!_rxCurrent()) { _rxInvalidate(); var _e = document.getElementById('err-msg'); _e.textContent = 'Calculate the targets first, then download the report.'; _e.style.display = 'block'; _e.scrollIntoView({block:'center'}); return; }
   if (!window.RCMPdf) { alert('The PDF tools have not finished loading. Wait a moment and try again.'); return; }
   var allBtns = document.querySelectorAll('.rx-pdf-btn');
   allBtns.forEach(function(b){ if (!b.dataset.label) b.dataset.label = b.textContent; b.disabled=true; b.textContent='Generating…'; });
   _rxReportStatus('Making the PDF…');
-  var done = function(){ allBtns.forEach(function(b){ b.disabled=false; b.textContent=b.dataset.label; }); };
+  var done = function(){ allBtns.forEach(function(b){ b.disabled=!window._rxCalc; b.textContent=b.dataset.label; }); };
   var fail = function(e){ _rxReportStatus('The PDF could not be made. Check the connection and try again.'); alert('PDF export error: '+e.message); done(); };
   RCMPdf.load(function(err){
     if (err) { fail(err); return; }
@@ -4225,30 +4229,66 @@ function exportDietPDF(btn) {
   });
 }
 
+// ── One valid calculation feeds everything ──────────────────────────────
+// Jan 1 2027: the PDF used to re-read the form, so imperial weight printed as kilograms (154.3 lb became
+// "154.3 kg", BMI 50.2) and old targets could go out under changed or cleared inputs. runCalc() now stores the
+// facts it used; any change, error or Clear drops them, hides the results and blocks the PDF, print and saved profile.
+window._rxCalc = null;
+function _rxFields() {
+  return Array.prototype.filter.call(document.querySelectorAll('input[id],select[id],textarea[id]'), function(e) {
+    return /^(?:f|c|a|mp)-|^wg-value$/.test(e.id) && !/^f-(?:validator|prc|clinic|remarks)$/.test(e.id);
+  });
+}
+function _rxSig() { return (window._unitMode || 'metric') + '|' + _rxFields().map(function(e){ return e.id + '=' + (e.type === 'checkbox' || e.type === 'radio' ? e.checked : e.value); }).join('|'); }
+function _rxCurrent() { return !!window._rxCalc && window._rxCalc.sig === _rxSig(); }
+function _rxInvalidate(msg) {
+  var had = !!window._rxCalc, panel = document.getElementById('results-panel');
+  window._rxCalc = null; window._mp = null; window._fq = null;
+  if (panel) panel.classList.remove('show');
+  var ids = ['rx-meta','rx-grid','rx-notes','clin-list','wg-summary','meal-plan-content'];
+  ids.forEach(function(id){ var e = document.getElementById(id); if (e) e.innerHTML = ''; });
+  if (window._rxPdfUrl) { URL.revokeObjectURL(window._rxPdfUrl); window._rxPdfUrl = null; }
+  _rxReportStatus('');
+  document.querySelectorAll('.rx-pdf-btn').forEach(function(b){ b.disabled = true; });
+  var n = document.getElementById('rx-stale');
+  if (n) { n.textContent = msg === undefined ? 'A value changed, so the earlier results were cleared. Calculate again to see and download the new targets.' : msg; n.hidden = !(had && n.textContent); }
+}
+function _rxCheck() { if (window._rxCalc && !_rxCurrent()) _rxInvalidate(); }
+document.addEventListener('input', _rxCheck);
+document.addEventListener('change', _rxCheck);
+document.addEventListener('click', function(){ setTimeout(_rxCheck, 0); });
+function _rxFacts(wt, htCm, bmi) {
+  var $ = function(id){ return document.getElementById(id); };
+  var val = function(id){ return (($(id)||{}).value||'').trim(); };
+  var optText = function(id){ var s=$(id); return s && s.selectedIndex>=0 ? RCMPdfClean(s.options[s.selectedIndex].textContent) : ''; };
+  var stage = optText('f-stage'), conds = [], allergies = [];
+  [['c-dm','Diabetes'],['c-hk','Hyperkalemia'],['c-hp','Hyperphosphatemia'],['c-pew','Protein-energy wasting'],['c-prot','Heavy proteinuria'],['c-htn','Resistant hypertension'],['c-huc','Hyperuricemia / gout'],['c-ka','Ketoanalogues']]
+    .forEach(function(c){ if(($(c[0])||{}).checked) conds.push(c[1]); });
+  document.querySelectorAll('input[id^="a-"]:checked').forEach(function(a){ allergies.push(a.id.slice(2).replace(/^./,function(c){return c.toUpperCase();})); });
+  if (val('f-allergy-other')) allergies.push(val('f-allergy-other'));
+  return {
+    name: val('f-name'), age: val('f-age'), sex: val('f-sex')==='M' ? 'Male' : val('f-sex')==='F' ? 'Female' : '',
+    wt: Math.round(wt*10)/10, htCm: Math.round(htCm*10)/10, bmi: bmi.toFixed(1), stage: stage, dial: /dialysis/i.test(stage) && !/not on dialysis/i.test(stage), conds: conds, allergies: allergies,
+    act: optText('f-act').replace(/\s+—.*$/,''), uo: optText('f-uo'),
+    labs: [val('f-sk') ? 'K '+val('f-sk')+' mmol/L' : '', val('f-sp') ? 'P '+val('f-sp')+(val('f-sp-unit')==='mmol' ? ' mmol/L ('+spMgdl()+' mg/dL)' : ' mg/dL') : ''].filter(Boolean).join(' · '),
+    protPlan: $('f-pstrat') && $('f-pstrat').offsetParent !== null ? optText('f-pstrat').replace(/\s*\(.*\)$/,'') : ''
+  };
+}
+function RCMPdfClean(t) { return window.RCMPdf && RCMPdf.clean ? RCMPdf.clean(t) : String(t).replace(/\s+/g,' ').trim(); }
+
 function _doExportDietPDF(logo) {
   var C = RCMPdf.C, clean = RCMPdf.clean;
   var $ = function(id){ return document.getElementById(id); };
   var val = function(id){ return (($(id)||{}).value||'').trim(); };
   var optText = function(id){ var s=$(id); return s && s.selectedIndex>=0 ? clean(s.options[s.selectedIndex].textContent) : ''; };
-  var name = val('f-name');
   var dateStr = new Date().toLocaleDateString('en-US',{year:'numeric',month:'long',day:'numeric'});
   var validator = val('f-validator');
   var clinic = _clinicDisplayName(val('f-clinic'));
 
-  // ── patient facts, read from the form ──
-  var age = val('f-age'), sex = val('f-sex')==='M' ? 'Male' : val('f-sex')==='F' ? 'Female' : '';
-  var wt = parseFloat(val('f-wt'))||0;
-  var htCm = parseFloat(val('f-ht'))||0;
-  if (!htCm && (val('f-ht-ft')||val('f-ht-in'))) htCm = ((parseInt(val('f-ht-ft'))||0)*12 + (parseFloat(val('f-ht-in'))||0))*2.54;
-  var bmi = wt && htCm ? (wt/Math.pow(htCm/100,2)).toFixed(1) : '';
-  var stage = optText('f-stage');
-  var dial = /dialysis/i.test(stage);
-  var conds = []; [['c-dm','Diabetes'],['c-hk','Hyperkalemia'],['c-hp','Hyperphosphatemia'],['c-pew','Protein-energy wasting'],['c-prot','Heavy proteinuria'],['c-htn','Resistant hypertension'],['c-huc','Hyperuricemia / gout'],['c-ka','Ketoanalogues']]
-    .forEach(function(c){ if(($(c[0])||{}).checked) conds.push(c[1]); });
-  var allergies = []; document.querySelectorAll('input[id^="a-"]:checked').forEach(function(a){ allergies.push(a.id.slice(2).replace(/^./,function(c){return c.toUpperCase();})); });
-  if (val('f-allergy-other')) allergies.push(val('f-allergy-other'));
-  var labs = [val('f-sk') ? 'K '+val('f-sk')+' mmol/L' : '', val('f-sp') ? 'P '+val('f-sp')+(val('f-sp-unit')==='mmol' ? ' mmol/L ('+spMgdl()+' mg/dL)' : ' mg/dL') : ''].filter(Boolean).join(' · ');
-  var protPlan = $('f-pstrat') && $('f-pstrat').offsetParent !== null ? optText('f-pstrat').replace(/\s*\(.*\)$/,'') : '';
+  // ── patient facts: the ones the shown results were calculated from, never a fresh read of the form ──
+  var F = window._rxCalc && _rxCurrent() ? window._rxCalc.facts : null;
+  if (!F) { _rxInvalidate(); throw new Error('The values changed after the last calculation. Calculate again, then download the report.'); }
+  var name = F.name, age = F.age, sex = F.sex, wt = F.wt, htCm = F.htCm, bmi = F.bmi, stage = F.stage, dial = F.dial, conds = F.conds, allergies = F.allergies, labs = F.labs, protPlan = F.protPlan;
 
   var K = RCMPdf.create({
     kicker: 'Nutrition prescription', title: 'Daily Nutrition Prescription',
@@ -4260,8 +4300,8 @@ function _doExportDietPDF(logo) {
   K.fields([
     ['Patient', name], ['Age / sex', [age ? age+' years' : '', sex].filter(Boolean).join(', ')],
     ['Weight / height', [wt ? wt+' kg' : '', htCm ? Math.round(htCm)+' cm' : ''].filter(Boolean).join(' · ')], ['Body mass index', bmi ? bmi+' kg/m²' : ''],
-    ['Kidney status', stage.replace(/\s+—\s+/,' · ')], ['Activity level', optText('f-act').replace(/\s+—.*$/,'')],
-    ['Latest labs', labs], [dial ? 'Urine output' : 'Protein plan', dial ? optText('f-uo') : (protPlan || 'Not applicable')],
+    ['Kidney status', stage.replace(/\s+—\s+/,' · ')], ['Activity level', F.act],
+    ['Latest labs', labs], [dial ? 'Urine output' : 'Protein plan', dial ? F.uo : (protPlan || 'Not applicable')],
     ['Conditions', conds.join(', ') || 'None recorded'], ['Food allergies', allergies.join(', ') || 'None recorded'],
     ['Diet texture / feeding', (function(){ var t = val('mp-texture') || 'regular'; var o = optText('mp-texture'); if (t === 'tube') o = (val('mp-tf-route') === 'peg' ? 'Gastrostomy' : val('mp-tf-route') === 'nj' ? 'Nasojejunal / jejunostomy' : 'NGT') + ' · ' + optText('mp-tf-formula').replace(/\s*\(.*\)$/,''); return o.replace(/\s*\((IDDSI \d)\)/,' · $1'); })()], ['Prescribed by', validator]
   ], 4);
@@ -4426,12 +4466,12 @@ function _doExportDietPDF(logo) {
     });
     var cols = [{h:'Day', w:16}].concat(slotNames.map(function(s){ return {h:s}; })).concat([{h:'Day totals', w:30}]);
     K.table(cols, rows, {size:6.6});
-    var st = wk.settings;
+    var st = wk.settings, tight = wk.days.reduce(function(a, d){ return d.seasoning.sodiumMg < a.seasoning.sodiumMg ? d : a; }, wk.days[0]);
     K.section('How to use this meal plan', null, 20);
     K.list([
       '<b>Daily totals count.</b> Each day is portioned to the targets above; mixing meals from different days changes the totals.',
       '<b>Weights.</b> Meat and fish are raw weights (cooked is about three quarters). 1 cup cooked rice is about 158 g. Cooking oil is counted.',
-      '<b>' + ({patis:'Salt, patis, toyo', soy:'Salt, soy sauce', fish:'Salt, fish sauce', salt:'Salt'})[window.RCMMealPlan.cuisine(st.cuisine).sauce] + '.</b> Sodium left for cooking: ' + wk.days[0].seasoning.text.replace(/^About /,'about ') + ' No salt substitutes (potassium chloride).',
+      '<b>' + mpCap(window.RCMMealPlan.seasoningNames(st, 'and')) + '.</b> On the tightest day (' + tight.label + '): ' + tight.seasoning.text.replace(/^About /,'about ').replace(/^No /,'no ') + ' No salt substitutes (potassium chloride).' + (st.avoid.fish ? ' <b>Fish is excluded:</b> do not season with patis, fish sauce or bagoong.' : ''),
       st.k ? '<b>Leaching</b> for the potassium limit: soak cut vegetables 2 hours or more, drain, boil in fresh water, drain again. Totals assume leached vegetables.' : '<b>Vegetables</b> need no leaching at the current potassium level; recheck with each lab panel.',
       st.hdDays.length ? '<b>Dialysis days</b> aim for the top of the protein range, with a protein snack early in or right after the session (binder with it)' + (st.session === 'night' ? '; on the night shift, an early lighter dinner 1 to 2 hours before leaving replaces the afternoon snack, the protein snack comes early in the run, and nothing heavy is eaten during it, so sleep comes easily afterward' : '') + (wk.days.some(function(d){ return d.limits.kAllow; }) ? '; mid-week sessions allow about ' + st.kExtra + ' mg more potassium before or during the run only (expert opinion), never before the long gap.' : '.') : '<b>Snacks</b> can be moved within the day without changing the total.',
       '<b>A draft for the care team, not a prescription.</b> The renal dietitian adjusts portions to laboratory results and weight trends.'
@@ -4477,14 +4517,16 @@ function setWG(val, btn){
 function runCalc(){
   const err=document.getElementById('err-msg');
   err.style.display='none';
+  _rxInvalidate('');
+  { const n = document.getElementById('rx-stale'); if(n) n.hidden = true; }
 
   const patName = (document.getElementById('f-name').value || '').trim();
   const _unit = window._unitMode || 'metric';
   const _wtRaw = parseFloat(document.getElementById('f-wt').value);
-  const wt   = _unit === 'imperial' ? _wtRaw * 0.453592 : _wtRaw;
+  const wt   = _unit === 'imperial' ? Math.round(_wtRaw * 4.53592) / 10 : _wtRaw;
   const _useImpHt = (_unit === 'imperial' || _unit === 'hybrid');
   const ht   = _useImpHt
-    ? ((parseInt(document.getElementById('f-ht-ft').value)||0)*12 + (parseFloat(document.getElementById('f-ht-in').value)||0)) * 2.54
+    ? Math.round(((parseInt(document.getElementById('f-ht-ft').value)||0)*12 + (parseFloat(document.getElementById('f-ht-in').value)||0)) * 25.4) / 10
     : parseFloat(document.getElementById('f-ht').value);
   const age  = parseInt(document.getElementById('f-age').value);
   const sex  = document.getElementById('f-sex').value;
@@ -5100,11 +5142,15 @@ function runCalc(){
   // ── Build 7-day meal plan ──
   buildMealPlan({stage,hk,hp,dm,pew,huc,allergens,otherAllergies,protMin,protMax,kcalMin,kcalMax,isDialysis,isPreD,isHD,isPD,isHealthy,kaMode,kaTabs,sex,wg,naUL,kMax:kPol.max,pUL,flMlPerDay,serumK:(hasK?sK:null)});
 
+  window._rxCalc = { wt: wt, ht: ht, facts: _rxFacts(wt, ht, bmi), sig: _rxSig() };
+  document.querySelectorAll('.rx-pdf-btn').forEach(b => { b.disabled = false; });
+
   // ── Show results ──
   const panel = document.getElementById('results-panel');
   panel.classList.add('show');
   _rxReportStatus(RX_REPORT_READY);
   panel.scrollIntoView({behavior:'smooth', block:'start'});
+  return true;
 }
 
 function buildMealPlan(p){
@@ -5136,6 +5182,7 @@ function buildMealPlan(p){
   renderMealPlan();
 }
 
+function mpCap(t){ return t.charAt(0).toUpperCase() + t.slice(1); }
 function mpSwap(di, slot){
   const s = window._mp; if(!s || !s.week) return;
   const m = s.week.days[di].meals.find(x => x.slot === slot); if(!m || !m.alts.length) return;
@@ -5341,7 +5388,7 @@ function renderMealPlan(focusDay, focusSlot){
       <li><strong>Built from this prescription.</strong> Every portion is weighed against the targets above using the site's food table (USDA values). Each day shows its own totals; anything that misses a target is flagged in amber or red.</li>
       <li><strong>Follow each day as a whole.</strong> Use <em>Swap</em> to change a meal: the replacement is re-portioned to fit the same targets. <em>New week</em> makes a different week with the same rules.</li>
       <li><strong>Weights.</strong> Meat and fish are raw weights (cooked is about three quarters). Rice is cooked rice; 1 cup is about 158 g. Cooking oil is counted: when rice is capped (diabetes) or potassium is tight, extra oil is how the plan reaches the energy target.</li>
-      <li><strong>${({patis:'Salt, patis and toyo', soy:'Salt and soy sauce', fish:'Salt and fish sauce', salt:'Salt'})[CU.sauce]}.</strong> Each day shows how much sodium is left for cooking. Cook with the family, but serve the patient's portion before the seasoning goes in. No salt substitutes (they are potassium chloride).</li>
+      <li><strong>${esc(mpCap(window.RCMMealPlan.seasoningNames(st, 'and')))}.</strong> ${st.avoid.fish ? 'Fish is excluded: do not season with patis, fish sauce or bagoong. ' : ''}Each day shows how much sodium is left for cooking. Cook with the family, but serve the patient's portion before the seasoning goes in. No salt substitutes (they are potassium chloride).</li>
       <li class="mp-cu"><strong>${esc(CU.label)} kitchen: kidney cautions.</strong><ul class="mp-cu-list">${CU.cautionsAll.map(c => `<li>${esc(c)}</li>`).join('')}</ul></li>
       ${st.k ? `<li><strong>Leaching</strong> for the potassium limit: peel and cut vegetables, soak at least 2 hours, drain, boil in fresh water and drain again (lowers potassium by about 30–50%). The totals already assume leached vegetables.</li>` : ''}
       ${st.hdDays.length ? `<li><strong>Dialysis days</strong> (${st.hdDays.map(i => window.RCMMealPlan.DAYS[i].slice(0,3)).join(', ')}): protein is set to the top of the range, with a protein snack early in the session or right after it. Dialysis breaks down muscle protein and loses amino acids into the dialysate; eating during the session restores the balance (Ikizler 2002; Pupim 2006; ISRNM consensus 2018). Skip food during the session if blood pressure tends to drop.${st.session === 'night' ? ' <strong>Night shift:</strong> on dialysis days the afternoon snack becomes an early, lighter dinner 1 to 2 hours before leaving, and the dinner slot becomes the protein snack, eaten early in the run. No heavy meal during dialysis, and nothing large to digest at bedtime, so sleep comes soon after getting home. Medicines usually taken at night may need new times on dialysis days: ask the unit.' : ''}</li>` : ''}
@@ -5571,9 +5618,18 @@ html[data-theme="dark"] .calc-nav-pill>a:hover,html[data-theme="dark"] .calc-nav
     box.querySelector('b').textContent=bits; box.hidden=false;
     box.querySelector('button').addEventListener('click',function(){
       N.clearProfile();
-      ['f-stage','f-wt','f-ht','f-sex','f-sk','f-sp'].forEach(function(id){var e=document.getElementById(id); if(e) e.value='';});
-      ['c-dm','c-hk'].forEach(function(id){document.getElementById(id).checked=false;});
-      var ps=document.getElementById('f-pstrat'); if(ps) ps.value='kdigo';
+      /* A new patient: every patient field and every earlier result goes, not only what the profile filled in. */
+      _rxFields().concat([document.getElementById('f-remarks')]).forEach(function(e){
+        if(!e) return;
+        if(e.type==='checkbox'||e.type==='radio') e.checked=e.defaultChecked;
+        else if(e.tagName==='SELECT'){ var k=Array.prototype.findIndex.call(e.options,function(o){return o.defaultSelected;}); e.selectedIndex=k<0?0:k; }
+        else e.value=e.defaultValue;
+        delete e.dataset.touched;
+      });
+      _rxInvalidate(''); document.getElementById('err-msg').style.display='none';
+      var wgB=document.querySelector('.wg-btn[onclick*="maintain"]'); if(wgB) wgB.click();
+      if(typeof _toggleKA==='function') _toggleKA();
+      mpTexSync();
       sync(); box.hidden=true; document.getElementById('f-wt').focus();
     });
   });
@@ -5583,11 +5639,9 @@ html[data-theme="dark"] .calc-nav-pill>a:hover,html[data-theme="dark"] .calc-nav
     try{
       var N=window.RCMNutri, panel=document.getElementById('results-panel');
       var sample=window.__rcmSampleActive||(st&&st.hasAttribute('data-rcm-sample'));   // a fictional sample never replaces the saved patient
-      if(N && !sample && MAP[v('f-stage')] && v('f-wt')){
-        var wt=parseFloat(v('f-wt')), ht=parseFloat(v('f-ht'));
-        if((window._unitMode||'metric')==='imperial') wt=wt*0.453592;
-        var ui=window._unitMode==='metric'||!window._unitMode;
-        N.saveProfile({stage:MAP[v('f-stage')], weight:Math.round(wt*10)/10, height:ui&&ht?ht:undefined, sex:v('f-sex')||'F',
+      if(r===true && window._rxCalc && N && !sample && MAP[v('f-stage')]){   // saved only from a valid calculation, in kg and cm
+        var wt=window._rxCalc.wt, ht=window._rxCalc.ht;
+        N.saveProfile({stage:MAP[v('f-stage')], weight:Math.round(wt*10)/10, height:Math.round(ht*10)/10, sex:v('f-sex')||'F',
           serumK:v('f-sk')||undefined, serumP:(isFinite(spMgdl())?spMgdl():undefined), urineOutput:v('f-stage')==='HD'?UO[v('f-uo')]:undefined,
           proteinStrategy:document.getElementById('prot-strat-row').style.display==='none'?undefined:v('f-pstrat'),
           diabetes:document.getElementById('c-dm').checked, hyperkalemia:document.getElementById('c-hk').checked||undefined, save:true});
@@ -5597,8 +5651,8 @@ html[data-theme="dark"] .calc-nav-pill>a:hover,html[data-theme="dark"] .calc-nav
   };
 })();
 </script>
-<script src="/assets/ckd-nutrition-core.js?v=13" defer></script>
+<script src="/assets/ckd-nutrition-core.js?v=14" defer></script>
 <script src="/assets/ckd-foods.js?v=3" defer></script>
-<script src="/assets/ckd-mealplan.js?v=5" defer></script>
+<script src="/assets/ckd-mealplan.js?v=6" defer></script>
 </body>
 </html>

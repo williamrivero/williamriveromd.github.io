@@ -157,6 +157,16 @@ ok(N.scanIngredients('salt, potassium chloride, INS 451').length === 2, 'KCl and
 const L2 = N.parseLabel('Nutrition Information\nper 100 g\nEnergy 450 kcal\nProtein 9 g\nSalt 2.5 g');
 ok(L2.per100 === true, 'per 100 g label detected');
 near(L2.sodium, 983, 1, 'sodium from salt g × 393');
+// Jan 1 2027: the basis printed on the label wins over a serving size printed beside it; two columns are asked about
+{ const P = x => N.parseLabel('Nutrition Information\n' + x);
+  const a = P('Serving size: 250 mL\nper 100 mL\nEnergy 20 kcal\nSodium 480 mg');
+  ok(a.per100 && a.basis === '100g' && a.servingG === 250 && a.sodium === 480 && !a.ambiguous, 'serving size 250 mL with values per 100 mL: per 100');
+  ok(P('Per 100g\nServing size 30 g\nSodium 480 mg').per100, 'Per 100g');
+  ok(P('Average quantity per 100 ml serving\nSodium 48 mg').per100, 'per 100 ml serving');
+  const s = P('Serving size 250 mL\nPer serving\nSodium 480 mg'); ok(!s.per100 && s.basis === 'serving' && !s.ambiguous, 'per serving');
+  ok(!P('Serving size 30 g\nServings per pack 4\nSodium 95 mg').per100, 'serving size alone: per serving');
+  const two = P('Serving size 30 g\n          Per serving   Per 100 g\nSodium 144 mg 480 mg'); ok(two.ambiguous && two.basis === null && !two.per100 && /more than one column/.test(two.notes.join()), 'two columns: ask');
+}
 
 // ── Ratings ──
 ok(N.rate(null, 600).level === 'unknown', 'unknown value rated unknown');

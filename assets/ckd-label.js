@@ -133,8 +133,10 @@
   function isPdf(file) { return /pdf/i.test(file.type || '') || /\.pdf$/i.test(file.name || ''); }
   function readImage(file, m) {
     mode = m || 'nf';
+    var mine = product;
     if (isPdf(file)) {
       readPdf(file).then(function (r) {
+        if (mine !== product) { status(''); return; }
         if (r.text) { status(''); $('cnl-text').value = r.text; $('cnl-textbox').open = mode === 'nf'; done(N.parseLabel(r.text), r.text, 'pdf', 'Read from the PDF\'s own text: check it against the pack.'); }
         else ocrCanvas(r.canvas, 'Read from a scanned PDF (page 1): check each value against the pack before relying on it.', 'pdf');
       }).catch(function (e) { status(''); msgFor(mode, e.message || String(e)); });
@@ -142,10 +144,10 @@
     }
     if (!/^image\//.test(file.type || '') && !/\.(jpe?g|png|webp|heic)$/i.test(file.name || '')) { msgFor(mode, 'That file is not a photo or PDF. Use a JPEG, PNG or WebP picture, or a PDF of the label.'); return; }
     status('Opening the photo…', 0.02);
-    canvasFrom(file).then(function (c) { ocrCanvas(c); }).catch(function (e) { status(''); msgFor(mode, e.message || String(e)); });
+    canvasFrom(file).then(function (c) { if (mine !== product) { status(''); return; } ocrCanvas(c); }).catch(function (e) { status(''); msgFor(mode, e.message || String(e)); });
   }
   function ocrCanvas(c0, readMsg, src) {
-    var cv, ingMode = mode === 'ing';
+    var cv, ingMode = mode === 'ing', mine = product;
     Promise.resolve(c0).then(function (c) {
       cv = c;
       status('Loading the text reader (first time only, about 5 MB)…', 0.05);
@@ -252,6 +254,7 @@
       if (cv.mc) cv.mc.width = cv.mc.height = 0;
       cv.width = cv.height = 0;
       status('');
+      if (mine !== product) return;   // another product was started while this photo was being read
       var text = best ? best.text : '';
       if (!ingMode) { $('cnl-text').value = text; $('cnl-textbox').open = true; }
       var p = best && best.merged ? best.merged : N.parseLabel(text);
@@ -348,6 +351,10 @@
     });
     out.reference = list.map(function (p) { return p.reference; }).filter(Boolean)[0] || null;
     if (!out.servingG) out.serving = (list.filter(function (p) { return p.servingG; })[0] || out).serving;
+    // passes must agree on what the numbers are for; if they do not, the reader is asked
+    var bs = list.map(function (p) { return p.basisSeen; }).filter(Boolean);
+    out.ambiguous = list.some(function (p) { return p.ambiguous; }) || bs.some(function (b) { return b !== bs[0]; });
+    out.basisSeen = out.ambiguous ? null : bs[0] || null; out.per100 = out.basisSeen === '100g'; out.basis = out.ambiguous ? null : out.basisSeen || 'serving';
     out.ingredients = list.map(function (p) { return p.ingredients; }).filter(Boolean).sort(function (a, b) { return b.length - a.length; })[0] || null;
     // the reference that produced a chosen percent-based value wins (passes can disagree on old vs new US format)
     var pk = Object.keys(out.fromPct || {})[0];
@@ -381,11 +388,11 @@
   function fillFrom(text, msg, keepIng, src) { fillParsed(N.parseLabel(text), msg, keepIng, src); }
   function fillParsed(p, msg, keepIng, src) {
     notes = p.notes.slice();
-    $('cnl-basis').value = p.per100 ? '100g' : 'serving';
+    $('cnl-basis').value = p.ambiguous ? '' : p.per100 ? '100g' : 'serving';
     $('cnl-sg').value = p.servingG == null ? '' : p.servingG;
     FIELDS.forEach(function (f) { $('cnl-' + f[0]).value = p[f[0]] == null ? '' : Math.round(p[f[0]] * 10) / 10; });
     if (!keepIng && (p.ingredients || !$('cnl-ing').value.trim())) setIng(p.ingredients || '', src);
-    $('cnl-amt').value = p.per100 && p.servingG ? p.servingG : (p.per100 ? 100 : 1);
+    $('cnl-amt').value = p.per100 ? (p.servingG || '') : 1;   // per 100 with no serving size: the amount eaten is asked, never assumed
     $('cnl-amtu').value = p.per100 ? 'g' : 'serving';
     $('cnl-fields').hidden = false;
     st.nf.src = anyVal() ? (src || 'typed') : null;
@@ -420,10 +427,12 @@
       // compare per 100 g: the database may give per 100 g while the pack gives per serving
       var after = vals(), k1 = per100k(before), k2 = per100k(after);
       if (k1 && k2) {
+        var both = FIELDS.filter(function (f) { return before[f[0]] != null && after[f[0]] != null; }).map(function (f) { return f[1].toLowerCase(); });
         var diff = FIELDS.filter(function (f) { var a = before[f[0]] == null ? null : before[f[0]] * k1, b = after[f[0]] == null ? null : after[f[0]] * k2; return a != null && b != null && Math.abs(a - b) > Math.max(1, Math.abs(a) * 0.1); })
           .map(function (f) { return f[1] + ' ' + fmt(before[f[0]] * k1, 1) + ' → ' + fmt(after[f[0]] * k2, 1) + ' ' + f[2]; });
-        extra = diff.length ? ' The pack differs from the database (per 100 g): ' + diff.join('; ') + '. The values from the pack are used.' : ' The pack agrees with the database values.';
-      } else extra = ' The pack\'s values replace the database values (add the serving size to compare them).';
+        extra = diff.length ? ' The pack differs from the database (per 100 g): ' + diff.join('; ') + '. The values from the pack are used.' : both.length ? ' The pack agrees with the database on ' + both.join(', ') + '.' + (both.length < FIELDS.length ? ' Other values could not be compared.' : '')
+          : ' The pack and the database list different nutrients, so nothing could be compared. The values from the pack are used.';
+      } else extra = ' The pack\'s values replace the database values (' + (after.basis ? 'add the serving size' : 'choose what the label values are for') + ' to compare them).';
     }
     if (p.ingredients && !hadIng) {
       pendingIng = p.ingredients;
@@ -433,7 +442,7 @@
     nextUp('nf');
   }
   var pendingIng = '';
-  function per100k(v) { return v.basis === '100g' ? 1 : (v.servingG ? 100 / v.servingG : null); }
+  function per100k(v) { return v.basis === '100g' ? 1 : (v.basis === 'serving' && v.servingG ? 100 / v.servingG : null); }
   // Stray marks from the pack edge ("i Cooked Beef", ": Iodized Salt") come off each line's ends.
   function tidy(t) {
     return String(t || '').split(/\n+/).map(function (l) {
@@ -459,8 +468,10 @@
     if (!any) { out.innerHTML = ''; lastNF = null; return; }
     // factor from label basis to the amount eaten
     var factor = null, why = '';
-    if (amt === null) amt = au === 'g' ? (sg || 100) : 1;
-    if (basis === 'serving') {
+    if (amt === null) amt = au === 'g' ? sg : 1;
+    if (basis !== 'serving' && basis !== '100g') why = 'Choose what the label values are for (per serving, or per 100 g or 100 mL) to see the verdict. This label shows more than one column.';
+    else if (amt === null) why = 'Enter the serving size or the amount eaten to see the verdict.';
+    else if (basis === 'serving') {
       if (au === 'serving') factor = amt;
       else if (sg) factor = amt / sg;
       else why = 'Enter the serving size in grams to convert grams eaten.';
@@ -685,9 +696,12 @@
     }
     return used;
   }
+  var product = 0, lookupNo = 0;   // both only go up: an answer for an earlier product or an earlier lookup is dropped
   function doLookup(code) {
+    var mine = product, no = ++lookupNo;
     bOut('<p class="cn-sub" style="margin:0">Looking up ' + esc(code) + '…</p>');
     Promise.all([ownLabel(code), lookup(code).then(function (r) { return r; }, function (e) { return { err: e }; })]).then(function (res) {
+      if (mine !== product || no !== lookupNo) return;
       var own = res[0], r = res[1], pr = r.p || null, html = '', urgent = false;
       if (own) {
         var nV = FIELDS.filter(function (f) { return own.vals[f[0]] != null; }).length;
@@ -757,6 +771,7 @@
       var m = $('cs-msg');
       if (!$('cs-ok').checked) { m.innerHTML = '<p class="cn-sub">Tick the box to agree first.</p>'; return; }
       if (navigator.onLine === false) { m.innerHTML = '<p class="cn-sub">You are offline. Share it when you are back online.</p>'; return; }
+      if (sendNf && !$('cnl-basis').value) { m.innerHTML = '<p class="cn-sub">First choose what the label values are for: per serving, or per 100 g or 100 mL.</p>'; return; }
       var v = vals(), body = { code: st.barcode.code, name: $('cs-name').value.trim(), brand: $('cs-brand').value.trim(), qty: $('cs-qty').value.trim(),
         consent: true, off_ok: $('cs-off').checked, website: $('cs-hp').value, elapsed: Date.now() - t0,
         src_ing: sendIng ? st.ing.src : null, ingredients: sendIng ? $('cnl-ing').value.trim() : '',
@@ -1098,7 +1113,7 @@
     '<div class="cn-row"><button type="button" class="cn-btn cn-ghost" id="cnl-reparse">Re-read this text</button></div></details>' +
     '<div id="cnl-fields" hidden><div class="cx-coll cx-vals"><button type="button" class="cx-coll-t" aria-expanded="true" aria-controls="cnl-fieldbody">Check the values against the pack</button><div class="cx-coll-b" id="cnl-fieldbody"><p class="cn-sub">Leave a box empty when the label does not list it. Empty means unknown, never zero.</p>' +
     '<div class="cn-grid">' +
-    '<div class="cn-field"><label for="cnl-basis">Label values are</label><select id="cnl-basis"><option value="serving">Per serving</option><option value="100g">Per 100 g or 100 mL</option></select></div>' +
+    '<div class="cn-field"><label for="cnl-basis">Label values are</label><select id="cnl-basis"><option value="">Choose from the label…</option><option value="serving">Per serving</option><option value="100g">Per 100 g or 100 mL</option></select></div>' +
     '<div class="cn-field"><label for="cnl-sg">Serving size <span class="cn-hint">(g or mL)</span></label><input id="cnl-sg" type="number" inputmode="decimal" min="0" step="any" placeholder="e.g. 55"></div>' +
     '<div class="cn-field"><label for="cnl-amt">Amount eaten</label><input id="cnl-amt" type="number" inputmode="decimal" min="0" step="any" value="1"></div>' +
     '<div class="cn-field"><label for="cnl-amtu">Unit</label><select id="cnl-amtu"><option value="serving">Servings</option><option value="g">Grams or mL</option></select></div>' +
@@ -1188,6 +1203,7 @@
   $('cnl-print').addEventListener('click', function () { window.print(); });
   // Clear the current product. keepSearch leaves the name-search box and its results, so a reader can pick another one.
   function clearProduct(keepSearch) {
+    product++;
     $('cnl-text').value = ''; $('cnl-ing').value = ''; $('cnb-code').value = ''; if (!keepSearch) { $('cnb-q').value = ''; $('cnb-res').innerHTML = ''; } bOut(''); msgFor('barcode', ''); msgFor('ing', '');
     $('cnl-fields').querySelectorAll('input,textarea').forEach(function (x) { x.value = ''; });
     $('cnl-amt').value = 1; $('cnl-amtu').value = 'serving'; $('cnl-basis').value = 'serving'; $('cnl-fields').hidden = true; $('cnl-out').innerHTML = ''; showMsg('');
@@ -1207,7 +1223,7 @@
   };
   // for the Cibus app (assets/cibus-app.js): refill a saved scan, read the current one
   window.RCMLabelState = { get: function () { return { barcode: st.barcode.code || null, product: st.barcode.product ? { name: st.barcode.product.name, brand: st.barcode.product.brand } : null, ing: st.ing.src, nf: st.nf.src, order: on() }; },
-    set: function (o) { if (!o) return; if (o.barcode) { st.barcode = { src: 'saved', code: o.barcode, product: o.product || null, state: o.product ? 'found' : 'read' }; $('cnb-code').value = o.barcode; }
+    set: function (o) { if (!o) return; product++; if (o.barcode) { st.barcode = { src: 'saved', code: o.barcode, product: o.product || null, state: o.product ? 'found' : 'read' }; $('cnb-code').value = o.barcode; }
       if (o.ing) st.ing.src = o.ing; if (o.nf) st.nf.src = o.nf; paint(); },
     who: function () { return profile.who(); }, first: function () { return on()[0]; }, go: go };
 })();

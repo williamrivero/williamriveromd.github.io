@@ -952,6 +952,14 @@ var FREQ=[['od','Once daily'],['bid','Twice daily'],['tid','Three times daily'],
   ['q12','Every 12 hours'],['q8','Every 8 hours'],['q6','Every 6 hours'],['posthd','After each dialysis'],['tiw','3 times a week'],['weekly','Once a week'],['q2w','Every 2 weeks'],['monthly','Once a month'],['prn','As needed']];
 var SLOTS=[['','Auto'],['W','On waking'],['PB','Before breakfast'],['B','Breakfast'],['MM','Mid-morning'],['L','Lunch'],['MA','Mid-afternoon'],['PD','Before dinner'],['D','Dinner'],['E','Evening'],['HS','Bedtime']];
 var SLOTNAME={W:'on waking',PB:'before breakfast',B:'with breakfast',MM:'mid-morning',L:'with lunch',MA:'mid-afternoon',PD:'before dinner',D:'with dinner',E:'evening',HS:'at bedtime',POST:'after dialysis'};
+/* fixed-interval orders keep the same clock spacing every day, overnight and across dialysis days */
+var STEP={q12:720,q8:480,q6:360};
+var NUMW={two:2,three:3,four:4,six:6,eight:8,twelve:12,twentyfour:24,'twenty-four':24,'twenty four':24};
+/* "every 12 hours", "q12h", "q 8 hrs", "12-hourly", "kada 8 oras": {f:'q12'}; an interval this tool cannot place: {unk:'every 4 hours'} */
+function interval(L){
+  var m=/\b(?:every|each|kada|tuwing|q)\s*\.?\s*(\d+(?:\.\d+)?|two|three|four|six|eight|twelve|twenty[- ]?four)\s*(?:(?:-|–|to|or)\s*(\d+)\s*)?-?\s*(?:h|hr|hrs|hour|hours|hourly|oras)\b/.exec(L)||/\b(\d+|two|three|four|six|eight|twelve|twenty[- ]?four)(?:\s*(?:-|–|to)\s*(\d+))?\s*[- ]?\s*hourly\b/.exec(L)||/\bq\s*(12|24|8|6|4|48|72)\b(?!\s*(?:w|d|m|\/))/.exec(L);
+  if(m){var n=NUMW[m[1]]||+m[1];if(!m[2]){if(STEP['q'+n])return {f:'q'+n};if(n===24)return {f:'od'};}return {unk:m[0].trim()};}
+  m=/\b(?:every other day|alternate days?|qod|every (?:3|three) days)\b/.exec(L);return m?{unk:m[0]}:null;}
 var DAILY={od:1,bid:2,tid:3,qid:4,qam:1,qpm:1,hs:1,q12:2,q8:3,q6:4};
 function load(){return Promise.all([root.getAttribute('data-src'),root.getAttribute('data-ix'),root.getAttribute('data-ms')].map(function(u){return ddFetch(u).then(function(r){return r.json();});}))
   .then(function(a){IDX=a[0].filter(function(d){return d&&validSlug(d.s);});IX=a[1];MS=a[2];IDX.forEach(function(d){d.nn=nrm(d.n);BY[d.s]=d;});});}
@@ -985,9 +993,19 @@ function isCa(s){var C=caCfg();if(!C)return false;var rx=new RegExp(C.match),ms=
 function caUse(m){return m.use||(m.freq==='tid'||m.freq==='qid'?'binder':'supplement');}
 function ruleM(m){var r=rule(m.s);if(!isCa(m.s))return r;var C=caCfg(),u=caUse(m),p=C[u],o={};for(var k in (r||{}))o[k]=r[k];
   o.meal=p.meal;delete o.tod;o.evid={note:p.note,by:C.by,cites:p.cites};o.use=p.label;return o;}
+/* Insulins: one generic name covers products of different strengths (Lantus is 100 units/mL; Toujeo and Lantus XR are 300 units/mL),
+   and they are not interchangeable. The product and its concentration are confirmed on the row before anything is scheduled. */
+var CONC=[100,200,300,500],KNOWN={'toujeo':300,'lantus xr':300,'lantus':100,'lantus solostar':100,'basaglar':100,'basaglar kwikpen':100,'basagine':100,'glaritus':100,'glarsulin':100,'glysolin g':100,'podevta':100,'sciglar':100,'semglee':100,'ylateq':100};
+function isIns(s){return /(^|-)insulin(-|$)/.test(s);}
+function knownConc(p){var k=nrm(p);return KNOWN[k]||(/^(toujeo|lantus xr)\b/.test(k)?300:/^lantus\b/.test(k)?100:null);}
+function insRead(row,line){var L=' '+nrm(line)+' ',best='';((BY[row.s]||{}).b||[]).forEach(function(b){if(L.indexOf(' '+nrm(b)+' ')>=0&&b.length>best.length)best=b;});
+  if(best)row.prod=best;var c=/\bu\s*-?\s*(100|200|300|500)\b/i.exec(line)||/\b(100|200|300|500)\s*(?:units?|iu|u)\s*\/\s*ml\b/i.exec(line);if(c)row.conc=c[1];}
+function insNeeds(m){if(!isIns(m.s))return '';if(!String(m.prod||'').trim()||!m.conc)return 'confirm the product and its concentration';
+  var k=knownConc(m.prod);return k&&k!==+m.conc?m.prod+' is '+k+' units/mL, not '+m.conc:'';}
+function mn(m){return nm(m.s)+(isIns(m.s)&&m.prod&&m.conc?' ('+String(m.prod).trim()+', '+m.conc+' units/mL)':'');}
 function addMed(s,o){if(!validSlug(s)||!BY[s])return false;o=o||{};
-  if(o.parts){if(!o.parts.length)return false;return o.parts.map(function(p){return addMed(s,p);}).every(Boolean);}
-var row={s:s,fromList:!!o.fromList,dose:o.dose||'',freq:o.fromList?'':o.freq||'od',slot:o.slot||'',note:o.note||'',use:o.use||''};if(o.qty)row.qty=o.qty;if(o.sup)row.sup=o.sup;
+  if(o.parts){if(!o.parts.length)return false;return o.parts.map(function(p){p.line=o.line;return addMed(s,p);}).every(Boolean);}
+var row={s:s,fromList:!!o.fromList,dose:o.dose||'',freq:o.fromList||o.unk?'':o.freq||'od',slot:o.slot||'',note:o.note||'',use:o.use||''};if(o.unk){row.fromList=true;row.note='written as “'+o.unk+'”, which this tool cannot place: choose how often, or keep it off the schedule';}if(o.qty)row.qty=o.qty;if(o.sup)row.sup=o.sup;if(isIns(s))insRead(row,o.line||'');
 if(o.src){row.src=String(o.src).slice(0,160);row.chk=false;if(MEDS.some(function(m){return m.s===s&&m.dose===row.dose&&m.freq===row.freq&&m.slot===row.slot;}))return true;}
 MEDS.push(row);paintList();return true;}
 function paintList(){var box=$('ms-list');
@@ -996,6 +1014,7 @@ function paintList(){var box=$('ms-list');
   box.innerHTML=(un?'<div class="dd-ms-revbar" role="note"><span><strong>'+un+' medicine'+(un===1?'':'s')+' read from the file to check.</strong> Compare each marked row with the original, fix the dose, frequency or timing, then tick “Matches the prescription”.</span><button type="button" class="dd-btn dd-btn-ghost" id="ms-ok-all">I checked them all</button></div>':'')+'<table class="dd-ms-tab"><thead><tr><th>Medicine</th><th>Dose</th><th>How often</th><th>Timing</th><th><span class="dd-hidden">Remove</span></th></tr></thead><tbody>'+MEDS.map(function(m,i){
     var r=ruleM(m),hint=r?(r.meal==='with'?'with food':r.meal==='before'?'before meals':r.meal==='empty'?'empty stomach':r.meal==='between'?'between meals':r.meal==='after'?'after meals':r.tod?r.tod:r.hd==='unit'?'given at the dialysis unit':r.hd==='after'?'after dialysis':''):'';
     var use=isCa(m.s)?'<label class="dd-ms-use">Used as <select class="ms-in" data-i="'+i+'" data-k="use"><option value="binder"'+(caUse(m)==='binder'?' selected':'')+'>Phosphate binder (with meals)</option><option value="supplement"'+(caUse(m)==='supplement'?' selected':'')+'>Calcium supplement (between meals)</option></select></label>':'';
+    if(isIns(m.s)){var nd=insNeeds(m);use+='<span class="dd-ms-ins"><label class="dd-ms-use">Product <input class="ms-in" data-i="'+i+'" data-k="prod" value="'+esc(m.prod||'')+'" list="ms-ins-'+i+'" placeholder="as prescribed" maxlength="60"></label><datalist id="ms-ins-'+i+'">'+((BY[m.s]||{}).b||[]).map(function(b){return '<option value="'+esc(b)+'">';}).join('')+'</datalist> <label class="dd-ms-use">Concentration <select class="ms-in" data-i="'+i+'" data-k="conc"><option value="">Select from the label</option>'+CONC.map(function(c){return '<option value="'+c+'"'+(String(c)===String(m.conc)?' selected':'')+'>'+c+' units/mL (U-'+c+')</option>';}).join('')+'</select></label>'+(nd?'<strong class="dd-ms-src">To schedule: '+esc(nd)+'.</strong>':'')+'</span>';}
     if(m.note)hint=(hint?hint+' · ':'')+m.note;
     if(!hint&&MS.hdAfter.indexOf(m.s)>=0)hint='after dialysis on dialysis days';
     var rv=m.chk===false?'<span class="dd-ms-src">Read from the file: “'+esc(m.src)+'”</span><label class="dd-ms-ok"><input type="checkbox" class="ms-ok" data-i="'+i+'"> Matches the prescription</label>':m.src?'<span class="dd-ms-src dd-ms-src-ok">Checked against the file</span>':'';
@@ -1005,7 +1024,7 @@ function paintList(){var box=$('ms-list');
       '<td data-label="Timing"><select class="ms-in" data-i="'+i+'" data-k="slot" aria-label="Timing">'+SLOTS.map(function(f){return '<option value="'+f[0]+'"'+(f[0]===m.slot?' selected':'')+'>'+f[1]+'</option>';}).join('')+'</select></td>'+
       '<td class="dd-ms-rmc"><button type="button" class="dd-ix-x" data-rm="'+i+'" aria-label="Remove '+esc(nm(m.s))+'">✕</button></td></tr>';}).join('')+'</tbody></table>';}
 $('ms-list').addEventListener('input',function(e){var t=e.target;if(!t.classList.contains('ms-in'))return;MEDS[+t.getAttribute('data-i')][t.getAttribute('data-k')]=t.value;});
-$('ms-list').addEventListener('change',function(e){var t=e.target;if(!t.classList.contains('ms-in'))return;MEDS[+t.getAttribute('data-i')][t.getAttribute('data-k')]=t.value;if(t.getAttribute('data-k')==='use'||t.getAttribute('data-k')==='freq')paintList();});
+$('ms-list').addEventListener('change',function(e){var t=e.target;if(!t.classList.contains('ms-in'))return;MEDS[+t.getAttribute('data-i')][t.getAttribute('data-k')]=t.value;if(/^(use|freq|prod|conc)$/.test(t.getAttribute('data-k')))paintList();});
 $('ms-list').addEventListener('click',function(e){var b=e.target.closest('[data-rm]');if(b){MEDS.splice(+b.getAttribute('data-rm'),1);paintList();return;}
   if(e.target.id==='ms-ok-all'){MEDS.forEach(function(m){if(m.chk===false)m.chk=true;});paintList();var bb=$('ms-build');if(bb)bb.focus();}});
 $('ms-list').addEventListener('change',function(e){var t=e.target;if(!t.classList.contains('ms-ok')||!t.checked)return;var i=+t.getAttribute('data-i');if(MEDS[i])MEDS[i].chk=true;
@@ -1047,7 +1066,10 @@ function withSupply(o,line){var sp=supply(line);
 function sig(line){var L=line.toLowerCase(),o={freq:'od',slot:''};
   var st=line.match(/(\d+(?:,\d{3})*(?:\.\d+)?\s*(?:mg|mcg|µg|g|iu|units?|u|ml|meq)(?:\s*\/\s*\d+(?:\.\d+)?\s*(?:mg|mcg|ml))?)/i),qt=line.match(/((?:\d+(?:\.\d+)?|½|1\/2|one|two|half)\s*(?:tabs?|tablets?|caps?|capsules?|sachets?|puffs?|drops?|ml|units?))/i);
   o.dose=[st&&st[1],qt&&qt[1]].filter(Boolean).join(', ');
+  var iv=interval(L);
   if(/\bprn\b|as needed/.test(L))o.freq='prn';
+  else if(iv&&iv.f&&iv.f!=='od')o.freq=iv.f;
+  else if(iv&&iv.unk){o.freq='';o.unk=iv.unk;}
   else if(/post[- ]?(hd|dialysis)|after (each )?(hd|dialysis)/.test(L))o.freq='posthd';
   else if(/q\s*2\s*w|every (2|two) weeks/.test(L))o.freq='q2w';
   else if(/monthly|once a month|q\s*4\s*w/.test(L))o.freq='monthly';
@@ -1055,8 +1077,7 @@ function sig(line){var L=line.toLowerCase(),o={freq:'od',slot:''};
   else if(/\btiw\b|3x\s*(a|\/)?\s*w|thrice (a )?week|three times (a|per) week|\bmwf\b|\btths?\b/.test(L))o.freq='tiw';
   else if(/\bqid\b|four times|4x a day/.test(L))o.freq='qid';
   else if(/\btid\b|three times|3x a day|with (each|every) meal|with meals/.test(L))o.freq='tid';
-  else if(/\bbid\b|twice|2x a day|\bq\s*12\s*h/.test(L))o.freq=/q\s*12/.test(L)?'q12':'bid';
-  else if(/\bq\s*8\s*h/.test(L))o.freq='q8';else if(/\bq\s*6\s*h/.test(L))o.freq='q6';
+  else if(/\bbid\b|twice|2x a day/.test(L))o.freq='bid';
   else if(/\bhs\b|bedtime|at night/.test(L))o.freq='hs';
   else if(/\bqam\b|every morning|in the morning/.test(L))o.freq='qam';
   else if(/\bqpm\b|every evening|in the evening/.test(L))o.freq='qpm';
@@ -1092,7 +1113,7 @@ $('dd-ix-parse').addEventListener('click',function(){var D=dict(),added=[],miss=
   items.forEach(function(it){var line=it.line,f=it.f;
     if(file!=null&&!DOSE.test(line))return;
     /* the dispensed quantity ("#30", "#30 (thirty) tablets") is not the dose */
-    var o=withSupply(sig(line.replace(/#\s*\d+(\s*\([a-z ]+\))?(\s*(tabs?|tablets?|caps?|capsules?))?/gi,' ')),line);if(file!=null){o.src=line.trim().replace(/\s+/g,' ');if(o.parts)o.parts.forEach(function(p){p.src=o.src;});}
+    var o=withSupply(sig((/\binsulin\b|insul/i.test(line)||f&&isIns(f)?line.replace(/\b(?:u\s*-?\s*(?:100|200|300|500)|(?:100|200|300|500)\s*(?:units?|iu|u)\s*\/\s*ml)\b/gi,' '):line).replace(/#\s*\d+(\s*\([a-z ]+\))?(\s*(tabs?|tablets?|caps?|capsules?))?/gi,' ')),line);o.line=line;if(file!=null){o.src=line.trim().replace(/\s+/g,' ');if(o.parts)o.parts.forEach(function(p){p.src=o.src;});}
     if(f){if(addMed(f,o))added.push(nm(f));else miss.push(line.trim().slice(0,80)+' (no valid positive dose)');}else if(/[a-z]{3}/i.test(line))miss.push(line.trim().slice(0,40));});
   $('dd-ix-pmsg').textContent=(added.length?'Read '+added.length+': '+added.join(', ')+'. '+(file!=null?'Check each one in step 3. ':'Check the dose and frequency columns. '):(file!=null?'No medicines with a dose were found in the file. Type them in the box or add them one by one. ':''))+(miss.length?'Not recognized: '+miss.join('; ')+'.':'');
   if(file!=null&&added.length){var rh=$('ms-review-h');if(rh){rh.scrollIntoView({behavior:'smooth',block:'start'});rh.focus({preventScroll:true});}}});
@@ -1102,13 +1123,32 @@ function slotTimes(R,hd){var T={W:R.wake,PB:Math.max(R.wake,R.bf-45),B:R.bf,MM:R
   if(R.skip.B){T.B=R.wake;T.PB=R.wake;T.MM=R.wake+150;}if(R.skip.L)T.L=Math.round((R.wake+R.bed)/2);if(R.skip.D){T.D=Math.max(R.wake,R.bed-180);T.PD=T.D-45;}
   if(hd){T.POST=R.he+30;Object.keys(T).forEach(function(k){if(k!=='POST'&&T[k]>=R.hs-30&&T[k]<R.he+30)T[k]=k==='PB'?R.he+15:T.POST;});}
   return T;}
+/* Fixed intervals: every start time from waking onward, best first. The clock times never move on dialysis days,
+   because moving one dose breaks the spacing of the next; what cannot be met is listed for the clinician instead. */
+function ivTimes(a,step){var out=[];for(var i=0;i<1440/step;i++)out.push(a+i*step);return out;}
+function ivIssues(m,r,R,ts){var out=[],anti=((IX.g[m.s]||{}).c||[]).indexOf('antihtn')>=0,after=(r&&r.hd==='after')||MS.hdAfter.indexOf(m.s)>=0;
+  if(R.dx==='hd')R.days.forEach(function(d){var v=R.sessions[d];if(!v||v.hs==null||v.he==null)return;
+    var day=ts.map(function(t){return ((t%1440)+1440)%1440;});
+    if(day.some(function(t){return t>=v.hs-30&&t<v.he;}))out.push('in');
+    else if(anti&&R.hold&&day.some(function(t){return t>=v.hs-240&&t<v.hs;}))out.push('hold');
+    if(after&&!day.some(function(t){return t>=v.he&&t<=v.he+120;}))out.push('after');});
+  return out.filter(function(x,i,a){return a.indexOf(x)===i;});}
+function ivOptions(m,r,R){var step=STEP[m.freq],T=slotTimes(R,false);
+  if(m.slot)return [['@'+step+'@'+T[m.slot]]];
+  var starts=[R.wake,R.bf],x;for(x=R.wake;x<R.wake+step;x+=30)starts.push(x);
+  if(R.dx==='hd')R.days.forEach(function(d){var v=R.sessions[d];if(v&&v.he!=null)starts.push(v.he+30);});
+  var bed=R.bed<R.wake?R.bed+1440:R.bed,meals=[R.skip.B?null:R.bf,R.skip.L?null:R.lu,R.skip.D?null:R.di].filter(function(v){return v!=null;});
+  return starts.filter(function(v,i){return starts.indexOf(v)===i;}).map(function(a){var ts=ivTimes(a,step),c=ivIssues(m,r,R,ts).length*100;
+    ts.forEach(function(t){while(t<R.wake)t+=1440;while(t>=R.wake+1440)t-=1440;if(t>bed)c+=20+Math.min(20,Math.min(t-bed,R.wake+1440-t)/30);
+      if(r&&meals.length&&/^(with|after)$/.test(r.meal)&&!meals.some(function(z){return Math.abs(t-z)<=60;}))c+=15;
+      if(r&&/^(empty|before|between)$/.test(r.meal)&&meals.some(function(z){return t>z-30&&t<z+120;}))c+=15;});
+    return {o:['@'+step+'@'+a],c:c+Math.abs(a-R.wake)/60};}).sort(function(p,q){return p.c-q.c;}).map(function(z){z.o.cost=z.c;return z.o;});}
 function rawOptions(m,r){var n=DAILY[m.freq]||0;if(!n)return [];
   if(m.slot)return [[m.slot].concat(n>1?({2:['D'],3:['L','D'],4:['L','D','HS']})[n].filter(function(x){return x!==m.slot;}).slice(0,n-1):[])];
   var meal=r&&r.meal,tod=r&&r.tod;
   if(m.freq==='hs'||tod==='bedtime')return [['HS']];
   if(m.freq==='qam')return [['B'],['W'],['MM']];
   if(m.freq==='qpm')return [['D'],['E'],['HS']];
-  if(m.freq==='q8'||m.freq==='q6')return [['@'+m.freq]];
   if(meal==='between')return ({1:[['MM'],['MA'],['HS']],2:[['MM','MA'],['MM','HS'],['MA','HS']],3:[['MM','MA','HS']],4:[['W','MM','MA','HS']]})[n];
   if(n===1){if(r&&r.slot)return [[r.slot]];
     if(meal==='empty'&&tod==='morning')return [['PB'],['MM']];
@@ -1121,28 +1161,31 @@ function rawOptions(m,r){var n=DAILY[m.freq]||0;if(!n)return [];
   if(n===3)return meal==='empty'||meal==='before'?[['PB','L','PD']]:[['B','L','D']];
   return [['B','L','D','HS']];}
 function options(m,r,R){
+  if(STEP[m.freq])return m.at!=null?[['@'+STEP[m.freq]+'@'+m.at]]:ivOptions(m,r,R);
   var opts=rawOptions(m,r),n=DAILY[m.freq]||0,food=r&&/^(with|after|before)$/.test(r.meal);
   if(!Object.keys(R.skip).some(function(k){return R.skip[k];}))return opts;
   if(food&&!['B','L','D'].some(function(k){return !R.skip[k];}))return [];
-  if(food&&!m.slot&&n&&m.freq!=='q8'&&m.freq!=='q6'){
+  if(food&&!m.slot&&n){
     var meals=['B','L','D'].filter(function(k){return !R.skip[k];});
     if(r.meal==='before')meals=meals.filter(function(k){return k!=='L';}).map(function(k){return k==='B'?'PB':'PD';});
     opts=[];function choose(start,a){if(a.length===n){opts.push(a);return;}for(var i=start;i<meals.length;i++)choose(i+1,a.concat(meals[i]));}choose(0,[]);
   }
   return opts.filter(function(a){return !a.some(function(k){return R.skip[k]&&(food||m.slot)||m.slot&&((k==='PB'&&R.skip.B)||(k==='PD'&&R.skip.D))||r&&r.meal==='before'&&((k==='PB'&&R.skip.B)||(k==='PD'&&R.skip.D));});});
 }
-function fixedTimes(m,R,T){var step=m.freq==='q8'?480:360,k=m.freq==='q8'?3:4,a=[];for(var i=0;i<k;i++)a.push(R.wake+i*step);return a;}
+function fixedTimes(code){var c=code.split('@');return ivTimes(+c[2],+c[1]);}
 function sepRows(A,B){/* approved rows from A's lists that name B, with any stated spacing */var ga=IX.g[A]||{},gb=IX.g[B]||{},out=[];
   (ga.ow||[]).forEach(function(o){IX.rows.forEach(function(r,i){if(r[0]!==o||r[7])return;var hm=(r[5]||[]).some(function(x){return (gb.m||[]).indexOf(x)>=0;}),
     hc=(r[6]||[]).some(function(x){return (gb.c||[]).indexOf(x)>=0;})||((r[6]||[]).indexOf('alloral')>=0&&gb.o);if(hm||hc)out.push(i);});});return out;}
 var ABS=/absorpt|absorb|bind|chelat|separate|apart|spacing/i;
 function build(){var R=routine(),out=$('ms-out');
-  if(MEDS.some(function(m){return m.fromList&&(!m.dose.trim()||!m.freq);})){
-    out.innerHTML='<p class="dd-note" role="alert">Enter the prescribed dose and frequency for each medicine imported from your list.</p>';return;
+  if(MEDS.some(function(m){return !m.freq||(m.fromList&&!m.dose.trim());})){
+    out.innerHTML='<p class="dd-note" role="alert">Enter the prescribed dose and frequency for each medicine imported from your list or marked in step 3.</p>';return;
   }
+  var insN=MEDS.filter(insNeeds);
+  if(insN.length){out.innerHTML='<p class="dd-note" role="alert">Insulin: '+insN.map(function(m){return esc(nm(m.s))+': '+esc(insNeeds(m));}).join('; ')+'. Products of the same insulin come in different strengths (for example, Lantus is 100 units/mL; Toujeo and Lantus XR are 300 units/mL) and are not interchangeable. Complete it in step 3.</p>';return;}
   if([R.wake,R.bf,R.lu,R.di,R.bed].some(function(x){return x==null;})){out.innerHTML='<p class="dd-note">Enter all the times of the patient\'s day.</p>';return;}
   if(!MEDS.length){out.innerHTML='<p class="dd-note">Add at least one medicine.</p>';return;}
-  var pend=MEDS.filter(function(m){return m.chk===false;});if(pend.length){out.innerHTML='<p class="dd-note dd-ms-pend" role="alert">Check the medicines read from the file first: '+pend.map(function(m){return esc(nm(m.s));}).filter(function(x,i,a){return a.indexOf(x)===i;}).join(', ')+'. Tick “Matches the prescription” on each marked row in step 3 (or fix or remove it).</p>';var rh=$('ms-review-h');if(rh){rh.scrollIntoView({behavior:'smooth',block:'start'});rh.focus({preventScroll:true});}return;}
+  var pend=MEDS.filter(function(m){return m.chk===false;});if(pend.length){out.innerHTML='<p class="dd-note dd-ms-pend" role="alert">Check the medicines read from the file first: '+pend.map(function(m){return esc(mn(m));}).filter(function(x,i,a){return a.indexOf(x)===i;}).join(', ')+'. Tick “Matches the prescription” on each marked row in step 3 (or fix or remove it).</p>';var rh=$('ms-review-h');if(rh){rh.scrollIntoView({behavior:'smooth',block:'start'});rh.focus({preventScroll:true});}return;}
   if(R.dx==='hd'&&(!R.days.length||Object.keys(R.sessions).some(function(d){var v=R.sessions[d];return v.hs==null||v.he==null||v.he<=v.hs;}))){out.innerHTML='<p class="dd-note">Select dialysis days and enter a valid start and end time for each selected session. The end must be later on the same day.</p>';return;}
   var hdOn=R.dx==='hd'&&R.days.length;
   var latestEnd=hdOn?Math.max.apply(null,R.days.map(function(d){return R.sessions[d].he;})):R.he;
@@ -1156,7 +1199,7 @@ function build(){var R=routine(),out=$('ms-out');
   function ahtFixed(m){if(!shift||m.slot||((IX.g[m.s]||{}).c||[]).indexOf('antihtn')<0)return null;
     var mols=(IX.g[m.s]||{}).m||[m.s];if(mols.some(function(x){return /azosin$/.test(x);})&&(DAILY[m.freq]===1))return [['HS']];
     if(m.freq==='od'||m.freq==='qam'||m.freq==='qpm')return [[ahtSlot]];
-    if((m.freq==='bid'||m.freq==='q12')&&shift==='early')return [['L','HS']];return null;}
+    if(m.freq==='bid'&&shift==='early')return [['L','HS']];return null;}
   /* interactions among the list */
   var hard=[],soft=[],other=[],seenRow={};
   MEDS.forEach(function(a,i){MEDS.forEach(function(b,j){if(i===j||a.s===b.s)return;sepRows(a.s,b.s).forEach(function(ri){var key=ri+'|'+[i,j].sort().join(',');if(seenRow[key])return;seenRow[key]=1;
@@ -1165,7 +1208,7 @@ function build(){var R=routine(),out=$('ms-out');
     else if(ABS.test(r[3]+' '+r[4]))soft.push({i:i,j:j,row:r});
     else other.push({i:i,j:j,row:r});});});});
   function plan(hd,session){var originalR=R;if(session)R=Object.assign({},R,session);var T=slotTimes(R,hd),place=[],conf=[],notes={};
-    function times(k,opt){var m=MEDS[k];if(!opt)return [];if(opt[0]&&opt[0][0]==='@')return fixedTimes(m,R,T);return opt.map(function(s){return T[s];});}
+    function times(k,opt){var m=MEDS[k];if(!opt)return [];if(opt[0]&&opt[0][0]==='@')return fixedTimes(opt[0]);return opt.map(function(s){return T[s];});}
     function viol(k,tk,pl){var v=0,s=0;hard.forEach(function(h){var other=h.i===k?h.j:h.j===k?h.i:-1;if(other<0||!pl[other])return;
         var ownerIsK=h.i===k,ta=ownerIsK?tk:pl[other].t,tb=ownerIsK?pl[other].t:tk;
         ta.forEach(function(x){tb.forEach(function(y){var ok=x<=y?(h.before!=null&&y-x>=h.before*60&&(x<y||h.before===0)):(h.after!=null&&x-y>=h.after*60);if(!ok)v++;});});});
@@ -1178,7 +1221,7 @@ function build(){var R=routine(),out=$('ms-out');
     var pl={};
     order.forEach(function(o){var m=MEDS[o.k];if(!o.opts.length)return;var best=null;
       o.opts.forEach(function(opt,oi){var tk=times(o.k,opt);
-        if(hd&&!o.fx){var after=(o.r&&o.r.hd==='after')||MS.hdAfter.indexOf(m.s)>=0,hold=R.hold&&antiH(m.s);
+        if(hd&&!o.fx&&!STEP[m.freq]){var after=(o.r&&o.r.hd==='after')||MS.hdAfter.indexOf(m.s)>=0,hold=R.hold&&antiH(m.s);
           if(after||hold){var idx=-1,bestd=1e9;tk.forEach(function(x,ii){var d=Math.abs(x-R.he);if(d<bestd){bestd=d;idx=ii;}});
             if(after&&idx>=0)tk[idx]=T.POST;
             if(hold){/* hold only doses due in the 4 hours before the session or during it; never stack two doses of one medicine */
@@ -1187,14 +1230,17 @@ function build(){var R=routine(),out=$('ms-out');
               for(var z=1;z<tk.length;z++)if(tk[z]-tk[z-1]<gap)tk[z]=tk[z-1]+gap;
               if(tk.length>1&&tk[tk.length-1]>lim){var st=(lim-tk[0])/(tk.length-1);tk=tk.map(function(x,ii){return Math.round((tk[0]+st*ii)/15)*15;});}}}}
         var vs=viol(o.k,tk,pl),used={};Object.keys(pl).forEach(function(z){pl[z].t.forEach(function(x){used[x]=1;});});
-        var fresh=tk.filter(function(x){return !used[x];}).length,score=vs[0]*1000+vs[1]*50+fresh*5+oi;
+        var fresh=tk.filter(function(x){return !used[x];}).length,score=vs[0]*1000+vs[1]*50+(opt.cost!=null?opt.cost:fresh*5+oi);
         if(!best||score<best.score)best={score:score,t:tk,opt:opt,v:vs[0],s:vs[1]};});
       pl[o.k]=best;});
     hard.forEach(function(h){if(!pl[h.i]||!pl[h.j])return;var bad=false;pl[h.i].t.forEach(function(x){pl[h.j].t.forEach(function(y){
         var ok=x<=y?(h.before!=null&&y-x>=h.before*60&&(x<y||h.before===0)):(h.after!=null&&x-y>=h.after*60);if(!ok)bad=true;});});
       if(bad)conf.push(h);});
     R=originalR;return {T:T,pl:pl,conf:conf};}
+  /* one start time per fixed-interval medicine, used on every day of the week */
+  MEDS.forEach(function(m){delete m.at;});
   var P0=plan(false),HDPLANS=[],byDay={};
+  MEDS.forEach(function(m,k){if(STEP[m.freq]&&P0.pl[k])m.at=+P0.pl[k].opt[0].split('@')[2];});
   if(hdOn)R.days.forEach(function(d){var v=R.sessions[d],group=HDPLANS.filter(function(g){return g.hs===v.hs&&g.he===v.he;})[0];if(!group){group={hs:v.hs,he:v.he,days:[],P:plan(true,v)};HDPLANS.push(group);}group.days.push(d);byDay[d]=group.P;});
   var P1=HDPLANS.length?HDPLANS[0].P:null;
   function shiftLabel(g){return g.days.map(function(d){return ['Mon','Tue','Wed','Thu','Fri','Sat','Sun'][d];}).join(', ')+'; session '+fmt(g.hs)+' to '+fmt(g.he);}
@@ -1204,19 +1250,25 @@ function build(){var R=routine(),out=$('ms-out');
     function lab(t){if(P.T.POST===t)return 'after dialysis';for(var k in P.T)if(P.T[k]===t&&SLOTNAME[k]&&!R.skip[k]&&!(k==='PB'&&R.skip.B)&&!(k==='PD'&&R.skip.D))return SLOTNAME[k];return '';}
     return '<section class="dd-ix-card dd-ms-day"><h3>'+esc(title)+'</h3><table class="dd-ms-tt"><tbody>'+ts.map(function(t){
       return '<tr><th scope="row"><span class="dd-ms-time">'+fmt(t)+'</span><span class="dd-sub">'+esc(lab(t))+'</span></th><td><ul>'+rows[t].map(function(k){var m=MEDS[k];
-        return '<li><strong>'+esc(nm(m.s))+'</strong>'+(m.dose?' <span class="dd-ms-dose">'+esc(m.dose)+'</span>':'')+'</li>';}).join('')+'</ul></td></tr>';}).join('')+'</tbody></table></section>';}
+        return '<li><strong>'+esc(mn(m))+'</strong>'+(m.dose?' <span class="dd-ms-dose">'+esc(m.dose)+'</span>':'')+'</li>';}).join('')+'</ul></td></tr>';}).join('')+'</tbody></table></section>';}
   var dayNames=['Mon','Tue','Wed','Thu','Fri','Sat','Sun'],hdDays=R.days.map(function(d){return dayNames[d];}).join(', ');
   var unresolved=MEDS.filter(function(m,k){return DAILY[m.freq]&&!P0.pl[k];});
-  var mealWarning=unresolved.length?'<section class="dd-ms-warn"><h3>Clinician review required: doses not scheduled</h3><p>'+unresolved.map(function(m){return esc(nm(m.s));}).join(', ')+': the selected timing or food requirement cannot be met with the meals selected. These medicines remain prescribed; no dose change has been made. Confirm a suitable plan before giving this sheet to the patient.</p></section>':'';
+  var mealWarning=unresolved.length?'<section class="dd-ms-warn"><h3>Clinician review required: doses not scheduled</h3><p>'+unresolved.map(function(m){return esc(mn(m));}).join(', ')+': the selected timing or food requirement cannot be met with the meals selected. These medicines remain prescribed; no dose change has been made. Confirm a suitable plan before giving this sheet to the patient.</p></section>':'';
+  var ivWarn=[];MEDS.forEach(function(m,k){if(!STEP[m.freq]||!P0.pl[k])return;var r=ruleM(m),ts=P0.pl[k].t,is=ivIssues(m,r,R,ts),w=[];
+    if(is.indexOf('in')>=0)w.push('a dose falls during the dialysis session');
+    if(is.indexOf('hold')>=0)w.push('a dose falls in the 4 hours before dialysis, when blood-pressure medicines are set to be held');
+    if(is.indexOf('after')>=0)w.push('it should be given after dialysis, and no dose falls within 2 hours after the session');
+    if(w.length)ivWarn.push({m:m,text:'every '+STEP[m.freq]/60+' hours ('+ts.map(fmt).join(', ')+'): '+w.join('; ')});});
+  if(ivWarn.length)mealWarning+='<section class="dd-ms-warn dd-ms-ivwarn"><h3>Clinician review required: fixed-interval doses and dialysis</h3><ul>'+ivWarn.map(function(x){return '<li><strong>'+esc(mn(x.m))+'</strong> '+esc(x.text)+'.</li>';}).join('')+'</ul><p>The times are shown exactly as spaced in the prescription, because moving one dose changes the gap before the next. Decide the dialysis-day timing before giving this sheet to the patient.</p></section>';
   var h=mealWarning;
   var conflicts=(P0.conf.concat.apply(P0.conf,HDPLANS.map(function(g){return g.P.conf;}))),cseen={},clist=[];conflicts.forEach(function(c){var k=[c.i,c.j].sort().join('-');if(cseen[k])return;cseen[k]=1;clist.push(c);});
-  if(clist.length)h+='<div class="dd-ix-card dd-ms-warn"><h3>Spacing the routine cannot meet</h3><ul>'+clist.map(function(c){return '<li><strong>'+esc(nm(MEDS[c.i].s))+' and '+esc(nm(MEDS[c.j].s))+':</strong> '+esc(c.row[4])+' Move one of them with the timing menu, or adjust the routine. Each rule is in the source text shown under Why each medicine is where it is.</li>';}).join('')+'</ul></div>';
+  if(clist.length)h+='<div class="dd-ix-card dd-ms-warn"><h3>Spacing the routine cannot meet</h3><ul>'+clist.map(function(c){return '<li><strong>'+esc(mn(MEDS[c.i]))+' and '+esc(mn(MEDS[c.j]))+':</strong> '+esc(c.row[4])+' Move one of them with the timing menu, or adjust the routine. Each rule is in the source text shown under Why each medicine is where it is.</li>';}).join('')+'</ul></div>';
   h+='<div class="dd-ms-days2'+(HDPLANS.length?'':' dd-ms-days1')+'">'+table(P0,hdOn?'Non-dialysis days':'Every day')+HDPLANS.map(function(g){return table(g.P,'Dialysis days ('+shiftLabel(g)+')');}).join('')+'</div>';
   var non=MEDS.filter(function(m){return !DAILY[m.freq];});
   var unit=MEDS.filter(function(m){var r=ruleM(m);return r&&r.hd==='unit'&&DAILY[m.freq];});
   if(non.length||unit.length){var FN={};FREQ.forEach(function(f){FN[f[0]]=f[1];});
     h+='<section class="dd-ix-card"><h3>Not daily, or given at the dialysis unit</h3><ul>'+non.concat(unit).map(function(m){var r=ruleM(m);
-      return '<li><strong>'+esc(nm(m.s))+'</strong>'+(m.dose?' '+esc(m.dose):'')+': '+esc(m.freq==='posthd'?'after each dialysis'+(hdOn?' ('+hdDays+')':''):FN[m.freq].toLowerCase())+(r&&r.hd==='unit'?' · given at the dialysis unit':'')+'</li>';}).join('')+'</ul></section>';}
+      return '<li><strong>'+esc(mn(m))+'</strong>'+(m.dose?' '+esc(m.dose):'')+': '+esc(m.freq==='posthd'?'after each dialysis'+(hdOn?' ('+hdDays+')':''):FN[m.freq].toLowerCase())+(r&&r.hd==='unit'?' · given at the dialysis unit':'')+'</li>';}).join('')+'</ul></section>';}
   /* pill count: per dose (from the Dose column), per day and for N days, counted day by day on the real calendar */
   function qty(m){var s=(m.dose||'').toLowerCase(),q=s.match(/(\d+(?:\.\d+)?|½|1\/2|one|two|three|half)\s*(tabs?|tablets?|caps?|capsules?|sachets?|softgels?|puffs?)\b/);
     if(!q)return {n:1,u:'tab',assumed:true,known:false};
@@ -1245,7 +1297,7 @@ function build(){var R=routine(),out=$('ms-out');
       var pending=DAILY[m.freq]&&!P0.pl[MEDS.indexOf(m)];
       var day=pending?'Clinician review required':m.freq==='prn'?'as needed':o.dNon!=null?(o.dHD!=null&&o.dHD!==o.dNon?o.dNon+' (dialysis days '+o.dHD+')':String(o.dNon)):(m.freq==='posthd'?'after each dialysis':(FREQ.filter(function(f){return f[0]===m.freq;})[0]||['',''])[1].toLowerCase());
       var tot=pending?'Pending review':m.freq==='prn'?'as needed':o.cnt?'<b>'+fmtN(o.total)+'</b> '+plural(q.u,o.total)+(q.known?'':'*'):'<b>'+o.doses+'</b> '+plural('dose',o.doses)+(ruleM(m)&&ruleM(m).hd==='unit'?' at the unit':'');
-      return '<tr><td><b>'+esc(nm(m.s))+'</b></td><td>'+per+'</td><td>'+day+'</td><td class="'+(forPrint?'mss-num':'dd-pc-num')+'">'+tot+'</td></tr>';}).join('');
+      return '<tr><td><b>'+esc(mn(m))+'</b></td><td>'+per+'</td><td>'+day+'</td><td class="'+(forPrint?'mss-num':'dd-pc-num')+'">'+tot+'</td></tr>';}).join('');
     var burden=(unresolved.length?'Partial count only; excludes medicines pending clinician review. ':'')+'Pills a day: <b>'+fmtN(perNon)+'</b>'+(hdOn?' on days without dialysis, <b>'+fmtN(perHD)+'</b> on dialysis days':'')+'.';
     return {html:'<table class="'+(forPrint?'mss-tt mss-pc':'dd-pc-tab')+'"><thead><tr><th>Medicine</th><th>Per dose</th><th>Doses a day</th><th>For '+N+' days</th></tr></thead><tbody>'+body+'</tbody></table>',
       burden:burden,assumed:assumed};}
@@ -1262,17 +1314,19 @@ function build(){var R=routine(),out=$('ms-out');
       if(r.quote)tags.push(['label','Label']);
       if(r.practice){bits.push('at bedtime, '+r.practice.replace(/^Bedtime by local practice, /,'').replace(/\.$/,''));tags.push(['practice','Practice default']);}}
     if(MS.hdAfter.indexOf(m.s)>=0&&!(r&&r.hd==='after')){bits.push('dose after dialysis on dialysis days');tags.push(['label','Kidney dosing']);}
-    if(m.slot||m.freq==='hs'||m.freq==='qam'||m.freq==='qpm'){bits.unshift(m.freq==='hs'&&!m.slot?'at bedtime, as written in the prescription':m.freq==='qam'&&!m.slot?'in the morning, as written in the prescription':m.freq==='qpm'&&!m.slot?'in the evening, as written in the prescription':'time written in the prescription');tags.unshift(['you','Set by you']);}
+    if(m.slot&&STEP[m.freq])tags.unshift(['you','First dose set by you']);
+    if(m.slot&&!STEP[m.freq]||m.freq==='hs'||m.freq==='qam'||m.freq==='qpm'){bits.unshift(m.freq==='hs'&&!m.slot?'at bedtime, as written in the prescription':m.freq==='qam'&&!m.slot?'in the morning, as written in the prescription':m.freq==='qpm'&&!m.slot?'in the evening, as written in the prescription':'time written in the prescription');tags.unshift(['you','Set by you']);}
+    else if(STEP[m.freq]&&P0.pl[k])bits.push('spaced exactly '+STEP[m.freq]/60+' hours apart, at the same clock times every day');
     else if(ahtFixed(m)){bits.push('same time every day, selected around the latest dialysis finish ('+shift+' shift)');tags.push(['practice','Practice default']);}
     if(!bits.length){bits.push('no timing rule; placed at a standard time');tags.push(['std','Standard time']);}
     var seen={};tags=tags.filter(function(x){if(seen[x[1]])return false;seen[x[1]]=1;return true;});
     var src=r&&r.quote?'<details class="dd-ms-src"><summary>Show label text</summary><blockquote>'+esc(r.quote)+'<cite>'+(r.url?'<a href="'+esc(r.url)+'" rel="noopener">'+esc(r.brand)+'</a>':esc(r.brand))+'</cite></blockquote></details>':'';
     if(r&&r.evid)src+='<details class="dd-ms-src"><summary>Show evidence</summary><blockquote>'+esc(r.evid.note)+r.evid.cites.map(function(c){return '<cite>'+esc(c.t)+' <a href="https://doi.org/'+esc(c.doi)+'" rel="noopener">doi:'+esc(c.doi)+'</a></cite>';}).join('')+'</blockquote></details>';
     var by='';
-    return '<li class="dd-msw"><div class="dd-msw-n">'+esc(nm(m.s))+'</div><div class="dd-msw-r"><p>'+esc(cap(bits.join('; ')))+(r&&r.note?' <span class="dd-sub">'+esc(r.note)+'</span>':'')+'</p>'+
+    return '<li class="dd-msw"><div class="dd-msw-n">'+esc(mn(m))+'</div><div class="dd-msw-r"><p>'+esc(cap(bits.join('; ')))+(r&&r.note?' <span class="dd-sub">'+esc(r.note)+'</span>':'')+'</p>'+
       '<div class="dd-msw-tags">'+tags.map(function(x){return '<span class="dd-msw-tag t-'+x[0]+'">'+x[1]+'</span>';}).join('')+by+'</div>'+src+'</div></li>';}).join('');
   function apart(x){return [P0].concat(HDPLANS.map(function(g){return g.P;})).every(function(P){if(!P)return true;var a=P.pl[x.i],c=P.pl[x.j];if(!a||!c)return true;return a.t.every(function(u){return c.t.every(function(v){return Math.abs(u-v)>=60;});});});}
-  function pair(x,j){return '<strong>'+esc(nm(MEDS[x.i].s))+'</strong> '+j+' <strong>'+esc(nm(MEDS[x.j].s))+'</strong>';}
+  function pair(x,j){return '<strong>'+esc(mn(MEDS[x.i]))+'</strong> '+j+' <strong>'+esc(mn(MEDS[x.j]))+'</strong>';}
   function row(badge,body){return '<li class="dd-msw-pr"><div class="dd-msw-b">'+badge+'</div><div class="dd-msw-pt">'+body+'</div></li>';}
   var pseen={};
   var hardList=hard.filter(function(x){var k=[x.i,x.j].sort().join('-');if(pseen[k])return false;pseen[k]=1;return true;}).map(function(x){var pending=!P0.pl[x.i]||!P0.pl[x.j],bad=cseen[[x.i,x.j].sort().join('-')];
@@ -1287,13 +1341,14 @@ function build(){var R=routine(),out=$('ms-out');
     (softList?'<div class="dd-msw-blk"><h4>Absorption interactions</h4><ul class="dd-msw-list">'+softList+'</ul></div>':'')+
     (otherList?'<div class="dd-msw-blk"><h4>Interactions timing cannot fix</h4><ul class="dd-msw-list">'+otherList+'</ul><p class="dd-msw-more"><a rel="nofollow" href="interactions.html?d='+MEDS.map(function(m){return encodeURIComponent(m.s);}).join(',')+'">Open these medicines in the Interaction checker &rarr;</a></p></div>':'')+'</section>';
   /* SeriousMD text */
-  function txt(P,title){var rows={};MEDS.forEach(function(m,k){var p=P.pl[k];if(p)p.t.forEach(function(t){(rows[t]=rows[t]||[]).push(nm(m.s)+(m.dose?' '+m.dose:''));});});
+  function txt(P,title){var rows={};MEDS.forEach(function(m,k){var p=P.pl[k];if(p)p.t.forEach(function(t){(rows[t]=rows[t]||[]).push(mn(m)+(m.dose?' '+m.dose:''));});});
     return title+'\n'+Object.keys(rows).map(Number).sort(function(a,b){return a-b;}).map(function(t){var l='';if(P.T.POST===t)l='after dialysis';else for(var kk in P.T)if(P.T[kk]===t&&SLOTNAME[kk]&&!R.skip[kk]&&!(kk==='PB'&&R.skip.B)&&!(kk==='PD'&&R.skip.D)){l=SLOTNAME[kk];break;}
       return '  '+fmt(t)+(l?' ('+l+')':'')+': '+rows[t].join('; ');}).join('\n');}
   var text='OPTIMIZED MEDICATION INTAKE SCHEDULE\n'+txt(P0,hdOn?'Non-dialysis days:':'Daily:')+HDPLANS.map(function(g){return '\n'+txt(g.P,'Dialysis days ('+shiftLabel(g)+'):');}).join('')+
-    (non.length||unit.length?'\nOther: '+non.concat(unit).map(function(m){return nm(m.s)+(m.dose?' '+m.dose:'')+' '+(m.freq==='posthd'?'after each dialysis':(FREQ.filter(function(f){return f[0]===m.freq;})[0]||['',''])[1].toLowerCase());}).join('; '):'');
-  if(unresolved.length)text+='\nCLINICIAN REVIEW: not scheduled — '+unresolved.map(function(m){return nm(m.s);}).join(', ')+'. Confirm food and dose timing; no dose change has been made.';
-  text+='\nPill count for '+PCN+' days: '+pillRows(PCN).filter(function(o){return o.m.freq!=='prn';}).map(function(o){return nm(o.m.s)+' '+(DAILY[o.m.freq]&&!P0.pl[MEDS.indexOf(o.m)]?'pending clinician review':o.cnt?fmtN(o.total)+' '+plural(o.q.u,o.total):o.doses+' '+plural('dose',o.doses));}).join('; ');
+    (non.length||unit.length?'\nOther: '+non.concat(unit).map(function(m){return mn(m)+(m.dose?' '+m.dose:'')+' '+(m.freq==='posthd'?'after each dialysis':(FREQ.filter(function(f){return f[0]===m.freq;})[0]||['',''])[1].toLowerCase());}).join('; '):'');
+  if(unresolved.length)text+='\nCLINICIAN REVIEW: not scheduled — '+unresolved.map(function(m){return mn(m);}).join(', ')+'. Confirm food and dose timing; no dose change has been made.';
+  if(ivWarn.length)text+='\nCLINICIAN REVIEW: '+ivWarn.map(function(x){return mn(x.m)+' '+x.text;}).join('; ')+'. Times are spaced as prescribed; decide the dialysis-day timing.';
+  text+='\nPill count for '+PCN+' days: '+pillRows(PCN).filter(function(o){return o.m.freq!=='prn';}).map(function(o){return mn(o.m)+' '+(DAILY[o.m.freq]&&!P0.pl[MEDS.indexOf(o.m)]?'pending clinician review':o.cnt?fmtN(o.total)+' '+plural(o.q.u,o.total):o.doses+' '+plural('dose',o.doses));}).join('; ');
   h+='<section class="dd-ix-card no-print"><h3>Text for the prescription remarks</h3><textarea class="dd-ms-text" rows="8" readonly>'+esc(text)+'</textarea>'+
     '<div class="dd-ix-btns"><button type="button" class="dd-btn" id="ms-copy">Copy text</button> <button type="button" class="dd-btn dd-btn-ghost" id="ms-print">Print patient sheet</button></div></section>';
   /* patient print sheet (print only) */
@@ -1306,7 +1361,7 @@ function build(){var R=routine(),out=$('ms-out');
     return '<section class="mss-day"><h2>'+esc(title)+(sub?' <span>'+esc(sub)+'</span>':'')+'</h2><table class="mss-tt"><thead><tr><th class="mss-c-time">Time</th><th>Medicine and dose</th><th class="mss-c-how">How to take</th></tr></thead><tbody>'+
       ts.map(function(t){return rows[t].map(function(k,ii){var m=MEDS[k];
         return '<tr class="'+(ii===0?'mss-first':'')+'">'+(ii===0?'<td class="mss-c-time" rowspan="'+rows[t].length+'"><b>'+fmt(t)+'</b><span>'+esc(lab(t))+'</span></td>':'')+
-          '<td><span class="mss-box" aria-hidden="true"></span><b>'+esc(nm(m.s))+'</b>'+(m.dose?' <span class="mss-dose">'+esc(m.dose)+'</span>':'')+'</td><td class="mss-c-how">'+esc(how(m))+'</td></tr>';}).join('');}).join('')+
+          '<td><span class="mss-box" aria-hidden="true"></span><b>'+esc(mn(m))+'</b>'+(m.dose?' <span class="mss-dose">'+esc(m.dose)+'</span>':'')+'</td><td class="mss-c-how">'+esc(how(m))+'</td></tr>';}).join('');}).join('')+
       '</tbody></table></section>';}
   var today=new Date(),dstr=today.toLocaleDateString('en-US',{month:'long',day:'numeric',year:'numeric'});
   var routineLine='Wakes '+fmt(R.wake)+' · Breakfast '+(R.skip.B?'none':fmt(R.bf))+' · Lunch '+(R.skip.L?'none':fmt(R.lu))+' · Dinner '+(R.skip.D?'none':fmt(R.di))+' · Bedtime '+fmt(R.bed);
@@ -1316,7 +1371,7 @@ function build(){var R=routine(),out=$('ms-out');
     '<p class="mss-routine">'+esc(routineLine)+(hdOn?'<br><b>Hemodialysis:</b> '+HDPLANS.map(function(g){return esc(shiftLabel(g));}).join('<br>'):'')+'</p>'+
     sheetTable(P0,hdOn?'On days without dialysis':'Every day','')+HDPLANS.map(function(g){return sheetTable(g.P,'On dialysis days',shiftLabel(g));}).join('')+
     (non.length||unit.length?'<section class="mss-other"><h2>Other medicines</h2><ul>'+non.concat(unit).map(function(m){var r=ruleM(m),FN={};FREQ.forEach(function(f){FN[f[0]]=f[1];});
-      return '<li><b>'+esc(nm(m.s))+'</b>'+(m.dose?' '+esc(m.dose):'')+': '+esc(m.freq==='posthd'?'after each dialysis':FN[m.freq].toLowerCase())+(r&&r.hd==='unit'?', given at the dialysis unit':'')+'</li>';}).join('')+'</ul></section>':'')+
+      return '<li><b>'+esc(mn(m))+'</b>'+(m.dose?' '+esc(m.dose):'')+': '+esc(m.freq==='posthd'?'after each dialysis':FN[m.freq].toLowerCase())+(r&&r.hd==='unit'?', given at the dialysis unit':'')+'</li>';}).join('')+'</ul></section>':'')+
     '<section class="mss-pcs" id="mss-pc">'+(function(){var p=pillTable(PCN,true);return '<h2>Pill count <span>for '+PCN+' days</span></h2>'+p.html+'<p class="mss-pcb">'+p.burden+'</p>';})()+'</section>'+
     '<section id="mss-interactions" hidden><h2>Interaction and spacing review</h2>'+ (hardList+softList+otherList?'<ul>'+hardList+softList+otherList+'</ul>':'<p>No interactions identified in the reviewed lists. This does not exclude all possible interactions.</p>')+'</section><footer class="mss-foot"><p>Take each medicine at the time shown and tick the box when taken. Do not stop or change a medicine without asking your doctor. <span class="mss-src">Med Scheduler · renalcarematters.com</span></p></footer></div>';
   out.innerHTML=h+sheet;
@@ -1325,7 +1380,7 @@ function build(){var R=routine(),out=$('ms-out');
     var planOut=function(P,days,hd){return {days:days,hd:hd,b:P.T.B,post:hd?P.T.POST:null,t:MEDS.map(function(m,k){return P.pl[k]?P.pl[k].t.map(function(t){return [t,labOf(P,t)];}):[];})};};
     var nonHD=[0,1,2,3,4,5,6].filter(function(d){return !hdOn||R.days.indexOf(d)<0;});
     var RD={v:1,hd:!!hdOn,hdDays:hdOn?R.days.slice():[],meds:MEDS.map(function(m,k){var r=ruleM(m),q=qty(m);
-        return {name:nm(m.s),dose:m.dose||'',freq:m.freq,how:how(m),note:m.note||'',unit:!!(r&&r.hd==='unit'),qty:m.qty||null,sup:m.sup||null,per:q.known?q.n:null,pend:!!(DAILY[m.freq]&&!P0.pl[k])};}),
+        return {name:mn(m),dose:m.dose||'',freq:m.freq,how:how(m),note:m.note||'',unit:!!(r&&r.hd==='unit'),qty:m.qty||null,sup:m.sup||null,per:q.known?q.n:null,pend:!!(DAILY[m.freq]&&!P0.pl[k])};}),
       plans:(nonHD.length?[planOut(P0,nonHD,false)]:[]).concat(HDPLANS.map(function(g){return planOut(g.P,g.days.slice(),true);}))};
     window.rcmMedSchedule=RD;document.dispatchEvent(new CustomEvent('rcm-ms-built',{detail:RD}));}catch(e){if(window.console)console.warn('reminders',e);}
   function syncSheet(){if(!$('ms-patient'))return;var fields=[['Patient','patient'],['Date of birth','dob'],['Sex','sex'],['Patient ID','patient-id'],['Clinician','clinician'],['Clinic / hospital','clinic'],['Clinic contact','contact'],['Instructions','instructions']];
@@ -1336,7 +1391,7 @@ function build(){var R=routine(),out=$('ms-out');
   $('ms-copy').addEventListener('click',function(){var b=this;(navigator.clipboard?navigator.clipboard.writeText(text):Promise.reject()).then(function(){b.textContent='Copied';setTimeout(function(){b.textContent='Copy text';},1600);},function(){out.querySelector('.dd-ms-text').select();});});
   $('ms-print').addEventListener('click',function(){window.print();});
   $('ms-pcdays').addEventListener('input',function(){var v=Math.round(+this.value);if(!(v>=1&&v<=365))return;PCN=v;try{localStorage.setItem('wgmr-ms-pcdays',String(v));}catch(e){}
-    $('ms-pcbody').innerHTML=pcCard();var ta=out.querySelector('.dd-ms-text');if(ta)ta.value=ta.value.replace(/\nPill count for [^\n]*$/,'')+'\nPill count for '+PCN+' days: '+pillRows(PCN).filter(function(o){return o.m.freq!=='prn';}).map(function(o){return nm(o.m.s)+' '+(DAILY[o.m.freq]&&!P0.pl[MEDS.indexOf(o.m)]?'pending clinician review':o.cnt?fmtN(o.total)+' '+plural(o.q.u,o.total):o.doses+' '+plural('dose',o.doses));}).join('; ');var p=pillTable(PCN,true),sec=$('mss-pc');if(sec)sec.innerHTML='<h2>Pill count <span>for '+PCN+' days</span></h2>'+p.html+'<p class="mss-pcb">'+p.burden+'</p>';});
+    $('ms-pcbody').innerHTML=pcCard();var ta=out.querySelector('.dd-ms-text');if(ta)ta.value=ta.value.replace(/\nPill count for [^\n]*$/,'')+'\nPill count for '+PCN+' days: '+pillRows(PCN).filter(function(o){return o.m.freq!=='prn';}).map(function(o){return mn(o.m)+' '+(DAILY[o.m.freq]&&!P0.pl[MEDS.indexOf(o.m)]?'pending clinician review':o.cnt?fmtN(o.total)+' '+plural(o.q.u,o.total):o.doses+' '+plural('dose',o.doses));}).join('; ');var p=pillTable(PCN,true),sec=$('mss-pc');if(sec)sec.innerHTML='<h2>Pill count <span>for '+PCN+' days</span></h2>'+p.html+'<p class="mss-pcb">'+p.burden+'</p>';});
   out.scrollIntoView({behavior:'smooth',block:'start'});
 }
 $('ms-build').addEventListener('click',build);
@@ -1349,7 +1404,7 @@ load().then(function(){restoreRoutine();paintHD();
   function hxDrop(){try{localStorage.removeItem('rcm-ms-handoff');}catch(e){}try{sessionStorage.removeItem('rcm-ms-handoff');}catch(e){}}
   function hxLoad(hx){hxDrop();
     if(hx.dx==='hd'){var hr=root.querySelector('input[name=ms-dx][value=hd]');if(hr){hr.checked=true;paintHD();}}
-    MEDS=[];var ok=[],left=[];hx.rx.forEach(function(it){var l=String(it.l||'').replace(/;/g,',');if(validSlug(it.s)&&BY[it.s]&&addMed(it.s,withSupply(sig(l.replace(/#\s*\d+/g,' ')),l))){ok.push(nm(it.s));if(it.n)MEDS.forEach(function(m){if(m.s===it.s)m.note=(m.note?m.note+'; ':'')+String(it.n).slice(0,200);});}else left.push(l);});
+    MEDS=[];var ok=[],left=[];hx.rx.forEach(function(it){var l=String(it.l||'').replace(/;/g,',');if(validSlug(it.s)&&BY[it.s]&&addMed(it.s,Object.assign(withSupply(sig(l.replace(/#\s*\d+/g,' ')),l),{line:l}))){ok.push(nm(it.s));if(it.n)MEDS.forEach(function(m){if(m.s===it.s)m.note=(m.note?m.note+'; ':'')+String(it.n).slice(0,200);});}else left.push(l);});
     paintList();if(left.length)$('dd-ix-ta').value=left.join('\n');
     $('dd-ix-pmsg').textContent='From Renal Rx Check: added '+ok.length+' medicine'+(ok.length===1?'':'s')+' with the doses you confirmed there. Check each dose and frequency, then build the schedule.'+(left.length?' Not added (in the box above): '+left.join('; ')+'.':'');
     var mh=$('dd-ms-m-h');if(mh)setTimeout(function(){mh.scrollIntoView({block:'start'});},50);}
@@ -2026,6 +2081,9 @@ var dosisWorkspace = (function () {
   const record=s=>data.review?.records[s]||{};
   const drug=s=>data.catalogue.get(s);
   const name=s=>drug(s)?.n||s;
+  /* one insulin name covers products of different strengths; the list keeps the generic only and says so */
+  const isInsulin=s=>/(^|-)insulin(-|$)/.test(s);
+  const INS_NOTE='Generic name only. The product and its concentration (for example, Lantus 100 units/mL or Toujeo 300 units/mL) are not saved; confirm both before scheduling.';
   const has=(s,anchor)=>record(s).sections?.includes(anchor);
   const link=(s,anchor='',text=name(s))=>'<a href="'+path(s,has(s,anchor)?anchor:'')+'">'+esc(text)+'</a>';
   const cite=(s,text)=>esc(text).replace(/\[\[[^\]]+\]\]/g,()=>link(s,'references','[source]'));
@@ -2157,7 +2215,7 @@ var dosisWorkspace = (function () {
     else body.innerHTML=search()+
       '<div class="ml-bar"><strong>'+ids.length+(ids.length===1?' medicine':' medicines')+'</strong>'+(ids.length?action('clear','Clear list'):'')+'</div>'+
       (ids.length>1?overlaps():'')+
-      ids.map(s=>'<div class="ml-row"><div>'+link(s)+'<small>'+esc(drug(s)?.c||'Check the monograph')+'</small></div>'+
+      ids.map(s=>'<div class="ml-row"><div>'+link(s)+'<small>'+esc(drug(s)?.c||'Check the monograph')+'</small>'+(isInsulin(s)?'<small><strong>'+esc(INS_NOTE)+'</strong></small>':'')+'</div>'+
         '<button type="button" data-remove="'+s+'" aria-label="Remove '+esc(name(s))+'">Remove</button></div>').join('')+
       (ids.length?'<div class="ml-tools">'+action('interactions','Check interactions','ml-primary')+action('schedule','Build schedule')+'</div>':'');
     body.insertAdjacentHTML('beforeend','<p class="ml-note" role="status">'+(persistent?
@@ -2201,7 +2259,7 @@ var dosisWorkspace = (function () {
       '<img src="/brand/care-loop-v2/apps/dosis-180.png" alt="RCM"> Renal Care Matters · Dosis<h1>Medication review</h1>'+
       '<p>'+esc(new Date().toLocaleDateString('en-PH'))+' · '+ids.length+' medicines · Generic names only. Verify doses, frequencies and interactions separately.</p>'+
       (ids.length>1?overlaps():'')+ids.map(s=>'<section><h3>'+esc(name(s))+'</h3>'+esc(drug(s)?.c)+'<p>'+
-        esc(kidneyPrint(s))+'</p>'+
+        esc(kidneyPrint(s))+'</p>'+(isInsulin(s)?'<p>'+esc(INS_NOTE)+'</p>':'')+
         esc('https://renalcarematters.com'+path(s))+'</section>').join('');
     const win=frame.contentWindow;
     win.onafterprint=()=>frame.remove();
@@ -2210,7 +2268,7 @@ var dosisWorkspace = (function () {
   function importList(){
     const added=adapter.add(ids);
     status((ids.length?added+' added. Existing rows retained. ':'Your list is empty. ')+
-      (adapter.kind==='schedule'?'Enter prescribed doses and frequencies.':'Verify the selected medicines and kidney setting.'));
+      (adapter.kind==='schedule'?'Enter prescribed doses and frequencies.'+(ids.some(isInsulin)?' Insulin came over as the generic only: confirm the product and its concentration on its row.':''):'Verify the selected medicines and kidney setting.'));
   }
   function handle(id){
     if(id==='open')return open();
@@ -2219,7 +2277,7 @@ var dosisWorkspace = (function () {
       if(ids.includes(current)&&id==='add')return open();
       write(ids.concat(current));
       if(id==='pair'){pair=[current];return open('compare');}
-      if(persistent)status('Added to my list.');return;
+      if(persistent)status(isInsulin(current)?'Added to my list as '+(document.querySelector('.dd-mono h1')?.textContent.trim()||'the generic')+'. '+INS_NOTE:'Added to my list.');return;
     }
     if(id==='save'){write(ids.concat(adapter.get()));if(persistent)status('Medicine names merged into my list.');return;}
     if(id==='import'){importList();return;}

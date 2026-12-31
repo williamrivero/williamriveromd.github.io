@@ -63,6 +63,17 @@ B_WANT = {"2026-06-02": {"creatinine": 6.0, "sodium": 139, "hgb": 112, "calcium"
           "2026-09-01": {"creatinine": 6.9, "sodium": 137, "hgb": 104, "calcium": 8.62},
           "2026-12-01": {"creatinine": 7.94, "sodium": 135, "hgb": 96, "calcium": 8.22, "uricacid": 7.9}}
 
+# D (Jan 1 2027): one-sided reference limits ("<4.5") and a blank or pending month. The limit is never a
+# result, a blank month stays blank everywhere, and a real "<0.3" result keeps its "<".
+D_DATES = ["2026-10-05", "2026-11-05", "2026-12-05"]
+D_CUM = [("Creatinine", "mg/dL", ["6.2", "6.4", "6.6"], "0.70 - 1.20"), ("Potassium", "mmol/L", ["5.0", "Pending", "5.2"], "<5.1"),
+         ("Phosphorus", "mg/dL", ["6.1", "", "5.8"], "<4.5"), ("Uric Acid", "mg/dL", ["7.2", "-", "7.0"], "up to 7.0"),
+         ("UPCR", "g/g", ["", "<0.1", "0.4"], "<0.2"), ("LDL Cholesterol", "mg/dL", ["", "", ""], "<100"),
+         ("Sodium", "mmol/L", ["138", "139", "140"], "135 - 145")]
+# E: a single-date report with the result cell blank and a one-sided reference.
+E_ROWS = [("Creatinine", "2.3", "mg/dL", "0.7 - 1.2"), ("Phosphorus", "", "mg/dL", "&lt;4.5"),
+          ("Potassium", "4.8", "mmol/L", "3.5 - 5.1"), ("Sodium", "139", "mmol/L", "135 - 145")]
+
 # C: single date report; a header row carries two dates (requested / released) as separate cells.
 C_HTML = ("<div class=pg>" + HEAD + "<table><tr><td>Requested :</td><td>12/01/2026</td><td>Released :</td>"
           "<td>12/03/2026</td></tr></table><br><table><tr><th>TEST</th><th>RESULT</th><th>UNIT</th><th>RANGE</th></tr>"
@@ -130,6 +141,32 @@ async def main():
         pg, st = await run(b, C_HTML, "cumulative-C.pdf")
         ok(st["cum"] == 0 and st["mode"] == "merge", "C requested/released dates are not a cumulative report")
         ok(close(st["state"].get("creatinine"), 2.3), "C single-date values still read")
+        await pg.close()
+        import html as H, subprocess
+        rows = [(n, u, [H.escape(v) for v in vs], H.escape(r)) for n, u, vs, r in D_CUM]
+        pg, st = await run(b, cum_page("CUMULATIVE REPORT", D_DATES, rows), "cumulative-D.pdf")
+        by = {s["d"]: s["f"] for s in st["sessions"]}
+        nov = by.get("2026-11-05", {})
+        ok(close(by.get("2026-10-05", {}).get("phosphorus"), 6.1), "D Oct phosphorus 6.1")
+        for k in ("phosphorus", "potassium", "uricacid"): ok(k not in nov, "D Nov %s stays blank (got %s)" % (k, nov.get(k)))
+        ok(not any("ldl" in f for f in by.values()), "D an all-blank row takes nothing from its reference")
+        cells = await pg.evaluate("""()=>Object.fromEntries([...document.querySelectorAll('#comparePanel tbody tr:not(.compare-domain-row)')]
+          .map(r=>[r.cells[0].innerText.trim(),[...r.cells].slice(1,-1).map(c=>(c.querySelector('.compare-val')||c).innerText.trim())]))""")
+        ph = [v for k, v in cells.items() if k.startswith("Phosph")]
+        ok(ph and ph[0] == ["6.1", "\u2014", "5.8"], "D preview phosphorus row %s" % ph)
+        up = [v for k, v in cells.items() if "UPCR" in k or "Protein" in k]
+        ok(up and up[0][1] == "<0.1" and up[0][2] == "0.4", "D censored result keeps its < in the preview %s" % up)
+        async with pg.expect_download(timeout=30000) as dl:
+            await pg.click("#comparePanel .compare-dl-btn.teal")
+        out = os.path.join(tempfile.gettempdir(), "cumulative-D-out.pdf"); await (await dl.value).save_as(out)
+        txt = subprocess.run(["pdftotext", "-layout", out, "-"], capture_output=True, text=True).stdout
+        line = [l for l in txt.splitlines() if "Phosph" in l]
+        ok(line and "4.5" not in line[0] and "6.1" in line[0], "D PDF phosphorus row %s" % line[:1])
+        ok("<0.1" in txt.replace("< ", "<"), "D censored result keeps its < in the PDF")
+        await pg.close()
+        pg, st = await run(b, single_page("Date Collected : 12/01/2026", E_ROWS), "cumulative-E.pdf")
+        ok(not st["state"].get("phosphorus"), "E blank single-date result stays blank (got %s)" % st["state"].get("phosphorus"))
+        ok(close(st["state"].get("creatinine"), 2.3), "E other values still read")
         await pg.close()
         await b.close()
     print("FAILURES", bad)

@@ -76,6 +76,9 @@ var dosisWorkspace = (function () {
   const record=s=>data.review?.records[s]||{};
   const drug=s=>data.catalogue.get(s);
   const name=s=>drug(s)?.n||s;
+  /* one insulin name covers products of different strengths; the list keeps the generic only and says so */
+  const isInsulin=s=>/(^|-)insulin(-|$)/.test(s);
+  const INS_NOTE='Generic name only. The product and its concentration (for example, Lantus 100 units/mL or Toujeo 300 units/mL) are not saved; confirm both before scheduling.';
   const has=(s,anchor)=>record(s).sections?.includes(anchor);
   const link=(s,anchor='',text=name(s))=>'<a href="'+path(s,has(s,anchor)?anchor:'')+'">'+esc(text)+'</a>';
   const cite=(s,text)=>esc(text).replace(/\[\[[^\]]+\]\]/g,()=>link(s,'references','[source]'));
@@ -207,7 +210,7 @@ var dosisWorkspace = (function () {
     else body.innerHTML=search()+
       '<div class="ml-bar"><strong>'+ids.length+(ids.length===1?' medicine':' medicines')+'</strong>'+(ids.length?action('clear','Clear list'):'')+'</div>'+
       (ids.length>1?overlaps():'')+
-      ids.map(s=>'<div class="ml-row"><div>'+link(s)+'<small>'+esc(drug(s)?.c||'Check the monograph')+'</small></div>'+
+      ids.map(s=>'<div class="ml-row"><div>'+link(s)+'<small>'+esc(drug(s)?.c||'Check the monograph')+'</small>'+(isInsulin(s)?'<small><strong>'+esc(INS_NOTE)+'</strong></small>':'')+'</div>'+
         '<button type="button" data-remove="'+s+'" aria-label="Remove '+esc(name(s))+'">Remove</button></div>').join('')+
       (ids.length?'<div class="ml-tools">'+action('interactions','Check interactions','ml-primary')+action('schedule','Build schedule')+'</div>':'');
     body.insertAdjacentHTML('beforeend','<p class="ml-note" role="status">'+(persistent?
@@ -251,7 +254,7 @@ var dosisWorkspace = (function () {
       '<img src="/brand/care-loop-v2/apps/dosis-180.png" alt="RCM"> Renal Care Matters · Dosis<h1>Medication review</h1>'+
       '<p>'+esc(new Date().toLocaleDateString('en-PH'))+' · '+ids.length+' medicines · Generic names only. Verify doses, frequencies and interactions separately.</p>'+
       (ids.length>1?overlaps():'')+ids.map(s=>'<section><h3>'+esc(name(s))+'</h3>'+esc(drug(s)?.c)+'<p>'+
-        esc(kidneyPrint(s))+'</p>'+
+        esc(kidneyPrint(s))+'</p>'+(isInsulin(s)?'<p>'+esc(INS_NOTE)+'</p>':'')+
         esc('https://renalcarematters.com'+path(s))+'</section>').join('');
     const win=frame.contentWindow;
     win.onafterprint=()=>frame.remove();
@@ -260,7 +263,7 @@ var dosisWorkspace = (function () {
   function importList(){
     const added=adapter.add(ids);
     status((ids.length?added+' added. Existing rows retained. ':'Your list is empty. ')+
-      (adapter.kind==='schedule'?'Enter prescribed doses and frequencies.':'Verify the selected medicines and kidney setting.'));
+      (adapter.kind==='schedule'?'Enter prescribed doses and frequencies.'+(ids.some(isInsulin)?' Insulin came over as the generic only: confirm the product and its concentration on its row.':''):'Verify the selected medicines and kidney setting.'));
   }
   function handle(id){
     if(id==='open')return open();
@@ -269,7 +272,7 @@ var dosisWorkspace = (function () {
       if(ids.includes(current)&&id==='add')return open();
       write(ids.concat(current));
       if(id==='pair'){pair=[current];return open('compare');}
-      if(persistent)status('Added to my list.');return;
+      if(persistent)status(isInsulin(current)?'Added to my list as '+(document.querySelector('.dd-mono h1')?.textContent.trim()||'the generic')+'. '+INS_NOTE:'Added to my list.');return;
     }
     if(id==='save'){write(ids.concat(adapter.get()));if(persistent)status('Medicine names merged into my list.');return;}
     if(id==='import'){importList();return;}

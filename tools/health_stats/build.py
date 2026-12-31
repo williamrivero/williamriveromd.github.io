@@ -149,7 +149,7 @@ GLOSSARY = {
     "Terms": [
         ("Age-standardized", "Adjusted to one standard age mix, so a country with more older people does not look sicker only because it is older."),
         ("Contributing cause", "A condition listed on the death certificate that helped cause the death but was not the underlying cause."),
-        ("Hemodialysis", "Cleaning the blood with a machine, usually 3 times a week; each session is one PhilHealth claim."),
+        ("Hemodialysis", "Cleaning the blood with a machine, usually 3 times a week. PhilHealth counts the claims it paid for it, not the patients."),
         ("Ill-defined cause", "A death certified only by symptoms or signs (ICD-10 R00–R99), so the disease behind it is unknown."),
         ("Nephrologist", "A doctor who specializes in kidney disease, dialysis and kidney transplant care; pediatric nephrologists care for children."),
         ("Out-of-pocket spending", "Money families pay at the point of care, not covered by PhilHealth, the government or insurance."),
@@ -801,7 +801,7 @@ def build(d):
       <h3>Dialysis centers per million people, by province</h3>
       <p class="cap">Tap or point at a province for its numbers. Hatched provinces have no center on the list.</p>
       <div class="hs-mapgrid">
-        <div class="hs-mapwrap">{pv_map}{pv_key}</div>
+        <div class="hs-mapwrap">{pv_map}{pv_key}<p class="cap"><b>No center on the list is not proof of no service.</b> New and hospital units can be missing. Sulu Provincial Hospital, for one, <a href="https://bangsamoro.gov.ph/news/latest-news/sulu-opens-first-hemodialysis-unit-gets-p33-m-medical-aid-5-dialysis-machines-from-barmm/" target="_blank" rel="noopener">inaugurated a dialysis unit in August 2025</a>; we have not confirmed that it takes outpatients. Call the provincial hospital first.</p></div>
         <div class="hs-maplists">
           <h4>None on the list</h4>
           <p class="hs-none">{pv_none_list}</p>
@@ -878,7 +878,6 @@ def build(d):
     gr_chart = bars(gr_rows, "v", n, lambda r: r["name"], lambda r: "",
         lambda r: f'{r["name"]}: {n(r["v"])} people on dialysis (Philippine Renal Disease Registry, via NKTI)',
         "Filipinos on dialysis, 2023 and 2024")
-    hd_pt_years = round(hd["claims"] / 156, -3)
 
     # ---- DOH renal registry tables (eFOI release): new patients by date of entry, 2022-2025 (Dec 14 2026)
     ne = d["doh_entries"]
@@ -1008,7 +1007,7 @@ def build(d):
         "gu_rank_psa": gu["rank"], "kc_who_23": n(kc["who_trend"][-1][1]), "kc_who_00": n(kc["who_trend"][0][1]),
         "kc_dm00": n(kc["who_dm_ckd"]["2000"]), "kc_dm23": n(kc["who_dm_ckd"]["2023"]),
         "kc_gdm": kc_gbd_rows[0], "kc_ghtn": kc_gbd_rows[1],
-        "hd_pt_years": n(int(hd_pt_years)), "hd_claims_m": f'{hd["claims"] / 1e6:,.1f} million',
+        "hd_claims_m": f'{hd["claims"] / 1e6:,.1f} million',
         "ch24_aki": n(ch24["aki"]), "ch24_ckd": n(ch24["ckd"]),
         "src_rd23": src_named(d, "psa_deaths_region_2023", "PSA registered deaths by region and cause, 2023"),
         "src_rd24": src_named(d, "psa_deaths_region_2024", "PSA registered deaths, 2024"),
@@ -1416,7 +1415,7 @@ TEMPLATE = r"""<!DOCTYPE html>
 <link rel="stylesheet" href="/assets/title-gradient.css?v=3">
 <script defer src="/assets/title-gradient.js?v=3"></script>
 <link rel="stylesheet" href="/assets/observatory.css?v=1">
-<script defer src="/assets/observatory.js?v=1"></script>
+<script defer src="/assets/observatory.js?v=2"></script>
 </head>
 <body>
 <header class="site-header">
@@ -1463,7 +1462,7 @@ TEMPLATE = r"""<!DOCTYPE html>
         <summary>How the data are collected</summary>
         <ul>
           <li><b>Registered deaths (PSA).</b> Every death certificate filed with a local civil registrar is coded to one underlying cause (ICD-10) and compiled nationally. Recent years are provisional until late registrations are added.</li>
-          <li><b>PhilHealth claims.</b> One record for each claim PhilHealth paid in the year. A hemodialysis claim is one session, so counts are of sessions, not of patients.</li>
+          <li><b>PhilHealth claims.</b> One record for each claim PhilHealth paid in the year. One person can have many claims in a year, so counts are of claims, not of patients.</li>
           <li><b>Philippine Renal Disease Registry.</b> Dialysis units report their patients to the Department of Health registry kept by the National Kidney and Transplant Institute. Only summary figures released to the press are public, so they are marked preliminary.</li>
           <li><b>National Nutrition Survey (FNRI).</b> Trained teams visit a random sample of households, measure weight and blood pressure and draw fasting blood. Results describe the whole population, but one reading on one day is not a diagnosis.</li>
           <li><b>Census (PSA).</b> A count of every person, done in 2024; we use it as the denominator for every rate per million.</li>
@@ -1478,7 +1477,7 @@ TEMPLATE = r"""<!DOCTYPE html>
       <ol class="hs-lk">
         <li><span class="hs-lk-s"><i>Census 2024</i><b>+</b><i>PSN roster</i><b>+</b><i>Kidney Care Finder</i></span><span class="hs-lk-a" aria-hidden="true">→</span><span class="hs-lk-r">Specialists and dialysis centers <b>per million people</b>, per million children and by age group, region by region. <a href="#nephrologists">Regions</a> · <a href="#provinces">Provinces</a></span></li>
         <li><span class="hs-lk-s"><i>PSA death certificates</i><b>vs</b><i>WHO and GBD estimates</i></span><span class="hs-lk-a" aria-hidden="true">→</span><span class="hs-lk-r">A check on each other: the gap between counted and modeled kidney deaths shows <b>how much is under-counted</b>. <a href="#how-counted">Why the counts differ</a></span></li>
-        <li><span class="hs-lk-s"><i>Renal Disease Registry</i><b>+</b><i>PhilHealth claims</i></span><span class="hs-lk-a" aria-hidden="true">→</span><span class="hs-lk-r">People on dialysis beside the sessions PhilHealth paid: <b>how big dialysis is, and how fast it grows</b>. <a href="#dialysis">Dialysis growth</a></span></li>
+        <li><span class="hs-lk-s"><i>Renal Disease Registry</i><b>+</b><i>PhilHealth claims</i></span><span class="hs-lk-a" aria-hidden="true">→</span><span class="hs-lk-r">People on dialysis beside the claims PhilHealth paid: <b>how big dialysis is, and how fast it grows</b>. <a href="#dialysis">Dialysis growth</a></span></li>
         <li><span class="hs-lk-s"><i>Nutrition surveys (FNRI)</i><b>+</b><i>NCD-RisC and IDF</i><b>→</b><i>Registry causes</i></span><span class="hs-lk-a" aria-hidden="true">→</span><span class="hs-lk-r">The road to kidney failure: <b>how many have high blood sugar or blood pressure, how few are treated</b>, and how many end up on dialysis because of it. <a href="#diabetes">Diabetes</a> · <a href="#risk">Risk factors</a></span></li>
         <li><span class="hs-lk-s"><i>Health Accounts</i><b>+</b><i>PhilHealth claims</i><b>+</b><i>PIDS studies</i></span><span class="hs-lk-a" aria-hidden="true">→</span><span class="hs-lk-r">Who pays: <b>the national bill, the share for dialysis, and what families still pay</b> themselves. <a href="#economics">Health economics</a></span></li>
         <li><span class="hs-lk-s"><i>GBD and ISN atlas</i></span><span class="hs-lk-a" aria-hidden="true">→</span><span class="hs-lk-r">The same yardstick for every country, so the Philippines can be <b>compared fairly with Asia and the world</b>. <a href="#compare">World and Asia</a></span></li>
@@ -1494,7 +1493,7 @@ TEMPLATE = r"""<!DOCTYPE html>
         <li><b>Supply is not need.</b> Centers and specialists per million show what exists, not how many people need care; a low rate may mean patients travel or go untreated.</li>
         <li><b>Links, not proof.</b> Two numbers moving together (for example, diabetes and dialysis) suggest a link; we say "linked to" or "feeds into," not "caused," unless a study measured it.</li>
         <li><b>Plain words and pictures.</b> Each section opens with the main finding in one sentence, then a picture (people or coins out of 10), then key figures, then the full chart with a table and source. Kidney items are teal and their main risks orange on every chart.</li>
-        <li><b>Status is labeled.</b> Provisional official figures, preliminary findings and our own derived numbers (such as sessions divided by 156) are named as such in the text.</li>
+        <li><b>Status is labeled.</b> Provisional official figures, preliminary findings and our own derived numbers (such as rates per million people) are named as such in the text.</li>
         <li><b>Four levels,</b> from the world down to provinces, so each number sits beside its closest comparison.</li>
         <li><b>Every figure carries its source and year</b> under its chart, with the full citation in References.</li>
         <li><b>Each chart has a table</b> ("Show as a table"), and rates use the latest official population.</li>
@@ -1571,7 +1570,7 @@ TEMPLATE = r"""<!DOCTYPE html>
     <p class="sub">Dialysis is the single largest item PhilHealth pays for. Kidney failure sits in the top 10 causes of death, and the two conditions that cause most kidney failure, diabetes and high blood pressure, sit at numbers 5 and 6.</p>
     <div class="hs-stories">{g_money}{g_ckd}</div>
     <div class="hs-kpis">
-      <div class="hs-kpi"><b>{hd_claims}</b><span>hemodialysis sessions paid by PhilHealth in 2025, worth {hd_amount}</span></div>
+      <div class="hs-kpi"><b>{hd_claims}</b><span>hemodialysis claims paid by PhilHealth in 2025, worth {hd_amount}</span></div>
       <div class="hs-kpi"><b>{hd_ratio}×</b><span>more money than the next-largest procedure ({hd_next_name}, {hd_next_amount})</span></div>
       <div class="hs-kpi"><b>{kid_deaths}</b><span>deaths from kidney and other urinary diseases in 2025 ({kid_share}% of {total_deaths} deaths)</span></div>
       <div class="hs-kpi"><b>{dm_deaths}</b><span>deaths from diabetes, plus {htn_deaths} from hypertensive diseases, the main causes of kidney failure</span></div>
@@ -1701,7 +1700,7 @@ TEMPLATE = r"""<!DOCTYPE html>
       <p class="cap">People on dialysis, Philippine Renal Disease Registry, as reported by the National Kidney and Transplant Institute (NKTI) in 2025. The full registry report is not published; figures may change.</p>
       {gr_chart}
       {src_prdr}
-      <p class="hs-note">PhilHealth paid {hd_claims} hemodialysis sessions in 2025. At 3 sessions a week all year (156), that would cover about {hd_pt_years} people, fewer than the registry count. Many patients start, stop, transfer, dialyze twice a week or pay some sessions themselves, so the two numbers measure different things; neither one is the number of Filipinos who need dialysis.</p>
+      <p class="hs-note">PhilHealth paid {hd_claims} hemodialysis claims in 2025, worth {hd_amount}. That counts claims, not patients: one person can have many claims in a year, and the PhilHealth table does not say how many people they belong to. It cannot be compared directly with the registry count above, and neither one is the number of Filipinos who need dialysis.</p>
     </div>
     <div class="hs-card hs-prelim-card" id="new-entries" style="margin-top:16px">
       <h3>New patients entered in the registry <span class="hs-prelim">Entries, not totals</span></h3>
@@ -1779,7 +1778,7 @@ TEMPLATE = r"""<!DOCTYPE html>
       {ph_table}
       {src_ph}
     </div>
-    <p class="hs-note">PhilHealth ranks both lists by number of claims and does not publish a top 10 by amount; the money chart re-sorts the same 10 procedures. One hemodialysis claim is one session, so a patient on thrice-weekly dialysis files about 156 claims a year.</p>
+    <p class="hs-note">PhilHealth ranks both lists by number of claims and does not publish a top 10 by amount; the money chart re-sorts the same 10 procedures. Dialysis is repeated through the year, so one patient can have many claims. The tables do not report the number of patients.</p>
   </section>
 
   <section class="hs-sec" id="economics" aria-labelledby="h-econ">

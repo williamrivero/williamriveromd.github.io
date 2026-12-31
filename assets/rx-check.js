@@ -819,6 +819,18 @@
   }
   var SALT = /([A-Za-z]{4,})[ \t]+(calcium|sodium|potassium|magnesium)\b/gi, MINERAL = /^(zinc|selenium|calcium|magnesium|iron|vitamin|multivitamin|folic|chromium|glucosamine|chondroitin|copper)/;
   var SIGW = /^(daily|morning|evening|night|nightly|bedtime|meals|breakfast|lunch|dinner|needed|weekly|monthly|tablets?|capsules?|orally|times|hours|before|after|days|weeks|months?|dialysis|sessions?|alternate|continue|maintenance)$/i;
+  /* Words that open or fill a Sig, never a medicine name (Jan 1 2027). A line after a recognized medicine that opens with any
+     other word, and looks like a prescription line, is reported as not recognized instead of being taken for a wrapped Sig. */
+  var SIGV = /^(?:sig|take|taken|taking|give|given|inject|injected|apply|instill|inhale|spray|chew|dissolve|dissolved|swallow|drink|mix|mixed|use|add|start|started|stop|hold|held|skip|then|and|or|plus|with|without|within|while|when|whenever|if|for|from|to|until|till|up|by|on|off|in|into|at|as|per|every|each|once|twice|thrice|one|two|three|four|five|six|half|quarter|first|second|third|last|next|full|same|other|alternate|daily|day|days|week|weeks|weekly|month|months|monthly|hour|hours|hourly|minute|minutes|morning|noon|afternoon|evening|night|nightly|bedtime|midnight|today|tomorrow|before|after|during|between|breakfast|lunch|dinner|supper|snack|meal|meals|food|milk|water|juice|glass|empty|stomach|mouth|orally|oral|sublingual|subcutaneous|subcutaneously|intravenous|intravenously|intramuscular|topical|topically|rectal|nasal|left|right|both|eye|eyes|ear|ears|affected|area|site|tab|tabs|tablet|tablets|cap|caps|capsule|capsules|sachet|sachets|puff|puffs|drop|drops|vial|vials|ampule|ampoule|ampules|bottle|box|pen|pens|patch|unit|units|dose|doses|dosing|dosage|total|max|maximum|minimum|not|more|less|than|about|only|also|again|increase|increased|increasing|decrease|decreased|reduce|reduced|titrate|taper|repeat|repeated|continue|continued|continuous|maintain|maintenance|resume|adjust|adjusted|target|goal|check|recheck|monitor|follow|return|avoid|limit|may|must|should|will|can|please|the|this|that|these|a|an|it|is|are|be|of|per|via|pain|fever|cough|itching|itch|headache|dizziness|nausea|vomiting|swelling|edema|cramps|constipation|allergy|allergies|hypertension|diabetes|anemia|gout|infection|blood|pressure|sugar|glucose|heart|kidney|needed|necessary|prn|od|bid|tid|qid|qam|qpm|qhs|hs|ac|pc|tiw|weekday|dialysis|hemodialysis|session|sessions|post|pre|non|monday|tuesday|wednesday|thursday|friday|saturday|sunday|mon|tue|wed|thu|fri|sat|sun|mwf|tths|refill|refills|quantity|qty|dispense|disp|supply|good|valid|generic|brand|equivalent|substitute|inom|inumin|uminom|isang|dalawang|dalawa|tatlong|beses|araw|gabi|umaga|tanghali|hapon|bago|pagkatapos|kumain|kain|tuwing|kada|kung|para|sa|ng|ang|matulog|oras|linggo|buwan|injection|solution|suspension|cream|ointment|gel|syrup|powder|treat|contact|clinic|call|notify|hospital|doctor|physician|nephrologist|refrigerate|store|rinse|shake|insert|remove|wear|keep|see|bring|consult|emergency|seizure|sleep|sleeping|rash|breath|breathing|hyperkalemia|anticoagulation|supplement|binder)$/i;
+  var RXQ = /(?:\d|½|\b(?:one|two|half)\b)[\d.,\/\s]*(?:mg|mcg|µg|ug|g|gm|ml|iu|units?|u|meq|mmol|%|tabs?|tablets?|caps?|capsules?|sachets?|puffs?|drops?|vials?|ampules?|ampoules?)(?![a-z])|\b(?:od|bid|tid|qid|prn|qam|qpm|qhs|hs|tiw|once|twice|daily|weekly|monthly|every|q\d+h?)\b/i;
+  function unknownRx(line) {
+    var t = String(line).replace(/^[\s\d.)(\-–•*#]+/, ''), w = t.match(/^[A-Za-z][A-Za-z\-']*(?:\s+[A-Za-z][A-Za-z\-']*)*/), ws = w ? w[0].split(/\s+/) : [];
+    if (/^(?:take|give|inject|add|start|inom|uminom)$/i.test(ws[0] || '') && ws[1] && ws[1].length >= 5 && !SIGV.test(ws[1])) { t = t.replace(/^\S+\s+/, ''); ws.shift(); }
+    if (!ws.length || ws[0].length < 4 || SIGV.test(ws[0]) || SIGW.test(ws[0])) return false;
+    if (RXQ.test(t.slice(ws[0].length))) { var k = 0; while (k < ws.length && !SIGV.test(ws[k])) k++; return k <= 4; }   /* name, then a strength, a quantity or a frequency */
+    if (/\d/.test(t)) return false;
+    return ws.length === 1 ? ws[0].length > 4 : ws.length === 2 && !SIGV.test(ws[1]) && !/^[A-Z]\S* [A-Z]/.test(t);
+  }
   var NOTMED = /^\s*(pt\b|mr\.?\s|mrs\.?\s|ms\.?\s|age|sex|name|patient|sample|weight|wt\b|height|ht\b|creatinine|crea\b|s\.?\s*cr|scr\b|egfr|crcl|k\+?\s*[:=]|potassium\s*[:=]|serum|date|diagnosis|dx\b|address|lic|ptr|s2|on (hemo|peritoneal)|rx\s*$|signature|prescriber|clinic)/i;
   /* Ages written on a prescription: "Age: 16", "Age/Sex: 16/F", "Sex/Age: F/16", "16 y/o", "16yo", "16 yrs", "16 years",
      "16-year-old", "8 months", "1 yr 6 mos", "16/F". Returns every distinct age found (in years) so two different ages are
@@ -991,7 +1003,7 @@
         /* ...unless the line opens with a medicine name: a plain lowercase list ("metformin", "losartan") is a list, not a Sig */
         if (inSig && (/^[a-z0-9(\[]/.test(line) || /^sig\b/i.test(line)) && !T.some(function (it) { return !it.sp && it.s.indexOf('h:') !== 0 && nl0.indexOf(' ' + it.t + ' ') === 0; })) {
           /* one unknown word on its own line is more likely a medicine Renal Rx Check does not know than a wrapped Sig: say so */
-          if (/^[a-z][a-z\-]{4,}$/i.test(line) && !SIGW.test(line)) missed.push(line);
+          if (!/^sig\b/i.test(line) && unknownRx(line)) missed.push(line);
           return;
         }
         for (var i = 0; i < T.length; i++) if (nl.indexOf(' ' + T[i].t + ' ') >= 0) {
@@ -1022,7 +1034,7 @@
         if (!hits.length) {
           if (/^sig\b/i.test(head.trim()) || /^sig\b/i.test(line)) { inSig = true; return; }
           if (nl.indexOf('|') >= 0) return;
-          if (inSig && !/^[A-Z][\w\-]*(\s+[\w\-]+){0,2}\s+\d[\d.,\/]*\s*(mg|mcg|g|ml|iu|units?)\b/.test(line)) return;
+          if (inSig) { if (unknownRx(line)) missed.push(line); return; }
           /* a short word-only line outside a Sig looks like a medicine name Renal Rx Check does not know: say so */
           if (!inSig && /^[A-Za-z][A-Za-z\-]{3,}( [A-Za-z\-]+)?$/.test(line) && !/^[A-Z]\S* [A-Z]/.test(line)) { missed.push(line); return; }
           if (!/\b(y\/o|age|sex|wt|weight|crea|creatinine|egfr|crcl)\b/i.test(line) && /\d/.test(line) && /\b(mg|mcg|g|ml|units?|iu|tabs?|caps?|tablet|capsule)\b/i.test(line)) missed.push(line);
@@ -1060,7 +1072,7 @@
       if (n) h += '<p>See the list under <a href="#rxc-q">Medicines, herbs and supplements</a>; switch any medicine between New and Current there.</p>';
       var nr = addedRx.filter(function (x) { return !BY[x]; });
       if (nr.length) h += '<p class="rxc-hint">No reviewed kidney dosing in Renal Rx Check yet for ' + nr.map(name).map(esc).join(', ') + ': their interactions and kidney injury warnings are still checked, and each links its monograph.</p>';
-      if (missed.length) h += '<p class="rxc-warn">Not recognized, add by hand if needed: ' + missed.slice(0, 8).map(esc).join('; ') + (missed.length > 8 ? '; …' : '') + '</p>';
+      if (missed.length) h += '<p class="rxc-warn">Not recognized, add by hand if needed: ' + missed.map(esc).join('; ') + '</p>';
       h += '<p class="rxc-hint">Check every medicine, dose and value against the original prescription.</p>';
       msg.innerHTML = h; paintPconf();
       if (RX.length || CUR.length || HERB.length) msg.insertAdjacentHTML('beforeend', '<p><a class="rxc-btn rxc-see" href="#rxc-out">See the check</a></p>');

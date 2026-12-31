@@ -30,10 +30,25 @@
   var MARGIN = 9; // points kept clear inside each half, for printers that cannot print to the edge
 
   /* Reading order padded to a multiple of 4: blanks (null) go before the last page so it stays the back cover. */
-  function order(n) {
-    var pages = [], i, total = Math.max(4, Math.ceil(n / 4) * 4), blanks = total - n;
+  /* Personal copies (Jan 1 2027): nothing written for one patient may land on the outside of the folded booklet.
+     o.notesLast: the last page is the Clinician notes page, so it goes inside, just before the handout's own last page.
+     o.wrap: the handout's first or last page carries entries (or the copy came from a file, so we cannot tell): a neutral front
+     and back cover go around everything. "front" and "back" stand for those covers. */
+  function order(n, o) {
+    o = o || {};
+    var pages = [], i, m = n + (o.wrap ? 2 : 0), total = Math.max(4, Math.ceil(m / 4) * 4), blanks = total - m;
     for (i = 0; i < n; i++) pages.push(i);
-    if (blanks && n >= 2) {
+    if (o.wrap) {
+      pages.unshift("front");
+      for (i = 0; i < blanks; i++) pages.push(null);
+      pages.push("back");
+    } else if (o.notesLast && n >= 3) {
+      pages.pop();
+      var own = pages.pop();
+      pages.push(n - 1);
+      for (i = 0; i < blanks; i++) pages.push(null);
+      pages.push(own);
+    } else if (blanks && n >= 2) {
       var last = pages.pop();
       for (i = 0; i < blanks; i++) pages.push(null);
       pages.push(last);
@@ -73,6 +88,16 @@
     page.drawText(credit, { x: x + (w - font.widthOfTextAtSize(credit, 7.5)) / 2, y: 30, size: 7.5, font: font, color: gray });
   }
 
+  function coverPage(L, page, kind, x, w, h, font, bold) {
+    var ink = L.rgb(0.12, 0.22, 0.39), gray = L.rgb(0.35, 0.4, 0.48), cx = x + w / 2;
+    function mid(s, y, size, f, c) { page.drawText(s, { x: cx - f.widthOfTextAtSize(s, size) / 2, y: y, size: size, font: f, color: c }); }
+    if (kind === "front") {
+      mid("Your kidney care booklet", h * 0.6, 20, bold, ink);
+      mid("The pages inside are personal. Please keep them private.", h * 0.6 - 26, 10.5, font, gray);
+    }
+    mid("\u00a9 renalcarematters.com", 30, 7.5, font, gray);
+  }
+
   function impose(bytes, opts) {
     opts = opts || {};
     var paper = PAPER[opts.paper] || PAPER.a4;
@@ -80,7 +105,7 @@
       return L.PDFDocument.load(bytes, { ignoreEncryption: true }).then(function (src) {
         try { src.getForm().flatten({ updateFieldAppearances: false }); } catch (e) { /* no form, or one pdf-lib cannot flatten */ }
         return L.PDFDocument.create().then(function (out) {
-          var n = src.getPageCount(), plan = order(n);
+          var n = src.getPageCount(), plan = order(n, opts);
           return Promise.all([out.embedPages(src.getPages()), out.embedFont(L.StandardFonts.Helvetica), out.embedFont(L.StandardFonts.HelveticaBold)])
             .then(function (r) {
               var emb = r[0], font = r[1], bold = r[2], hw = paper.w / 2, tick = L.rgb(0.75, 0.78, 0.82);
@@ -89,6 +114,7 @@
                 side.forEach(function (idx, k) {
                   var x0 = k * hw;
                   if (idx === null) { notesPage(L, page, x0, hw, paper.h, font, bold); return; }
+                  if (idx === "front" || idx === "back") { coverPage(L, page, idx, x0, hw, paper.h, font, bold); return; }
                   var e = emb[idx], sc = Math.min((hw - 2 * MARGIN) / e.width, (paper.h - 2 * MARGIN) / e.height);
                   var w = e.width * sc, h = e.height * sc;
                   page.drawPage(e, { x: x0 + (hw - w) / 2, y: (paper.h - h) / 2, width: w, height: h });
@@ -254,10 +280,11 @@
 
   function summary() {
     if (!cur) return;
-    var p = PAPER[paperNow()], plan = order(cur.pages);
+    var p = PAPER[paperNow()], own = !!dlg.querySelector("#hb-file").files.length && !cur.getBytes, plan = order(cur.pages, { wrap: cur.wrap || own, notesLast: cur.notesLast });
     dlg.querySelector("#hb-sum").textContent = plural(cur.pages, "page") + " → " + plural(plan.sheets, "sheet") + " of " + p.label +
       ", printed on both sides and folded into " + (/^(8|11|18)/.test(String(plan.total)) ? "an " : "a ") + plan.total + "-page " + p.half + " booklet" +
-      (plan.blanks ? " (" + plural(plan.blanks, "Notes page") + " added to fill the last sheet)." : ".");
+      (plan.blanks ? " (" + plural(plan.blanks, "Notes page") + " added to fill the last sheet)." : ".") +
+      (cur.wrap || own ? " A neutral cover goes around it, so nothing personal shows on the outside." : cur.notesLast ? " The Clinician notes page is placed inside, not on the back cover." : "");
     dlg.querySelector("#hb-s1").innerHTML = flipNow() === "long"
       ? "<b>Print on both sides</b> and choose <b>Flip on long edge</b> (long-edge binding, often the printer's default). The back sides are already turned so they print right side up."
       : "<b>Print on both sides</b> and choose <b>Flip on short edge</b> (also called short-edge binding). The pages are already landscape. If the back pages come out upside down, choose <b>Flip on long edge</b> above and make the PDF again.";
@@ -272,7 +299,7 @@
     if (!dlg) build();
     opener = o.opener || null;
     cur = { pdf: o.pdf, getBytes: typeof o.getBytes === "function" ? o.getBytes : null, title: o.title || "Handout",
-            slug: o.slug || "handout", pages: o.pages || 4 };
+            slug: o.slug || "handout", pages: o.pages || 4, wrap: !!o.wrap, notesLast: !!o.notesLast };
     var prep = dlg.querySelector("#hb-prep");
     prep.hidden = !cur.getBytes;
     prep.textContent = cur.getBytes ? (o.note || "Made from the copy you are preparing: your filled-in boxes, marks and chosen pages are included.") : "";
@@ -291,7 +318,7 @@
     st.textContent = "Making the booklet…";
     if (cur.getBytes) file = null;
     var src = cur.getBytes ? cur.getBytes() : file ? file.arrayBuffer() : fetch(cur.pdf).then(function (r) { if (!r.ok) throw new Error("HTTP " + r.status); return r.arrayBuffer(); });
-    src.then(function (bytes) { return impose(bytes, { paper: paper, flip: flip, title: cur.title }); })
+    src.then(function (bytes) { return impose(bytes, { paper: paper, flip: flip, title: cur.title, wrap: cur.wrap || !!file, notesLast: cur.notesLast }); })
       .then(function (res) {
         if (lastUrl) URL.revokeObjectURL(lastUrl);
         lastUrl = URL.createObjectURL(new Blob([res.bytes], { type: "application/pdf" }));

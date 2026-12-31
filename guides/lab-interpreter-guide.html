@@ -4074,7 +4074,7 @@ function _doExportFlowsheetPDF(logo) {
       var vals = sorted.map(function(g){ return g.fields[k]; });
       row(meta.label + (meta.unit ? ' (' + meta.unit + ')' : ''), sorted.map(function(g) {
         var v = g.fields[k]; if (v === undefined || v === null || v === '') return null;
-        return { t: v, st: interpKeyVal(k, v, g.unitSys || 'Conventional (US)').status };
+        return { t: (g.cmp[k] || '') + v, st: interpKeyVal(k, v, g.unitSys || 'Conventional (US)').status };
       }), vals);
     });
   });
@@ -5071,6 +5071,15 @@ function _fmtDate(iso) {
   return d.toLocaleDateString('en-PH', {year:'numeric', month:'short', day:'numeric'});
 }
 
+/* Censored results ("<0.3"): the number is kept for the math and its "<" or ">" is kept beside it
+   (hidden key _cmp on the fields object), so the trend table and the PDF print the result as reported. */
+function _labCmp(f, k) { return (f && f._cmp && f._cmp[k]) || ''; }
+function _labCmpKeep(to, from, only) {
+  if (!from || !from._cmp) return to;
+  if (!to._cmp) Object.defineProperty(to, '_cmp', { value: {}, enumerable: false });
+  Object.keys(from._cmp).forEach(function(k){ if ((!only || only === k) && to[k] === from[k]) to._cmp[k] = from._cmp[k]; });
+  return to;
+}
 /* Group raw sessions by date pivot. Same-date PDFs are merged into one
    column (first writer wins per field, so complementary panels combine
    without overwriting). Returns array sorted oldest-first (dated columns left to right). */
@@ -5079,12 +5088,12 @@ function _groupSessionsByDate(sessions) {
   sessions.forEach(function(s, idx) {
     var key = s.date || ('__nodate__' + idx);
     if (!groups[key]) {
-      groups[key] = { date: s.date || null, names: [], fileNames: [], unitSys: s.unitSys || 'Conventional (US)', fields: {} };
+      groups[key] = { date: s.date || null, names: [], fileNames: [], unitSys: s.unitSys || 'Conventional (US)', fields: {}, cmp: {} };
       order.push(key);
     }
     var g = groups[key];
     Object.keys(s.fields).forEach(function(k) {
-      if (s.fields[k] !== '' && s.fields[k] != null && !g.fields[k]) g.fields[k] = s.fields[k];
+      if (s.fields[k] !== '' && s.fields[k] != null && !g.fields[k]) { g.fields[k] = s.fields[k]; g.cmp[k] = _labCmp(s.fields, k); }
     });
     if (s.name && g.names.indexOf(s.name) === -1) g.names.push(s.name);
     g.fileNames.push(s.fileName);
@@ -5250,7 +5259,7 @@ function renderCompareTable(sessions) {
       var r = interpKeyVal(key, val, g.unitSys || 'Conventional (US)');
       statuses.push(r.status);
       html += '<td class="compare-cell compare-' + r.status.toLowerCase() + '">' +
-        '<span class="compare-val">' + val + '</span>' +
+        '<span class="compare-val">' + _escHTML((g.cmp[key] || '') + val) + '</span>' +
         '<span class="compare-badge">' + r.status + '</span></td>';
     });
 
@@ -5745,6 +5754,7 @@ function _cumColOf(c, cols, gap) {
   });
   return bd <= gap * 0.6 ? best : -1;
 }
+var _REF_ONESIDE = /^\s*\(?\s*(?:[<>≤≥]\s*\/?\s*=?|up\s*to|less\s+than|(?:not\s+)?(?:more|greater)\s+than|below|above|until)\s*\d/i;
 function _cumUnitCell(s) {
   return s.length <= 24 && /[a-zµμ%]/i.test(s) && !/\d\s*[-–~]\s*\d/.test(s) && /^[\s\w%µμ\/^.*×,()\-]+$/.test(s) &&
     (/[\/%^]|^(?:[mnpuµμ]?(?:g|mol|l|eq|iu|u)|fl|pg|sec|s|ratio)\b/i.test(s.trim()));
@@ -5780,12 +5790,22 @@ function _cumSplit(text, order) {
       if (!synth[key]) { synth[key] = []; dates.push(key); }
       out.forEach(function(o){
         var label = o.left.length ? o.left[0] : null, unit = [], extra = [];
+        /* A month with no number for this test is blank (Jan 1 2027: "Phosphorus | 6.1 | (blank) | <4.5"
+           gave the blank month the reference limit, 4.5). Nothing else on the row may stand in for the
+           result. Section headings (no numbers at all) stay, because they switch urine rows on and off. */
+        if (!o.perCol[k] || !/\d/.test(o.perCol[k].s)) {
+          var anyNum = Object.keys(o.perCol).some(function(q){ return /\d/.test(o.perCol[q].s); }) ||
+            o.left.concat(o.right).some(function(c){ return /\d/.test(c.s); });
+          if (label && !anyNum) synth[key].push({ y: o.r.y, page: o.r.page, ocr: o.r.ocr, cells: [label], text: label.s });
+          return;
+        }
         o.left.slice(1).forEach(function(c){ (_cumUnitCell(c.s) ? unit : extra).push(c); });
         var cells = [];
         if (label) cells.push(label);
         var v = o.perCol[k];
         if (v) cells.push({ x: v.x, x2: v.x2, s: v.s.replace(/\s*\b[HLhl]{1,2}\b\s*$|\s*[*]+\s*$/, '') + (unit.length ? ' ' + unit.map(function(c){ return c.s; }).join(' ') : '') });
-        extra.concat(o.right).forEach(function(c){ cells.push(c); });
+        /* One-sided limits ("<4.5", "up to 7.0") are the printed reference, never this month's result. */
+        extra.concat(o.right).forEach(function(c){ if (!_REF_ONESIDE.test(c.s)) cells.push(c); });
         if (!cells.length) return;
         synth[key].push({ y: o.r.y, page: o.r.page, ocr: o.r.ocr, cells: cells, text: cells.map(function(c){ return c.s; }).join(' | ') });
       });
@@ -5951,7 +5971,7 @@ function _rowTokens(s) {
     var MON = /(?:jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\.?/i;
     var isDate = new RegExp('^\\s*' + MON.source + '(?![a-z])', 'i').test(after) ||
                  new RegExp('\\b' + MON.source + '\\s*$', 'i').test(s.substring(Math.max(0, m.index - 10), m.index + m[1].length));
-    out.push({ v: parseFloat(m[3]), raw: m[3], unit: after, thresh: !!m[2], range: isRange, date: isDate, pos: m.index });
+    out.push({ v: parseFloat(m[3]), raw: m[3], unit: after, thresh: !!m[2], op: m[2] ? m[2].replace(/\s+/g, '') : '', range: isRange, date: isDate, pos: m.index });
   }
   return out;
 }
@@ -6002,7 +6022,7 @@ function _rowDecimalFix(key, tk) {
     var v = _rowNorm(key, sc[i].v, tk.unit);
     if (v >= lim[0] && v <= lim[1]) {
       var raw = sc[i].v.toFixed(sc[i].d);
-      return { v: parseFloat(raw), raw: raw, unit: tk.unit, thresh: tk.thresh, range: tk.range, pos: tk.pos };
+      return { v: parseFloat(raw), raw: raw, unit: tk.unit, thresh: tk.thresh, op: tk.op, range: tk.range, pos: tk.pos };
     }
   }
   return tk;
@@ -6103,6 +6123,21 @@ function _rowBySig(rows, i, ocrVal, fields) {
 }
 function parseLabRows(rows) {
   var fields = {}, urineSec = false, lastPage = -1, unnamed = [];
+  Object.defineProperty(fields, '_cmp', { value: {}, enumerable: false });
+  /* Where the report prints its reference column, by page: a lone "<4.5" under that heading beside an
+     empty result cell is the reference limit, not a result (Jan 1 2027). */
+  var refCol = {}, resCol = {};
+  rows.forEach(function(r){ (r.cells || []).forEach(function(c){
+    if (c.x == null || refCol[r.page] && resCol[r.page]) return;
+    if (!refCol[r.page] && /^\s*(?:reference|ref\.?|normal|biological\s+ref\w*|expected)(?:\s+(?:range|value|interval|limit)s?)?\s*$|^\s*range\s*$/i.test(c.s)) refCol[r.page] = c;
+    else if (!resCol[r.page] && /^\s*(?:results?|values?|findings?)\s*$/i.test(c.s)) resCol[r.page] = c;
+  }); });
+  function underRef(r) {
+    var rf = refCol[r.page], rs = resCol[r.page];
+    if (!rf || !rs || !r.cells) return false;
+    var c = r.cells.filter(function(x){ return /^\s*\(?\s*(?:[<>≤≥]|up\s*to\b|less\s+than\b)/i.test(x.s) && x.x != null; })[0];
+    return !!c && Math.abs(c.x - rf.x) < Math.abs(c.x - rs.x);
+  }
   rows = _rowSplitSides(rows);
   /* Hemoglobin printed in g/L anywhere on the report (a g/L unit beside it, or sex ranges such as
      "F: 120-160"): then a hemoglobin under 25 is a misread, never g/dL to multiply by ten. */
@@ -6162,6 +6197,7 @@ function parseLabRows(rows) {
          ("17040" for 170-400), never a result. */
       if (r.form) toks = toks.filter(function(tk){ return !/^\d{5,}$/.test(tk.raw); });
       if (!toks.length) return;
+      if (toks.length === 1 && (toks[0].thresh || /(?:up\s*to|less\s+than)\s*$/i.test(text.substring(0, cut))) && underRef(r)) return;
       var lim0 = _ROW_RANGE[key];
       _rowHgbGL = key === 'hgb' && hgbGLDoc || key === 'hgb' && /\b(?:1[0-9]{2})\s*[-–]\s*(?:1[0-9]{2}|2[0-4][0-9])\b/.test(rest);
       /* Dual-unit rows (traditional and SI results side by side, units only in the reference
@@ -6186,7 +6222,7 @@ function parseLabRows(rows) {
            µmol/L or mmol/mol value to convert. Hemoglobin in g/dL is converted to g/L. */
         if (rule.cvU && key !== 'hgb' && cvTok(order[i]) && !(order[i].v >= lim[0] && order[i].v <= lim[1])) continue;
         var v = _rowNorm(key, order[i].v, order[i].unit);
-        if (v >= lim[0] && v <= lim[1]) { fields[key] = v === order[i].v ? String(parseFloat(order[i].raw)) : _rowFmt(v); break; }
+        if (v >= lim[0] && v <= lim[1]) { fields[key] = v === order[i].v ? String(parseFloat(order[i].raw)) : _rowFmt(v); if (order[i].op) fields._cmp[key] = order[i].op; break; }
       }
       };
       /* "070" on a scan is 0.70 with its point lost: no result is printed with a leading zero. */
@@ -6328,7 +6364,7 @@ function handlePDFFiles(files) {
           /* A cumulative report alone: its latest date is the report to interpret. */
           var newest = cum.sets[cum.sets.length - 1];
           parsed = parseLabText(text);
-          parsed.fields = Object.assign({}, newest.fields);
+          parsed.fields = _labCmpKeep(Object.assign({}, newest.fields), newest.fields);
           parsed.date = newest.date; parsed.dateAlt = null; parsed.dateRaw = newest.dateRaw; parsed.dateGuessed = newest.dateGuessed; parsed.dateAlt = newest.dateAlt;
         }
         if (!cum) parsed = parseLabText(text);
@@ -6341,7 +6377,7 @@ function handlePDFFiles(files) {
           } else if (parsed.dateAlt && cum.sets.some(function(st){ return st.date === parsed.date; })) parsed.dateAlt = null;
           /* The single-date pages are usually the latest column: fill what they lack from it. */
           var same = cum.sets.filter(function(st){ return st.date === parsed.date; })[0];
-          if (same) Object.keys(same.fields).forEach(function(k){ if (parsed.fields[k] == null) parsed.fields[k] = same.fields[k]; });
+          if (same) Object.keys(same.fields).forEach(function(k){ if (parsed.fields[k] == null) { parsed.fields[k] = same.fields[k]; _labCmpKeep(parsed.fields, same.fields, k); } });
           _cumFound.push({ fileName: f.name, sets: cum.sets, pages: cum.pages.length, total: (text.pageTexts || []).length });
           cum.sets.forEach(function(st){
             if (st === same) return;

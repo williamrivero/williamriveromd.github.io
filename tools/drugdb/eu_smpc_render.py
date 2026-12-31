@@ -166,7 +166,7 @@ def links_html(intl) -> str:
         items.append(f'<li><a href="{esc(x["url"])}" rel="noopener" target="_blank">{esc(x.get("label") or x.get("agency_short") or "")}</a>'
                      f'{": search for " + chr(8220) + esc(x["query"]) + chr(8221) if x.get("query") else ""} '
                      '<span class="dd-sub">(external search; text not reproduced)</span></li>')
-    note = ("Links only. These regulators' terms do not clearly permit reproducing the documents, so no text is shown "
+    note = ("Foreign reference: for products sold in the country named, not a Philippine registration. Links only. These regulators' terms do not clearly permit reproducing the documents, so no text is shown "
             "here." if ls else "External search; text not reproduced.")
     return ('<div class="dd-placeholder dd-pi-links"><strong>Prescribing information</strong> (no matched US FDA label or EU SmPC '
             'for this generic):<ul class="dd-uselist">' + "".join(items) + f'</ul><p class="dd-note">{note} Check the '

@@ -667,6 +667,17 @@ def build_record(slug: str, g: dict, m: Medicine, sm: dict, info: dict, cand_key
 
 
 # --------------------------------------------------------------------------- national links (metadata + URL only)
+# Formulation numbers printed on the monograph for products whose DPD ingredient line leaves them out
+# (Volulyte and Voluven are HES 130/0.4: Fresenius Kabi Canada product monographs).
+DPD_FORMULATION = {"02357291": "130/0.4", "02278057": "130/0.4"}
+
+
+def formulation_numbers(text: str) -> set[str]:
+    """Standalone numbers that are part of a product's identity: 'hydroxyethyl starch 200 0 5' -> {200, 0, 5}.
+    Numbers inside a name (alfa-2b, 2,4-dichlorobenzyl, D3) are left to the word match."""
+    return set(re.findall(r"(?<![a-z\d,-])\d+(?![a-z\d,-])", text.lower()))
+
+
 class DPD:
     """Health Canada Drug Product Database data extract (marketed products)."""
 
@@ -709,6 +720,12 @@ class DPD:
                      {"water for injection", "sterile water for injection"})
         if plain_wfi:
             hits = [c for c in hits if "bacteriostatic" not in self.drugs[c]["brand"].lower()]
+        # Formulation numbers must match too (Jan 1 2027): HES 200/0.5 must never inherit an HES 130/0.4 monograph. A product
+        # that does not state its numbers has not been shown to match, so it is left out.
+        want = formulation_numbers(" ".join(ingredients))
+        if want:
+            hits = [c for c in hits if want <= formulation_numbers(" ".join(
+                self.ings[c] + [self.drugs[c]["brand"], DPD_FORMULATION.get(self.drugs[c]["din"], "")]))]
         top = max(routes, key=routes.get) if routes else None
 
         def rgrp(c):

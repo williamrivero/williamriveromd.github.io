@@ -627,7 +627,7 @@
     t = t.replace(/((?:(?:ingredients?|mga\s+sangkap|sangkap)\s*[:;.]|(?:^|\n)[ \t]*(?:ingredients?|mga\s+sangkap|sangkap)[ \t]*(?=\n))\s*)([\s\S]{3,1500}?)(?=\n\s*\n(?![ \t]*(?!(?:contains|allergens?|nutrition|manufactured|distributed|store|net|best)\b)[A-Z][A-Za-z ]{2,24}:)|contains\b(?!\s*(?:\d|less|not more|one or more))|allergen|nutrition\s*(?:facts|information)|manufactured|distributed|best\s*before|$)/gi, function (m, head, body) {
       return head + body.split('\n').map(function (l) { return /\d\s*(?:m?g|kcal|kj|%)\b/i.test(l) ? l : ''; }).join('\n');
     });
-    var res = { serving: null, servingG: null, servingsPerPack: null, per100: false, basis: 'serving',
+    var res = { serving: null, servingG: null, servingsPerPack: null, per100: false, basis: 'serving', basisSeen: null, ambiguous: false,
       kcal: null, protein: null, fat: null, carb: null, sugar: null, sodium: null, potassium: null, phosphorus: null, notes: [] };
     var lower = t.toLowerCase();
     var m;
@@ -637,9 +637,14 @@
       if (g) res.servingG = +g[1].replace(',', '.');
     }
     if ((m = t.match(/servings?\s*per\s*(?:container|pack|package|bottle|can)?\D{0,12}(?:about\s*)?(\d+(?:[.,]\d+)?)/i))) res.servingsPerPack = +m[1].replace(',', '.');
-    var hasServ = /per\s*serv/i.test(lower) || /amount\s*per\s*serving/i.test(lower) || res.servingG !== null;
-    var has100 = /per\s*100\s*(g|ml)/i.test(lower);
-    if (has100 && !hasServ) { res.per100 = true; res.basis = '100g'; }
+    // The basis the label itself states. A serving size alone never overrides an explicit "per 100 mL"; both printed = two columns, so ask.
+    var has100 = /(?:\b(?:per|each|every|kada|bawat|sa)|\/)\s*100\s*(?:g|gm|gms|grams?|ml|milliliters?|millilitres?)\b/i.test(lower) || /(?:^|\n)[^\n\da-z]*100\s*(?:g|ml)\b(?!\s*\w*\s*(?:pack|net))[^\n]*\b(?:serv|%|re[n]?i|rni|dv)/i.test(lower);
+    var hasServ = /\b(?:per|each|kada|bawat)\s*(?:\d+(?:[.,]\d+)?\s*(?:g|ml)\s*)?serv(?:ing|e)?\b(?!\w)/i.test(lower.replace(/per\s*100\s*(?:g|ml)\s*serv\w*/g, 'per 100 g')) || /amount\s*per\s*serv/i.test(lower);
+    if (has100 && hasServ) {
+      res.ambiguous = true; res.basis = null;
+      res.notes.push('This label shows more than one column (per serving and per 100 g or mL). Choose which one the values below came from');
+    } else if (has100) { res.per100 = true; res.basis = res.basisSeen = '100g'; }
+    else if (hasServ) res.basisSeen = 'serving';
 
     function lineOf(nameRe) {
       var lines = t.split('\n');

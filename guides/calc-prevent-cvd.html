@@ -2402,7 +2402,16 @@ html[data-theme="dark"] .mdc-instructions{border-left-color:var(--teal);}
         <div class="calc-field">
           <label>eGFR (mL/min/1.73m&sup2;)</label>
           <input id="p-egfr" type="number" min="15" max="140" step="0.1" placeholder="e.g. 75" oninput="calcPREVENT()">
-          <div class="field-hint">Kidney filtering rate (from a creatinine test)</div>
+          <div class="field-hint">Kidney filtering rate. PREVENT is validated for 15 to 140</div>
+        </div>
+        <div class="calc-field">
+          <label>On dialysis?</label>
+          <select id="p-dial" onchange="calcPREVENT()">
+            <option value="">Select&hellip;</option>
+            <option value="0">No</option>
+            <option value="1">Yes</option>
+          </select>
+          <div class="field-hint">PREVENT does not apply on dialysis</div>
         </div>
         <div class="calc-field">
           <label>On blood-pressure medication?</label>
@@ -2452,7 +2461,7 @@ html[data-theme="dark"] .mdc-instructions{border-left-color:var(--teal);}
         </div>
       </div>
       <div class="calc-result-box" id="prevent-result">
-        <div class="calc-metrics-row">
+        <div class="calc-metrics-row" id="p-metrics">
           <div class="calc-metric-card">
             <div class="cmv" id="p-tot-val">&mdash;</div>
             <div class="cml">10-Yr Total CVD</div>
@@ -2728,7 +2737,25 @@ function calcPREVENT(){
   const bpmed=pVal('p-bpmed'), dm=pVal('p-dm'), smoke=pVal('p-smoke'), statin=pVal('p-statin');
   const bmiRaw=pVal('p-bmi'), uacrRaw=pVal('p-uacr');
 
-  if(!sexV || [age,tc,hdl,sbp,egfr].some(isNaN) || bpmed===''||dm===''||smoke===''||statin===''){
+  /* Validated range (AHA PREVENT): eGFR 15 to 140, not on dialysis. Outside it no percentage, band or score-based advice is shown. */
+  const dial = pVal('p-dial');
+  const why = dial==='1' ? 'the person is on dialysis' : egfr<15 ? 'an eGFR of '+egfr+' is below 15' : egfr>140 ? 'an eGFR of '+egfr+' is above 140' : '';
+  document.getElementById('p-metrics').style.display = why ? 'none' : '';
+  if(why){
+    const dk = document.documentElement.getAttribute('data-theme')==='dark';
+    res.style.display='block'; res.style.background=dk?'rgba(154,101,0,.10)':'#fef9ec'; res.style.borderColor='#f5a623';
+    ['p-tot-val','p-ascvd-val','p-hf-val'].forEach(function(id){ document.getElementById(id).textContent='\u2014'; });
+    document.getElementById('p-ascvd-badge').textContent='heart attack or stroke';
+    document.getElementById('p-verdict').innerHTML = '<strong>No PREVENT score.</strong> The equations are validated for an eGFR of 15 to 140 in people not on dialysis. Here, '+why+', so no percentage or risk band is shown.';
+    let n;
+    if(dial==='1') n = 'This does not mean the risk is low: heart disease is common on dialysis. Starting a statin on hemodialysis has not been shown to help. If you already take one, do not stop it without asking your nephrologist.';
+    else if(egfr<15) n = 'This does not mean the risk is low: an eGFR below 15 that has lasted 3 months is kidney failure, and heart risk is high.'+(age>=40&&age<=75?' With CKD at ages 40 to 75 and an LDL of 70 to 189 mg/dL, a statin is recommended without any score.':age>75?' KDIGO recommends a statin in CKD from age 50. Above 75, weigh it against frailty and other medicines.':'')+' See a nephrologist soon if you are not already under one.';
+    else n = 'Check the eGFR first: confirm the creatinine, its units, and the age and sex used. Very low muscle mass or early diabetes can push the number this high.';
+    if(dial!=='1' && dm==='1' && age>=40 && age<=75) n += ' Diabetes at ages 40 to 75 is a reason for at least a moderate-intensity statin, whatever the score.';
+    document.getElementById('p-action').innerHTML = n;
+    return;
+  }
+  if(!sexV || dial==='' || [age,tc,hdl,sbp,egfr].some(isNaN) || bpmed===''||dm===''||smoke===''||statin===''){
     res.style.display='none'; return;
   }
   const sex = sexV==='F' ? 'female' : 'male';

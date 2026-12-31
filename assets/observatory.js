@@ -51,7 +51,7 @@
     causes: ['Why do kidneys fail?', `${Math.round((f.pr.dn+f.pr.htn)/10)} in 10`, 'registered dialysis cases are linked to high blood pressure or diabetes', `The combined share was ${Math.round(f.pr.dn+f.pr.htn)}% in the Philippine Renal Disease Registry in ${f.pr.asof}. The causes can overlap.`],
     dialysis: ['How fast is dialysis growing?', number(f.pr.pts2024), 'people were on dialysis in 2024 (preliminary)', `That is ${Math.round((f.pr.pts2024/f.pr.pts2023-1)*100)}% more than the ${number(f.pr.pts2023)} reported for 2023 by the Philippine Renal Disease Registry.`],
     deaths: ['How many people die of kidney disease?', number(f.who[1]), `deaths from kidney diseases in ${f.who[0]}, by WHO estimate`, 'Death certificates can list another underlying cause, such as diabetes, so registered counts differ.'],
-    philhealth: ['What does PhilHealth pay for?', number(f.sessions), 'hemodialysis sessions paid by PhilHealth in 2025', 'These are sessions, not people. One person can have many sessions in a year.'],
+    philhealth: ['What does PhilHealth pay for?', number(f.sessions), 'hemodialysis claims paid by PhilHealth in 2025', 'These are claims, not people. One person can have many claims in a year, and PhilHealth does not publish how many people they belong to.'],
     economics: ['How much do families pay?', `₱${Math.round(presets[5][1])}`, 'of every ₱100 spent on health care came directly from households in 2025', 'This covers all health care in the Philippine National Health Accounts. An individual dialysis bill can vary.'],
     children: ['What about children?', number(f.cases), 'children with advanced kidney disease (stage 5) were reported by six referral hospitals in 2025', 'The Pediatric Nephrology Society figures cover only those hospitals.'],
     'new-hd-regions': ['Where are dialysis patients registered?', number(ph.entries), `new hemodialysis entries in the Department of Health regional tables in ${f.year}`, 'Some centers report late, so the year of entry can differ from the year treatment started.'],
@@ -73,7 +73,7 @@
     causes:['Bakit humihina ang paggana ng mga bato?',`Ayon sa Philippine Renal Disease Registry (${f.pr.asof}), mga ${Math.round((f.pr.dn+f.pr.htn)/10)} sa bawat 10 kaso ng dialysis ang iniugnay sa altapresyon o diabetes. Maaaring magkasabay ang dalawang ito sa isang tao.`],
     dialysis:['Gaano kabilis dumarami ang mga nagda-dialysis?',`Paunang bilang ng Philippine Renal Disease Registry ang ${number(f.pr.pts2023)} na nagda-dialysis noong 2023 at ${number(f.pr.pts2024)} noong 2024. Maaaring magbago pa ang mga bilang.`],
     deaths:['Ilan ang namamatay dahil sa sakit sa bato?',`Tinataya ng WHO na mga ${number(f.who[1])} ang namatay dahil sa mga sakit sa bato sa Pilipinas noong ${f.who[0]}. Maaaring ibang sakit, gaya ng diabetes, ang nakatalang pangunahing sanhi sa sertipiko ng pagkamatay.`],
-    philhealth:['Ano ang binabayaran ng PhilHealth?',`Noong 2025, binayaran ng PhilHealth ang humigit-kumulang ${number(f.sessions)} sesyon ng hemodialysis. Maraming sesyon sa isang taon ang maaaring para sa iisang tao.`],
+    philhealth:['Ano ang binabayaran ng PhilHealth?',`Noong 2025, binayaran ng PhilHealth ang ${number(f.sessions)} kahilingan sa bayad (claims) para sa hemodialysis. Maaaring marami sa mga ito ang para sa iisang tao, kaya hindi ito bilang ng mga pasyente.`],
     economics:['Magkano ang gastos ng mga pamilya?',`Ayon sa Philippine National Health Accounts, mga ₱${Math.round(presets[5][1])} sa bawat ₱100 na ginastos sa kalusugan noong 2025 ang direktang binayaran ng mga pamilya. Saklaw nito ang lahat ng uri ng pangangalaga. Iba-iba ang gastos sa dialysis.`],
     children:['Paano naman ang mga bata?',`Noong 2025, anim na ospital na tumatanggap ng mga pasyenteng ipinapadala mula sa ibang pasilidad ang nag-ulat ng ${number(f.cases)} batang may sakit sa bato na nasa ika-5 yugto. Ang anim na ospital lamang ang saklaw ng bilang.`],
     'new-hd-regions':['Saan naitala ang mga nagpa-hemodialysis?',`May ${number(ph.entries)} bagong tala ng hemodialysis sa mga talahanayan ng DOH ayon sa rehiyon noong ${f.year}. Maaaring mas maaga ang pagsisimula ng paggamot kaysa sa pagkakatala nito.`],
@@ -104,7 +104,7 @@
     'deaths-1':'Kasama sa ikasampung kategorya ang pagpalya ng bato at iba pang sakit. Maaaring magbago ang pagkakasunod para sa 2025 habang dumarating ang mga tala.',
     'deaths-2':'Ayon sa WHO, halos doble ang tinatayang bilang ng namatay noong 2023 kumpara noong 2000. Nakaaapekto rin ang paglaki at pagtanda ng populasyon.',
     'philhealth-1':'Maaaring maraming kahilingan sa bayad ang para sa isang pasyente. Makikita rito ang binayaran ng PhilHealth. Hindi nito sinusukat kung gaano kalaganap ang sakit.',
-    'philhealth-2':'Kung tatlong beses bawat linggo ang dialysis sa loob ng 52 linggo, maaaring umabot sa 156 ang mga sesyon ng isang tao. Hiwalay ang pagsingil sa bawat sesyon.',
+    'philhealth-2':'Paulit-ulit ang dialysis, kaya maaaring marami ang kahilingan sa bayad ng iisang tao sa isang taon. Bilang ito ng mga binayarang kahilingan, hindi ng mga pasyente.',
     'philhealth-3':'Inayos ayon sa halaga ang sampung pinakamaraming kahilingan para sa mga pamamaraan at pakete. Maaaring mataas ang kabuuan dahil sa dami ng mga kahilingan o sa laki ng bawat bayad.',
     'economics-1':`Sa bawat ₱100 na ginastos sa kalusugan, mga ₱${Math.round(presets[5][1])} ang direktang binayaran ng pamilya. Ang natira ay mula sa pamahalaan, seguro at iba pang paraan ng pagpopondo.`,
     'economics-2':'Benepisyo bawat sesyon ang nasa tsart. Maaaring iba ang aktuwal na singil. Magkahiwalay ang kabuuang singil at ang binayaran ng pasyente sa paunang pag-aaral.',
@@ -251,7 +251,7 @@
     [/Top 10 causes/, 'The tenth category includes kidney failure alongside other conditions. Registrations are still coming in, so the 2025 ranking may change.'],
     [/Deaths from kidney/, 'WHO estimates roughly twice as many deaths in 2023 as in 2000. Population growth and aging contribute to the increase in counts.'],
     [/Top 10 medical/, 'One person can have several claims. This shows what PhilHealth paid for and cannot tell us how common each illness is.'],
-    [/Top 10 procedures/, 'A person having dialysis three times a week can account for 156 claims in a year. Frequent sessions help explain the large bar.'],
+    [/Top 10 procedures/, 'Dialysis is repeated through the year, so one person can have many claims. The bar counts paid claims, not patients.'],
     [/Where the money/, 'These are the ten most frequently claimed procedures sorted by spending. A long bar can reflect many claims, a large payment per claim, or both.'],
     [/Who pays for health/, `Imagine ₱100 spent on health care. Households paid about ₱${Math.round(presets[5][1])} directly. The other ₱${100-Math.round(presets[5][1])} came through government, insurance and other schemes.`],
     [/Dialysis benefit/, 'The bars show the benefit per session. Actual bills vary. The preliminary study calculates average patient payments separately from average charges.'],
@@ -288,11 +288,11 @@
   const slug = name => normalize(name).replaceAll(' ','-');
   const chartId = key => key.replace(/-(\d+)$/, '-chart-$1');
   const guide = {
-    units: ['People, entries or sessions?', [
+    units: ['People, entries or claims?', [
       [number(f.pr.pts2024),'people on dialysis · preliminary PRDR 2024'],
       [number(f.age.total),`new HD and PD entries · DOH age table ${f.year}`],
-      [number(f.sessions),'paid hemodialysis sessions · PhilHealth 2025']],
-      `One fictional patient attending three times a week for 52 weeks accounts for 156 sessions. The age table includes ${number(f.age.hd_total)} hemodialysis (HD) and ${number(f.age.pd_total)} peritoneal dialysis (PD) entries. The separate regional table reports ${number(ph.entries)} HD entries. The tables disagree. Keep each total with its own table.`,'dialysis'],
+      [number(f.sessions),'paid hemodialysis claims · PhilHealth 2025']],
+      `One person can have many claims in a year, so paid claims cannot be turned into a number of patients. The age table includes ${number(f.age.hd_total)} hemodialysis (HD) and ${number(f.age.pd_total)} peritoneal dialysis (PD) entries. The separate regional table reports ${number(ph.entries)} HD entries. The tables disagree. Keep each total with its own table.`,'dialysis'],
     deaths: ['Registered deaths or modeled estimates?', [
       [number(f.guDeaths),'PSA registered genitourinary deaths · all ages, 2023'],
       [number(f.who[1]),`WHO kidney disease deaths · all ages, ${f.who[0]}`],
@@ -1155,7 +1155,7 @@
     ['High blood sugar','diabetes-1',['elevated fasting glucose','fasting blood sugar','mataas na asukal sa dugo'],f.high.high+'% · ages 20+, survey reading · FNRI '+f.high.year],
     ['Diabetes','diabetes-3',['diabetes prevalence'],f.dm.prev18+'% · ages 18+, modeled · NCD-RisC '+f.dm.year],
     ['Dialysis cost','economics-2',['dialysis expenses','patient payments','PhilHealth benefits','dialysis payment','dialysis fees','gastos sa dialysis'],`₱${number(f.cost)} average patient payment per session after the increase · PIDS preliminary analysis, Dec 2026`],
-    ['PhilHealth','philhealth-2',['HD','hemodialysis','dialysis claims'],number(f.sessions)+' paid HD sessions · PhilHealth 2025'],
+    ['PhilHealth','philhealth-2',['HD','hemodialysis','dialysis claims'],number(f.sessions)+' paid HD claims · PhilHealth 2025'],
     ['Peritoneal dialysis','dialysis-2',['PD'],number(f.age.pd_total)+' new entries · DOH age table '+f.year],
     ['Kidney transplant','provinces-2',['transplantation','transplant centers'],f.transplant+' contracted centers · PhilHealth 2026'],
     ['Kidney replacement therapy','compare-3',['KRT','renal replacement therapy'],'Dialysis or a functioning transplant · ISN 2023']
@@ -1211,7 +1211,7 @@
     ['risk-1','hypertension prevalence|common is high blood pressure|common is hypertension'],
     ['diabetes-3','diabetes prevalence|common is diabetes'],
     ['economics-2','dialysis cost|dialysis costs|does dialysis cost|gastos sa dialysis|ang gastos sa dialysis'],
-    ['philhealth-2','hemodialysis sessions did philhealth pay for|hd sessions did philhealth pay for'],
+    ['philhealth-2','hemodialysis claims did philhealth pay|hd claims did philhealth pay|hemodialysis claims did philhealth pay for|hemodialysis sessions did philhealth pay for|hd sessions did philhealth pay for'],
     ['patients','people were on dialysis|people on dialysis|dialysis patients']
   ];
   const ask=$('#ob-ask',panel);

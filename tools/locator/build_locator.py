@@ -455,7 +455,7 @@ var welcome=!location.search&&!location.hash;try{{welcome=welcome&&!localStorage
   <a class="lc-skip" href="#lc-listhead">Skip the map</a>
   <div class="lc-mapwrap" role="region" aria-label="Map of clinics. The same clinics are in the list.">{hero}{pull_tabs}
     <div id="lc-map" data-testid="locator-map"></div>
-    <details id="lc-pop-map-legend" data-testid="locator-pop-legend" class="lc-pop-map-legend" hidden aria-label="Population legend"><summary>Population key</summary><b>People per listed HD clinic</b><div id="lc-pop-map-ranges" class="lc-pop-legend"></div></details>
+    <details id="lc-pop-map-legend" data-testid="locator-pop-legend" class="lc-pop-map-legend" hidden aria-label="Population legend"><summary>Population key</summary><b>People per listed HD clinic</b><div id="lc-pop-map-ranges" class="lc-pop-legend"></div><small>No clinic listed is not proof of no service. Call the provincial hospital to check.</small></details>
     <p class="lc-mapmsg" id="lc-mapmsg" hidden></p>
 
   </div>

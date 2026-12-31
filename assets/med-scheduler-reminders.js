@@ -45,23 +45,34 @@
   }
 
   /* ── how long each medicine's reminders run ── */
-  function unitsPerWeek(RD, k) {
-    var m = RD.meds[k], per = m.per;
-    if (!per) return 0;
-    var u = 0;
-    RD.plans.forEach(function (p) { u += p.days.length * (p.t[k] || []).length * per; if (p.hd && m.freq === 'posthd') u += p.days.length * per; });
-    if (m.freq === 'tiw') u += 3 * per;
-    if (m.freq === 'weekly') u += per;
-    if (m.freq === 'q2w') u += per / 2;
-    if (m.freq === 'monthly') u += per * 12 / 52;
-    return u;
+  /* doses due on one calendar day (i days after the start) */
+  function dosesOn(RD, k, start, i) {
+    var m = RD.meds[k], day = addDays(start, i), d = mon0(day), n = 0;
+    RD.plans.forEach(function (p) {
+      if (p.days.indexOf(d) < 0) return;
+      n += (p.t[k] || []).length;
+      if (p.hd && (m.freq === 'posthd' || m.freq === 'tiw')) n += 1;
+    });
+    if (m.freq === 'tiw' && !RD.hd && [0, 2, 4].indexOf(d) >= 0) n += 1;
+    if (m.freq === 'weekly' && i % 7 === 0) n += 1;
+    if (m.freq === 'q2w' && i % 14 === 0) n += 1;
+    if (m.freq === 'monthly' && day.getDate() === start.getDate()) n += 1;
+    return n;
   }
-  function autoSupply(RD, k) {
-    var m = RD.meds[k];
+  /* "#2" after a Mon-Wed-Fri dialysis lasts until the second dialysis day from the start, not for a share of a week
+     (Jan 1 2027): walk the calendar and stop at the last day the quantity still covers. */
+  function autoSupply(RD, k, from) {
+    var m = RD.meds[k], start = dayOnly(from || new Date());
     if (m.sup) return { days: m.sup, why: 'From the prescription: ' + m.sup + ' days' };
-    if (m.qty) {
-      var upw = unitsPerWeek(RD, k);
-      if (upw > 0) { var d = Math.floor(m.qty * 7 / upw); if (d >= 1) return { days: d, why: 'From the prescription: #' + m.qty + ' lasts ' + d + ' day' + (d === 1 ? '' : 's') }; }
+    if (m.qty && m.per) {
+      var left = m.qty, last = 0, daily = true, doses = 0;
+      for (var i = 0; i < 730; i++) {
+        var n = dosesOn(RD, k, start, i);
+        if (!n) { daily = false; continue; }
+        if (n * m.per > left + 1e-9) break;
+        left -= n * m.per; doses += n; last = i + 1;
+      }
+      if (last) return { days: last, why: 'From the prescription: #' + m.qty + (daily ? ' lasts ' + last + ' day' + (last === 1 ? '' : 's') : ' covers ' + doses + ' dose' + (doses === 1 ? '' : 's') + ', the last on ' + shortDate(addDays(start, last - 1))) };
     }
     return null;
   }
@@ -98,7 +109,7 @@
     var L = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Renal Care Matters//Med Scheduler//EN', 'CALSCALE:GREGORIAN', 'METHOD:PUBLISH',
       'X-WR-CALNAME:Medication Reminder'];
     var dtstamp = now.getUTCFullYear() + pad(now.getUTCMonth() + 1) + pad(now.getUTCDate()) + 'T' + pad(now.getUTCHours()) + pad(now.getUTCMinutes()) + pad(now.getUTCSeconds()) + 'Z';
-    var n = 0, events = 0, perDay = {};
+    var n = 0, events = 0, perDay = {}, have = {};
     function event(first, mins, rrule, summary, desc) {
       var endM = mins + 15, endD = endM >= 1440 ? addDays(first, 1) : first;
       L.push('BEGIN:VEVENT', 'UID:' + uid(++n), 'DTSTAMP:' + dtstamp, 'DTSTART:' + stamp(first, mins), 'DTEND:' + stamp(endD, endM % 1440));
@@ -134,6 +145,7 @@
         rule += ';UNTIL=' + ymd(lastDay) + 'T235959';
         g.meds.forEach(function (k) { var e = isoDate(endDay); (ends[e] = ends[e] || { day: endDay, meds: [] }).meds.indexOf(k) < 0 && ends[e].meds.push(k); });
       }
+      g.meds.forEach(function (k) { have[k] = true; });
       var summary = opts.private ? 'Medicine time' + (g.meds.length > 1 ? ' (' + g.meds.length + ')' : '')
         : 'Take: ' + g.meds.map(function (k) { var m = RD.meds[k]; return m.name + (m.dose ? ' ' + m.dose : ''); }).join(' · ');
       var desc = [clock(t) + (g.lab ? ' (' + g.lab + ')' : '')].concat(g.meds.map(line), ['', when,
@@ -152,7 +164,8 @@
         'Your supply of ' + names.join(', ') + ' ends on ' + longDate(o.day) + '.\n' + DISCLAIMER + '\nMade with Med Scheduler, renalcarematters.com');
     });
     L.push('END:VCALENDAR');
-    return { text: L.map(fold).join('\r\n') + '\r\n', events: events, refills: Object.keys(ends).filter(function (e) { return Math.round((ends[e].day - start) / 864e5) + 1 >= REFILL_MIN; }).length,
+    return { text: L.map(fold).join('\r\n') + '\r\n', events: Object.keys(have).length ? events : 0,
+      none: RD.meds.map(function (m, k) { return k; }).filter(function (k) { return !have[k] && !excluded(RD.meds[k], RD); }), refills: Object.keys(ends).filter(function (e) { return Math.round((ends[e].day - start) / 864e5) + 1 >= REFILL_MIN; }).length,
       maxPerDay: Object.keys(perDay).reduce(function (a, d) { return Math.max(a, perDay[d]); }, 0) };
   }
 
@@ -175,7 +188,7 @@
     var rows = RD.meds.map(function (m, k) {
       var x = excluded(m, RD);
       if (x) return '<tr class="dd-msr-x"><th scope="row">' + esc(m.name) + (m.dose ? ' <span class="dd-sub">' + esc(m.dose) + '</span>' : '') + '</th><td colspan="2">No reminder. ' + esc(x) + '</td></tr>';
-      var a = autoSupply(RD, k);
+      var a = autoSupply(RD, k, today);
       return '<tr><th scope="row">' + esc(m.name) + (m.dose ? ' <span class="dd-sub">' + esc(m.dose) + '</span>' : '') + '</th>' +
         '<td><label><span class="dd-hidden">Days of reminders for ' + esc(m.name) + '</span><input type="number" min="1" max="730" inputmode="numeric" data-msr="' + k + '"' + (a ? ' value="' + a.days + '" data-auto="1"' : '') + ' placeholder="' + (choice === 'ongoing' ? 'ongoing' : choice) + '"></label> days' +
         '<span class="dd-sub" data-msr-why="' + k + '">' + esc(a ? a.why : 'Not on the prescription: uses the length chosen above') + '</span></td>' +
@@ -215,15 +228,16 @@
     function opts() { return { start: parseDate(sec.querySelector('#ms-remind-start').value) || today, days: lens(), private: sec.querySelector('#ms-remind-private').checked }; }
     function paint() {
       var o = opts(), ch = (sec.querySelector('input[name=ms-remind-len]:checked') || {}).value;
+      var r = buildIcs(RD, o);
       RD.meds.forEach(function (m, k) {
         var cell = sec.querySelector('[data-msr-end="' + k + '"]'), inp = sec.querySelector('[data-msr="' + k + '"]');
         if (!cell) return;
         if (inp) inp.placeholder = ch === 'ongoing' ? 'ongoing' : ch;
-        cell.textContent = o.days[k] == null ? 'No end date (ongoing)' : shortDate(addDays(o.start, o.days[k] - 1));
+        cell.textContent = r.none.indexOf(k) >= 0 ? 'No dose day by ' + shortDate(addDays(o.start, o.days[k] - 1)) + ': add days' : o.days[k] == null ? 'No end date (ongoing)' : shortDate(addDays(o.start, o.days[k] - 1));
       });
-      var r = buildIcs(RD, o), active = o.days.filter(function (d, k) { return !excluded(RD.meds[k], RD); }).length;
-      sec.querySelector('#ms-remind-sum').textContent = active ? r.events + ' repeating reminder' + (r.events === 1 ? '' : 's') + ' (up to ' + r.maxPerDay + ' alarm time' + (r.maxPerDay === 1 ? '' : 's') + ' a day)' + (r.refills ? ' and ' + r.refills + ' refill-and-review reminder' + (r.refills === 1 ? '' : 's') : '') + '.' : 'No medicine on this list has a fixed time to remind.';
-      sec.querySelector('#ms-remind-dl').disabled = !active;
+      var active = o.days.filter(function (d, k) { return !excluded(RD.meds[k], RD); }).length;
+      sec.querySelector('#ms-remind-sum').textContent = active && !r.events ? 'No dose day falls between the first day and the end of these reminders, so there is nothing to download. Add days or change the first day.' : active ? r.events + ' repeating reminder' + (r.events === 1 ? '' : 's') + ' (up to ' + r.maxPerDay + ' alarm time' + (r.maxPerDay === 1 ? '' : 's') + ' a day)' + (r.refills ? ' and ' + r.refills + ' refill-and-review reminder' + (r.refills === 1 ? '' : 's') : '') + '.' + (r.none.length ? ' Not included, no dose day in the days set: ' + r.none.map(function (k) { return RD.meds[k].name; }).join(', ') + '.' : '') : 'No medicine on this list has a fixed time to remind.';
+      sec.querySelector('#ms-remind-dl').disabled = share.disabled = !active || !r.events;
       return r;
     }
     function file() {
@@ -232,11 +246,16 @@
     }
     sec.addEventListener('input', function (e) { if (e.target.matches('[data-msr]')) { var w = sec.querySelector('[data-msr-why="' + e.target.getAttribute('data-msr') + '"]'); if (w && e.target.hasAttribute('data-auto')) { e.target.removeAttribute('data-auto'); w.textContent = 'Set here'; } } paint(); });
     sec.addEventListener('change', function (e) {
+      if (e.target.id === 'ms-remind-start') sec.querySelectorAll('[data-msr][data-auto]').forEach(function (inp) {
+        var k = +inp.getAttribute('data-msr'), a = autoSupply(RD, k, parseDate(e.target.value) || today);
+        if (a) { inp.value = a.days; sec.querySelector('[data-msr-why="' + k + '"]').textContent = a.why; }
+      });
       if (e.target.name === 'ms-remind-len' || e.target.id === 'ms-remind-private') savePref({ len: (sec.querySelector('input[name=ms-remind-len]:checked') || {}).value, priv: sec.querySelector('#ms-remind-private').checked });
       paint();
     });
     sec.querySelector('#ms-remind-dl').addEventListener('click', function () {
-      var f = file(), url = URL.createObjectURL(f.blob), a = document.createElement('a');
+      var f = file(); if (!f.r.events) return;
+      var url = URL.createObjectURL(f.blob), a = document.createElement('a');
       a.href = url; a.download = f.name; document.body.appendChild(a); a.click(); a.remove();
       setTimeout(function () { URL.revokeObjectURL(url); }, 4000);
     });
@@ -245,7 +264,7 @@
       if (navigator.canShare && navigator.canShare({ files: [probe] }) && matchMedia('(pointer: coarse)').matches) share.hidden = false;
     } catch (e) { }
     share.addEventListener('click', function () {
-      var f = file();
+      var f = file(); if (!f.r.events) return;
       navigator.share({ files: [new File([f.blob], f.name, { type: 'text/calendar' })], title: 'Medication Reminder' }).catch(function () { });
     });
     paint();

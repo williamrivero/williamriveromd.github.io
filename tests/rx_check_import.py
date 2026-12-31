@@ -25,6 +25,16 @@ LINES = [  # (line, names that must be added, names that must NOT be added)
     ("metformin 500 mg\nlosartan 50 mg", ["Metformin", "Losartan"], []),
     ("metformin\nlosartn", ["Metformin", "Not recognized"], []),
     ("Metformin 500 mg\nonce daily\nafter dinner", ["Metformin"], []),
+    # Jan 1 2027: every apparent medicine line after a recognized one is accounted for, Sig lines are not
+    ("Metformin 500 mg OD\nLosartan 50 mg OD\nfictionaldemodrug 10 mg", ["Metformin", "Losartan", "fictionaldemodrug 10 mg"], []),
+    ("Metformin 500 mg OD\nLosartan 50 mg OD\nfictionaldemodrug", ["fictionaldemodrug"], []),
+    ("Metformin 500 mg OD\nLosartan 50 mg OD\nFictionaldemodrug 10 mg", ["Fictionaldemodrug 10 mg"], []),
+    ("Metformin 500 mg OD\nLosartan 50 mg OD\nFictionaldemodrug", ["Not recognized", "Fictionaldemodrug"], []),
+    ("Metformin 500 mg OD\nFictionaldemodrug 1 tab OD", ["Fictionaldemodrug 1 tab OD"], []),
+    ("Metformin 500 mg OD\nfictional demodrug forte 10mg/5ml twice daily", ["fictional demodrug forte"], []),
+    ("Metformin 500 mg OD\ntake fictionaldemodrug 10 mg at night", ["take fictionaldemodrug"], []),
+    ("Metformin 500 mg OD\nfictionaldemodrug bid\nLosartan 50 mg OD", ["fictionaldemodrug bid", "Losartan"], []),
+    ("Metformin 500 mg\ntake 1 tablet twice daily\nwith food, then 1000 mg after dinner\nincrease to 850 mg after 2 weeks\nmaximum 2 g daily\numinom ng 1 tablet tuwing umaga\navoid alcohol\nfor diabetes 30 days", ["Metformin"], ["Not recognized"]),
     ("12 Continuous glucose monitoring sensors (OTTAI) Up to 14 days per #7 sensor", [], ["Glucose"]),
 ]
 SMD = """Age/Sex: 64 / M   Weight: 70 kg   Creatinine: 2.1 mg/dL

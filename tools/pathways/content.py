@@ -37,7 +37,7 @@ P["new"] = dict(
     line="A first abnormal creatinine, eGFR, UACR or dipstick",
     lead="One abnormal result is a question. Settle three things in order: is it acute, is it real, and does the urine point to the glomerulus?",
     desc="A decision pathway for doctors facing a first low eGFR or albuminuria: rule out AKI, confirm the result, read the urine, find the cause and stage the risk.",
-    today=["Creatinine at least 1.5 times a known baseline, or climbing over days", "Blood and protein in the urine with a rising creatinine (possible rapidly progressive glomerulonephritis)", "Potassium 6.5 mEq/L or higher, or any high potassium with ECG changes", "Little or no urine, or breathlessness from fluid"],
+    today=["Creatinine at least 1.5 times a known baseline, or climbing over days", "Blood and protein in the urine with a rising creatinine (possible rapidly progressive glomerulonephritis)", "Potassium 6.5 mEq/L or higher (even with a normal ECG), or any high potassium with ECG changes: emergency room now", "Little or no urine, or breathlessness from fluid"],
     steps=[
         dict(nav="Acute?", q="Could this be acute?",
              why="Creatinine lags behind filtration by a day or more. One value cannot tell a kidney that failed last week from one that has been scarred for years. Only an older result, a repeat, or small kidneys on ultrasound can.",
@@ -90,7 +90,7 @@ P["follow"] = dict(
     line="Known CKD, not on dialysis, back for a routine visit",
     lead="Five checks cover most visits: is it stable, is the pressure at goal, which protective drug is missing, which complication is starting, and which medicine is now unsafe?",
     desc="A follow-up pathway for doctors: CKD stability, blood pressure goals, RAS inhibitor, SGLT2 inhibitor, finerenone, GLP-1 and statin checks, complications and medication safety.",
-    today=["Potassium 6.5 mEq/L or higher, or any high potassium with ECG changes", "Breathlessness from fluid that does not settle", "Confusion, a pericardial rub, or persistent vomiting with a high urea nitrogen", "Pregnancy while on an ACE inhibitor, ARB, SGLT2 inhibitor, finerenone or statin: stop the ACE inhibitor or ARB now and call obstetrics and nephrology about the rest"],
+    today=["Potassium 6.5 mEq/L or higher (even with a normal ECG), or any high potassium with ECG changes: emergency room now", "Breathlessness from fluid that does not settle", "Confusion, a pericardial rub, or persistent vomiting with a high urea nitrogen", "Pregnancy while on an ACE inhibitor, ARB, SGLT2 inhibitor, finerenone or statin: stop the ACE inhibitor or ARB now and call obstetrics and nephrology about the rest"],
     steps=[
         dict(nav="Stable?", q="Is the kidney function stable?",
              why="eGFR moves with hydration, meals and the assay. Drugs that lower pressure inside the glomerulus cause a small early fall. That dip is hemodynamic and is not scarring.",
@@ -150,7 +150,7 @@ P["refer"] = dict(
     line="Who goes today, who goes soon, and who can stay with you",
     lead="KDIGO lists who to refer. It does not say how fast. The time limits here are practice suggestions, sorted by how quickly nephrons are being lost.",
     desc="Nephrology referral for doctors: same-day, within weeks and planned triggers from KDIGO 2024, what to do while waiting, and a referral note to copy.",
-    today=["Potassium 6.5 mEq/L or higher, or any high potassium with ECG changes", "Fluid overload with low oxygen", "Suspected rapidly progressive glomerulonephritis or thrombotic microangiopathy", "Anuria, or an infected obstructed kidney", "Uremic pericarditis, seizure or encephalopathy"],
+    today=["Potassium 6.5 mEq/L or higher (even with a normal ECG), or any high potassium with ECG changes: emergency room now", "Fluid overload with low oxygen", "Suspected rapidly progressive glomerulonephritis or thrombotic microangiopathy", "Anuria, or an infected obstructed kidney", "Uremic pericarditis, seizure or encephalopathy"],
     steps=[
         dict(nav="Same day", q="Are nephrons being lost this week?",
              why="A crescent, a clotted capillary or a blocked ureter destroys nephrons within days. Treatment works on what has not scarred yet, so hours of delay matter.",
@@ -205,7 +205,7 @@ P["aki"] = dict(
     line="A jump in creatinine or a fall in urine, over hours to days",
     lead="Confirm it, then sort it: perfusion, kidney or outflow. Remove what is hurting the kidney while you look, and decide early who cannot go home.",
     desc="An acute kidney injury pathway for doctors in the clinic, ward or ER: staging, prerenal, intrinsic and obstructive causes, drugs to hold, fluids, tropical clues, admission and follow-up.",
-    today=["Stage 2 or 3 AKI, or stage 1 with no clear cause", "Potassium 6.5 mEq/L or higher, or ECG changes", "Fluid overload, or little or no urine", "Fever with an obstructed kidney", "Fever and jaundice, or flood exposure (leptospirosis), or dengue warning signs", "Blood and protein in the urine"],
+    today=["Stage 2 or 3 AKI, or stage 1 with no clear cause", "Potassium 6.5 mEq/L or higher (even with a normal ECG), or ECG changes: emergency room now", "Fluid overload, or little or no urine", "Fever with an obstructed kidney", "Fever and jaundice, or flood exposure (leptospirosis), or dengue warning signs", "Blood and protein in the urine"],
     steps=[
         dict(nav="Confirm", q="Is it AKI, and what stage?",
              why="When filtration stops, creatinine climbs only as fast as muscle makes it. Early in AKI the eGFR looks better than the kidney really is. Do not dose drugs from it.",
@@ -269,14 +269,15 @@ P["potassium"] = dict(
     line="Potassium 5.5 mEq/L or higher, in the clinic or the ER",
     lead="First ask whether the heart is in danger. Then ask whether the result is real. Then find out why the kidney is not clearing it, before you take away a drug that protects the patient.",
     desc="A hyperkalemia pathway for doctors: ECG, when to send to the ER, emergency treatment, drug causes, binders in the Philippines and keeping the ACE inhibitor or ARB.",
-    today=["Potassium 6.5 mEq/L or higher", "Any high potassium with ECG changes, weakness or palpitations", "Potassium 5.5 mEq/L or higher in someone acutely unwell or with AKI", "A dialysis patient who has missed a session"],
+    todayh="Emergency room now, or hospital today",
+    today=["Potassium 6.5 mEq/L or higher: emergency room now, even if the patient feels well and the ECG is normal", "Any high potassium with ECG changes, weakness or palpitations: emergency room now", "Potassium 5.5 mEq/L or higher in someone acutely unwell or with AKI: hospital assessment today, and now at 6.0 or higher", "A dialysis patient who has missed a session: ECG and potassium today"],
     steps=[
         dict(nav="How urgent", q="How high is it, and how ill is the patient?",
              why="Potassium outside the cell sets the resting voltage of heart muscle. As it rises, sodium channels shut down and conduction slows. A normal ECG does not make a potassium of 6.5 safe.",
              table=(["Potassium (mEq/L)", "Well patient", "Unwell, or AKI"], [
                  ("5.5 to 5.9", "Repeat within 3 days (1C)", "Hospital assessment"),
                  ("6.0 to 6.4", "ECG now. Repeat within 1 day (1C). If you cannot repeat it by tomorrow, send to the ER.", "Hospital now"),
-                 ("6.5 or higher", "Emergency room now (1B)", "Emergency room now")]),
+                 ("6.5 or higher", "Emergency room now, even with a normal ECG (1A)", "Emergency room now")]),
              note="Suspect a false result if the sample was hemolyzed or delayed, or if platelets or white cells are very high. Repeat it, but get the ECG first and do not send a high-risk patient home to wait.",
              src=[("ukka", "guidelines 1.2.1 to 1.2.3, 4.1, 4.2 and 14.1; the ECG in clinic and the next-day ER rule are practice suggestions")],
              links=[("/guides/potassium-hyperkalemia-ckd", "Potassium in CKD")]),
@@ -324,7 +325,7 @@ P["prepare"] = dict(
     line="Months before kidney failure, while every option is still open",
     lead="The aim is a planned start, or no dialysis at all. Work from the patient\u2019s risk and goals, protect the veins, and raise transplant before dialysis.",
     desc="A pathway for doctors preparing patients with eGFR below 30: kidney failure risk, transplant first, PD, hemodialysis access timing, conservative care, when to start and PhilHealth.",
-    today=["Uremic pericarditis, seizure or encephalopathy", "Fluid overload that does not respond to diuretics", "Potassium 6.5 mEq/L or higher, or refractory acidosis"],
+    today=["Uremic pericarditis, seizure or encephalopathy", "Fluid overload that does not respond to diuretics", "Potassium 6.5 mEq/L or higher, even with a normal ECG: emergency room now", "Refractory acidosis"],
     steps=[
         dict(nav="Risk", q="How likely is kidney failure, and how soon?",
              why="Two patients with an eGFR of 25 can differ greatly. An older adult with little albumin may never need dialysis. A younger one with heavy albuminuria may need it within two years.",
@@ -450,7 +451,7 @@ P["diet"] = dict(
     line="The referral says \u201crenal diet\u201d and little else",
     lead="There is no single renal diet. Decide what the diet must do for this patient, check that they are eating enough, and restrict only what the blood tests or the blood pressure ask for.",
     desc="Renal diet referral for doctors: screen for malnutrition, set protein and energy by stage, restrict sodium, potassium and phosphorus only when needed, and copy a diet prescription.",
-    today=["Potassium 6.5 mEq/L or higher, or any high potassium with ECG changes", "Persistent vomiting, confusion or a pericardial rub", "Hiccups or confusion after eating balimbing (star fruit)", "Almost no food for more than 5 days: check phosphate, potassium and magnesium before feeding, because of refeeding syndrome"],
+    today=["Potassium 6.5 mEq/L or higher (even with a normal ECG), or any high potassium with ECG changes: emergency room now", "Persistent vomiting, confusion or a pericardial rub", "Hiccups or confusion after eating balimbing (star fruit)", "Almost no food for more than 5 days: check phosphate, potassium and magnesium before feeding, because of refeeding syndrome"],
     steps=[
         dict(nav="Eating enough?", q="Is the patient eating enough?",
              why="Uremia, acidosis and inflammation break down muscle and blunt appetite. A strict diet on top of that takes away the food the patient still manages to eat.",

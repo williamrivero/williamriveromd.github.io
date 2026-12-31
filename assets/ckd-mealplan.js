@@ -989,7 +989,7 @@
       ['kcal', 'protein', 'carb', 'sodium', 'potassium', 'phosphorus', 'fluid'].forEach(function (k) { t[k] += m.nut[k] || 0; });
       (m.nut.unknown || []).forEach(function (u) { if (t.unknown.indexOf(u) < 0) t.unknown.push(u); });
     });
-    var seasonMg = Math.max(0, Math.round((s.na - t.sodium) / 50) * 50);
+    var seasonMg = Math.max(0, Math.floor((s.na - t.sodium) / 50) * 50);
     var flags = [];
     if (s.kcalLo && t.kcal < s.kcalLo - 25) flags.push({ level: 'warn', key: 'kcal', text: 'Energy about ' + Math.round(s.kcalLo - t.kcal) + ' kcal below the target. Add a starch snack (for example ' + s.cu.starchEx + ')' + (s.dm ? ' and keep carbohydrate per meal within the limit.' : '.') });
     if (s.kcalHi && t.kcal > s.kcalHi + 50) flags.push({ level: 'warn', key: 'kcal', text: 'Energy about ' + Math.round(t.kcal - s.kcalHi) + ' kcal above the target: use the smaller rice portion.' });
@@ -1005,20 +1005,45 @@
       index: di, label: DAYS[di], dialysis: s.hdDays.indexOf(di) >= 0, meals: meals,
       limits: { potassium: s.kDay, kAllow: s.kAllow, kSlots: s.kSlots, protein: Math.round(s.prot), longGap: s.longGapDay === di },
       totals: { kcal: Math.round(t.kcal), protein: Math.round(t.protein), carb: Math.round(t.carb), sodium: Math.round(t.sodium), potassium: Math.round(t.potassium), phosphorus: Math.round(t.phosphorus), fluid: Math.round(t.fluid), unknown: t.unknown },
-      seasoning: { sodiumMg: seasonMg, text: seasoningText(seasonMg, s) },
+      seasoning: { sodiumMg: seasonMg, parts: seasonMg >= 200 ? seasoningParts(seasonMg, s) : [], text: seasoningText(seasonMg, s) },
       flags: flags
     };
   }
 
   // Sodium left for cooking, in household terms (USDA: salt 2,325 mg/tsp, patis ~1,410 mg/tbsp, low-sodium toyo ~575 mg/tbsp)
   function cap(t) { return t.charAt(0).toUpperCase() + t.slice(1); }
-  function sauceWords(s) { var w = s && s.cu ? s.cu.sauce : 'patis'; return w === 'patis' ? 'salt, patis or toyo' : w === 'soy' ? 'salt or soy sauce' : w === 'fish' ? 'salt or fish sauce' : 'salt'; }
+  // Seasonings this patient may use: the cuisine's own sauces minus anything on the avoid list
+  // (patis and fish sauce are fish; soy sauce is soy and wheat). Jan 1 2027.
+  function seasonings(s) {
+    var w = s && s.cu ? s.cu.sauce : 'patis', av = (s && s.avoid) || {}, other = (s && s.otherAvoid) || [];
+    function named(re) { return other.some(function (o) { return re.test(o); }); }
+    var out = [{ id: 'salt', name: 'salt' }];
+    if ((w === 'patis' || w === 'fish') && !av.fish && !named(/patis|fish/)) out.push({ id: 'patis', name: w === 'fish' ? 'fish sauce' : 'patis' });
+    if ((w === 'patis' || w === 'soy') && !av.soy && !av.gluten && !named(/toyo|soy|gluten|wheat/)) out.push({ id: 'toyo', name: w === 'soy' ? 'soy sauce' : 'toyo' });
+    return out;
+  }
+  function seasoningNames(s, joiner) {
+    var n = seasonings(s).map(function (x) { return x.name; });
+    return n.length < 2 ? n[0] : n.slice(0, -1).join(', ') + ' ' + (joiner || 'or') + ' ' + n[n.length - 1];
+  }
+  function sauceWords(s) { return seasoningNames(s, 'or'); }
+  // Every amount is rounded DOWN to a kitchen measure, so it never carries more sodium than is left.
+  function seasoningParts(mg, s) {
+    var out = [];
+    seasonings(s).forEach(function (x) {
+      if (x.id === 'toyo' && s && s.cu && s.cu.sauce === 'patis') return; // the household list keeps salt or patis, as before
+      var perTsp = x.id === 'salt' ? 2325 : x.id === 'patis' ? 1410 / 3 : BY_ID.toyo.per100.sodium * BY_ID.toyo.portions.tbsp / 300;
+      var step = x.id !== 'salt' ? 0.5 : mg / perTsp >= 0.25 ? 0.25 : 0.125, tsp = Math.floor(mg / perTsp / step + 1e-9) * step;
+      if (tsp > 0 && x.id !== 'salt' && tsp >= 1.5) tsp = Math.floor(tsp / 1.5) * 1.5; // half tablespoons
+      if (tsp <= 0) return;
+      out.push({ id: x.id, name: x.name, tsp: tsp, sodiumMg: Math.round(tsp * perTsp), text: (x.id !== 'salt' && tsp >= 1.5 ? frac(tsp / 3) + ' tbsp ' : (tsp === 0.125 ? '1/8' : frac(tsp)) + ' tsp ') + x.name });
+    });
+    return out;
+  }
   function seasoningText(mg, s) {
-    if (mg < 200) return 'No room for added ' + sauceWords(s) + ' today.';
-    var saltTsp = mg / 2325, w = s && s.cu ? s.cu.sauce : 'patis', alt = '';
-    if (w === 'patis' || w === 'fish') alt = ', or ' + frac(Math.max(0.5, Math.floor(mg / 1410 * 2) / 2)) + ' tbsp ' + (w === 'fish' ? 'fish sauce' : 'patis');
-    if (w === 'soy') { var soyTbsp = BY_ID.toyo.per100.sodium * BY_ID.toyo.portions.tbsp / 100; alt = ', or ' + frac(Math.max(0.5, Math.floor(mg / soyTbsp * 2) / 2)) + ' tbsp soy sauce'; }
-    return 'About ' + mg.toLocaleString('en-US') + ' mg sodium left for cooking: roughly ' + frac(Math.max(0.25, Math.floor(saltTsp * 4) / 4)) + ' tsp salt' + alt + ', for the whole day. Serve the patient\'s portion before the family\'s seasoning goes in.';
+    var parts = mg >= 200 ? seasoningParts(mg, s) : [];
+    if (!parts.length) return mg >= 200 ? 'About ' + mg + ' mg sodium left for cooking: less than the smallest spoon measure, so add no ' + sauceWords(s) + ' today.' : 'No room for added ' + sauceWords(s) + ' today.';
+    return 'About ' + mg.toLocaleString('en-US') + ' mg sodium left for cooking: no more than ' + parts.map(function (x) { return x.text; }).join(', or ') + ', for the whole day. Serve the patient\'s portion before the family\'s seasoning goes in.';
   }
 
   function weekFlags(days, s) {
@@ -1120,6 +1145,6 @@
     };
   }
 
-  root.RCMMealPlan = { CUISINES: CUISINES, CUISINE_ORDER: CUISINE_ORDER, cuisine: cuisineOf, build: build, feeding: feeding, FORMULAS: FORMULAS, TEXTURES: TEXTURES, TXMAX: TXMAX, settings: settings, DISHES: D, dishTags: function (d) { foods(); return dishTags(d); }, allowed: function (d, p) { foods(); return allowed(d, settings(p)); }, DAYS: DAYS };
+  root.RCMMealPlan = { CUISINES: CUISINES, CUISINE_ORDER: CUISINE_ORDER, cuisine: cuisineOf, build: build, feeding: feeding, FORMULAS: FORMULAS, TEXTURES: TEXTURES, TXMAX: TXMAX, settings: settings, seasoningNames: seasoningNames, seasoningText: seasoningText, seasoningParts: seasoningParts, DISHES: D, dishTags: function (d) { foods(); return dishTags(d); }, allowed: function (d, p) { foods(); return allowed(d, settings(p)); }, DAYS: DAYS };
   if (typeof module !== 'undefined' && module.exports) module.exports = root.RCMMealPlan;
 })(typeof window !== 'undefined' ? window : globalThis);
