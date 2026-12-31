@@ -156,7 +156,7 @@ def builder():
                      'Chest pain, severe breathlessness or breathless lying flat',
                      'New confusion, very drowsy, a seizure, or new weakness of one side',
                      'Severe weakness or a slow or irregular pulse after a missed session (possible high potassium)',
-                     'Bleeding from the fistula that does not stop after 10 minutes of firm pressure',
+                     'Heavy fistula bleeding (call 911 at once), or oozing that does not stop after 10 minutes of firm pressure',
                      'Fever or chills with a dialysis catheter'])),
                  box('amber', 'Call the dialysis unit or doctor today', ul([
                      'No buzz in the fistula',

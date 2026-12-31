@@ -301,7 +301,7 @@ def av_access():
         + sec(2, 'Protect the arm', two(box('green', 'Do', do), box('red', 'Do not', dont)), 'green')
         + sec(3, 'Warning signs', '''<table class="nh-tbl">
 <tr><th style="width:52mm">Sign</th><th>What to do</th></tr>
-<tr><td class="lbl">Heavy bleeding that will not stop</td><td class="warn">Keep firm, steady pressure with a clean cloth and call 911 or go to the ER now.</td></tr>
+<tr><td class="lbl">Heavy bleeding</td><td class="warn">Call 911 now. Press firmly on the exact spot and keep pressing until help arrives.</td></tr>
 <tr class="alt"><td class="lbl">The buzz (thrill) is gone</td><td class="warn">Go to your dialysis unit or the ER now; early treatment gives the best chance of saving the access.</td></tr>
 <tr><td class="lbl">Fever or shaking chills</td><td class="warn">Go to the ER or your unit now.</td></tr>
 <tr class="alt"><td class="lbl">Redness, warmth, pus or a painful lump</td><td>Tell your dialysis team the same day.</td></tr>
@@ -362,13 +362,13 @@ def av_access():
               'On those days, check the buzz more often and call your unit if it weakens.'])
           + pfig(S, 'needles', 'A forearm fistula with needle sites spread along the vein like the rungs of a rope ladder',
                  'Rope ladder: the sites move along the vein from session to session.'))
-    bleed = (steps(['Sit or lie down. Press <b>firmly</b> on the bleeding spot with clean gauze or cloth, with two fingers.',
-                    'Hold for <b>10 minutes</b> without peeking. Raise the arm if you can.',
-                    'If blood soaks through, put more cloth on top; do not remove the first layer.',
-                    'If it is still bleeding after 10 minutes, or it is spurting, <b>call 911 or go to the ER now</b>, still pressing.',
+    bleed = (steps(['<b>Heavy (spurting, pouring or soaking through)? Call 911 now.</b> Press firmly on the exact spot with one or two fingers and keep pressing until help arrives. Do not wait 10 minutes.',
+                    '<b>Only oozing after dialysis?</b> Sit down and press with two fingers over folded gauze for <b>10 minutes</b> without peeking.',
+                    'No towels or thick cloth: they hide the bleeding and spread the pressure.',
+                    'If oozing turns heavy, or has not stopped after 10 minutes, <b>call 911</b>, still pressing.',
                     'Never put a tight band or tourniquet around the access arm.'], 'red')
-             + pfig(S, 'bleeding', 'A person pressing firmly with gauze on a bleeding needle site on the forearm while sitting',
-                    'Firm, steady pressure on the exact spot, for 10 minutes, without peeking.'))
+             + pfig(S, 'bleeding', 'Heavy bleeding steps: press on the exact spot, raise the arm, someone calls 911, lie down and press until help arrives. A few drops after dialysis: press for 10 minutes.',
+                    'Heavy bleeding: call 911 now and press on the exact spot. Do not wait 10 minutes.'))
     page_nd = (sec(6, 'On dialysis day: <em>needles and blood pressure</em>', nd, 'blue', divider=False)
                + sec(7, 'Bleeding at home: <em>what to do</em>', bleed, 'red'))
     other = (tbl(['Change', 'Why it matters', 'What to do'], [

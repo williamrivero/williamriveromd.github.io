@@ -162,7 +162,7 @@ def builder():
              two(box('red', 'Go to the emergency room now', ul([
                      'Chest pain, or breathless lying flat',
                      'Fainting, new confusion or weakness of one side',
-                     'Bleeding from the fistula that does not stop after 10 minutes of firm pressure',
+                     'Heavy fistula bleeding (call 911 at once), or oozing that does not stop after 10 minutes of firm pressure',
                      'Fever or chills with a dialysis catheter',
                      'Very weak, or a slow or irregular pulse, after a missed session'])),
                  box('amber', 'Call your dialysis unit today', ul([

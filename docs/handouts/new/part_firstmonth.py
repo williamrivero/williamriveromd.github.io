@@ -129,7 +129,7 @@ def builder():
                     '<b>Needle sites:</b> press gently with clean gauze until the bleeding stops (usually about 10 minutes). Keep the bandage on for a few hours.',
                     'Do not drive yourself home in the first weeks. Ask a family member or arrange a ride.'])),
                 box('red', 'Go back or call your unit if', ul([
-                    'A needle site <b>bleeds again</b> and does not stop after 10 minutes of firm pressure.',
+                    'A needle site <b>oozes again</b>: press firmly for 10 minutes. Not stopped, or heavy at any time? <b>Call 911.</b>',
                     'The fistula thrill (buzz) is <b>gone</b>, or the arm becomes cold, pale or very painful.',
                     'You have <b>fever or chills</b>, chest pain, shortness of breath, or you faint.',
                     'You feel very weak, confused, or your heart feels like it is skipping.'])))
