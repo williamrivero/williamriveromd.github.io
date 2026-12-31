@@ -30,11 +30,12 @@ function hlBox(lt, a, b, X, Y, w, h) { var u = fadeIn(lt, a, .25) * (1 - fadeIn(
   x.save(); x.globalAlpha = u; box(X - 6, Y - 5, w + 12, h + 10, 10, 'rgba(234,88,12,.07)', ORANGE, 3.5); x.restore(); }
 function S(name, cues, opt) { opt = opt || {}; opt.cues = cues; return function (lt) {
   fade(lt, 0, function () { frameShot(name, lt, opt); }, .3);
-  if (opt.then) { var t = tw(opt.then[1]) + .7; fade(lt, t, function () { frameShot(opt.then[0], lt - t + SC.lead, { cues: [], pan: true }); }, .45); } }; }
+  // then: [[shot, phrase, cues, opts], ...]: later shots of the same scene; cues keep the scene's own clock
+  (opt.then || []).forEach(function (q) { var t = tw(q[1]) + (q[4] == null ? .7 : q[4]); fade(lt, t, function () { var o = q[3] || {}; o.cues = q[2] || []; frameShot(q[0], o.pan ? lt - t + SC.lead : lt, o); }, .45); }); }; }
 /* the site menu: a mock of the top bar and one group's dropdown, with the named card ringed */
 function menuScene(group, cards, pick, cueGroup, cuePick) {
   return function (lt) {
-    var X = FX, Y = FY + 40, w = FW, h = 420;
+    var X = FX, Y = FY + 40, w = FW, h = 540;
     screen(X, Y, w, h, 'renalcarematters.com');
     box(X + 2, Y + 34, w - 4, 52, 0, NAVY);
     txt('Renal Care Matters', X + 30, Y + 60, 15, '#fff', 800);
@@ -42,10 +43,10 @@ function menuScene(group, cards, pick, cueGroup, cuePick) {
     tabs.forEach(function (l, i) { var on2 = l === group && lt > tw(cueGroup); txt(l + ' ▾', gx + i * 98, Y + 60, 12.5, on2 ? '#f2c94c' : '#fff', 800); });
     var ti = tabs.indexOf(group); tap(lt, tw(cueGroup), gx + ti * 98 + 26, Y + 60);
     fade(lt, tw(cueGroup) + .3, function () {
-      var bx = X + 250, by = Y + 96, ch = 62; box(bx, by, 470, 16 + cards.length * (ch + 8), 14, '#fff', LINE, 2);
+      var bx = X + 250, by = Y + 92, ch = cards.length > 5 ? 52 : 62; box(bx, by, 470, 16 + cards.length * (ch + 8), 14, '#fff', LINE, 2);
       cards.forEach(function (c, i) { var cy = by + 10 + i * (ch + 8), isP = c[0] === pick && lt > tw(cuePick);
         box(bx + 10, cy, 450, ch, 10, isP ? '#fff7e6' : '#fafbfc', isP ? '#b8860b' : '#e6eaf0', isP ? 2.6 : 1.4);
-        txt(c[0], bx + 28, cy + 22, 15.5, NAVY, 800); txt(c[1], bx + 28, cy + 43, 12.5, SLATE, 600);
+        txt(c[0], bx + 28, cy + ch * .35, 15.5, NAVY, 800); txt(c[1], bx + 28, cy + ch * .7, 12.5, SLATE, 600);
         if (c[2]) tag(bx + 40 + (function () { x.font = '800 15.5px ' + F; return x.measureText(c[0]).width; })(), cy + 12, c[2], '#6b4a00', '#fde68a', 10.5);
         if (c[0] === pick) tap(lt, tw(cuePick), bx + 120, cy + ch / 2); });
     });

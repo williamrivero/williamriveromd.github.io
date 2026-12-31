@@ -129,8 +129,8 @@ VIDEOS = [
     {"name": "handouts", "video": "/videos/handouts/handouts-explainer.mp4",
      "poster": "videos/handouts/handouts-explainer.jpg",
      "title": "How to use Handouts & Booklets: a cartoon explainer",
-     "desc": "A tour of the free printable handouts on renalcarematters.com: finding one, printing at 100% on A4, filling it in "
-             "on screen, saving it to your phone, the QR code to the full guide, and the Prepare and print tool for clinicians. Free.",
+     "desc": "A tour of the free printable handouts on renalcarematters.com: finding one, opening its own page, printing at 100% on A4, "
+             "filling it in on screen, putting several in one PDF, the QR code to the full guide, and Prepare and print for clinicians. Free.",
      "tool": "/downloads/", "tool_label": "Open Handouts & Booklets", "script": "handouts"},
     {"name": "epo-injection", "video": "/videos/handouts/epo-injection-explainer.mp4",
      "poster": "videos/handouts/epo-injection-explainer.jpg",

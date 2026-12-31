@@ -45,7 +45,7 @@ VIDEOS = {
     "study-tools": ("/videos/academy/study-tools-explainer.mp4", "How to use the Academy study tools", "3 min 6 s", "3:06", "#0e4a50", "#8fd3d8"),
     "renal-rounds": ("/videos/clinical-reasoning/renal-rounds-explainer.mp4", "How to use Renal Rounds", "1 min 30 s", "1:30", "#0e4a50", "#8fd3d8"),
     "journal-club": ("/videos/journal-club/journal-club-explainer.mp4", "How to use the Journal Club", "2 min 13 s", "2:13", "#4B3280", "#c9b6ee"),
-    "handouts": ("/videos/handouts/handouts-explainer.mp4", "How to use Handouts & Booklets", "2 min 38 s", "2:38", "#92710a", "#f3d27a"),
+    "handouts": ("/videos/handouts/handouts-explainer.mp4", "How to use Handouts & Booklets", "2 min 57 s", "2:57", "#92710a", "#f3d27a"),
     "epo-injection": ("/videos/handouts/epo-injection-explainer.mp4", "How to inject your EPO at home", "2 min 36 s", "2:36", "#9d174d", "#f3a6c8"),
     "insulin-injection": ("/videos/handouts/insulin-injection-explainer.mp4", "How to inject insulin: pen and syringe", "2 min 36 s", "2:36", "#9d174d", "#f3a6c8"),
     "rx-check": ("/videos/tools/rx-check-explainer.mp4", "How to use Renal Rx Check", "2 min 37 s", "2:37", "#0e4a50", "#8fd3d8"),   # Dec 8 2026
@@ -160,7 +160,7 @@ def transcript(name: str) -> str:
 
 
 # Re-recorded videos keep their file names, so their URLs carry a version (video, poster and captions refresh together).
-MEDIA_V = {"kidney-care": "c72d5e36a3", "rx-check": "eb21f62c6f", "handouts": "37bef1046c", "cibus": "b3c4b95f49", "med-scheduler": "b529f4e8f8", "drug-index": "9610482285"}   # rx-check + handouts re-cut Dec 8 2026; cibus re-cut Dec 12 2026 (simple layout), search line re-voiced Dec 13 2026
+MEDIA_V = {"kidney-care": "c72d5e36a3", "rx-check": "eb21f62c6f", "handouts": "7830d64afe", "cibus": "b3c4b95f49", "med-scheduler": "b529f4e8f8", "drug-index": "9610482285"}   # rx-check re-cut Dec 8 2026; handouts re-cut Dec 31 2026 (simpler tiles); cibus re-cut Dec 12 2026 (simple layout), search line re-voiced Dec 13 2026
 
 
 def media_url(name: str, url: str) -> str:
