@@ -109,7 +109,7 @@ SOURCES_EXTRA = [
     {"name": "Nephrologists by region: Philippine Society of Nephrology (PSN), 2026", "url": "#lc-nephrologists", "checked": "2026-12-14",
      "note": "Adult and pediatric nephrologists PSN lists in each region; people, not a count of full-time practice. Rates per million use the PSA 2024 census."},
     {"name": "Nephrology fellowship training hospitals: PSN list of accredited institutions", "url": "https://psn.org.ph/education/accredited-institutions/", "checked": "2026-12-31",
-     "note": "Accreditation dates on the list end in December 2022. PSN counted 29 adult and 6 pediatric programs in December 2026; programs it has not named publicly are not shown."},
+     "note": "PSN counted 29 adult and 6 pediatric programs in December 2026; programs it has not named publicly are not shown."},
 ]
 
 
@@ -126,7 +126,7 @@ def training_cfg():
     for h in d["hospitals"]:
         if region.get(h["id"]) != h["region"]:
             raise ValueError(f"nephrology-training.json: {h['name']} has no matching hospital record ({h['id']})")
-    return {"source": d["source"], "checked": d["checked"], "through": d["latest_date_shown"],
+    return {"source": d["source"], "checked": d["checked"],
             "counts": {k: d["psn_counts"][k] for k in ("adult", "peds")},
             "h": {h["id"]: h["programs"] for h in d["hospitals"]}, "regions": sorted({h["region"] for h in d["hospitals"]})}
 

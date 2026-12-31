@@ -1249,7 +1249,7 @@
     el.training.value = state.training;
     var note = $("lc-training-note"); note.hidden = !state.training; if (!state.training) return;
     var adult = TRAINING.counts.adult, peds = TRAINING.counts.peds, noPeds = peds - trainingTotal("peds");
-    note.innerHTML = "The Finder has the " + trainingTotal("all") + " hospitals named on the " + safeLink(TRAINING.source, "PSN list of accredited institutions") + " (checked " + esc(fmtDate(TRAINING.checked)) + "). Accreditation dates on that list end in " + esc(TRAINING.through.slice(0,4)) + ". PSN counted " + adult + " adult and " + peds + " pediatric programs in December 2026, so at least " + (adult - trainingTotal("adult") + noPeds) + " programs (" + (adult - trainingTotal("adult")) + " adult, " + noPeds + " pediatric) are not shown here.";
+    note.innerHTML = "The Finder has the " + trainingTotal("all") + " hospitals named on the " + safeLink(TRAINING.source, "PSN list of accredited institutions") + " (checked " + esc(fmtDate(TRAINING.checked)) + "). PSN counted " + adult + " adult and " + peds + " pediatric programs in December 2026, so at least " + (adult - trainingTotal("adult") + noPeds) + " programs (" + (adult - trainingTotal("adult")) + " adult, " + noPeds + " pediatric) are not shown here.";
   }
   function setTraining(value) {
     state.training = value;
