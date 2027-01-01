@@ -1696,7 +1696,7 @@
     }
     if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", run); else run();
   })();
-  /* Follow line (Dec 30 2026, William): the YouTube channel, Facebook Page and TikTok account (Dec 31 2026) under every page's footer. The homepage and
+  /* Follow line (Dec 30 2026, William): the YouTube channel, Facebook Page, TikTok account (Dec 31 2026) and LinkedIn Page (Jan 1 2027) under every page's footer. The homepage and
      About carry the same links in their own footers; /why-free keeps its own design. */
   (function () {
     function run() {
@@ -1707,7 +1707,8 @@
       p.style.cssText = "margin:8px 0 0;flex-basis:100%;grid-column:1/-1;text-align:center";
       p.innerHTML = 'Follow us: <a href="https://www.youtube.com/@RenalCareMatters" target="_blank" rel="noopener" style="display:inline-block;padding:6px 4px">YouTube</a> \u00b7 ' +
         '<a href="https://www.facebook.com/renalcarematters" target="_blank" rel="noopener" style="display:inline-block;padding:6px 4px">Facebook</a> \u00b7 ' +
-        '<a href="https://www.tiktok.com/@renalcarematters" target="_blank" rel="noopener" style="display:inline-block;padding:6px 4px">TikTok</a>';
+        '<a href="https://www.tiktok.com/@renalcarematters" target="_blank" rel="noopener" style="display:inline-block;padding:6px 4px">TikTok</a> \u00b7 ' +
+        '<a href="https://www.linkedin.com/company/renalcarematters/" target="_blank" rel="noopener" style="display:inline-block;padding:6px 4px">LinkedIn</a>';
       f[f.length - 1].appendChild(p);
     }
     if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", run); else run();
