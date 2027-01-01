@@ -1,0 +1,138 @@
+{
+  "schema_version": 1,
+  "slug": "lenvatinib",
+  "name": "Lenvatinib",
+  "review_status": "approved",
+  "reviewed_by": "William Gregory M. Rivero, MD, FPCP, DPSN",
+  "reviewed_date": "2027-01-01",
+  "drafted_by": "AI-assisted draft (Claude) under Dr. W. Rivero's delegated sign-off",
+  "drafted_date": "2027-01-01",
+  "summary": "Lenvatinib is cleared mainly by metabolism; about 25% of a radiolabeled dose appears in urine. Mild or moderate kidney impairment needs no dose change. In severe impairment (creatinine clearance, CrCl, below 30 mL/min) the US label lowers the daily dose to 14 mg for differentiated thyroid cancer (DTC) and to 10 mg for renal cell carcinoma (RCC) and endometrial carcinoma (EC), and gives no recommended dose for hepatocellular carcinoma (HCC). Lenvatinib can also injure the kidney: proteinuria, nephrotic syndrome, kidney failure and thrombotic microangiopathy are reported.",
+  "chip": "Reduce dose at CrCl <30; not studied in ESRD",
+  "kidney_function_basis": "US label uses creatinine clearance (CrCl) by the Cockcroft–Gault equation with actual body weight.",
+  "bands": [
+    {
+      "range": "CrCl ≥60 mL/min",
+      "recommendation": "No dose adjustment for mild kidney impairment (CrCl 60–89 mL/min) (US label 8.6). Use the usual dose for the cancer being treated.",
+      "short": "No adjustment",
+      "level": "none"
+    },
+    {
+      "range": "CrCl 30–59 mL/min",
+      "recommendation": "No dose adjustment for moderate kidney impairment (CrCl 30–59 mL/min) (US label 8.6). Use the usual dose for the cancer being treated.",
+      "short": "No adjustment",
+      "level": "none"
+    },
+    {
+      "range": "CrCl 15–29 mL/min",
+      "recommendation": "DTC: 14 mg orally once daily. RCC and EC: 10 mg orally once daily (US label 2.5). HCC: there is no recommended dose in severe kidney impairment (US label 8.6).",
+      "short": "DTC 14 mg; RCC/EC 10 mg; HCC no set dose",
+      "level": "adjust"
+    },
+    {
+      "range": "CrCl <15 mL/min (not on dialysis)",
+      "recommendation": "Not studied in end-stage renal disease (US label 8.6). The EU label does not recommend use in end-stage renal disease for thyroid or endometrial cancer, because these patients were not studied. The US label's reduced doses are written for CrCl below 30 mL/min, but it defines severe impairment as CrCl 15–29 mL/min.",
+      "short": "Not studied in ESRD",
+      "level": "nodata"
+    }
+  ],
+  "hd": {
+    "text": "Not studied in end-stage renal disease (US label 8.6). The EU label does not recommend use in end-stage renal disease for thyroid or endometrial cancer, because these patients were not studied. Not expected to be removed by dialysis because of high plasma protein binding (US label 10).",
+    "short": "Not studied in ESRD",
+    "level": "nodata"
+  },
+  "pd": {
+    "text": "Not studied in end-stage renal disease (US label 8.6). The EU label does not recommend use in end-stage renal disease for thyroid or endometrial cancer, because these patients were not studied. Not expected to be removed by dialysis because of high plasma protein binding (US label 10).",
+    "short": "Not studied in ESRD",
+    "level": "nodata"
+  },
+  "crrt": {
+    "text": "No CRRT data in the US label. Not expected to be removed by dialysis because of high plasma protein binding (US label 10).",
+    "short": "No data in label",
+    "level": "nodata"
+  },
+  "dialyzable": "Not expected: plasma protein binding is 97% to 99% (US label 10, 12.3).",
+  "monitoring": "Urine protein before starting and periodically. If the dipstick is 2+ or more, obtain a 24-hour urine protein. At 2 g or more per 24 hours, withhold until 2 g or less, then resume at a reduced dose; stop permanently for nephrotic syndrome. For grade 3 or 4 kidney failure or impairment, withhold until grade 0 to 1 or baseline, then resume at a reduced dose or stop. Treat diarrhea, dehydration and hypovolemia promptly (US label 2.4, 5.5, 5.6).",
+  "pediatric": {
+    "approved_ages": "Adults only. Safety and effectiveness are not established in children (US label 8.4).",
+    "usual_dose": "None established in children (US label).",
+    "max_dose": "None established in children (US label).",
+    "renal": [
+      {
+        "range": "CrCl ≥60 mL/min",
+        "recommendation": "Not established in children (US label).",
+        "short": "Not established in children",
+        "level": "nodata"
+      },
+      {
+        "range": "CrCl 30–59 mL/min",
+        "recommendation": "Not established in children (US label).",
+        "short": "Not established in children",
+        "level": "nodata"
+      },
+      {
+        "range": "CrCl 15–29 mL/min",
+        "recommendation": "Not established in children (US label).",
+        "short": "Not established in children",
+        "level": "nodata"
+      },
+      {
+        "range": "CrCl <15 mL/min (not on dialysis)",
+        "recommendation": "Not established in children (US label).",
+        "short": "Not established in children",
+        "level": "nodata"
+      }
+    ],
+    "hd": {
+      "text": "Not established in children (US label).",
+      "short": "Not established in children",
+      "level": "nodata"
+    },
+    "pd": {
+      "text": "Not established in children (US label).",
+      "short": "Not established in children",
+      "level": "nodata"
+    },
+    "crrt": {
+      "text": "Not established in children (US label).",
+      "short": "Not established in children",
+      "level": "nodata"
+    },
+    "neonates": "Not established.",
+    "sources": [
+      {
+        "id": "LABEL",
+        "citation": "Eisai Inc. (2026). Lenvima (lenvatinib) capsules [Prescribing information; US FDA-approved label, NDA206947, set ID f4bedd21-efde-44c6-9d9c-b48b78d7ed1e, version effective October 14, 2026]. DailyMed, U.S. National Library of Medicine.",
+        "url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=f4bedd21-efde-44c6-9d9c-b48b78d7ed1e",
+        "set_id": "f4bedd21-efde-44c6-9d9c-b48b78d7ed1e",
+        "effective_time": "20261014"
+      }
+    ]
+  },
+  "sources": [
+    {
+      "id": "LABEL",
+      "citation": "Eisai Inc. (2026). Lenvima (lenvatinib) capsules [Prescribing information; US FDA-approved label, NDA206947, set ID f4bedd21-efde-44c6-9d9c-b48b78d7ed1e, version effective October 14, 2026]. DailyMed, U.S. National Library of Medicine.",
+      "url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=f4bedd21-efde-44c6-9d9c-b48b78d7ed1e",
+      "set_id": "f4bedd21-efde-44c6-9d9c-b48b78d7ed1e",
+      "effective_time": "20261014"
+    },
+    {
+      "id": "SMPC",
+      "citation": "European Medicines Agency. (2026). Lenvima: EPAR, product information, Annex I, Summary of Product Characteristics [EU SmPC, last updated March 26, 2026].",
+      "url": "https://www.ema.europa.eu/en/medicines/human/EPAR/lenvima"
+    }
+  ],
+  "revision_log": [
+    {
+      "date": "2027-01-01",
+      "change": "Kidney bands, dialysis rows and monitoring summarized from the US label (2.4, 2.5, 5.5, 5.6, 8.4, 8.6, 10, 12.3); the EU label's end-stage statement is attributed to the EU label.",
+      "approved_by": "W. G. M. Rivero, MD (delegated to Claude, 2027-01-01)"
+    }
+  ],
+  "strip_review": {
+    "source": "renal-short/lenvatinib.json",
+    "reviewed_by": "William Gregory M. Rivero, MD, FPCP, DPSN",
+    "reviewed_date": "2027-01-01"
+  }
+}

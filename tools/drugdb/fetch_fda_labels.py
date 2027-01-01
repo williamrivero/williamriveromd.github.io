@@ -1055,6 +1055,18 @@ def run_api(generics: dict, col: Collector, args):
     print(f"openFDA requests: {api.requests}")
 
 
+def confirm_misses(generics: dict, col: Collector, args, out_dir: Path) -> list[str]:
+    """Ask the openFDA API about every stored label the bulk export no longer matches, before it is
+    removed. The Dec 21 2026 bulk run dropped six labels that were still on openFDA (lenvatinib,
+    durvalumab, ...). A label found here is kept; an API error keeps the stored file (col.errors)."""
+    doubtful = [s for s in sorted(generics) if (out_dir / f"{s}.json").exists()
+                and col.result(s)[0] is None and not col.pinned_none(s)]
+    if doubtful:
+        print(f"bulk misses with a stored label, checking the API: {', '.join(doubtful)}", flush=True)
+        run_api({s: generics[s] for s in doubtful}, col, args)
+    return doubtful
+
+
 def iter_bulk_labels(path: Path):
     with zipfile.ZipFile(path) as z:
         for name in z.namelist():
@@ -1074,7 +1086,7 @@ def iter_bulk_labels(path: Path):
 
 
 def run_bulk(generics: dict, col: Collector, args):
-    manifest = json.loads(http_get(DOWNLOAD_MANIFEST))
+    manifest = json.loads(http_get(DOWNLOAD_MANIFEST, retries=8))
     meta = manifest["results"]["drug"]["label"]
     parts = meta["partitions"]
     print(f"bulk: {len(parts)} partitions, export date {meta.get('export_date')}", flush=True)
@@ -1084,7 +1096,7 @@ def run_bulk(generics: dict, col: Collector, args):
         for i, p in enumerate(parts, 1):
             dest = Path(td) / f"part{i}.zip"
             t0 = time.time()
-            for attempt in range(4):
+            for attempt in range(6):
                 try:
                     req = urllib.request.Request(p["file"], headers={"User-Agent": UA})
                     with urllib.request.urlopen(req, timeout=600) as r, open(dest, "wb") as out:
@@ -1092,10 +1104,10 @@ def run_bulk(generics: dict, col: Collector, args):
                             out.write(chunk)
                     break
                 except Exception as e:
-                    if attempt == 3:
+                    if attempt == 5:
                         raise
                     print(f"  retry part {i}: {e}", flush=True)
-                    time.sleep(15 * (attempt + 1))
+                    time.sleep(20 * 2 ** attempt)  # 20 s to 5 min: openFDA answers 429 when busy
             for label in iter_bulk_labels(dest):
                 seen += 1
                 if not is_human(label):
@@ -1219,6 +1231,8 @@ def main() -> int:
         print(f"label overrides: {', '.join(sorted(k for k in overrides if k in generics)) or '(none in this run)'}")
     col = Collector(generics, args.prefer, ph_routes, ph_forms, overrides)
     (run_api if source == "api" else run_bulk)(generics, col, args)
+    if source != "api":
+        confirm_misses(generics, col, args, out_dir)
 
     # Collect separately from label writes so an unchanged primary does not discard
     # newly discovered formulation proposals. Errors preserve the previous review data.
