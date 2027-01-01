@@ -999,7 +999,7 @@ frameCss() into one rounded-square legacy view button at the bottom left; the sh
 exists. Bars holding the audience tabs (`#tab-pt`) are left alone. `/images/*` is cached one day with background revalidation
 (`_headers`), so a picture replaced under the same name reaches readers within a day. One card style (frameCss: radius 14px, 1px outline, 2px hover lift; each section keeps its colors; the Academy info cards
 `.tc-card` joined Dec 1 2026 and lost their 4 px teal left edge; `.related-card` / `.dd-tool` use `--rc-card-bd`, so Dark gets the
-dark outline), one footer line (centered Manrope 13.5px with a rule above, text #4a5568 light / #e8eaf0 dark; guides, the guides
+dark outline), (footer: replaced Jan 1 2027 by the shared homepage-style footer, "Site footer" block in `assets/site-nav.js`, which fills each page's own `<footer>`, keeps its note and drops the old credit line; the homepage and /why-free keep theirs) one footer line (centered Manrope 13.5px with a rule above, text #4a5568 light / #e8eaf0 dark; guides, the guides
 index `.site-footer` with its three columns kept, Atlas, Videos, Journal Club, /404). One dark page background: `#0f1520` on every
 page family (guides, guides index, Academy, About, calculators, Journal Club, Videos/What's new/Atlas home/Handouts via
 `build_watch_pages.py` BASE_CSS; Dec 1 2026). Journal Club entry headings inside boxes (`main.a-main .box>h2`) are on the 26–32 px

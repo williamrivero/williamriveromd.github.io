@@ -509,13 +509,13 @@
       "html[data-shade=epaper] :is(.guide-tile,.latest-card,.related-card,.jc-item,.kp-mc,.atl-sec,.al-rc,.calc-card):hover{transform:none!important;box-shadow:none!important}",
       // one footer line on every page: centered, same size, same rule above it (guides, guides index, Atlas, Videos, Journal Club ...)
       // and one text color (Dec 1 2026): #4a5568 on light pages, #e8eaf0 in Dark (12.4:1 on #0f1520; Dim lifts it via build_theme_dim.py)
-      "html:not(" + HOME + "):not(" + TOUR + ") body>footer:is(.guide-footer,.w-foot,.atlas-footer,.site-footer){text-align:center!important;font:500 13.5px/1.6 Manrope,system-ui,sans-serif!important;" +
+      "html:not(" + HOME + "):not(" + TOUR + ") body>footer:is(.guide-footer,.w-foot,.atlas-footer,.site-footer):not(.rcm-ft){text-align:center!important;font:500 13.5px/1.6 Manrope,system-ui,sans-serif!important;" +
         "padding:26px var(--rc-edge)!important;border-top:1px solid rgba(127,140,160,.22)!important;margin-top:40px!important;background:transparent!important;letter-spacing:normal!important;display:block!important;color:#4a5568!important}",
-      "html[data-theme~=dark]:not(" + HOME + "):not(" + TOUR + ") body>footer:is(.guide-footer,.w-foot,.atlas-footer,.site-footer){color:#e8eaf0!important}",
-      "html:not(" + HOME + "):not(" + TOUR + ") body>footer:is(.guide-footer,.w-foot,.atlas-footer,.site-footer) :is(p,div,span){color:inherit!important}",
-      "html:not(" + HOME + "):not(" + TOUR + ") body>footer:is(.guide-footer,.w-foot,.atlas-footer,.site-footer) a{color:inherit!important;text-decoration:underline!important;text-underline-offset:2px;letter-spacing:normal!important}",
-      "html:not(" + HOME + "):not(" + TOUR + ") body>footer.atlas-footer>*{display:block!important;letter-spacing:normal!important}",
-      "html:not(" + HOME + "):not(" + TOUR + ") body>footer:is(.guide-footer,.w-foot,.atlas-footer,.site-footer) :is(.footer-inner,p,div){text-align:center!important;max-width:none!important;margin-left:auto!important;margin-right:auto!important;justify-content:center!important;font:inherit!important}",
+      "html[data-theme~=dark]:not(" + HOME + "):not(" + TOUR + ") body>footer:is(.guide-footer,.w-foot,.atlas-footer,.site-footer):not(.rcm-ft){color:#e8eaf0!important}",
+      "html:not(" + HOME + "):not(" + TOUR + ") body>footer:is(.guide-footer,.w-foot,.atlas-footer,.site-footer):not(.rcm-ft) :is(p,div,span){color:inherit!important}",
+      "html:not(" + HOME + "):not(" + TOUR + ") body>footer:is(.guide-footer,.w-foot,.atlas-footer,.site-footer):not(.rcm-ft) a{color:inherit!important;text-decoration:underline!important;text-underline-offset:2px;letter-spacing:normal!important}",
+      "html:not(" + HOME + "):not(" + TOUR + ") body>footer.atlas-footer:not(.rcm-ft)>*{display:block!important;letter-spacing:normal!important}",
+      "html:not(" + HOME + "):not(" + TOUR + ") body>footer:is(.guide-footer,.w-foot,.atlas-footer,.site-footer):not(.rcm-ft) :is(.footer-inner,p,div){text-align:center!important;max-width:none!important;margin-left:auto!important;margin-right:auto!important;justify-content:center!important;font:inherit!important}",
       // the guides index footer has three columns (physician, clinic schedule, online) and a disclaimer: the same line style,
       // the columns kept (one column on phones), each column's small heading still in capitals
       "html:not(" + HOME + "):not(" + TOUR + ") body>footer.site-footer .footer-inner{display:grid!important;gap:16px 28px!important}",
@@ -1696,20 +1696,102 @@
     }
     if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", run); else run();
   })();
-  /* Follow line (Dec 30 2026, William): the YouTube channel, Facebook Page, TikTok account (Dec 31 2026) and LinkedIn Page (Jan 1 2027) under every page's footer. The homepage and
-     About carry the same links in their own footers; /why-free keeps its own design. */
+  /* Site footer (Jan 1 2027, William chose option A, "Match the homepage"): every page except the homepage and /why-free gets the
+     homepage's footer: logo, education note, site links, social links. It fills the page's own <footer> in place, so scripts that look
+     for .guide-footer / .w-foot still find it. A page's own note (Drug Reference data sources, guide disclaimers, Atlas licenses) is moved,
+     not copied, to the top, so language switches keep working; only the old copyright / Terms line is dropped. Replaces the
+     "Follow us" line of Dec 30 2026. */
   (function () {
+    var SITE = [["About", "/about"], ["Why it\u2019s free", "/why-free"], ["Feedback", "/review"], ["What visitors say", "/visitor-reviews"],
+      ["What\u2019s new", "/updates"], ["Help", "/help"], ["Terms of use", "/terms"], ["Privacy", "/privacy"]];
+    // brand marks: simple-icons (CC0)
+    var SOCIAL = [
+      ["YouTube", "https://www.youtube.com/@RenalCareMatters", "M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z"],
+      ["Facebook", "https://www.facebook.com/renalcarematters", "M9.101 23.691v-7.98H6.627v-3.667h2.474v-1.58c0-4.085 1.848-5.978 5.858-5.978.401 0 .955.042 1.468.103a8.68 8.68 0 0 1 1.141.195v3.325a8.623 8.623 0 0 0-.653-.036 26.805 26.805 0 0 0-.733-.009c-.707 0-1.259.096-1.675.309a1.686 1.686 0 0 0-.679.622c-.258.42-.374.995-.374 1.752v1.297h3.919l-.386 2.103-.287 1.564h-3.246v8.245C19.396 23.238 24 18.179 24 12.044c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.628 3.874 10.35 9.101 11.647Z"],
+      ["TikTok", "https://www.tiktok.com/@renalcarematters", "M12.525.02c1.31-.02 2.61-.01 3.91-.02.08 1.53.63 3.09 1.75 4.17 1.12 1.11 2.7 1.62 4.24 1.79v4.03c-1.44-.05-2.89-.35-4.2-.97-.57-.26-1.1-.59-1.62-.93-.01 2.92.01 5.84-.02 8.75-.08 1.4-.54 2.79-1.35 3.94-1.31 1.92-3.58 3.17-5.91 3.21-1.43.08-2.86-.31-4.08-1.03-2.02-1.19-3.44-3.37-3.65-5.71-.02-.5-.03-1-.01-1.49.18-1.9 1.12-3.72 2.58-4.96 1.66-1.44 3.98-2.13 6.15-1.72.02 1.48-.04 2.96-.04 4.44-.99-.32-2.15-.23-3.02.37-.63.41-1.11 1.04-1.36 1.75-.21.51-.15 1.07-.14 1.61.24 1.64 1.82 3.02 3.5 2.87 1.12-.01 2.19-.66 2.77-1.61.19-.33.4-.67.41-1.06.1-1.79.06-3.57.07-5.36.01-4.03-.01-8.05.02-12.07z"],
+      ["LinkedIn", "https://www.linkedin.com/company/renalcarematters/", "M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433c-1.144 0-2.063-.926-2.063-2.065 0-1.138.92-2.063 2.063-2.063 1.14 0 2.064.925 2.064 2.063 0 1.139-.925 2.065-2.064 2.065zm1.782 13.019H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.222 0h.003z"]
+    ];
+    var P = "html:not(#rcx1):not(#rcx2):not(#rcx3) body>footer.rcm-ft";
+    var CSS = [
+      P + "{display:block!important;box-sizing:border-box!important;position:relative;clear:both;width:auto!important;max-width:none!important;margin:56px 0 0!important;padding:48px max(72px,var(--rc-edge,48px)) 28px max(20px,var(--rc-edge,48px))!important;" +
+        "background:#051923!important;box-shadow:0 40px 0 #051923!important;border:0!important;border-radius:0!important;font:400 15px/1.6 Manrope,system-ui,sans-serif!important;letter-spacing:normal!important;color:#c9dbe0!important;text-align:left!important}",
+      P + ".ft-flush{margin-top:0!important}",
+      P + " *{box-sizing:border-box}",
+      P + " :is(p,div,span,strong,em,small,li){color:inherit!important;text-align:left!important;letter-spacing:normal!important;text-transform:none!important}",
+      P + " p{margin:0!important;padding:0!important;max-width:52ch!important;font:inherit!important;border:0!important;background:none!important}",
+      P + " .ft-note{margin:0 0 32px!important;padding:0 0 24px!important;border-bottom:1px solid rgba(190,220,225,.2)!important;font-size:14px!important;display:grid;gap:12px}",
+      P + " .ft-note>*{max-width:96ch!important;margin:0!important;padding:0!important;border:0!important;font-size:14px!important;line-height:1.6!important}",
+      P + " a{color:#f2f8f8!important;text-underline-offset:4px;text-decoration:underline!important}",
+      P + " a:hover{color:#edcb79!important}",
+      P + " a:focus-visible{outline:2px solid #edcb79!important;outline-offset:3px;border-radius:4px}",
+      P + " .ft-top{display:grid;grid-template-columns:1.25fr 1fr .5fr;gap:32px 56px}",
+      P + " .ft-logo{display:inline-block}",
+      P + " .ft-logo img{display:block;width:220px!important;height:auto!important;max-width:100%;margin:0!important;padding:0!important;background:none!important;border:0!important;border-radius:0!important;box-shadow:none!important;filter:none!important}",
+      P + " .ft-dis{margin-top:16px!important;font-size:14px!important}",
+      P + " nav{display:block!important;position:static!important;background:none!important;border:0!important;padding:0!important;margin:0!important;height:auto!important}",
+      P + " ul{list-style:none!important;margin:0!important;padding:0!important}",
+      P + " li{display:block!important;margin:0!important;padding:0!important;font:inherit!important}",
+      P + " li::before{content:none!important}",
+      P + " .ft-two{display:grid;grid-template-columns:1fr 1fr;gap:0 28px}",
+      P + " li a{display:inline-flex!important;align-items:center;gap:10px;min-height:36px;font-weight:500!important;text-decoration:none!important}",
+      P + " li a:hover{text-decoration:underline!important}",
+      P + " li svg{width:18px;height:18px;flex:none;fill:currentColor}",
+      P + " .ft-end{display:flex;flex-wrap:wrap;justify-content:space-between;gap:6px 32px;margin-top:32px!important;padding-top:18px!important;border-top:1px solid rgba(190,220,225,.2)!important;font-size:14px!important}",
+      "@media(max-width:900px){" + P + " .ft-top{grid-template-columns:1fr 1fr}" + P + " .ft-top>div{grid-column:1/-1}}",
+      "@media(max-width:640px){" + P + "{margin-top:40px!important;padding:36px 20px 28px!important}" + P + " .ft-top{grid-template-columns:1fr;gap:24px}" +
+        P + " li a{min-height:44px}" + P + " nav ul{display:grid;grid-template-columns:1fr 1fr;gap:0 28px}" + P + " .ft-end{flex-direction:column}}",
+      "@media print{" + P + "{background:none!important;box-shadow:none!important;color:#000!important;margin-top:16px!important;padding:8px 0 0!important}" + P + " a{color:#000!important}" +
+        P + " :is(.ft-top,.ft-tag){display:none!important}" + P + " :is(.ft-note,.ft-end){margin:0!important;padding:4px 0!important;border:0!important}}"
+    ].join("\n");
+    function esc(t) { return t.replace(/&/g, "&amp;").replace(/"/g, "&quot;"); }
+    function list(items, cls) {
+      return '<ul' + (cls ? ' class="' + cls + '"' : "") + ">" + items.map(function (x) {
+        return '<li><a href="' + x[1] + '"' + (x[2] ? ' target="_blank" rel="noopener"' : "") + ">" +
+          (x[2] ? '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="' + x[2] + '"/></svg>' : "") + "<span>" + esc(x[0]) + "</span></a></li>";
+      }).join("") + "</ul>";
+    }
+    // cut everything from the copyright sign on; what is left is the page's own note
+    function cutCredit(el) {
+      var w = document.createTreeWalker(el, NodeFilter.SHOW_TEXT), t, n, i;
+      while ((t = w.nextNode())) {
+        if ((i = t.nodeValue.indexOf("\u00a9")) < 0) continue;
+        t.nodeValue = t.nodeValue.slice(0, i);
+        for (n = t; n && n !== el; n = n.parentNode) while (n.nextSibling) n.nextSibling.remove();
+        return;
+      }
+    }
     function run() {
-      if (/^\/why-free/.test(location.pathname) || document.querySelector(".rcm-follow")) return;
-      var f = document.querySelectorAll("body>footer:is(.guide-footer,.w-foot,.atlas-footer,.site-footer,.rr-footer,.dm-foot,.rv-foot)");
-      if (!f.length) return;
-      var p = document.createElement("p"); p.className = "rcm-follow";
-      p.style.cssText = "margin:8px 0 0;flex-basis:100%;grid-column:1/-1;text-align:center";
-      p.innerHTML = 'Follow us: <a href="https://www.youtube.com/@RenalCareMatters" target="_blank" rel="noopener" style="display:inline-block;padding:6px 4px">YouTube</a> \u00b7 ' +
-        '<a href="https://www.facebook.com/renalcarematters" target="_blank" rel="noopener" style="display:inline-block;padding:6px 4px">Facebook</a> \u00b7 ' +
-        '<a href="https://www.tiktok.com/@renalcarematters" target="_blank" rel="noopener" style="display:inline-block;padding:6px 4px">TikTok</a> \u00b7 ' +
-        '<a href="https://www.linkedin.com/company/renalcarematters/" target="_blank" rel="noopener" style="display:inline-block;padding:6px 4px">LinkedIn</a>';
-      f[f.length - 1].appendChild(p);
+      if (/^\/(about\/)?why-free/.test(location.pathname) || document.querySelector(".rcm-ft,footer.ocean-legal")) return;
+      var all = document.querySelectorAll("body>footer"), f = all[all.length - 1], top;
+      if (!f) {   // about a dozen pages have an unclosed block above the footer, which swallows it: lift the footer out
+        all = document.querySelectorAll("footer.guide-footer"); f = top = all[all.length - 1];
+        if (!f) return;
+        while (top.parentNode !== document.body) top = top.parentNode;
+        top.after(f);
+      }
+      var keep = [], src = f.querySelector(":scope>.footer-inner") || f;
+      if (!/^\/(about|renal-arcade)(\.html)?$/.test(location.pathname)) [].slice.call(f.children).concat(src === f ? [] : [].slice.call(src.children)).forEach(function (el) {
+        if (el === src || /^(IMG|A|SCRIPT|STYLE|BR|BUTTON)$/.test(el.tagName)) return;
+        cutCredit(el);
+        if (el.textContent.replace(/\s+/g, " ").trim().length > 12) keep.push(el);
+      });
+      var tl = /^(tl|fil)/.test(document.documentElement.lang || ""), own = keep.map(function (e) { return e.textContent; }).join(" ");
+      var site = SITE.map(function (x) { return tl && x[1] === "/terms" ? ["Mga tuntunin sa paggamit", x[1]] : x; });
+      // a page with its own medical disclaimer does not repeat the general one
+      var dis = /not a substitute|not replace|not constitute medical advice/i.test(own) ? "" : '<p class="ft-dis">' + (tl ?
+        "Para sa edukasyon ang library na ito at hindi kapalit ng payo ng doktor. Kumonsulta sa inyong doktor tungkol sa inyong pangangalaga." :
+        "This library is for education and does not replace professional medical advice. Consult your own clinician about your care.") + "</p>";
+      var st = document.createElement("style"); st.id = "rcm-ft-css"; st.textContent = CSS; document.head.appendChild(st);
+      if (/^\/(about|renal-arcade)(\.html)?$/.test(location.pathname)) f.classList.add("ft-flush");   // dark pages: no gap above
+      f.textContent = ""; f.removeAttribute("style"); f.classList.add("rcm-ft");
+      if (keep.length) {
+        var note = document.createElement("div"); note.className = "ft-note";
+        keep.forEach(function (e) { e.removeAttribute("style"); note.appendChild(e); });
+        f.appendChild(note);
+      }
+      f.insertAdjacentHTML("beforeend", '<div class="ft-top"><div><a class="ft-logo" href="/"><img src="/brand/care-loop-v2/master/rcm-horizontal-reverse.svg" width="220" height="49" loading="lazy" alt="Renal Care Matters, home"></a>' + dis +
+        '</div><nav aria-label="Site information">' + list(site, "ft-two") + '</nav><nav aria-label="Follow us">' + list(SOCIAL) + "</nav></div>" +
+        '<div class="ft-end"><span>\u00a9 ' + new Date().getFullYear() + ' Renal Care Matters</span><span class="ft-tag">Less uncertainty. More understanding.</span></div>');
     }
     if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", run); else run();
   })();
