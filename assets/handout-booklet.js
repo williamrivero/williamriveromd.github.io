@@ -313,13 +313,14 @@
 
   function make() {
     var st = dlg.querySelector("#hb-st"), btn = dlg.querySelector("#hb-make"), file = dlg.querySelector("#hb-file").files[0];
-    var paper = paperNow(), flip = flipNow();
+    var paper = paperNow(), flip = flipNow(), mine = cur;      // mine: a booklet finished after the dialog moved on is dropped
     btn.disabled = true;
     st.textContent = "Making the booklet…";
     if (cur.getBytes) file = null;
     var src = cur.getBytes ? cur.getBytes() : file ? file.arrayBuffer() : fetch(cur.pdf).then(function (r) { if (!r.ok) throw new Error("HTTP " + r.status); return r.arrayBuffer(); });
     src.then(function (bytes) { return impose(bytes, { paper: paper, flip: flip, title: cur.title, wrap: cur.wrap || !!file, notesLast: cur.notesLast }); })
       .then(function (res) {
+        if (cur !== mine) return;
         if (lastUrl) URL.revokeObjectURL(lastUrl);
         lastUrl = URL.createObjectURL(new Blob([res.bytes], { type: "application/pdf" }));
         var o = dlg.querySelector("#hb-open"), s = dlg.querySelector("#hb-save");
@@ -329,6 +330,7 @@
         o.focus();
       })
       .catch(function () {
+        if (cur !== mine) return;
         st.textContent = file ? "That file could not be read as a PDF. Choose the saved copy of this handout, or clear it to use the original."
                               : "The booklet could not be made. Check your connection and try again, or use Download PDF.";
       })

@@ -11,10 +11,15 @@
    - Storage: localStorage rcm-packet = [{s: slug, p: "1-4, 6"}] (handouts only; also written by the "Add to packet" buttons
      on /downloads/). The patient's name, date and message are never stored. The clinic and clinician are filled in from
      wgmr-ms-clinician when the clinician chose "Remember" in Prepare & print or the Med Scheduler; this page only reads it.
+   - One patient at a time (Dec 31 2026, William: "Clear the packet" left the last patient's cover for the next PDF): whenever
+     the list becomes empty, forget() resets the cover to a fresh page's, here and in every other open builder tab
+     (localStorage rcm-packet-cleared holds only a random stamp). Any change also withdraws a finished PDF waiting on "Share now"
+     and drops one still being made (rev). What is typed on the cover is printed on the cover and used nowhere else: PDF
+     properties, booklet and share text always say NAME. Test: tools/handouts/test_packet_privacy.cjs.
    - window.__pk is a test hook, never used by the page. */
 (function () {
   "use strict";
-  var CFG = JSON.parse(document.getElementById("pk-config").textContent), ALL = CFG.handouts, KEY = "rcm-packet";
+  var CFG = JSON.parse(document.getElementById("pk-config").textContent), ALL = CFG.handouts, KEY = "rcm-packet", CLEARED = "rcm-packet-cleared", NAME = "Your kidney care packet";
   var SITE = "https://renalcarematters.com", A4 = [595.28, 841.89], MAX = CFG.max;
   var BY = {};                                     // slug -> {h: handout, v: its English or Taglish version}
   ALL.forEach(function (h) { BY[h.s] = { h: h, v: h }; if (h.tl) BY[h.tl.s] = { h: h, v: h.tl }; });
@@ -159,9 +164,9 @@
     var li = e.target.closest("li"), it = items[+li.getAttribute("data-i")]; it.p = e.target.value;
     var bad = !!pick(it).bad; $(".pk-bad", li).hidden = !bad;
     if (bad) e.target.setAttribute("aria-invalid", "true"); else e.target.removeAttribute("aria-invalid");
-    save(); summary();
+    save(); touch(); summary();
   });
-  $("#pk-clear").addEventListener("click", function () { items = []; changed(); say("Packet cleared"); q.focus({ preventScroll: true }); });
+  $("#pk-clear").addEventListener("click", function () { items = []; changed(); say("Packet and cover details cleared"); q.focus({ preventScroll: true }); });
 
   /* ------------------------------------------------------------------ summary */
   var statusEl = $("#pk-status"), sayEl = $("#pk-say");
@@ -185,20 +190,43 @@
     $("#pk-sum").textContent = plural(n, "handout") + ", " + plural(p, "page") + (sheets() ? " with blank backs" : "") + ", up to " + (size < 10 ? size.toFixed(1) : Math.round(size)) + " MB";
     $("#pk-big").hidden = size < 24;
     ["#pk-save", "#pk-print", "#pk-book", "#pk-file", "#pk-link"].forEach(function (s) { $(s).disabled = b || busyNow; });
-    var L = $("#pk-link"); L.setAttribute("data-share-url", link()); L.setAttribute("data-share-title", title());
+    var L = $("#pk-link"); L.setAttribute("data-share-url", link()); L.setAttribute("data-share-title", NAME);
     L.setAttribute("data-share-text", "Free handouts from Renal Care Matters: " + items.map(function (it) { return BY[it.s].v.t; }).join("; "));
   }
-  function changed() { save(); status(""); drawList(); drawLib(); summary(); }
-  function title() { return $("#pk-title").value.trim() || "Your kidney care packet"; }
+  function redraw() { drawList(); drawLib(); summary(); }
+  function changed() { save(); touch(); status(""); if (!items.length) { forget(); stampCleared(); } redraw(); }
+
+  /* ------------------------------------------------------------------ one patient at a time */
+  var rev = 0, seen = stamp();                     // rev: goes up with every change, so a PDF made before it is never handed out
+  function stamp() { try { return localStorage.getItem(CLEARED); } catch (e) { return null; } }
+  function stampCleared() { seen = Date.now() + "-" + Math.random().toString(36).slice(2, 8); try { localStorage.setItem(CLEARED, seen); } catch (e) { /* private mode */ } }
+  function touch() { rev++; var b = $("#pk-ready"); b.hidden = true; b.onclick = null; }
+  function forget() {                               // the cover as on a fresh page, and nothing left that was made from the old one
+    touch();
+    $("#pk-title").value = $("#pk-name").value = $("#pk-msg").value = ""; today(); sender();
+    $("#pk-cover").checked = true; $("#pk-fields").hidden = false;
+    var fr = $("#pk-frame"), dlg = $("#hb-dlg"), pop = $(".hs-pop"); if (fr) fr.remove(); if (dlg && dlg.open) dlg.close(); if (pop) pop.remove();
+  }
+  function sync() {                                 // another tab changed or cleared the packet
+    var was = seen, wiped; seen = stamp(); wiped = seen !== was;
+    if (!opened) { items = load(); touch(); }
+    if (wiped || !items.length) forget();
+    redraw();
+    if (wiped) { status("The packet was cleared in another tab, so the cover details here were cleared too."); say(statusEl.textContent); }
+  }
 
   /* ------------------------------------------------------------------ cover fields */
   var clin = $("#pk-clinic");
-  try {
-    var c0 = JSON.parse(localStorage.getItem("wgmr-ms-clinician") || "null");
-    if (c0 && c0.version === 1) { if (typeof c0.clinic === "string") clin.value = c0.clinic.slice(0, 160); if (typeof c0.clinician === "string") $("#pk-clin").value = c0.clinician.slice(0, 160); }
-  } catch (e) { /* nothing saved */ }
+  function sender() {                               // the clinic and clinician remembered on this device, else blank
+    clin.value = $("#pk-clin").value = "";
+    try {
+      var c0 = JSON.parse(localStorage.getItem("wgmr-ms-clinician") || "null");
+      if (c0 && c0.version === 1) { if (typeof c0.clinic === "string") clin.value = c0.clinic.slice(0, 160); if (typeof c0.clinician === "string") $("#pk-clin").value = c0.clinician.slice(0, 160); }
+    } catch (e) { /* nothing saved */ }
+    clinicNote();
+  }
   function clinicNote() { var c = clinicFor(clin.value); $("#pk-clinic-n").textContent = c ? "Prints as " + c.name + ", with its logo." : ""; }
-  clin.addEventListener("input", clinicNote); clinicNote();
+  clin.addEventListener("input", clinicNote); sender();
   function today() { var d = new Date(); $("#pk-date").value = d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0"); }
   today();
   // the phone jump bar steps aside once the packet itself is on screen
@@ -207,9 +235,9 @@
     var p = String(iso || "").split("-"); if (p.length !== 3) return "";
     return "January February March April May June July August September October November December".split(" ")[+p[1] - 1] + " " + (+p[2]) + ", " + p[0];
   }
-  $("#pk-cover").addEventListener("change", function () { $("#pk-fields").hidden = !cover(); summary(); });
-  $("#pk-sheet").addEventListener("change", summary);
-  $("#pk-title").addEventListener("input", summary);
+  $("#pk-cover").addEventListener("change", function () { $("#pk-fields").hidden = !cover(); touch(); summary(); });
+  $("#pk-sheet").addEventListener("change", function () { touch(); summary(); });
+  $("#pk-fields").addEventListener("input", touch);
 
   /* ------------------------------------------------------------------ making the PDF */
   function script(src) { return new Promise(function (ok, no) { var s = document.createElement("script"); s.src = src; s.onload = ok; s.onerror = function () { no(new Error("a page script did not load")); }; document.head.appendChild(s); }); }
@@ -273,7 +301,7 @@
     if (art.logo) { var lw = 150, lh = lw * art.logo.height / art.logo.width; pg.drawImage(art.logo, { x: m, y: H - 34 - lh, width: lw, height: lh }); }
     if (art.clinic) { var sh = 62, sw = Math.min(150, sh * art.clinic.width / art.clinic.height); sh = sw * art.clinic.height / art.clinic.width; pg.drawImage(art.clinic, { x: W - m - sw, y: H - 26 - sh, width: sw, height: sh }); }
     y = H - 124;
-    wrap(F.b, safe(F.b, title()), 25, W - 2 * m).slice(0, 2).forEach(function (s) { t(s, m, y, 25, F.b, navy); y -= 30; });
+    wrap(F.b, safe(F.b, $("#pk-title").value.trim() || NAME), 25, W - 2 * m).slice(0, 2).forEach(function (s) { t(s, m, y, 25, F.b, navy); y -= 30; });
     y -= 4;
     var cl = clinicFor(clin.value), half = (W - 2 * m) / 2;
     function field(label, val, x, w) {
@@ -363,7 +391,7 @@
         });
         return chain.then(function () {
           navigate(L, doc, marks, links);
-          doc.setTitle(title()); doc.setAuthor("renalcarematters.com"); doc.setCreator("renalcarematters.com packet builder"); doc.setLanguage("en-PH");
+          doc.setTitle(NAME); doc.setAuthor("renalcarematters.com"); doc.setCreator("renalcarematters.com packet builder"); doc.setLanguage("en-PH");
           return doc.save();
         });
       });
@@ -376,9 +404,11 @@
   function busy(on) { busyNow = on; $("#pk-panel").setAttribute("aria-busy", String(on)); summary(); }
   function make(opts, then, fail) {
     if (busyNow || !items.length || bad()) return;
-    status("Putting the packet together…"); busy(true); $("#pk-ready").hidden = true;
-    build({ duplex: opts.duplex, step: function (i, n) { status("Adding handout " + i + " of " + n + "…"); } }).then(function (out) { busy(false); then(out); }, function (e) {
-      busy(false); if (fail) fail(); status("The packet could not be made: " + (e && e.message || e) + ". Check your connection and try again.", true);
+    touch(); status("Putting the packet together…"); busy(true);
+    var at = rev;
+    function stale() { if (at === rev) return false; if (fail) fail(); status(items.length ? "The packet changed while the PDF was being made. Try again." : "", true); return true; }
+    build({ duplex: opts.duplex, step: function (i, n) { status("Adding handout " + i + " of " + n + "…"); } }).then(function (out) { busy(false); if (!stale()) then(out); }, function (e) {
+      busy(false); if (stale()) return; if (fail) fail(); status("The packet could not be made: " + (e && e.message || e) + ". Check your connection and try again.", true);
     });
   }
   function url(out) { var u = URL.createObjectURL(new Blob([out], { type: "application/pdf" })); setTimeout(function () { URL.revokeObjectURL(u); }, 600000); return u; }
@@ -402,7 +432,7 @@
   });
   $("#pk-book").addEventListener("click", function () {
     if (!window.rcmBooklet) return;
-    window.rcmBooklet.open({ title: title(), slug: "kidney-care-packet", pages: count(false), opener: this, getBytes: function () { return build({}); },
+    window.rcmBooklet.open({ title: NAME, slug: "kidney-care-packet", pages: count(false), opener: this, getBytes: function () { var at = rev; return build({}).then(function (out) { if (at !== rev) throw new Error("the packet changed"); return out; }); },
       note: "Made from your whole packet, in the order you chose." + (count(false) > 60 ? " This is a thick booklet: most staplers hold about 15 folded sheets (60 pages)." : "") });
   });
   var fileBtn = $("#pk-file"), canFile = false;
@@ -410,9 +440,10 @@
   fileBtn.hidden = !canFile;
   fileBtn.addEventListener("click", function () {
     make({ duplex: false }, function (out) {
-      var file = new File([out], fname(), { type: "application/pdf" });
+      var file = new File([out], fname(), { type: "application/pdf" }), at = rev;
       function go() {
-        navigator.share({ files: [file], title: title() }).then(function () { status("Shared."); $("#pk-ready").hidden = true; }, function (e) {
+        navigator.share({ files: [file], title: NAME }).then(function () { if (at === rev) { status("Shared."); touch(); } }, function (e) {
+          if (at !== rev) return;
           if (e && e.name === "AbortError") { status(""); return; }
           if (e && e.name === "NotAllowedError") { wait(); return; }
           status("This device could not share the file. Use Save PDF instead.", true);
@@ -428,9 +459,11 @@
   var shared = fromUrl();
   if (shared && shared.length) { items = shared; opened = true; $("#pk-shared").hidden = false; $("#pk-cover").checked = false; $("#pk-fields").hidden = true; }
   else items = load();
-  window.addEventListener("storage", function (e) { if (e.key === KEY && !opened) { items = load(); drawList(); drawLib(); summary(); } });
-  window.addEventListener("pageshow", function (e) { if (e.persisted && !opened) { items = load(); drawList(); drawLib(); summary(); } });
-  drawList(); drawLib(); summary();
+  window.addEventListener("storage", function (e) { if (e.key === CLEARED || e.key === null || (e.key === KEY && !opened)) sync(); });
+  window.addEventListener("pageshow", function (e) { if (e.persisted) sync(); });
+  // a tab that slept through the clearing (phones pause hidden tabs) catches up when it is looked at again
+  document.addEventListener("visibilitychange", function () { if (!document.hidden && stamp() !== seen) sync(); });
+  redraw();
   $("#pk").hidden = false;
   window.__pk = { build: build, items: function () { return items; }, set: function (l) { items = clean(l); changed(); }, count: count, link: link, pick: pick };
 })();

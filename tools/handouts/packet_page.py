@@ -168,7 +168,7 @@ def page(rows, cats, bw, finish, bk_name, pdflib, share_js) -> str:
 <p class="pk-empty" id="pk-empty">No handouts yet. Tap Add beside a handout; up to {MAX} fit in one packet.</p>
 <div id="pk-full" hidden>
 <ol class="pk-list" id="pk-list"></ol>
-<button type="button" class="pk-x" id="pk-clear">Clear the packet</button>
+<button type="button" class="pk-x" id="pk-clear">Clear the packet and cover</button>
 <label class="pk-chk"><input type="checkbox" id="pk-cover" checked> Add a cover page</label>
 <div class="pk-f" id="pk-fields">
 <label class="w">Title<input id="pk-title" type="text" maxlength="80" placeholder="Your kidney care packet"></label>
@@ -177,7 +177,7 @@ def page(rows, cats, bw, finish, bk_name, pdflib, share_js) -> str:
 <label>Clinician<input id="pk-clin" type="text" maxlength="160"></label>
 <label class="w">Clinic<input id="pk-clinic" type="text" maxlength="160"><span class="pk-small" id="pk-clinic-n" aria-live="polite"></span></label>
 <label class="w">Message to the patient (optional)<textarea id="pk-msg" maxlength="900" placeholder="What to read first, targets, next visit"></textarea></label>
-<p class="pk-small w">The name and message stay in this browser tab. They print on the cover, but they are not uploaded, saved, or added to the packet link.</p>
+<p class="pk-small w">What you type here stays in this browser tab and prints on the cover only. It is not uploaded, saved, or added to the packet link, the share text or the PDF&rsquo;s properties. Clear the packet before you start the next patient.</p>
 </div>
 <label class="pk-chk"><input type="checkbox" id="pk-sheet"> Two-sided printing: start each handout on a new sheet</label>
 <p class="pk-sum" id="pk-sum"></p>
