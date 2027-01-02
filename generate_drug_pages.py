@@ -166,6 +166,26 @@ def brand_list(products, generic_name: str = "", ranked: bool = False) -> list[s
     return [b for _, b in rows]
 
 
+def long_name_title(name: str, brands: list[str], limit: int = 95) -> str:
+    """Page title when the generic name is too long to fit with a brand. Leads with the first-ranked PH brand, because
+    people search the brand ("ac nex forte"; Search Console gap, Jan 2027); the full generic name stays in the h1."""
+    if brands:
+        more = len(brands) - 1
+        lead = brands[0] + (f" and {more} other PH brand{'s' if more > 1 else ''}" if more else "")
+        parts = name.split(" + ")
+        for k in (len(parts), 2, 1):
+            if k > len(parts):
+                continue
+            rest = len(parts) - k
+            t = f"{lead}: {' + '.join(parts[:k])}" + (f" + {rest} more" if rest else "")
+            if len(t) <= limit:
+                return t
+        room = limit - len(lead) - 3
+        if room >= 15:
+            return f"{lead}: {name[:room].rstrip(' +,')}…"
+    return f"{name[:60].rstrip()}…: PH Brands & Prescribing Info"
+
+
 def safe_url(u) -> str:
     u = ws(u)
     return u if re.match(r"^https?://", u, re.I) else ""
@@ -6328,7 +6348,7 @@ def page_for(slug: str, g: dict, ctx: Ctx) -> tuple[str, dict, dict]:
             title = bt
             break
     if len(title) > 95:
-        title = f"{name[:60].rstrip()}…: PH Brands & Prescribing Info"
+        title = long_name_title(name, brands_ranked)
     brand_txt = ", ".join(brands_ranked[:6]) + ("…" if len(brands) > 6 else "")
     desc = (f"{name}{' (' + cat + ')' if cat else ''}: {len(products):,} FDA Philippines-registered products"
             + (f" including {brand_txt}" if brands else "") + ". Kidney dosing, US FDA label text, PNF and price references.")
