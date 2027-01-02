@@ -130,7 +130,7 @@ def epo():
                   'Blood pressure at every visit; access function; reticulocytes and an antibody work-up if Hb falls with a low reticulocyte count (possible pure red cell aplasia).'],
              pit=['Starting or raising an ESA before correcting iron deficiency.',
                   'Chasing a normal Hb: higher targets raised cardiovascular risk in trials.',
-                  'Warming syringes before injection is no longer advised (to preserve potency); room-temperature allowances differ by product: check the brand dispensed.'],
+                  'Let the syringe reach room temperature on its own, about 30 minutes (Mircera and epoetin beta leaflets); never heat it. Where an epoetin alfa leaflet is silent, this is extrapolated. Room-temperature storage limits differ by product: check the brand dispensed.'],
              refer='Refer for hematology input when anemia is out of proportion to CKD, with other cytopenias, or with suspected pure red cell aplasia.',
              links=[('guides/anemia-management', 'Anemia guide'), ('downloads/ckd-anemia-kdigo-2026-reference.pdf', 'KDIGO 2026 anemia clinician reference'),
                     ('drugs/epoetin-alfa', 'Epoetin alfa'), ('drugs/epoetin-beta', 'Epoetin beta'), ('drugs/methoxy-polyethylene-glycol-epoetin-beta', 'Methoxy PEG-epoetin beta')])
