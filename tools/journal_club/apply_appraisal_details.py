@@ -25,7 +25,7 @@ D = {
     "icraki-intermittent-vs-continuous-rrt": dict(
         design="Investigator-initiated, open-label, multicenter randomized noninferiority trial; 535 critically ill adults analyzed; stopped early at 554 of a planned 1,000 after interim mortality analyses.",
         lens="RoB 2 for parallel-group trials, with attention to early stopping for benefit (interim looks without prespecified stopping rules), deviations from the intended intervention (switching allowed from day 4), the modified intention-to-treat population and selective emphasis on a secondary outcome.",
-        concerns="Early stop likely overestimates the mortality effect; mortality was a secondary outcome without multiplicity adjustment; open label; delivered IHD dose slightly below target; some baseline imbalances; French ICUs only.",
+        concerns="Early stop likely overestimates the mortality effect; mortality was a secondary outcome without multiplicity adjustment; open label; delivered IHD dose slightly below target, with a published critique that it was about half the CRRT dose after day 3; some baseline imbalances; French ICUs only.",
         cannot="The true size of any mortality difference, the mechanism, how SLED or prolonged intermittent therapy compares, or which method is better after the first 3 days."),
     "find-ckd-finerenone-without-diabetes": dict(
         design="Phase 3, international, double-blind, placebo-controlled randomized trial; 1,584 adults with albuminuric CKD without diabetes; median treatment 36.6 months.",
