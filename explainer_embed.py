@@ -46,8 +46,9 @@ VIDEOS = {
     "renal-rounds": ("/videos/clinical-reasoning/renal-rounds-explainer.mp4", "How to use Renal Rounds", "1 min 30 s", "1:30", "#0e4a50", "#8fd3d8"),
     "journal-club": ("/videos/journal-club/journal-club-explainer.mp4", "How to use the Journal Club", "2 min 13 s", "2:13", "#4B3280", "#c9b6ee"),
     "handouts": ("/videos/handouts/handouts-explainer.mp4", "How to use Handouts & Booklets", "2 min 57 s", "2:57", "#92710a", "#f3d27a"),
-    "epo-injection": ("/videos/handouts/epo-injection-explainer.mp4", "How to inject your EPO at home", "2 min 36 s", "2:36", "#9d174d", "#f3a6c8"),
-    "insulin-injection": ("/videos/handouts/insulin-injection-explainer.mp4", "How to inject insulin: pen and syringe", "2 min 36 s", "2:36", "#9d174d", "#f3a6c8"),
+    "epo-injection": ("/videos/handouts/epo-home-injection-explainer.mp4", "EPO Injection sa Bahay: Tamang Turok at Tamang Pagtatabi", "6 min 23 s", "6:23", "#9d174d", "#f3a6c8"),   # Jan 2 2027 Taglish video; the Dec 1 2026 cartoon stays as backup at /videos/handouts/epo-injection-explainer.mp4
+    "insulin-injection": ("/videos/handouts/insulin-pen-explainer.mp4", "Insulin Pen: Tamang Turok at Tamang Pagtatabi", "6 min 6 s", "6:06", "#9d174d", "#f3a6c8"),   # Jan 2 2027, pen only; backup at /videos/handouts/insulin-injection-explainer.mp4
+    "glp1-injection": ("/videos/handouts/glp1-injection-explainer.mp4", "Semaglutide at Tirzepatide Pen: Tamang Turok at Tamang Pagtatabi", "6 min 20 s", "6:20", "#9d174d", "#f3a6c8"),   # Jan 2 2027
     "rx-check": ("/videos/tools/rx-check-explainer.mp4", "How to use Renal Rx Check", "2 min 37 s", "2:37", "#0e4a50", "#8fd3d8"),   # Dec 8 2026
     "lab-interpreter": ("/videos/tools/lab-interpreter-explainer.mp4", "How to use the Lab Interpreter", "2 min 12 s", "2:12", "#0e4a50", "#8fd3d8"),
     "cibus": ("/videos/tools/cibus-explainer.mp4", "Meet Cibus, the Food Label Scanner", "1 min 50 s", "1:50", "#3E7B35", "#9ed68f"),   # Dec 12 2026 app explainer
@@ -58,7 +59,7 @@ VIDEOS = {
 }
 
 # Card label under the title; explainers by default.
-KIND = {"renal-arcade": "Teaser", "cibus": "App explainer", "med-scheduler": "App explainer"}
+KIND = {"epo-injection": "Taglish video", "insulin-injection": "Taglish video", "glp1-injection": "Taglish video", "renal-arcade": "Teaser", "cibus": "App explainer", "med-scheduler": "App explainer"}
 
 SHARE_SVG = ('<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/>'
              '<circle cx="18" cy="19" r="3"/><path d="M8.6 13.5l6.8 4M15.4 6.5l-6.8 4"/></svg>')
@@ -154,8 +155,18 @@ window.addEventListener('popstate',function(){if(lb&&lb.classList.contains('open
 ASSETS = CSS + "\n" + JS
 
 
+# English subtitle files, by video name.
+CAPTIONS = {"kidney-care": "/videos/kidney-care/kidney-care-finder-explainer.en.vtt",
+            "epo-injection": "/videos/handouts/epo-home-injection-explainer.en.vtt",
+            "insulin-injection": "/videos/handouts/insulin-pen-explainer.en.vtt",
+            "glp1-injection": "/videos/handouts/glp1-injection-explainer.en.vtt"}
+# Folder of the narration when it is not the video's own name (the folder holds the English text of a Taglish video).
+SCRIPT = {"epo-injection": "epo-home-injection", "insulin-injection": "insulin-pen"}
+TAGLISH = {"epo-injection", "insulin-injection", "glp1-injection"}
+
+
 def transcript(name: str) -> str:
-    sp = REPO / "tools" / "academy" / "explainers" / name / "script.txt"
+    sp = REPO / "tools" / "academy" / "explainers" / SCRIPT.get(name, name) / "script.txt"
     return html.escape(" ".join(sp.read_text(encoding="utf-8").split())) if sp.exists() else ""
 
 
@@ -173,7 +184,7 @@ def card(name: str, el_id: str = "explainer") -> str:
     poster = media_url(name, src[:-4] + ".jpg")
     src = media_url(name, src)
     tr = transcript(name)
-    captions = f' data-xpl-captions="{media_url(name, "/videos/kidney-care/kidney-care-finder-explainer.en.vtt")}"' if name == "kidney-care" else ""
+    captions = f' data-xpl-captions="{media_url(name, CAPTIONS[name])}"' if name in CAPTIONS else ""
     return (f'<div class="xpl" id="{el_id}" role="group" aria-label="Video: {html.escape(title)}" style="--xpl-ac:{ac};--xpl-ac-d:{ac_d}">'
             f'<a class="xpl-thumb" href="/watch/{name}" data-xpl-src="{src}"{captions} data-xpl-title="{html.escape(title)}" '
             f'aria-label="Play the video: {html.escape(title)}, {dur_label}">'
@@ -182,7 +193,7 @@ def card(name: str, el_id: str = "explainer") -> str:
             f'<div class="xpl-cap"><span class="xpl-t">{html.escape(title)}</span>'
             f'<span class="xpl-s">{KIND.get(name, "Cartoon explainer")} &middot; {dur_label}</span>'
             f'<span class="xpl-acts"><button type="button" class="xpl-share" aria-label="Share this explainer video">{SHARE_SVG}<span>Share</span></button></span></div>'
-            + (f'<details class="xpl-tr"><summary>Read the transcript</summary><p>{tr}</p></details>' if tr else "")
+            + (f'<details class="xpl-tr"><summary>Read the transcript{" (English)" if name in TAGLISH else ""}</summary><p>{tr}</p></details>' if tr else "")
             + "</div>")
 
 

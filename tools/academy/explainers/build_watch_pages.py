@@ -132,20 +132,32 @@ VIDEOS = [
      "desc": "A tour of the free printable handouts on renalcarematters.com: finding one, opening its own page, printing at 100% on A4, "
              "filling it in on screen, putting several in one PDF, the QR code to the full guide, and Prepare and print for clinicians. Free.",
      "tool": "/downloads/", "tool_label": "Open Handouts & Booklets", "script": "handouts"},
-    {"name": "epo-injection", "video": "/videos/handouts/epo-injection-explainer.mp4",
-     "poster": "videos/handouts/epo-injection-explainer.jpg",
-     "title": "How to inject your EPO at home: a cartoon explainer",
-     "desc": "Step by step home injection of an EPO (epoetin) prefilled syringe: how EPO is given, the blood pressure check before every dose, "
-             "checking the syringe (never warmed), injection sites, the injection itself, sharps, keeping it cold from the pharmacy to "
-             "your refrigerator at 2 to 8 °C, and when to go to the emergency room. Your doctor sets the dose. Free.",
-     "tool": "/downloads/rcm-epo-home-injection.pdf", "tool_label": "Open the handout (PDF)", "script": "epo-injection"},
-    {"name": "insulin-injection", "video": "/videos/handouts/insulin-injection-explainer.mp4",
-     "poster": "videos/handouts/insulin-injection-explainer.jpg",
-     "title": "How to inject insulin, pen and syringe: a cartoon explainer",
-     "desc": "Step by step insulin injection with a pen (new 4 mm needle, priming 2 units, 90 degrees, holding the button, never "
-             "sharing a pen) and with a vial and syringe, plus site rotation, storage in Philippine heat and low blood sugar. "
-             "Your doctor sets the dose. Free.",
-     "tool": "/downloads/rcm-insulin-injection-guide.pdf", "tool_label": "Open the handout (PDF)", "script": "insulin-injection"},
+    # Taglish videos from the RCM Social Media project (Jan 2 2027, William). The Dec 1 2026 cartoons stay on the site as
+    # backups: videos/handouts/epo-injection-explainer.mp4 and insulin-injection-explainer.mp4.
+    {"name": "epo-injection", "video": "/videos/handouts/epo-home-injection-explainer.mp4",
+     "poster": "videos/handouts/epo-home-injection-explainer.jpg", "kind": "Taglish video", "lang": "fil",
+     "captions": "/videos/handouts/epo-home-injection-explainer.en.vtt",
+     "title": "EPO Injection sa Bahay: Tamang Turok at Tamang Pagtatabi",
+     "desc": "How to inject a prefilled EPO syringe at home and keep it cold, in Taglish with English subtitles: storage limits for each "
+             "brand, what to do in a brownout, the blood pressure check, injection sites and steps, sharps, and when to go to the "
+             "emergency room. For people already taught by a nurse or doctor. Free. The voice and pictures are AI-generated.",
+     "tool": "/downloads/rcm-epo-home-injection.pdf", "tool_label": "Open the handout (PDF)", "script": "epo-home-injection"},
+    {"name": "insulin-injection", "video": "/videos/handouts/insulin-pen-explainer.mp4",
+     "poster": "videos/handouts/insulin-pen-explainer.jpg", "kind": "Taglish video", "lang": "fil",
+     "captions": "/videos/handouts/insulin-pen-explainer.en.vtt",
+     "title": "Insulin Pen: Tamang Turok at Tamang Pagtatabi",
+     "desc": "How to inject insulin with a pen and store it in Philippine heat, in Taglish with English subtitles: the 2-unit safety "
+             "test, holding for 10 seconds, changing sites, brownouts, and low blood sugar. Using a vial and syringe? The steps are in "
+             "the handout. Free. The voice and pictures are AI-generated.",
+     "tool": "/downloads/rcm-insulin-injection-guide.pdf", "tool_label": "Open the handout (PDF)", "script": "insulin-pen"},
+    {"name": "glp1-injection", "video": "/videos/handouts/glp1-injection-explainer.mp4",
+     "poster": "videos/handouts/glp1-injection-explainer.jpg", "kind": "Taglish video", "lang": "fil",
+     "captions": "/videos/handouts/glp1-injection-explainer.en.vtt",
+     "title": "Semaglutide at Tirzepatide Pen: Tamang Turok at Tamang Pagtatabi",
+     "desc": "How to use a weekly semaglutide or tirzepatide pen, in Taglish with English subtitles: buying safely, cold storage, how "
+             "long an opened pen lasts, injection steps, missed doses, and warning signs. For people with a prescription. Free. "
+             "The voice and pictures are AI-generated.",
+     "tool": "/guides/glp1-ozempic-ckd", "tool_label": "Read the guide", "script": "glp1-injection"},
     {"name": "megacode-shared-monitor", "video": "/videos/academy/megacode-shared-monitor-explainer.mp4",
      "poster": "videos/academy/megacode-shared-monitor-explainer.jpg",
      "title": "The shared monitor display: a 1-minute explainer",
@@ -270,8 +282,8 @@ GROUPS = [
     ("Clinical tools: Renal Rx Check, Lab Interpreter, Nutrition Tools, Kidney Kitchen and Cibus", "Checking a prescription for the kidney, reading a lab report, setting and checking a CKD diet, cooking kidney-friendly meals, and scanning a food label.",
      ["rx-check", "lab-interpreter", "nutrition-rx", "nutrition-tools", "kidney-kitchen", "cibus"]),
     ("Calculators and Calculo", "Clinical calculators across every specialty, online or offline.", ["calculo"]),
-    ("Handouts and medicines at home", "How to use the printable handouts, and how to inject EPO and insulin at home, step by step.",
-     ["handouts", "epo-injection", "insulin-injection"]),
+    ("Handouts and medicines at home", "How to use the printable handouts, and how to inject EPO, insulin, semaglutide and tirzepatide at home, step by step.",
+     ["handouts", "epo-injection", "insulin-injection", "glp1-injection"]),
 ]
 
 
@@ -611,8 +623,9 @@ SHARE = {
     "kidney-kitchen": ("Cook 365 kidney-friendly recipes with a label for your plate, then plan your week and shop, in English or Tagalog.", "patients and families"),
     "nutrition-tools": ("Set a CKD patient's daily nutrition targets, then check a Filipino recipe or a food label against them.", "clinicians and dietitians"),
     "handouts": ("Find a printable handout to fill in and bring to every visit, from Filipino-kitchen food guides to emergency plans.", None),
-    "epo-injection": ("Learn how to inject EPO safely at home, from the blood pressure check to cold storage and when to call your team.", None),
-    "insulin-injection": ("Learn how to inject insulin with a pen or a vial and syringe, and how to store it and handle low blood sugar.", "patients and care partners"),
+    "epo-injection": ("Inject a prefilled EPO syringe safely at home and keep it cold.", "patients and care partners, in Taglish"),
+    "insulin-injection": ("Inject insulin with a pen, and store it in Philippine heat.", "patients and care partners, in Taglish"),
+    "glp1-injection": ("Use a weekly semaglutide or tirzepatide pen safely.", "people with a prescription, in Taglish"),
     "megacode-shared-monitor": ("Run a megacode with a live bedside monitor on a second screen, and change rhythms with one tap.", "dialysis teams"),
     "med-scheduler": ("Drop in a prescription, check each medicine, and get one clear timetable around meals and dialysis days, with phone alarms that last as long as the supply.", "clinicians"),
     "calculo": ("Find the right clinical calculator, see its formula and sources, and keep them working with no signal.", "clinicians"),
@@ -686,7 +699,7 @@ def watch_page(v: dict, dur: str) -> str:
     m, s = (int(x) for x in dur.split(":"))
     ld = {"@context": "https://schema.org", "@type": "VideoObject", "name": v["title"], "description": v["desc"],
           "thumbnailUrl": [img, f"{SITE}/{v['poster']}"], "contentUrl": vurl, "duration": f"PT{m}M{s}S",
-          "uploadDate": upload_date(v), "url": url, "inLanguage": "en",
+          "uploadDate": upload_date(v), "url": url, "inLanguage": v.get("lang", "en"),
           "publisher": {"@type": "Organization", "name": "Renal Care Matters", "url": f"{SITE}/",
                         "logo": {"@type": "ImageObject", "url": f"{SITE}/apple-touch-icon.png"}}}
     tr_plain = transcript(v)
@@ -720,7 +733,7 @@ def watch_page(v: dict, dur: str) -> str:
 <script type="application/ld+json">{jsonld}</script>"""
     fname = f"renalcarematters-{n}-{'teaser' if v.get('kind') == 'Teaser' else 'explainer'}.mp4"
     tr = transcript(v)
-    tr_block = f'<details class="w-tr"><summary>Read the transcript</summary><p>{tr}</p></details>' if tr else ""
+    tr_block = f'<details class="w-tr"><summary>Read the transcript{" (English)" if v.get("lang") == "fil" else ""}</summary><p>{tr}</p></details>' if tr else ""
     captions = f'<track kind="captions" src="{html.escape(caption_src)}" srclang="en" label="English">' if v.get("captions") else ""
     body = f"""<section class="w-hero"><div class="in">
 <div class="w-crumb"><a href="/watch/">How-to videos</a><span aria-hidden="true">›</span><span>{v.get("kind", "Cartoon explainer")}</span></div>

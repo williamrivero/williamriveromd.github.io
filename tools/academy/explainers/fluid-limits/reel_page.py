@@ -64,7 +64,7 @@ for P in PAGES:
     # Videos page: card at the end of the Handouts group, once, plus the ItemList entry
     p = R / 'watch/index.html'; ix = p.read_text(); mm = f'{d // 60}:{d % 60:02d}'; E = html.escape
     if f'href="/watch/{P["slug"]}"' not in ix:
-        b = ix.index('</div></section>', ix.index('data-xpl-src="/videos/handouts/insulin-injection-explainer.mp4'))
+        b = ix.index('</div></section>', ix.index('data-xpl-src="/videos/handouts/glp1-injection-explainer.mp4'))
         c = (f'<div class="xpl vi-card" style="--xpl-ac:#0e4a50;--xpl-ac-d:#8fd3d8"><a class="xpl-thumb" href="/watch/{P["slug"]}" data-xpl-src="{vid}" data-xpl-title="{E(T)}" '
              f'aria-label="Play the video: {E(T)}, {mm}"><img src="/images/og/watch/{P["slug"]}.{oh}.webp" alt="" width="1200" height="630" loading="lazy" decoding="async">'
              f'<span class="xpl-play" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l11-6.5z"/></svg></span><span class="xpl-dur" aria-hidden="true">{mm}</span></a>'
@@ -73,7 +73,7 @@ for P in PAGES:
              '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 13.5l6.8 4M15.4 6.5l-6.8 4"/></svg><span>Share link</span></button></div></div></div>')
         ix = ix[:b] + c + ix[b:]
         items = re.findall(r'\{"@type": "ListItem", "position": \d+, "url": "([^"]+)"\}', ix)
-        k = next(i for i, u in enumerate(items) if u.endswith('/watch/insulin-injection')); items.insert(k + 1, url)
+        k = next(i for i, u in enumerate(items) if u.endswith('/watch/glp1-injection')); items.insert(k + 1, url)
         ix = re.sub(r'\{"@type": "ListItem", "position": \d+, "url": "[^"]+"\}(, \{"@type": "ListItem", "position": \d+, "url": "[^"]+"\})*',
                     lambda m: ', '.join(json.dumps({'@type': 'ListItem', 'position': i + 1, 'url': u}) for i, u in enumerate(items)), ix, count=1)
         p.write_text(ix); print('index card added', len(items))

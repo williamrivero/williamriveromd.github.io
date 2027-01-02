@@ -84,7 +84,7 @@ def self_clip(cid, s):
             sys.exit(f"{cid}: {s[k]} not found")
     return dict(self=True, page=s["watch"], embed="", author=SELF_CREDIT, lic=SELF_CREDIT, licUrl=LIC["self"], licNote="",
                 label="", source="renalcarematters.com", len=mmss(s["duration_s"]), year=s["date"][:4], verified=s["verified"][:10],
-                subs=[], tr=self_transcript(s["script"]), src=[[s["video"], "video/mp4"]], tracks=[], thumbS=s["poster"], thumbL=s["poster"])
+                subs=[], tr=self_transcript(s["script"]), src=[[s["video"], "video/mp4"]], tracks=[[s["vtt"], "en", "English"]] if s.get("vtt") else [], thumbS=s["poster"], thumbL=s["poster"])
 
 
 def transcript(sid, author):

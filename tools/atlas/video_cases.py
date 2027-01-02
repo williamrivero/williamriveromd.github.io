@@ -524,14 +524,14 @@ CASES = [
     # Built only from downloads/rcm-epo-home-injection.html and downloads/rcm-insulin-injection-guide.html and the
     # labels they cite. UNSIGNED: "unsigned" shows the draft line until Dr. Rivero signs them off (STATUS unchanged).
     dict(id="epo-injection", g="meds", who=["patients", "clinicians"], clips=["epo-injection"],
-         chip="Cartoon explainer", title="How to inject your EPO at home", short="Prefilled syringe, step by step",
+         chip="Taglish video", title="How to inject your EPO at home", short="Prefilled syringe, step by step",
          ask=["What do you check before every dose, and when do you hold the injection and call your team?",
               "Where can you inject, and how far from the last spot should the next one be?",
               "How do you store the syringes, and what must never happen to them?"],
          teach=["EPO (an erythropoiesis-stimulating agent, ESA) helps the body make red blood cells. The doctor sets the dose and schedule; the patient learns the technique.",
                 "In Philippine practice the ESA is usually injected under the skin (subcutaneous), at home or at the clinic, on dialysis or not. On hemodialysis the unit may instead give it into the dialysis line (intravenous); the epoetin alfa U.S. label recommends that route for people on hemodialysis. The team decides.",
                 "Check the blood pressure before every dose and write it down: the labels say to control blood pressure before and during treatment. Hold the dose and call if it is above the patient's own number from the team, or with a severe headache, chest pain or new weakness.",
-                "Check the medicine, strength and expiry; the liquid must be clear and colorless; never use a syringe that was frozen or shaken. Do not warm it, to preserve its potency: use it soon after taking it out of the refrigerator, unless the brand's leaflet says otherwise; never a microwave or hot water.",
+                "Check the medicine, strength and expiry; the liquid must be clear and colorless; never use a syringe that was frozen or shaken. Take it out of the refrigerator about 30 minutes before, cap on and away from light, so the chill wears off on its own; never a microwave, hot water or the sun. Follow the brand's leaflet if it gives a different time.",
                 "Sites: abdomen (not within 5 cm of the navel), front of the middle thighs, outer upper arms, upper outer buttocks; a new spot each time, at least 2.5 cm from the last. Pinch a fold, insert with a quick dart-like motion at 90 degrees (or 45 if the leaflet allows), push the plunger all the way so the needle guard covers the needle, press without rubbing.",
                 "Keep it cold the whole way: from the pharmacy or when travelling, in its carton in a cooler bag with a cold pack, not touching the ice; at home, 2 to 8 °C in the carton, away from the freezer and the back wall; never frozen, never in a parked car. Sharps go straight into a hard plastic bottle with a screw cap; never recap, reuse or share.",
                 "ESAs work only with enough iron, and the labels warn that aiming for a higher hemoglobin raises the risk of death, heart attack, stroke, blood clots and access clotting: the lowest dose that avoids transfusion is used."],
@@ -541,7 +541,7 @@ CASES = [
                 ["Guide: Anemia management", "/guides/anemia-management"]]),
 
     dict(id="insulin-injection", g="meds", who=["patients", "clinicians"], clips=["insulin-injection"],
-         chip="Cartoon explainer", title="How to inject insulin: pen and syringe", short="Pen, vial and syringe, sites and rotation",
+         chip="Taglish video", title="How to inject insulin: pen and syringe", short="Pen video; vial and syringe in the notes",
          ask=["Why do you prime the pen before every injection, and what do you do if no drop appears?",
               "How long do you hold the button down, and why should you never share a pen?",
               "How do you rotate sites, and what do you feel for each week?"],

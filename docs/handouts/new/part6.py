@@ -17,6 +17,7 @@ from part5 import fig_block, pair_page  # noqa: E402
 R.update({
  'KDIGO26AN': 'Kidney Disease: Improving Global Outcomes (KDIGO) Anemia Work Group. (2026). KDIGO 2026 clinical practice guideline for the management of anemia in chronic kidney disease (CKD). <em>Kidney International</em>, <em>109</em>(1S), S1–S99. ' + doi('10.1016/j.kint.2025.06.006'),
  'EPOGEN': 'Amgen Inc. (2026). <em>Epogen (epoetin alfa) injection</em> [Prescribing information, Medication Guide and Instructions for Use]. DailyMed, U.S. National Library of Medicine. ' + url('https://dailymed.nlm.nih.gov/dailymed/search.cfm?query=Epogen'),
+ 'MIRCERAMY': 'Roche (Malaysia) Sdn. Bhd. (2024). <em>Mircera (methoxy polyethylene glycol-epoetin beta): Pack insert for Malaysia</em>. ' + url('https://assets.roche.com/f/171341/x/bdd8be42de/mircera.pdf'),
  'MIRCERA': 'Vifor (International) Inc. (2024). <em>Mircera (methoxy polyethylene glycol-epoetin beta) injection</em> [Prescribing information, Medication Guide and Instructions for Use]. DailyMed, U.S. National Library of Medicine. ' + url('https://dailymed.nlm.nih.gov/dailymed/search.cfm?query=Mircera'),
  'NEORECORMON': 'European Medicines Agency. (2025). <em>NeoRecormon (epoetin beta): Summary of product characteristics and package leaflet</em>. ' + url('https://www.ema.europa.eu/en/documents/product-information/neorecormon-epar-product-information_en.pdf'),
  'ADA6': 'American Diabetes Association Professional Practice Committee for Diabetes. (2026). 6. Glycemic goals, hypoglycemia, and hyperglycemic crises: Standards of Care in Diabetes—2026. <em>Diabetes Care</em>, <em>49</em>(Suppl. 1), S132–S149. ' + doi('10.2337/dc26-S006'),
@@ -88,7 +89,7 @@ def epo():
     page2 = sec(4, 'Giving the injection: <em>step by step</em>', two(
         steps(['<b>Wash your hands</b> with soap and water and dry them.',
                '<b>Check the box and syringe:</b> right medicine and strength, before the expiry date; the liquid clear and colorless with no particles. Never use a syringe that was frozen or shaken.',
-               '<b>Do not warm it.</b> Warming can weaken the medicine: use it soon after you take it out of the refrigerator. If your brand’s leaflet says otherwise, follow the leaflet. Never use a microwave or hot water.',
+               '<b>Let it rest about 30 minutes.</b> Take it out of the refrigerator and leave it at room temperature, cap on, in its box or away from light. Never heat it with hot water, a microwave or the sun. If your brand’s leaflet gives a different time, follow the leaflet.',
                '<b>Choose a site</b> (box on the right) and clean the skin with an alcohol swab; let it dry.',
                '<b>Pinch a fold of skin</b> and insert the needle with a quick, dart-like motion: <b>straight in (90°)</b>, or at <b>45°</b> if your leaflet allows it.',
                '<b>Push the plunger slowly</b> all the way down; on syringes with a needle guard, the guard covers the needle only after the full dose.',
@@ -104,7 +105,7 @@ def epo():
                 '<b>Do not freeze. Do not shake.</b> Do not use a syringe that has been frozen or shaken.',
                 '<b>Travel:</b> carry it in its carton in an insulated cooler bag with a cold pack, not touching the ice directly. Never leave it in a parked car.']),
             box('amber', 'If it was left out of the refrigerator', ul([
-                '<b>Methoxy PEG-epoetin beta</b> (U.S. label): may be kept at room temperature up to 25 °C, in its carton, for up to 30 days; then throw it away.',
+                '<b>Methoxy PEG-epoetin beta (Mircera)</b> (Malaysian label): may be kept at room temperature, not above 30 °C, in its carton, one time only, for up to 1 month. Use it within that month; after that, throw it away.',
                 '<b>Epoetin beta</b> (EU product information): may be kept at room temperature, not above 25 °C, for one single period of up to 3 days.',
                 '<b>Epoetin alfa:</b> the U.S. label gives no room-temperature allowance. <b>Ask your pharmacist</b> before using it.',
                 'For any other brand, follow its leaflet, or ask your pharmacist.']))), divider=False)
@@ -146,7 +147,7 @@ def epo():
                   'Visual abstract: EPO at home at a glance'),
         fig_block('Sites and <em>steps</em>', 'Where to inject, and the steps in order.', 'epo-injection-sites-steps',
                   'Injection sites on the body and the injection steps in order')])])
-    return m, pages, refs('KDIGO26AN', 'EPOGEN', 'MIRCERA', 'NEORECORMON', 'DRUGINDEX')
+    return m, pages, refs('KDIGO26AN', 'EPOGEN', 'MIRCERA', 'MIRCERAMY', 'NEORECORMON', 'DRUGINDEX')
 
 
 # ================================================================== insulin
