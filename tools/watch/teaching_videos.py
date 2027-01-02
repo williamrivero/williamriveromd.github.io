@@ -46,6 +46,7 @@ VIDEOS = [
          guide="nsaid-kidney-injury", guide_label="Read the NSAID guide"),
 ]
 
+# hidden=True keeps a row off the page. catheter + fistula: hidden Jan 2 2027 (videos private); put in the corrected id and remove it.
 # YouTube Shorts, on /watch/ only, newest first. Picture: images/teaching/short-<key>.webp, 360x512, the top of a frame.
 # link: the free handout or guide on the same subject.
 SHORTS = [
@@ -53,12 +54,12 @@ SHORTS = [
     dict(key="foamy", id="Q0JUEHZzFto", dur="0:51", title="Mabula ang Ihi Mo? Kailan Dapat Magpa-test", link="/guides/proteins-proteinuria"),
     dict(key="fluid", id="KyzGq6mxf74", dur="1:06", title="Gaano Karami ang Puwede Kong Inumin? (Dialysis)", link="/handouts/how-much-can-i-drink"),
     dict(key="diabetes", id="Icj-sWNfxq4", dur="1:13", title="May Diabetes? Hindi Mo Kailangang Iwan ang Kanin", link="/handouts/diabetic-diet-guide"),
-    dict(key="catheter", id="f0XvPLKtXAg", dur="0:47", title="Nabasa ang Dialysis Catheter Mo? Gawin Ito", link="/handouts/dialysis-catheter-care"),
+    dict(key="catheter", hidden=True, id="f0XvPLKtXAg", dur="0:47", title="Nabasa ang Dialysis Catheter Mo? Gawin Ito", link="/handouts/dialysis-catheter-care"),
     dict(key="first", id="fYImv_qNEFg", dur="0:53", title="First Dialysis Mo Bukas? Ito ang Aasahan", link="/handouts/first-month-hemodialysis"),
     dict(key="albumin", id="lo_a1F2s3pQ", dur="0:51", title="Kumakain Ka Naman, Bakit Mababa ang Albumin?", link="/handouts/low-albumin-dialysis"),
     dict(key="cramps", id="IIUW6Y7sjB4", dur="0:50", title="Pinupulikat sa Dialysis? Huwag Mong Tiisin", link="/guides/dialysis-cramps-stasis-pigmentation"),
     dict(key="missed", id="HjxIdqFiI_g", dur="0:52", title="Na-miss ang Dialysis? Gawin Ito Agad", link="/handouts/three-day-emergency-kidney-diet"),
-    dict(key="fistula", id="AOCT-zzqMKc", dur="0:50", title="Walang Masakit, Pero Humihina na Pala ang Fistula?", link="/handouts/av-fistula-graft-self-care"),
+    dict(key="fistula", hidden=True, id="AOCT-zzqMKc", dur="0:50", title="Walang Masakit, Pero Humihina na Pala ang Fistula?", link="/handouts/av-fistula-graft-self-care"),
 ]
 
 CSS = """.ytl{display:grid;grid-template-columns:176px minmax(0,1fr);gap:14px;align-items:center;max-width:540px;margin:16px 0;padding:10px;box-sizing:border-box;text-align:left;background:#fff;border:1px solid #d9e1ea;border-radius:14px;box-shadow:0 4px 14px rgba(15,30,51,.07);color:#3d4a5c}
@@ -134,7 +135,7 @@ def section():
     cards = "\n".join(
         f'<div class="ytl">{thumb(v, True)}<div class="ytl-body"><h3 class="ytl-t" lang="tl">{E(v["title"])}</h3><p class="ytl-s">{E(v["desc"])}</p>'
         f'<div class="ytl-acts"><a href="/guides/{v["guide"]}">{E(v["guide_label"])} &rarr;</a></div></div></div>' for v in VIDEOS)
-    shorts = "\n".join(short(v) for v in SHORTS)
+    shorts = "\n".join(short(v) for v in SHORTS if not v.get("hidden"))
     return f'''{START}
 <section class="vi-group" id="teaching" aria-labelledby="teaching-title">{assets()}
 <h2 id="teaching-title">Teaching videos</h2>
