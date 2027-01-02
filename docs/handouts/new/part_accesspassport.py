@@ -65,7 +65,7 @@ STYLE = """<style>
 .ap .two>tbody>tr>td+td{padding-left:3mm}
 .ap .er{table-layout:fixed}
 .ap .er th{background:#0c2452;color:#fff;font-size:9pt;text-align:left;padding:1.3mm 2mm}
-.ap .er td{border-bottom:.7pt solid #cfd6df;padding:2.1mm 2.2mm;font-size:10pt;line-height:1.34;vertical-align:top}
+.ap .er td{border-bottom:.7pt solid #cfd6df;padding:1.25mm 2.2mm;font-size:10pt;line-height:1.3;vertical-align:top}
 .ap .er td.s{font-weight:800;color:#8f1c13;font-size:10.6pt;background:#fdf1ef}
 .ap .er td.s small{display:block;font-weight:500;color:#5b4744;font-size:8.3pt;margin-top:.5mm;line-height:1.25}
 .ap .er td.n{color:#8f1c13;background:#fffaf9}
@@ -150,14 +150,16 @@ def p1(f):
 def p2(f):
     rows = [
         ('', 'Bleeding from the fistula, graft or needle site', 'High-pressure blood. A person can bleed out in minutes.',
-         '<b>One or two fingers on the exact spot, hard.</b> Or press the hollow side of a clean bottle cap over it. Lie the patient flat and raise the arm. '
-         'Hold 10 minutes without lifting. Call the access surgeon.',
-         'No towels or bulky dressings: they hide the bleed and spread the pressure. No tourniquet, except as a last resort when life is at risk.'),
+         '<b>Heavy (spurting, pouring or soaking through)? Call 911 now.</b> In a hospital, call the emergency team. '
+         '<b>Press hard on the exact spot</b> with one or two fingers, or the hollow side of a clean bottle cap, and keep pressing until help takes over. '
+         'Lie the patient flat, arm raised. Then call the access surgeon.<br>'
+         '<b>Only light oozing?</b> Press 10 minutes without lifting. Not stopped, or heavier: call as above.',
+         'Do not wait 10 minutes if it is heavy. No towels or bulky dressings: they hide the bleed and spread the pressure. No tourniquet, except as a last resort when life is at risk.'),
         ('', 'Catheter open, cracked or uncapped, or sudden breathlessness after it was handled', 'Think air embolism.',
-         '<b>Clamp between the break and the patient. Lay flat, on the left side, head down.</b> High-flow oxygen. Call for help and the dialysis team.',
+         '<b>Clamp between the break and the patient. Lay flat, on the left side, head down.</b> <b>Call 911 now.</b> High-flow oxygen. Then call the dialysis team.',
          'Never uncap or unclamp a dialysis catheter with the patient sitting up. Never open a cap before the clamp is closed.'),
         ('', 'Catheter fell out', '',
-         '<b>Lay flat. Press on the skin exit and on the neck vein above it,</b> at least 10 minutes, then an airtight dressing. For a groin catheter, press the groin.',
+         '<b>Call 911 now. Lay flat. Press on the skin exit and on the neck vein above it,</b> at least 10 minutes and until the bleeding has stopped, then an airtight dressing. For a groin catheter, press the groin.',
          'Do not push it back in. Do not sit the patient up early.'),
         ('', 'Fever, chills or unexplained low BP with a catheter or graft', 'Bloodstream infection until proven otherwise, even if the skin looks clean.',
          '<b>Blood cultures before antibiotics,</b> then treat without delay. Ask the dialysis team to draw the catheter cultures; take the peripheral set from the back of the hand on the free arm.',
@@ -166,7 +168,7 @@ def p2(f):
          '<b>Call the kidney doctor and access surgeon now.</b> Aim to declot as soon as possible, before the next dialysis. Check BP, and check potassium if dialysis was missed.',
          'Do not massage it, needle it, or send the patient home to wait. A delay of days can still be worth treating: refer anyway.'),
         ('y', 'Thin, shiny skin, a sore, or a scab that keeps returning over the access', 'A warning of a major bleed.',
-         '<b>Access surgeon today.</b> Cover lightly and teach finger pressure before the patient leaves.',
+         '<b>Access surgeon today.</b> Cover lightly. Before the patient leaves, teach: heavy bleeding means call 911 first, then press with a finger until help arrives.',
          'Do not pick the scab. Do not discharge without a named surgeon and a plan.'),
         ('y', 'Cold, painful, numb or weak hand; or a swollen arm, neck or face', 'Steal, or a narrowed or blocked central vein.',
          '<b>Same-day call to the access team.</b> Compare both hands: warmth, pulse, movement. New weakness, sores or constant pain is urgent.',
@@ -174,14 +176,14 @@ def p2(f):
     ]
     body = ''.join('<tr class="%s"><td class="s">%s%s</td><td>%s</td><td class="n">%s</td></tr>' % (c, a, '<small>%s</small>' % s if s else '', d, n)
                    for c, a, s, d, n in rows)
-    tbl = '<table class="er"><colgroup><col style="width:27%%"><col style="width:41%%"><col style="width:32%%"></colgroup><tr><th>What you see</th><th>Do this first</th><th>Avoid</th></tr>%s</table>' % body
+    tbl = '<table class="er"><colgroup><col style="width:25%%"><col style="width:48%%"><col style="width:27%%"></colgroup><tr><th>What you see</th><th>Do this first</th><th>Avoid</th></tr>%s</table>' % body
     iv = ('<div class="rule"><b>Need a line?</b> Free arm, back of the hand first. In a life-threatening emergency with no vein: external jugular or '
           'intraosseous (not in the access limb) before the dialysis catheter. If the catheter is the only way: strict asepsis, patient flat, clamp closed before '
           'the cap comes off, then <b>draw back and discard 5 mL from the lumen first</b>. It holds a concentrated lock such as heparin. '
           'Tell the dialysis unit it was used.</div>')
     who = ('<div class="rule red"><b>Before the patient leaves or is transferred:</b> feel the buzz and write it down, confirm the catheter is capped, clamped and dry, '
            'and call the dialysis unit with what was done and when the next dialysis is due.</div>')
-    return ap('<p class="lead">For emergency, ward, laboratory and imaging staff. These are first steps, not a full protocol; your hospital’s protocol and the treating doctor decide.</p>' + tbl + iv + who)
+    return ap('<p class="lead">For emergency, ward, laboratory and imaging staff. These are first steps, not a full protocol; your hospital’s protocol and the treating doctor decide. <b>“Call 911” inside a hospital means: call your emergency team.</b></p>' + tbl + iv + who)
 
 
 def _front(hue, tint, title, sub, rows, key, asks, qr=False):
@@ -209,14 +211,14 @@ def p3(f):
     av = cardrow(_front(RED, '#fdecea', 'DIALYSIS ACCESS ARM', 'BRASO PARA SA DIALYSIS', [
         ('Type', ticks(f, ['fistula', 'graft'], 'avt')), ('Arm', side('avs'))],
         'No BP, blood draw, IV or injection on this arm.<br>Huwag gamitin sa BP, kuha ng dugo, swero o iniksiyon.',
-        ['<b>Bleeding?</b> Press hard on the exact spot with a finger or bottle cap. No towel.',
+        ['<b>Heavy bleeding? Call 911 now.</b> Press hard on the exact spot until help comes. No towel.<br><b>Malakas na pagdurugo? Tumawag na sa 911.</b> Diinan ang butas.',
          '<b>No buzz?</b> It may be clotted. Call my team now.',
          'Use my other arm, back of the hand first.']), _back(f, 'MY ACCESS CARD', det))
     cv = cardrow(_front(BLUE, '#e6eef7', 'DIALYSIS CATHETER', 'MAY DIALYSIS CATHETER AKO', [
         ('Kind', ticks(f, ['tunneled', 'temporary'], 'cvt')), ('Side', ticks(f, ['left', 'right', 'neck/chest', 'groin'], 'cvs'))],
         'Only dialysis staff open the caps and clamps.<br>Dialysis staff lamang ang maaaring magbukas nito.',
         ['<b>Fever or chills?</b> Blood cultures first, then antibiotics now.',
-         '<b>Open or cracked?</b> Clamp it, lay me flat on my left side.',
+         '<b>Open, cracked or out? Call 911 now.</b> Clamp it if open. Lay me flat, on my left side.',
          'Air can enter my heart if it is opened while I sit up.']), _back(f, 'MY CATHETER CARD', det))
     sv = cardrow(_front(GREEN, '#e6f3ec', 'SAVE MY VEINS', 'INGATAN ANG AKING MGA UGAT', [
         ('Why', 'I have kidney disease and may need a fistula.'), ('Save', side('svs') + ' arm')],
@@ -361,7 +363,7 @@ def p8(f):
                 + ''.join('<tr><td class="lb" style="height:7.3mm;text-align:center">%d</td>%s<td style="height:7.3mm">%s</td></tr>'
                           % (d, ''.join('<td class="c" style="height:7.3mm">%s</td>' % f.c('d', '3.2mm') for _ in range(4)), f.i('dn')) for d in range(a, b + 1)) + '</table>')
     act = ('<table class="er" style="margin-top:2mm"><colgroup><col style="width:27%"><col></colgroup>'
-           '<tr><td class="s">Call 911 or go to the ER now</td><td>Bleeding that does not stop with firm finger pressure · catheter open, cracked or out · fever or chills with a catheter or graft · sudden breathlessness<br><i>Pagdurugong ayaw tumigil, bukas o natanggal na catheter, lagnat o panginginig, biglang hirap huminga: ER agad.</i></td></tr>'
+           '<tr><td class="s">Call 911 or go to the ER now</td><td><b>Call 911 first:</b> heavy bleeding (spurting, pouring or soaking through): press on the exact spot until help arrives, do not wait 10 minutes · light oozing not stopped after 10 minutes of pressing · catheter open, cracked or out · sudden breathlessness<br><i>Tumawag muna sa 911: malakas na pagdurugo (diinan ang mismong butas hanggang dumating ang tulong), kaunting tagas na ayaw tumigil matapos ang 10 minutong diin, bukas o natanggal na catheter, biglang hirap huminga.</i><br><b>ER now:</b> fever or chills with a catheter or graft<br><i>ER agad: lagnat o panginginig.</i></td></tr>'
            '<tr><td class="s">Call or go to the unit now, day or night</td><td>No buzz · a much weaker buzz · fever with a fistula. No answer? Go to the ER.<br><i>Walang ugong o humina ang ugong: tumawag agad, kahit gabi.</i></td></tr>'
            '<tr class="y"><td class="s">Tell the unit the same day</td><td>Red, sore or shiny skin · a new bulge or scab · cold, numb or painful hand · swollen arm · wet or loose dressing<br><i>May bago o kakaiba sa balat, kamay o dressing: sabihin sa unit sa araw ding iyon.</i></td></tr></table>')
     top = two(flds(f, [('Month and year', 'mo')]), flds(f, [('Unit phone', 'up')]))
@@ -382,7 +384,7 @@ def builder():
                           ('downloads/rcm-kidney-wallet-cards', 'Kidney wallet cards (handout)'),
                           ('downloads/rcm-travel-transient-dialysis-checklist', 'Travel and transient dialysis checklist (handout)')],
              tools=[('access-passport', 'Access card maker with QR code')],
-             reviewed='December 22, 2026', reviewed_iso='2026-12-22',
+             reviewed='January 2, 2027', reviewed_iso='2027-01-02',
              tag='Patient and unit record · Dialysis access', tag_color='red', emoji='🩸',
              hero_title='Vascular Access Passport', hero_sub='Show this page first, in any clinic, laboratory or emergency room. <em>Ipakita muna ito.</em>',
              no_reflow=True, links_page=4,
